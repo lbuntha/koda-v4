@@ -48,6 +48,7 @@ vi.mock("../ui", () => ({
 }));
 
 const { ChildrenOverview, dayOf } = await import("./ChildrenOverview");
+const { familyChanged } = await import("../../lib/childrenOverview");
 
 const overview = {
   children: [
@@ -83,6 +84,17 @@ beforeEach(() => {
 });
 
 describe("Your children", () => {
+  it("shows a child just added on this device, without a reload", async () => {
+    session = { userId: "u_new", learnerId: null };
+    rights = ["learner:create"];
+    refresh.mockResolvedValue({ savedAt: Date.now(), overview: { ...overview, children: [], attention: null } });
+    render(<ChildrenOverview />);
+    await screen.findByText("Add your first child");
+    refresh.mockResolvedValue({ savedAt: Date.now(), overview });
+    familyChanged();
+    expect((await screen.findAllByText(/Mia/)).length).toBeGreaterThan(0);
+  });
+
   it("shows each child's day and opens a report", async () => {
     const onOpenChild = vi.fn();
     render(<ChildrenOverview onOpenChild={onOpenChild} />);

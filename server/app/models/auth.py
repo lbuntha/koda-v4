@@ -20,6 +20,10 @@ class SignupIn(Model):
     # Required at sign-up (checked in the route, so the refusal has a sentence):
     # an account with an email is for someone 15 or older.
     birth_year: int | None = Field(default=None, ge=1900, le=2100, alias="birthYear")
+    # "I am 15 or older", said instead of giving the year. Either is enough.
+    age_confirmed: bool = Field(default=False, alias="ageConfirmed")
+    # The device's best guess, so sign-up does not have to ask. Editable in Settings.
+    country: str | None = Field(default=None, pattern=r"^[A-Z]{2}$")
     # A stable id the client keeps for the life of an install.
     #
     # Optional, and absent from an older client, which is exactly the case the
@@ -35,12 +39,21 @@ class EmailVerificationPending(Model):
     email_sent: bool = Field(alias="emailSent")
 
 
+class EmailConfirmed(Model):
+    """The answer to a `confirmOnly` link: the address is proved, no session."""
+
+    email_confirmed: Literal[True] = Field(default=True, alias="emailConfirmed")
+
+
 class EmailVerificationResendIn(Model):
     email: EmailStr
 
 
 class EmailVerificationIn(Model):
     token: str = Field(min_length=16, max_length=200)
+    # A device that is already signed in only confirms the address: the link must
+    # not turn a phone a child is learning on into the parent's session.
+    confirm_only: bool = Field(default=False, alias="confirmOnly")
     device_name: str = Field(default="This device", max_length=60, alias="deviceName")
     install_id: str | None = Field(default=None, max_length=64, alias="installId")
 
@@ -100,6 +113,8 @@ class GoogleAuthIn(Model):
     # Only read when creating an account, as for an email sign-up.
     account_type: Literal["parent", "student"] = Field(default="parent", alias="accountType")
     birth_year: int | None = Field(default=None, ge=1900, le=2100, alias="birthYear")
+    age_confirmed: bool = Field(default=False, alias="ageConfirmed")
+    country: str | None = Field(default=None, pattern=r"^[A-Z]{2}$")
     device_name: str = Field(default="This device", max_length=60, alias="deviceName")
     install_id: str | None = Field(default=None, max_length=64, alias="installId")
 
@@ -177,6 +192,8 @@ class MeOut(Model):
     views: list[str] = Field(default_factory=list)
     # ISO 3166 two-letter code the person chose, e.g. "KH". None until asked.
     country: str | None = None
+    # False while a new account still has to open its confirmation link.
+    email_verified: bool = Field(default=True, alias="emailVerified")
 
 
 class ProfileIn(Model):

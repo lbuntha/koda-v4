@@ -223,7 +223,7 @@ export default function App() {
     return code ? { code } : loadRaceSeat() ? { resume: true } : null;
   });
   const [guestSignIn, setGuestSignIn] = useState(false);
-  const [entry, setEntry] = useState<"landing" | "signIn" | "signUp">(firstEntry);
+  const [entry, setEntry] = useState<"landing" | "signIn" | "signUp" | "childCode">(firstEntry);
   /** A Trace item is open (writing or colouring): like a book, it takes the phone's whole screen. */
   const [tracePlaying, setTracePlaying] = useState(false);
   /* A book or collection to open once Learn shows it — a Today pick on Home. */
@@ -1210,12 +1210,19 @@ export default function App() {
 
   if (!session) {
     if (entry === "landing") {
-      return <LandingPage onStart={() => setEntry("signUp")} onSignIn={() => setEntry("signIn")} />;
+      return (
+        <LandingPage
+          onStart={() => setEntry("signUp")}
+          onSignIn={() => setEntry("signIn")}
+          onChildCode={() => setEntry("childCode")}
+        />
+      );
     }
     return (
       <SignInScreen
         key={entry}
         initialMode={entry === "signUp" ? "signUp" : "signIn"}
+        initialMethod={entry === "childCode" ? "childCode" : "email"}
         onBack={() => setEntry("landing")}
       />
     );
@@ -1996,12 +2003,8 @@ export default function App() {
           key={session.learnerId}
           learner={session.learnerId}
           name={session.learnerName || (session.role === "student" ? session.displayName : undefined)}
-          seed={session.avatarSeed}
-          room={homeView.room}
           canStudy={!outsideHours && !capSpent}
-          onSavePicture={async seed => { await SessionAPI.updateAvatar(seed); }}
-          lessonTitle={lessonTitle}
-          onStart={startWorldStep}
+          onStartLesson={(levelNumber) => void startLesson(levelNumber)}
         />
       )}
 

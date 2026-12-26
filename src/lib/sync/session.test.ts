@@ -365,9 +365,27 @@ describe("email verification", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     const SessionAPI = await loadSession();
-    const session = await SessionAPI.verifyEmail("one-time-token");
-    expect(session.email).toBe("parent@example.com");
+    await SessionAPI.verifyEmail("one-time-token");
+    expect(SessionAPI.current()?.email).toBe("parent@example.com");
     expect(SessionAPI.current()?.refreshToken).toBe("verified-refresh");
+  });
+
+  it("only confirms the address on a device already in use", async () => {
+    localStorage.setItem("koda_session_v1", JSON.stringify(storedSession({ emailVerified: false })));
+    const fetchMock = vi.fn(async (url: string) => ({
+      ok: true,
+      status: 200,
+      json: async () => (String(url).endsWith("/auth/email/verify") ? { emailConfirmed: true } : { emailVerified: true }),
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const SessionAPI = await loadSession();
+    const before = SessionAPI.current()?.refreshToken;
+    await SessionAPI.verifyEmail("one-time-token");
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(JSON.parse(String(init.body))).toEqual({ token: "one-time-token", confirmOnly: true });
+    expect(SessionAPI.current()?.refreshToken).toBe(before);
+    expect(SessionAPI.current()?.emailVerified).toBe(true);
   });
 });
 
@@ -415,7 +433,7 @@ describe("Google sign-in", () => {
     const session = await SessionAPI.signInWithGoogle(
       "google-id-token",
       true,
-      "Sokha's family",
+      "parent",
     );
 
     const exchange = fetchMock.mock.calls[0];
@@ -423,7 +441,8 @@ describe("Google sign-in", () => {
     expect(JSON.parse(String(exchange[1]?.body))).toMatchObject({
       credential: "google-id-token",
       createAccount: true,
-      familyName: "Sokha's family",
+      accountType: "parent",
+      ageConfirmed: true,
     });
     expect(session.email).toBe("parent@gmail.com");
     expect(SessionAPI.current()?.refreshToken).toBe("google-refresh");

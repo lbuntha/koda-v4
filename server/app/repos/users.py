@@ -254,6 +254,23 @@ async def set_password(db: AsyncIOMotorDatabase, user_id: str, password_hash: st
     return result.matched_count == 1
 
 
+async def drop_password(db: AsyncIOMotorDatabase, user_id: str) -> None:
+    """Leave the account with no password; Google or a reset link still opens it."""
+    await db.users.update_one({"_id": user_id}, {"$set": {"passwordHash": None, "updatedAt": now()}})
+
+
+async def confirm_email(db: AsyncIOMotorDatabase, user_id: str) -> None:
+    """Mark the address proved by something other than its own link."""
+    timestamp = now()
+    await db.users.update_one(
+        {"_id": user_id, "emailVerifiedAt": None},
+        {
+            "$set": {"emailVerifiedAt": timestamp, "updatedAt": timestamp},
+            "$unset": {"verificationTokenHash": "", "verificationExpiresAt": ""},
+        },
+    )
+
+
 async def set_verification_token(
     db: AsyncIOMotorDatabase, user_id: str, token_hash: str, expires_at: datetime
 ) -> None:

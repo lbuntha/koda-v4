@@ -2,20 +2,10 @@
   "meeting": {
     "named": "Hi, {name}!",
     "hello": "Hello!",
-    "welcome": "I’m Koda. Let’s learn and play together!",
-    "picture": "Choose my profile picture",
-    "meet": "Meet Koda",
-    "choose": "Who will be your buddy?",
-    "next": "Show me around",
-    "tour": "Let’s explore!",
-    "desk": "Open Today’s Plan to study with me at the desk.",
-    "plan": "Find your lessons in Today’s Plan.",
-    "mat": "Tap the play mat when it’s time for a game.",
-    "play": "We can play a game when it’s break time.",
-    "first": "Let’s try {title} together.",
-    "start": "Start lesson",
-    "explore": "Go to Home",
-    "skip": "Skip intro"
+    "welcome": "I'm Koda. Let's play!",
+    "choose": "Who comes with you?",
+    "go": "Let's go!",
+    "skip": "Skip"
   },
   "companion": {
     "thanks": "Thanks, Koda!",
@@ -575,8 +565,6 @@
     }
   },
   "signIn": {
-    "headline": "Learning that grows with your child",
-    "tagline": "Math, reading and writing practice, with progress you can see.",
     "offline": "Works offline after sign-in"
   },
   "account": {
@@ -589,11 +577,6 @@
     "continueWithGoogle": "Continue with Google",
     "googleUnavailable": "Google sign-in didn't load. Check your connection, or use email below.",
     "orEmail": "or use email",
-    "whoFor": "Who is this account for",
-    "forChildren": "For my children",
-    "forMyself": "For myself",
-    "forChildrenNote": "You add each child, and set their goals and limits.",
-    "forMyselfNote": "Your own space. You set your own goal and limits.",
     "childCode": "Child code",
     "childCodeNote": "Ask your parent for the 8-letter code. It works once, for 15 minutes.",
     "email": "Email",
@@ -602,8 +585,6 @@
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "resetSent": "If {email} has an account, we sent a reset link. It works once, for 30 minutes.",
-    "familyName": "Family or group name",
-    "familyNamePlaceholder": "My family, Class 2B, Grandma's house",
     "defaultFamilyName": "My family",
     "defaultStudentSpace": "My learning space",
     "useChildCode": "Signing in a child? Use a child code",
@@ -629,12 +610,25 @@
       "offlineShort": "Can't connect. Try again in a moment.",
       "offlineSaved": "Can't connect right now. Your work is saved on this device.",
       "googleOffline": "Google sign-in needs the internet. Your work is still saved on this device.",
-      "firstMessage": "We couldn't send the email. Check the address and try again.",
-      "birthYear": "Choose the year you were born first."
+      "firstMessage": "We couldn't send the email. Check the address and try again."
     },
-    "birthYear": "Year you were born",
-    "birthYearPick": "Choose a year",
-    "birthYearNote": "Accounts are for people 15 and older. Under 15? Ask a parent to add you: you'll sign in with a child code."
+    "signInTitle": "Welcome back",
+    "signUpTitle": "Make your account",
+    "signUpBody": "For parents. It takes less than a minute.",
+    "signUpSelfBody": "For learning on your own.",
+    "codeTitle": "Type your child code",
+    "useEmail": "Use email",
+    "ageLine": "By continuing, you confirm you are 15 or older.",
+    "learnMyself": "I want to learn myself",
+    "forMyChild": "I am a parent",
+    "haveAccount": "I already have an account",
+    "newHere": "New here? Create an account",
+    "confirm": {
+      "title": "Confirm your email",
+      "body": "Open the link we sent to {email}. Then we can send you progress emails.",
+      "sent": "We sent a new link to {email}. Check your spam folder too.",
+      "again": "Send it again"
+    }
   },
   "install": {
     "button": "Add to home screen",
@@ -2454,7 +2448,9 @@
     "askGrownUp": "Ask a grown‑up",
     "unlock": "Unlock",
     "opening": "Opening {name} needs the family PIN.",
-    "thisAccount": "This account needs the family PIN."
+    "thisAccount": "This account needs the family PIN.",
+    "typed": "{count} of 4 numbers",
+    "erase": "Erase"
   },
   "overview": {
     "title": "Your children",
@@ -7202,123 +7198,57 @@
     "offline": "You're offline. Connect to the internet to add a child, then try again.",
     "somethingWrong": "Something went wrong. Please try again.",
     "child": {
-      "title": "Add your child",
-      "body": "It takes a minute. You can add more children later.",
+      "title": "Who is learning?",
       "name": "Child's name",
       "namePlaceholder": "e.g. Dara",
       "grade": "What grade are they in?",
       "gradeFor": "What grade is {name} in?",
-      "gradeWhy": "So we can pick lessons at the right level.",
-      "year": "What year was your child born?",
-      "yearFor": "What year was {name} born?",
-      "yearWhy": "We use it to suggest the grade. You can change the grade below.",
-      "yearPick": "Choose a year"
-    },
-    "where": {
-      "title": "Where will {name} learn?",
-      "body": "You can change this any time.",
-      "here": "On this phone or tablet",
-      "hereBody": "{name} learns here. A parent PIN keeps your settings safe.",
-      "own": "On their own device",
-      "ownBody": "Scan a code on {name}'s phone or tablet. No email or password needed."
+      "older": "7 to 12"
     },
     "pin": {
-      "title": "Set a parent PIN",
-      "body": "You'll type this PIN to get back to your parent settings from {name}'s screen.",
-      "new": "New PIN",
-      "again": "Type it again",
+      "title": "Choose a parent PIN",
+      "body": "4 numbers. They keep your page safe while {name} plays.",
       "save": "Save PIN"
     },
     "code": {
       "title": "Connect {name}'s device",
-      "body": "On {name}'s device, scan this with the camera. Or open Koda, tap \"Use a child code\" and type the code.",
+      "body": "On {name}'s device, scan this with the camera. Or open Koda, tap \"I have a child code\" and type the code.",
       "qrLabel": "Sign-in code for {name}",
       "orType": "Or type this code",
       "share": "Share",
       "message": "Open Koda on {name}'s device: {link} (or enter the code {code})"
     },
-    "alerts": {
-      "title": "Hear how {name} is doing",
-      "body": "Get a note when {name} finishes lessons and earns badges.",
-      "push": "Alerts on this phone",
-      "pushBody": "A notification when there's news.",
-      "pushDenied": "Notifications are blocked. You can allow them in your browser settings.",
-      "pushUnavailable": "This device can't show alerts right now. You can still get emails.",
-      "turnOn": "Turn on",
-      "on": "On",
-      "email": "Progress emails",
-      "emailVerify": "Confirm {email} to start getting them."
-    },
     "done": {
-      "title": "All set!",
-      "bodyHere": "{name} is ready to learn on this device.",
-      "bodyOwn": "{name}'s device is ready once the code is scanned. You'll find the code again on the Children page.",
-      "start": "Start {name}'s learning",
       "another": "Add another child",
-      "dashboard": "Go to my dashboard"
+      "dashboard": "Go to my page"
+    },
+    "ready": {
+      "title": "It's {name}'s turn!",
+      "body": "Give this device to {name}. Koda is waiting.",
+      "start": "Let's go",
+      "own": "{name} has another device"
     }
   },
   "landing": {
     "start": "Start free",
+    "childCode": "I have a child code",
+    "city": "Koda City",
     "hero": {
-      "eyebrow": "A new way to learn, made for the AI era",
-      "title": "Help your child read and write Khmer",
-      "body": "Fun Khmer lessons for kids who grow up with English — in Cambodia or anywhere in the world. Math and English reading too.",
+      "title": "Help your child read, write and count",
       "free": "Free for 3 months"
     },
-    "path": {
-      "title": "Khmer, step by step",
-      "letters": "Letters",
-      "lettersBody": "Learn each letter by sound and shape.",
-      "words": "Words",
-      "wordsBody": "Join letters into first words.",
-      "read": "Read",
-      "readBody": "Read short picture books aloud.",
-      "write": "Write",
-      "writeBody": "Trace and write with a finger."
+    "see": {
+      "title": "See inside Koda City",
+      "library": "Read books in the library",
+      "house": "Earn coins by learning, build a house"
     },
-    "showcase": {
-      "title": "See how Koda works",
-      "subtitle": "A few minutes a day, from first letter to weekly report.",
-      "steps": {
-        "plan": "A short plan every day",
-        "read": "Read in Khmer, then answer",
-        "stuck": "Stuck? Koda gives an idea",
-        "trace": "Write each letter by hand",
-        "play": "Stars and streaks keep them going",
-        "report": "You get a reminder and a weekly report"
-      },
-      "ui": {
-        "hi": "Hi Mia!",
-        "today": "Today",
-        "letters": "Letters",
-        "read": "Read",
-        "book": "Picture book",
-        "math": "Math",
-        "buildWord": "Build the word",
-        "idea": "Koda's idea",
-        "ideaText": "Say {word} slowly. Which sound comes after {first}?",
-        "trace": "Trace the letter",
-        "niceWork": "Nice writing!",
-        "complete": "Lesson complete!",
-        "points": {
-          "one": "+{count} point",
-          "other": "+{count} points"
-        },
-        "days": {
-          "one": "{count} day",
-          "other": "{count} days"
-        },
-        "streak": "Streak",
-        "weekPoints": "Points this week",
-        "first": "#1 with your buddies",
-        "reminderMeta": "Koda · 17:00",
-        "reminder": "Time for Mia's 15 minutes of learning",
-        "week": "Mia's week",
-        "daysLabel": "days",
-        "minutes": "minutes",
-        "practise": "Practise next"
-      }
+    "report": {
+      "title": "You see how it goes",
+      "body": "A short report every week.",
+      "reading": "Reading",
+      "math": "Math",
+      "writing": "Writing",
+      "example": "Example report"
     },
     "worries": {
       "title": "Made for Khmer families everywhere",
@@ -7339,27 +7269,7 @@
         "a": "Lessons feel like games — stars, books and tracing — so kids want to come back."
       }
     },
-    "safe": {
-      "title": "A smart helper, healthy screen time",
-      "body": "A friendly AI helper guides every lesson. You decide how long and when your child plays, and Koda stops when time is up.",
-      "limit": "Daily time limit",
-      "hours": "Play hours you choose",
-      "offline": "Works offline",
-      "curriculum": "International curriculum — coming soon"
-    },
-    "cta": {
-      "title": "Ready to start?",
-      "body": "Create a parent account, add your child, and play the first lesson in minutes."
-    },
     "footer": {
-      "about": "Fun Khmer, math and English lessons for kids, with a simple report for parents.",
-      "learn": "Learn",
-      "khmer": "Khmer reading & writing",
-      "math": "Math",
-      "english": "English reading",
-      "parents": "For parents",
-      "report": "Daily progress report",
-      "screenTime": "Screen-time controls",
       "made": "Made in Cambodia, for Khmer families everywhere"
     }
   },

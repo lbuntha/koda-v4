@@ -13,16 +13,13 @@
 
 import React, { useState } from "react";
 import { Play, Sparkles } from "lucide-react";
-import { isUnlocked } from "../../curriculum";
 import type { SkillCatalogEntry } from "../../lib/skillCatalog";
-import { starterSkills } from "../../lib/starterSkills";
-import { premiumLocked } from "../../lib/premiumLessons";
-import { useSkillRegistrations } from "../../lib/skillRegistrationApi";
 import { themeSystem } from "../../lib/themeSystem";
 import { useT } from "../../lib/i18n";
 import { playSound } from "../../utils/audio";
 import { UISkillThumbnail } from "../ui";
 import type { Viewer } from "../../skills/viewer";
+import { useStarterSkills } from "./useStarterSkills";
 
 export interface StarterPicksProps {
   skills: SkillCatalogEntry[];
@@ -43,17 +40,10 @@ export const StarterPicks: React.FC<StarterPicksProps> = ({
   className = "",
 }) => {
   const { t } = useT();
-  const { register } = useSkillRegistrations();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const picks = starterSkills(skills, {
-    age: learnerAge,
-    canStart: (skill) =>
-      Boolean(skill.nextLesson) &&
-      isUnlocked(skill.nextLesson, completedLevels, viewer) &&
-      !premiumLocked({ skillId: skill.id, levelNumber: skill.nextLesson.levelNumber }),
-  });
+  const { picks, start: open } = useStarterSkills({ skills, viewer, learnerAge, completedLevels, onStartLesson });
   if (!picks.length) return null;
 
   const start = async (skill: SkillCatalogEntry) => {
@@ -62,14 +52,11 @@ export const StarterPicks: React.FC<StarterPicksProps> = ({
     setBusyId(skill.id);
     playSound("pop");
     try {
-      await register(skill.id);
+      await open(skill);
     } catch (err) {
       setError(err instanceof Error ? err.message : t("catalog.error.add"));
-      setBusyId(null);
-      return;
     }
     setBusyId(null);
-    onStartLesson(skill.nextLesson.levelNumber);
   };
 
   return (

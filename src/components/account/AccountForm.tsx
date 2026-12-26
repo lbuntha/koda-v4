@@ -1,11 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Eye, EyeOff, KeyRound, LogIn, MailCheck, RefreshCw, UserPlus } from "lucide-react";
-import { SvgMarkup, getSvgAsset } from "../../assets/svg";
-
-/* From the shared art library, so the same pictures can be reused elsewhere. */
-const familyIcon = getSvgAsset("kit-family") ?? "";
-const myselfIcon = getSvgAsset("kit-myself") ?? "";
-
+import { Eye, EyeOff, KeyRound, LogIn, Mail, MailCheck, RefreshCw, UserPlus } from "lucide-react";
 import { ApiError, SessionAPI, request } from "../../lib/sync";
 import { themeSystem } from "../../lib/themeSystem";
 import { playSound } from "../../utils/audio";
@@ -14,13 +8,7 @@ import { currentLanguage, useT } from "../../lib/i18n";
 export type AccountMode = "signIn" | "signUp";
 type SignupType = "parent" | "student";
 
-/** Accounts with an email are for people 15 and older; younger children get a child code from a parent. */
-export const MIN_ACCOUNT_AGE = 15;
-/** Birth years the sign-up form offers: 15 years ago back to 90. */
-export const accountYears = (now = new Date().getFullYear()): number[] =>
-  Array.from({ length: 76 }, (_, i) => now - MIN_ACCOUNT_AGE - i);
-const ACCOUNT_YEARS = accountYears();
-type LoginMethod = "email" | "childCode";
+export type LoginMethod = "email" | "childCode";
 
 /**
  * The 48px row, because this is the one screen a parent types a password into,
@@ -29,48 +17,10 @@ type LoginMethod = "email" | "childCode";
  */
 const field = themeSystem.field("md");
 
-const labelClass = "block text-sm font-bold text-ink mb-1.5";
+const quietLink =
+  "min-h-11 cursor-pointer px-3 text-sm font-bold text-violet-700 transition hover:underline disabled:opacity-60 dark:text-violet-300";
 
-/**
- * A segmented control: one track, the choices inside it.
- *
- * The two choices used to be separate pills sitting side by side, which reads as
- * two unrelated buttons — and stacking a second row of them under the first made
- * the top of the form four competing buttons before a single field. A shared
- * track says "pick one of these" without any of them shouting.
- */
-const Segmented: React.FC<{
-  label: string;
-  value: string;
-  options: readonly (readonly [string, string])[];
-  onChange: (value: string) => void;
-  size?: "md" | "sm";
-}> = ({ label, value, options, onChange, size = "md" }) => (
-  <div
-    role="tablist"
-    aria-label={label}
-    className="flex gap-1 rounded-xl bg-surface-muted p-1"
-  >
-    {options.map(([id, text]) => (
-      <button
-        key={id}
-        type="button"
-        role="tab"
-        aria-selected={value === id}
-        onClick={() => onChange(id)}
-        className={`flex-1 rounded-lg font-bold transition cursor-pointer ${
-          size === "sm" ? "py-1.5 text-xs" : "py-2 text-sm"
-        } ${
-          value === id
-            ? "bg-surface text-ink shadow-sm"
-            : "text-muted hover:text-ink"
-        }`}
-      >
-        {text}
-      </button>
-    ))}
-  </div>
-);
+const labelClass = "block text-sm font-bold text-ink mb-1.5";
 
 export interface AccountFormProps {
   /** Called after the session exists, so a screen can leave itself. */
@@ -78,6 +28,8 @@ export interface AccountFormProps {
   autoFocus?: boolean;
   /** Which tab opens first — "Start free" on the landing page opens Create account. */
   initialMode?: AccountMode;
+  /** "I have a child code" on the landing page opens the code field at once. */
+  initialMethod?: LoginMethod;
 }
 
 /**
@@ -106,7 +58,7 @@ function loadGoogleIdentity(): Promise<void> {
     script.addEventListener("error", () => reject(new Error("Google Identity Services could not load.")), { once: true });
     if (!existing) {
       script.id = GOOGLE_SCRIPT_ID;
-      script.src = "https://accounts.google.com/gsi/client";
+      script.src = `https://accounts.google.com/gsi/client?hl=${currentLanguage()}`;
       script.async = true;
       document.head.appendChild(script);
     }
@@ -317,13 +269,12 @@ const joinFromUrl = (): string | null => {
   }
 };
 
-export const AccountForm: React.FC<AccountFormProps> = ({ onSignedIn, autoFocus = false, initialMode = "signIn" }) => {
+export const AccountForm: React.FC<AccountFormProps> = ({ onSignedIn, autoFocus = false, initialMode = "signIn", initialMethod = "email" }) => {
   const googleConfigured = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim());
   const { t, tNodes, language } = useT();
   const [mode, setMode] = useState<AccountMode>(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [familyName, setFamilyName] = useState("");
   /*
    * Who is signing up: somebody setting Koda up for children, or somebody
    * learning on their own.
@@ -335,16 +286,16 @@ export const AccountForm: React.FC<AccountFormProps> = ({ onSignedIn, autoFocus 
    * a teenager. Settings → Your learning lets them skip ahead on day one.
    */
   const [signupType, setSignupType] = useState<SignupType>("parent");
-  /** Required to sign up: an account with an email is for someone 15 or older. */
-  const [birthYear, setBirthYear] = useState("");
   const [urlJoin] = useState(joinFromUrl);
-  const [loginMethod, setLoginMethod] = useState<LoginMethod>(urlJoin ? "childCode" : "email");
+  const [loginMethod, setLoginMethod] = useState<LoginMethod>(urlJoin ? "childCode" : initialMethod);
   const [joinCode, setJoinCode] = useState(urlJoin ?? "");
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [googleUnavailable, setGoogleUnavailable] = useState(false);
+  /** Sign-up shows Google alone first; the email fields open on asking, or when Google is not there. */
+  const [emailAsked, setEmailAsked] = useState(false);
   const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
   const [verificationSent, setVerificationSent] = useState(false);
 
@@ -441,16 +392,11 @@ export const AccountForm: React.FC<AccountFormProps> = ({ onSignedIn, autoFocus 
     setError(null);
     try {
       if (mode === "signUp") {
-        if (!birthYear) {
-          setError(t("account.error.birthYear"));
-          return;
-        }
         const result = await SessionAPI.signUp(
           email.trim(),
           password,
-          signupType === "parent" ? familyName.trim() || t("account.defaultFamilyName") : t("account.defaultStudentSpace"),
+          t(signupType === "parent" ? "account.defaultFamilyName" : "account.defaultStudentSpace"),
           signupType,
-          Number(birthYear),
         );
         if ("verificationRequired" in result) {
           setVerificationEmail(result.email);
@@ -489,18 +435,13 @@ export const AccountForm: React.FC<AccountFormProps> = ({ onSignedIn, autoFocus 
 
   const googleSignIn = async (credential: string) => {
     if (busy) return;
-    if (mode === "signUp" && !birthYear) {
-      setError(t("account.error.birthYear"));
-      return;
-    }
     setBusy(true);
     setError(null);
     try {
       await SessionAPI.signInWithGoogle(
         credential,
         mode === "signUp",
-        familyName.trim() || undefined,
-        mode === "signUp" ? { accountType: signupType, birthYear: Number(birthYear) } : undefined,
+        mode === "signUp" ? signupType : undefined,
       );
       playSound("pop");
       onSignedIn?.();
@@ -568,102 +509,28 @@ export const AccountForm: React.FC<AccountFormProps> = ({ onSignedIn, autoFocus 
     );
   }
 
+  const withCode = mode === "signIn" && loginMethod === "childCode";
+  const emailShown = mode === "signIn" || emailAsked || !googleConfigured || googleUnavailable;
+  const heading = mode === "signUp"
+    ? { title: t("account.signUpTitle"), body: t(signupType === "parent" ? "account.signUpBody" : "account.signUpSelfBody") }
+    : withCode
+      ? { title: t("account.codeTitle"), body: t("account.childCodeNote") }
+      : { title: t("account.signInTitle"), body: null };
+
   return (
     <div className="space-y-5">
-      <Segmented
-        label={t("account.label")}
-        value={mode}
-        options={[
-          ["signIn", t("account.signIn")],
-          ["signUp", t("account.createAccount")],
-        ]}
-        onChange={(v) => switchMode(v as AccountMode)}
-      />
+      <div>
+        <h1 className="text-2xl font-black leading-tight tracking-tight text-ink sm:text-3xl">{heading.title}</h1>
+        {heading.body && <p className="mt-1.5 text-base text-muted">{heading.body}</p>}
+      </div>
 
-      {/*
-       * Providers first, then the divider, then email.
-       *
-       * A parent who has a Google account is one tap from being in; putting that
-       * below the form makes them fill it in before noticing. Hidden for the
-       * child-code path, which is a different kind of credential entirely — a
-       * child on a shared tablet has no Google account to offer.
-       */}
-      {/* Hidden rather than unmounted on the child-code path: taking the
-          Google button out of the tree and putting it back rebuilds its iframe,
-          which is the same blink as re-rendering it on a tab switch. */}
-      {/* Who it is for and the birth year come before both ways in, Google and email:
-          each creates the account, and each needs them. */}
-      {mode === "signUp" && (
-        <div className="space-y-4">
-          /*
-           * "Who will learn?" as two picture cards rather than a toggle: the
-           * choice decides everything after it, so it gets the size of a
-           * decision, and a parent reads it before any field.
-           */
-          <div role="radiogroup" aria-label={t("account.whoFor")} className="grid grid-cols-2 gap-2.5">
-            {(
-              [
-                ["parent", familyIcon, t("account.forChildren"), t("account.forChildrenNote")],
-                ["student", myselfIcon, t("account.forMyself"), t("account.forMyselfNote")],
-              ] as const
-            ).map(([value, icon, label, note]) => {
-              const selected = signupType === value;
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  disabled={busy}
-                  onClick={() => {
-                    setSignupType(value as SignupType);
-                    playSound("pop");
-                  }}
-                  className={`flex flex-col items-start gap-2 rounded-2xl border-2 p-3 text-left transition ${
-                    selected
-                      ? "border-violet-500 bg-violet-50 dark:border-violet-400 dark:bg-violet-950/40"
-                      : "border-line bg-surface hover:border-violet-300"
-                  }`}
-                >
-                  {/* Drawn in the sidebar's icon style; dimmed until chosen. */}
-                  <span aria-hidden className={`block h-12 w-12 transition ${selected ? "" : "opacity-60 grayscale-[40%]"}`}>
-                    <SvgMarkup markup={icon} size="100%" />
-                  </span>
-                  <span className="text-sm font-black leading-tight text-ink">{label}</span>
-                  <span className="text-[11px] leading-snug text-muted">{note}</span>
-                </button>
-              );
-            })}
-          </div>
-          <div>
-            <label className={labelClass} htmlFor="account-birth-year">
-              {t("account.birthYear")}
-            </label>
-            <select
-              id="account-birth-year"
-              value={birthYear}
-              disabled={busy}
-              onChange={(e) => setBirthYear(e.target.value)}
-              className={field}
-            >
-              <option value="" disabled>
-                {t("account.birthYearPick")}
-              </option>
-              {ACCOUNT_YEARS.map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </select>
-            <p className="mt-1.5 text-xs leading-relaxed text-muted">{t("account.birthYearNote")}</p>
-          </div>
-        </div>
-      )}
-
+      {/* Google first: one tap from being in. Hidden, never unmounted, on the
+          child-code path — taking the button out of the tree and putting it
+          back rebuilds its iframe, which blinks. */}
       {googleConfigured && (
         <div
           data-google-block
-          className={`space-y-3 ${mode === "signIn" && loginMethod === "childCode" ? "hidden" : ""}`}
+          className={`space-y-3 ${withCode ? "hidden" : ""}`}
         >
           <GoogleSignInButton
             key={language}
@@ -681,18 +548,31 @@ export const AccountForm: React.FC<AccountFormProps> = ({ onSignedIn, autoFocus 
             </p>
           )}
 
-          {/* A labelled rule, so the two routes read as alternatives rather than
-              as steps one after the other. */}
-          <div className="flex items-center gap-3 pt-1">
-            <span className="h-px flex-1 bg-line" />
-            <span className="text-xs font-semibold text-muted">{t("account.orEmail")}</span>
-            <span className="h-px flex-1 bg-line" />
-          </div>
+          {emailShown ? (
+            <div className="flex items-center gap-3 pt-1">
+              <span className="h-px flex-1 bg-line" />
+              <span className="text-xs font-semibold text-muted">{t("account.orEmail")}</span>
+              <span className="h-px flex-1 bg-line" />
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setEmailAsked(true);
+                playSound("pop");
+              }}
+              className={themeSystem.button("secondary", "lg", "w-full")}
+            >
+              <Mail />
+              {t("account.useEmail")}
+            </button>
+          )}
         </div>
       )}
 
       <form onSubmit={submit} className="space-y-4">
-        {mode === "signIn" && loginMethod === "childCode" ? (
+        {!emailShown ? null : withCode ? (
           <div>
             <label className={labelClass} htmlFor="account-join-code">
               {t("account.childCode")}
@@ -711,9 +591,6 @@ export const AccountForm: React.FC<AccountFormProps> = ({ onSignedIn, autoFocus 
               onChange={(e) => setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z2-9]/g, ""))}
               className={`${field} font-mono tracking-[0.25em] uppercase`}
             />
-            <p className="mt-1.5 text-xs leading-relaxed text-muted">
-              {t("account.childCodeNote")}
-            </p>
           </div>
         ) : <div>
           <label className={labelClass} htmlFor="account-email">
@@ -734,7 +611,7 @@ export const AccountForm: React.FC<AccountFormProps> = ({ onSignedIn, autoFocus 
           />
         </div>}
 
-        {!(mode === "signIn" && loginMethod === "childCode") && <div>
+        {emailShown && !withCode && <div>
           {/* The reset link belongs on the password's own row: it is where every
               other product puts it, so it is where a parent looks — and it was
               previously an 11px sentence stranded between the field and the
@@ -786,44 +663,13 @@ export const AccountForm: React.FC<AccountFormProps> = ({ onSignedIn, autoFocus 
           </p>
         )}
 
-        {mode === "signUp" && signupType === "parent" && (
-          <div>
-            {/*
-             * "Family" is not everybody.
-             *
-             * The account holds the children's accounts — which for a tutor is a
-             * group, for a grandparent is not their household, and for one adult
-             * with one child is barely a name at all. The field was already
-             * optional in code (it falls back to "My family"), but the form gave
-             * no sign of that: a required-looking box asking for something a
-             * person may not have is where a signup gets abandoned.
-             */}
-            <div className="flex items-baseline justify-between gap-3 mb-1.5">
-              <label className="block text-sm font-bold text-ink" htmlFor="account-family">
-                {t("account.familyName")}
-              </label>
-              <span className="text-xs font-semibold text-muted">{t("common.optional")}</span>
-            </div>
-            <input
-              id="account-family"
-              type="text"
-              maxLength={60}
-              value={familyName}
-              disabled={busy}
-              placeholder={t("account.familyNamePlaceholder")}
-              onChange={(e) => setFamilyName(e.target.value)}
-              className={field}
-            />
-          </div>
-        )}
-
         {error && (
           <p role="alert" className={themeSystem.flash("error", "text-sm")}>
             {error}
           </p>
         )}
 
-        <button
+        {emailShown && <button
           type="submit"
           disabled={busy}
           className={themeSystem.button("primary", "lg", "w-full")}
@@ -836,31 +682,51 @@ export const AccountForm: React.FC<AccountFormProps> = ({ onSignedIn, autoFocus 
               : loginMethod === "childCode"
                 ? t("account.joinDevice")
                 : t("account.signIn")}
-        </button>
+        </button>}
 
-        {/*
-         * The child-code route, offered as a sentence rather than a tab.
-         *
-         * It used to be half of a segmented control at the top, which gave a
-         * minority path equal billing with the one nearly everybody takes — and
-         * stacked a third row of switches above the first field. A parent signing
-         * in with email never has to read it; a child handed a code finds it
-         * exactly where they would look for something unusual.
-         */}
-        {mode === "signIn" && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              setLoginMethod(loginMethod === "email" ? "childCode" : "email");
-              setError(null);
-              playSound("pop");
-            }}
-            className="w-full text-center text-sm font-semibold text-muted hover:text-ink transition cursor-pointer disabled:opacity-60"
-          >
-            {loginMethod === "email" ? t("account.useChildCode") : t("account.backToEmail")}
-          </button>
+        {mode === "signUp" && (
+          <p className="text-center text-sm text-muted">{t("account.ageLine")}</p>
         )}
+
+        <div className="flex flex-col items-center gap-1 border-t border-line pt-3">
+          {mode === "signUp" ? (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setSignupType(signupType === "parent" ? "student" : "parent");
+                setError(null);
+                playSound("pop");
+              }}
+              className={quietLink}
+            >
+              {t(signupType === "parent" ? "account.learnMyself" : "account.forMyChild")}
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setLoginMethod(withCode ? "email" : "childCode");
+                setError(null);
+                playSound("pop");
+              }}
+              className={quietLink}
+            >
+              {withCode ? t("account.backToEmail") : t("account.useChildCode")}
+            </button>
+          )}
+          {!withCode && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => switchMode(mode === "signUp" ? "signIn" : "signUp")}
+              className={quietLink}
+            >
+              {t(mode === "signUp" ? "account.haveAccount" : "account.newHere")}
+            </button>
+          )}
+        </div>
       </form>
     </div>
   );

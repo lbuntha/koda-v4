@@ -108,6 +108,14 @@ export function cachedChildrenOverview(userId: string): StoredOverview | null {
   }
 }
 
+/** A child was added or changed on this device: whoever shows the family asks again. */
+const changed = new Set<() => void>();
+export const subscribeFamilyChanged = (listener: () => void): (() => void) => {
+  changed.add(listener);
+  return () => void changed.delete(listener);
+};
+export const familyChanged = (): void => changed.forEach((listener) => listener());
+
 export async function refreshChildrenOverview(userId: string, now = Date.now()): Promise<StoredOverview> {
   const payload = await request<unknown>("/learners/overview", { token: await accessToken() });
   if (!isChildrenOverview(payload)) {

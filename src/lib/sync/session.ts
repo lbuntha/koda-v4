@@ -1,4 +1,5 @@
 import { ApiError, request } from "./api";
+import { guessCountry } from "../countries";
 import { describeThisDevice } from "../thisDevice";
 
 /**
@@ -62,6 +63,8 @@ export interface Session {
   learnerBirthYear?: number;
   /** ISO two-letter country the person chose; absent until asked. */
   country?: string;
+  /** False while a new account has not opened its confirmation link. */
+  emailVerified?: boolean;
   avatarSeed?: string;
   /** ISO timestamp this account first existed. Drawn as "Joined August 2026". */
   joinedAt?: string;
@@ -102,6 +105,7 @@ interface MeOut {
   learnerName: string | null;
   learnerBirthYear: number | null;
   country?: string | null;
+  emailVerified?: boolean;
   permissions?: string[];
   joinedAt?: string | null;
   views?: string[];
@@ -277,6 +281,8 @@ async function performRefresh(): Promise<Session | null> {
       learnerId: current.learnerId,
       learnerName: current.learnerName,
       learnerBirthYear: current.learnerBirthYear,
+      country: current.country,
+      emailVerified: current.emailVerified,
       avatarSeed: current.avatarSeed,
       joinedAt: current.joinedAt,
     });
@@ -455,6 +461,7 @@ function mergeProfile(session: Session, me: MeOut): Session {
     learnerName: me.learnerName ?? session.learnerName,
     learnerBirthYear: me.learnerBirthYear === null ? undefined : me.learnerBirthYear ?? session.learnerBirthYear,
     country: me.country ?? session.country,
+    emailVerified: me.emailVerified ?? session.emailVerified,
     avatarSeed: me.avatarSeed ?? session.avatarSeed,
     role: me.role,
     platformRole: me.platformRole,
@@ -538,6 +545,9 @@ async function verify(): Promise<boolean> {
   }
 }
 
+/** What sign-up knows without asking: the form's own "15 or older" line, and the device's country. */
+const newPerson = () => ({ ageConfirmed: true, country: guessCountry() ?? undefined });
+
 export const SessionAPI = {
   current: (): Session | null => current,
 
@@ -559,11 +569,10 @@ export const SessionAPI = {
     password: string,
     familyName: string,
     accountType: "parent" | "student" = "parent",
-    birthYear?: number,
   ): Promise<Session | EmailVerificationPending> {
     const result = await request<TokenPair | EmailVerificationPending>("/auth/signup", {
       method: "POST",
-      body: { email, password, familyName, accountType, birthYear, deviceName: deviceName(), installId: installId() },
+      body: { email, password, familyName, accountType, ...newPerson(), deviceName: deviceName(), installId: installId() },
     });
     if ("verificationRequired" in result) return result;
     const session = fromPair(result, { email, familyName });
@@ -578,14 +587,24 @@ export const SessionAPI = {
     });
   },
 
-  async verifyEmail(token: string): Promise<Session> {
+  /**
+   * Spend an emailed confirmation link. A device already in use only confirms
+   * the address: on a phone a child is learning on, the parent's link must not
+   * swap the child's session for the parent's.
+   */
+  async verifyEmail(token: string): Promise<void> {
+    if (current) {
+      await request("/auth/email/verify", { method: "POST", body: { token, confirmOnly: true } });
+      if (current) store({ ...current, emailVerified: true });
+      return;
+    }
     const pair = await request<TokenPair>("/auth/email/verify", {
       method: "POST",
       body: { token, deviceName: deviceName(), installId: installId() },
     });
     const session = fromPair(pair);
     activate(session);
-    return loadProfile(session);
+    await loadProfile(session);
   },
 
   async signIn(email: string, password: string): Promise<Session> {
@@ -601,16 +620,14 @@ export const SessionAPI = {
   async signInWithGoogle(
     credential: string,
     createAccount: boolean,
-    familyName?: string,
-    newAccount?: { accountType: "parent" | "student"; birthYear?: number },
+    accountType?: "parent" | "student",
   ): Promise<Session> {
     const pair = await request<TokenPair>("/auth/google", {
       method: "POST",
       body: {
         credential,
         createAccount,
-        familyName,
-        ...newAccount,
+        ...(accountType && { accountType, ...newPerson() }),
         deviceName: deviceName(),
         installId: installId(),
       },

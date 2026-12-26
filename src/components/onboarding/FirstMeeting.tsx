@@ -1,82 +1,111 @@
-import { useState, useSyncExternalStore } from "react";
-import { BookOpen, Gamepad2, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { avatarGroups, avatarName } from "../../lib/avatars";
+import { guessCountry } from "../../lib/countries";
 import { useT } from "../../lib/i18n";
 import { saveCompanion } from "../../lib/companionProfile";
 import { availableCharacters, useShopTick } from "../../lib/shop";
+import { useSession } from "../../lib/sync";
 import { useKodaAvatar } from "../../lib/useKodaAvatar";
-import { localDayOf } from "../../lib/learning/learningLog";
-import { storedPlanFor, TodayPlanStore, type PlanStep } from "../../lib/todayPlan";
-import { KodaAvatarChoices, KODA_AVATAR_TINTS } from "../KodaAvatarChoices";
+import { useSkillCatalog } from "../../lib/useSkillCatalog";
+import { playSound } from "../../utils/audio";
+import { KodaFace } from "../KodaFace";
 import { KodaVoiceAvatar } from "../KodaVoiceAvatar";
-import { AvatarPickerModal } from "../account/AvatarPickerModal";
-import { UIButton, UIModal } from "../ui";
+import { useStarterSkills } from "../learn/useStarterSkills";
+import { UIButton } from "../ui";
+import { CityStage } from "./CityStage";
 
 interface Props {
   learner: string;
   name?: string;
-  seed?: string;
-  room: boolean;
   canStudy: boolean;
-  onSavePicture(seed: string): Promise<void>;
-  lessonTitle(ref: string): string | undefined;
-  onStart(step: PlanStep): void;
+  onStartLesson(levelNumber: number): void;
 }
 
-export function FirstMeeting({ learner, name, seed, room, canStudy, onSavePicture, lessonTitle, onStart }: Props) {
-  const { t } = useT();
+/** A child meeting Koda has finished nothing yet. */
+const NOTHING_DONE: Record<number, number> = {};
+
+/**
+ * A child's first two screens, in Koda City: Koda says hello, the child picks
+ * who comes along, and the first lesson opens. One line and one big button at
+ * a time; no tour, the first lesson shows how Koda works.
+ */
+export function FirstMeeting({ learner, name, canStudy, onStartLesson }: Props) {
+  const { t, language } = useT();
+  const country = useSession()?.country ?? guessCountry();
   const current = useKodaAvatar();
   useShopTick();
-  const choices = availableCharacters(learner);
+  const available = availableCharacters(learner);
+  const choices = avatarGroups(available, country).flatMap((group) => group.avatars);
   const [picked, choose] = useState<typeof current>();
-  const choice = picked && choices.includes(picked) ? picked : current;
-  const [page, show] = useState<"hello" | "picture" | "choose" | "tour">("hello");
-  useSyncExternalStore(TodayPlanStore.subscribe, TodayPlanStore.version);
-  const plan = page === "tour" && canStudy ? storedPlanFor(learner, localDayOf(new Date())) : null;
-  const first = plan?.steps.find(step => step.kind === "new" && step.ref && lessonTitle(step.ref));
-  const title = first?.ref && lessonTitle(first.ref);
-  const skip = () => saveCompanion(learner, page === "tour" ? choice : current, "skipped");
-  const next = () => {
-    if (page === "hello") return show("choose");
-    if (page === "choose") return show("tour");
-    saveCompanion(learner, choice, "completed");
-    if (first && title) onStart(first);
-  };
+  const choice = picked && available.includes(picked) ? picked : current;
+  const [page, show] = useState<"hello" | "choose">("hello");
+  const { skills, viewer } = useSkillCatalog(NOTHING_DONE);
+  const { picks: [first], start } = useStarterSkills({
+    skills, viewer, learnerAge: viewer.age, completedLevels: NOTHING_DONE, onStartLesson,
+  });
 
-  if (page === "picture") return (
-    <AvatarPickerModal isOpen currentSeed={seed} onClose={() => show("hello")} onSave={onSavePicture} />
-  );
-  const heading = page === "hello"
-    ? name?.trim() ? t("meeting.named", { name: name.trim() }) : t("meeting.hello")
-    : t(page === "choose" ? "meeting.choose" : "meeting.tour");
+  const next = () => {
+    playSound("pop");
+    if (page === "hello") return show("choose");
+    saveCompanion(learner, choice, "completed");
+    // Refused or offline: Home is open behind this, with the same lessons to start.
+    if (canStudy && first) void start(first).catch(() => undefined);
+  };
+  const heading = page === "choose" ? t("meeting.choose")
+    : name?.trim() ? t("meeting.named", { name: name.trim() }) : t("meeting.hello");
+
   return (
-    <UIModal isOpen title={heading} tone="plain" onClose={skip} footer={
-      <>
-        <UIButton variant="ghost" onClick={skip}>{t("meeting.skip")}</UIButton>
-        <UIButton variant="primary" onClick={next}>
-          {page === "hello" ? t("meeting.meet") : page === "choose" ? t("meeting.next")
-            : title ? t("meeting.start") : t("meeting.explore")}
-        </UIButton>
-      </>
-    }>
-      <div className="space-y-4 text-center text-body">
-        <div className={`grid place-items-center rounded-3xl py-2 ${KODA_AVATAR_TINTS[choice]}`}>
-          <KodaVoiceAvatar avatar={choice} state={page === "hello" ? "waving" : page === "choose" ? "listening" : "celebrating"}
-            size={page === "hello" ? 168 : 108} />
+    <div role="dialog" aria-modal="true" aria-label={heading} className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-[#bde4fb]">
+      <CityStage empty className="!fixed" />
+      <div className="relative mx-auto flex w-full max-w-2xl flex-1 flex-col items-center px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
+        <button
+          type="button"
+          onClick={() => saveCompanion(learner, current, "skipped")}
+          className="koda-glass koda-press min-h-11 cursor-pointer self-end rounded-2xl px-4 text-sm font-bold text-slate-800"
+        >
+          {t("meeting.skip")}
+        </button>
+
+        <div className="koda-glass-strong mt-3 rounded-3xl px-6 py-4 text-center" aria-live="polite">
+          <h1 className="text-2xl font-black leading-tight !text-slate-900 sm:text-3xl">{heading}</h1>
+          <p className="mt-1 text-lg font-bold text-slate-700">
+            {page === "hello" ? t("meeting.welcome") : avatarName(choice, language)}
+          </p>
         </div>
-        {page === "hello" && <>
-          <p className="text-lg font-semibold text-ink">{t("meeting.welcome")}</p>
-          <UIButton variant="secondary" size="sm" onClick={() => show("picture")}>{t("meeting.picture")}</UIButton>
-        </>}
-        {page === "choose" && <KodaAvatarChoices choices={choices} value={choice} onChange={choose} />}
-        {page === "tour" && <div className="space-y-3 text-left" aria-live="polite">
-          <p className="flex items-center gap-3"><BookOpen className="size-6 shrink-0" aria-hidden />
-            {t(room ? "meeting.desk" : "meeting.plan")}</p>
-          <p className="flex items-center gap-3"><Gamepad2 className="size-6 shrink-0" aria-hidden />
-            {t(room ? "meeting.mat" : "meeting.play")}</p>
-          {title && <p className="flex items-center gap-3 rounded-2xl bg-surface p-3 font-bold text-ink">
-            <Sparkles className="size-6 shrink-0" aria-hidden />{t("meeting.first", { title })}</p>}
-        </div>}
+
+        <div className="grid min-h-40 flex-1 place-items-end pb-2">
+          <KodaVoiceAvatar avatar={choice} state={page === "hello" ? "waving" : "celebrating"} size="clamp(10rem, 34dvh, 22rem)" />
+        </div>
+
+        <div className={`w-full max-w-lg ${page === "choose" ? "koda-glass-strong rounded-[2rem] p-3 sm:p-4" : ""}`}>
+          {page === "choose" && (
+            <fieldset className="mb-3 grid max-h-[11.5rem] grid-cols-4 gap-2 overflow-y-auto p-1 sm:grid-cols-6">
+              <legend className="sr-only">{heading}</legend>
+              {choices.map((avatar) => (
+                <label key={avatar} className="cursor-pointer">
+                  <input
+                    type="radio"
+                    name="first-buddy"
+                    className="peer sr-only"
+                    aria-label={avatarName(avatar, language)}
+                    checked={choice === avatar}
+                    onChange={() => {
+                      playSound("pop");
+                      choose(avatar);
+                    }}
+                  />
+                  <span className="grid aspect-square place-items-center overflow-hidden rounded-2xl border-[3px] border-transparent bg-white transition peer-checked:border-violet-600 peer-focus-visible:ring-4 peer-focus-visible:ring-violet-400">
+                    <KodaFace avatar={avatar} size={80} className="h-auto w-[88%]" />
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          )}
+          <UIButton variant="primary" size="lg" className="min-h-16 w-full !text-xl" onClick={next}>
+            {t("meeting.go")}
+          </UIButton>
+        </div>
       </div>
-    </UIModal>
+    </div>
   );
 }

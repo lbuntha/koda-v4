@@ -6,6 +6,7 @@ import { usePermissions, useSession } from "../../lib/sync";
 import {
   cachedChildrenOverview,
   refreshChildrenOverview,
+  subscribeFamilyChanged,
   isChildrenOverview,
   type ChildOverview,
   type StoredOverview,
@@ -116,7 +117,7 @@ export const ChildrenOverview: React.FC<{
     if (!isParent || !userId) return;
     let cancelled = false;
     setData(cachedChildrenOverview(userId));
-    void refreshChildrenOverview(userId)
+    const refresh = () => refreshChildrenOverview(userId)
       .then((fresh) => {
         if (cancelled) return;
         setData(fresh);
@@ -125,8 +126,11 @@ export const ChildrenOverview: React.FC<{
       .catch(() => {
         if (!cancelled) setStale(true);
       });
+    void refresh();
+    const stop = subscribeFamilyChanged(() => void refresh());
     return () => {
       cancelled = true;
+      stop();
     };
   }, [isParent, userId]);
 

@@ -37,13 +37,15 @@ export const VerifyEmailScreen: React.FC<VerifyEmailScreenProps> = ({ token, onD
     if (started.current) return;
     started.current = true;
 
+    // Off the address before it is spent: a new session can reload the app, and
+    // a reload that still carried the token told the parent it was used.
+    const link = window.location.href;
+    window.history.replaceState({}, "", "/");
     void SessionAPI.verifyEmail(token)
-      .then(() => {
-        window.history.replaceState({}, "", "/");
-        setVerified(true);
-      })
+      .then(() => setVerified(true))
       .catch((err: unknown) => {
         const problem = err as ApiError;
+        if (problem.isOffline) window.history.replaceState({}, "", link);
         setError(
           problem.isOffline
             ? translate("admin.verifyEmailScreen.noConnectionToTheDataService")
@@ -64,7 +66,7 @@ export const VerifyEmailScreen: React.FC<VerifyEmailScreenProps> = ({ token, onD
           )}
         </div>
         <div className="space-y-2">
-          <h1 className="font-mono text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-black tracking-tight text-ink">
             {busy ? translate("admin.verifyEmailScreen.verifyingYourEmail") : verified ? translate("admin.verifyEmailScreen.emailVerified") : translate("admin.verifyEmailScreen.linkNotAccepted")}
           </h1>
           <p className="mx-auto max-w-sm text-sm text-slate-500 dark:text-slate-400">

@@ -38,6 +38,7 @@ import { useTalentRows } from "./learn/useTalentRows";
 import { WhatsNew } from "./WhatsNew";
 import { DailyGoalBanner, streakLine } from "./DailyGoalBanner";
 import { ChildrenOverview } from "./account/ChildrenOverview";
+import { ConfirmEmailCard } from "./account/ConfirmEmailCard";
 import { SvgAsset } from "../assets/svg";
 import { useT } from "../lib/i18n";
 import { readPickFrom, shelfBundles, useTodayContext, useTodayPicks, writePickFrom } from "./learn/useToday";
@@ -1098,6 +1099,7 @@ export const Home: React.FC<HomeProps> = ({
             />
           </>
         )}
+        <ConfirmEmailCard />
         {/* A parent's first question, above their own path. Draws nothing for
             a child, or for a family with no children. */}
         <ChildrenOverview onOpenChild={onOpenChild} onAddChild={onAddChild} />

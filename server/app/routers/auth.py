@@ -17,6 +17,7 @@ from app.errors import BadRequest, Conflict, Forbidden, NotFound, Unauthorized
 from app.models.auth import (
     AvatarIn,
     AvatarOut,
+    EmailConfirmed,
     EmailVerificationIn,
     EmailVerificationPending,
     EmailVerificationResendIn,
@@ -301,9 +302,11 @@ async def _send_verification(db, user: dict) -> bool:
 MIN_ACCOUNT_AGE = 15
 
 
-def _check_birth_year(year: int | None) -> int:
-    """The birth year of someone creating an account: required, and 15 or older."""
+def _check_age(year: int | None, confirmed: bool) -> int | None:
+    """Someone creating an account is 15 or older: by their birth year, or by saying so."""
     if year is None:
+        if confirmed:
+            return None
         raise BadRequest("Choose the year you were born.", "birth_year_required")
     if now().year - year < MIN_ACCOUNT_AGE:
         raise BadRequest(
@@ -312,6 +315,21 @@ def _check_birth_year(year: int | None) -> int:
             "too_young",
         )
     return year
+
+
+async def _may_confirm_later(db) -> bool:
+    """Whether an account may be used before its email is confirmed."""
+    return await system_repo.value_of(db, "account.confirmEmailLater", True)
+
+
+def _is_unconfirmed(user: dict) -> bool:
+    """Missing means an account older than confirmation, which stays valid."""
+    return "emailVerifiedAt" in user and user["emailVerifiedAt"] is None
+
+
+def _account_facts(birth_year: int | None, country: str | None) -> dict:
+    """What sign-up learned about the person, without writing blanks."""
+    return {k: v for k, v in {"birthYear": birth_year, "country": country}.items() if v is not None}
 
 
 def _name_from_email(email: str) -> str:
@@ -408,7 +426,7 @@ async def signup(
     if not await system_repo.value_of(db, "account.signupOpen", True):
         raise Forbidden("This deployment is not accepting new accounts.", "signup_closed")
 
-    birth_year = _check_birth_year(body.birth_year)
+    birth_year = _check_age(body.birth_year, body.age_confirmed)
 
     if await users.by_email(db, body.email):
         raise Conflict("That email already has an account. Sign in instead.", "email_taken")
@@ -427,7 +445,7 @@ async def signup(
         display_name=_name_from_email(body.email) if body.account_type == "student" else None,
         email_verified=not verification_required,
     )
-    user = await users.update_account(db, user["_id"], {"birthYear": birth_year}) or user
+    user = await users.update_account(db, user["_id"], _account_facts(birth_year, body.country)) or user
     fallback_name = "My family" if body.account_type == "parent" else "My learning space"
     family_name = body.family_name or fallback_name
     family = await families.create(db, family_name, owner_id=user["_id"])
@@ -452,7 +470,8 @@ async def signup(
 
     if verification_required:
         sent = await _send_verification(db, user)
-        return EmailVerificationPending(email=body.email, emailSent=sent)
+        if not await _may_confirm_later(db):
+            return EmailVerificationPending(email=body.email, emailSent=sent)
 
     return await _issue(db, family["_id"], role, user_id=user["_id"],
                         learner_id=learner_id, device_name=body.device_name,
@@ -471,9 +490,7 @@ async def resend_verification(
     user = await users.by_email(db, body.email)
     if not user or user.get("status", "active") == "suspended":
         return
-    # Missing means a legacy account that predates verification and remains
-    # valid. A timestamp means it has already completed the flow.
-    if "emailVerifiedAt" not in user or user.get("emailVerifiedAt") is not None:
+    if not _is_unconfirmed(user):
         return
     await _send_verification(db, user)
 
@@ -481,7 +498,7 @@ async def resend_verification(
 @router.post("/email/verify")
 async def verify_email(
     body: EmailVerificationIn, db: Db, request: Request
-) -> TokenPair:
+) -> TokenPair | EmailConfirmed:
     await limiter.hit(db, "verify:token:ip", _caller(request), VERIFY_TOKEN_PER_IP)
     user = await users.verify_email_token(db, tokens.hash_refresh(body.token), now())
     if not user:
@@ -490,6 +507,8 @@ async def verify_email(
             "verification_invalid",
         )
     await limiter.clear(db, "verify:email", user["email"].lower())
+    if body.confirm_only:
+        return EmailConfirmed()
     await users.touch_login(db, user["_id"])
     return await _issue_for_user(
         db, user, device_name=body.device_name, install_id=body.install_id
@@ -509,7 +528,7 @@ async def login(body: LoginIn, db: Db, request: Request) -> TokenPair:
         raise Unauthorized("That email and password do not match.", "bad_credentials")
     if user.get("status", "active") == "suspended":
         raise Forbidden("This account is suspended. Contact an administrator.", "account_suspended")
-    if "emailVerifiedAt" in user and user.get("emailVerifiedAt") is None:
+    if _is_unconfirmed(user) and not await _may_confirm_later(db):
         raise Forbidden(
             "Verify your email before signing in. You can request a new link from the sign-in screen.",
             "email_not_verified",
@@ -572,12 +591,19 @@ async def google_auth(body: GoogleAuthIn, db: Db, request: Request) -> TokenPair
                     "That email already has a Koda account. Sign in with its password instead.",
                     "google_link_required",
                 )
+            unproved = _is_unconfirmed(user)
             linked = await users.link_google(db, user["_id"], str(subject))
             if not linked:
                 raise Conflict(
                     "That Koda account is already connected to another Google account.",
                     "google_identity_conflict",
                 )
+            if unproved:
+                # Whoever typed this address at sign-up never showed it was
+                # theirs; Google just showed whose it is. Their password and
+                # sessions end here, or a stranger could keep a way in.
+                await users.drop_password(db, user["_id"])
+                await devices.revoke_all_for_user(db, user["_id"])
         else:
             if not body.create_account:
                 raise NotFound(
@@ -589,7 +615,7 @@ async def google_auth(body: GoogleAuthIn, db: Db, request: Request) -> TokenPair
                     "This deployment is not accepting new accounts.", "signup_closed"
                 )
 
-            birth_year = _check_birth_year(body.birth_year)
+            birth_year = _check_age(body.birth_year, body.age_confirmed)
             student = body.account_type == "student"
             display_name = str(claims.get("name", "")).strip()[:80] or None
             user = await users.create(
@@ -599,7 +625,7 @@ async def google_auth(body: GoogleAuthIn, db: Db, request: Request) -> TokenPair
                 display_name=display_name or (_name_from_email(email) if student else None),
                 google_sub=str(subject),
             )
-            user = await users.update_account(db, user["_id"], {"birthYear": birth_year}) or user
+            user = await users.update_account(db, user["_id"], _account_facts(birth_year, body.country)) or user
             family = await families.create(
                 db,
                 body.family_name or ("My learning space" if student else "My family"),
@@ -684,6 +710,9 @@ async def reset_password(body: ResetIn, db: Db, request: Request) -> None:
     await users.set_password(db, user["_id"], passwords.hash_password(body.new_password))
     # Single use, and spent whether or not anything below it succeeds.
     await users.clear_reset_token(db, user["_id"])
+    # The link reached the mailbox, which is all a confirmation link proves.
+    if _is_unconfirmed(user):
+        await users.confirm_email(db, user["_id"])
     await devices.revoke_all_for_user(db, user["_id"])
 
 
@@ -804,6 +833,7 @@ async def me(p: CurrentPrincipal, db: Db) -> MeOut:
         learnerName=learner["displayName"] if learner else None,
         learnerBirthYear=learner.get("birthYear") if learner else None,
         country=user.get("country") if user else None,
+        emailVerified=not (user and _is_unconfirmed(user)),
         permissions=(
             p.permissions
             if p.permissions is not None

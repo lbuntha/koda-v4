@@ -1,4 +1,4 @@
-"""Password registrations prove mailbox ownership before receiving a session."""
+"""Confirming an email: before the first session, or later while the account works."""
 
 import re
 from datetime import UTC, datetime, timedelta
@@ -11,6 +11,13 @@ from app.settings import settings
 
 def enable_verification(monkeypatch) -> None:
     monkeypatch.setattr(settings(), "require_email_verification", True)
+
+
+async def confirm_first(db) -> None:
+    """The stricter switch: no session until the link is opened."""
+    await db.system_settings.update_one(
+        {"settingId": "account.confirmEmailLater"}, {"$set": {"value": False}}, upsert=True
+    )
 
 
 def capture_mail(monkeypatch) -> list[str]:
@@ -34,6 +41,7 @@ async def test_signup_waits_for_email_ownership_before_issuing_a_session(
     client, db, signup_body, monkeypatch
 ):
     enable_verification(monkeypatch)
+    await confirm_first(db)
     messages = capture_mail(monkeypatch)
 
     response = await client.post("/auth/signup", json=signup_body())
@@ -141,7 +149,7 @@ async def test_verified_google_identity_also_finishes_a_pending_password_account
 ):
     enable_verification(monkeypatch)
     capture_mail(monkeypatch)
-    await client.post("/auth/signup", json=signup_body(email="parent@gmail.com"))
+    signed_up = await client.post("/auth/signup", json=signup_body(email="parent@gmail.com"))
     monkeypatch.setattr(settings(), "google_client_id", "koda-web.apps.googleusercontent.com")
     monkeypatch.setattr(
         google_identity,
@@ -164,8 +172,43 @@ async def test_verified_google_identity_also_finishes_a_pending_password_account
     assert stored["emailVerifiedAt"] is not None
     assert "verificationTokenHash" not in stored
 
+    # The password was set by someone who never showed the address was theirs.
     password = await client.post(
         "/auth/login",
         json={"email": "parent@gmail.com", "password": "correct horse battery"},
     )
-    assert password.status_code == 200
+    assert password.status_code == 401
+    ended = await client.post("/auth/refresh", json={"refreshToken": signed_up.json()["refreshToken"]})
+    assert ended.status_code == 401
+
+
+async def test_a_new_parent_starts_at_once_and_confirms_later(client, db, signup_body, monkeypatch):
+    enable_verification(monkeypatch)
+    messages = capture_mail(monkeypatch)
+
+    signed_up = await client.post("/auth/signup", json=signup_body())
+    assert signed_up.status_code == 201, signed_up.text
+    auth = {"Authorization": f"Bearer {signed_up.json()['accessToken']}"}
+    assert (await client.get("/auth/me", headers=auth)).json()["emailVerified"] is False
+    again = await client.post(
+        "/auth/login", json={"email": "parent@example.com", "password": "correct horse battery"}
+    )
+    assert again.status_code == 200, again.text
+
+    # Opened on a phone that is already signed in: the address is proved, no session is issued.
+    confirmed = await client.post(
+        "/auth/email/verify", json={"token": token_from(messages[0]), "confirmOnly": True}
+    )
+    assert confirmed.json() == {"emailConfirmed": True}
+    assert (await client.get("/auth/me", headers=auth)).json()["emailVerified"] is True
+
+
+async def test_a_reset_link_also_confirms_the_address(client, db, signup_body, monkeypatch):
+    enable_verification(monkeypatch)
+    messages = capture_mail(monkeypatch)
+    await client.post("/auth/signup", json=signup_body())
+    await client.post("/auth/password/forgot", json={"email": "parent@example.com"})
+    token = re.search(r"/reset\?token=([^\s]+)", messages[-1]).group(1)
+    done = await client.post("/auth/password/reset", json={"token": token, "newPassword": "new horse"})
+    assert done.status_code == 204, done.text
+    assert (await users.by_email(db, "parent@example.com"))["emailVerifiedAt"] is not None

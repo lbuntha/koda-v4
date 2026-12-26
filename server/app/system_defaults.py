@@ -346,6 +346,18 @@ DEFAULT_SETTINGS: list[dict] = [
         "order": 50,
     },
     {
+        "settingId": "account.confirmEmailLater",
+        "group": "Accounts & sync",
+        "label": "Confirm email later",
+        "description": (
+            "On: a new parent starts at once and confirms their email when they can; Koda reminds them, "
+            "and sends no progress email until they do. Off: they must open the link before signing in."
+        ),
+        "type": "bool",
+        "value": True,
+        "order": 51,
+    },
+    {
         "settingId": "sync.enabled",
         "group": "Accounts & sync",
         "label": "Sync",

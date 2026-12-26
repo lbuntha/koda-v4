@@ -28,18 +28,10 @@ vi.mock("../../lib/familyPin", () => ({
   isWellFormed: (pin: string) => /^\d{4}$/.test(pin),
   FamilyPin: { set: (pin: string) => pinSet(pin), isSet: () => pinIsSet() },
 }));
-vi.mock("../../lib/push", () => ({
-  chooseNotification: vi.fn(),
-  enableNotifications: vi.fn(),
-  // Nothing to offer: the alerts step should step past itself.
-  notificationPreferences: async () => ({ enabled: false, kinds: [], emailEnabled: false }),
-  notificationsAreOn: () => false,
-  pushSupport: () => ({ state: "unsupported" }),
-}));
 vi.mock("../../utils/audio", () => ({ playSound: vi.fn() }));
 
 vi.mock("../../lib/learningGrade", () => ({ saveLearningGrade: vi.fn() }));
-vi.mock("../account/StudyRoutine", () => ({ LearningSetup: () => null }));
+vi.mock("./CityStage", () => ({ CityStage: () => null }));
 
 const { ParentSetup } = await import("./ParentSetup");
 
@@ -57,11 +49,11 @@ const addDaraInGrade1 = async () => {
   fireEvent.change(screen.getByLabelText("Child's name"), { target: { value: "Dara" } });
   fireEvent.click(screen.getByRole("button", { name: "Grade 1" }));
   fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-  await screen.findByText("Where will Dara learn?");
+  await screen.findByText("Choose a parent PIN");
 };
 
 describe("ParentSetup", () => {
-  it("needs a grade before it will add the child, and stores it as an age", async () => {
+  it("asks only a name and a grade, and stores the grade as an age", async () => {
     render(<ParentSetup onClose={vi.fn()} />);
     fireEvent.change(screen.getByLabelText("Child's name"), { target: { value: "Dara" } });
     expect((screen.getByRole("button", { name: "Continue" }) as HTMLButtonElement).disabled).toBe(true);
@@ -74,56 +66,55 @@ describe("ParentSetup", () => {
         body: { displayName: "Dara", birthYear: new Date().getFullYear() - 6 },
       }),
     );
+    expect(JSON.parse(localStorage.getItem("childSettingsl1")!).schoolGrade).toBe(1);
+    expect((await import("../../lib/learningGrade")).saveLearningGrade).toHaveBeenCalledWith("l1", 1);
     expect(localStorage.getItem("koda.parentSetup.seen.u1")).toBe("1");
   });
 
-  it("takes a birth year, which picks the grade and is stored as given", async () => {
+  it("opens the older grades on asking", () => {
     render(<ParentSetup onClose={vi.fn()} />);
-    const year = new Date().getFullYear() - 9;
-    fireEvent.change(screen.getByLabelText("Child's name"), { target: { value: "Dara" } });
-    fireEvent.change(screen.getByLabelText(/What year was Dara born/), { target: { value: String(year) } });
-    // Nine years old: Grade 4 is chosen for them, and can still be changed.
-    expect(screen.getByRole("button", { name: "Grade 4" }).getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(screen.getByRole("button", { name: "Grade 3" }));
-    request.mockResolvedValueOnce({ id: "l1", displayName: "Dara" });
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    await screen.findByText("Where will Dara learn?");
-    expect(JSON.parse(localStorage.getItem("childSettingsl1")!).schoolGrade).toBe(3);
-    expect((await import("../../lib/learningGrade")).saveLearningGrade).toHaveBeenCalledWith("l1", 3);
-    await waitFor(() =>
-      expect(request).toHaveBeenCalledWith("/learners", expect.objectContaining({ body: { displayName: "Dara", birthYear: year } })),
-    );
+    expect(screen.queryByRole("button", { name: "Grade 9" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "7 to 12" }));
+    expect(screen.getByRole("button", { name: "Grade 9" })).toBeTruthy();
   });
 
-  it("gives a code and a QR for the child's own device", async () => {
+  it("takes a PIN once, on its own keys, then opens the child on this device", async () => {
+    const onClose = vi.fn();
+    render(<ParentSetup onClose={onClose} />);
+    await addDaraInGrade1();
+    for (const digit of ["1", "2", "3", "5"]) fireEvent.click(screen.getByRole("button", { name: digit }));
+    fireEvent.click(screen.getByRole("button", { name: "Erase" }));
+    fireEvent.keyDown(window, { key: "4" });
+    fireEvent.click(screen.getByRole("button", { name: "Save PIN" }));
+    await waitFor(() => expect(pinSet).toHaveBeenCalledWith("1234"));
+
+    expect(await screen.findByText("It's Dara's turn!")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Let's go" }));
+    await waitFor(() => expect(switchToChild).toHaveBeenCalledWith("l1", "Dara"));
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it("gives a code and a QR for the child's own device, without a PIN", async () => {
     render(<ParentSetup onClose={vi.fn()} />);
     await addDaraInGrade1();
+    fireEvent.click(screen.getByRole("button", { name: "Not now" }));
     request.mockResolvedValueOnce({ code: "ABCD2345", expiresAt: new Date(Date.now() + 3_600_000).toISOString() });
-    fireEvent.click(screen.getByRole("button", { name: /On their own device/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Dara has another device" }));
 
     expect(await screen.findByText("ABCD2345")).toBeTruthy();
     expect(screen.getByRole("img", { name: "Sign-in code for Dara" })).toBeTruthy();
     expect(request).toHaveBeenLastCalledWith("/learners/l1/join-code", expect.objectContaining({ method: "POST" }));
-
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect(await screen.findByText("All set!")).toBeTruthy();
+    expect(pinSet).not.toHaveBeenCalled();
   });
 
-  it("sets a parent PIN, then opens the child on this device", async () => {
-    const onClose = vi.fn();
-    render(<ParentSetup onClose={onClose} />);
-    await addDaraInGrade1();
-    fireEvent.click(screen.getByRole("button", { name: /On this phone or tablet/ }));
-
-    await screen.findByText("Set a parent PIN");
-    fireEvent.change(screen.getByLabelText("New PIN"), { target: { value: "1234" } });
-    fireEvent.change(screen.getByLabelText("Type it again"), { target: { value: "1234" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save PIN" }));
-    await waitFor(() => expect(pinSet).toHaveBeenCalledWith("1234"));
-
-    fireEvent.click(await screen.findByRole("button", { name: "Start Dara's learning" }));
-    await waitFor(() => expect(switchToChild).toHaveBeenCalledWith("l1", "Dara"));
-    expect(onClose).toHaveBeenCalled();
+  it("does not ask for a PIN the family already has", async () => {
+    pinIsSet.mockResolvedValue(true);
+    render(<ParentSetup onClose={vi.fn()} />);
+    request.mockResolvedValueOnce({ id: "l2", displayName: "Mia" });
+    fireEvent.change(screen.getByLabelText("Child's name"), { target: { value: "Mia" } });
+    fireEvent.click(screen.getByRole("button", { name: "Pre-K" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(await screen.findByText("It's Mia's turn!")).toBeTruthy();
   });
 
   it("says the plan is full instead of offering a child it cannot add", () => {

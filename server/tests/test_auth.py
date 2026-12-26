@@ -537,3 +537,12 @@ async def test_sign_up_is_for_people_15_and_older_with_a_birth_year(client, db, 
     me = (await client.get("/auth/me", headers={"Authorization": f"Bearer {fifteen.json()['accessToken']}"})).json()
     assert me["role"] == "student"
     assert me["learnerBirthYear"] == now().year - 15
+
+
+async def test_saying_15_or_older_replaces_the_birth_year_and_keeps_the_country(client, db, signup_body):
+    body = {k: v for k, v in signup_body("quick@example.com").items() if k != "birthYear"}
+    made = await client.post("/auth/signup", json={**body, "ageConfirmed": True, "country": "KH"})
+    assert made.status_code == 201, made.text
+    me = (await client.get("/auth/me", headers={"Authorization": f"Bearer {made.json()['accessToken']}"})).json()
+    assert me["country"] == "KH"
+    assert "birthYear" not in await db.users.find_one({"email": "quick@example.com"})

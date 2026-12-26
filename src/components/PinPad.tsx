@@ -1,0 +1,66 @@
+import { useEffect } from "react";
+import { Delete } from "lucide-react";
+
+import { PIN_LENGTH } from "../lib/familyPin";
+import { useT } from "../lib/i18n";
+
+const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+
+/**
+ * Choosing a new PIN on big keys. The digits stay readable, so once is enough:
+ * the parent sees what they chose. A computer's own number keys work too.
+ */
+export function PinPad({ value, onChange, disabled = false }: {
+  value: string;
+  onChange(pin: string): void;
+  disabled?: boolean;
+}) {
+  const { t } = useT();
+  const add = (digit: number | string) => {
+    if (!disabled && value.length < PIN_LENGTH) onChange(value + digit);
+  };
+  const erase = () => {
+    if (!disabled) onChange(value.slice(0, -1));
+  };
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (/^\d$/.test(event.key)) add(event.key);
+      else if (event.key === "Backspace") erase();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const key = "grid h-14 cursor-pointer place-items-center rounded-2xl bg-surface-muted text-2xl font-black text-ink transition hover:bg-violet-100 active:scale-95 disabled:opacity-50 dark:hover:bg-violet-950/60";
+  return (
+    <div className="mx-auto w-full max-w-xs">
+      <div className="flex justify-center gap-3" role="status" aria-label={t("pin.typed", { count: value.length })}>
+        {Array.from({ length: PIN_LENGTH }, (_, i) => (
+          <span
+            key={i}
+            className={`grid h-16 w-14 place-items-center rounded-2xl border-2 text-3xl font-black text-ink ${
+              i === value.length ? "border-violet-600" : "border-line"
+            }`}
+          >
+            {value[i]}
+          </span>
+        ))}
+      </div>
+      <div className="mt-6 grid grid-cols-3 gap-2.5">
+        {DIGITS.map((digit) => (
+          <button key={digit} type="button" disabled={disabled} onClick={() => add(digit)} className={key}>
+            {digit}
+          </button>
+        ))}
+        <span />
+        <button type="button" disabled={disabled} onClick={() => add(0)} className={key}>
+          0
+        </button>
+        <button type="button" disabled={disabled} onClick={erase} aria-label={t("pin.erase")} className={key}>
+          <Delete className="size-6" aria-hidden />
+        </button>
+      </div>
+    </div>
+  );
+}
