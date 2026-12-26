@@ -76,7 +76,13 @@ const show = async (rows: ConceptTotals[], reading?: ReadingSummary) => {
   await screen.findByRole("heading", { level: 1, name: "Mia" });
 };
 
-const openView = (name: string) => fireEvent.click(screen.getByRole("tab", { name }));
+/** Opens a subject's row, or the details: jsdom does not fire `toggle` by itself. */
+const open = (text: string | RegExp) => {
+  const fold = screen.getByText(text).closest("details")!;
+  fold.open = true;
+  fireEvent(fold, new Event("toggle"));
+  return within(fold);
+};
 
 describe("a child's report, mounted", () => {
   it("refuses the page to an account without the right", async () => {
@@ -96,10 +102,11 @@ describe("a child's report, mounted", () => {
   it("shows reading activity for a child who has only explored books", async () => {
     await show([], { days: 30, readingDays: 1, readingDates: [localDay(0)], booksFinished: 0, pageVisits: 3, quiz: {} });
 
-    expect(await screen.findByRole("heading", { name: "Reading" })).toBeTruthy();
+    open("0 books finished");
     expect(screen.getByText("No comprehension answers yet")).toBeTruthy();
     expect(screen.getByText("1 of 3 days")).toBeTruthy();
-    expect(screen.getByText(/Pick a short book together/)).toBeTruthy();
+    // Said in the note to parents, and beside the books it is about.
+    expect(screen.getAllByText(/Pick a short book together/)).toHaveLength(2);
     const history = screen.getByText("Book history");
     expect(history.closest("details")?.open).toBe(false);
     fireEvent.click(history);
@@ -119,6 +126,8 @@ describe("a child's report, mounted", () => {
       },
     });
 
+    expect(screen.getByText("40 of 47 answers right")).toBeTruthy();
+    open("1 book finished");
     const toggle = await screen.findByText("Quiz results by skill");
     const details = toggle.closest("details")!;
     expect(details.open).toBe(false);
@@ -148,10 +157,11 @@ describe("a child's report, mounted", () => {
       ],
     });
 
+    open("1 book finished");
     const latest = await screen.findByText(`Latest book · ${starter.title}`);
     expect(latest.closest("details")?.open).toBe(false);
     expect(screen.getByRole("heading", { name: "Try together" })).toBeTruthy();
-    expect(screen.getByText(/Reread a few pages of “The Garden” together/)).toBeTruthy();
+    expect(screen.getAllByText(/Reread a few pages of “The Garden” together/)).toHaveLength(2);
     fireEvent.click(latest);
     const gardenTitle = await screen.findByRole("heading", { name: "The Garden" });
     const garden = within(gardenTitle.closest("li")!);
@@ -166,251 +176,61 @@ describe("a child's report, mounted", () => {
     const previousLanguage = PreferencesAPI.current().language;
     try {
       act(() => { PreferencesAPI.update({ language: "km" }); });
-      expect(screen.getByRole("heading", { name: "ការអាន" })).toBeTruthy();
       expect(screen.getByRole("heading", { name: "អានជាមួយកូន" })).toBeTruthy();
-      expect(screen.getByText(/អានសៀវភៅ «The Garden» ឡើងវិញពីរបីទំព័រជាមួយកូន/)).toBeTruthy();
+      expect(screen.getAllByText(/អានសៀវភៅ «The Garden» ឡើងវិញពីរបីទំព័រជាមួយកូន/)).toHaveLength(2);
       expect(screen.getByText("សៀវភៅដែលកូនបានអាន")).toBeTruthy();
     } finally {
       act(() => { PreferencesAPI.update({ language: previousLanguage }); });
     }
   });
 
-  it("draws the rhythm and the concept for a child who has", async () => {
-    await show([totals()]);
-    openView("Activity");
+  it("marks each subject in words and stars, and names its lessons on a tap", async () => {
+    await show([totals(), totals({ conceptKey: "count-to-5", correctFirstTry: 4 })]);
+    expect(screen.getByRole("heading", { name: "What Mia knows" })).toBeTruthy();
+    expect(screen.queryByText("Friends of Ten"), "lesson names wait for the tap").toBeNull();
 
-    expect(await screen.findByText("How often")).toBeTruthy();
-    openView("Lessons");
-    expect(screen.getByText("Every lesson so far")).toBeTruthy();
-    // Named from the lesson that teaches it, not by its machine key. The title
-    // is child-facing copy and may be reworded, so this asserts that the report
-    // resolved *a* lesson title rather than pinning today's wording.
-    // More than once now: the concept row names it, and so does the chip on
-    // the day it was practised. Either is enough to prove the key resolved.
-    expect(screen.getAllByText("Friends of Ten").length).toBeGreaterThan(0);
-    expect(screen.queryByText("make-ten"), "shows the title, not the key").toBeNull();
-    // Once among the groups, on the heading. The row inside used to repeat the
-    // same badge on its right-hand side; that column now carries the thing a
-    // parent can act on instead. (The glance and the chart name the band too.)
-    expect(screen.getAllByText("Knows it").filter((el) => el.closest("details"))).toHaveLength(1);
+    const math = open("Math");
+    expect(math.getByText("Friends of Ten")).toBeTruthy();
+    expect(math.queryByText("make-ten"), "shows the title, not the key").toBeNull();
+    // The lesson going badly carries what to do about it.
+    expect(math.getByText(/Sit with them for one round/)).toBeTruthy();
   });
 
-  it("opens the selected strength from the overview and keeps details off the first screen", async () => {
-    await show([totals()]);
-    expect(screen.queryByText("Every lesson so far")).toBeNull();
-    fireEvent.click(await screen.findByRole("button", { name: /A strength/ }));
-    expect(screen.getByRole("tab", { name: "Lessons" }).getAttribute("aria-selected")).toBe("true");
-    expect(document.querySelector<HTMLDetailsElement>("#report-group-mastered")?.open).toBe(true);
-  });
-
-  it("offers a support strategy for the recurring mistake in the focus lesson", async () => {
+  it("writes one note to parents: what to do, and how to help with the mistake made most", async () => {
     await show([totals({ correctFirstTry: 4, errors: { place_value: 6 } })]);
-    expect(await screen.findByText(/Build the number with ten-sticks/)).toBeTruthy();
-    expect(screen.getByText("Practise next")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Note for parents" })).toBeTruthy();
+    expect(screen.getByText(/Sit with Mia for one round of Friends of Ten/)).toBeTruthy();
+    expect(screen.getByText(/Build the number with ten-sticks/)).toBeTruthy();
   });
 
-  it("says whether the week was enough practice, not just how many days", async () => {
-    cleanup();
-    // Two days, so under the bar — and the sentence says what to aim for
-    // instead of leaving "2 of 7" to be interpreted.
+  it("says how the week went in words, not only as days", async () => {
     await show([totals({ practisedOn: [localDay(0), localDay(1)] })]);
-    openView("Activity");
-
-    expect(await screen.findByText(/Aim for 3 short sessions/)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /Going well — practise more often/ })).toBeTruthy();
+    expect(screen.getByText(/Aim for 3 days a week/)).toBeTruthy();
   });
 
-  it("tells a parent what to do about a concept, not just where it sits", async () => {
-    cleanup();
-    // Right most times, on two days, but a hint taken on three quarters of the
-    // questions: the missing ingredient is working alone, and the page says so.
-    await show([
-      totals({ questionsAnswered: 20, correctFirstTry: 16, supportsUsed: 15, lessonsCompleted: 0 }),
-    ]);
-    openView("Lessons");
-
-    // Matched on the diagnosis rather than the instruction: the Nearly solo
-    // section gives the same advice in its own subtitle, and both appearing is
-    // the point rather than an ambiguity to work around.
-    expect(await screen.findByText(/Mostly right, but uses hints/)).toBeTruthy();
-  });
-
-  it("names the missing day when that is the only thing left", async () => {
-    cleanup();
-    // Accurate, unaided, a finished round — and all of it on one afternoon.
-    await show([
-      totals({ practisedOn: ["2026-08-21"], lastSeenTs: "2026-08-21T10:00:00.000Z" }),
-    ]);
-    openView("Lessons");
-
-    expect(await screen.findByText(/Play once more on another day/i)).toBeTruthy();
-  });
-
-  it("keeps the groups a parent cannot act on shut, and says how many they hold", async () => {
-    cleanup();
-    await show([totals()]);
-    openView("Lessons");
-
-    // "Secure" is finished work: present, counted, but not opened over the top
-    // of anything that still needs doing.
-    const group = screen.getAllByText("Knows it").map((el) => el.closest("details")).find(Boolean);
-    expect(group).toBeTruthy();
-    expect(group!.open, "a finished group opens on a tap, not on load").toBe(false);
-  });
-
-  it("says what is going wrong, in a sentence rather than a code", async () => {
-    await show([
-      totals({ questionsAnswered: 20, correctFirstTry: 4, errors: { place_value: 6 } }),
-    ]);
-    openView("Lessons");
-
-    expect(await screen.findByText("Tens and ones")).toBeTruthy();
-    expect(screen.getByText(/15 for 51/)).toBeTruthy();
-    // The machine name never reaches the page.
-    expect(screen.queryByText("place_value")).toBeNull();
-  });
-
-  it("refuses to judge a concept it has too little evidence for", async () => {
+  it("refuses to judge from too little evidence", async () => {
     await show([totals({ questionsAnswered: 3, correctFirstTry: 1, practisedOn: [localDay(0)] })]);
-
-    // Said as the verdict at the top, not as a grade.
-    expect(await screen.findByRole("heading", { name: "Still getting to know Mia" })).toBeTruthy();
-    expect(screen.getByText(/About 5 more questions needed/i)).toBeTruthy();
-    // No percentage, because three answers cannot support one.
+    expect(screen.getByRole("heading", { name: "Still getting to know Mia" })).toBeTruthy();
+    expect(screen.getByText("Just started")).toBeTruthy();
     expect(screen.queryByText(/33%/)).toBeNull();
   });
 
-  it("hides the nearly-solo section when it has nothing to say", async () => {
+  it("keeps the figures shut until a parent asks for them", async () => {
+    await show([totals({ correctFirstTry: 4, errors: { place_value: 6 } })]);
+    expect(screen.queryByText("Practice, last 8 weeks")).toBeNull();
+    open("More details");
+    expect(screen.getByText("Practice, last 8 weeks")).toBeTruthy();
+    // A mistake said in a sentence, never as a code.
+    expect(screen.getByText("Tens and ones")).toBeTruthy();
+    expect(screen.getByText(/15 for 51/)).toBeTruthy();
+    expect(screen.queryByText("place_value")).toBeNull();
+  });
+
+  it("names no mistakes when there is no pattern to name", async () => {
     await show([totals()]);
-    openView("Lessons");
-
-    expect(screen.queryByText("Still using hints")).toBeNull();
-  });
-
-  it("answers 'what should they do now' above everything else", async () => {
-    cleanup();
-    // Accurate and finished, but all on one afternoon: the missing thing is a
-    // second day, and the card says so in a sentence.
-    await show([totals({ practisedOn: ["2026-08-21"] })]);
-
-    expect(await screen.findByText("What to do this week")).toBeTruthy();
-    expect(screen.getByText(/Play Friends of Ten again on another day/)).toBeTruthy();
-  });
-
-  it("puts the instruction before the evidence, not after it", async () => {
-    cleanup();
-    await show([totals({ practisedOn: ["2026-08-21"] })]);
-
-    const card = await screen.findByText("What to do this week");
-    const rhythm = screen.getByRole("heading", { name: "First-try accuracy" });
-    expect(screen.queryByText("How often")).toBeNull();
-    // A parent reading top to bottom meets the instruction first.
-    expect(card.compareDocumentPosition(rhythm) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-
-  it("keeps a whole card of 'nothing is wrong' off the page", async () => {
-    cleanup();
-    await show([totals()]);
-    openView("Lessons");
-
-    // The section only appears when there is a pattern to name. Saying "no
-    // pattern to report" in its own card was a scroll that taught nothing.
+    open("More details");
     expect(screen.queryByText("Mistakes to watch")).toBeNull();
-  });
-
-  it("opens the questions total up into the lessons it came from", async () => {
-    cleanup();
-    await show([
-      totals({ conceptKey: "make-ten", questionsAnswered: 12, correctFirstTry: 9 }),
-      totals({ conceptKey: "count-to-5", questionsAnswered: 4, correctFirstTry: 4 }),
-    ]);
-    openView("Activity");
-
-    // Shut on load: the page has to be readable in a glance before it is
-    // readable in detail.
-    expect(screen.queryByText(/questions came from/)).toBeNull();
-
-    screen.getByText("Questions answered").closest("button")!.click();
-
-    expect(await screen.findByText(/Where the 16 questions came from/)).toBeTruthy();
-    expect(screen.getByText("12 questions")).toBeTruthy();
-    // The count, not the rate: 9 of 12, recovered from the accuracy figure.
-    expect(screen.getByText("9 right first time")).toBeTruthy();
-  });
-
-  it("opens the finished-rounds total up the same way", async () => {
-    cleanup();
-    await show([totals({ lessonsCompleted: 2 })]);
-    openView("Activity");
-
-    screen.getByText("Lessons finished").closest("button")!.click();
-
-    expect(await screen.findByText(/The 2 finished rounds/)).toBeTruthy();
-    expect(screen.getByText("2 finished")).toBeTruthy();
-  });
-
-  it("says so plainly when nothing has been played to the end", async () => {
-    cleanup();
-    await show([totals({ lessonsCompleted: 0 })]);
-    openView("Activity");
-
-    screen.getByText("Lessons finished").closest("button")!.click();
-
-    expect(await screen.findByText(/No round finished yet/)).toBeTruthy();
-  });
-
-  it("opens one breakdown at a time", async () => {
-    cleanup();
-    await show([totals()]);
-    openView("Activity");
-
-    screen.getByText("Questions answered").closest("button")!.click();
-    expect(await screen.findByText(/questions came from/)).toBeTruthy();
-
-    screen.getByText("Lessons finished").closest("button")!.click();
-    expect(await screen.findByText(/finished rounds/)).toBeTruthy();
-    expect(screen.queryByText(/questions came from/)).toBeNull();
-  });
-
-  it("lists the days practised, newest first, with what was worked on", async () => {
-    cleanup();
-    await show([totals({ practisedOn: [localDay(0), localDay(3)] })]);
-    openView("Activity");
-
-    expect(await screen.findByText("Recent activity")).toBeTruthy();
-    expect(screen.getByText("Today")).toBeTruthy();
-    const days = screen.getAllByText(/^(Today|Yesterday|\w{3} \d+ \w{3})$/);
-    expect(days[0].textContent, "newest day first").toBe("Today");
-  });
-
-  it("says what a day held, never how much — the rollup does not know", async () => {
-    cleanup();
-    await show([totals({ practisedOn: [localDay(1)] })]);
-    openView("Activity");
-
-    const day = await screen.findByText("Yesterday");
-    // One lesson met that day, named. No question count: `practisedOn` carries
-    // dates only, and a per-day figure would have to be invented.
-    expect(day.closest("li")!.textContent).toContain("1 lesson");
-    expect(day.closest("li")!.textContent).not.toMatch(/\d+ questions/);
-  });
-
-  it("leaves the activity section out for a child who has never played", async () => {
-    cleanup();
-    await show([]);
-    openView("Activity");
-
-    expect(await screen.findByText(/Nothing to show yet/)).toBeTruthy();
-    expect(screen.queryByText("Recent activity")).toBeNull();
-  });
-
-  it("shows nearly-solo for a child who is right but still taking hints", async () => {
-    // Rendered on its own: two trees in one document would make every query
-    // ambiguous, which is the same mistake the helper above just made.
-    cleanup();
-    await show([totals({ supportsUsed: 15 })]);
-    openView("Lessons");
-
-    expect(await screen.findByText("Still using hints")).toBeTruthy();
   });
 });
 

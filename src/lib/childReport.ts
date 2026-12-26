@@ -66,19 +66,6 @@ export interface ReadingSummary {
 export const WEEK_DAYS = 7;
 
 /**
- * How many practised days the activity list shows.
- *
- * Days *practised*, not days elapsed: a child who plays twice a month still
- * gets a list with five things in it rather than a fortnight of blanks.
- *
- * Five, because this is a glance and not a history. A parent wants to know
- * what has been going on lately, and by the fifth row back the answer has
- * already been given — everything after it is scroll between them and the rest
- * of the page.
- */
-export const RECENT_DAYS = 5;
-
-/**
  * Help taken on this share of questions or more: the child has the idea but is
  * not yet working alone.
  *
@@ -123,34 +110,15 @@ export interface Rhythm {
   /** Rounds finished, ever. Deliberately not "this week" — see below. */
   roundsEver: number;
   questionsEver: number;
-  /**
-   * The practised days inside the last `WEEK_DAYS`, as `YYYY-MM-DD`.
-   *
-   * Kept separately from `activity`, which is capped at `RECENT_DAYS` and so
-   * cannot draw a full week of dots for a child who plays every day.
-   */
+  /** Every practised day, as `YYYY-MM-DD`, oldest first. The day counts here all come from it. */
+  days: string[];
+  /** The practised days inside the last `WEEK_DAYS`. */
   weekDays?: string[];
   /**
    * Days practised in each of the last `TREND_WEEKS` seven-day spans, oldest
    * first, the last one ending today. Drawn as the practice trend.
    */
   weeks?: number[];
-}
-
-/**
- * One day a child practised, and what they touched on it.
- *
- * Deliberately *what*, never *how much*. `practisedOn` is a set of dates per
- * concept, so the rollup knows a concept was met on a day and cannot say how
- * many questions that day held — printing a per-day count would mean inventing
- * one. A parent asking "what has she been doing?" is answered by the list of
- * ideas; a parent asking "how much?" is answered by the tiles above it.
- */
-export interface ActivityDay {
-  /** Local date, `YYYY-MM-DD` — the key `practisedOn` buckets by. */
-  day: string;
-  /** Concepts met that day, the ones needing attention first. */
-  conceptKeys: string[];
 }
 
 export interface ChildReport {
@@ -161,55 +129,9 @@ export interface ChildReport {
   /** Every concept this child has touched, hardest-first. */
   concepts: ConceptMastery[];
   rhythm: Rhythm;
-  /** The last `RECENT_DAYS` days with practice on them, newest first. */
-  activity: ActivityDay[];
+  /** Concept key → the skills it was practised in, which say where in Learn it belongs. */
+  skillsOf: Record<string, string[]>;
 }
-
-/**
- * One concept's share of a headline figure.
- *
- * The tiles say 16 questions and 2 finished rounds; this says which lessons
- * those came from. A total with no breakdown is the figure a parent cannot use
- * — "16 answered" is the same number whether it was one lesson hammered or
- * five lessons touched, and those are different evenings.
- */
-export interface Contribution {
-  concept: ConceptMastery;
-  count: number;
-  /** This concept's share of the total, 0..1. */
-  share: number;
-}
-
-/**
- * Break a headline figure back down into the lessons that made it.
- *
- * Largest first, and concepts that contributed nothing are left out rather
- * than listed as zero: a breakdown of 16 answers is a list of where answers
- * happened, not a roll-call of every concept in the course.
- */
-export const contributionsTo = (
-  concepts: ConceptMastery[],
-  metric: (concept: ConceptMastery) => number,
-): Contribution[] => {
-  const rows = concepts
-    .map((concept) => ({ concept, count: metric(concept) }))
-    .filter((row) => row.count > 0)
-    .sort((a, b) => b.count - a.count || a.concept.conceptKey.localeCompare(b.concept.conceptKey));
-  const total = rows.reduce((sum, row) => sum + row.count, 0);
-  return rows.map((row) => ({ ...row, share: total > 0 ? row.count / total : 0 }));
-};
-
-/**
- * Right first time, as a count rather than a rate.
- *
- * `masteryFrom` divides one by the other and keeps only the rate, so this
- * multiplies it back. Exact, not approximate: the rate is a ratio of two small
- * integers, and rounding the product recovers the numerator the division came
- * from. A parent reads "9 of 9 right first time" far better than "100%", and
- * at these counts the two are the same sentence.
- */
-export const rightFirstTime = (concept: ConceptMastery): number =>
-  Math.round(concept.firstTryAccuracy * concept.questionsAnswered);
 
 /** The order a grown-up wants to read them in: trouble first, settled last. */
 const STATUS_ORDER: MasteryStatus[] = [
@@ -244,6 +166,29 @@ const normalise = (row: Partial<ConceptTotals>): ConceptTotals => ({
 
 /** How many weeks the practice trend looks back. */
 export const TREND_WEEKS = 8;
+
+/** Everything a list of practised days says, so no two counts of the same days can differ. */
+const dayCounts = (practised: Iterable<string>, now: Date): Pick<Rhythm, "days" | "daysThisWeek" | "daysEver" | "weekDays" | "weeks"> => {
+  const days = [...new Set(practised)].sort();
+  const cutoff = new Date(now);
+  cutoff.setDate(cutoff.getDate() - (WEEK_DAYS - 1));
+  const firstDay = localDayOf(cutoff);
+  const weekDays = days.filter((day) => day >= firstDay);
+  return { days, daysEver: days.length, daysThisWeek: weekDays.length, weekDays, weeks: weeklyDays(days, now) };
+};
+
+/**
+ * The report with other learning days counted in: books and writing are kept
+ * apart from the skill rollup, and a child who read all week has not been away.
+ */
+export const withLearningDays = (report: ChildReport, days: readonly string[], now: Date = new Date()): ChildReport => {
+  if (days.length === 0) return report;
+  const rhythm = { ...report.rhythm, ...dayCounts([...report.rhythm.days, ...days], now) };
+  const lastDay = rhythm.days[rhythm.days.length - 1];
+  const seen = report.rhythm.lastSeenTs;
+  if (!seen || localDayOf(new Date(seen)) < lastDay) rhythm.lastSeenTs = `${lastDay}T12:00:00`;
+  return { ...report, rhythm };
+};
 
 /** Practised days counted into seven-day spans ending today, oldest first. */
 export const weeklyDays = (days: string[], now: Date = new Date()): number[] => {
@@ -281,40 +226,6 @@ export function buildReport(
     );
 
   /*
-   * A day appears once per concept, so the union is the answer and a sum would
-   * count a single afternoon three times over. Keeping *which* concepts landed
-   * on each day costs nothing here and is the whole of the activity list.
-   */
-  const days = new Map<string, Set<string>>();
-  for (const t of totals) {
-    for (const day of t.practisedOn) {
-      const touched = days.get(day);
-      if (touched) touched.add(t.conceptKey);
-      else days.set(day, new Set([t.conceptKey]));
-    }
-  }
-
-  /*
-   * Within a day, the same order the rest of the page reads in: whatever needs
-   * attention first. `concepts` is already sorted that way, so its position is
-   * the rank.
-   */
-  const rank = new Map(concepts.map((concept, i) => [concept.conceptKey, i]));
-  const activity = [...days.entries()]
-    .sort((a, b) => b[0].localeCompare(a[0]))
-    .slice(0, RECENT_DAYS)
-    .map(([day, touched]) => ({
-      day,
-      conceptKeys: [...touched].sort(
-        (a, b) => (rank.get(a) ?? Infinity) - (rank.get(b) ?? Infinity),
-      ),
-    }));
-
-  const cutoff = new Date(now);
-  cutoff.setDate(cutoff.getDate() - (WEEK_DAYS - 1));
-  const firstDay = localDayOf(cutoff);
-
-  /*
    * Rounds are counted ever, not this week, because the rollup cannot answer
    * the second question: `practisedOn` carries dates and `lessonsCompleted`
    * carries a cumulative count, and nothing ties one to the other. Showing an
@@ -326,14 +237,12 @@ export function buildReport(
     concepts,
     rhythm: {
       lastSeenTs: totals.map((t) => t.lastSeenTs).filter(Boolean).sort().pop() || undefined,
-      daysThisWeek: [...days.keys()].filter((day) => day >= firstDay).length,
-      weekDays: [...days.keys()].filter((day) => day >= firstDay).sort(),
-      weeks: weeklyDays([...days.keys()], now),
-      daysEver: days.size,
+      // A day appears once per concept: the union is the answer, a sum would count one afternoon three times.
+      ...dayCounts(totals.flatMap((t) => t.practisedOn), now),
       roundsEver: totals.reduce((sum, t) => sum + t.lessonsCompleted, 0),
       questionsEver: totals.reduce((sum, t) => sum + t.questionsAnswered, 0),
     },
-    activity,
+    skillsOf: Object.fromEntries(totals.map((t) => [t.conceptKey, t.skillIds])),
   };
 }
 
@@ -367,7 +276,7 @@ export async function fetchChildReport(
  * child has practised, and only this says *what is going wrong*.
  */
 /**
- * Wording lives in the catalogs (`report.error.<kind>.*`, `report.status.<status>.*`);
+ * Wording lives in the catalogs (`report.error.<kind>.*`);
  * these are getters so every read is in the language on screen, and call sites
  * keep reading `ERROR_COPY[kind].label` as they always did.
  */
@@ -386,18 +295,6 @@ export const ERROR_COPY: Record<ErrorKind, { label: string; detail: string; fix:
 ) as Record<ErrorKind, { label: string; detail: string; fix: string }>;
 
 /**
- * Words for each status, aimed at the adult reading them.
- *
- * `detail` says what the group *is*; the sentence a parent acts on is
- * `nextStep`, per concept, because the useful instruction differs between two
- * children sitting in the same band.
- */
-const STATUSES: MasteryStatus[] = ["mastered", "practising", "learning", "struggling", "not-started"];
-export const STATUS_COPY: Record<MasteryStatus, { label: string; detail: string }> = Object.fromEntries(
-  STATUSES.map((status) => [status, worded(`report.status.${status}`, ["label", "detail"] as const)]),
-) as Record<MasteryStatus, { label: string; detail: string }>;
-
-/**
  * How many days a week of practice is the bar worth aiming for.
  *
  * Spacing is the single strongest thing a family controls: `mastery.ts` will
@@ -406,26 +303,6 @@ export const STATUS_COPY: Record<MasteryStatus, { label: string; detail: string 
  * for, because it is reachable — a bar nobody hits is a bar nobody reads twice.
  */
 export const GOOD_WEEK_DAYS = 3;
-
-/**
- * This week's practice, said as a verdict rather than a number.
- *
- * "3 of 7" is a fact, and a parent has to already know what good looks like to
- * read it. The tile keeps the fact; this says whether it is enough, and what to
- * do when it is not. Every branch names a concrete next action, never "practise
- * more".
- */
-export const rhythmVerdict = (rhythm: Rhythm, name: string): string => {
-  const days = rhythm.daysThisWeek;
-  if (days === 0) {
-    return translate("report.rhythm.none", { name });
-  }
-  if (days >= 5) return translate("report.rhythm.most");
-  if (days >= GOOD_WEEK_DAYS) {
-    return translate("report.rhythm.good", { count: days, name });
-  }
-  return translate("report.rhythm.low", { count: days, target: GOOD_WEEK_DAYS });
-};
 
 /**
  * The one thing to do about this concept next, in a sentence.
@@ -578,39 +455,33 @@ export type GlanceTone = "quiet" | "help" | "early" | "light" | "good";
 
 export interface Glance {
   tone: GlanceTone;
-  /** Lessons in each band, for the stacked bar. */
+  /** Lessons in each band. */
   counts: Record<"mastered" | "practising" | "learning" | "struggling", number>;
-  /**
-   * Right first time across the lessons with enough answers to judge, 0..1 —
-   * or null when none has, so no figure is printed from noise.
-   */
-  firstTry: number | null;
-  /** How many answers that figure stands on. */
-  judgedAnswers: number;
 }
+
+/**
+ * Whether enough is going badly to say so out loud: more than a third of the
+ * lessons that can be judged. One hard lesson is named where a parent can act
+ * on it, and is no reason to say the child is struggling.
+ */
+export const needsHelp = (struggling: number, judged: number): boolean => judged > 0 && struggling / judged > 1 / 3;
 
 export const glance = (report: ChildReport): Glance => {
   const counts = { mastered: 0, practising: 0, learning: 0, struggling: 0 };
-  let right = 0;
-  let judged = 0;
   for (const concept of report.concepts) {
     if (concept.status in counts) counts[concept.status as keyof typeof counts] += 1;
-    if (concept.questionsAnswered > 0 && evidenceGap(concept) === 0) {
-      right += rightFirstTime(concept);
-      judged += concept.questionsAnswered;
-    }
   }
   const tone: GlanceTone =
     report.rhythm.daysThisWeek === 0
       ? "quiet"
-      : counts.struggling > 0
+      : needsHelp(counts.struggling, counts.mastered + counts.practising + counts.struggling)
         ? "help"
         : tooEarlyToRead(report)
           ? "early"
           : report.rhythm.daysThisWeek < GOOD_WEEK_DAYS
             ? "light"
             : "good";
-  return { tone, counts, firstTry: judged > 0 ? right / judged : null, judgedAnswers: judged };
+  return { tone, counts };
 };
 
 /** The last `WEEK_DAYS` local dates, oldest first, ending today. */

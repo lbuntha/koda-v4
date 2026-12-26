@@ -1,51 +1,44 @@
 /**
- * The parent report's "Writing and drawing" section: what the child can now
+ * What is behind the Writing and drawing row of a child's report: what the child can now
  * write or draw, what is due for a check-up, what needs practice — and, from
  * the mistake they make most, one thing a parent can do about it.
  */
 
-import { useEffect, useMemo, useState } from "react";
-import { PenLine } from "lucide-react";
+import { useMemo } from "react";
 import { formatDate, useT } from "../../lib/i18n";
-import { themeSystem } from "../../lib/themeSystem";
-import { UISectionHeader } from "../../components/ui";
 import type { ChildTraceItem } from "../data/api";
-import { fetchChildTrace } from "../data/api";
 
 const WRITING = new Set(["letter", "mark", "numeral", "word"]);
+const isDone = (item: ChildTraceItem) => item.status === "canDo" || item.status === "learned";
 
-export function TraceReport({ learnerId, learnerName }: { learnerId: string; learnerName: string }) {
+/** Letters and drawings as "knows it / learning / needs help", the way the rest of the report counts. */
+export function traceCounts(items: readonly ChildTraceItem[]) {
+  return {
+    knows: items.filter(isDone).length,
+    learning: items.filter((item) => item.status === "learning").length,
+    help: items.filter((item) => item.status === "needsPractice").length,
+  };
+}
+
+export function TraceReport({ items, learnerName }: { items: readonly ChildTraceItem[]; learnerName: string }) {
   const { t } = useT();
-  const [items, setItems] = useState<ChildTraceItem[] | null>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchChildTrace(learnerId, controller.signal)
-      .then(setItems)
-      .catch(() => setItems([]));
-    return () => controller.abort();
-  }, [learnerId]);
-
   const now = Date.now();
   const summary = useMemo(() => {
-    const list = items ?? [];
-    const done = list.filter((i) => i.status === "canDo" || i.status === "learned");
+    const done = items.filter(isDone);
     const faults = new Map<string, number>();
-    for (const i of list) if (i.topFault) faults.set(i.topFault, (faults.get(i.topFault) ?? 0) + 1);
+    for (const i of items) if (i.topFault) faults.set(i.topFault, (faults.get(i.topFault) ?? 0) + 1);
     const top = [...faults.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
     return {
       canWrite: done.filter((i) => WRITING.has(i.kind)).length,
       canDraw: done.filter((i) => !WRITING.has(i.kind)).length,
-      learned: list.filter((i) => i.status === "learned").length,
-      practice: list.filter((i) => i.status === "needsPractice"),
-      due: list.filter((i) => i.status === "canDo" && i.dueAt !== null && i.dueAt <= now),
-      learning: list.filter((i) => i.status === "learning"),
+      learned: items.filter((i) => i.status === "learned").length,
+      practice: items.filter((i) => i.status === "needsPractice"),
+      due: items.filter((i) => i.status === "canDo" && i.dueAt !== null && i.dueAt <= now),
+      learning: items.filter((i) => i.status === "learning"),
       done,
       top,
     };
   }, [items, now]);
-
-  if (!items || items.length === 0) return null;
 
   const chip = (i: ChildTraceItem, tone: string) => (
     <li key={i.itemId} className={`rounded-xl px-3 py-1.5 text-sm font-semibold ${tone}`} title={i.collection}>
@@ -54,8 +47,8 @@ export function TraceReport({ learnerId, learnerName }: { learnerId: string; lea
   );
 
   return (
-    <section className={themeSystem.card("default", `${themeSystem.spacing.card} space-y-4`)}>
-      <UISectionHeader title={t("report.trace.title")} subtitle={t("report.trace.subtitle", { name: learnerName })} icon={<PenLine className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />} />
+    <div className="space-y-4">
+      <p className="text-sm text-body">{t("report.trace.subtitle", { name: learnerName })}</p>
 
       <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {(
@@ -108,6 +101,6 @@ export function TraceReport({ learnerId, learnerName }: { learnerId: string; lea
       {summary.learning.length > 0 && (
         <p className="text-sm text-muted">{t("report.trace.stillLearning", { count: summary.learning.length })}</p>
       )}
-    </section>
+    </div>
   );
 }

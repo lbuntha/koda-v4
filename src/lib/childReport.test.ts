@@ -2,13 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildReport,
-  contributionsTo,
+  withLearningDays,
   evidenceGap,
   glance,
   lastWeek,
-  RECENT_DAYS,
   TREND_WEEKS,
-  rightFirstTime,
   tooEarlyToRead,
   WEEK_DAYS,
   weeklyDays,
@@ -182,86 +180,20 @@ describe("how much is known yet", () => {
   });
 });
 
-describe("what a headline number is made of", () => {
-  it("names the lessons behind a total, largest share first", () => {
-    const report = buildReport("l_1", [
-      totals({ conceptKey: "a", questionsAnswered: 4, correctFirstTry: 4 }),
-      totals({ conceptKey: "b", questionsAnswered: 12, correctFirstTry: 6 }),
-    ]);
+describe("learning days from elsewhere", () => {
+  it("counts a day of reading as a day practised, once", () => {
+    const report = buildReport("l_1", [totals({ practisedOn: ["2026-08-23"], lastSeenTs: "2026-08-23T09:00:00.000Z" })], 0, AUG_24);
+    const joined = withLearningDays(report, ["2026-08-22", "2026-08-23", "2026-08-24"], AUG_24);
 
-    const rows = contributionsTo(report.concepts, (c) => c.questionsAnswered);
-    expect(rows.map((r) => r.concept.conceptKey)).toEqual(["b", "a"]);
-    expect(rows[0].count).toBe(12);
-    expect(rows[0].share).toBeCloseTo(0.75);
+    expect(joined.rhythm.weekDays).toEqual(["2026-08-22", "2026-08-23", "2026-08-24"]);
+    expect(joined.rhythm.daysThisWeek).toBe(3);
+    expect(joined.rhythm.weeks?.at(-1)).toBe(3);
+    expect(joined.rhythm.lastSeenTs, "the later day wins").toMatch(/^2026-08-24/);
   });
 
-  it("leaves out a lesson that contributed nothing rather than listing a zero", () => {
-    const report = buildReport("l_1", [
-      totals({ conceptKey: "finished", lessonsCompleted: 2 }),
-      totals({ conceptKey: "unfinished", lessonsCompleted: 0 }),
-    ]);
-
-    const rows = contributionsTo(report.concepts, (c) => c.lessonsCompleted);
-    expect(rows.map((r) => r.concept.conceptKey)).toEqual(["finished"]);
-  });
-
-  it("has nothing to break down when nothing has been finished", () => {
-    const report = buildReport("l_1", [totals({ lessonsCompleted: 0 })]);
-
-    expect(contributionsTo(report.concepts, (c) => c.lessonsCompleted)).toEqual([]);
-  });
-
-  it("recovers the count the accuracy rate was divided out of", () => {
-    // The panel says "9 right first time", not "75%", so the count has to come
-    // back exactly — a rate is all `masteryFrom` keeps.
-    const report = buildReport("l_1", [
-      totals({ questionsAnswered: 12, correctFirstTry: 9 }),
-    ]);
-
-    expect(rightFirstTime(report.concepts[0])).toBe(9);
-  });
-});
-
-describe("the days a child practised", () => {
-  it("lists each day once, newest first, with what was met on it", () => {
-    const report = buildReport("l_1", [
-      totals({ conceptKey: "a", practisedOn: ["2026-08-20", "2026-08-21"] }),
-      totals({ conceptKey: "b", practisedOn: ["2026-08-21"] }),
-    ]);
-
-    expect(report.activity.map((d) => d.day)).toEqual(["2026-08-21", "2026-08-20"]);
-    expect(report.activity[0].conceptKeys.sort()).toEqual(["a", "b"]);
-    expect(report.activity[1].conceptKeys).toEqual(["a"]);
-  });
-
-  it("puts what needs attention first within a day", () => {
-    const report = buildReport("l_1", [
-      totals({ conceptKey: "secure-one", practisedOn: ["2026-08-21"] }),
-      totals({
-        conceptKey: "stuck-one",
-        questionsAnswered: 20,
-        correctFirstTry: 2,
-        practisedOn: ["2026-08-21"],
-      }),
-    ]);
-
-    expect(report.activity[0].conceptKeys).toEqual(["stuck-one", "secure-one"]);
-  });
-
-  it("stops at the most recent days rather than every afternoon ever", () => {
-    const practisedOn = Array.from({ length: RECENT_DAYS + 6 }, (_, i) => `2026-08-${String(i + 1).padStart(2, "0")}`);
-    const report = buildReport("l_1", [totals({ practisedOn })]);
-
-    expect(report.activity).toHaveLength(RECENT_DAYS);
-    // Newest kept, oldest dropped.
-    expect(report.activity[0].day).toBe(practisedOn[practisedOn.length - 1]);
-    expect(report.rhythm.daysEver, "the count still knows about all of them").toBe(
-      practisedOn.length,
-    );
-  });
-
-  it("is empty for a child who has never played", () => {
-    expect(buildReport("l_1", []).activity).toEqual([]);
+  it("leaves a report alone when there is nothing to add", () => {
+    const report = buildReport("l_1", [totals()], 0, AUG_24);
+    expect(withLearningDays(report, [], AUG_24)).toBe(report);
   });
 });
 
@@ -342,30 +274,23 @@ describe("the report at a glance", () => {
     expect(glance(later).tone).toBe("quiet");
   });
 
-  it("asks for a hand when anything has more wrong than right", () => {
+  it("asks for a hand when much of it has more wrong than right, not for one hard lesson", () => {
     const summary = glance(buildReport("l_1", [totals({ correctFirstTry: 2 }), totals({ conceptKey: "b" })], 0, AUG_21));
     expect(summary.tone).toBe("help");
     expect(summary.counts).toEqual({ mastered: 1, practising: 0, learning: 0, struggling: 1 });
+    const one = glance(buildReport("l_1", [totals({ correctFirstTry: 2 }), ...["b", "c", "d"].map((conceptKey) => totals({ conceptKey }))], 0, AUG_21));
+    expect(one.tone).toBe("light");
   });
 
   it("is getting started while nothing has enough answers to judge", () => {
     const summary = glance(buildReport("l_1", [totals({ questionsAnswered: 3, correctFirstTry: 3 })], 0, AUG_21));
     expect(summary.tone).toBe("early");
-    expect(summary.firstTry, "no figure from noise").toBeNull();
   });
 
   it("tells a good week that was too short from one on track", () => {
     expect(glance(buildReport("l_1", [totals()], 0, AUG_21)).tone).toBe("light");
     const often = totals({ practisedOn: ["2026-08-19", "2026-08-20", "2026-08-21"] });
     expect(glance(buildReport("l_1", [often], 0, AUG_21)).tone).toBe("good");
-  });
-
-  it("pools right-first-try over the judged lessons only", () => {
-    const summary = glance(
-      buildReport("l_1", [totals(), totals({ conceptKey: "new", questionsAnswered: 2, correctFirstTry: 0 })], 0, AUG_21),
-    );
-    expect(summary.firstTry).toBeCloseTo(0.9);
-    expect(summary.judgedAnswers).toBe(10);
   });
 });
 

@@ -66,6 +66,15 @@ describe("LearningJournal", () => {
     expect(onOpen).toHaveBeenLastCalledWith({ kind: "lesson", skillId: "measurement", lessonId: "read-the-ruler" });
   });
 
+  it("leaves the week and the totals out of a parent's view: the report card says them", async () => {
+    const { LearningJournal } = await import("./LearningJournal");
+    const { unmount } = render(<LearningJournal learnerId="l_1" />);
+    const week = screen.getAllByRole("list").length;
+    unmount();
+    render(<LearningJournal learnerId="l_1" learnerName="Dara" />);
+    expect(screen.getAllByRole("list").length).toBeLessThan(week);
+  });
+
   it("a parent's view has nothing to tap", async () => {
     const { LearningJournal } = await import("./LearningJournal");
     render(<LearningJournal learnerId="l_1" learnerName="Dara" />);

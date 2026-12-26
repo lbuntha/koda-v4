@@ -251,3 +251,14 @@ export function useLearnTiles(): LearnTile[] {
   const layout = useDiscovery();
   return arrangeTiles(useTileSources({ visibleOnly: true }), layout, language);
 }
+
+/**
+ * Every place, named and pictured as Learn shows it, whatever the reader could
+ * open: a report on a child must not lose Reading because the owner has since
+ * hidden it, or a subject because the parent's own age is not offered it.
+ */
+export function useAllPlaces(): LearnTile[] {
+  const { language } = useT();
+  const layout = useDiscovery();
+  return arrangeTiles(useTileSources({ visibleOnly: false }), layout, language, { keepHidden: true });
+}

@@ -32,6 +32,8 @@ export * from "./UISkillCard";
 export * from "./UISubjectLessonCard";
 export * from "./UISpinner";
 export * from "./UIStatTile";
+export * from "./UIDisclosure";
+export * from "./UIWeekDots";
 export * from "./UITabs";
 export * from "./UILanguageTabs";
 export * from "./UIToggle";

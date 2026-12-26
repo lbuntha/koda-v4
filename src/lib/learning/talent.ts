@@ -18,6 +18,7 @@ export const TALENT_MIN_CORNERS = 3;
 // Literal ids, not imports: those modules pull their whole feature in. talent.test.ts checks they match.
 const TRACE = "koda-trace";
 const LANGUAGE_PATH = "koda-khmer-path";
+const LANGUAGE_PATHS = "koda-path-";
 const WORD_GUESS = "koda-word-guess";
 const REBUS = "koda-rebus";
 
@@ -26,6 +27,7 @@ export function placeOfRound(skillId: string, lessonId: string, assignments: Rec
   if (skillId === LIBRARY_SKILL_ID) return "books";
   if (skillId === TRACE) return "trace";
   if (skillId === LANGUAGE_PATH) return `course:${/^path-([^:]+):/.exec(lessonId)?.[1] ?? "km"}`;
+  if (skillId.startsWith(LANGUAGE_PATHS)) return `course:${skillId.slice(LANGUAGE_PATHS.length)}`;
   if (skillId === WORD_GUESS) return "game:word";
   if (skillId === REBUS) return "game:rebus";
   const subject = assignments[skillId];

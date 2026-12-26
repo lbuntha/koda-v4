@@ -12,7 +12,7 @@ import { getSkill } from "../../skills/registry";
 import { SvgAsset } from "../../assets/svg";
 import { TalentInsights } from "../learn/TalentInsights";
 import { useTalentRows } from "../learn/useTalentRows";
-import { UIArtIcon, UIButton, UILessonIcon, UISectionHeader } from "../ui";
+import { UIArtIcon, UIButton, UILessonIcon, UISectionHeader, UIWeekDots } from "../ui";
 import { useStreakOn } from "../../lib/streak";
 
 /**
@@ -251,11 +251,6 @@ export const LearningJournal: React.FC<{
   const { summary, days } = journal;
   const talent = useTalentRows(days);
   const title = learnerName ? t("journal.titleFor", { name: learnerName }) : t("journal.title");
-  const weekLabels = summary.week.map((_, i) => {
-    const d = new Date();
-    d.setDate(d.getDate() - (6 - i));
-    return formatDate(d, { weekday: "narrow" }, language);
-  });
   const thisWeek = summary.week.filter(Boolean).length;
   const percent = summary.answered ? Math.round((100 * summary.correctFirstTry) / summary.answered) : null;
 
@@ -264,7 +259,7 @@ export const LearningJournal: React.FC<{
       {learnerName || onBack ? (
         <UISectionHeader
           title={title}
-          subtitle={t("journal.subtitle")}
+          subtitle={learnerName ? undefined : t("journal.subtitle")}
           icon={<UIArtIcon id="kit-report" className="h-6 w-6" />}
           action={
             onBack ? (
@@ -279,31 +274,21 @@ export const LearningJournal: React.FC<{
         <p className="text-sm text-muted">{t("journal.subtitle")}</p>
       )}
 
-      <div className={themeSystem.card("default", "p-4")}>
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-sm font-black text-ink">{t("journal.thisWeek", { count: thisWeek })}</p>
-          {showStreak && summary.streak > 1 && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-pink-100 px-2.5 py-1 text-xs font-black text-pink-700 dark:bg-pink-900/50 dark:text-pink-200">
-              <SvgAsset id="streak" size={18} title={t("home.learningStreak")} fallback={<span />} />
-              {t("streak.days", { count: summary.streak })}
-            </span>
-          )}
-        </div>
-        <ol className="mt-3 grid grid-cols-7 gap-1.5" aria-label={t("journal.thisWeek", { count: thisWeek })}>
-          {summary.week.map((done, i) => (
-            <li key={i} className="flex flex-col items-center gap-1">
-              <span
-                className={`grid h-9 w-9 place-items-center rounded-full border-2 ${
-                  done ? "border-emerald-500 bg-emerald-500 text-white" : "border-line bg-surface text-muted"
-                } ${i === 6 ? "ring-2 ring-indigo-400 ring-offset-2 ring-offset-surface" : ""}`}
-              >
-                {done ? <Check className="h-4 w-4" strokeWidth={3} /> : null}
+      {/* The child's own week. A parent has just read it on the report's first screen. */}
+      {!learnerName && (
+        <div className={themeSystem.card("default", "p-4")}>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-black text-ink">{t("journal.thisWeek", { count: thisWeek })}</p>
+            {showStreak && summary.streak > 1 && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-pink-100 px-2.5 py-1 text-xs font-black text-pink-700 dark:bg-pink-900/50 dark:text-pink-200">
+                <SvgAsset id="streak" size={18} title={t("home.learningStreak")} fallback={<span />} />
+                {t("streak.days", { count: summary.streak })}
               </span>
-              <span className="text-[11px] font-bold text-muted">{weekLabels[i]}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
+            )}
+          </div>
+          <UIWeekDots className="mt-3" week={summary.week} label={t("journal.thisWeek", { count: thisWeek })} />
+        </div>
+      )}
 
       {/* SC9-03: a grown-up's view adds the week's growth; the child sees it on the door card instead. */}
       {learnerName && (
@@ -317,18 +302,22 @@ export const LearningJournal: React.FC<{
         />
       )}
 
-      <div className="grid grid-cols-2 gap-2">
-        <Stat icon={<UIArtIcon id="menu-library" className="h-9 w-9" />} value={formatNumber(summary.booksFinished, language)} label={t("journal.stat.books")} />
-        <Stat icon={<UIArtIcon id="kit-words" className="h-9 w-9" />} value={formatNumber(summary.pagesRead, language)} label={t("journal.stat.pages")} />
-        <Stat
-          icon={<UIArtIcon id="kit-target" className="h-9 w-9" />}
-          value={percent === null ? "–" : `${formatNumber(percent, language)}%`}
-          label={t("journal.stat.right", { right: summary.correctFirstTry, total: summary.answered })}
-        />
-        <Stat icon={<UIArtIcon id="kit-clock" className="h-9 w-9" />} value={formatNumber(summary.minutes, language)} label={t("journal.stat.minutes")} />
-      </div>
-      <TalentInsights rows={talent} className={themeSystem.card("default", "p-4")} />
-      <p className="px-1 text-xs text-muted">{t("journal.window", { count: 30 })}</p>
+      {!learnerName && (
+        <>
+          <div className="grid grid-cols-2 gap-2">
+            <Stat icon={<UIArtIcon id="menu-library" className="h-9 w-9" />} value={formatNumber(summary.booksFinished, language)} label={t("journal.stat.books")} />
+            <Stat icon={<UIArtIcon id="kit-words" className="h-9 w-9" />} value={formatNumber(summary.pagesRead, language)} label={t("journal.stat.pages")} />
+            <Stat
+              icon={<UIArtIcon id="kit-target" className="h-9 w-9" />}
+              value={percent === null ? "–" : `${formatNumber(percent, language)}%`}
+              label={t("journal.stat.right", { right: summary.correctFirstTry, total: summary.answered })}
+            />
+            <Stat icon={<UIArtIcon id="kit-clock" className="h-9 w-9" />} value={formatNumber(summary.minutes, language)} label={t("journal.stat.minutes")} />
+          </div>
+          <TalentInsights rows={talent} className={themeSystem.card("default", "p-4")} />
+          <p className="px-1 text-xs text-muted">{t("journal.window", { count: 30 })}</p>
+        </>
+      )}
 
       {offline && <p className={themeSystem.flash("info")}>{t("journal.offline")}</p>}
 

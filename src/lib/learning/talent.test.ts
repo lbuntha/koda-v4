@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TRACE_SKILL_ID } from "../../trace/learning";
-import { KHMER_PATH_SKILL_ID } from "../../khmerPath/learning";
+import { KHMER_PATH_SKILL_ID, pathSkillId } from "../../khmerPath/learning";
 import { WORD_GUESS_SKILL_ID } from "../../puzzles/learning";
 import { REBUS_SKILL_ID } from "../../rebus/learning";
 import { placeOfRound, talentRows, TALENT_MIN_ANSWERS } from "./talent";
@@ -23,6 +23,7 @@ describe("talent", () => {
     expect(placeOfRound(TRACE_SKILL_ID, "km-a3-ka", assignments)).toBe("trace");
     expect(placeOfRound(KHMER_PATH_SKILL_ID, "khmer-path:ka", assignments)).toBe("course:km");
     expect(placeOfRound(KHMER_PATH_SKILL_ID, "path-en:b", assignments)).toBe("course:en");
+    expect(placeOfRound(pathSkillId("en"), "path-en:b", assignments)).toBe("course:en");
     expect(placeOfRound(WORD_GUESS_SKILL_ID, "w", assignments)).toBe("game:word");
     expect(placeOfRound(REBUS_SKILL_ID, "rebus:science", assignments)).toBe("game:rebus");
     expect(placeOfRound("unfiled", "x", assignments)).toBeNull();

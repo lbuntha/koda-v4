@@ -1,31 +1,26 @@
-import { ChevronDown } from "lucide-react";
-import type { ReactNode } from "react";
 import { GOOD_WEEK_DAYS, READING_QUIZ_PARTS, WEEK_DAYS, weeklyDays, type ReadingSummary } from "../../lib/childReport";
 import { formatDate, formatNumber, useT } from "../../lib/i18n";
 import { MASTERY_ACCURACY, MIN_EVIDENCE } from "../../lib/learning/mastery";
 import { STARTER_PASSAGES } from "../../library/data/starterPassages";
-import { themeSystem } from "../../lib/themeSystem";
-import { UIArtIcon, UIBadge, UISectionHeader } from "../ui";
-
-function ReadingDetails({ title, preview, children }: { title: string; preview?: string; children: ReactNode }) {
-  return (
-    <details className="group rounded-2xl border border-line">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl p-3 hover:bg-surface-muted [&::-webkit-details-marker]:hidden">
-        <span className="min-w-0">
-          <span className="koda-admin-card-title text-ink">{title}</span>
-          {preview && <span className="mt-0.5 block break-words text-sm text-muted">{preview}</span>}
-        </span>
-        <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180" />
-      </summary>
-      {children}
-    </details>
-  );
-}
+import { UIBadge, UIDisclosure } from "../ui";
 
 function bookTitle(book: { bookId: string; title: string | null }) {
   return book.title ?? STARTER_PASSAGES.find((starter) => starter.id === book.bookId)?.title;
 }
 
+const titledBooks = (reading: ReadingSummary) => (reading.books ?? []).map((book) => ({ ...book, title: bookTitle(book) }));
+
+/** One thing to do together: go back to a book whose questions were hard, or talk about the last one. */
+export function readingTip(reading: ReadingSummary, t: ReturnType<typeof useT>["t"]): string {
+  const books = titledBooks(reading);
+  const revisit = books.find(({ title, comprehension: score }) => title && (score?.incorrectFirstTry || score?.correctWithHelp));
+  const discuss = revisit?.title ?? books.find((book) => book.title)?.title;
+  return discuss
+    ? t(revisit ? "report.reading.tryTogether.revisit" : "report.reading.tryTogether.discuss", { title: discuss })
+    : t("report.reading.tryTogether.start");
+}
+
+/** What is behind the Reading row of a child's report. */
 export function ReadingReport({ reading }: { reading: ReadingSummary }) {
   const { t, language } = useT();
   const hasQuiz = READING_QUIZ_PARTS.some((part) => reading.quiz[part]?.answered);
@@ -33,20 +28,13 @@ export function ReadingReport({ reading }: { reading: ReadingSummary }) {
   const recentDays = reading.readingDates && weeklyDays(reading.readingDates).at(-1);
   const readingTargetMet = (recentDays ?? 0) >= GOOD_WEEK_DAYS;
   const comprehension = reading.quiz.comprehension;
-  const books = (reading.books ?? []).map((book) => ({ ...book, title: bookTitle(book) }));
+  const books = titledBooks(reading);
   const latestTitle = books[0]?.title;
-  const bookToRevisit = books.find(({ title, comprehension: score }) =>
-    title && (score?.incorrectFirstTry || score?.correctWithHelp),
-  );
-  const bookToDiscuss = bookToRevisit?.title ?? books.find((book) => book.title)?.title;
-  const nextStep = bookToDiscuss
-    ? t(bookToRevisit ? "report.reading.tryTogether.revisit" : "report.reading.tryTogether.discuss", { title: bookToDiscuss })
-    : t("report.reading.tryTogether.start");
+  const nextStep = readingTip(reading, t);
   const reportWindow = t("report.reading.window", { count: reading.days });
 
   return (
-    <section className={themeSystem.card("default", `${themeSystem.spacing.card} space-y-4`)}>
-      <UISectionHeader title={t("report.reading.title")} icon={<UIArtIcon id="menu-library" className="h-6 w-6" />} />
+    <div className="space-y-4">
       {hasActivity ? (
         <>
           <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -82,7 +70,12 @@ export function ReadingReport({ reading }: { reading: ReadingSummary }) {
             <p className="mt-1 break-words text-sm text-ink">{nextStep}</p>
           </div>
           {(books.length > 0 || reading.readingDays > 0) && (
-            <ReadingDetails title={t("report.reading.books.title")} preview={latestTitle ? t("report.reading.books.latest", { title: latestTitle }) : undefined}>
+            <UIDisclosure heading={
+              <>
+                <span className="block text-sm font-bold text-ink">{t("report.reading.books.title")}</span>
+                {latestTitle && <span className="block break-words text-sm text-muted">{t("report.reading.books.latest", { title: latestTitle })}</span>}
+              </>
+            }>
               <p className="border-t border-line px-3 py-2 text-xs text-muted">
                 {t("report.reading.books.activity", { days: reading.readingDays, visits: reading.pageVisits, window: reportWindow })}
               </p>
@@ -116,10 +109,10 @@ export function ReadingReport({ reading }: { reading: ReadingSummary }) {
                   })}
                 </ul>
               )}
-            </ReadingDetails>
+            </UIDisclosure>
           )}
           {hasQuiz && (
-            <ReadingDetails title={t("report.reading.quiz")}>
+            <UIDisclosure heading={<span className="text-sm font-bold text-ink">{t("report.reading.quiz")}</span>}>
               <p className="border-y border-line px-3 py-2 text-xs text-muted">
                 {t("report.reading.targets.quizGoal", { percent: MASTERY_ACCURACY * 100, count: MIN_EVIDENCE })}
               </p>
@@ -144,10 +137,10 @@ export function ReadingReport({ reading }: { reading: ReadingSummary }) {
                   );
                 })}
               </dl>
-            </ReadingDetails>
+            </UIDisclosure>
           )}
         </>
       ) : <p className="text-sm text-muted">{nextStep}</p>}
-    </section>
+    </div>
   );
 }

@@ -2447,17 +2447,10 @@
   },
   "report": {
     "parent": {
-      "title": "Learning report",
-      "overview": "Overview",
-      "lessons": "Lessons",
-      "activity": "Activity",
+      "title": "Study report card",
+      "overview": "Report card",
       "work": "My child’s work",
       "rewards": "Rewards",
-      "last": "Last practised {when}",
-      "overall": "Learning so far",
-      "strength": "A strength",
-      "focus": "Practise next",
-      "exploring": "Just getting started",
       "early": "Show one example with familiar objects. Let your child try the next one.",
       "guided": "Ask “What comes first?” Give one clue, then let your child finish.",
       "independent": "Ask your child to explain their method and show how they checked the answer."
@@ -2513,35 +2506,11 @@
       "daysAgo": "{count} days ago",
       "lastWeek": "last week"
     },
-    "day": {
-      "today": "Today",
-      "yesterday": "Yesterday"
-    },
-    "hideDetail": "Hide detail",
-    "spread": {
-      "all": "All on {lesson}.",
-      "half": {
-        "questions": "More than half on {lesson}.",
-        "finishes": "More than half on {lesson}."
-      },
-      "across": "Across {count} lessons, mostly {lesson}."
-    },
-    "evidence": {
-      "notPlayed": "not played yet",
-      "soFar": {
-        "one": "{count} question so far",
-        "other": "{count} questions so far"
-      },
-      "rightOf": "{right} of {total} right first time"
-    },
     "offline": "You're offline. Connect to the internet to see this report.",
     "progressOf": "{name}'s progress",
     "noAccess": "Only family members with access to a child's record can see what they have practised.",
-    "subtitle": "{name}'s learning report",
-    "tooEarly": "Still getting to know {name}. There is enough here to see the shape of what they are meeting, but not yet enough to say how securely — a few more rounds will settle it.",
     "loading": "Loading {name}'s report…",
     "reading": {
-      "title": "Reading",
       "books": {
         "title": "Book history",
         "latest": "Latest book · {title}",
@@ -2588,50 +2557,8 @@
       }
     },
     "emptyNote": "After {name} plays a few rounds, this page shows what they know, what they're practising, and where they need help.",
-    "doNext": "Do this next",
-    "howOften": "How often",
-    "howOftenNote": "Short, regular practice helps {name} remember.",
-    "lastPlayed": "Last played",
-    "daysThisWeek": "Days this week",
-    "lessonsFinished": "Lessons finished",
-    "questionsAnswered": "Questions answered",
-    "tapNumber": "Tap a number to see which lessons it came from.",
-    "questionsFrom": "Where the {count} questions came from",
-    "questionsHint": "Many questions but few right first time? That lesson needs help.",
-    "nothingAnswered": "Nothing answered yet.",
-    "rightFirstTime": "{count} right first time",
-    "finishedRounds": {
-      "one": "The {count} finished round",
-      "other": "The {count} finished rounds"
-    },
-    "finishedHint": "A finished round means played to the end.",
-    "nothingFinished": "No round finished yet. Sit with {name} for one short lesson, start to end.",
-    "nFinished": "{count} finished",
-    "last": "last {when}",
-    "recent": "Recent activity",
-    "recentOne": "The day {name} played, and what they practised",
-    "recentMany": "The last {count} days {name} played, and what they practised",
-    "everyLesson": "Every lesson so far",
-    "everyLessonNote": "How {name} is doing in each lesson, and what to do next",
     "mistakes": "Mistakes to watch",
-    "mistakesNote": "Mistakes made more than once, and how to help",
-    "times": {
-      "one": "{count} time",
-      "other": "{count} times"
-    },
     "try": "Try: {fix}",
-    "stillHints": "Still using hints",
-    "stillHintsNote": "{name} gets these right but often uses hints. Next: one round without hints.",
-    "hintsIn": "{hints} hints in {total} questions",
-    "rhythm": {
-      "none": "{name} has not played this week. 10 minutes today is a good start.",
-      "most": "Practising most days. Great — keep it up.",
-      "good": "{count} days this week. That meets the goal of 3.",
-      "low": {
-        "one": "{count} day this week. Aim for {target} short sessions a week.",
-        "other": "{count} days this week. Aim for {target} short sessions a week."
-      }
-    },
     "next": {
       "notPlayed": "Not played yet.",
       "tooSoon": {
@@ -2674,28 +2601,6 @@
       "done": {
         "action": "Everything is learned — try a new lesson.",
         "why": "{name} knows everything practised so far."
-      }
-    },
-    "status": {
-      "mastered": {
-        "label": "Knows it",
-        "detail": "Learned. Review in 1–2 weeks."
-      },
-      "practising": {
-        "label": "Almost there",
-        "detail": "Nearly learned. Practise these next."
-      },
-      "learning": {
-        "label": "Just started",
-        "detail": "Too early to tell. A few more rounds will show."
-      },
-      "struggling": {
-        "label": "Needs help",
-        "detail": "More wrong than right. Start here."
-      },
-      "not-started": {
-        "label": "Not tried",
-        "detail": "Has not played this one yet."
       }
     },
     "error": {
@@ -2746,7 +2651,6 @@
       }
     },
     "trace": {
-      "title": "Writing and drawing",
       "subtitle": "What {name} can write and draw on their own, in Koda Trace.",
       "count": {
         "canWrite": "Can write",
@@ -2827,14 +2731,13 @@
       "deleteFailed": "That recording could not be deleted. Try again."
     },
     "glance": {
-      "atGlance": "At a glance",
       "tone": {
         "quiet": {
           "title": "Hasn't played lately",
           "why": "Last played {when}. A short round today gets the habit going again."
         },
         "help": {
-          "title": "Needs a hand",
+          "title": "Needs some help",
           "why": {
             "one": "{count} lesson has more wrong answers than right. Sit with {name} for one round.",
             "other": "{count} lessons have more wrong answers than right. Sit with {name} for one round."
@@ -2846,22 +2749,13 @@
         },
         "light": {
           "title": "Going well — practise more often",
-          "why": "Nothing is stuck. Aim for {target} days a week."
+          "why": "Aim for {target} days a week."
         },
         "good": {
           "title": "On track",
-          "why": "Practising often, nothing stuck. Keep going."
+          "why": "Practising often. Keep going."
         }
       },
-      "week": "This week",
-      "weekDays": "{count}/7",
-      "secure": "Knows it",
-      "needHelp": "Needs help",
-      "firstTry": "Right first try",
-      "firstTryNone": "Not enough answers yet",
-      "lessonsBar": "{name}'s lessons",
-      "toDo": "What to do this week",
-      "mistakeTip": "Common mistake: {label}. {fix}",
       "trendTitle": "Practice, last 8 weeks",
       "trendNote": "Days practised each week. Goal: {target} days.",
       "trendGoal": "Goal",
@@ -2873,13 +2767,6 @@
       "daysIn": {
         "one": "{count} day",
         "other": "{count} days"
-      },
-      "lessonsTitle": "How each lesson is going",
-      "lessonsNote": "% right on the first try. The line ({mark}%) is the bar for “learned”.",
-      "learnedLine": "Learned",
-      "tooFewNote": {
-        "one": "{count} more lesson needs more answers before it appears.",
-        "other": "{count} more lessons need more answers before they appear."
       },
       "showAllLessons": {
         "one": "Show {count} lesson",
@@ -2906,6 +2793,43 @@
       "failed": "The picture could not be made on this device.",
       "privacy": "No name, photo or score is on the picture.",
       "message": "My child is learning on Koda. Join free: {link}"
+    },
+    "week": {
+      "minutes": "minutes",
+      "lessons": "lessons finished",
+      "books": "books finished",
+      "up": "Getting more answers right than last week.",
+      "same": "About as many right answers as last week.",
+      "down": "Fewer right answers than last week. New lessons can do this."
+    },
+    "help": {
+      "title": "Note for parents"
+    },
+    "knows": {
+      "title": "What {name} knows",
+      "note": "Tap a subject to see the lessons.",
+      "knows": "Knows",
+      "learning": "Learning",
+      "help": "Needs help",
+      "other": "Other lessons",
+      "books": {
+        "one": "{count} book finished",
+        "other": "{count} books finished"
+      },
+      "answers": "{right} of {total} answers right",
+      "level": {
+        "well": "Doing well",
+        "growing": "Getting there",
+        "help": "Needs help",
+        "started": "Just started"
+      }
+    },
+    "more": {
+      "title": "More details",
+      "note": "Practice by week, common mistakes and results"
+    },
+    "card": {
+      "week": "{from} – {to}"
     }
   },
   "leaderboard": {
