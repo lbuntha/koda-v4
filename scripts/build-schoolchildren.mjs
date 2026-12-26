@@ -4,8 +4,9 @@ import { Group, Mesh, MeshStandardMaterial, PlaneGeometry, SphereGeometry, Capsu
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 
 async function build(id) {
-  const boy = id === "dara" || id === "ethan";
-  const casual = id === "jutta" || id === "julliana" || id === "maya" || id === "ethan";
+  const boy = id === "rith" || id === "dara" || id === "ethan";
+  const fullFringe = ["rith", "bopha", "sokha"].includes(id);
+  const casual = fullFringe || id === "jutta" || id === "julliana" || id === "maya" || id === "ethan";
   const root = new Group();
   root.name = "Piko"; // Use the fitted shirt and lower body provided by this rig.
   const sphere = new SphereGeometry(1, 48, 32);
@@ -19,6 +20,9 @@ async function build(id) {
   }
   const white = "#fffaf5", navy = "#202d54";
   const [skin, hair, shirt, iris] = {
+    rith: ["#aa603e", "#251921", "#e67325", "#572918"],
+    bopha: ["#da9568", "#30202c", "#da4270", "#61331f"],
+    sokha: ["#bb734c", "#18182a", "#099882", "#492623"],
     srey: ["#be7750", "#211823", white, "#532d20"],
     dara: ["#b97148", "#211823", white, "#532d20"],
     jutta: ["#c18560", "#32202b", "#7962cb", "#70412b"],
@@ -28,6 +32,7 @@ async function build(id) {
   }[id];
   const head = part(root,"Head",0,-0.025,0.018);
   head.userData.showBrows = true;
+  if (fullFringe) head.userData.hatScale = 1.15;
   const torso = part(root,"Torso",0,-0.82,0);
   part(torso,"Suit",0,-0.46,0,shirt,0.55,0.62,0.4);
   part(torso,"Neck",0,0.06,0,skin,0.22,0.26,0.21);
@@ -87,7 +92,27 @@ async function build(id) {
     for (const side of [-1,1]) {
       part(emblem,"Peak"+side,side*0.056,-0.028,0.02,white,0.095,0.025,0.013).rotation.z=-side*0.74;
     }
-    if (boy) {
+    if (id === "rith") {
+      for (let i = -3; i <= 3; i++) {
+        part(head,"Curl"+i,i*0.193,0.59-0.017*i*i,0.51-0.024*i*i,hair,0.187,0.21+0.04*Math.cos(i*3),0.21);
+      }
+    } else if (id === "bopha") {
+      part(head,"Bob",0,-0.17,-0.33,hair,0.855,0.76,0.57);
+      for (const side of [-1,1]) {
+        part(head,"Ends"+side,side*0.702,-0.32,0.04,hair,0.162,0.45,0.22);
+      }
+      for (let i = -2; i <= 2; i++) {
+        part(head,"Fringe"+i,i*0.24,0.51,0.49-0.039*i*i,hair,0.203,0.235,0.21);
+      }
+    } else if (id === "sokha") {
+      for (const side of [-1,1]) {
+        part(head,"Sweep"+side,side*0.36,0.53,0.42,hair,0.47,0.21,0.26).rotation.z=-side*0.52;
+        for (let i = 0; i < 5; i++) {
+          const r = 0.153-i*0.014;
+          part(head,"Plait"+side+"_"+i,side*(0.74+0.036*(i%2)),-0.265-i*0.147,0.09+i*0.048,hair,r,r*1.32,r).rotation.z=i%2?0.48:-0.48;
+        }
+      }
+    } else if (boy) {
       part(head,"Crop",0,0.54,0.18,hair,0.747,0.392,0.545);
       for (let i=-2;i<=2;i++) {
         part(head,"Wave"+i,i*0.255,0.613-0.038*i*i,0.52-0.045*i*i,hair,0.243,0.193,0.21).rotation.z=0.53;
@@ -172,3 +197,6 @@ await build("maya");
 await build("ethan");
 await build("julliana");
 await build("jutta");
+await build("rith");
+await build("bopha");
+await build("sokha");

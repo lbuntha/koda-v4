@@ -64,8 +64,7 @@ import {
 import { SKILLS, getSkill } from "./skills/registry";
 import { SkillStoreAPI, skillTitle } from "./lib/skillStore";
 import { useAudienceViewer } from "./skills/viewer";
-import { SignInScreen } from "./components/account/SignInScreen";
-import { LandingPage } from "./components/landing/LandingPage";
+import { WelcomeScreen } from "./components/landing/WelcomeScreen";
 
 /** Set once a device has signed in, so a returning family skips the landing page. */
 const SIGNED_IN_BEFORE = "koda.signedInBefore";
@@ -219,7 +218,6 @@ export default function App() {
     return code ? { code } : loadRaceSeat() ? { resume: true } : null;
   });
   const [guestSignIn, setGuestSignIn] = useState(false);
-  const [entry, setEntry] = useState<"landing" | "signIn" | "signUp" | "childCode">(firstEntry);
   /** A Trace item is open (writing or colouring): like a book, it takes the phone's whole screen. */
   const [tracePlaying, setTracePlaying] = useState(false);
   /* A book or collection to open once Learn shows it — a Today pick on Home. */
@@ -1160,25 +1158,7 @@ export default function App() {
     );
   }
 
-  if (!session) {
-    if (entry === "landing") {
-      return (
-        <LandingPage
-          onStart={() => setEntry("signUp")}
-          onSignIn={() => setEntry("signIn")}
-          onChildCode={() => setEntry("childCode")}
-        />
-      );
-    }
-    return (
-      <SignInScreen
-        key={entry}
-        initialMode={entry === "signUp" ? "signUp" : "signIn"}
-        initialMethod={entry === "childCode" ? "childCode" : "email"}
-        onBack={() => setEntry("landing")}
-      />
-    );
-  }
+  if (!session) return <WelcomeScreen initialEntry={firstEntry()} />;
 
   /*
    * A round takes the whole screen.
@@ -1204,6 +1184,7 @@ export default function App() {
     <KodaFab
       childLayout={childLayout}
       inHomeBanner={kodaOnHome}
+      plainView={!homeView.room}
       onOpen={() => {
         setHomeStart({ spot: "play" });
         setActiveTab("koda-home");

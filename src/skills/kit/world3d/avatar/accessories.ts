@@ -36,6 +36,10 @@ export function dressModel(model: Object3D, outfit: Outfit) {
     cap.name = CAP;
     const mid = new Vector3(0, 0.6, 0.3);
     cap.position.copy(mid);
+    // Leave room for a full fringe under fitted hats.
+    if (head.userData.hatScale && [undefined, "cap", "sunhat", "beanie"].includes(outfit.hatStyle)) {
+      cap.scale.set(head.userData.hatScale, 1, head.userData.hatScale);
+    }
     head.add(cap);
     const part = (color: string, x: number, y: number, z: number, w: number, h: number, d: number) => oval(cap, color, x - mid.x, y - mid.y, z - mid.z, w, h, d);
     if (outfit.hatStyle === "beanie") {

@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useT } from "../../lib/i18n";
 import { RIDES } from "../../lib/rideGoods";
-import { startingItems } from "../../lib/shop";
-import { outfitFromItems } from "../../lib/wardrobe";
+import type { KodaAvatarId } from "../../lib/kodaAvatarIds";
+import type { Outfit } from "../../lib/wardrobe";
 import { SETTLE } from "../../skills/kit/world3d/chase";
 import { World3D, type PlaceBuilder } from "../../skills/kit/world3d/World3D";
 import { buildCity, type CityHandle } from "../../world/city/cityScene";
@@ -13,8 +13,6 @@ import { tourCity, type TourStop } from "../../world/city/cityTour";
 const WELCOME_SPOT = { x: -8, z: 28.8, yaw: 0 };
 /** Low and near, so the skyline shows over Koda's head. */
 const EYE = { up: 2.6, back: 6.4, at: 1.65 };
-/** Koda as every child first meets it, in the clothes they all begin with. */
-const OUTFIT = outfitFromItems(startingItems());
 const SCOOTER = RIDES[0][1];
 
 const buildWelcome: PlaceBuilder<CityHandle> = (ctx) => {
@@ -53,7 +51,13 @@ const buildWelcome: PlaceBuilder<CityHandle> = (ctx) => {
  * look at. Loaded by `CityStage`, which shows a still until `onShown` and goes
  * back to it on `onSlow`.
  */
-export default function LiveCity({ onShown, onSlow }: { onShown(): void; onSlow(): void }) {
+export default function LiveCity({ avatar, outfit, silent, onShown, onSlow }: {
+  avatar: KodaAvatarId;
+  outfit: Outfit;
+  silent: boolean;
+  onShown(): void;
+  onSlow(): void;
+}) {
   const { t } = useT();
   const host = useRef<HTMLDivElement>(null);
   const [city, setCity] = useState<CityHandle | null>(null);
@@ -82,13 +86,14 @@ export default function LiveCity({ onShown, onSlow }: { onShown(): void; onSlow(
     <div ref={host} className="absolute inset-0">
       <World3D
         build={buildWelcome}
-        previewAvatar="bear"
-        outfit={OUTFIT}
+        previewAvatar={avatar}
+        outfit={outfit}
         label={t("landing.city")}
         fallback={null}
         paused={!inView}
-        speech={speech}
+        speech={silent ? null : speech}
         onSlow={onSlow}
+        onLost={onSlow}
         onReady={(handle) => {
           /* Stay here, turned to the visitor: a new arrival would stroll off down the street. */
           handle.put(WELCOME_SPOT, false);

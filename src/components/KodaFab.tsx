@@ -1,14 +1,12 @@
 import React from "react";
 
-import { useKodaAvatar } from "../lib/useKodaAvatar";
 import { useT } from "../lib/i18n";
 import { playSound } from "../utils/audio";
 import { themeSystem } from "../lib/themeSystem";
 import { KodaBuddy } from "./KodaBuddy";
-import { KodaVoiceAvatar } from "./KodaVoiceAvatar";
+import { MyKodaFace } from "./MyKodaFace";
 
 function BannerKoda({ onPress, label }: { onPress(): void; label: string }) {
-  const avatar = useKodaAvatar();
   return (
     <button
       type="button"
@@ -17,7 +15,7 @@ function BannerKoda({ onPress, label }: { onPress(): void; label: string }) {
       title={label}
       className="pointer-events-auto block size-full cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
     >
-      <KodaVoiceAvatar avatar={avatar} state="idle" size="100%" />
+      <MyKodaFace size={112} className="size-full" />
     </button>
   );
 }
@@ -27,7 +25,8 @@ export const KodaFab: React.FC<{
   onOpen(): void;
   childLayout?: boolean;
   inHomeBanner?: boolean;
-}> = ({ onOpen, childLayout, inHomeBanner }) => {
+  plainView?: boolean;
+}> = ({ onOpen, childLayout, inHomeBanner, plainView }) => {
   const { t } = useT();
   const label = t("world.home.spot.play");
   const anchor = childLayout ? "child-koda-anchor" : themeSystem.appShell.aboveTabBar;
@@ -51,6 +50,7 @@ export const KodaFab: React.FC<{
        */
       label={label}
       storageKey="koda.fab.place.v3"
+      plainView={plainView}
       onPress={onPress}
       className={[
         // Above the page, below every modal — a dialog must never have to argue

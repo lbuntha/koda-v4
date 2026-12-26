@@ -479,6 +479,7 @@
     "admin": "Manage",
     "cleanup": "Danger"
   },
+  "progress": {},
   "streak": {
     "days": {
       "one": "{count} day",
@@ -4942,6 +4943,7 @@
       "talkToName": "Talk to {name}"
     },
     "kodaAvatar": {
+      "restore": "Bring my character back",
       "collection": "Choose your character",
       "friends": "Koda friends",
       "characters": "Characters",

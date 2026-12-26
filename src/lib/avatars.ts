@@ -39,7 +39,7 @@ export const AVATARS = [
     name: { en: "Bunny", km: "ទន្សាយ" },
     story: { en: "Bunny hops everywhere and loves counting carrots.", km: "ទន្សាយលោតលេងគ្រប់ទីកន្លែង ហើយចូលចិត្តរាប់ការ៉ុត។" },
     tint: "bg-pink-100 dark:bg-pink-500/20",
-    clothes: { suit: "#e490b5", shoe: "#c05b8a", sole: "#f8d4e4" },
+    clothes: { suit: "#38aa9e", shoe: "#24897f", sole: "#f8d4e4" },
   },
   {
     id: "fox",
@@ -53,14 +53,14 @@ export const AVATARS = [
     name: { en: "Penguin", km: "ភេនឃ្វីន" },
     story: { en: "Penguin loves swimming, and sliding on the ice with friends.", km: "ភេនឃ្វីនចូលចិត្តហែលទឹក និងរអិលលេងលើទឹកកកជាមួយមិត្តៗ។" },
     tint: "bg-sky-100 dark:bg-sky-500/20",
-    clothes: { suit: "#647bb1", shoe: "#e09746", sole: "#ffd497" },
+    clothes: { suit: "#253260", shoe: "#e09746", sole: "#ffd497" },
   },
   {
     id: "owl",
     name: { en: "Owl", km: "ទីទុយ" },
     story: { en: "Owl reads a story every night before bed.", km: "ទីទុយអានរឿងមួយរាល់យប់ មុនពេលចូលគេង។" },
     tint: "bg-teal-100 dark:bg-teal-500/20",
-    clothes: { suit: "#aa7b52", shoe: "#755340", sole: "#e3b680" },
+    clothes: { suit: "#8c52b9", shoe: "#ed9e30", sole: "#e3b680" },
   },
   {
     id: "piko",
@@ -133,6 +133,30 @@ export const AVATARS = [
     story: { en: "Jutta is 12 and lives in Germany. She spots patterns in tricky puzzles and loves showing friends how she solved them.", km: "ជុតតាមានអាយុ ១២ ឆ្នាំ រស់នៅប្រទេសអាល្លឺម៉ង់។ នាងពូកែរកឃើញលំនាំក្នុងល្បែងផ្គុំរូបពិបាកៗ ហើយចូលចិត្តបង្ហាញមិត្តភក្តិពីរបៀបដែលនាងដោះស្រាយ។" },
     tint: "bg-purple-100 dark:bg-purple-500/20",
     clothes: { suit: "#293452", shoe: "#6951bf", sole: "#f9f7ef" },
+  },
+  {
+    id: "rith",
+    country: "KH",
+    name: { en: "Rith", km: "រិទ្ធ" },
+    story: { en: "Rith builds kites and races them with his friends.", km: "រិទ្ធចូលចិត្តធ្វើខ្លែង និងបង្ហោះខ្លែងជាមួយមិត្តភក្តិ។" },
+    tint: "bg-orange-100 dark:bg-orange-500/20",
+    clothes: { suit: "#283652", shoe: "#d75d22", sole: "#f9f7ef" },
+  },
+  {
+    id: "bopha",
+    country: "KH",
+    name: { en: "Bopha", km: "បុប្ផា" },
+    story: { en: "Bopha draws the flowers in her garden.", km: "បុប្ផាចូលចិត្តគូររូបផ្កាក្នុងសួនរបស់នាង។" },
+    tint: "bg-pink-100 dark:bg-pink-500/20",
+    clothes: { suit: "#283652", shoe: "#c43268", sole: "#f9f7ef" },
+  },
+  {
+    id: "sokha",
+    country: "KH",
+    name: { en: "Sokha", km: "សុខា" },
+    story: { en: "Sokha counts the stars with her grandmother.", km: "សុខាចូលចិត្តរាប់ផ្កាយជាមួយជីដូនរបស់នាង។" },
+    tint: "bg-emerald-100 dark:bg-emerald-500/20",
+    clothes: { suit: "#283652", shoe: "#06776f", sole: "#f9f7ef" },
   },
 ] as const satisfies readonly AvatarRow[];
 

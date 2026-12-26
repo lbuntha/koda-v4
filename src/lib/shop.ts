@@ -400,7 +400,14 @@ export const freezesHeld = (learner: string, items: readonly ShopItem[] = ShopAP
 };
 
 /** What every child's Koda begins with, before anyone has signed in. */
-export const startingItems = (): readonly ShopItem[] => builtin;
+export function startingItems(shop: ShopConfig = config): readonly ShopItem[] {
+  if (!shop.starter) return builtin;
+  const catalogue = [...builtin, ...shop.items];
+  return Object.entries(shop.starter.slots).flatMap(([kind, id]) => {
+    const item = catalogue.find(it => it.id === id && it.kind === kind);
+    return item ? [item] : [];
+  });
+}
 
 export function starterItems(learner: string): ShopItem[] {
   const grant = CoinLedger.starter(learner);

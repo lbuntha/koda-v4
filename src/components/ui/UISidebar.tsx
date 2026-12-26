@@ -2,7 +2,7 @@ import React, { createContext, useContext, useMemo, useState, useEffect, useRef 
 import { ChevronLeft, ChevronRight, ChevronUp } from "lucide-react";
 import { themeSystem } from "../../lib/themeSystem";
 import { SidebarIcon } from "./sidebarIcon";
-import { UIAvatar } from "./UIAvatar";
+import { UIArtIcon } from "./UIArtIcon";
 import type { NavProfileConfig, NavSectionConfig } from "./navConfig";
 import { useT } from "../../lib/i18n";
 
@@ -235,7 +235,7 @@ export interface UISidebarProfileProps {
   isMenuOpen?: boolean;
 }
 
-/** Account row for the footer slot. Collapses to just the avatar on the rail. */
+/** Account row for the footer slot. Collapses to the settings icon on the rail. */
 export const UISidebarProfile: React.FC<UISidebarProfileProps> = ({
   profile,
   onClick,
@@ -245,18 +245,7 @@ export const UISidebarProfile: React.FC<UISidebarProfileProps> = ({
   const { showLabels } = useUISidebar();
   const s = themeSystem.sidebar;
 
-  const avatar = (
-    <div className={`${s.profileAvatar} overflow-hidden`}>
-      <UIAvatar
-        name={profile.initials ?? profile.name}
-        seed={profile.avatarSeed}
-        src={profile.avatarUrl}
-        size="fill"
-        className="bg-transparent text-inherit"
-        decorative
-      />
-    </div>
-  );
+  const settingsIcon = <UIArtIcon id="kit-account-settings" className="size-10" />;
 
   if (!showLabels) {
     return (
@@ -268,7 +257,7 @@ export const UISidebarProfile: React.FC<UISidebarProfileProps> = ({
           aria-haspopup={hasMenu || undefined}
           aria-expanded={hasMenu ? isMenuOpen : undefined}
         >
-          {avatar}
+          {settingsIcon}
         </button>
       </div>
     );
@@ -281,7 +270,7 @@ export const UISidebarProfile: React.FC<UISidebarProfileProps> = ({
       aria-haspopup={hasMenu || undefined}
       aria-expanded={hasMenu ? isMenuOpen : undefined}
     >
-      {avatar}
+      {settingsIcon}
       <div className="min-w-0">
         <div className={s.profileName}>{profile.name}</div>
         {profile.role && <div className={s.profileRole}>{profile.role}</div>}

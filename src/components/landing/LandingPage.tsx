@@ -10,7 +10,6 @@ import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
 import { playSound } from "../../utils/audio";
 import { LanguageSwitch } from "../account/SignInScreen";
-import { CityStage } from "../onboarding/CityStage";
 import { UIButton } from "../ui";
 import { KodaWordmark } from "../ui/KodaWordmark";
 
@@ -93,11 +92,9 @@ export const LandingPage: React.FC<{
   };
 
   return (
-    <div className="flex min-h-dvh w-full flex-col bg-canvas">
+    <div className="relative flex min-h-dvh w-full flex-col">
       {/* THE CITY — the whole first screen. Koda stands above the panel on a phone and tablet, beside it on a computer. */}
       <section className="relative flex h-dvh min-h-[540px] short:min-h-[340px] flex-col overflow-hidden">
-        <CityStage live panel />
-
         <header className="relative mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-3 pt-3 max-[359px]:gap-1 max-[359px]:px-2 sm:px-6 sm:pt-5">
           <span className="koda-glass flex shrink-0 items-center rounded-2xl px-2 py-2 max-[359px]:px-1.5 sm:px-3">
             <KodaWordmark className="max-sm:h-7 max-[359px]:h-6" />

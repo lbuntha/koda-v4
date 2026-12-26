@@ -1,4 +1,4 @@
-import { Box3, Color, Group, Mesh, MeshStandardMaterial, SphereGeometry } from "three";
+import { Float32BufferAttribute, Box3, Color, Group, Mesh, MeshStandardMaterial, SphereGeometry } from "three";
 import { expect, it } from "vitest";
 import { bake, coarsen } from "./bake";
 
@@ -25,4 +25,14 @@ it("makes a lighter copy that keeps the size, the colours and faces turned outwa
     expect(x * normal.getX(i) + position.getY(i) * normal.getY(i) + position.getZ(i) * normal.getZ(i)).toBeGreaterThan(0.8);
   }
   expect([...paints].sort()).toEqual(["0000ff", "ff0000"]);
+});
+
+it("keeps the vertex colours of a friend's eyes and cheeks when baking city walkers", () => {
+  const geometry = new SphereGeometry(1, 8, 6);
+  const tint = new Float32BufferAttribute(new Float32Array(geometry.attributes.position.count * 3), 3);
+  for (let i = 0; i < tint.count; i++) tint.setXYZ(i, 0.5, 0.25, 1);
+  geometry.setAttribute("color", tint);
+  const material = new MeshStandardMaterial({ vertexColors: true, color: new Color(1, 0.5, 0) });
+  const paint = bake(new Mesh(geometry, material)).geometry.attributes.color;
+  expect([paint.getX(0), paint.getY(0), paint.getZ(0)]).toEqual([0.5, 0.125, 0]);
 });

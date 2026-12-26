@@ -3,7 +3,6 @@ import { ArrowLeft, WifiOff } from "lucide-react";
 
 import { AccountForm, type AccountMode, type LoginMethod } from "./AccountForm";
 import { LanguagePicker } from "../LanguagePicker";
-import { CityStage } from "../onboarding/CityStage";
 import { KodaWordmark } from "../ui/KodaWordmark";
 import { availableLanguages, useT } from "../../lib/i18n";
 import { PreferencesAPI } from "../../lib/preferences";
@@ -54,9 +53,7 @@ export const LanguageSwitch: React.FC = () => {
 /**
  * The sign-in page: one form, one question at a time.
  *
- * On a phone it is only the form. On a tablet held sideways and on a computer
- * Koda City fills the left half, so the page still looks like the place the
- * visitor came from.
+ * WelcomeScreen supplies the city beside the form on larger screens.
  *
  * It offers no way past — signing in is required (App.tsx). Once a device has
  * signed in the session is local and lessons keep working with no connection;
@@ -70,43 +67,32 @@ export const SignInScreen: React.FC<{
 }> = ({ initialMode, initialMethod, onBack }) => {
   const { t } = useT();
   return (
-    <div className="flex min-h-dvh w-full bg-canvas">
-      <aside aria-hidden className="relative hidden w-1/2 lg:block">
-        <div className="sticky top-0 h-dvh">
-          <CityStage />
-          <span className="koda-glass absolute left-6 top-5 rounded-2xl px-3 py-2">
+    <div className="flex min-w-0 flex-1 flex-col">
+      <header className="flex w-full items-center justify-between gap-3 px-4 pt-4 sm:px-6">
+        {onBack ? (
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl px-2 text-sm font-bold text-muted transition hover:text-ink"
+          >
+            <ArrowLeft className="h-5 w-5" aria-hidden />
+            {t("reader.back")}
+          </button>
+        ) : (
+          <span className="lg:invisible">
             <KodaWordmark />
           </span>
-        </div>
-      </aside>
+        )}
+        <LanguageSwitch />
+      </header>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex w-full items-center justify-between gap-3 px-4 pt-4 sm:px-6">
-          {onBack ? (
-            <button
-              type="button"
-              onClick={onBack}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl px-2 text-sm font-bold text-muted transition hover:text-ink"
-            >
-              <ArrowLeft className="h-5 w-5" aria-hidden />
-              {t("reader.back")}
-            </button>
-          ) : (
-            <span className="lg:invisible">
-              <KodaWordmark />
-            </span>
-          )}
-          <LanguageSwitch />
-        </header>
-
-        <main className="mx-auto flex w-full max-w-[440px] flex-1 flex-col px-5 py-6 sm:justify-center sm:py-10">
-          <AccountForm autoFocus initialMode={initialMode} initialMethod={initialMethod} />
-          <p className="mt-6 inline-flex items-center justify-center gap-2 text-sm font-semibold text-muted">
-            <WifiOff className="h-4 w-4" aria-hidden />
-            {t("signIn.offline")}
-          </p>
-        </main>
-      </div>
+      <main className="mx-auto flex w-full max-w-[440px] flex-1 flex-col px-5 py-6 sm:justify-center sm:py-10">
+        <AccountForm autoFocus initialMode={initialMode} initialMethod={initialMethod} />
+        <p className="mt-6 inline-flex items-center justify-center gap-2 text-sm font-semibold text-muted">
+          <WifiOff className="h-4 w-4" aria-hidden />
+          {t("signIn.offline")}
+        </p>
+      </main>
     </div>
   );
 };

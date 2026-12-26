@@ -1,4 +1,7 @@
-"""Build Koda's editable scene and export the web avatar.
+"""Legacy Blender source for the original animal models.
+
+For current Koda friends run node scripts/build-koda-friends.mjs followed by
+node scripts/render-koda-friends.mjs. This older exporter overwrites the GLBs.
 
 Run with Blender: blender --background --python scripts/build-koda-avatar.py
 Pass -- --avatar bunny (or fox, penguin, owl) for another character.

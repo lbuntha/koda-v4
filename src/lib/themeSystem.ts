@@ -814,8 +814,6 @@ export const themeSystem = {
     profileRow:
       "w-full flex items-center gap-2.5 p-2 rounded-2xl bg-white dark:bg-slate-800/80 border-2 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-800 transition cursor-pointer text-left",
     profileChevron: "ml-auto shrink-0 text-slate-400 dark:text-slate-500 transition",
-    profileAvatar:
-      "w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 font-mono font-black text-sm overflow-hidden",
     profileName:
       "text-sm font-extrabold font-mono text-slate-900 dark:text-white leading-tight truncate",
     profileRole:

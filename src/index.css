@@ -1274,9 +1274,9 @@ img.child-home-hero-art {
 
 .child-home-mascot {
   position: absolute;
-  bottom: 0;
-  right: 2%;
-  width: clamp(7.5rem, 19%, 12rem);
+  bottom: 8%;
+  right: 3%;
+  width: clamp(4.5rem, 14%, 7rem);
   max-width: 38%;
   filter: drop-shadow(0 3px 4px rgb(33 21 79 / 25%));
   aspect-ratio: 1;

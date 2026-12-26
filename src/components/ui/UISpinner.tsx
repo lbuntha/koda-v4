@@ -1,5 +1,6 @@
 import React from "react";
 import { Loader2 } from "lucide-react";
+import { useT } from "../../lib/i18n";
 
 export type SpinnerSize = "sm" | "md" | "lg" | "xl";
 
@@ -17,20 +18,18 @@ export interface UISpinnerProps {
   label?: string;
 }
 
-/**
- * The one spinner. Everything that waits — pages, panels, buttons — should render
- * this rather than hand-rolling an animated border, so a spinner always looks and
- * announces the same way.
- */
+/** Compact logo for panel waits. Button spinners inherit their control's colour. */
 export const UISpinner: React.FC<UISpinnerProps> = ({
   size = "md",
   className = "",
   label = "Loading",
 }) => (
-  <Loader2
+  <img
+    src="/koda-loading.svg"
+    alt=""
     role="status"
     aria-label={label}
-    className={`${SIZES[size]} animate-spin text-indigo-600 dark:text-indigo-400 ${className}`}
+    className={`${SIZES[size]} ${className}`}
   />
 );
 
@@ -40,20 +39,33 @@ export interface UILoaderProps {
   className?: string;
 }
 
+const LOGO_SIZES = { sm: 40, md: 52, lg: 64, xl: 80 };
+
+/** One status and one animated mark for page, overlay and scene transitions. */
+export function KodaLoading({ label, size = "lg" }: Pick<UILoaderProps, "label" | "size">) {
+  const { t } = useT();
+  const caption = t("world.loading") + "…";
+  return (
+    <div role="status" aria-label={label || caption} className="flex flex-col items-center gap-3">
+      <img src="/koda-loading.svg" alt="" width={LOGO_SIZES[size]} height={LOGO_SIZES[size]} className="drop-shadow-md" />
+      <span className="text-sm font-semibold text-violet-800 dark:text-violet-200">{caption}</span>
+    </div>
+  );
+}
+
 /**
  * Fills the content area while a view loads. Sized to hold its own vertical space
  * so the layout does not jump when the content arrives.
  */
 export const UIPageLoader: React.FC<UILoaderProps> = ({
-  label = "Loading",
+  label,
   size = "lg",
   className = "",
 }) => (
   <div
     className={`flex-1 min-h-[60vh] w-full flex flex-col items-center justify-center gap-3 ${className}`}
   >
-    <UISpinner size={size} label={label} />
-    <p className="text-sm font-bold font-mono text-slate-500 dark:text-slate-400">{label}</p>
+    <KodaLoading size={size} label={label} />
   </div>
 );
 
@@ -67,7 +79,7 @@ export interface UIOverlayLoaderProps extends UILoaderProps {
  */
 export const UIOverlayLoader: React.FC<UIOverlayLoaderProps> = ({
   isOpen,
-  label = "Loading",
+  label,
   size = "lg",
   className = "",
 }) => {
@@ -77,8 +89,7 @@ export const UIOverlayLoader: React.FC<UIOverlayLoaderProps> = ({
     <div
       className={`absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-white/75 dark:bg-slate-950/75 backdrop-blur-sm ${className}`}
     >
-      <UISpinner size={size} label={label} />
-      <p className="text-sm font-bold font-mono text-slate-600 dark:text-slate-300">{label}</p>
+      <KodaLoading size={size} label={label} />
     </div>
   );
 };

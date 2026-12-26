@@ -89,7 +89,7 @@ export function ChildHomeHero({ mascot, mascotRef, greeting, onOpenKodaRoom }: {
           {greeting ? (
             // A dark fade under the words: the art is light, and white on it alone does not read.
             <div
-              className={`absolute inset-x-0 bottom-0 px-4 pb-3 pt-12 sm:px-6 sm:pb-4 ${mascot ? "pr-32 sm:pr-48" : ""}`}
+              className={`absolute inset-x-0 bottom-0 px-4 pb-3 pt-12 sm:px-6 sm:pb-4 ${mascot ? "pr-24 sm:pr-40" : ""}`}
               style={{ background: "linear-gradient(to top, rgba(30,27,75,.82), rgba(30,27,75,.45) 60%, transparent)" }}
             >
               <h1 className="flex items-center gap-2 text-2xl font-bold leading-tight text-white sm:text-3xl" style={{ color: "#fff" }}>

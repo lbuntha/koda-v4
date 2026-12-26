@@ -477,6 +477,7 @@
     "admin": "គ្រប់គ្រង",
     "cleanup": "គ្រោះថ្នាក់"
   },
+  "progress": {},
   "streak": {
     "days": "{count} ថ្ងៃ",
     "weeks": "{count} សប្តាហ៍",
@@ -4776,6 +4777,7 @@
       "talkToName": "និយាយជាមួយ {name}"
     },
     "kodaAvatar": {
+      "restore": "នាំតួអង្គរបស់ខ្ញុំត្រឡប់មកវិញ",
       "collection": "ជ្រើសរើសតួអង្គរបស់អ្នក",
       "friends": "មិត្តៗរបស់ Koda",
       "characters": "តួអង្គ",

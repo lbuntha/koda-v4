@@ -22,12 +22,16 @@ export function bake(root: Object3D, keep: (mesh: Mesh) => boolean = () => true)
       for (let i = 0; i < a.count; i++) flat.set([a.getX(i), a.getY(i), a.getZ(i)], i * 3);
       part.setAttribute(name, new BufferAttribute(flat, 3));
     }
-    if (from !== mesh.geometry) from.dispose();
     part.applyMatrix4(back.clone().multiply(mesh.matrixWorld));
-    const { r, g, b } = (mesh.material as MeshStandardMaterial).color;
+    const material = mesh.material as MeshStandardMaterial;
+    const { r, g, b } = material.color;
+    const tint = material.vertexColors && from.getAttribute("color");
     const count = part.attributes.position.count;
     const paint = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) paint.set([r, g, b], i * 3);
+    for (let i = 0; i < count; i++) {
+      paint.set(tint ? [r * tint.getX(i), g * tint.getY(i), b * tint.getZ(i)] : [r, g, b], i * 3);
+    }
+    if (from !== mesh.geometry) from.dispose();
     part.setAttribute("color", new BufferAttribute(paint, 3));
     parts.push(part);
   });

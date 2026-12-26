@@ -54,7 +54,7 @@ export function KodaAvatarChoices({ value, onChange, choices = KODA_AVATAR_IDS, 
                   <span className="koda-admin-chip break-words text-ink">{avatarName(avatar, language)}</span>
                 </span>
                 {value === avatar && (
-                  <span aria-hidden="true" className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-violet-600 text-white">
+                  <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 grid size-5 ring-2 ring-surface place-items-center rounded-full bg-violet-600 text-white">
                     <Check className="size-3" strokeWidth={3} />
                   </span>
                 )}

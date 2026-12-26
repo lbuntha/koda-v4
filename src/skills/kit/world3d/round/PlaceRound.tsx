@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { Maximize2, Minimize2, Volume2 } from "lucide-react";
+import { KodaLoading } from "../../../../components/ui/UISpinner";
 import { useT } from "../../../../lib/i18n";
 import { HowToPlay, type DemoPhase, type DemoStep } from "../../chrome/HowToPlay";
 import { SkillRound } from "../../chrome/SkillRound";
@@ -126,8 +127,8 @@ export function PlaceRound<Q extends RoundQuestion, H extends TalkingPlace>(prop
               label={sceneLabel}
               fallback={props.flat}
               loading={
-                <div className="flex h-full w-full items-center justify-center rounded-3xl bg-gradient-to-b from-sky-200 to-emerald-200">
-                  <span className="h-10 w-10 animate-spin rounded-full border-4 border-white border-t-violet-600" aria-label={name} />
+                <div className="flex h-full w-full items-center justify-center rounded-3xl bg-gradient-to-b from-sky-200 to-emerald-200 dark:from-slate-950 dark:to-violet-950">
+                  <KodaLoading label={name} />
                 </div>
               }
               onReady={(handle) => {
