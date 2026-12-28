@@ -1,3 +1,4 @@
+import { availableLanguages, BASE_LANGUAGE, translate } from "../../lib/i18n";
 import voiceJson from "./voice.json";
 import type { VoiceLine } from "../../skills/types";
 
@@ -8,7 +9,19 @@ import type { VoiceLine } from "../../skills/types";
  * One file per language in `./locales/` (Khmer today), each list paired line for
  * line with the English in `voice.json`. A new language is a new file; nothing
  * else here changes.
+ *
+ * What Koda says about the whole app (finding the way) comes first. Its words
+ * live in the app's catalog and only their keys are here, so the screen and the
+ * recording never differ. No recording of these ships, in English either.
  */
+
+/** Said on the way to a place, in the City and in the house. */
+const WAY_KEYS = ["world.city.whereTo", "world.way.left", "world.way.right", "world.way.straight", "world.way.up", "world.way.down", "world.way.here"] as const;
+
+const wayLines = (lang: string): (VoiceLine & { label: string })[] =>
+  availableLanguages().some((l) => l.code === lang)
+    ? WAY_KEYS.map((key) => ({ text: translate(key, undefined, lang), base: translate(key, undefined, BASE_LANGUAGE), label: translate("world.way.title") }))
+    : [];
 
 interface CommonLocale {
   groups?: Record<string, string[]>;
@@ -24,8 +37,8 @@ export const commonVoiceLanguages = (): string[] =>
 
 export function commonVoiceLines(lang: string): VoiceLine[] {
   const local = localeFor(lang);
-  if (!local) return [];
-  const lines: VoiceLine[] = [];
+  const lines: VoiceLine[] = wayLines(lang);
+  if (!local) return lines;
   const english = voiceJson.groups as Record<string, { phrases?: string[] }>;
   for (const [group, phrases] of Object.entries(local.groups ?? {})) {
     phrases.forEach((text, i) => lines.push({ text, base: english[group]?.phrases?.[i] ?? "", group }));

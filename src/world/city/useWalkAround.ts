@@ -35,6 +35,8 @@ export function useWalkAround<T extends Outing>(options: WalkAround<T>) {
   const left = useRef(SPOTS_A_WALK);
   /** Where Koda says it is going: for a moment, as it sets off. */
   const [heading, setHeading] = useState<T | null>(null);
+  /** Koda is out on a walk of its own, resting between two spots included. */
+  const [alone, setAlone] = useState(false);
 
   const start = useCallback(() => {
     left.current = SPOTS_A_WALK;
@@ -51,6 +53,7 @@ export function useWalkAround<T extends Outing>(options: WalkAround<T>) {
     const touched = () => {
       walking.current = false;
       setHeading(null);
+      setAlone(false);
       left.current = SPOTS_A_WALK;
       again();
     };
@@ -61,6 +64,7 @@ export function useWalkAround<T extends Outing>(options: WalkAround<T>) {
       walking.current = true;
       left.current -= 1;
       away = true;
+      setAlone(true);
       setHeading(spot);
       window.clearTimeout(hush);
       hush = window.setTimeout(() => setHeading(null), SAY_MS);
@@ -68,6 +72,7 @@ export function useWalkAround<T extends Outing>(options: WalkAround<T>) {
         await visit(spot);
       } finally {
         away = false;
+        if (left.current <= 0) setAlone(false);
       }
     };
     const tick = () => {
@@ -90,5 +95,5 @@ export function useWalkAround<T extends Outing>(options: WalkAround<T>) {
     };
   }, []);
 
-  return { start, heading };
+  return { start, heading, alone };
 }

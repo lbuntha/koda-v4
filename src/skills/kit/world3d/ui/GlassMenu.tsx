@@ -226,9 +226,9 @@ export function GlassMenu<I extends string>({ label, title, icon, sections, onPi
 }
 
 /** The music switch and + / − buttons in the bottom-left corner, for children who do not pinch. `above`: the part of the stage a card covers (0–1); they stand on top of it. */
-export function ZoomButtons({ onZoom, inLabel, outLabel, above = 0, children }: { children?: ReactNode; above?: number; onZoom(factor: number): void; inLabel: string; outLabel: string }) {
+export function ZoomButtons({ onZoom, inLabel, outLabel, above = 0, aside = false, children }: { children?: ReactNode; above?: number; /** Something else needs this corner on a phone just now. */ aside?: boolean; onZoom(factor: number): void; inLabel: string; outLabel: string }) {
   return (
-    <div data-world-hud className="absolute left-3 z-20 flex flex-col items-start gap-2" style={above ? { bottom: `calc(${above * 100}% + 0.5rem)` } : corner}>
+    <div data-world-hud className={`absolute left-3 z-20 flex flex-col items-start gap-2 ${aside ? "max-sm:hidden" : ""}`} style={above ? { bottom: `calc(${above * 100}% + 0.5rem)` } : corner}>
       <MusicButton />
       {children}
       <button type="button" aria-label={inLabel} onClick={() => onZoom(1.4)} className="koda-glass grid size-11 place-items-center rounded-full text-xl font-black text-violet-800 koda-press">+</button>

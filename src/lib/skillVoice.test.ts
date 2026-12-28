@@ -100,6 +100,16 @@ describe("loadSkillVoice", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("brings and plays the shared voice's English recordings", async () => {
+    language = "en";
+    fetchMock.mockResolvedValue(ok({ ...LIST, lines: [{ text: "Left", clipId: "c".repeat(64), group: null }] }));
+    const { loadSkillVoice, playClip } = await load();
+    expect((await loadSkillVoice("common", "en")).ready).toBe(1);
+    expect(playClip("Left")).toBe(true);
+    expect(played).toEqual(["blob:c"]);
+    expect(String(fetchMock.mock.calls[0][0])).toContain("/skill-voice/common/en");
+  });
+
   it("never throws: no list and no saved copy just leaves the old voice in place", async () => {
     fetchMock.mockResolvedValue({ ok: false, status: 500, json: async () => ({}) });
     const { loadSkillVoice, playClip } = await load();

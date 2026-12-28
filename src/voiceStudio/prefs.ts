@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
 import { availableLanguages, BASE_LANGUAGE } from '../lib/i18n';
+import { COMMON_VOICE } from '../lib/voiceClips';
 import { GEMINI_VOICES, type GeminiVoice } from './api';
 
 /**
@@ -21,8 +22,22 @@ export interface VoicePrefs {
   upToGrade: number;
 }
 
-export const voiceLanguages = () =>
-  availableLanguages().filter((l) => l.code !== BASE_LANGUAGE);
+/** A skill's English ships in the app; only the shared voice also takes English recordings. */
+export const voiceLanguages = (skillId?: string) => {
+  const all = availableLanguages();
+  const others = all.filter((l) => l.code !== BASE_LANGUAGE);
+  return skillId === COMMON_VOICE
+    ? [...others, ...all.filter((l) => l.code === BASE_LANGUAGE)]
+    : others;
+};
+
+/** The chosen language, or the first one this voice can be recorded in. */
+export const voiceLanguageFor = (lang: string, skillId?: string): string => {
+  const languages = voiceLanguages(skillId);
+  return languages.some((l) => l.code === lang)
+    ? lang
+    : (languages[0]?.code ?? lang);
+};
 
 function read(): VoicePrefs {
   let raw: Partial<VoicePrefs> = {};
@@ -31,12 +46,8 @@ function read(): VoicePrefs {
   } catch {
     /* defaults */
   }
-  const languages = voiceLanguages();
   return {
-    lang:
-      raw.lang && languages.some((l) => l.code === raw.lang)
-        ? raw.lang
-        : (languages[0]?.code ?? 'km'),
+    lang: voiceLanguageFor(raw.lang ?? 'km', COMMON_VOICE),
     voice: GEMINI_VOICES.includes(raw.voice as GeminiVoice)
       ? (raw.voice as GeminiVoice)
       : 'lila',

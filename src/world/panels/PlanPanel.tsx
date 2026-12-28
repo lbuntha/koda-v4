@@ -6,7 +6,7 @@ import { useT } from "../../lib/i18n";
 import { getCourseLessons } from "../../curriculum";
 import { useSkillCatalog } from "../../lib/useSkillCatalog";
 import { LearningLog, activeLearnerId, localDayOf } from "../../lib/learning/learningLog";
-import { STEP_MINUTES, TodayPlanStore, planEventsSince, stepDoneAnywhere, storedPlanFor, type PlanStep } from "../../lib/todayPlan";
+import { STEP_MINUTES, TodayPlanStore, planEventsSince, stepDoneAnywhere, storedPlanFor, type PlanStep, type TodayPlan } from "../../lib/todayPlan";
 import { MissionPlanCard } from "../../components/learn/MissionPlanCard";
 import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
 import { GLASS_NOTE } from "../../skills/kit/world3d/ui/glass";
@@ -24,8 +24,8 @@ function LiveWorldPlan({ completedLevels, children }: { completedLevels: Record<
   return <LivePlan.Provider value={state}>{children}</LivePlan.Provider>;
 }
 
-/** How far today's plan has got (the live one when the page shares it), or null before there is one. */
-export function useWorldPlanSummary(): { done: number; total: number; minutesLeft: number } | null {
+/** Today's plan and which steps are done: the live one when the page shares it, else the one this device keeps. */
+export function useWorldPlan(): { plan: TodayPlan | null; done: readonly boolean[] } {
   const live = useContext(LivePlan);
   useSyncExternalStore(LearningLog.subscribe, LearningLog.version);
   useSyncExternalStore(TodayPlanStore.subscribe, TodayPlanStore.version);
@@ -37,6 +37,12 @@ export function useWorldPlanSummary(): { done: number; total: number; minutesLef
     const events = plan ? LearningLog.all({ since: planEventsSince(plan) }) : [];
     done = plan?.steps.map((step) => stepDoneAnywhere(step, plan!, events, learner)) ?? [];
   }
+  return { plan, done };
+}
+
+/** How far today's plan has got, or null before there is one. */
+export function useWorldPlanSummary(): { done: number; total: number; minutesLeft: number } | null {
+  const { plan, done } = useWorldPlan();
   if (!plan?.steps.length) return null;
   const minutesLeft = plan.steps.reduce((sum, step, i) => sum + (done[i] ? 0 : STEP_MINUTES[step.kind]), 0);
   return { done: done.filter(Boolean).length, total: plan.steps.length, minutesLeft };

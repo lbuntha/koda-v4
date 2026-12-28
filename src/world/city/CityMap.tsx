@@ -1,12 +1,10 @@
-import { Building2, House, MapPin, X } from "lucide-react";
+import { House, MapPin, X } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { GLASS_CLOSE, glassTile } from "../../skills/kit/world3d/ui/glass";
 import { useT } from "../../lib/i18n";
-import { HouseIcon } from "../house/HouseIcon";
-import { useHouseStyle } from "../house/houseState";
 import { DISTRICTS } from "./kodaStreet";
 import { placeById, type CityPlaceId } from "./places";
-import { usePlaceThumbs } from "./placeThumbs";
+import { PlacePicture } from "./PlacePicture";
 
 /** A picture grows with the screen: small on a phone held sideways, big on a computer. */
 const PICTURE = "h-10 sm:h-[clamp(2.5rem,11svh,6rem)] [@media(max-height:480px)]:!h-8";
@@ -28,8 +26,6 @@ export function CityMap({ learner, at, going, leaving = false, footer, onPick, o
   onClose(): void;
 }) {
   const { t } = useT();
-  const pictures = usePlaceThumbs();
-  const [style] = useHouseStyle(learner);
   useEffect(() => {
     const close = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", close);
@@ -43,9 +39,7 @@ export function CityMap({ learner, at, going, leaving = false, footer, onPick, o
     const inside = (
       <>
         <span aria-hidden className={`${PICTURE} flex w-full shrink-0 items-center justify-center [&>svg]:h-full [&>svg]:max-w-full ${soon ? "opacity-60 grayscale-[.5]" : ""}`}>
-          {id === "home" ? <HouseIcon look={style.look} paint={style.out} size={54} />
-            : pictures.has(id) ? <img src={pictures.get(id)} alt="" className="koda-thought size-full object-contain" />
-              : <Building2 className="size-8" style={{ color: place.roof }} />}
+          <PlacePicture id={id} learner={learner} className="koda-thought size-full object-contain" />
         </span>
         <span className="text-center text-xs font-black leading-tight text-ink sm:text-[13px] lg:text-[15px]">{t(place.label)}</span>
         <span id={`map-${id}`} className={`text-center text-[10.5px] font-semibold leading-tight sm:text-[11px] lg:text-[13px] ${soon ? "text-slate-500" : "text-slate-700"}`}>{t(soon ? "world.city.soon" : `world.city.does.${id}`)}</span>

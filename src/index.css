@@ -1612,3 +1612,79 @@ img.child-home-hero-art {
     margin-block: .25rem;
   }
 }
+
+/* Showing the way (kit/world3d/guide): the arrow on the picture, and the one
+   word at a turn. Left and right stand on the side of the screen they mean, and
+   that side lights up, so a child who cannot read yet still knows. */
+.koda-way::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 4.5rem;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.koda-way[data-way="left"]::before {
+  left: 0;
+  opacity: 1;
+  background: linear-gradient(90deg, rgb(109 63 224 / 0.6), transparent);
+}
+.koda-way[data-way="right"]::before {
+  right: 0;
+  opacity: 1;
+  background: linear-gradient(270deg, rgb(109 63 224 / 0.6), transparent);
+}
+.koda-way-tip::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -0.9rem;
+  margin-top: -0.75rem;
+  border: 0.75rem solid transparent;
+  border-left: 0.9rem solid #7c3aed;
+  border-right: 0;
+}
+.koda-way-word {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  border-radius: 1.5rem;
+  background: #6d28d9;
+  color: #fff;
+  padding: 0.35rem 1rem;
+  font-size: 1.35rem;
+  font-weight: 900;
+  transition: opacity 0.2s;
+}
+.koda-way-word > svg { width: 2rem; height: 2rem; }
+.koda-way-word[data-way="left"], .koda-way-word[data-way="right"] { top: 53%; }
+.koda-way-word[data-way="left"] { left: 0.75rem; }
+.koda-way-word[data-way="right"] { left: auto; right: 0.75rem; flex-direction: row-reverse; }
+/* Folded: over the round button in the corner. */
+.koda-way-small {
+  right: 0.9rem;
+  bottom: calc(5.25rem + env(safe-area-inset-bottom));
+}
+/* Beside the round map button in the corner; centred on a wide screen. */
+.koda-way-choices {
+  left: 0.75rem;
+  right: 5.1rem;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+}
+/* A phone held sideways: beside the round buttons, not on them. */
+@media (max-height: 480px) {
+  .koda-way-word[data-way="left"] { left: 4.25rem; }
+  .koda-way-word[data-way="right"] { right: 5.25rem; }
+}
+@media (min-width: 640px) {
+  .koda-way-choices {
+    left: 50%;
+    right: auto;
+    width: min(30rem, calc(100% - 10rem));
+    translate: -50% 0;
+  }
+}

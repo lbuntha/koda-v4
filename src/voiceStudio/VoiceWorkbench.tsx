@@ -33,7 +33,12 @@ import {
   type VoiceSource,
 } from './lines';
 import { useVoiceJob, VoiceJobPanel } from './VoiceJobPanel';
-import { usePlayer, useVoicePrefs, voiceLanguages } from './prefs';
+import {
+  usePlayer,
+  useVoicePrefs,
+  voiceLanguageFor,
+  voiceLanguages,
+} from './prefs';
 import { gradeCapLabel, VoiceSettings } from './VoiceSettings';
 import { VoiceReview } from './VoiceReview';
 import { BADGE, GRADE_TONE, GROUP_TONE, STATUS_TONE } from './badges';
@@ -65,9 +70,10 @@ const PAGE = 30;
  */
 export function VoiceWorkbench({ skillId }: { skillId: string }) {
   const { t } = useT();
-  const languages = voiceLanguages();
+  const languages = voiceLanguages(skillId);
   const [prefs] = useVoicePrefs();
-  const { lang, voice, autoApprove, upToGrade } = prefs;
+  const { voice, autoApprove, upToGrade } = prefs;
+  const lang = voiceLanguageFor(prefs.lang, skillId);
   const [skill, setSkill] = useState<VoiceSource | null>(null);
   const [rows, setRows] = useState<SavedLine[] | null>(null);
   const [heard, setHeard] = useState<string[]>([]);
@@ -291,7 +297,7 @@ export function VoiceWorkbench({ skillId }: { skillId: string }) {
   return (
     <div className="space-y-4">
       <section className="space-y-4 rounded-2xl border-2 border-line bg-surface p-3 sm:p-4">
-        <VoiceSettings />
+        <VoiceSettings skillId={skillId} />
         <div className="flex flex-col gap-3 border-t-2 border-line pt-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-muted">
             {t('voiceStudio.scope', {

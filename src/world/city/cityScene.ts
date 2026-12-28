@@ -40,6 +40,7 @@ import { svgMarkupFor } from "../../assets/svg/SvgAsset";
 import { createRiding, type Riding } from "../../skills/kit/world3d/activities/riding";
 import type { ParkingPlace } from "../../skills/kit/world3d/props/scooter";
 import { hopOff, leaveScooter, parkScooter, takeScooter, type Rider } from "../../skills/kit/world3d/activities/parkScooter";
+import { createWayEye, type WaySource } from "../../skills/kit/world3d/guide/way";
 import { roadRoute, validPath, type RoadPoint, type Roads } from "../../skills/kit/world3d/activities/roads";
 import { createCrowd } from "../../skills/kit/world3d/activities/crowd";
 import { createNearby } from "../../skills/kit/world3d/activities/nearby";
@@ -104,6 +105,8 @@ export interface CityHandle extends PlaceHandle {
   greet(id: string): void;
   /** How far down the stage the top of Koda's head is (0 top … 1 bottom); null when off screen. The "Go in?" bubble sits on it. */
   kodaHead(): number | null;
+  /** Where Koda and every place are on the screen, for showing the way. */
+  readonly way: WaySource;
   /** Koda walks along the paths to a place and stops in front of it, facing it. "changed" = the child picked elsewhere on the way. */
   walkTo(place: CityPlaceId): Promise<"there" | "changed">;
   /** Tap open ground: Koda changes course and walks there along the paths. */
@@ -178,6 +181,9 @@ export interface CityOptions {
   /** The child's own house, standing where the City keeps Home; none = the City's small house. */
   ownHouse?: OwnHouse;
 }
+
+/** Metres up that a place's picture floats while Koda is on the way: over the door and its name. */
+const WAY_PICTURE = 5;
 
 export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
   return ctx => {
@@ -1265,6 +1271,14 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       },
       async walkTo(id) {
         return await walkToDoor(id, nextTrip()) === "arrived" ? "there" : "changed";
+      },
+      way: {
+        ...createWayEye(three, camera),
+        koda: () => koda.pose(),
+        spot(id) {
+          const place = kit.CITY_PLACES.find((p) => p.id === id);
+          return place ? { y: WAY_PICTURE, ...doorFront(place) } : null;
+        },
       },
       kodaHead() {
         const k = koda.pose();

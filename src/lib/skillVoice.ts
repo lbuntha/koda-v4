@@ -1,7 +1,7 @@
 import { API_BASE } from "./sync";
 import { accessToken } from "./sync/session";
 import { BASE_LANGUAGE } from "./i18n";
-import { registerLanguageVoice, type LanguageLine } from "./voiceClips";
+import { COMMON_VOICE, registerLanguageVoice, type LanguageLine } from "./voiceClips";
 import { clipUrl } from "../library/clips";
 
 /**
@@ -85,10 +85,11 @@ const firstPass = new Map<string, Promise<void>>();
 /**
  * Bring one skill's voice in `lang` onto the device and register it.
  *
- * English is a no-op (it ships with the app). Concurrent calls share one load.
+ * A skill's English is a no-op (it ships with the app); the shared voice has
+ * English lines recorded in Studio too. Concurrent calls share one load.
  */
 export function loadSkillVoice(skillId: string, lang: string): Promise<SkillVoiceResult> {
-  if (!lang || lang === BASE_LANGUAGE) return Promise.resolve({ total: 0, ready: 0 });
+  if (!lang || (lang === BASE_LANGUAGE && skillId !== COMMON_VOICE)) return Promise.resolve({ total: 0, ready: 0 });
   const id = `${skillId}:${lang}`;
   const inflight = loading.get(id);
   if (inflight) return inflight;

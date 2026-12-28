@@ -22,7 +22,7 @@ import {
   type SavedLine,
   type VoiceSource,
 } from './lines';
-import { useVoicePrefs } from './prefs';
+import { useVoicePrefs, voiceLanguageFor } from './prefs';
 import { BADGE, STATUS_TONE } from './badges';
 import { POLL_MS } from './VoiceJobPanel';
 
@@ -66,7 +66,8 @@ export function VoiceOverview({
   onOpen: (skillId: string) => void;
 }) {
   const { t } = useT();
-  const [{ lang, upToGrade }] = useVoicePrefs();
+  const [{ lang: chosen, upToGrade }] = useVoicePrefs();
+  const lang = voiceLanguageFor(chosen);
   const [sources, setSources] = useState<VoiceSource[] | null>(null);
   const [summary, setSummary] = useState<VoiceSummary | null>(null);
   const [error, setError] = useState('');

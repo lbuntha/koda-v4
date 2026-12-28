@@ -1,7 +1,12 @@
 import { useT } from '../lib/i18n';
 import { UISelect, UIToggle } from '../components/ui';
 import { GEMINI_VOICES, type GeminiVoice } from './api';
-import { GRADE_CAPS, useVoicePrefs, voiceLanguages } from './prefs';
+import {
+  GRADE_CAPS,
+  useVoicePrefs,
+  voiceLanguageFor,
+  voiceLanguages,
+} from './prefs';
 
 export const gradeCapLabel = (
   t: ReturnType<typeof useT>['t'],
@@ -32,10 +37,16 @@ function Field({
  * The choices Voice Studio works with. `compact` is the overview's: language and
  * grades only, since nothing is made from there.
  */
-export function VoiceSettings({ compact = false }: { compact?: boolean }) {
+export function VoiceSettings({
+  compact = false,
+  skillId,
+}: {
+  compact?: boolean;
+  skillId?: string;
+}) {
   const { t } = useT();
   const [prefs, setPrefs] = useVoicePrefs();
-  const languages = voiceLanguages();
+  const languages = voiceLanguages(skillId);
 
   return (
     <div className="space-y-3">
@@ -44,7 +55,7 @@ export function VoiceSettings({ compact = false }: { compact?: boolean }) {
       >
         <Field label={t('voiceStudio.language')}>
           <UISelect
-            value={prefs.lang}
+            value={voiceLanguageFor(prefs.lang, skillId)}
             onChange={(e) => setPrefs({ lang: e.target.value })}
           >
             {languages.map((l) => (

@@ -9222,6 +9222,15 @@
       "one": "Oh! Hello, {name}!",
       "all": "Oh! Hello, everyone!",
       "back": "Hello!"
+    },
+    "way": {
+      "title": "Finding the way",
+      "left": "Left",
+      "right": "Right",
+      "straight": "Straight on",
+      "up": "Up the stairs",
+      "down": "Down the stairs",
+      "here": "We are here!"
     }
   },
   "placement": {

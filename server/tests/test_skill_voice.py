@@ -113,6 +113,15 @@ async def test_bad_input_is_refused(client, operator, path, body):
     assert response.status_code in (400, 422)
 
 
+async def test_only_the_shared_voice_takes_english(client, operator):
+    clip = await _clip(client, operator)
+    line = {"text": "Left", "base": "Left", "clipId": clip, "status": "approved"}
+    saved = await client.put("/skill-voice/common/en", headers=operator, json=line)
+    assert saved.status_code == 200
+    listed = await client.get("/skill-voice/common/en", headers=operator)
+    assert [line["text"] for line in listed.json()["lines"]] == ["Left"]
+
+
 async def test_a_line_heard_in_the_app_may_have_no_english(client, operator):
     clip = await _clip(client, operator)
     body = {"text": "ប៉ះកាដូម្ដងមួយៗ។", "clipId": clip}

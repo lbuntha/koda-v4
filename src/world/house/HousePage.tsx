@@ -35,6 +35,15 @@ import { useCityTime } from "../city/useCityTime";
 import type { KodaHomePage } from "../home/KodaHomePage";
 import { BedPanel, CharactersPanel, FocusPanel, FurnitureShopPanel, PlanPanel, PlayPanel, WardrobePanel } from "../panels";
 import { WorldPlanProvider, useWorldPlanSummary } from "../panels/PlanPanel";
+import { wayArrow } from "../../skills/kit/world3d/guide/way";
+import { WayPin } from "../../skills/kit/world3d/guide/WayPin";
+import { WayOfferView, type WayPlaces } from "../../skills/kit/world3d/guide/WayChoices";
+import { useWayOffer } from "../../skills/kit/world3d/guide/useWayOffer";
+import { useWayWords } from "../way/useWayWords";
+import { wayHelpFor } from "../way/wayHelp";
+import { learnerAge } from "../../lib/childProfile";
+import { useSession } from "../../lib/sync";
+import { useMotionOK } from "../../skills/kit/motion";
 import { useOutfit } from "../useOutfit";
 import { useDoorSound } from "../useDoorSound";
 import { useSlowAsk } from "../useSlowAsk";
@@ -66,6 +75,8 @@ type Mode = "home" | "build" | "look" | "paint" | "room" | "furniture";
 type BedroomSpot = Exclude<SpotId, "shelf" | "box">;
 const BEDROOM_SPOTS: Readonly<Record<string, BedroomSpot>> = { wardrobe: "wardrobe", mirror: "characters", bed: "bed", desk: "focus" };
 const QUIET_MS = 20_000;
+/** What the folded menu says it covers. */
+const MENU_FOLDED = 0.12;
 
 /** The panels that are not the day's plan. */
 const PANEL_TITLE: Readonly<Record<string, string>> = { online: "friends.onlineFriends.title", lessons: "world.house.sign.title", shop: "world.home.shop.title" };
@@ -134,6 +145,12 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
   const [mode, setMode] = useState<Mode>("home");
   const [opened, setOpened] = useState(false);
   const [room, setRoom] = useState<HouseRoomId | null>(null);
+  /** The room Koda is on the way to. */
+  const [heading, setHeading] = useState<HouseRoomId | null>(null);
+  const { words, say } = useWayWords();
+  const help = wayHelpFor(learnerAge(useSession(), learner));
+  const motionOK = useMotionOK();
+  const summary = useWorldPlanSummary();
   const [pick, setPick] = useState<HouseRoomId | null>(null);
   const [target, setTarget] = useState<HouseRoomId | "out">("out");
   const [busy, setBusy] = useState(false);
@@ -174,6 +191,8 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
   const goHome = () => {
     toMode("home");
     setRoom(null);
+    walk.current = Promise.resolve(true);
+    setHeading(null);
     house.current?.visit(null);
   };
   const here = useRef(true);
@@ -185,7 +204,15 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
     toMode("room");
     setOpened(true);
     setRoom(id);
-    walk.current = house.current?.visit(id) ?? Promise.resolve(true);
+    const trip = house.current?.visit(id) ?? Promise.resolve(true);
+    walk.current = trip;
+    /* The way there is shown only when Koda really has to walk. */
+    const show = setTimeout(() => walk.current === trip && setHeading(id), 250);
+    void trip.then((there) => {
+      clearTimeout(show);
+      if (!here.current || walk.current !== trip) return;
+      setHeading((was) => { if (was && there) say(t("world.way.here")); return null; });
+    });
   };
   /** Koda on the way to the room last asked for. */
   const walk = useRef<Promise<boolean>>(Promise.resolve(true));
@@ -309,6 +336,7 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
     toMode("home");
     setRoom(null);
     setOpened(false);
+    setHeading(null);
     setGoing(true);
     const there = await house.current.leave();
     if (!here.current) return;
@@ -521,6 +549,20 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
     }
   };
   const talking = !panel && !asking && !going;
+  /* Its menu folded away, the house itself shows where to go. Lessons are at the desk in the study. */
+  const offer = useWayOffer<WayPlaces<HouseRoomId>>({
+    pose: () => house.current?.way?.koda(),
+    wait: () => help.wait,
+    opens: help.opens,
+    busy: mode !== "home" || covered > MENU_FOLDED || !talking || Boolean(heading || busy || notice || unlocked || pauseSuggestions || ideaShown.mounted || slow.shown.mounted),
+    make() {
+      const eye = house.current?.way;
+      if (!eye) return null;
+      const picture = (id: HouseRoomId) => ({ id, label: roomName(id), picture: <RoomIcon id={id} />, arrow: wayArrow(eye, id, true) });
+      const lesson = summary && summary.done < summary.total && built.includes("study") ? { ...picture("study"), note: t("todayPlan.title"), done: summary.done, total: summary.total } : undefined;
+      return { first: lesson, choices: built.filter((id) => id !== lesson?.id).slice(0, help.places - (lesson ? 1 : 0)).map(picture) };
+    },
+  });
   const appPanel = panels?.find((p) => `app:${p.id}` === shownPanel.mounted);
 
   return (
@@ -570,11 +612,14 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
             <GlassStatusRow left={<GlassOnlineChip testId="house-online" text={t("world.home.friendsOnline", { count: onlineNow })} onClick={() => setPanel("online")} />} />
           )}
           {notice}
+          {heading && !covering && <WayPin source={() => house.current?.way} to={heading} sides={false} covered={covered} motion={motionOK} picture={<RoomIcon id={heading} />} label={roomName(heading)}
+            words={help.words ? words : null} onWord={(w) => say(words[w])} />}
+          <WayOfferView offer={offer} title={t("world.city.whereTo")} onPick={(id) => { offer.close(); openRoom(id); }} />
           {going && (
             <p role="status" className="koda-glass pointer-events-none absolute left-1/2 top-20 z-10 -translate-x-1/2 rounded-full px-4 py-2 text-sm font-black text-violet-900">{t("world.house.route.going")}</p>
           )}
           {!shownPanel.mounted && !shownAsk.mounted && (
-            <ZoomButtons above={covered > 0.12 ? covered : 0} onZoom={(f) => house.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>
+            <ZoomButtons aside={Boolean(offer.shown)} above={covered > 0.12 ? covered : 0} onZoom={(f) => house.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>
             </ZoomButtons>
           )}
           {!shownPanel.mounted && !shownAsk.mounted && (

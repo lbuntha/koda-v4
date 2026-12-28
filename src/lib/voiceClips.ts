@@ -276,7 +276,7 @@ const tier = (store: Map<string, Map<string, string>>, lang: string) => {
 export const languageClipUrl = (text: string, lang: string): string | undefined =>
   languageClips.get(lang)?.get(key(text)) ?? languageCommon.get(lang)?.get(key(text));
 
-/** One recorded line in a language other than English, as Studio approved it. */
+/** One line recorded in Studio, as approved there. */
 export interface LanguageLine {
   /** The sentence exactly as the app says it in that language — the lookup key. */
   text: string;
@@ -536,10 +536,10 @@ export const playReaction = (name: string, rate = 1, skillId?: string): boolean 
  * pitch, so a skill's `speechRate` setting still does something for a recording.
  */
 export const playClip = (text: string, rate = 1, onEnd?: () => void): boolean => {
-  // The learner's language first; a line with no recording there falls back to
-  // the shared map, which is how English and untranslated lines have always played.
+  // What Studio recorded in the learner's language first; then the shared map,
+  // which is how English and untranslated lines have always played.
   const lang = currentLanguage();
-  const url = (lang !== BASE_LANGUAGE ? languageClipUrl(text, lang) : undefined) ?? clipUrl(text);
+  const url = languageClipUrl(text, lang) ?? clipUrl(text);
   if (!url) return false;
   return play(url, rate, onEnd);
 };

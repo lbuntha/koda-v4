@@ -6,7 +6,15 @@ import { citySoundNow } from "../../lib/citySounds";
 import { playGrowth } from "./program/growthSounds";
 import { ownHouseOf } from "../house/ownHouse";
 import { objectSounds } from "../../skills/kit/world3d/sound/objectSounds";
-import { PlanPanel, WorldPlanProvider } from "../panels/PlanPanel";
+import { PlanPanel, WorldPlanProvider, useWorldPlan } from "../panels/PlanPanel";
+import { wayArrow } from "../../skills/kit/world3d/guide/way";
+import { WayPin } from "../../skills/kit/world3d/guide/WayPin";
+import { WayOfferView, type WayPlaces } from "../../skills/kit/world3d/guide/WayChoices";
+import { useWayOffer } from "../../skills/kit/world3d/guide/useWayOffer";
+import { FREE_WALKS, SOONER_MS, wayHelpFor } from "../way/wayHelp";
+import { useWayWords } from "../way/useWayWords";
+import { offerPlaces, nextLesson } from "../way/wayPlaces";
+import { PlacePicture } from "./PlacePicture";
 import type { PlanStep } from "../../lib/todayPlan";
 import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
 import { GLASS_TEXT, glassTile } from "../../skills/kit/world3d/ui/glass";
@@ -44,7 +52,7 @@ import { useOutfit } from "../useOutfit";
 import { WorldScreen } from "../WorldScreen";
 import { WorldLoading } from "../WorldLoading";
 import { buildCity, type CityHandle } from "./cityScene";
-import { CITY_PLACES, placeById, type CityPlaceId, type PlaceOpens } from "./places";
+import { CITY_PLACES, placeById, visitablePlaces, type CityPlaceId, type PlaceOpens } from "./places";
 import { CityMap } from "./CityMap";
 import { useCityFriends } from "./useCityFriends";
 import { newDay } from "./residents";
@@ -143,6 +151,16 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   const fade = useRef<(then: () => void) => void>((then) => then());
 
   const [going, setGoing] = useState<CityPlaceId | null>(null);
+  /** Koda set off by itself: the way is shown, but no words. */
+  const [byItself, setByItself] = useState(false);
+  /** For the pictures that show where to go: the trip now, the place the child turned away from, and walks just for fun since the last lesson. */
+  const way = useRef({ to: null as CityPlaceId | null, left: null as CityPlaceId | null, walks: 0 });
+  const turnAway = (next: CityPlaceId | null) => {
+    const w = way.current;
+    if (w.to && w.to !== next) w.left = w.to;
+    if (w.left === next) w.left = null;
+    w.to = next;
+  };
   /** The door Koda is standing by, asking "Go in?". */
   const [at, setAt] = useState<CityPlaceId | null>(null);
   const [planPlace, setPlanPlace] = useState<CityPlaceId | null>(back?.place ?? null);
@@ -233,6 +251,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
 
   const stop = () => {
     trip.current += 1;
+    turnAway(null);
     setResting(false);
     setReading(null);
     setPractising(false);
@@ -244,8 +263,10 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   };
 
   /* Walk up to a place and stop by its door. */
-  const go = useCallback(async (id: CityPlaceId) => {
+  const go = useCallback(async (id: CityPlaceId, alone = false) => {
     const mine = ++trip.current;
+    turnAway(alone ? null : id);
+    setByItself(alone);
     setWondering(false);
     setGoing(id);
     setAt(null);
@@ -254,6 +275,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     publish({ state: "walking", place: id });
     const result = city.current ? await city.current.walkTo(id) : "there";
     if (!mounted.current || mine !== trip.current) return false;
+    way.current.to = null;
     setGoing(null);
     if (result === "changed") {
       setAt(null);
@@ -305,8 +327,6 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
 
   /* Chose a place before coming out: once Koda is outside, off Koda goes. */
   const started = useRef(false);
-  /** Koda sets off by itself: set below, once the page knows what is going on. */
-  const startWalk = useRef(() => {});
   const programRef = useRef(program);
   programRef.current = program;
   const updateScene = useCallback((handle: CityHandle) => {
@@ -329,13 +349,12 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     bindRun(handle);
     if (started.current) return;
     started.current = true;
-    /* Came out of the house just to walk around. */
-    if (!to && !back && from === "home") startWalk.current();
+    /* Nowhere chosen: Koda waits, and the pictures ask the child first. */
     if (!to) return;
     void handle.arrived.then(() => {
       if (trip.current === 0) void go(to);
     });
-  }, [back, bindRun, from, go, learner, to, updateScene]);
+  }, [bindRun, go, learner, to, updateScene]);
   useEffect(() => {
     /* No 3D (old phone): the chosen place asks at once. With 3D, Koda walks there first and the scene asks. */
     if (to && !city.current && !supportsWebGL()) setAt((now) => now ?? to);
@@ -401,7 +420,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   }, [nudgeId, presentedNudge, recordOffer]);
   /* Left alone, Koda goes for a walk of its own; any touch gives Koda back. */
   const motionOK = useMotionOK();
-  const { start: justWalk, heading } = useWalkAround({
+  const { start: justWalk, heading, alone } = useWalkAround({
     pose: () => (motionOK && city.current?.pose()) || null,
     spots: () => citySpots(city.current?.objects ?? [], {
       isOpen: (place) => openNow(hoursOf(place), new Date()),
@@ -410,7 +429,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
       friends: friends.flatMap((f) => (f.state === "walking" || f.state === "arrived" ? [f.place] : [])),
     }),
     async visit(spot) {
-      if (spot.kind === "place") return void await go(spot.id);
+      if (spot.kind === "place") return void await go(spot.id, true);
       const scene = city.current;
       if (!scene) return;
       stop();
@@ -420,7 +439,36 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     busy: hidePlaces || Boolean(thinking.mounted) || entering || meeting || Boolean(going || nudge),
     atDoor: Boolean(here),
   });
-  startWalk.current = justWalk;
+
+  /* Showing the way: standing a while, a few pictures of where to go; walking, the place's picture over its door. */
+  const { words, say } = useWayWords();
+  const help = wayHelpFor(age);
+  const { plan, done: stepsDone } = useWorldPlan();
+  const lesson = onPlanStep ? nextLesson(plan, stepsDone) : null;
+  const offer = useWayOffer<WayPlaces<CityPlaceId>>({
+    pose: () => city.current?.way?.koda(),
+    wait: () => (help.opens && way.current.walks >= FREE_WALKS ? SOONER_MS : help.wait),
+    opens: help.opens,
+    busy: focusOpen || alone || entering || meeting || Boolean(going || nudge),
+    make() {
+      const eye = city.current?.way;
+      if (!eye) return null;
+      const ids = offerPlaces({
+        next: lesson?.place, left: way.current.left, here: city.current?.beside(), from: eye.koda(), count: help.places,
+        places: [...visitablePlaces(), placeById("home")].filter((place) => openNow(hoursOf(place), new Date())),
+      });
+      const choices = ids.map((id) => ({ id, label: t(placeById(id).label), picture: <PlacePicture id={id} learner={learner} />, arrow: wayArrow(eye, id) }));
+      const next = choices.find((c) => c.id === lesson?.place);
+      return { first: next && lesson ? { ...next, note: t("todayPlan.title"), done: lesson.done, total: lesson.total } : undefined, choices: choices.filter((c) => c !== next) };
+    },
+  });
+  const offering = Boolean(offer.shown);
+  useEffect(() => { if (offering) say(t("world.city.whereTo")); }, [offering]); // eslint-disable-line react-hooks/exhaustive-deps
+  const choose = (id: CityPlaceId) => {
+    offer.close();
+    if (id === lesson?.place) way.current.walks = 0;
+    void go(id).then((there) => { if (there) say(t("world.way.here")); });
+  };
   const walkSpeech: Speech3D | null = heading && {
     key: `walk-${heading.id}`, tone: "say",
     text: heading.kind === "place" ? t("world.city.letsGo", { place: t(placeById(heading.id).label) }) : t("world.city.letsLook"),
@@ -470,9 +518,14 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
                   return;
                 }
                 setWondering(false);
+                offer.close();
                 /* Tapped somewhere else: the trip changes, nothing opens. */
-                if (id === "ground") return stop();
+                if (id === "ground") {
+                  way.current.walks += 1;
+                  return stop();
+                }
                 if (id.startsWith("object:")) {
+                  way.current.walks += 1;
                   stop();
                   const mine = trip.current;
                   if (id.startsWith("object:playground-")) {
@@ -506,11 +559,11 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
                   return;
                 }
                 const place = CITY_PLACES.find((p) => `place:${p.id}` === id);
-                if (place) void go(place.id);
+                if (place) choose(place.id);
               }}
             />
             <p aria-live="polite" className="sr-only">{going ? t("world.city.walking") : ""}</p>
-            {!focusOpen && !going && !entering && !nudge && <CityControls city={program} open={setPanel} />}
+            {!focusOpen && !going && !entering && !nudge && !offering && <CityControls city={program} open={setPanel} />}
             {(panel === "growth" || panel === "book") && <MyCity city={program} book={panel === "book"}
               close={closePanel} toggle={() => setPanel(panel === "book" ? "growth" : "book")}
               go={id => { closePanel(); void go(id); }} start={id => setPanel("visit:" + id)} />}
@@ -552,7 +605,11 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
               />
             )}
             {/* Hidden under an open panel, like Places: on phones they covered the plan card. */}
-            {!focusOpen && <ZoomButtons onZoom={(f) => city.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}{rideButton}</ZoomButtons>}
+            {going && !hidePlaces && !thinking.mounted && <WayPin source={() => city.current?.way} to={going} motion={motionOK}
+              picture={<PlacePicture id={going} learner={learner} />} label={t("world.city.letsGo", { place: t(placeById(going).label) })}
+              words={help.words && !byItself ? words : null} onWord={(w) => say(words[w])} onTap={byItself ? () => choose(going) : undefined} />}
+            <WayOfferView offer={offer} title={t("world.city.whereTo")} onPick={choose} />
+            {!focusOpen && <ZoomButtons aside={offering} onZoom={(f) => city.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}{rideButton}</ZoomButtons>}
             {!hidePlaces && <div data-world-hud className="absolute right-3 z-20" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
               <FloatingButton label={t("world.city.places")} icon={<MapPin className="size-6" aria-hidden />} open={wondering} onClick={() => (wondering ? setWondering(false) : wonder())} />
             </div>}
@@ -584,7 +641,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
               </GlassPanel>
             )}
             {thinking.mounted && !friendsOpen && (
-              <CityMap learner={learner} leaving={thinking.leaving} at={city.current?.beside() ?? null} going={going} onPick={(id) => void go(id)} onClose={() => setWondering(false)}
+              <CityMap learner={learner} leaving={thinking.leaving} at={city.current?.beside() ?? null} going={going} onPick={choose} onClose={() => setWondering(false)}
                 footer={travel && motionOK && <GlassButton wide onClick={() => { stop(); setWondering(false); justWalk(); }}>{t("world.city.justWalk")}</GlassButton>} />
             )}
             {playground && !missionsOpen && !friendsOpen && (

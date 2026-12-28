@@ -20,7 +20,8 @@ import { housePiece, pointIn, solidIn, THING_ACTS, type HousePiece } from "./hou
 import { roomPaint, spotKey, type HouseStyle } from "./houseState";
 import { inside, outside } from "./looks";
 import { patioSolids } from "./modern";
-import { HALL_W, ROOM_D as D, ROOM_H as H, ROOM_W as W, WALL_T as T, doorBetween, houseShape, houseWays, isHall, placeOf, roomAt, roomById, wayTo, type HallId, type HouseRoom, type Spot } from "./rooms";
+import { createWayEye, inWorld, type WaySource } from "../../skills/kit/world3d/guide/way";
+import { HALL_W, HOUSE_ROOMS, ROOM_D as D, ROOM_H as H, ROOM_W as W, WALL_T as T, doorBetween, houseShape, houseWays, isHall, placeOf, roomAt, roomById, wayTo, type HallId, type HouseRoom, type Spot } from "./rooms";
 import { STAIRS, STAIR_PATH, STAIR_REST, stairHeight } from "./stairs";
 import { createHouseSign, type HouseSign } from "./houseSign";
 import { createHouseKit, faceAt, hallFaces, FRONT_DOOR_X, signSpot, LEAF } from "./shell";
@@ -56,6 +57,8 @@ export interface HouseHandle extends PlaceHandle {
   onDoor?(open: boolean): void;
   /** The child tapped the street or a neighbour: past the garden is Koda City. Without it Koda stays in the garden. */
   onStreet?(): void;
+  /** Where Koda and every room are on the screen, for showing the way. */
+  readonly way: WaySource;
   /** Closer or further, for the + and − buttons. */
   zoom(factor: number): void;
   /** The child is looking at the house (true), or off with Koda in the City (false). */
@@ -124,6 +127,8 @@ export interface HouseTown {
     grass(at: { x: number; z: number }): boolean;
   };
 }
+/** Metres above a room's floor that its picture floats while Koda is on the way. */
+const WAY_PICTURE = 2.25;
 /** Outside: in front of the house. */
 const YARD_BACK = D / 2 + 0.95;
 
@@ -948,6 +953,14 @@ export const buildHouse = (first: HouseView, start: { cover: number; phase: DayP
       return spots;
     },
     floorHeight: () => (out ? 0 : stage.position.y),
+    way: {
+      ...createWayEye(M, camera),
+      koda: () => inWorld(scene, handle.focus!()),
+      spot(id) {
+        const r = HOUSE_ROOMS.find((x) => x.id === id);
+        return r && now.built.includes(r.id) ? inWorld(scene, { ...roomAt(r), y: roomAt(r).y + WAY_PICTURE, z: 0.4 }) : null;
+      },
+    },
     focus() {
       const p = koda.pose();
       return { x: stage.position.x + p.x, y: stage.position.y + p.y, z: p.z };

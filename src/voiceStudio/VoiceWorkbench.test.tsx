@@ -237,6 +237,22 @@ describe('VoiceWorkbench', () => {
     expect(api.savedLines).toHaveBeenCalledWith('common', 'km');
   });
 
+  it('records the shared voice in English, while a skill stays in its own languages', async () => {
+    const { VoiceWorkbench } = await import('./VoiceWorkbench');
+    const { unmount } = render(<VoiceWorkbench skillId="common" />);
+    fireEvent.change(await screen.findByLabelText('Language'), {
+      target: { value: 'en' },
+    });
+    expect((await screen.findAllByText('Up the stairs')).length).toBeTruthy();
+    expect(api.savedLines).toHaveBeenLastCalledWith('common', 'en');
+    unmount();
+    render(<VoiceWorkbench skillId="counting" />);
+    await waitFor(() =>
+      expect(api.savedLines).toHaveBeenLastCalledWith('counting', 'km'),
+    );
+    expect(screen.queryByRole('option', { name: 'English' })).toBeNull();
+  });
+
   it('makes every missing line in one request to the server, then watches it fill in', async () => {
     await open();
     const missing = Number(
