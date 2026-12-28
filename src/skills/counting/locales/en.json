@@ -106,6 +106,14 @@
   },
   "orbit": {
     "title": "Touch and Count",
+    "moreTap": "Tap the group with more.",
+    "sameTap": "Everyone has a partner. Tap Same!",
+    "mixedTap": "Tap the group with more, or tap Same.",
+    "pairTip": "Match one from each group.",
+    "extraTip": "Look for extras without a partner.",
+    "equalTip": "If everyone has a partner, tap Same.",
+    "moreWin": "Yes! This group has more.",
+    "sameWin": "Yes! Both groups have the same number.",
     "promptCompareSame": "Count both groups. Do they have the same?",
     "promptCompareMore": "Count both groups. Which one has more?",
     "promptScatter": "Touch every {thing}. Do not miss any!",
@@ -160,6 +168,11 @@
     }
   },
   "subitize": {
+    "chooseDots": "Choose the number of dots.",
+    "dieTip": "Look at the corners and the middle.",
+    "countTip": "Count each dot once.",
+    "retryDots": "Let’s look again.",
+    "dotTotal": "You got it! {total}!",
     "title": "Subitizing Rush",
     "prompt": "Look fast! How many did you see?",
     "hintColorsTip": "Count one colour, then keep going with the other.",

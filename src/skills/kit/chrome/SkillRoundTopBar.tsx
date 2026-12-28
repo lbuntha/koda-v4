@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { UILessonIcon, UIMenu, UIMenuItem, UIProgressBar, UISpinner } from "../../../components/ui";
 import { useKodaAvatar } from "../../../lib/useKodaAvatar";
-import { KodaFace } from "../../../components/KodaFace";
+import { DressedKoda } from "../../../components/MyKodaBody";
 import { playChrome } from "../round/answerSound";
 import { SvgAsset } from "../../../assets/svg";
 import { PreferencesAPI } from "../../../lib/preferences";
@@ -263,7 +263,7 @@ export const SkillRoundTopBar: React.FC<SkillRoundTopBarProps> = ({
                   title={t("round.askKoda")}
                   aria-label={t("round.askKoda")}
                 >
-                  <KodaFace avatar={avatar} size={28} />
+                  <DressedKoda avatar={avatar} size={32} />
                 </button>
               )}
 

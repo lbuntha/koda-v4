@@ -1,3 +1,7 @@
+import { ProfileMeadow } from "../ProfileMeadow";
+import { learnerAge } from "../../lib/childProfile";
+import { MyKodaBody } from "../MyKodaBody";
+import { InterestPicker } from "../learn/InterestPicker";
 import { suggestedLearningGrade } from "../../curriculum";
 import { saveLearningGrade, useLearningGrade } from "../../lib/learningGrade";
 import { LearningGradeField } from "../learn/LearningGradeField";
@@ -29,17 +33,6 @@ import { UIAvatar, UIBadge, UIButton, UISectionHeader, UIModal, UIArtIcon } from
 import { saveMyPicture, useMyPicture } from "../../lib/myPicture";
 import { ProfileEditModal } from "./ProfileEditModal";
 import { ChangePasswordCard } from "./ChangePasswordCard";
-
-/**
- * One profile page, three readings of it.
- *
- * A child, a parent and a staff account all arrive at the same route, and the
- * only thing that differs is which four numbers are worth printing and what
- * sits under them — a child's progress, a parent's children, an operator's
- * access. Three separate pages would have meant three banners, three edit
- * dialogues and three sets of empty states drifting apart; the shape is shared
- * because the *identity* is shared, and only the evidence changes.
- */
 
 type Audience = "child" | "parent" | "staff" | "student";
 
@@ -114,8 +107,25 @@ const EmptyNote: React.FC<{ icon: React.ReactNode; title: string; detail: string
   </div>
 );
 
-const ProfileProgress: React.FC<{ stats: ProfileStats }> = ({ stats }) => {
+const ProfileProgress: React.FC<{ stats: ProfileStats; young?: boolean }> = ({ stats, young }) => {
   const { t } = useT();
+  if (young) return (
+    <section aria-label={t("home.yourProgress")} className="grid grid-cols-2 gap-3">
+      {([
+        ["kit-star", stats.starsEarned, t("stats.starsEarned")],
+        ["trophy", stats.lessonsMastered, t("home.lessonsMastered")],
+      ] as const).map(([icon, value, label]) => (
+        <div key={icon} className={themeSystem.card("default") + " flex flex-col items-center gap-1 p-3 text-center"}>
+          <UIArtIcon id={icon} className="size-12" />
+          <strong className="text-3xl text-ink">{value}</strong>
+          <span className="font-bold text-muted">{label}</span>
+        </div>
+      ))}
+      <div className="col-span-2 flex flex-wrap items-center justify-center gap-2 font-bold text-ink">
+        <UIArtIcon id="kit-flame" className="size-7" />{t("home.learningStreak")} · {t("streak.days", { count: stats.dayStreak })}
+      </div>
+    </section>
+  );
 
   return (
     <section className={`${themeSystem.card("default")} ${themeSystem.spacing.card}`}>
@@ -219,6 +229,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
   // arrives and a device with no connection to fetch it.
   const figures = stats ?? EMPTY_STATS;
   const isLearner = audience === "child" || audience === "student";
+  const age = isLearner && session.learnerId ? learnerAge(session, session.learnerId) : null;
+  const young = age !== null && age <= 7;
   // The chips list what this account may do; the *count* beside them is a
   // recorded figure like every other one.
   const permissions = session.permissions ?? [];
@@ -264,14 +276,30 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
     }
   };
 
+  const meadow = <ProfileMeadow seed={session.learnerId || session.userId || session.deviceId || name} />;
+  const Account = young ? "details" : "section";
   return (
-    <div className={"mx-auto max-w-2xl space-y-6"}>
+    <div className={young ? "mx-auto max-w-2xl space-y-4" : "mx-auto max-w-2xl space-y-6"}>
       {error && <p className={themeSystem.flash("error")}>{error}</p>}
 
       {/* ---------------------------------------------------------------- */}
       {/* BANNER — the face, and the one control that changes it            */}
       {/* ---------------------------------------------------------------- */}
-      <section className="relative flex h-48 items-center justify-center overflow-hidden rounded-2xl border-2 border-line bg-surface-muted sm:h-64">
+      {young ? (
+        <header className="relative isolate flex items-center gap-3 overflow-hidden rounded-[2rem] p-3 sm:gap-6">
+          {meadow}
+          <div className="size-24 shrink-0 sm:size-40"><MyKodaBody size="100%" /></div>
+          <div className="min-w-0 space-y-2">
+            <h1 className="break-words text-2xl font-black text-ink sm:text-3xl">{name}</h1>
+            <div className="flex flex-wrap gap-2">
+              <UIButton variant="secondary" icon={<Pencil />} onClick={() => setEditOpen(true)}>{t("profile.edit")}</UIButton>
+              {onNavigate && <UIButton variant="secondary" size="icon" icon={<UIArtIcon id="menu-settings" className="size-5" />} aria-label={t("nav.settings")} onClick={() => onNavigate("settings")} />}
+            </div>
+          </div>
+        </header>
+      ) : <>
+      <section className="relative isolate flex h-48 items-center justify-center overflow-hidden rounded-2xl border-2 border-line sm:h-64">
+        {meadow}
         <div className="h-28 w-28 overflow-hidden rounded-3xl border-2 border-line bg-surface shadow-sm sm:h-36 sm:w-36">
           <UIAvatar name={name} seed={picture} size="fill" decorative />
         </div>
@@ -306,7 +334,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
 
       </header>
 
-      {isLearner && session.learnerId && (
+      </>}
+      {isLearner && session.learnerId && <InterestPicker key={session.learnerId} learner={session.learnerId} young={young} />}
+      {young && <ProfileProgress stats={figures} young />}
+      {isLearner && session.learnerId && !young && (
         <section className={themeSystem.card("default", themeSystem.spacing.card)}>
           <LearningGradeField
             grade={preferredGrade}
@@ -316,7 +347,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
         </section>
       )}
 
-      {isLearner && <ProfileProgress stats={figures} />}
+      {isLearner && !young && <ProfileProgress stats={figures} />}
 
       {isParent && (
         <section className={themeSystem.card("default", `${themeSystem.spacing.card} space-y-4`)}>
@@ -425,12 +456,17 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
       {/* The account facts a profile is expected to carry, and nothing that
           belongs to Settings — this page says who you are, not how the app
           behaves. */}
-      <section className={themeSystem.card("default", `${themeSystem.spacing.card} space-y-3`)}>
-        <UISectionHeader
+      <Account className={themeSystem.card("default", `${themeSystem.spacing.card} space-y-3`)}>
+        {young ? (
+          <summary className="cursor-pointer py-2 font-bold text-ink">{t("account.label")}</summary>
+        ) : <UISectionHeader
           title={t("account.label")}
           subtitle={t("profile.account.subtitle")}
           icon={<UIArtIcon id="menu-profile" className="h-6 w-6" />}
-        />
+        />}
+        {young && session.learnerId && <LearningGradeField grade={preferredGrade}
+          suggestedGrade={suggestedLearningGrade(session.learnerBirthYear)}
+          onChange={(grade) => saveLearningGrade(session.learnerId!, grade)} />}
         <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
             [t("profile.account.name"), name],
@@ -478,11 +514,12 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
             </div>
           </div>
         )}
-      </section>
+        {young && <ChangePasswordCard />}
+      </Account>
 
       {/* Under Account, because it is the same subject: how this profile is
           identified, and the secret that proves it. */}
-      <ChangePasswordCard />
+      {!young && <ChangePasswordCard />}
 
       <UIModal
         isOpen={Boolean(deviceCode)}

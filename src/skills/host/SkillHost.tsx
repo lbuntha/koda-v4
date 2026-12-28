@@ -411,6 +411,8 @@ export const SkillHost: React.FC<SkillHostProps> = ({
           lesson && {
             id: lesson.lessonId,
             teachingBand,
+            preK: (teachingBand === "early" && viewer.age === 5) ||
+              (entry === "preview" && activityRef.startsWith("counting/") && !lesson.practice && !race),
             togetherSooner,
             conceptKey,
             loadGuidance,

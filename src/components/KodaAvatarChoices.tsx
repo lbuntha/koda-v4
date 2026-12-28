@@ -7,7 +7,7 @@ import { useT } from "../lib/i18n";
 import { KODA_AVATAR_IDS, type KodaAvatarId } from "../lib/kodaAvatarIds";
 import { useSession } from "../lib/sync";
 import { CountryFlag } from "./CountryFlag";
-import { KodaFace } from "./KodaFace";
+import { KodaStanding } from "./KodaStanding";
 
 /** The soft colour behind each avatar's picture. */
 export const KODA_AVATAR_TINTS = perAvatar((avatar) => avatar.tint);
@@ -49,7 +49,7 @@ export function KodaAvatarChoices({ value, onChange, choices = KODA_AVATAR_IDS, 
                 />
                 <span className="flex h-full flex-col items-center gap-1 rounded-2xl border-2 border-line bg-surface p-1.5 text-center transition-colors hover:border-violet-300 peer-checked:border-violet-500 peer-focus-visible:ring-2 peer-focus-visible:ring-violet-500 peer-focus-visible:ring-offset-2">
                   <span className={`grid w-full place-items-center rounded-xl ${KODA_AVATAR_TINTS[avatar]}`}>
-                    <KodaFace avatar={avatar} size={80} className="h-auto w-full max-w-20" />
+                    <KodaStanding avatar={avatar} size={80} className="h-auto w-full max-w-20" />
                   </span>
                   <span className="koda-admin-chip break-words text-ink">{avatarName(avatar, language)}</span>
                 </span>

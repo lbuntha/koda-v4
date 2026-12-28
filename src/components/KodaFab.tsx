@@ -4,7 +4,7 @@ import { useT } from "../lib/i18n";
 import { playSound } from "../utils/audio";
 import { themeSystem } from "../lib/themeSystem";
 import { KodaBuddy } from "./KodaBuddy";
-import { MyKodaFace } from "./MyKodaFace";
+import { MyKodaBody } from "./MyKodaBody";
 
 function BannerKoda({ onPress, label }: { onPress(): void; label: string }) {
   return (
@@ -15,7 +15,7 @@ function BannerKoda({ onPress, label }: { onPress(): void; label: string }) {
       title={label}
       className="pointer-events-auto block size-full cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
     >
-      <MyKodaFace size={112} className="size-full" />
+      <MyKodaBody size="100%" />
     </button>
   );
 }

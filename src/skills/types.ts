@@ -246,6 +246,7 @@ export interface KodaSDK {
  * what it shows. Undefined in a preview mount that supplied no lesson.
  */
 export interface ActivityLesson {
+  preK?: boolean;
   /** Only available for guided solo play. The host owns network access. */
   loadGuidance?: (taskKind: string, language: TeachingUse["language"]) => Promise<import("../lib/teachingLibrary").PublishedStrategy[]>;
   teachingBand?: TeachingBand;

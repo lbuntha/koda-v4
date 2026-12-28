@@ -62,7 +62,7 @@ import {
   type ResolvedLesson,
 } from "./curriculum";
 import { SKILLS } from "./skills/registry";
-import { currentLanguage } from "./lib/i18n";
+import { currentLanguage, translate } from "./lib/i18n";
 import { useAudienceViewer } from "./skills/viewer";
 import { WelcomeScreen } from "./components/landing/WelcomeScreen";
 
@@ -1508,7 +1508,6 @@ export default function App() {
         {/* TAB 0: CREATIVE LEARNING PATHWAY HOME HUB */}
           {activeTab === "home" && !homeView.room && (
             <Home
-              onOpenKodaRoom={homeView.offered && session?.learnerId ? () => chooseHomeView(session.learnerId!, "room") : undefined}
               childLayout={childLayout}
               mascot={kodaOnHome ? kodaLauncher : null}
               userProgress={userProgress}
@@ -1942,7 +1941,7 @@ export default function App() {
         </>}
       </>
 
-      <UIModal isOpen={profileSheetOpen} onClose={() => setProfileSheetOpen(false)} title="Profile" maxWidth="max-w-2xl">
+      <UIModal isOpen={profileSheetOpen} onClose={() => setProfileSheetOpen(false)} title={translate("nav.profile")} maxWidth="max-w-2xl">
         <ProfilePage
           onNavigate={(tab) => {
             setProfileSheetOpen(false);

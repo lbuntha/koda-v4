@@ -667,17 +667,8 @@
     "afternoon": "Good afternoon, {name}!",
     "evening": "Good evening, {name}!",
     "greetingNote": "Keep learning, exploring and growing with Koda.",
-    "banner": {
-      "collection": "Banner collection",
-      "use": "Tap to use",
-      "current": "On your Home",
-      "themes": {
-        "storybook": "Storybook Meadow",
-        "fishing": "Fishing Pond",
-        "exploring": "Explorer Trail",
-        "stargazing": "Stargazing Camp"
-      }
-    },
+    "hideDashboard": "Hide dashboard",
+    "showDashboard": "Show dashboard",
     "percent": "{percent}%",
     "lessons": "{done} / {total} lessons",
     "progressWelcome": "Your first lesson starts the ring. {total} lessons are waiting for you.",

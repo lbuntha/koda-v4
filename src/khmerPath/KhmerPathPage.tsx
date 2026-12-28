@@ -35,7 +35,7 @@ import { pictureId } from "./content";
 import { lookalikeGroups, type CourseView } from "./course";
 import { languageName } from "./languages";
 import { DiscoveryBack, DiscoveryPlaceHeader } from "../components/learn/DiscoveryPlaceHeader";
-import { HomeHeroArt } from "../components/learn/ChildHomeHero";
+import letterLandscape from "./letter-landscape.webp";
 import { PathCourseProvider, pathCourseOf, sayIn, sayLetter, sayText, usePathCourse } from "./pathCourse";
 
 interface Props {
@@ -587,11 +587,8 @@ const MeetLetter: React.FC<{
         {isAuthor && !letter.checked ? <UIBadge variant="danger">{t("khmerPath.needsCheck")}</UIBadge> : null}
       </div>
 
-      {/* Home's banner (the child's own picture), so a letter looks like Home; the letter straight on it.
-          The art is light in either theme, so the letter keeps its dark ink in dark mode too. */}
-      {/* Taller than Home's band (its stylesheet sets min-height, so a utility class loses): room for the letter and its name. */}
-      <div className="child-home-hero grid place-items-center p-4" style={{ minHeight: "13rem" }}>
-        <HomeHeroArt className="child-home-hero-art pointer-events-none" />
+      <div className="relative grid min-h-52 place-items-center overflow-hidden rounded-[1.25rem] p-4">
+        <img src={letterLandscape} alt="" className="pointer-events-none absolute inset-0 size-full object-cover object-[42%_44%]" />
         <button
           type="button"
           onClick={() => void sayLetter(pc, letter.letter)}

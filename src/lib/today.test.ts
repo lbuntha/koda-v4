@@ -86,3 +86,10 @@ describe("a pick the child left or swapped out", () => {
     expect(pickRead([book("a")], ctx({ skipped }))).toBeNull();
   });
 });
+
+it("uses repeated activities for fresh picks while keeping chosen interests and age limits first", () => {
+  const books = [book("other"), book("animals", { tags: tags(["animals"]) }), book("trees", { tags: tags(["nature"]) })];
+  expect(pickRead(books, ctx({ repeated: ["animals"] }))?.item.id).toBe("animals");
+  expect(pickRead(books, ctx({ repeated: ["animals"], interests: ["nature"] }))?.item.id).toBe("trees");
+  expect(pickRead([...books, book("teen", { ages: [12, 15], tags: tags(["food"]) })], ctx({ interests: ["food"] }))?.item.id).toBe("other");
+});

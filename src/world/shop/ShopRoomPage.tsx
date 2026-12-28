@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Shirt, Music2, ShoppingBag, Sparkles, Store, UserRound, VolumeX, ZoomIn, ZoomOut } from "lucide-react";
-import { KodaFace } from "../../components/KodaFace";
+import { KodaStanding } from "../../components/KodaStanding";
 import { KodaFullBody } from "../../components/KodaFullBody";
 import { TryOnRoom } from "../../components/shop/TryOnRoom";
 import { ScooterPicture } from "../../components/shop/ScooterPicture";
@@ -202,7 +202,7 @@ export function ShopRoomPage({ learner, onBack, onRide, onMore, onLearn, online,
               <button type="button" aria-pressed={it?.id === x.id} onClick={() => look(x)} aria-label={`${name(x)}, ${has.has(x.id) ? t("shop.room.yours") : tag(x)}`}
                 className={`${glassTile(it?.id === x.id)} flex w-full flex-col items-center gap-1 px-2 pb-2 pt-1.5`}>
                 <span className="grid size-14 place-items-center [&_svg]:!bg-transparent">
-                  {x.kind === "companion" ? <KodaFace avatar={kodaAvatarId(x.value)} size={52} /> : x.kind === "ride" ? <ScooterPicture tone={x.value} /> : <WearableIcon kind={x.kind} color={x.value} style={x.style} />}
+                  {x.kind === "companion" ? <KodaStanding avatar={kodaAvatarId(x.value)} size={52} /> : x.kind === "ride" ? <ScooterPicture tone={x.value} /> : <WearableIcon kind={x.kind} color={x.value} style={x.style} />}
                 </span>
                 <span className={`flex items-center gap-1 text-xs font-black tabular-nums ${has.has(x.id) ? "text-emerald-800" : "text-ink"}`}>
                   {has.has(x.id) ? t("shop.room.yours") : x.price ? <><UIRewardIcon kind="coins" size={14} />{num(x.price)}</> : t("shop.tryOn.free")}

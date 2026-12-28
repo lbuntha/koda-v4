@@ -1231,37 +1231,6 @@ html.theme-light,
   background: var(--koda-surface);
 }
 
-.child-home-hero {
-  position: relative;
-  /* Keep the minimum height from expanding the banner past the phone's width. */
-  width: 100%;
-  aspect-ratio: 4;
-  min-height: 7.5rem;
-  max-height: 17.5rem;
-  overflow: hidden;
-  border-radius: 1.25rem;
-  background: var(--koda-surface-muted);
-}
-
-/* The picture is the background: it fills the band and is cropped, never squashed. */
-.child-home-hero-art {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-img.child-home-hero-art {
-  display: block;
-  object-fit: cover;
-  object-position: 42% 44%;
-}
-
-.child-home-hero-art > svg {
-  width: 100%;
-  height: 100%;
-}
-
 .ui-nav-tile-large {
   min-width: 0;
   min-height: 5.5rem;
@@ -1276,11 +1245,21 @@ img.child-home-hero-art {
   position: absolute;
   bottom: 8%;
   right: 3%;
-  width: clamp(4.5rem, 14%, 7rem);
-  max-width: 38%;
+  width: clamp(6rem, 20%, 13.5rem);
+  max-width: 32%;
+  max-height: 88%;
   filter: drop-shadow(0 3px 4px rgb(33 21 79 / 25%));
   aspect-ratio: 1;
   pointer-events: none;
+}
+
+@media (max-width: 639px) {
+  .child-home-mascot {
+    width: 32%;
+    right: 1%;
+    bottom: 50%;
+    transform: translateY(50%);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

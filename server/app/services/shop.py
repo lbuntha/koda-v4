@@ -121,11 +121,6 @@ ALWAYS_SOLD = [*FURNITURE_ITEMS, *HOUSE_ITEMS, *WEAR_ITEMS, *RIDE_ITEMS, *CUTE_G
 
 #: Pictures left the Shop on 2026-12-26 (`picture_refund.py`): a catalogue saved before may still list them.
 RETIRED_KINDS = {"banner", "avatar"}
-RETIRED_ITEMS: list[dict[str, Any]] = [
-    {"id": "banner-fishing", "kind": "banner", "price": 300, "value": "fishing"},
-    {"id": "banner-exploring", "kind": "banner", "price": 300, "value": "exploring"},
-    {"id": "banner-stargazing", "kind": "banner", "price": 300, "value": "stargazing"},
-]
 
 #: The shop a deployment starts with: the same list as the app's `SHOP_DEFAULTS`.
 SHIPPED_ITEMS: list[dict[str, Any]] = [

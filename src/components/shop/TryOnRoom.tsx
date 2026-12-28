@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Check, CheckCircle2, Grid2X2, RotateCcw, Shirt, ShoppingBag, Sparkles, Store, Undo2, X } from "lucide-react";
 import { formatNumber, useT } from "../../lib/i18n";
 import { kodaAvatarId } from "../../lib/kodaAvatarIds";
-import { KodaFace } from "../KodaFace";
+import { KodaStanding } from "../KodaStanding";
 import { UIButton, UIRewardIcon } from "../ui";
 import { OutfitPreview, WearableIcon } from "./OutfitPreview";
 import { ScooterPicture } from "./ScooterPicture";
@@ -13,7 +13,7 @@ import "./dressUp.css";
 
 function Picture({ item }: { item: Piece }) {
   return item.kind === "companion"
-    ? <KodaFace avatar={kodaAvatarId(item.value)} size={84} className="size-full" />
+    ? <KodaStanding avatar={kodaAvatarId(item.value)} size={84} className="size-full" />
     : item.kind === "ride" ? <ScooterPicture tone={item.value} />
     : <WearableIcon kind={item.kind} color={item.value} style={item.style} />;
 }

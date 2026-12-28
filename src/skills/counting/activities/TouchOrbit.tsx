@@ -1,3 +1,4 @@
+import { preKRange } from "../internal/preK";
 import { countingExample } from "../internal/countingExamples";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
@@ -63,6 +64,7 @@ export interface OrbitSetup {
     minDistance?: number;
   };
   /** `compare`: which outcomes may come up, and by how much they differ. */
+  preK?: boolean;
   compareModes?: ("SAME" | "A_MORE" | "B_MORE")[];
   biasedRange?: [number, number];
   diffRange?: [number, number];
@@ -96,6 +98,7 @@ interface OrbitQuestion extends RoundQuestion {
   places?: Placement[];
   /** `compare` only. */
   compare?: {
+    stage?: "more" | "same" | "mixed";
     countA: number;
     countB: number;
     assetA: PredefinedAsset;
@@ -198,6 +201,20 @@ export const buildQuestion = (setup: OrbitSetup & { pace?: Pace }, index: number
   const base = { id: `q${index}-${Date.now().toString(36)}`, taskKind: `count_objects_${mode}`, asset };
 
   if (mode === "compare") {
+    if (setup.preK) {
+      // One-based rounds. Introduce equality before offering all three choices.
+      const stage = index <= 2 ? "more" : index === 3 ? "same" : "mixed";
+      const large = index === 1 ? 4 : index === 2 ? 3 : randomInt(2, 4);
+      const equal = stage === "same" || (stage === "mixed" && Math.random() < 1 / 3);
+      const small = equal ? large : index === 1 ? 1 : large - 1;
+      const [countA, countB] = Math.random() < 0.5 ? [large, small] : [small, large];
+      const answer = equal ? "SAME" : countA > countB ? "A" : "B";
+      return {
+        ...base, mode, count: countA, expected: answer,
+        compare: { stage, countA, countB, assetA: asset, assetB: asset,
+          layoutA: "pairs", layoutB: "pairs", answer },
+      };
+    }
     const outcome = sample(setup.compareModes ?? ["SAME", "SAME", "A_MORE", "B_MORE"]);
     const [dLo, dHi] = setup.diffRange ?? [1, 2];
     let countA = rangeOr(setup.countRange, 3, 8);
@@ -226,7 +243,7 @@ export const buildQuestion = (setup: OrbitSetup & { pace?: Pace }, index: number
     };
   }
 
-  const count = countInRange(setup.countRange && adaptRange(setup.countRange, pace, locked), mode === "scatter" ? [5, 8] : [3, 7]);
+  const count = setup.preK ? rangeOr(preKRange(mode, index), 1, 5) : countInRange(setup.countRange && adaptRange(setup.countRange, pace, locked), mode === "scatter" ? [5, 8] : [3, 7]);
   return {
     ...base,
     mode,
@@ -321,7 +338,9 @@ const TapGroup: React.FC<{
 /** The question in words, as the round says it. */
 export const promptFor = (q: OrbitQuestion): string =>
   q.mode === "compare"
-    ? q.compare!.answer === "SAME"
+    ? q.compare?.stage
+      ? tc(q.compare.stage === "more" ? "orbit.moreTap" : q.compare.stage === "same" ? "orbit.sameTap" : "orbit.mixedTap")
+      : q.compare!.answer === "SAME"
       ? tc("orbit.promptCompareSame")
       : tc("orbit.promptCompareMore")
     : q.mode === "scatter"
@@ -395,6 +414,8 @@ export function orbitHints(
 
   if (question.mode === "compare") {
     const c = question.compare!;
+    if (c.stage) return composeHints(tc("orbit.pairTip"), tc("orbit.extraTip"),
+      c.stage === "more" ? tc("orbit.moreTap") : tc("orbit.equalTip"));
     const counted = state.tappedA > 0 || state.tappedB > 0;
     return composeHints(
       state.kidTip ?? tc("orbit.hintCompareTip"),
@@ -449,6 +470,8 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
   /** Practice takes the scaffolding away: no hints, no explanation, no voice. */
   const practising = isPractice(setup as { practice?: boolean });
 
+  const early = Boolean(lesson?.preK && !practising);
+  const preK = early && setup.mode === "compare";
   const [tapped, setTapped] = useState<number[]>([]);
   const [tappedA, setTappedA] = useState<number[]>([]);
   const [tappedB, setTappedB] = useState<number[]>([]);
@@ -481,9 +504,9 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
     totalQuestions: total,
     levelNumber: lesson?.levelNumber ?? 1,
     // The lesson's own spoken instruction, said once as the round opens.
-    intro: practising ? undefined : copy.audioPrompt,
+    intro: practising || preK ? undefined : copy.audioPrompt,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    nextQuestion: useCallback((index: number, pace?: Pace) => buildQuestion({ ...setup, pace }, index), [params]),
+    nextQuestion: useCallback((index: number, pace?: Pace) => buildQuestion({ ...setup, pace, preK: early }, index), [params, early]),
     onComplete: (result) => {
       void koda.progress.nextStep().then((r) => setNextStep(r ?? undefined));
       onComplete(result);
@@ -519,7 +542,7 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
    * spaces, but the same promise: whatever rung two lights is the thing to
    * touch next.
    */
-  const guideTarget =
+  const guideTarget = preK ? -1 :
     question.mode === "compare"
       ? tappedA.length < (question.compare?.countA ?? 0)
         ? 0
@@ -550,6 +573,7 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
     // Three short lines rather than one with two numbers in it: each is a
     // fixed sentence the owner can record once in Voice Studio.
     sayDone: async () => {
+      if (preK) return void await koda.speech.say(promptFor(question));
       await koda.speech.say(tc("orbit.together.left", { a: countA }));
       await koda.speech.say(tc("orbit.together.right", { b: countB }));
       await koda.speech.say(tc("orbit.together.choose"));
@@ -737,9 +761,11 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
     playChrome(koda, correct ? "success" : "error");
     correct ? koda.haptics.success() : koda.haptics.tap();
 
-    // Said the way the screen says it — the buttons are left and right, so the
-    // hint is too. "Group A is greater" is the grown-up version.
-    const message = correct
+    const message = c.stage
+      ? correct
+        ? tc(c.answer === "SAME" ? "orbit.sameWin" : "orbit.moreWin")
+        : tc("orbit.pairTip")
+      : correct
       ? c.answer === "SAME"
         ? tc("orbit.compareSameRight", { a: c.countA })
         : c.answer === "A"
@@ -761,6 +787,11 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
   };
 
   const prompt = promptFor(question);
+  const stage = question.compare?.stage;
+  const paired = stage === "same" || round.attempt > 1 || together.done;
+  useEffect(() => {
+    if (stage && koda.config.isEnabled("audio_speech", true)) void koda.speech.say(prompt);
+  }, [question.id, stage, prompt, koda]);
 
   return (
     <SkillRound
@@ -774,8 +805,8 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
       iconTone="cyan"
       hints={hints}
       guide={practising ? undefined : guide}
-      guideMethod={copy.stepByStep}
-      guideExample={countingExample(question.mode)}
+      guideMethod={stage ? hints : copy.stepByStep}
+      guideExample={stage ? undefined : countingExample(question.mode)}
       together={practising || question.mode !== "compare" ? undefined : {
         label: tc("together.label"),
         start: () => {
@@ -797,7 +828,56 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
       }
       recommendation={nextStep}
     >
-      {question.mode === "compare" ? (
+      {stage && !answerWaits ? (
+        <div className="mx-auto w-full max-w-2xl space-y-5 text-center">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5">
+            {(["A", "B"] as const).map((side) => {
+              const first = side === "A";
+              const count = first ? countA : countB;
+              const singleColumn = paired || count === 1;
+              return (
+                <motion.button
+                  key={side}
+                  type="button"
+                  aria-label={tc(first ? "orbit.leftMore" : "orbit.rightMore")}
+                  onClick={() => answerCompare(side)}
+                  whileTap={motionOK ? { scale: 0.97 } : undefined}
+                  whileHover={motionOK ? { y: -3 } : undefined}
+                  className={`${SCENE} relative isolate flex min-h-[220px] min-w-0 flex-col items-center justify-start overflow-hidden px-1 pb-16 pt-5 shadow-sm ring-2 ring-inset transition-shadow hover:shadow-md focus-visible:outline-4 focus-visible:outline-indigo-500 sm:min-h-[270px] sm:pb-20 ${first ? "ring-pink-300/80" : "ring-cyan-300/80"}`}
+                >
+                  <span aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-emerald-200/70 to-transparent dark:from-emerald-900/40" />
+                  <span className={`grid max-w-full place-items-center ${paired ? "" : "my-auto"} ${singleColumn ? "grid-cols-1 gap-1" : "grid-cols-2 gap-1 sm:gap-3"}`}>
+                    {Array.from({ length: count }, (_, i) => (
+                      <motion.span
+                        key={`${question.id}-${paired}-${i}`}
+                        initial={motionOK ? { scale: 0.75, opacity: 0 } : false}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={motionOK ? { ...SPRING.enter, delay: paired ? i * 0.15 : stagger(i) } : { duration: 0 }}
+                        className={`${COUNTABLE_COMPACT} block max-w-full rounded-full drop-shadow-md ${!paired && count === 3 && i === 2 ? "col-span-2" : ""} ${paired && i >= Math.min(countA, countB) ? "bg-amber-100 ring-2 ring-amber-400" : ""}`}
+                      >
+                        <SvgAsset id={question.asset.id} size="100%" title={singular(question.asset)} />
+                      </motion.span>
+                    ))}
+                  </span>
+                  <span className={`absolute bottom-3 grid size-11 place-items-center rounded-full text-2xl font-black tabular-nums shadow-sm ring-[3px] ring-surface sm:bottom-4 sm:size-13 sm:text-3xl ${first ? "bg-pink-100 text-pink-900" : "bg-cyan-100 text-cyan-900"}`}>
+                    {count}
+                  </span>
+                </motion.button>
+              );
+            })}
+          </div>
+          {stage !== "more" && (
+            <button type="button" className={themeSystem.button("secondary", "lg")} onClick={() => answerCompare("SAME")}>
+              <span aria-hidden="true" className="mr-1 inline-flex items-center gap-2">
+                <span className="flex gap-1"><span className="size-3 rounded-full bg-pink-400" /><span className="size-3 rounded-full bg-pink-400" /></span>
+                <span className="text-2xl font-black">=</span>
+                <span className="flex gap-1"><span className="size-3 rounded-full bg-cyan-500" /><span className="size-3 rounded-full bg-cyan-500" /></span>
+              </span>
+              {tc("orbit.same")}
+            </button>
+          )}
+        </div>
+      ) : question.mode === "compare" ? (
         <div className="space-y-4">
           {answerWaits && <TogetherCue text={tc("orbit.together.tap")} />}
           <div className="grid grid-cols-2 gap-4">

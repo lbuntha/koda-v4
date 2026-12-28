@@ -1,164 +1,68 @@
-import type React from "react";
-import { useState, useSyncExternalStore } from "react";
-import { KodaHomeButton } from "../../world/home/KodaHomeButton";
-import { Images } from "lucide-react";
-import storybook from "../../assets/home/koda-home-hero.webp";
-import fishing from "../../assets/home/koda-home-fishing.webp";
-import exploring from "../../assets/home/koda-home-exploring.webp";
-import stargazing from "../../assets/home/koda-home-stargazing.webp";
-import placeholderSvg from "../../assets/svg/home/home-hero.svg?raw";
-import { SvgAsset, useHasArt } from "../../assets/svg";
+import { useState, type ReactNode, type Ref } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { useT } from "../../lib/i18n";
-import { SharedArtStore } from "../../lib/sharedArtStore";
-import { ArtStore } from "../../lib/sync/artStore";
 import { useSession } from "../../lib/sync";
-import { CoinLedger } from "../../lib/coinLedger";
-import { UIButton, UIModal } from "../ui";
+import { ProfileMeadow } from "../ProfileMeadow";
+import { UIArtIcon } from "../ui";
 
-const HERO_ID = "home-hero";
-const PLACEHOLDER_MARKUP = placeholderSvg.trim();
-const THEMES = [
-  { id: "storybook", image: storybook },
-  { id: "fishing", image: fishing },
-  { id: "exploring", image: exploring },
-  { id: "stargazing", image: stargazing },
-] as const;
-
-/** A theme the child picked is kept in the "banner" slot as `theme:<id>`, so it follows them to every device. */
-const THEME_PICK = "theme:";
-
-/** The picture the signed-in child picked, if they have picked one. */
-function usePickedTheme(): (typeof THEMES)[number] | undefined {
-  const learner = useSession()?.learnerId;
-  // One string per paint, so a coin earned mid-lesson does not repaint the banner.
-  const picked = useSyncExternalStore(
-    CoinLedger.subscribe,
-    () => (learner ? (CoinLedger.equipped(learner).banner?.id ?? "") : ""),
-    () => "",
-  );
-  return THEMES.find((t) => THEME_PICK + t.id === picked);
-}
-
-/**
- * The Home banner's picture on its own: the one the child picked, else the owner's art if
- * edited, else the first theme. Other child screens (a Learn Khmer letter) wear it so they look like Home.
- * Null while there is no art to show.
- */
-export function HomeHeroArt({ className = "child-home-hero-art" }: { className?: string }) {
-  const picked = usePickedTheme();
-  const hasArt = useHasArt(HERO_ID);
-  const sharedArt = SharedArtStore.get(HERO_ID);
-  const customArt = ArtStore.get(HERO_ID) || (sharedArt && sharedArt.markup.trim() !== PLACEHOLDER_MARKUP);
-  // A banner the child chose wins over the owner's picture.
-  if (picked) return <img src={picked.image} className={className} alt="" width={2040} height={680} decoding="async" />;
-  if (!hasArt) return null;
-  return customArt ? (
-    <SvgAsset id={HERO_ID} size="100%" cover untitled className={className} />
-  ) : (
-    <img src={THEMES[0].image} className={className} alt="" width={2040} height={680} decoding="async" />
-  );
-}
-
-export function ChildHomeHero({ mascot, mascotRef, greeting, onOpenKodaRoom }: {
-  /** Turns Home into Koda's room, when the room view is on; else the button opens the room page. */
-  onOpenKodaRoom?(): void;
-  mascot?: React.ReactNode;
-  mascotRef?: React.Ref<HTMLDivElement>;
-  /** Said on the picture (a learner's Home): the page's heading and one line about the day. */
-  greeting?: { title: React.ReactNode; line: string };
+export function ChildHomeHero({ mascot, mascotRef, greeting, stars, mastered }: {
+  mascot?: ReactNode;
+  mascotRef?: Ref<HTMLDivElement>;
+  greeting: { title: ReactNode; line: string };
+  stars: number;
+  mastered: number;
 }) {
   const { t } = useT();
-  const [collectionOpen, setCollectionOpen] = useState(false);
-  const learner = useSession()?.learnerId;
-  const picked = usePickedTheme();
-  const active = picked ?? THEMES[0];
-  const themeName = (id: (typeof THEMES)[number]["id"]) => t(`childLearning.banner.themes.${id}`);
-  const hasArt = useHasArt(HERO_ID);
-  const sharedArt = SharedArtStore.get(HERO_ID);
-  // Replace the shipped placeholder with the panorama and honor edits made in Art.
-  const customArt = ArtStore.get(HERO_ID) || (sharedArt && sharedArt.markup.trim() !== PLACEHOLDER_MARKUP);
+  const session = useSession();
+  const learner = session?.learnerId || session?.userId || session?.deviceId;
+  const key = learner && `koda.home.dashboard.hidden.${learner}`;
+  const [hidden, setHidden] = useState(() => {
+    try { return Boolean(key && localStorage.getItem(key) === "1"); }
+    catch { return false; }
+  });
 
+  function toggle() {
+    setHidden(!hidden);
+    if (!key) return;
+    try {
+      if (hidden) localStorage.removeItem(key);
+      else localStorage.setItem(key, "1");
+    } catch { /* The toggle still works for this visit. */ }
+  }
+
+  const Arrow = hidden ? ChevronDown : ChevronUp;
   return (
-    <div className="space-y-2">
-      {/* Taller with a greeting on it, so the words sit on the meadow and not over the sky's middle. */}
+    <div className="relative isolate rounded-[1.75rem] border border-line bg-surface shadow-sm">
       <div className="relative">
-        <div className="child-home-hero" style={greeting ? { minHeight: "9.5rem" } : undefined}>
-          <span aria-hidden="true">
-            <HomeHeroArt />
-          </span>
-          {greeting ? (
-            // A dark fade under the words: the art is light, and white on it alone does not read.
-            <div
-              className={`absolute inset-x-0 bottom-0 px-4 pb-3 pt-12 sm:px-6 sm:pb-4 ${mascot ? "pr-24 sm:pr-40" : ""}`}
-              style={{ background: "linear-gradient(to top, rgba(30,27,75,.82), rgba(30,27,75,.45) 60%, transparent)" }}
-            >
-              <h1 className="flex items-center gap-2 text-2xl font-bold leading-tight text-white sm:text-3xl" style={{ color: "#fff" }}>
-                {greeting.title}
-              </h1>
-              <p className="mt-0.5 line-clamp-2 text-sm font-semibold text-white/90 sm:text-base">{greeting.line}</p>
+        {!hidden && (
+          <div className={`relative isolate flex min-h-48 flex-col justify-center gap-2 overflow-hidden rounded-t-[1.75rem] px-4 py-5 sm:min-h-56 sm:px-8 sm:py-7 ${mascot ? "!pr-[34%] sm:!pr-[28%]" : ""}`}>
+            <ProfileMeadow seed={learner ?? "home"} />
+            <h1 className="break-words text-[1.375rem] font-black leading-tight text-ink sm:text-4xl [&>span]:align-middle">
+              {greeting.title}
+            </h1>
+            <p className="max-w-xl text-sm font-semibold text-ink/80 sm:text-base">{greeting.line}</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {([["kit-star", stars, t("stats.starsEarned")], ["trophy", mastered, t("home.lessonsMastered")]] as const).map(([art, value, label]) => (
+                <span key={art} className="inline-flex items-center gap-1.5 rounded-2xl bg-surface/90 px-2 py-1.5 sm:px-3 sm:py-2 text-ink shadow-sm">
+                  <UIArtIcon id={art} className="size-5 sm:size-7" />
+                  <strong className="text-base tabular-nums sm:text-lg">{value}</strong>
+                  <span className="max-sm:sr-only text-sm font-semibold">{label}</span>
+                </span>
+              ))}
             </div>
-          ) : null}
-        </div>
-        {/* The stationary wrapper is the return point for the moving character. */}
-        <div ref={mascotRef} className="child-home-mascot">
-          <div className="child-home-mascot-motion size-full">{mascot}</div>
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        {((hasArt && !customArt) || picked) && <p className="text-sm font-semibold text-ink">{themeName(active.id)}</p>}
-        <div className="ml-auto flex items-center gap-1">
-          {mascot && <KodaHomeButton onOpen={onOpenKodaRoom} />}
-          <UIButton
-            type="button"
-            size="icon"
-            variant="secondary"
-            icon={<Images aria-hidden />}
-            aria-label={t("childLearning.banner.collection")}
-            aria-haspopup="dialog"
-            onClick={() => setCollectionOpen(true)}
-          />
+          </div>
+        )}
+        <div ref={mascotRef} className={hidden ? "absolute right-2 top-1 z-10 size-14" : "child-home-mascot"}>
+          <div className={hidden ? "size-full" : "child-home-mascot-motion size-full"}>{mascot}</div>
         </div>
       </div>
-      <UIModal isOpen={collectionOpen} onClose={() => setCollectionOpen(false)} title={t("childLearning.banner.collection")}>
-        <ul className="grid grid-cols-2 gap-2 sm:gap-3">
-          {THEMES.map((theme) => {
-            const current = picked ? theme.id === picked.id : hasArt && !customArt && theme.id === active.id;
-            const canPick = Boolean(learner) && !current;
-            const card = (
-              <>
-                <img src={theme.image} alt="" width={2040} height={680} loading="lazy" decoding="async" className="block aspect-[3/1] h-auto w-full object-cover" />
-                <div className="space-y-0.5 px-2 py-2 sm:px-3">
-                  <p className="text-sm font-semibold leading-tight text-ink">{themeName(theme.id)}</p>
-                  {(current || canPick) && (
-                    <p className={`text-xs ${canPick ? "font-semibold text-violet-700 dark:text-violet-300" : "text-muted"}`}>
-                      {t(current ? "childLearning.banner.current" : "childLearning.banner.use")}
-                    </p>
-                  )}
-                </div>
-              </>
-            );
-            return (
-              <li key={theme.id} aria-current={current ? "true" : undefined} className={`overflow-hidden rounded-xl border bg-surface ${current ? "border-2 border-violet-500" : "border-line"}`} data-testid={`banner-theme-${theme.id}`}>
-                {canPick ? (
-                  <button
-                    type="button"
-                    className="block w-full text-left transition hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 active:scale-[0.98] dark:hover:bg-violet-500/10"
-                    aria-label={`${themeName(theme.id)}: ${t("childLearning.banner.use")}`}
-                    onClick={() => {
-                      CoinLedger.equip(learner!, "banner", THEME_PICK + theme.id);
-                      setCollectionOpen(false);
-                    }}
-                  >
-                    {card}
-                  </button>
-                ) : (
-                  card
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </UIModal>
+      <div className={`flex min-h-16 items-center justify-between gap-1 px-2 py-2 sm:px-6 ${hidden && mascot ? "!pr-16" : ""}`}>
+        <button type="button" aria-expanded={!hidden} onClick={toggle}
+          className="mx-auto inline-flex min-h-11 min-w-0 items-center gap-1 rounded-xl px-1 text-sm font-bold text-muted hover:bg-surface-muted">
+          {t(hidden ? "childLearning.showDashboard" : "childLearning.hideDashboard")}
+          <Arrow aria-hidden className="size-4 shrink-0" />
+        </button>
+      </div>
     </div>
   );
 }

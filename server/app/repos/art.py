@@ -111,6 +111,15 @@ async def move(
     return await get(db, to_id)
 
 
+async def retire_home_banner(db: AsyncIOMotorDatabase) -> None:
+    """Remove the old bundled Home placeholder once. Keep custom artwork."""
+    timestamp = now()
+    await db.art_assets.update_one(
+        {"id": "home-hero", "updatedBy": "seed", "deletedAt": None, "ownerId": None, "badgeImage": None},
+        {"$set": {"deletedAt": timestamp, "updatedAt": timestamp}, "$inc": {"rev": 1}},
+    )
+
+
 async def delete(db: AsyncIOMotorDatabase, asset_id: str, updated_by: str | None) -> bool:
     timestamp = now()
     result = await db.art_assets.update_one(

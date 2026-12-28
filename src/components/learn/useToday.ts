@@ -60,13 +60,15 @@ const merge = (all: ContentTags[]): ContentTags =>
  * What the child finished lately, as tags: each completed lesson, book or
  * trace item in the last fortnight, looked up in the content it came from.
  */
-export function recentTags(books: readonly Passage[], bundles: readonly CollectionBundle[], learner = activeLearnerId(), now = Date.now()): ContentTags {
+function recentActivity(books: readonly Passage[], bundles: readonly CollectionBundle[], learner = activeLearnerId(), now = Date.now()) {
   const since = new Date(now - RECENT_DAYS * 86_400_000).toISOString();
   const done = LearningLog.all({ since })
     .filter((e) => e.type === "lesson_completed" && e.learnerId === learner)
     .slice(-RECENT_MAX);
   const found: ContentTags[] = [];
+  const choices = new Map<string, ContentTags>();
   for (const e of done) {
+    const before = found.length;
     if (e.skillId === LIBRARY_SKILL_ID) {
       const book = books.find((b) => `${b.id}@${b.rev}` === e.lessonId || b.id === (e.lessonId ?? "").split("@")[0]);
       if (book) found.push(bookTags(book));
@@ -77,8 +79,20 @@ export function recentTags(books: readonly Passage[], bundles: readonly Collecti
       const skill = getSkill(e.skillId);
       if (skill) found.push(skillTags(skill.manifest));
     }
+    // A replay is still one choice. Assigned math lessons are curriculum signals only.
+    if (found.length > before && (e.skillId === LIBRARY_SKILL_ID || e.skillId === TRACE_SKILL_ID)) {
+      choices.set(e.skillId + "/" + e.lessonId?.split("@")[0], found[before]);
+    }
   }
-  return merge(found);
+  const counts = new Map<Topic, number>();
+  for (const item of choices.values()) {
+    for (const topic of item.topics) counts.set(topic, (counts.get(topic) ?? 0) + 1);
+  }
+  return { recent: merge(found), repeated: [...counts].filter(([, n]) => n >= 2).map(([topic]) => topic) };
+}
+
+export function recentTags(books: readonly Passage[], bundles: readonly CollectionBundle[], learner = activeLearnerId(), now = Date.now()) {
+  return recentActivity(books, bundles, learner, now).recent;
 }
 
 /** Use the learner's recorded birth year for activity recommendations. */
@@ -143,7 +157,7 @@ export function useTodayContext(): TodayContext {
   useStores();
   const age = useTodayAge();
   const interests = useInterests(activeLearnerId()) ?? [];
-  return { age, interests, recent: recentTags(BookStore.shelf(), shelfBundles()) };
+  return { age, interests, ...recentActivity(BookStore.shelf(), shelfBundles()) };
 }
 
 /** Home's Read and Write picks. */

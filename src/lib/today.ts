@@ -40,6 +40,7 @@ export interface TodayContext {
   /** What the child did lately, across all three categories. */
   recent: ContentTags;
   interests?: readonly Topic[];
+  repeated?: readonly Topic[];
   /** Swapped out of Today's plan lately; the active learner's swaps when unsaid. */
   skipped?(id: string): boolean;
   /** Milliseconds; now when unsaid. */
@@ -95,11 +96,12 @@ function bestNew<T extends Candidate>(fresh: readonly T[], ctx: TodayContext): P
       item,
       order,
       favorite: Number(ctx.interests?.some((topic) => item.tags.topics.has(topic)) ?? false),
+      repeated: ctx.repeated?.filter(topic => item.tags.topics.has(topic)).length ?? 0,
       shared: overlap(item.tags, ctx.recent),
       distance: ageDistance(item.ages, ctx.age),
     }))
     .filter(({ item }) => fitsAge(item.ages, ctx.age))
-    .sort((a, b) => b.favorite - a.favorite || b.shared - a.shared || a.distance - b.distance || a.order - b.order);
+    .sort((a, b) => b.favorite - a.favorite || b.repeated - a.repeated || b.shared - a.shared || a.distance - b.distance || a.order - b.order);
   const top = ranked[0];
   if (!top) return null;
   return top.shared > 0 ? { item: top.item, why: "linked", link: sharedLink(top.item.tags, ctx.recent) } : { item: top.item, why: "new" };

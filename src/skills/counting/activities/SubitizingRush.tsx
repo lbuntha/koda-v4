@@ -1,3 +1,4 @@
+import { preKDots, dieFaces } from "../internal/preK";
 import { countingExample } from "../internal/countingExamples";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
@@ -66,6 +67,7 @@ export interface SubitizingRushParams extends SubitizingSetup {
 }
 
 export interface SubitizingQuestion extends RoundQuestion {
+  die?: boolean;
   total: number;
   /** Set for `twoColor`: the two groups the total is made of. */
   parts?: { a: number; b: number; colors: (typeof DUAL_COLOR_PAIRS)[number] };
@@ -283,13 +285,19 @@ const TogetherSet: React.FC<{ question: SubitizingQuestion; together: TogetherCo
       {!together.done && <TogetherCue text={tc("subitize.together.tap")} />}
       {question.parts ? (
         <div className="flex items-center gap-4 sm:gap-6">
-          <div className="flex gap-2">
+          <div className="flex flex-wrap justify-center gap-2">
             {Array.from({ length: question.parts.a }, (_, i) => dot(i, question.parts!.colors.colorA))}
           </div>
           <span className="text-2xl font-black text-slate-400">+</span>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap justify-center gap-2">
             {Array.from({ length: question.parts.b }, (_, i) => dot(question.parts!.a + i, question.parts!.colors.colorB))}
           </div>
+        </div>
+      ) : question.die ? (
+        <div className="grid grid-cols-3 grid-rows-3 gap-2">
+          {dieFaces[question.total].map((cell, i) => dot(i, "bg-cyan-600", {
+            gridColumn: cell % 3 + 1, gridRow: Math.floor(cell / 3) + 1,
+          }))}
         </div>
       ) : question.points ? (
         <div className="relative h-36 w-72 sm:w-80">
@@ -329,12 +337,13 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
   useT();
   const setup: SubitizingSetup = { ...params, ...params.question };
   const total = setup.questionsPerRound ?? 5;
-  const flashMs = setup.flashMs ?? 1000;
   /** The lesson's own child-facing copy: the spoken intro, and hint rung one. */
   const copy = playCopy(params);
   /** Practice takes the scaffolding away: no hints, no explanation, no voice. */
   const practising = isPractice(setup as { practice?: boolean });
 
+  const early = Boolean(lesson?.preK && !practising);
+  const prompt = early ? tc("subitize.chooseDots") : promptFor();
   const [nextStep, setNextStep] = useState<{ kind: string; kidMessage: string } | undefined>();
   /** The set is shown only after the child asks, so their eyes are on it. */
   const [phase, setPhase] = useState<"waiting" | "flashing" | "answering">("waiting");
@@ -346,9 +355,16 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
     totalQuestions: total,
     levelNumber: lesson?.levelNumber ?? 1,
     // The lesson's own spoken instruction, said once as the round opens.
-    intro: practising ? undefined : copy.audioPrompt,
+    intro: practising ? undefined : early ? prompt : copy.audioPrompt,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    nextQuestion: useCallback((index: number, pace?: Pace) => buildQuestion({ ...setup, pace }, index), [params]),
+    nextQuestion: useCallback((index: number, pace?: Pace) => {
+      if (!early) return buildQuestion({ ...setup, pace }, index);
+      const { countRange, partRange } = preKDots(index);
+      const q = buildQuestion({ ...setup, countRange, partRange }, index);
+      if (q.points) q.points = spreadPoints(q.points, 0.36, 1.6);
+      q.die = !q.parts && !q.points;
+      return q;
+    }, [params, early]),
     onComplete: (result) => {
       void koda.progress.nextStep().then((r) => setNextStep(r ?? undefined));
       onComplete(result);
@@ -356,6 +372,12 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
   });
 
   const question = round.question as SubitizingQuestion;
+  const plan = preKDots(round.index);
+  const flashMs = early ? plan.flashMs : setup.flashMs ?? 1000;
+  const keepVisible = early && (flashMs === 0 || round.attempt > 1);
+  const options = early
+    ? answerChoices(question.total, question.id, { count: plan.choices, min: question.parts ? 2 : 1, max: question.parts ? 6 : 5 })
+    : choicesFor(question.total, setup, question.id);
 
   /**
    * Report an answer.
@@ -381,10 +403,10 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
       playChrome(koda, "pop");
       setPhase("flashing");
       if (timer.current) window.clearTimeout(timer.current);
-      if (hold) return;
+      if (hold || keepVisible) return;
       timer.current = window.setTimeout(() => setPhase("answering"), flashMs);
     },
-    [koda, flashMs],
+    [koda, flashMs, keepVisible],
   );
 
   /*
@@ -415,7 +437,9 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
 
   const hints = practising
     ? []
-    : subitizeHints(question, { seen: phase !== "waiting", kidTip: copy.kidTip });
+    : question.die
+      ? [tc("subitize.dieTip"), tc("subitize.countTip"), prompt]
+      : subitizeHints(question, { seen: phase !== "waiting", kidTip: copy.kidTip });
 
   const guide = useGuide({
     koda,
@@ -469,7 +493,11 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
   }, [question.id]);
 
   /** Answers are open once the glance is over, or once the walk-through has counted every dot. */
-  const answering = phase === "answering" || together.done;
+  const visibleRetry = early && round.attempt > 1 && !round.feedback;
+  const showing = phase === "flashing" || visibleRetry;
+  const answering = together.done || (early
+    ? !together.active && (phase === "answering" || (showing && (keepVisible || held)))
+    : phase === "answering");
 
   const guess = (choice: number) => {
     const correct = choice === question.total;
@@ -486,24 +514,25 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
           ? tc("subitize.rightParts", { a: question.parts.a, b: question.parts.b, total: question.total })
           : together.done
             ? tc("subitize.rightTogether", { total: question.total })
+            : early ? tc("subitize.dotTotal", { total: question.total })
             : tc("subitize.rightInstant", { total: question.total })
-        : tc("subitize.wrong", { choice, total: question.total }),
+        : early ? tc("subitize.retryDots") : tc("subitize.wrong", { choice, total: question.total }),
     });
   };
 
   return (
     <SkillRound
       koda={koda}
-      lesson={lesson}
+      lesson={early && lesson ? { ...lesson, togetherSooner: true } : lesson}
       fallbackTitle={tc("subitize.title")}
       round={round}
       totalQuestions={total}
-      prompt={promptFor()}
+      prompt={prompt}
       iconName="dice"
       iconTone="purple"
       hints={hints}
       guide={practising ? undefined : guide}
-      guideMethod={copy.stepByStep}
+      guideMethod={question.die ? hints : copy.stepByStep}
       guideExample={countingExample(question.parts ? "groups" : "dots")}
       together={practising ? undefined : { label: tc("together.label"), start: together.start }}
       onExit={koda.ui.exit}
@@ -512,17 +541,17 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
           ? undefined
           : () => {
             round.useSupport("audio_replay");
-            void koda.speech.say(promptFor());
+            void koda.speech.say(prompt);
             }
       }
       recommendation={nextStep}
     >
       <div className="space-y-4 text-center">
-        <div className="relative w-full h-[200px] bg-canvas rounded-2xl border border-line flex items-center justify-center overflow-hidden">
+        <div className={`relative w-full flex items-center justify-center overflow-hidden ${early ? SCENE + " min-h-[250px] py-4" : "h-[200px] bg-canvas rounded-2xl border border-line"}`}>
           {together.active && (
             <TogetherSet question={question} together={together} />
           )}
-          {!together.active && phase === "waiting" && (
+          {!together.active && !showing && phase === "waiting" && (
             <div className="text-center space-y-3">
               <p className="text-base font-bold text-slate-700 dark:text-body">
                 {tc("subitize.ready")}
@@ -544,7 +573,7 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
             </div>
           )}
 
-          {!together.active && phase === "answering" && (
+          {!together.active && !showing && phase === "answering" && (
             <div className="text-center space-y-2.5">
               <span className="text-3xl" aria-hidden="true">
                 ?
@@ -569,12 +598,12 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
             </div>
           )}
 
-          {!together.active && phase === "flashing" && (
+          {!together.active && showing && (
             <motion.div
               initial={{ scale: 0.5, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={SPRING.enter}
-              className="flex items-center justify-center"
+              className="flex max-w-full items-center justify-center"
             >
               {/*
                 * The top rung: the set held still, and broken at five.
@@ -588,7 +617,15 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
                 * grouped, and regrouping them at five would take away the very
                 * structure that question is about.
                 */}
-              {held && !question.parts ? (
+              {question.die ? (
+                <div className="grid size-48 grid-cols-3 grid-rows-3 place-items-center rounded-[2rem] border-4 border-surface bg-surface p-3 shadow-lg">
+                  {dieFaces[question.total].map((cell) => (
+                    <span key={cell} data-pip={cell}
+                      style={{ gridColumn: cell % 3 + 1, gridRow: Math.floor(cell / 3) + 1 }}
+                      className="size-10 rounded-full bg-cyan-600 shadow-inner" />
+                  ))}
+                </div>
+              ) : held && !early && !question.parts ? (
                 <div
                   className={`flex flex-wrap items-center justify-center gap-3 px-5 py-5 sm:gap-4 sm:px-7 ${SCENE}`}
                 >
@@ -616,14 +653,14 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
                     ))}
                 </div>
               ) : question.parts ? (
-                <div className={`flex items-center gap-5 sm:gap-8 px-6 sm:px-8 py-5 sm:py-6 ${SCENE}`}>
-                  <div className="flex gap-2">
+                <div className={early ? "flex items-center gap-3 px-2" : `flex items-center gap-5 sm:gap-8 px-6 sm:px-8 py-5 sm:py-6 ${SCENE}`}>
+                  <div className="flex flex-wrap justify-center gap-2">
                     {Array.from({ length: question.parts.a }, (_, i) => (
                       <Dot key={i} className={`${question.parts!.colors.colorA} shadow-md`} />
                     ))}
                   </div>
                   <span className="text-3xl font-black text-slate-400">+</span>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap justify-center gap-2">
                     {Array.from({ length: question.parts.b }, (_, i) => (
                       <Dot key={i} className={`${question.parts!.colors.colorB} shadow-md`} />
                     ))}
@@ -660,7 +697,7 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-2.5">
-          {choicesFor(question.total, setup, question.id).map((num) => (
+          {options.map((num) => (
             <motion.button
               key={num}
               onClick={() => guess(num)}

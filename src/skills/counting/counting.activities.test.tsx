@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from "vitest";
 import { expectStandardRound, renderActivity, type ActivityHarness } from "../kit/testing";
 import { skill } from ".";
 import * as avatarPreference from "../../lib/useKodaAvatar";
-import { KODA_PORTRAITS } from "../../assets/models/kodaAvatars";
 
 /**
  * Counting's behaviour tests — the pattern a new skill copies.
@@ -107,7 +106,7 @@ describe("counting activities play a standard round", () => {
       await h.press(/^Check$/i);
       const flash = h.screen.getByText("Currently filled: 0. We need exactly 6 filled spots.").closest("[role=status]");
       expect(flash?.classList.contains("koda-ask-glass")).toBe(true);
-      expect(flash?.querySelector("img")?.getAttribute("src")).toBe(KODA_PORTRAITS.fox);
+      expect(flash?.querySelector("img")?.getAttribute("src")).toContain("koda-full-fox.webp");
 
       await h.press(/^Try again$/i);
       expect(flash?.isConnected).toBe(false);
@@ -297,5 +296,44 @@ describe("counting waits for the last number to be said", () => {
     for (let i = 0; i < 3; i += 1) await h.press(/^Hop Forward/i);
     await h.settle(2800);
     expect(h.koda.count("learning.answered")).toBe(1);
+  });
+});
+
+it("Pre-K introduces more, then matching pairs, then mixed choices", async () => {
+  const h = renderActivity(orbit, {
+    lesson: { id: "comparing-two-groups", title: "Compare", levelNumber: 3, preK: true },
+    params: { mode: "compare", questionsPerRound: 5 },
+  });
+  expect(h.screen.queryByRole("button", { name: "Same!" })).toBeNull();
+  const group = (side: string) => side === "A" ? "Left has more" : "Right has more";
+  expect(h.screen.getByRole("button", { name: group(expected(h)) }).textContent).toContain("4");
+  await h.press(group(expected(h) === "A" ? "B" : "A"));
+  await h.press("Try again");
+  expect(h.screen.getByRole("button", { name: group(expected(h)) }).querySelectorAll(".ring-amber-400")).toHaveLength(3);
+  for (let i = 1; i <= 3; i++) {
+    if (i === 3) expect(expected(h)).toBe("SAME");
+    await h.press(i === 3 ? "Same!" : group(expected(h)));
+    await h.press("Next");
+  }
+  expect(h.text()).toContain("Tap the group with more, or tap Same.");
+});
+
+describe("Pre-K dot lessons", () => {
+  it.each(["grid", "scatter", "twoColor"])("keeps %s visible for the first two questions, then flashes", async (display) => {
+    const h = renderActivity(subitize, {
+      lesson: { id: display, preK: true, levelNumber: 4, title: "Dots" },
+      params: { question: { display, questionsPerRound: 5 } },
+    });
+    for (let index = 1; index <= 3; index++) {
+      await h.press(/^Show me$/);
+      const answer = expected(h);
+      const buttons = h.screen.getAllByRole("button", { name: /^\d+$/ });
+      expect(buttons.length).toBe(index === 3 ? 3 : 2);
+      expect(buttons.every(b => (b as HTMLButtonElement).disabled === (index === 3))).toBe(true);
+      if (display === "grid") expect(document.querySelectorAll("[data-pip]")).toHaveLength(Number(answer));
+      if (index === 3) break;
+      await h.press(new RegExp("^" + answer + "$"));
+      await h.press("Next");
+    }
   });
 });

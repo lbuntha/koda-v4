@@ -35,7 +35,8 @@ def is_picture(item_id: str) -> bool:
 async def _set_prices(db: AsyncIOMotorDatabase) -> dict[str, int]:
     """Each picture's price as the owner last had it, from the shop rule saved before."""
     rule = (await shop.rules(db, "shop"))["shop"]
-    prices = {it["id"]: num(it.get("price")) for it in shop.RETIRED_ITEMS}
+    # Historical prices only. These items have no live shop configuration.
+    prices = dict.fromkeys(("banner-fishing", "banner-exploring", "banner-stargazing"), 300)
     prices |= {it["id"]: num(it.get("price")) for it in rule.get("items") or [] if isinstance(it, dict) and it.get("id")}
     for col in rule.get("collections") or []:
         if not isinstance(col, dict) or not col.get("category"):

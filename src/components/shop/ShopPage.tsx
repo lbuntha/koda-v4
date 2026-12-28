@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { KodaFace } from "../KodaFace";
+import { KodaStanding } from "../KodaStanding";
 import { chooseKodaAvatar, useKodaAvatar } from "../../lib/useKodaAvatar";
 import { kodaAvatarId } from "../../lib/kodaAvatarIds";
 import { outfitFromItems, WEARABLES, isWearable } from "../../lib/wardrobe";
@@ -51,7 +51,7 @@ const kept = (slot: ShopKind) => slot === "companion" || slot === "ride";
 
 /** What an item looks like, on its own. */
 export function ShopItemPicture({ item, avatarSeed, name }: { item: ShopItem; avatarSeed?: string; name: string }) {
-  if (item.kind === "companion") return <KodaFace avatar={kodaAvatarId(item.value)} size={96} />;
+  if (item.kind === "companion") return <KodaStanding avatar={kodaAvatarId(item.value)} size={96} />;
   if (item.kind === "ride") return <ScooterPicture tone={item.value} />;
   if (isWearable(item.kind)) return <WearableIcon kind={item.kind} color={item.value} style={item.style} />;
   if (item.kind === "freeze") {

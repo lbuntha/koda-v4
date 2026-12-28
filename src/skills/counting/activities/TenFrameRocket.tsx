@@ -1,3 +1,4 @@
+import { preKRange } from "../internal/preK";
 import { countingExample } from "../internal/countingExamples";
 import React, { useCallback, useEffect, useState } from "react";
 import { motion } from "motion/react";
@@ -348,7 +349,13 @@ export const TenFrameRocket: React.FC<ActivityProps<TenFrameRocketParams>> = ({
     // The lesson's own spoken instruction, said once as the round opens.
     intro: practising ? undefined : copy.audioPrompt,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    nextQuestion: useCallback((index: number, pace?: Pace) => buildQuestion({ ...setup, pace }, index), [params]),
+    nextQuestion: useCallback((index: number, pace?: Pace) => {
+      if (lesson?.preK && !practising) {
+        return buildQuestion({ ...setup, targetRange: preKRange("fill", index),
+          initialRange: preKRange("complement", index), teenRange: preKRange("teen", index) }, index);
+      }
+      return buildQuestion({ ...setup, pace }, index);
+    }, [params, lesson?.preK, practising]),
     onComplete: (result) => {
       void koda.progress.nextStep().then((r) => setNextStep(r ?? undefined));
       onComplete(result);

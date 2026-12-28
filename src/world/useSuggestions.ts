@@ -90,7 +90,11 @@ export function useSuggestions({ learner, lessonTitle, offers, busy, act }: {
     const canSuggest = !lastAt.current || Date.now() - lastAt.current >= IDEA_GAP_MS;
     if (!canSuggest && !other?.ready()) return;
     const memory = memoryNow();
-    const context = suggestContext({ learner, likes: n.interests, memory, goals: n.goals });
+    // Rotate the leading topic daily, just like the mission on Home.
+    const day = Math.floor(Date.parse(localDayOf(new Date())) / 86400000);
+    const offset = day % Math.max(n.interests.length, 1);
+    const likes = [...n.interests.slice(offset), ...n.interests.slice(0, offset)];
+    const context = suggestContext({ learner, likes, memory, goals: n.goals });
     const next = canSuggest ? suggest(context, n.offers()) : null;
     if (!next) return void (other?.ready() !== false && other?.nothing(context));
     const show = () => {

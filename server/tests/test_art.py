@@ -193,3 +193,13 @@ async def test_deleted_seed_asset_does_not_return_on_restart(db):
     # tombstone outranks the bundle exactly as an operator's edit does.
     assert await art_repo.seed_default(db, apple) == "kept"
     assert await art_repo.get(db, "apple") is None
+
+
+async def test_retire_home_banner_keeps_operator_art(db):
+    assert all(item["id"] != "home-hero" for item in load_defaults())
+    await art_repo.put(db, "home-hero", "home", "<svg/>", "seed")
+    await art_repo.retire_home_banner(db)
+    assert await art_repo.get(db, "home-hero") is None
+    await art_repo.put(db, "home-hero", "home", "<svg/>", "operator")
+    await art_repo.retire_home_banner(db)
+    assert await art_repo.get(db, "home-hero") is not None

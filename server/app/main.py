@@ -223,6 +223,7 @@ async def _prepare(db) -> None:
     # Art the operator has not touched follows the files it came from, so a
     # redrawn icon ships with the release that redrew it. Said out loud, because
     # "updated" means artwork changed on every screen in every family.
+    await art_repo.retire_home_banner(db)
     art_results = await _each(load_art_defaults(), lambda item: art_repo.seed_default(db, item))
     art_seeded = art_results.count("created")
     art_updated = art_results.count("updated")

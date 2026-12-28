@@ -4,7 +4,7 @@ import { motion, useReducedMotion, useSpring, useTransform } from "motion/react"
 import { useDraggable, type Draggable } from "../lib/useDraggable";
 import { useT } from "../lib/i18n";
 import { useBuddyIdle } from "./useBuddyIdle";
-import { MyKodaFace } from "./MyKodaFace";
+import { MyKodaBody } from "./MyKodaBody";
 import { KodaVoiceAvatar } from "./KodaVoiceAvatar";
 import { useKodaAvatar } from "../lib/useKodaAvatar";
 import type { MascotState } from "../lib/kodaFace";
@@ -82,9 +82,7 @@ export const KodaBuddy: React.FC<KodaBuddyProps> = ({
             if (event.detail === 0) requestAnimationFrame(() => dragProps.ref.current?.focus());
           }}
         >
-          <span className="absolute" style={{ [peek.edge]: -size / 2, width: size, height: size }}>
-            <MyKodaFace size={size} />
-          </span>
+          <MyKodaBody size={44} />
         </button>
       )}
       <motion.button
@@ -113,7 +111,7 @@ export const KodaBuddy: React.FC<KodaBuddyProps> = ({
         ].join(" ")}
       >
         {plainView ? (
-          <MyKodaFace size={size} />
+          <MyKodaBody size={size} />
         ) : (
           <AnimatedBuddy state={state} size={size} centreX={centreX} centreY={centreY} />
         )}

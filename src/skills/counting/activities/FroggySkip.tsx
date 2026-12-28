@@ -1,3 +1,4 @@
+import { preKRange } from "../internal/preK";
 import { countingExample } from "../internal/countingExamples";
 import React, { useCallback, useEffect, useState } from "react";
 import { motion } from "motion/react";
@@ -343,7 +344,12 @@ export const FroggySkip: React.FC<ActivityProps<FroggySkipParams>> = ({
     // The lesson's own spoken instruction, said once as the round opens.
     intro: practising ? undefined : copy.audioPrompt,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    nextQuestion: useCallback((index: number, pace?: Pace) => buildQuestion({ ...setup, pace }, index), [params]),
+    nextQuestion: useCallback((index: number, pace?: Pace) => {
+      if (lesson?.preK && !practising && setup.mode === "hop" && setup.steps?.length === 1 && setup.steps[0] === 10) {
+        return buildQuestion({ ...setup, hopRange: preKRange("tens", index) }, index);
+      }
+      return buildQuestion({ ...setup, pace }, index);
+    }, [params, lesson?.preK, practising]),
     onComplete: (result) => {
       void koda.progress.nextStep().then((r) => setNextStep(r ?? undefined));
       onComplete(result);

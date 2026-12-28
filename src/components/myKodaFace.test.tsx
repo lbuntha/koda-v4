@@ -6,14 +6,14 @@ import { KodaFab } from "./KodaFab";
 vi.mock("../lib/myPicture", () => ({ useMyPicture: vi.fn() }));
 vi.mock("../utils/audio", () => ({ playSound: vi.fn() }));
 
-it("uses the current portrait on Home without mounting a 3D scene", () => {
+it("uses the current full character on Home without mounting a 3D scene", () => {
   const onOpen = vi.fn();
   const views = () => <KodaFab inHomeBanner onOpen={onOpen} />;
   const { container, rerender, getByRole } = render(views());
   for (const [seed, file] of [
-    [undefined, "koda-portrait.webp"],
-    ["koda:violet", "koda-violet-portrait.webp"],
-    ["koda:bunny", "koda-bunny-portrait.webp"],
+    [undefined, "koda-full-bear.webp"],
+    ["koda:violet", "koda-full-violet.webp"],
+    ["koda:bunny", "koda-full-bunny.webp"],
   ] as const) {
     vi.mocked(useMyPicture).mockReturnValue(seed);
     rerender(views());
@@ -25,12 +25,12 @@ it("uses the current portrait on Home without mounting a 3D scene", () => {
   expect(onOpen).toHaveBeenCalledOnce();
 });
 
-it("shows a draggable portrait in Plain view and the animated buddy in Room view", () => {
+it("shows a draggable full character in Plain view and the animated buddy in Room view", () => {
   vi.mocked(useMyPicture).mockReturnValue("koda:violet");
   const onOpen = vi.fn();
   const { container, rerender, getByRole } = render(<KodaFab plainView childLayout onOpen={onOpen} />);
   const button = getByRole("button");
-  expect(button.querySelector("img")?.src).toContain("koda-violet-portrait.webp");
+  expect(button.querySelector("img")?.src).toContain("koda-full-violet.webp");
   expect(button.title).toContain("drag to move");
   expect(container.querySelector("canvas")).toBeNull();
   fireEvent.click(button);

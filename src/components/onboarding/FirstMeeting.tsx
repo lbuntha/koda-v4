@@ -12,8 +12,10 @@ import { useLearningGrade } from "../../lib/learningGrade";
 import { registerSkillForCurrentUser } from "../../lib/skillRegistrationApi";
 import { useSkillCatalog } from "../../lib/useSkillCatalog";
 import { playSound } from "../../utils/audio";
-import { KodaFace } from "../KodaFace";
+import { KodaStanding } from "../KodaStanding";
 import { KodaVoiceAvatar } from "../KodaVoiceAvatar";
+import { InterestPicker, readInterest } from "../learn/InterestPicker";
+import { useInterests } from "../../lib/interests";
 import { PlacementCheck } from "../learn/PlacementCheck";
 import { useStarterSkills } from "../learn/useStarterSkills";
 import { UIButton } from "../ui";
@@ -30,7 +32,7 @@ interface Props {
 const NOTHING_DONE: Record<number, number> = {};
 
 /**
- * A child's first two screens, in Koda City: Koda says hello, the child picks
+ * A child's introduction, in Koda City: Koda says hello, the child picks
  * who comes along, and the first lesson opens. One line and one big button at
  * a time; no tour, the first lesson shows how Koda works.
  *
@@ -46,7 +48,8 @@ export function FirstMeeting({ learner, name, canStudy, onStartLesson }: Props) 
   const choices = avatarGroups(available, country).flatMap((group) => group.avatars);
   const [picked, choose] = useState<typeof current>();
   const choice = picked && available.includes(picked) ? picked : current;
-  const [page, show] = useState<"hello" | "choose" | "check">("hello");
+  const interests = useInterests(learner);
+  const [page, show] = useState<"hello" | "choose" | "interests" | "check">("hello");
   const { skills, viewer } = useSkillCatalog(NOTHING_DONE);
   const { picks: [first], start } = useStarterSkills({
     skills, viewer, learnerAge: viewer.age, completedLevels: NOTHING_DONE, onStartLesson,
@@ -70,11 +73,24 @@ export function FirstMeeting({ learner, name, canStudy, onStartLesson }: Props) 
   const next = () => {
     playSound("pop");
     if (page === "hello") return show("choose");
+    if (page === "choose" && interests === null) {
+      readInterest(t("routine.interests"), language);
+      return show("interests");
+    }
     if (canStudy && check) return show("check");
     saveCompanion(learner, choice, "completed");
     // Refused or offline: Home is open behind this, with the same lessons to start.
     if (canStudy && first) void start(first).catch(() => undefined);
   };
+  if (page === "interests") return (
+    <div role="dialog" aria-modal="true" aria-label={t("routine.editInterests")} className="fixed inset-0 z-[60] overflow-y-auto bg-[#bde4fb]">
+      <CityStage empty className="!fixed" />
+      <div className="relative mx-auto flex min-h-full max-w-xl flex-col items-center justify-center gap-2 px-3 py-6">
+        <KodaVoiceAvatar avatar={choice} state="waving" size="clamp(5rem, 18dvh, 11rem)" />
+        <InterestPicker learner={learner} young={viewer.age <= 7} onContinue={next} />
+      </div>
+    </div>
+  );
   const heading = page === "choose" ? t("meeting.choose")
     : name?.trim() ? t("meeting.named", { name: name.trim() }) : t("meeting.hello");
 
@@ -119,7 +135,7 @@ export function FirstMeeting({ learner, name, canStudy, onStartLesson }: Props) 
                     }}
                   />
                   <span className="grid aspect-square place-items-center overflow-hidden rounded-2xl border-[3px] border-transparent bg-white transition peer-checked:border-violet-600 peer-focus-visible:ring-4 peer-focus-visible:ring-violet-400">
-                    <KodaFace avatar={avatar} size={80} className="h-auto w-[88%]" />
+                    <KodaStanding avatar={avatar} size={80} className="h-auto w-[88%]" />
                   </span>
                 </label>
               ))}

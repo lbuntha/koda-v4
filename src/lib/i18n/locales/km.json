@@ -659,17 +659,8 @@
     "afternoon": "ទិវាសួស្តី {name}!",
     "evening": "សាយណ្ហសួស្តី {name}!",
     "greetingNote": "បន្តរៀន ស្វែងយល់ និងរីកចម្រើនជាមួយ Koda។",
-    "banner": {
-      "collection": "បណ្ដុំរូបភាពទំព័រដើម",
-      "use": "ចុចដើម្បីប្រើ",
-      "current": "កំពុងបង្ហាញលើទំព័រដើម",
-      "themes": {
-        "storybook": "វាលស្មៅនៃសៀវភៅរឿង",
-        "fishing": "ស្រះស្ទូចត្រី",
-        "exploring": "ផ្លូវរុករក",
-        "stargazing": "ជំរំមើលផ្កាយ"
-      }
-    },
+    "hideDashboard": "លាក់ផ្ទាំងព័ត៌មាន",
+    "showDashboard": "បង្ហាញផ្ទាំងព័ត៌មាន",
     "percent": "{percent}%",
     "lessons": "{done} / {total} មេរៀន",
     "progressWelcome": "មេរៀនដំបូងរបស់អ្នកនឹងចាប់ផ្តើមរង្វង់នេះ។ មានមេរៀន {total} កំពុងរង់ចាំអ្នក។",

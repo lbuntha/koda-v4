@@ -1,3 +1,4 @@
+import { readInterests } from "../../lib/interests";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { FirstMeeting } from "./FirstMeeting";
@@ -7,8 +8,8 @@ vi.mock("../../lib/companionProfile", () => ({ saveCompanion: vi.fn() }));
 vi.mock("../../lib/useKodaAvatar", () => ({ useKodaAvatar: () => "bear" }));
 vi.mock("../KodaVoiceAvatar", () => ({ KodaVoiceAvatar: ({ state }: { state: string }) => <span>{state}</span> }));
 vi.mock("./CityStage", () => ({ CityStage: () => null }));
-vi.mock("../../utils/audio", () => ({ playSound: vi.fn() }));
-vi.mock("../KodaFace", () => ({ KodaFace: () => null }));
+vi.mock("../../utils/audio", () => ({ playSound: vi.fn(), isVoiceEnabled: () => false }));
+vi.mock("../KodaStanding", () => ({ KodaStanding: () => null }));
 const start = vi.fn(async () => undefined);
 vi.mock("../learn/useStarterSkills", () => ({ useStarterSkills: () => ({ picks: [{ id: "counting" }], start }) }));
 
@@ -29,6 +30,7 @@ const props = { learner: "mia", name: "Mia", canStudy: true, onStartLesson: vi.f
 const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 
 beforeEach(() => {
+  localStorage.clear();
   vi.clearAllMocks();
   learning.grade = 1;
 });
@@ -42,6 +44,9 @@ it("greets the child, lets them pick a buddy, and opens the first lesson", () =>
   fireEvent.click(screen.getByLabelText("Fox"));
   expect(saveCompanion).not.toHaveBeenCalled();
   press("Let's go!");
+  press("Animals");
+  press("Done");
+  expect(readInterests("mia")).toEqual(["animals"]);
   expect(saveCompanion).toHaveBeenCalledWith("mia", "fox", "completed");
   expect(start).toHaveBeenCalledWith({ id: "counting" });
 });
@@ -58,6 +63,8 @@ it("starts no lesson outside study hours", () => {
   render(<FirstMeeting {...props} canStudy={false} />);
   press("Let's go!");
   press("Let's go!");
+  press("Maybe later");
+  expect(readInterests("mia")).toBeNull();
   expect(saveCompanion).toHaveBeenCalledWith("mia", "bear", "completed");
   expect(start).not.toHaveBeenCalled();
 });
@@ -68,6 +75,7 @@ it("asks an older child a few questions, then opens the lesson it found", async 
   press("Let's go!");
   press("Let's go!");
   expect(saveCompanion).not.toHaveBeenCalled();
+  press("Maybe later");
   press("check addition");
   expect(saveCompanion).toHaveBeenCalledWith("mia", "bear", "completed");
   expect(register).toHaveBeenCalledWith("addition");

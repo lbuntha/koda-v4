@@ -1,7 +1,7 @@
 import { Check, Lightbulb, RotateCcw, Sparkles } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useKodaAvatar } from "../../lib/useKodaAvatar";
-import { KodaFace } from "../KodaFace";
+import { DressedKoda } from "../MyKodaBody";
 
 const reactions = {
   think: { icon: RotateCcw, rotate: [0, -9, -5], y: [0, 2, 0] },
@@ -11,7 +11,7 @@ const reactions = {
 };
 export type AnswerReaction = keyof typeof reactions;
 
-/** Use the learner's portrait for short verdicts without mounting a 3D scene per answer. */
+/** Use the learner's character for short verdicts without mounting a 3D scene per answer. */
 export function AnswerMascot({ reaction, small = false }: { reaction: AnswerReaction; /** For a card with little room. */ small?: boolean }) {
   const avatar = useKodaAvatar();
   const reduced = useReducedMotion();
@@ -22,7 +22,7 @@ export function AnswerMascot({ reaction, small = false }: { reaction: AnswerReac
       className={`relative grid shrink-0 ${small ? "size-14" : "mx-auto size-24"} place-items-center rounded-full border border-white/55 bg-violet-200/55 dark:border-white/15 dark:bg-violet-400/20`}>
       <motion.span initial={{ rotate: 0, y: 0 }} animate={reduced ? { rotate: 0, y: 0 } : { rotate, y }}
         transition={{ duration: reduced ? 0 : 0.55, ease: "easeOut" }}>
-        <KodaFace avatar={avatar} size={small ? 52 : 88} />
+        <DressedKoda avatar={avatar} size={small ? 52 : 88} />
       </motion.span>
       <span className={`absolute bottom-0 right-0 grid ${small ? "size-6" : "size-8"} place-items-center rounded-full border-2 border-white text-white ${success ? "bg-emerald-600" : "bg-violet-600"}`}>
         <Icon className={small ? "size-3.5" : "size-5"} strokeWidth={2.5} />

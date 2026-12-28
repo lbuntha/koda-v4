@@ -51,7 +51,6 @@ import { TodaySkips } from "../lib/todaySkips";
 import { TodayPlanStore, type PlanStep } from "../lib/todayPlan";
 import { BookStore } from "../library/bookStore";
 import { LearningLog, activeLearnerId } from "../lib/learning/learningLog";
-import { InterestPicker } from "./learn/InterestPicker";
 import { useTodayPlan } from "./learn/useTodayPlan";
 import { ChildSettingsAPI } from "../lib/childSettings";
 import { SidebarIcon } from "./ui";
@@ -81,8 +80,6 @@ interface HomeProps {
   onOpenWordGuess?(): void;
   /** A strength chip: open Learn on that subject. */
   onOpenSubject?(subjectId: string): void;
-  /** Koda's room is on offer as this child's Home: a button goes back to it. */
-  onOpenKodaRoom?(): void;
 }
 
 /** A Read or Write pick's reason, in the Today band's colours and words. */
@@ -344,7 +341,6 @@ export const Home: React.FC<HomeProps> = ({
   onOpenRebus,
   onOpenWordGuess,
   onOpenSubject,
-  onOpenKodaRoom,
 }) => {
   const subjectCatalog = useSubjects();
   /* Before any early return: hooks run in the same order on every render. */
@@ -357,7 +353,7 @@ export const Home: React.FC<HomeProps> = ({
   const { can } = usePermissions();
   // Keep the entrance timing when opening the coach temporarily hides the mascot.
   const [kodaWalksIn] = React.useState(() => childLayout && Boolean(mascot));
-  const bannerMascotRef = React.useRef<HTMLDivElement>(null);
+  const dashboardMascotRef = React.useRef<HTMLDivElement>(null);
   const planPositionRef = React.useRef<HTMLDivElement>(null);
   /* A learner's Home: the welcome-back alert, and Talent & Insights from this device's own rounds (no request). */
   const absence = useAbsence(userProgress);
@@ -794,7 +790,7 @@ export const Home: React.FC<HomeProps> = ({
 
   const hasPlanCard = Boolean(planCard);
   React.useLayoutEffect(() => {
-    const mascotPosition = bannerMascotRef.current;
+    const mascotPosition = dashboardMascotRef.current;
     const planPosition = planPositionRef.current;
     if (!kodaWalksIn || !mascotPosition || !planPosition) return;
 
@@ -811,7 +807,7 @@ export const Home: React.FC<HomeProps> = ({
       window.removeEventListener("resize", measure);
       delete mascotPosition.dataset.planVisit;
     };
-  }, [hasPlanCard, journalOpen, kodaWalksIn]);
+  }, [hasPlanCard, journalOpen, kodaWalksIn, session?.learnerId]);
 
   /*
    * "My learning" opens in place of Home, for a learner session only: it is the
@@ -888,16 +884,18 @@ export const Home: React.FC<HomeProps> = ({
     const partOfDay = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
     childHeader = (
       <header className="md:col-span-2">
-        {/* The greeting on the banner itself, and one line that changes with the day: back after
+        {/* The greeting on the dashboard, and one line that changes with the day: back after
             a break, a streak waiting, today's goal met — or the everyday welcome. */}
         <ChildHomeHero
           mascot={mascot}
-          mascotRef={bannerMascotRef}
-          onOpenKodaRoom={onOpenKodaRoom}
+          key={session?.learnerId}
+          mascotRef={dashboardMascotRef}
+          stars={starsEarned}
+          mastered={totalMastered}
           greeting={{
             title: (
               <>
-                {learnerName ? t(`childLearning.${partOfDay}`, { name: learnerName }) : t("childLearning.hello")} <UIArtIcon id="kit-wave" className="size-7 sm:size-9" />
+                {learnerName ? t(`childLearning.${partOfDay}`, { name: learnerName }) : t("childLearning.hello")} <UIArtIcon id="kit-wave" className="size-6 sm:size-9" />
               </>
             ),
             line: greetingLine,
@@ -945,7 +943,6 @@ export const Home: React.FC<HomeProps> = ({
                 <div className="child-home-plan-entrance">{planCard}</div>
               </div>
             )}
-            {session?.learnerId && <InterestPicker key={session.learnerId} learner={session.learnerId} />}
             {/* What was just published, right under today's work: covers in a swipe row. */}
             <WhatsNew
               layout="row"
