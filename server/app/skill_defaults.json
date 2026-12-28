@@ -33423,9 +33423,9 @@
   },
   {
     "id": "prek-math",
-    "name": "First Math",
-    "version": "0.3.0",
-    "description": "First math for ages 3 to 5: same and different, colours and shapes, where things are, and comparing sizes. Koda shows every move first, and says every question aloud.",
+    "name": "Math for Little Ones",
+    "version": "0.4.0",
+    "description": "Math for children before Grade 1: same and different, colours and shapes, where things are, comparing, counting to 10, and patterns. Koda shows every move first, and says every question aloud.",
     "category": "core",
     "author": "Koda Learning Lab",
     "iconName": "Shapes",
@@ -33434,7 +33434,7 @@
     "status": "draft",
     "audience": {
       "ages": [
-        3,
+        4,
         5
       ],
       "category": "number-sense"
@@ -33468,7 +33468,23 @@
       "compare-height",
       "compare-amount",
       "match-number",
-      "order-size"
+      "order-size",
+      "give-to-3",
+      "count-to-5",
+      "name-numbers-5",
+      "number-amount",
+      "give-to-5",
+      "one-more-less",
+      "name-numbers-10",
+      "count-to-10",
+      "sort-kinds",
+      "name-kinds",
+      "pattern-colour",
+      "pattern-shape",
+      "pattern-size",
+      "pattern-long",
+      "day-night",
+      "first-last"
     ],
     "requires": [],
     "features": [
@@ -33637,7 +33653,7 @@
         ],
         "trajectoryLevel": "match-same",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -33686,7 +33702,7 @@
         ],
         "trajectoryLevel": "spot-different",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -33735,7 +33751,7 @@
         ],
         "trajectoryLevel": "pair-same",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -33784,7 +33800,7 @@
         ],
         "trajectoryLevel": "find-all-same",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -33833,7 +33849,7 @@
         ],
         "trajectoryLevel": "match-colour",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -33888,7 +33904,7 @@
         ],
         "trajectoryLevel": "match-same",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -33936,7 +33952,7 @@
         ],
         "trajectoryLevel": "sort-circle-square",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -33986,7 +34002,7 @@
         ],
         "trajectoryLevel": "sort-colours",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -34036,7 +34052,7 @@
         ],
         "trajectoryLevel": "name-colours",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -34086,7 +34102,7 @@
         ],
         "trajectoryLevel": "sort-triangle",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -34136,7 +34152,7 @@
         ],
         "trajectoryLevel": "name-shapes",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -34186,7 +34202,7 @@
         ],
         "trajectoryLevel": "shapes-in-things",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -34241,7 +34257,7 @@
         ],
         "trajectoryLevel": "name-shapes",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -34289,7 +34305,7 @@
         ],
         "trajectoryLevel": "in-and-out",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -34339,7 +34355,7 @@
         ],
         "trajectoryLevel": "on-and-under",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -34389,7 +34405,7 @@
         ],
         "trajectoryLevel": "top-and-bottom",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -34439,7 +34455,7 @@
         ],
         "trajectoryLevel": "next-to",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -34489,7 +34505,7 @@
         ],
         "trajectoryLevel": "where-table",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -34539,7 +34555,7 @@
         ],
         "trajectoryLevel": "where-mixed",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -34595,7 +34611,7 @@
         ],
         "trajectoryLevel": "in-and-out",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -34643,7 +34659,7 @@
         ],
         "trajectoryLevel": "compare-size",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -34693,7 +34709,7 @@
         ],
         "trajectoryLevel": "sort-size",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -34743,7 +34759,7 @@
         ],
         "trajectoryLevel": "compare-length",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -34793,7 +34809,7 @@
         ],
         "trajectoryLevel": "compare-height",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -34843,7 +34859,7 @@
         ],
         "trajectoryLevel": "compare-amount",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -34893,7 +34909,7 @@
         ],
         "trajectoryLevel": "match-number",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -34943,7 +34959,7 @@
         ],
         "trajectoryLevel": "order-size",
         "ageBand": [
-          3,
+          4,
           5
         ]
       },
@@ -35000,7 +35016,995 @@
         ],
         "trajectoryLevel": "compare-size",
         "ageBand": [
-          3,
+          4,
+          5
+        ]
+      },
+      {
+        "id": "count-out-to-three",
+        "title": "Put Them on the Plate",
+        "concept": "Counting Out up to 3",
+        "conceptKey": "give-to-3",
+        "requires": [],
+        "activity": "prek-math/give",
+        "params": {
+          "level": 29,
+          "question": {
+            "numbers": [
+              1,
+              3
+            ],
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "give",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Count to 10",
+            "shortDesc": "Put the right number on the plate.",
+            "targetObjective": "Put the right number on the plate.",
+            "stepByStep": [
+              "Listen: how many?",
+              "Put them on the plate, one by one.",
+              "Press the tick."
+            ],
+            "kidTip": "Count as you put. Stop at the number.",
+            "audioPrompt": "Put them on the plate, then press the tick."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-count",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "Ask for real things: \"Give me two spoons.\" Knowing when to stop is harder than counting aloud.",
+        "standards": [
+          "CCSS.K.CC.B.4",
+          "ELOF.P-MATH.1"
+        ],
+        "trajectoryLevel": "give-to-3",
+        "ageBand": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "how-many-to-five",
+        "title": "How Many?",
+        "concept": "Counting up to 5",
+        "conceptKey": "count-to-5",
+        "requires": [
+          "give-to-3"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 30,
+          "question": {
+            "countRange": [
+              2,
+              3
+            ],
+            "mode": "how-many",
+            "numbers": [
+              1,
+              5
+            ],
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Count to 10",
+            "shortDesc": "Count, then tap the number.",
+            "targetObjective": "Count, then tap the number.",
+            "stepByStep": [
+              "Point and count each one.",
+              "Remember the last number.",
+              "Tap that number."
+            ],
+            "kidTip": "Touch each one as you count.",
+            "audioPrompt": "How many are there?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-count",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "Count stairs, buttons and spoons. The last number you say tells how many.",
+        "standards": [
+          "CCSS.K.CC.B.4",
+          "ELOF.P-MATH.1"
+        ],
+        "trajectoryLevel": "count-to-5",
+        "ageBand": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "find-the-number",
+        "title": "Find the Number",
+        "concept": "Number Names 1 to 5",
+        "conceptKey": "name-numbers-5",
+        "requires": [
+          "give-to-3"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 31,
+          "question": {
+            "countRange": [
+              2,
+              4
+            ],
+            "mode": "hear-number",
+            "numbers": [
+              1,
+              5
+            ],
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Count to 10",
+            "shortDesc": "Find the number that Koda says.",
+            "targetObjective": "Find the number that Koda says.",
+            "stepByStep": [
+              "Listen for the number.",
+              "Look at each one.",
+              "Tap that number."
+            ],
+            "kidTip": "Listen for the name of the number.",
+            "audioPrompt": "Find the number."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-count",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "Look for numbers outside: on doors, on motorbikes, in a shop.",
+        "standards": [
+          "CCSS.K.CC.B.4",
+          "ELOF.P-MATH.1"
+        ],
+        "trajectoryLevel": "name-numbers-5",
+        "ageBand": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "find-this-many",
+        "title": "Find This Many",
+        "concept": "A Number Means an Amount",
+        "conceptKey": "number-amount",
+        "requires": [
+          "give-to-3"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 32,
+          "question": {
+            "countRange": [
+              2,
+              3
+            ],
+            "mode": "show-number",
+            "numbers": [
+              1,
+              5
+            ],
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Count to 10",
+            "shortDesc": "See a number, then find that many.",
+            "targetObjective": "See a number, then find that many.",
+            "stepByStep": [
+              "Look at the number.",
+              "Count what is on each plate.",
+              "Tap the plate with that many."
+            ],
+            "kidTip": "Say the number, then count the plates.",
+            "audioPrompt": "Find this many."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-count",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "Write a number on paper and let the child put that many stones on it.",
+        "standards": [
+          "CCSS.K.CC.B.4",
+          "ELOF.P-MATH.1"
+        ],
+        "trajectoryLevel": "number-amount",
+        "ageBand": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "count-out-to-five",
+        "title": "More on the Plate",
+        "concept": "Counting Out up to 5",
+        "conceptKey": "give-to-5",
+        "requires": [
+          "give-to-3"
+        ],
+        "activity": "prek-math/give",
+        "params": {
+          "level": 33,
+          "question": {
+            "numbers": [
+              2,
+              5
+            ],
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "give",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Count to 10",
+            "shortDesc": "Put up to five things on the plate.",
+            "targetObjective": "Put up to five things on the plate.",
+            "stepByStep": [
+              "Listen: how many?",
+              "Put them on the plate, one by one.",
+              "Press the tick."
+            ],
+            "kidTip": "Too many? Put one back.",
+            "audioPrompt": "Put them on the plate, then press the tick."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-count",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "Set the table together: \"Five plates, please.\"",
+        "standards": [
+          "CCSS.K.CC.B.4",
+          "ELOF.P-MATH.1"
+        ],
+        "trajectoryLevel": "give-to-5",
+        "ageBand": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "one-more-one-less",
+        "title": "One More, One Less",
+        "concept": "One More and One Less",
+        "conceptKey": "one-more-less",
+        "requires": [
+          "give-to-3"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 34,
+          "question": {
+            "countRange": [
+              2,
+              3
+            ],
+            "mode": "one-more",
+            "numbers": [
+              1,
+              5
+            ],
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Count to 10",
+            "shortDesc": "Find the plate with one more, or one less.",
+            "targetObjective": "Find the plate with one more, or one less.",
+            "stepByStep": [
+              "Look at the big plate.",
+              "Listen: one more or one less?",
+              "Tap that plate."
+            ],
+            "kidTip": "Count the big plate first.",
+            "audioPrompt": "Find one more or one less."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-count",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "At snack time: \"You have two. Here is one more. How many now?\"",
+        "standards": [
+          "CCSS.K.CC.B.4",
+          "ELOF.P-MATH.1"
+        ],
+        "trajectoryLevel": "one-more-less",
+        "ageBand": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "numbers-six-to-ten",
+        "title": "Numbers 6 to 10",
+        "concept": "Number Names 6 to 10",
+        "conceptKey": "name-numbers-10",
+        "requires": [
+          "give-to-3"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 35,
+          "question": {
+            "countRange": [
+              2,
+              4
+            ],
+            "mode": "hear-number",
+            "numbers": [
+              6,
+              10
+            ],
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Count to 10",
+            "shortDesc": "Find bigger numbers by name.",
+            "targetObjective": "Find bigger numbers by name.",
+            "stepByStep": [
+              "Listen for the number.",
+              "Look at each one.",
+              "Tap that number."
+            ],
+            "kidTip": "6 and 9 look alike. Look well.",
+            "audioPrompt": "Find the number."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-count",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "6 and 9 are easy to mix up. Trace them with a finger: 6 has its circle at the bottom, 9 at the top.",
+        "standards": [
+          "CCSS.K.CC.B.4",
+          "ELOF.P-MATH.1"
+        ],
+        "trajectoryLevel": "name-numbers-10",
+        "ageBand": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "how-many-to-ten",
+        "title": "How Many? Up to Ten",
+        "concept": "Counting up to 10",
+        "conceptKey": "count-to-10",
+        "requires": [
+          "give-to-3"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 36,
+          "question": {
+            "countRange": [
+              2,
+              3
+            ],
+            "mode": "how-many",
+            "numbers": [
+              6,
+              10
+            ],
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Count to 10",
+            "shortDesc": "Count up to ten things.",
+            "targetObjective": "Count up to ten things.",
+            "stepByStep": [
+              "Point and count each one.",
+              "The top row has five.",
+              "Tap the number."
+            ],
+            "kidTip": "A full row is five. Go on from five.",
+            "audioPrompt": "How many are there?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-count",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "The lines of five help: \"Five... six, seven.\" Two hands work the same way.",
+        "standards": [
+          "CCSS.K.CC.B.4",
+          "ELOF.P-MATH.1"
+        ],
+        "trajectoryLevel": "count-to-10",
+        "ageBand": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "practice-count",
+        "title": "Practice: Count",
+        "concept": "Practice Without Help",
+        "conceptKey": "count-to-5",
+        "requires": [
+          "count-to-5"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 37,
+          "question": {
+            "countRange": [
+              2,
+              3
+            ],
+            "practice": true,
+            "modes": [
+              "how-many",
+              "hear-number",
+              "show-number",
+              "one-more"
+            ],
+            "numbers": [
+              1,
+              5
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Count to 10",
+            "shortDesc": "Count and find numbers by yourself.",
+            "targetObjective": "Count and find numbers by yourself.",
+            "stepByStep": [
+              "Listen to Koda.",
+              "Look well.",
+              "Do it by yourself."
+            ],
+            "kidTip": "Count slowly, one at a time.",
+            "audioPrompt": "Now you try by yourself."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-count",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "If the child counts too fast, move each thing to one side as it is counted.",
+        "standards": [
+          "CCSS.K.CC.B.4",
+          "ELOF.P-MATH.1"
+        ],
+        "trajectoryLevel": "count-to-5",
+        "ageBand": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "animal-or-food",
+        "title": "Animal or Food?",
+        "concept": "Sorting Things That Go Together",
+        "conceptKey": "sort-kinds",
+        "requires": [],
+        "activity": "prek-math/sort",
+        "params": {
+          "level": 38,
+          "question": {
+            "countRange": [
+              2,
+              4
+            ],
+            "mode": "kinds",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "sort",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sort and patterns",
+            "shortDesc": "Put animals together and food together.",
+            "targetObjective": "Put animals together and food together.",
+            "stepByStep": [
+              "Look at the picture.",
+              "Is it an animal or food?",
+              "Drag it to its box."
+            ],
+            "kidTip": "Can you eat it? Or can it run and fly?",
+            "audioPrompt": "Put each one in its box."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-patterns",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Sort the shopping: what we eat, what we wear, what we wash with.",
+        "standards": [
+          "CCSS.K.MD.B.3",
+          "ELOF.P-MATH.7"
+        ],
+        "trajectoryLevel": "sort-kinds",
+        "ageBand": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "find-the-kind",
+        "title": "Animal, Food or Toy?",
+        "concept": "Animals, Food and Toys",
+        "conceptKey": "name-kinds",
+        "requires": [
+          "sort-kinds"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 39,
+          "question": {
+            "countRange": [
+              2,
+              4
+            ],
+            "mode": "kind",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sort and patterns",
+            "shortDesc": "Find the animal, the food or the toy.",
+            "targetObjective": "Find the animal, the food or the toy.",
+            "stepByStep": [
+              "Listen: what kind?",
+              "Look at each picture.",
+              "Tap the right one."
+            ],
+            "kidTip": "Listen: animal, food or toy?",
+            "audioPrompt": "Find the right kind."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-patterns",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Play \"I am thinking of a food\": give one clue at a time.",
+        "standards": [
+          "CCSS.K.MD.B.3",
+          "ELOF.P-MATH.7"
+        ],
+        "trajectoryLevel": "name-kinds",
+        "ageBand": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "colour-pattern",
+        "title": "Colour Pattern",
+        "concept": "What Colour Comes Next?",
+        "conceptKey": "pattern-colour",
+        "requires": [
+          "sort-kinds"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 40,
+          "question": {
+            "countRange": [
+              2,
+              3
+            ],
+            "mode": "pattern-colour",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sort and patterns",
+            "shortDesc": "See the pattern, then find what comes next.",
+            "targetObjective": "See the pattern, then find what comes next.",
+            "stepByStep": [
+              "Say the colours in order.",
+              "Hear them repeat.",
+              "Tap what comes next."
+            ],
+            "kidTip": "Say it like a song: red, blue, red, blue...",
+            "audioPrompt": "What comes next?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-patterns",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Say or clap the pattern together: \"Red, blue, red, blue...\" The ear often finds it before the eye.",
+        "standards": [
+          "CCSS.K.MD.B.3",
+          "ELOF.P-MATH.7"
+        ],
+        "trajectoryLevel": "pattern-colour",
+        "ageBand": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "shape-pattern",
+        "title": "Shape Pattern",
+        "concept": "What Shape Comes Next?",
+        "conceptKey": "pattern-shape",
+        "requires": [
+          "sort-kinds"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 41,
+          "question": {
+            "countRange": [
+              2,
+              3
+            ],
+            "mode": "pattern-shape",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sort and patterns",
+            "shortDesc": "See the shapes repeat, then find the next one.",
+            "targetObjective": "See the shapes repeat, then find the next one.",
+            "stepByStep": [
+              "Say the shapes in order.",
+              "Hear them repeat.",
+              "Tap what comes next."
+            ],
+            "kidTip": "Say it: circle, square, circle, square...",
+            "audioPrompt": "What comes next?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-patterns",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Make one with spoons and cups on the table: spoon, cup, spoon, cup. What is next?",
+        "standards": [
+          "CCSS.K.MD.B.3",
+          "ELOF.P-MATH.7"
+        ],
+        "trajectoryLevel": "pattern-shape",
+        "ageBand": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "size-pattern",
+        "title": "Big, Small, Big, Small",
+        "concept": "Size Patterns",
+        "conceptKey": "pattern-size",
+        "requires": [
+          "sort-kinds"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 42,
+          "question": {
+            "countRange": [
+              2,
+              2
+            ],
+            "mode": "pattern-size",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sort and patterns",
+            "shortDesc": "See big and small repeat, then find the next one.",
+            "targetObjective": "See big and small repeat, then find the next one.",
+            "stepByStep": [
+              "Say it: big, small, big...",
+              "Hear it repeat.",
+              "Tap what comes next."
+            ],
+            "kidTip": "Stand tall for big. Bend down for small.",
+            "audioPrompt": "What comes next?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-patterns",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Do it with your body: big step, small step, big step, small step.",
+        "standards": [
+          "CCSS.K.MD.B.3",
+          "ELOF.P-MATH.7"
+        ],
+        "trajectoryLevel": "pattern-size",
+        "ageBand": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "longer-pattern",
+        "title": "Longer Patterns",
+        "concept": "Patterns with Three Beats",
+        "conceptKey": "pattern-long",
+        "requires": [
+          "sort-kinds"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 43,
+          "question": {
+            "countRange": [
+              2,
+              3
+            ],
+            "mode": "pattern-long",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sort and patterns",
+            "shortDesc": "Find what comes next in a longer pattern.",
+            "targetObjective": "Find what comes next in a longer pattern.",
+            "stepByStep": [
+              "Say the pattern slowly.",
+              "Find where it starts again.",
+              "Tap what comes next."
+            ],
+            "kidTip": "Say it slowly. Where does it start again?",
+            "audioPrompt": "What comes next?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-patterns",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Clap it: clap, clap, stamp. Clap, clap, stamp. Then ask what comes next.",
+        "standards": [
+          "CCSS.K.MD.B.3",
+          "ELOF.P-MATH.7"
+        ],
+        "trajectoryLevel": "pattern-long",
+        "ageBand": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "practice-patterns",
+        "title": "Practice: Patterns",
+        "concept": "Practice Without Help",
+        "conceptKey": "pattern-colour",
+        "requires": [
+          "pattern-colour"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 44,
+          "question": {
+            "countRange": [
+              2,
+              3
+            ],
+            "practice": true,
+            "modes": [
+              "pattern-colour",
+              "kind",
+              "pattern-shape",
+              "pattern-size"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sort and patterns",
+            "shortDesc": "Find what comes next by yourself.",
+            "targetObjective": "Find what comes next by yourself.",
+            "stepByStep": [
+              "Listen to Koda.",
+              "Look well.",
+              "Do it by yourself."
+            ],
+            "kidTip": "Say the pattern aloud.",
+            "audioPrompt": "Now you try by yourself."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-patterns",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look for patterns on clothes, floors and krama scarves.",
+        "standards": [
+          "CCSS.K.MD.B.3",
+          "ELOF.P-MATH.7"
+        ],
+        "trajectoryLevel": "pattern-colour",
+        "ageBand": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "day-and-night",
+        "title": "Day and Night",
+        "concept": "What Belongs to Day and Night",
+        "conceptKey": "day-night",
+        "requires": [],
+        "activity": "prek-math/sort",
+        "params": {
+          "level": 45,
+          "question": {
+            "countRange": [
+              2,
+              4
+            ],
+            "mode": "day",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "sort",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "My day",
+            "shortDesc": "Put things in the day or in the night.",
+            "targetObjective": "Put things in the day or in the night.",
+            "stepByStep": [
+              "Look at the picture.",
+              "Do we see it by day or at night?",
+              "Drag it there."
+            ],
+            "kidTip": "Is the sky bright, or dark?",
+            "audioPrompt": "Put each one in day or night."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-my-day",
+        "iconName": "shapes",
+        "iconTone": "indigo",
+        "pedagogyTip": "Talk about today in order: wake up, eat, play, wash, sleep.",
+        "standards": [
+          "CCSS.K.MD.B.3"
+        ],
+        "trajectoryLevel": "day-night",
+        "ageBand": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "first-and-last",
+        "title": "First and Last",
+        "concept": "What Happens First?",
+        "conceptKey": "first-last",
+        "requires": [
+          "day-night"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 46,
+          "question": {
+            "countRange": [
+              3,
+              3
+            ],
+            "mode": "story",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "My day",
+            "shortDesc": "See how a thing changes. What is first? What is last?",
+            "targetObjective": "See how a thing changes. What is first? What is last?",
+            "stepByStep": [
+              "Look at the three pictures.",
+              "Listen: first or last?",
+              "Tap the right one."
+            ],
+            "kidTip": "What was it like at the start?",
+            "audioPrompt": "What comes first? What comes last?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-my-day",
+        "iconName": "shapes",
+        "iconTone": "indigo",
+        "pedagogyTip": "While cooking or dressing, ask \"What do we do first? What do we do last?\"",
+        "standards": [
+          "CCSS.K.MD.B.3"
+        ],
+        "trajectoryLevel": "first-last",
+        "ageBand": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "practice-everything",
+        "title": "Practice: A Bit of Everything",
+        "concept": "Practice Without Help",
+        "conceptKey": "first-last",
+        "requires": [
+          "first-last"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 47,
+          "question": {
+            "countRange": [
+              3,
+              3
+            ],
+            "practice": true,
+            "modes": [
+              "shape",
+              "more",
+              "how-many",
+              "story",
+              "where-table",
+              "pattern-colour",
+              "same"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "My day",
+            "shortDesc": "Use everything you know.",
+            "targetObjective": "Use everything you know.",
+            "stepByStep": [
+              "Listen to Koda.",
+              "Look well.",
+              "Do it by yourself."
+            ],
+            "kidTip": "Listen well. Every question is different.",
+            "audioPrompt": "Now you try by yourself."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-my-day",
+        "iconName": "shapes",
+        "iconTone": "indigo",
+        "pedagogyTip": "This one mixes every unit. If one kind is hard, go back to that lesson and play it together.",
+        "standards": [
+          "CCSS.K.MD.B.3"
+        ],
+        "trajectoryLevel": "first-last",
+        "ageBand": [
+          4,
           5
         ]
       }

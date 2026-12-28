@@ -1,5 +1,5 @@
 import React from "react";
-import { ALIKE, type Art, type Bin, type Paint, type Shape, type Spot, type Thing } from "./questions";
+import { ALIKE, type Art, type Bin, type Paint, type Pic, type Shape, type Spot, type Thing } from "./questions";
 
 /*
  * 3D models rendered once to small pictures (`scripts/prek-pictures`), so a
@@ -9,7 +9,7 @@ const files = import.meta.glob<string>("../pictures/*.webp", { query: "?url", im
 const picture = (name: string): string => files[`../pictures/prek-${name}.webp`];
 
 /** One of this skill's things. The button around it carries the name. */
-export const ThingArt: React.FC<{ id: Thing; size?: number | string }> = ({ id, size = 96 }) => (
+export const ThingArt: React.FC<{ id: Pic; size?: number | string }> = ({ id, size = 96 }) => (
   <img src={picture(id)} alt="" draggable={false} decoding="sync" className="pointer-events-none block select-none object-contain" style={{ width: size, height: size }} data-picture={id} />
 );
 
@@ -23,7 +23,7 @@ export const BoxArt: React.FC<{ half: "back" | "front"; className?: string }> = 
 );
 
 /** A piece of furniture, filling its frame. */
-export const FurnitureArt: React.FC<{ name: "table" | "shelf"; className?: string }> = ({ name, className = "" }) => (
+export const FurnitureArt: React.FC<{ name: "table" | "shelf" | "plate"; className?: string }> = ({ name, className = "" }) => (
   <Img name={name} className={`absolute object-contain ${className}`} />
 );
 
@@ -33,6 +33,16 @@ export const BinArt: React.FC<{ look: Bin["look"] }> = ({ look }) => {
   if (look.kind === "shadow") return (
     <span className="absolute inset-0 grid place-items-center rounded-3xl border-4 border-line bg-surface">
       <Img name={look.thing} className="opacity-20 brightness-0 dark:invert" style={{ width: look.px, height: look.px }} />
+    </span>
+  );
+  if (look.kind === "pair") return (
+    <span className="absolute inset-0 rounded-3xl border-4 border-line bg-surface">
+      <span className="absolute inset-x-1 top-[8%] flex h-[50%] justify-center">{look.things.map((id) => <Img key={id} name={id} className="w-1/2 object-contain" />)}</span>
+    </span>
+  );
+  if (look.kind === "sky") return (
+    <span className={`absolute inset-0 overflow-hidden rounded-3xl border-4 border-line ${look.time === "day" ? "bg-gradient-to-b from-sky-300 to-sky-100" : "bg-gradient-to-b from-indigo-950 to-indigo-700"}`}>
+      <Img name={look.time === "day" ? "sun" : "moon"} className="absolute inset-x-0 top-[8%] mx-auto h-[46%] object-contain" />
     </span>
   );
   return look.kind === "thing" ? (
@@ -95,13 +105,35 @@ const PlateArt: React.FC<{ art: Extract<Art, { kind: "plate" }> }> = ({ art: { f
   </span>
 );
 
+/** Pictures that need the whole width of the board. */
+export const isWide = (art: Art): boolean => art.kind === "group" || art.kind === "row";
+
+/** Things to count in lines of five, or a pattern whose last place fills with the answer. */
+export const WideArt: React.FC<{ art: Art; answer?: Art }> = ({ art, answer }) => {
+  if (art.kind === "group") return (
+    <span className="flex w-full flex-wrap justify-center gap-y-1" data-count={art.count}>
+      {Array.from({ length: art.count }, (_, i) => <span key={i} className="grid w-1/5 place-items-center"><Img name={art.food} className="w-[82%]" /></span>)}
+    </span>
+  );
+  if (art.kind !== "row") return null;
+  return (
+    <span className="flex w-full items-center justify-center gap-1">
+      {art.items.map((item, i) => <span key={i} className="grid aspect-square w-1/6 place-items-center"><AnyArt art={item} size="100%" /></span>)}
+      <span className={`grid aspect-square w-1/6 place-items-center rounded-xl border-2 ${answer ? "border-transparent" : "border-dashed border-violet-500"}`}>{answer && <AnyArt art={answer} size="100%" />}</span>
+    </span>
+  );
+};
+
 /** Any picture a question can show, at a given size. */
 export const AnyArt: React.FC<{ art: Art; size: number | string }> = ({ art, size }) => {
   if (art.kind === "tile") return <ShapeArt shape={art.shape} paint={art.paint} size={size} />;
   if (art.kind === "thing") return <ThingArt id={art.thing} size={size} />;
   if (art.kind === "alike") return <Img name={ALIKE[art.shape]} className="block object-contain" style={{ width: size, height: size }} />;
   if (art.kind === "sized") return <SizedArt art={art} size={size} />;
+  if (art.kind === "number") return <Img name={`number-${art.n}`} className="block object-contain" style={{ width: size, height: size }} />;
+  if (isWide(art)) return <WideArt art={art} />;
   if (art.kind === "plate") return <PlateArt art={art} />;
+  if (art.kind !== "scene") return null;
   return <SceneArt spot={art.spot} thing={art.thing} />;
 };
 

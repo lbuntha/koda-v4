@@ -5,7 +5,7 @@ import { SPRING, TOGETHER_RING, playChrome, useMotionOK, type Pace } from "../..
 import { EarlyRoundView, useEarlyRound } from "../../kit/early";
 import { tapQuestion, type TapQuestion } from "../internal/questions";
 import { setupFrom, type EarlyParams } from "../internal/setup";
-import { AnyArt } from "../internal/ThingArt";
+import { AnyArt, WideArt, isWide } from "../internal/ThingArt";
 import { tPre } from "../internal/i18n";
 import { words as wordsOf } from "../internal/say";
 
@@ -36,8 +36,8 @@ export const TapIt: React.FC<ActivityProps<EarlyParams>> = ({ params, level, kod
       <div className="flex flex-col items-center gap-[clamp(1rem,3dvh,2rem)] py-2">
         {question.model && (
           <div role="img" aria-label={wordsOf(question.model.label)}
-            className={`grid place-items-center bg-violet-50 dark:bg-violet-950/40 ${CARD} ${allFound ? "ring-4 ring-emerald-500" : ""}`}>
-            <AnyArt art={question.model.art} size="78%" />
+            className={`grid place-items-center bg-violet-50 dark:bg-violet-950/40 ${isWide(question.model.art) ? "w-full max-w-sm rounded-[2rem] p-3" : CARD} ${allFound ? "ring-4 ring-emerald-500" : ""}`}>
+            {isWide(question.model.art) ? <WideArt art={question.model.art} answer={allFound ? rights[0].art : undefined} /> : <AnyArt art={question.model.art} size="78%" />}
           </div>
         )}
         <div className={`grid grid-cols-2 justify-center gap-4 ${question.model ? "" : "[--card:clamp(8rem,24dvh,11rem)]"}`}>

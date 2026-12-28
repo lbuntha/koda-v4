@@ -19,8 +19,61 @@
     "carrot": "carrot",
     "tree": "tree",
     "tower": "tower",
-    "egg": "egg"
+    "egg": "egg",
+    "sun": "sun",
+    "moon": "moon",
+    "star": "star",
+    "bed": "bed",
+    "bag": "school bag",
+    "kite": "kite",
+    "chick": "chick",
+    "egg-cracked": "egg opening",
+    "apple-bitten": "bitten apple",
+    "apple-core": "apple core",
+    "flower-small": "little flower",
+    "flower-middle": "growing flower",
+    "flower-big": "tall flower"
   },
+  "count": {
+    "1": "one",
+    "2": "two",
+    "3": "three",
+    "4": "four",
+    "5": "five",
+    "6": "six",
+    "7": "seven",
+    "8": "eight",
+    "9": "nine",
+    "10": "ten"
+  },
+  "howMany": "How many {things}?",
+  "hearNumber": "Find number {n}.",
+  "thisMany": "Find this many.",
+  "oneMore": "Which plate has one more?",
+  "oneLess": "Which plate has one less?",
+  "nextOne": "What comes next?",
+  "pattern": "Pattern",
+  "kind": {
+    "animal": "Find the animal.",
+    "food": "Find the food.",
+    "toy": "Find the toy."
+  },
+  "kinds": {
+    "animal": "Animals",
+    "food": "Food"
+  },
+  "times": {
+    "day": "Day",
+    "night": "Night"
+  },
+  "story": {
+    "first": "What comes first?",
+    "last": "What comes last?"
+  },
+  "give": "Put {n} {things} on the plate.",
+  "giveTitle": "Count Out",
+  "plateName": "Plate",
+  "done": "Done",
   "many": {
     "apple": "apples",
     "mango": "mangoes",
@@ -111,7 +164,9 @@
     "put": "Put each shape in its box.",
     "colour": "Put each colour in its box.",
     "pairs": "Put the same ones together.",
-    "size": "Big or small? Put it in its box.",
+    "size": "Big or small?",
+    "kinds": "Animal or food?",
+    "day": "Day or night?",
     "up": "Put them in order, small to big.",
     "down": "Put them in order, big to small.",
     "box": "{name} box",
@@ -141,6 +196,7 @@
     }
   },
   "paper": {
+    "draw": "Draw {n} {things} on the plate.",
     "ring": "Circle it.",
     "sort": "Colour the circles. How many?"
   }

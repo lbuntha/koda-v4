@@ -1,7 +1,7 @@
 import type { WorksheetSource } from "../../types";
-import { tapQuestion, sortQuestion, type SortQuestion, type TapQuestion } from "./questions";
+import { giveQuestion, tapQuestion, sortQuestion, type GiveQuestion, type SortQuestion, type TapQuestion } from "./questions";
 import { mergedSetup, type EarlyParams } from "./setup";
-import { AnyArt, OutlineArt } from "./ThingArt";
+import { AnyArt, OutlineArt, isWide } from "./ThingArt";
 import { tPre } from "./i18n";
 import { words } from "./say";
 
@@ -12,10 +12,18 @@ export const tapSheet: WorksheetSource<EarlyParams> = {
   printed: (q: TapQuestion) => ({ text: `${words(q.line)} ${tPre("paper.ring")}`, answer: words(q.choices.find((c) => c.right)!.label) }),
   figure: (q: TapQuestion) => (
     <span className="inline-flex items-center gap-4">
-      {q.model && <span className="block h-20 w-20 rounded border-2 border-slate-500 p-2"><AnyArt art={q.model.art} size={56} /></span>}
+      {q.model && <span className={`block rounded border-2 border-slate-500 p-2 ${isWide(q.model.art) ? "w-72" : "h-20 w-20"}`}><AnyArt art={q.model.art} size={56} /></span>}
       {q.choices.map((c) => <span key={c.id} className="block h-20 w-20 p-2"><AnyArt art={c.art} size={60} /></span>)}
     </span>
   ),
+};
+
+/** An empty plate: the child draws the food. */
+export const giveSheet: WorksheetSource<EarlyParams> = {
+  build: (params, index) => giveQuestion(mergedSetup(params), index),
+  prompt: (q: GiveQuestion) => words(q.line),
+  printed: (q: GiveQuestion) => ({ text: words({ ...q.line, key: "paper.draw" }), answer: String(q.n) }),
+  figure: () => <span className="block h-40 w-40 rounded-full border-4 border-slate-500" />,
 };
 
 export const sortSheet: WorksheetSource<EarlyParams> = {

@@ -3044,6 +3044,79 @@
       "lessons": [
         "prek-math/practice-compare"
       ]
+    },
+    {
+      "id": "u232",
+      "unitNumber": 232,
+      "title": "Unit 232: Pre-K — Count to 10",
+      "description": "Count out, name the numbers, one more and one less.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/count-out-to-three",
+        "prek-math/how-many-to-five",
+        "prek-math/find-the-number",
+        "prek-math/find-this-many",
+        "prek-math/count-out-to-five",
+        "prek-math/one-more-one-less",
+        "prek-math/numbers-six-to-ten",
+        "prek-math/how-many-to-ten"
+      ]
+    },
+    {
+      "id": "u233",
+      "unitNumber": 233,
+      "title": "Unit 233: Practice — Count to 10",
+      "description": "By yourself, without help.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/practice-count"
+      ]
+    },
+    {
+      "id": "u234",
+      "unitNumber": 234,
+      "title": "Unit 234: Pre-K — Sort and Patterns",
+      "description": "What goes together, and what comes next.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/animal-or-food",
+        "prek-math/find-the-kind",
+        "prek-math/colour-pattern",
+        "prek-math/shape-pattern",
+        "prek-math/size-pattern",
+        "prek-math/longer-pattern"
+      ]
+    },
+    {
+      "id": "u235",
+      "unitNumber": 235,
+      "title": "Unit 235: Practice — Sort and Patterns",
+      "description": "By yourself, without help.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/practice-patterns"
+      ]
+    },
+    {
+      "id": "u236",
+      "unitNumber": 236,
+      "title": "Unit 236: Pre-K — My Day",
+      "description": "Day and night, first and last.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/day-and-night",
+        "prek-math/first-and-last"
+      ]
+    },
+    {
+      "id": "u237",
+      "unitNumber": 237,
+      "title": "Unit 237: Practice — My Day",
+      "description": "By yourself, without help.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/practice-everything"
+      ]
     }
   ]
 }

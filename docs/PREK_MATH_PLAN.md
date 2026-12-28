@@ -1,4 +1,4 @@
-# Pre-K: First Math (ages 3–5)
+# Pre-K: Math for Little Ones (ages 3–5)
 
 Skill `src/skills/prek-math`, draft. Koda's own content.
 
@@ -21,9 +21,9 @@ Shared parts: `src/skills/kit/early` (also for Pre-K Words). Pictures: 3D models
 | Colours and shapes | 6 + practice | built |
 | Where is it? | 6 + practice | built |
 | Compare | 7 + practice | built |
-| Count to 10 (only what Counting lacks) | 8 | next |
-| Sort and patterns | 6 | |
-| My day | 2 | |
+| Count to 10 | 8 + practice | built |
+| Sort and patterns | 6 + practice | built |
+| My day | 2 + practice of everything | built |
 
 ## Three actions, many questions
 
@@ -35,10 +35,10 @@ Still to do: voices (the owner records them in Voice Studio) and a Pre-K grade b
 
 ## The other Pre-K parts (owner, 2026-12-28: "language and art as well")
 
-1. **First Math**: this plan.
-2. **First Words**: names of things, listening, first sounds. **English only for now** (owner,
+1. **Math for Little Ones**: this plan.
+2. **Words for Little Ones**: names of things, listening, first sounds. **English only for now** (owner,
    2026-12-28); Khmer words later. Letters link to Trace.
-3. **First Art**: colouring, mixing colours, stickers, lines and pictures. Reuses the drawing and
+3. **Art for Little Ones**: colouring, mixing colours, stickers, lines and pictures. Reuses the drawing and
    colouring tools Koda already has. To be planned with the owner before building.
 
 ## Topics other Pre-K programmes cover that we do not yet
@@ -46,7 +46,7 @@ Still to do: voices (the owner records them in Voice Studio) and a Pre-K grade b
 Topic check only (2026-12-28); lessons, words and pictures are always our own.
 
 - Compare: wide and narrow; "Is there enough for everyone?"
-- Count to 10: one more, one less; what comes next; first, second, third.
+- Count to 10: what comes next; first, second, third.
 - Where is it?: in front of and behind; above and below.
 - Left out on purpose at 3-5: written sums, coins, heavy and light on a screen.
 - First Words: rhymes, syllables, first sound, colour words, action words, opposites, feelings,

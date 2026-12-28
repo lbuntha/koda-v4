@@ -311,6 +311,103 @@ const tall = {
 };
 const egg = () => { const g = group(ball(0.95, soft("#e9b98c"), [0, 0, 0], [0.8, 1.05, 0.8])); g.rotation.z = -0.25; return g; };
 
+/** Thick painted numbers, 1 to 10, in the plain shapes a teacher writes. Each stroke is a list of points. */
+const arc = (x, y, rx, ry, from, to) => Array.from({ length: 33 }, (_, i) => { const t = ((from + ((to - from) * i) / 32) * Math.PI) / 180; return [x + Math.cos(t) * rx, y + Math.sin(t) * ry]; });
+const STROKES = {
+  0: [arc(0, 0, 0.6, 1, 90, 450)],
+  1: [[[-0.36, 0.66], [0, 1], [0, -1]]],
+  2: [[...arc(0, 0.45, 0.56, 0.55, 165, -35), [-0.6, -1], [0.62, -1]]],
+  3: [[...arc(-0.05, 0.48, 0.54, 0.52, 150, -85), ...arc(-0.05, -0.48, 0.62, 0.52, 85, -150)]],
+  4: [[[0.24, 1], [-0.66, -0.35], [0.68, -0.35]], [[0.3, 0.3], [0.3, -1]]],
+  5: [[[0.52, 1], [-0.42, 1], [-0.5, 0.12], ...arc(-0.02, -0.36, 0.62, 0.64, 118, -145)]],
+  6: [[[0.36, 1], ...arc(0.1, -0.1, 0.72, 0.95, 125, 180), ...arc(0, -0.42, 0.6, 0.58, 180, 540)]],
+  7: [[[-0.58, 1], [0.58, 1], [-0.16, -1]]],
+  8: [arc(0, 0.5, 0.48, 0.5, -90, 270), arc(0, -0.5, 0.6, 0.5, 90, 450)],
+  9: [[...arc(0, 0.42, 0.58, 0.58, 0, 360), [0.5, -0.3], [0.2, -1]]],
+};
+const digit = (n, m, x = 0) => STROKES[n].flatMap((points) => points.flatMap(([a, b], i) => {
+  const dot = ball(0.21, m, [a + x, b, 0]);
+  if (!i) return [dot];
+  const [c, d] = points[i - 1];
+  return [dot, rod(0.21, Math.hypot(a - c, b - d), m, [(a + c) / 2 + x, (b + d) / 2, 0], [0, 0, Math.atan2(b - d, a - c) - Math.PI / 2])];
+}));
+const number = (n) => {
+  const m = mat(Object.values(PAINTS)[(n - 1) % 5], { roughness: 0.3, clearcoat: 0.7 });
+  const g = group(n < 10 ? digit(n, m) : [digit(1, m, -0.72), digit(0, m, 0.52)].flat());
+  g.rotation.set(0.1, -0.18, 0);
+  return g;
+};
+
+/** Things of the day and of the night. */
+const starShape = (r) => { const s = new THREE.Shape(); for (let i = 0; i < 10; i += 1) { const a = Math.PI / 2 + (i * Math.PI) / 5; const q = i % 2 ? r * 0.5 : r; s[i ? "lineTo" : "moveTo"](Math.cos(a) * q, Math.sin(a) * q); } return s.closePath(); };
+const tiltBack = (g, x = 0.12, y = -0.2) => { g.rotation.set(x, y, 0); return g; };
+const day = {
+  sun: () => tiltBack(group(
+    ball(0.85, mat("#ff9d1f"), [0, 0, 0], [1, 1, 0.6]), eye(-0.27, 0.12, 0.44, 0.09), eye(0.27, 0.12, 0.44, 0.09), smile(-0.08, 0.52),
+    Array.from({ length: 10 }, (_, i) => { const t = (i * Math.PI) / 5; return mesh(new THREE.ConeGeometry(0.17, 0.42, 32), "#ff7a1f", [Math.cos(t) * 1.2, Math.sin(t) * 1.2, 0], [1, 1, 0.7], [0, 0, t - Math.PI / 2]); }))),
+  bag: () => tiltBack(group(
+    box(1.9, 2.1, 0.8, 0.32, mat("#1f95ea")), box(1.5, 0.85, 0.3, 0.14, mat("#1577c0"), [0, -0.42, 0.45]), box(1.94, 0.75, 0.86, 0.28, mat("#1577c0"), [0, 0.7, 0.02]), box(0.26, 0.42, 0.1, 0.05, "#ffffff", [0, 0.3, 0.5]),
+    mesh(new THREE.TorusGeometry(0.3, 0.07, 16, 40, Math.PI), soft("#0f5a94"), [0, 1.04, 0]))),
+  kite: () => {
+    const face = new THREE.Shape(); face.moveTo(0, 1.25).lineTo(0.85, 0.3).lineTo(0, -1.05).lineTo(-0.85, 0.3).closePath();
+    const tail = new THREE.CatmullRomCurve3([[0, -1.05], [0.25, -1.35], [-0.1, -1.65], [0.2, -1.95]].map(([x, y]) => new THREE.Vector3(x, y, 0)));
+    const g = group(slab(face, 0.06, mat("#ee2f4d"), [0, 0, 0], 0.03), box(0.07, 2.3, 0.05, 0.02, "#ffffff", [0, 0.1, 0.12]), box(1.7, 0.07, 0.05, 0.02, "#ffffff", [0, 0.3, 0.12]), mesh(new THREE.TubeGeometry(tail, 60, 0.04, 12), soft("#5b6475")),
+      [[0.2, -1.33], [-0.05, -1.65]].map(([x, y]) => [-1, 1].map((s) => ball(0.13, "#1f95ea", [x + s * 0.12, y, 0], [1.2, 0.7, 0.4]))).flat());
+    g.rotation.set(0.1, -0.15, -0.3); return g;
+  },
+};
+const night = {
+  moon: () => {
+    const s = new THREE.Shape(); s.absarc(0, 0, 1.15, Math.PI * 0.32, Math.PI * 1.68, false); s.absarc(0.62, 0, 0.98, -Math.PI * 0.6, Math.PI * 0.6, true);
+    const g = group(slab(s, 0.3, mat("#c9d6f5"), [0, 0, 0], 0.1)); return tiltBack(g);
+  },
+  star: () => tiltBack(group(slab(starShape(1.15), 0.3, mat("#9db8f7"), [0, 0, 0], 0.12), eye(-0.22, 0.1, 0.45, 0.08), eye(0.22, 0.1, 0.45, 0.08), smile(-0.1, 0.45))),
+  bed: () => {
+    const wood = soft("#c48a4e");
+    const g = group(box(0.2, 1.5, 1.6, 0.09, wood, [-1.5, 0.15, 0]), box(0.2, 1, 1.6, 0.09, wood, [1.5, -0.1, 0]), box(3, 0.3, 1.5, 0.08, wood, [0, -0.3, 0]), box(2.8, 0.34, 1.42, 0.14, soft("#ffffff"), [0, -0.02, 0]),
+      box(1.85, 0.36, 1.5, 0.15, soft("#8458dd"), [0.45, 0.06, 0]), box(0.62, 0.26, 1.1, 0.12, soft("#d9e6fb"), [-1.02, 0.24, 0]));
+    g.rotation.set(0.45, -0.4, 0); return g;
+  },
+};
+
+/** One thing that changes: eaten, or hatching. */
+const RED = "#dc2430", CREAM = "#fff0cf";
+const appleProfile = [[0, 0.62], [0.12, 0.66], [0.38, 0.9], [0.78, 0.82], [1.06, 0.4], [1.04, -0.2], [0.78, -0.76], [0.42, -1], [0.16, -0.94], [0, -0.88]];
+const stalk = () => [rod(0.05, 0.62, soft("#6d4326"), [0.04, 0.98, 0], [0, 0, -0.14], 0.07), leaf([0.36, 1.12, 0], [0.5, 0, 0.35], 1.25)];
+const painted = (geo, colourAt) => {
+  const p = geo.attributes.position; const out = [];
+  for (let i = 0; i < p.count; i += 1) { const c = new THREE.Color(colourAt(p, i)); out.push(c.r, c.g, c.b); }
+  geo.setAttribute("color", new THREE.Float32BufferAttribute(out, 3)); geo.computeVertexNormals();
+  return mesh(geo, mat("#ffffff", { vertexColors: true, roughness: 0.3 }));
+};
+const chick = (at = [0, 0, 0]) => group(ball(0.62, soft("#ffb52e"), at), eye(at[0] - 0.2, at[1] + 0.12, at[2] + 0.53, 0.08), eye(at[0] + 0.2, at[1] + 0.12, at[2] + 0.53, 0.08), mesh(new THREE.ConeGeometry(0.12, 0.26, 32), "#ff7a1f", [at[0], at[1] - 0.06, at[2] + 0.68], [1, 1, 1], [Math.PI / 2, 0, 0]));
+const stories = {
+  "apple-bitten"() {
+    const c = new THREE.Vector3(1.05, 0.12, 0.72), r = 0.74, d = new THREE.Vector3();
+    const geo = new THREE.LatheGeometry(new THREE.SplineCurve(appleProfile.map((p) => new THREE.Vector2(...p))).getPoints(260), 300);
+    const g = group(painted(geo, (p, i) => {
+      d.fromBufferAttribute(p, i).sub(c);
+      if (d.length() >= r) return RED;
+      d.setLength(r).add(c); p.setXYZ(i, d.x, d.y, d.z);
+      return CREAM;
+    }), stalk());
+    g.rotation.set(0.25, -0.1, 0.06); return g;
+  },
+  "apple-core"() {
+    const geo = new THREE.LatheGeometry(new THREE.SplineCurve([[0, 0.66], [0.3, 0.88], [0.66, 0.78], [0.62, 0.55], [0.28, 0.3], [0.22, 0], [0.28, -0.35], [0.56, -0.66], [0.5, -0.88], [0.2, -0.98], [0, -0.9]].map((p) => new THREE.Vector2(...p))).getPoints(200), 96);
+    const g = group(painted(geo, (p, i) => (Math.abs(p.getY(i) + 0.05) > 0.62 ? RED : CREAM)), stalk(), [-0.07, 0.09].map((x) => ball(0.07, "#6d4326", [x, 0.02 + x, 0.24], [0.7, 1.2, 0.5])));
+    g.rotation.set(0.2, 0, 0.1); return g;
+  },
+  "egg-cracked"() {
+    const shell = soft("#e9b98c");
+    const teeth = Array.from({ length: 12 }, (_, i) => { const t = (i * Math.PI) / 6; return mesh(new THREE.ConeGeometry(0.21, 0.32, 4), shell, [Math.cos(t) * 0.84, 0.1, Math.sin(t) * 0.84], [1, 1, 0.4], [0, -t + Math.PI / 2, 0]); });
+    const cap = mesh(new THREE.SphereGeometry(0.62, 48, 32, 0, Math.PI * 2, 0, Math.PI * 0.42), shell, [0.04, 0.68, 0], [1, 0.95, 1], [0, 0, -0.18]);
+    const g = group(mesh(new THREE.SphereGeometry(0.9, 64, 32, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), shell, [0, 0, 0], [1, 1.1, 1]), teeth, chick([0, 0.42, 0]), cap);
+    g.rotation.x = 0.15; return g;
+  },
+  chick: () => { const g = group(ball(0.8, soft("#ffb52e"), [0, -0.75, 0], [1.05, 0.9, 1]), chick([0, 0.2, 0.15]), [-1, 1].map((s) => ball(0.34, soft("#f79a1c"), [s * 0.78, -0.7, 0.1], [0.4, 0.8, 0.9], [0, 0, s * 0.35])), [-1, 1].map((s) => ball(0.2, "#ff7a1f", [s * 0.3, -1.45, 0.3], [1, 0.35, 1.4]))); g.rotation.set(0.1, -0.15, 0); return g; },
+};
+
 function shot(object, width, height, frame, sky) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setSize(width * 2, height * 2);
@@ -351,6 +448,8 @@ for (const [id, make] of Object.entries(alike)) pictures[id] = shot(make(), 224,
 for (const paint of Object.keys(PAINTS)) pictures[`bin-${paint}`] = shot(sorter("circle", paint), 380, 436);
 const same = new THREE.Box3(new THREE.Vector3(-1.95, -1.95, -1), new THREE.Vector3(1.95, 1.95, 1));
 for (const [id, make] of Object.entries({ ...long, ...tall })) for (const [size, n] of Object.entries(SIZES)) pictures[`${id}-${size}`] = shot(make(n), 256, 256, same);
+for (let n = 1; n <= 10; n += 1) pictures[`number-${n}`] = shot(number(n), 192, 192);
+for (const [id, make] of Object.entries({ ...day, ...night, ...stories })) pictures[id] = shot(make(), 224, 224);
 pictures.egg = shot(egg(), 160, 160);
 pictures.table = shot(table(), 640, 380);
 pictures.shelf = shot(shelf(), 560, 590);
@@ -365,8 +464,10 @@ for (const half of ["back", "front"]) pictures[`box-${half}`] = shot(crate(half)
 
 const cover = new THREE.Group();
 const put = (o, x, y, z, s) => { const g = new THREE.Group(); g.add(o); g.position.set(x, y, z); g.scale.setScalar(s); cover.add(g); };
-put(crate(), 0, -0.6, 0, 0.62); put(things.ball(), -0.65, 0.55, 0, 0.62); put(things.car(), 0.75, 0.4, 0, 0.5);
-put(things.dog(), -2.75, -0.1, 1, 0.92); put(things.cat(), 2.75, -0.1, 1, 0.92);
+put(crate(), 0, -0.75, 0, 0.6); put(things.ball(), -0.95, 0.2, 0, 0.5); put(tile("triangle", "green"), 0, 0.3, 0, 0.62); put(things.car(), 1, 0.12, 0, 0.42);
+[1, 2, 3].forEach((n, i) => put(number(n), (i - 1) * 1.15, 1.35 + (i === 1 ? 0.12 : 0), 0.5, 0.48));
+put(things.dog(), -2.85, -0.3, 1, 0.88); put(things.cat(), 2.85, -0.3, 1, 0.88);
+put(tile("circle", "orange"), -3.3, 1.35, 0, 0.42); put(tile("square", "purple"), 3.3, 1.35, 0, 0.42);
 pictures.cover = shot(cover, 800, 400, new THREE.Box3(new THREE.Vector3(-4, -1.95, 0), new THREE.Vector3(4, 2, 1)),
   [[0, "#cfeafe"], [0.74, "#eaf6ff"], [0.75, "#b9ecc8"], [1, "#93dcaa"]]);
 
