@@ -95,7 +95,7 @@ export function createFakeKoda(options: FakeKodaOptions = {}): FakeKoda {
     skillId: options.skillId ?? "test-skill",
 
     sound: {
-      play: (type: SoundType) => record("sound.play", type),
+      play: (type: SoundType, shape?: unknown) => record("sound.play", type, ...(shape ? [shape] : [])),
       isEnabled: () => true,
       setEnabled: (on: boolean) => record("sound.setEnabled", on),
     },

@@ -99,6 +99,17 @@ describe("the bottle rack", () => {
     h.unmount();
   });
 
+  it("previews the exact receiving layers in the first lesson", () => {
+    const { rack } = buildQuestion(params, 1);
+    const { from, to } = legalPours(rack)[0];
+    const h = renderActivity(sort, { params });
+    fireEvent.click(document.querySelector(`[data-bottle="${from}"]`)!);
+    expect(document.querySelectorAll(`[data-preview="${to}"]`)).toHaveLength(
+      pour(rack, from, to)[to].seg.length - rack[to].seg.length,
+    );
+    h.unmount();
+  });
+
   it("steps back without scoring", () => {
     const q = buildQuestion(longer, 1);
     const move = openingMove(q.rack);
@@ -106,7 +117,9 @@ describe("the bottle rack", () => {
     const before = h.screen.getByRole("button", { name: new RegExp(`^Bottle ${move.to + 1},`) }).getAttribute("aria-label");
     fireEvent.click(h.screen.getByRole("button", { name: new RegExp(`^Bottle ${move.from + 1},`) }));
     fireEvent.click(h.screen.getByRole("button", { name: new RegExp(`^Bottle ${move.to + 1},`) }));
+    expect(h.screen.getByText(/used 1\./)).toBeTruthy();
     fireEvent.click(document.querySelector('[data-action="undo"]')!);
+    expect(h.screen.getByText(/used 0\./)).toBeTruthy();
     expect(h.screen.getByRole("button", { name: new RegExp(`^Bottle ${move.to + 1},`) }).getAttribute("aria-label")).toBe(before);
     expect(h.koda.count("learning.answered")).toBe(0);
     h.unmount();

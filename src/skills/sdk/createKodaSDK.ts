@@ -153,8 +153,8 @@ export function createKodaSDK(
     personalBests: learningContext ? personalBests(skillId) : undefined,
 
     sound: {
-      play(type: SoundType) {
-        playSound(type);
+      play(type: SoundType, shape) {
+        playSound(type, shape);
       },
       isEnabled() {
         return isSoundEnabled();

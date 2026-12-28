@@ -1,16 +1,23 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { ActivityProps } from "../../types";
-import { SkillRound, composeHints, isPractice, playCopy, useMotionOK, useSkillRound, type RoundQuestion } from "../../kit";
-import { isCorked, isDeadlock, isSolvedRack, legalPours, pour, pourSteps, refuseReason } from "../internal/pour";
-import { rackFor } from "../internal/racks";
+import { GlassScene } from "../internal/GlassScene";
+import type { ActivityProps, SoundType } from "../../types";
+import {
+  SkillRound, TOGETHER_RING, TogetherCue, composeHints, isPractice, playCopy, useMotionOK, useSkillRound, useTogether,
+  type Pace, type RoundQuestion,
+} from "../../kit";
+import { isCorked, isDeadlock, isPointless, isSolvedRack, legalPours, pour, pourSteps, refuseReason } from "../internal/pour";
+import { rackFor, stepsFor } from "../internal/racks";
 import { GLYPH, colourName, cssColour, shapeOf } from "../internal/paint";
 import { tb } from "../internal/i18n";
 import { useT } from "../../../lib/i18n";
 import { specFor } from "../internal/specs";
 import { UNIFORM, bottleDone, goalFor, labelFor, numbered, type Goal } from "../internal/goal";
-import { minimumPours } from "../internal/solve";
+import { minimumPours, nextPlan, solveRack, type Plan } from "../internal/solve";
+import { olderFor } from "../internal/older";
+import { LabShelf, labWall } from "../internal/LabShelf";
+import type { PourShape } from "../../../utils/audio";
 import { PIVOT_Y, POUR_ANGLE, aimPour, streamPath } from "../internal/bottle";
-import { topRun, type Bottle, type Rack } from "../internal/types";
+import { topRun, type Bottle, type Pour, type Rack } from "../internal/types";
 import { bottleGuideMethod, useBottleGuide } from "../internal/useBottleGuide";
 
 interface BottleSortSetup {
@@ -19,7 +26,13 @@ interface BottleSortSetup {
   specs?: string[];
   questionsPerRound?: number;
   practice?: boolean;
+  /** The same puzzles for everyone (a race, a test). */
   seed?: string;
+  /** This sitting's own shuffle, so playing the lesson again is a new puzzle. */
+  deal?: string;
+  pace?: Pace;
+  /** The child is on the older side for this lesson. */
+  older?: boolean;
   /** Show how many segments a picked bottle will pour. */
   showRunCount?: boolean;
 }
@@ -40,6 +53,9 @@ export interface BottleSortQuestion extends RoundQuestion {
   /** The spec, so a segment can be labelled the way its lesson names it. */
   specId: string;
 }
+
+/** How long one layer takes to pour. */
+const LAYER_MS = 150;
 
 const wait = (ms: number) => new Promise<void>((r) => { setTimeout(r, ms); });
 
@@ -92,7 +108,8 @@ export function buildQuestion(params: BottleSortParams, index: number): BottleSo
   const cycle = setup.specs?.length ? setup.specs : [setup.spec ?? "one-pour"];
   const spec = specFor(cycle[(index - 1) % cycle.length]) ?? specFor("one-pour")!;
   const goal = goalFor(spec);
-  const { rack, hues, scramble } = rackFor(spec, setup.seed ?? "bottle-sort", index);
+  const { rack, hues, scramble } = rackFor(spec, setup.seed ?? setup.deal ?? "bottle-sort", index,
+    stepsFor(spec, index, { pace: setup.pace, older: setup.older, locked: Boolean(setup.seed) }));
   // A budget is only meaningful against the *shortest* solution, so it is
   // measured, not guessed. If the search runs out of room the rack still has to
   // be playable, and undoing the scramble is always a solution — so that bound
@@ -133,14 +150,18 @@ export function buildQuestion(params: BottleSortParams, index: number): BottleSo
  * job — the lesson's words, then this rack, then the actual move — and the
  * middle rung leads with whichever rule is the reason they are stuck.
  */
-/** A legal, useful-looking next pour; advice, not a hidden solved path. */
-export const suggestedPour = (rack: Rack, goal: Goal = UNIFORM) =>
-  legalPours(rack, goal).find((move) => topRun(rack[move.from]).n < rack[move.from].seg.length)
-  ?? legalPours(rack, goal)[0];
+/**
+ * The next pour on a real way to finish. `null` when this rack can no longer be
+ * finished (or not in the pours left): then the way on is a step back.
+ */
+export const suggestedPour = (plan: Plan, goal: Goal = UNIFORM, left = Infinity): Pour | null => {
+  if (plan.gaveUp) return legalPours(plan.rack, goal).find((move) => !isPointless(plan.rack, move.from, move.to, goal)) ?? null;
+  return plan.path && plan.path.length <= left ? plan.path[0] ?? null : null;
+};
 
 export function bottleHints(
   rack: Rack,
-  state: { kidTip?: string; budget?: number; poured?: number; goal?: Goal } = {},
+  state: { kidTip?: string; budget?: number; poured?: number; goal?: Goal; plan?: Plan } = {},
 ): string[] {
   const goal = state.goal ?? UNIFORM;
   const corked = rack.findIndex((b, i) => b.lockedBy !== undefined && isCorked(rack, i));
@@ -160,16 +181,22 @@ export function bottleHints(
           ? tb("hint.noneEmpty")
           : tb("hint.free", { n: String(empty + 1) });
 
-  // Rung 3: the worked step. Sorting is done rather than chosen, so this names
-  // a real pour instead of stopping short of one.
-  const move = suggestedPour(rack, goal);
+  // Rung 3: the worked step. The glow shows which bottles, so the sentence is
+  // the same every time and can be a recorded voice.
+  const move = suggestedPour(state.plan ?? nextPlan(null, rack, goal), goal, left);
 
   return composeHints(
     state.kidTip ?? tb("hint.kidTip"),
     here,
-    move ? tb("hint.try", { from: String(move.from + 1), to: String(move.to + 1) }) : undefined,
+    move ? tb("hint.try") : tb("hint.stuck"),
   );
 }
+
+/** Few bottles stand big; a full shelf still fits a phone, in even rows. */
+const bottleWidth = (count: number) =>
+  count <= 3 ? "w-[88px] sm:w-28" : count <= 6 ? "w-[72px] sm:w-[84px]" : "w-16 sm:w-20";
+const shelfWidth = (count: number) =>
+  count <= 4 ? "" : count <= 6 ? "max-w-[250px] sm:max-w-none" : "max-w-[300px] sm:max-w-[380px]";
 
 export const promptFor = (q: BottleSortQuestion): string => q.prompt ?? tb("prompt.fallback");
 
@@ -197,10 +224,16 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
   const [picked, setPicked] = useState<number | null>(null);
   /** Pours spent on this rack. Only the budget lessons show it. */
   const [poured, setPoured] = useState(0);
-  const [nudge, setNudge] = useState<string | null>(null);
+  /** Why the last pour was refused, for a screen reader. Nothing pops up. */
+  const [refusal, setRefusal] = useState<string | null>(null);
+  /** The taps Koda walks through with the child: from, to, from, to… */
+  const [walk, setWalk] = useState<number[]>([]);
+  /** Goes up when a bottle moves on its own, so the glass follows it. */
+  const [beat, setBeat] = useState(0);
   /** The pour being drawn, and the stream that connects the two mouths. */
   const [pouring, setPouring] = useState<{ from: number; to: number; dir: number; angle: number; dx: number; dy: number } | null>(null);
   const [stream, setStream] = useState<{ d: string; colour: string; spine: string; length: number; end: { x: number; y: number }; fading?: boolean } | null>(null);
+  const [celebrating, setCelebrating] = useState(false);
   const rackRef = useRef<HTMLDivElement | null>(null);
   const mouths = useRef(new Map<number, SVGCircleElement>());
   const bottles = useRef(new Map<number, HTMLButtonElement>());
@@ -214,6 +247,9 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
     return () => { alive.current = false; };
   }, []);
 
+  const [deal] = useState(() => Math.random().toString(36).slice(2));
+  const older = useMemo(() => olderFor(lesson?.id), [lesson?.id]);
+
   const round = useSkillRound({
     koda,
     totalQuestions: total,
@@ -221,7 +257,7 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
     intro: practising ? undefined : copy.audioPrompt,
     resumable: practising,
     answerSoundDelayMs: (correct) => (correct ? 560 : 240),
-    nextQuestion: useCallback((index: number) => buildQuestion(setup, index), [setup]),
+    nextQuestion: useCallback((index: number, pace?: Pace) => buildQuestion({ ...setup, deal, older, pace }, index), [setup, deal, older]),
     onComplete,
   });
   const question = round.question as BottleSortQuestion;
@@ -236,15 +272,15 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
     setHistory([]);
     setPicked(null);
     setPoured(0);
-    setNudge(null);
+    setRefusal(null);
+    setWalk([]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [question.id]);
 
-  useEffect(() => { if (!round.feedback) setNudge(null); }, [round.feedback]);
   useEffect(() => () => koda.speech.stop(), [koda]);
 
-  const chime = (type: "clink" | "pop" | "success" | "error" | "pour") => {
-    if (koda.config.isEnabled("sound_chimes", true) && koda.sound.isEnabled()) koda.sound.play(type);
+  const chime = (type: SoundType, shape?: PourShape) => {
+    if (koda.config.isEnabled("sound_chimes", true) && koda.sound.isEnabled()) koda.sound.play(type, shape);
   };
   const buzz = (kind: "tap" | "success" | "error") => {
     if (!koda.config.isEnabled("haptic_feedback", true)) return;
@@ -253,23 +289,29 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
     else koda.haptics.pulse("error");
   };
 
+  /** A bottle moves by itself: a small shake for "no", a hop for "done". */
+  const nudgeBottle = (index: number, frames: Keyframe[], ms: number, delay = 0) => {
+    if (!animate) return;
+    bottles.current.get(index)?.animate?.(frames, { duration: ms, delay, easing: "ease-out" });
+    setBeat((n) => n + 1);
+  };
+  const shake = (index: number) => nudgeBottle(index, [0, -5, 5, -3, 0].map((x) => ({ transform: `translateX(${x}px)` })), 280);
+  const hop = (index: number, delay = 0) => nudgeBottle(index, [0, -14, 0, -4, 0].map((y) => ({ transform: `translateY(${y}px)` })), 460, delay);
+
   /**
-   * A refusal explains itself and scores nothing.
+   * A pour that is not allowed: the bottle shakes its head, and scores nothing.
    *
-   * This is the skill's first rule. Trying a pour to see what happens is the
-   * method, so recording it as a wrong answer would teach a child to stop
-   * exploring — which is the opposite of what the lesson is for.
+   * Trying a pour to see what happens is the method, so it is never a wrong
+   * answer and never a message box. Koda steps in only for the one main
+   * mistake — pouring onto something that does not match.
    */
-  const refuse = (why: string) => {
-    setNudge(why);
+  const refuse = (why: string, index: number, mismatch = false) => {
+    setRefusal(why);
     chime("error");
     buzz("error");
-    if (speechEnabled) {
-      koda.speech.stop();
-      void koda.speech.say(why, { rate: speechRate }).catch(() => {});
-    }
+    shake(index);
     setPicked(null);
-    guide.stumbled();
+    if (mismatch) guide.stumbled();
   };
 
   /**
@@ -282,7 +324,7 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
    * which is what the arrows and Escape are for.
    */
   const onRackKey = (e: React.KeyboardEvent) => {
-    if (round.feedback || pouring) return;
+    if (round.feedback || pouring || celebrating) return;
     const focused = [...bottles.current.entries()].find(([, node]) => node === document.activeElement);
     const here = focused ? focused[0] : 0;
     const last = rack.length - 1;
@@ -304,30 +346,33 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
         if (picked === null) return;
         e.preventDefault();
         setPicked(null);
-        setNudge(null);
+        setRefusal(null);
         return;
       default:
     }
   };
 
   const tap = (index: number) => {
-    if (round.feedback || pouring) return;
+    if (round.feedback || pouring || celebrating) return;
+    // Working through it together: only the glowing bottle answers.
+    if (together.active && !together.done && !together.tap(index)) return;
     if (picked === null) {
       const why = refuseReason(rack, index, index === 0 ? 1 : 0, question.goal);
       // Only the reasons that are about the source itself stop a pick-up.
       if (why === tb("refuse.corked") || why === tb("refuse.empty") || why === tb("refuse.oneWay")) {
-        refuse(why);
+        refuse(why, index);
         return;
       }
       setPicked(index);
-      setNudge(null);
+      setRefusal(null);
+      chime("clink");
       guide.moved();
       return;
     }
     if (picked === index) { setPicked(null); return; }
 
     const why = refuseReason(rack, picked, index, question.goal);
-    if (why) { refuse(why); return; }
+    if (why) { refuse(why, index, rack[index].seg.length < rack[index].cap); return; }
 
     const from = picked;
     const next = pour(rack, from, index, question.goal);
@@ -337,7 +382,7 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
     setPoured(spent);
     setHistory((h) => [...h, rack]);
     setPicked(null);
-    setNudge(null);
+    setRefusal(null);
     guide.moved();
     void runPour(from, index, next, spent);
   };
@@ -371,19 +416,32 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
   const runPour = async (from: number, to: number, next: Rack, spent?: number) => {
     const finish = () => {
       setRack(next);
-      judge(next, spent);
+      void judge(next, spent);
     };
-    if (!animate) { chime("pour"); finish(); return; }
-
     const steps = pourSteps(rack, from, to, question.goal);
-    const dir: 1 | -1 = to >= from ? 1 : -1;
+    /** The sound lasts as long as the stream, and climbs as this bottle fills. */
+    const sound: PourShape = {
+      seconds: 0.3 + steps.length * LAYER_MS / 1000,
+      from: rack[to].seg.length / rack[to].cap,
+      to: next[to].seg.length / next[to].cap,
+    };
+    if (!animate) { chime("pour", sound); finish(); return; }
+
+    let dir: 1 | -1 = to >= from ? 1 : -1;
     let angle = dir * POUR_ANGLE;
     let dx = dir * 34, dy = -26;
     const srcBox = bottles.current.get(from)?.getBoundingClientRect();
     const srcMouth = mouths.current.get(from)?.getBoundingClientRect();
     const dstMouth = mouths.current.get(to)?.getBoundingClientRect();
     if (srcBox && srcMouth && dstMouth) {
-      const aim = aimPour(srcBox, srcMouth, dstMouth, dir as 1 | -1);
+      // Leave room for the entire tilted bottle at either edge of a phone.
+      const bounds = rackRef.current?.getBoundingClientRect();
+      if (bounds?.width) {
+        const left = dstMouth.left - bounds.left;
+        const right = bounds.right - dstMouth.right;
+        if (Math.min(left, right) < srcBox.height + 16) dir = left > right ? 1 : -1;
+      }
+      const aim = aimPour(srcBox, srcMouth, dstMouth, dir);
       angle = aim.angle; dx = aim.dx; dy = aim.dy;
     }
 
@@ -417,7 +475,7 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
       });
     }
 
-    chime("pour");
+    chime("pour", sound);
 
     // The stream has to reach the other mouth before liquid appears in it, or
     // the destination fills from nothing while the ribbon is still falling.
@@ -427,7 +485,7 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
     // Segments leave close enough together to read as one continuous stream,
     // but far enough apart that a run of three is still visibly three.
     for (const step of steps) {
-      await wait(115);
+      await wait(LAYER_MS);
       if (!alive.current) return;
       setRack(step);
     }
@@ -446,15 +504,24 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
   };
 
   /** The scoring contract, applied once the liquid has landed. */
-  const judge = (next: Rack, spent?: number) => {
+  const judge = async (next: Rack, spent?: number) => {
     if (isSolvedRack(next, question.goal)) {
+      if (animate) {
+        // Let the child see the finished shelf: every bottle hops, one after another.
+        setCelebrating(true);
+        next.forEach((_, i) => hop(i, i * 70));
+        await wait(460 + next.length * 70);
+        if (!alive.current) return;
+        setCelebrating(false);
+      }
       chime("success");
       buzz("success");
       koda.speech.stop();
       round.submit({ correct: true, given: "every bottle one colour", expected: question.expected, title: tb("sorter.sortedTitle"), message: tb("sorter.sortedMessage") });
       return;
     }
-    chime("clink");
+    const finished = next.findIndex((b, i) => b.seg.length > 0 && bottleDone(question.goal, b) && !bottleDone(question.goal, rack[i]));
+    if (finished >= 0) { chime("hint"); hop(finished); } else chime("clink");
     buzz("tap");
     if (isDeadlock(next, question.goal)) {
       koda.speech.stop();
@@ -487,18 +554,56 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
    * is that neither submits an answer, and neither does. Adding a kind is a
    * change to the shared learning vocabulary, to propose rather than assume.
    */
-  const stepBack = (label: string, action: () => void) => {
+  const stepBack = (action: () => void) => {
     chime("pop");
     action();
-    setNudge(label);
+    setRefusal(null);
     setPicked(null);
     guide.moved();
   };
 
-  const hints = practising || !hintsEnabled
-    ? []
-    : bottleHints(rack, { kidTip: copy.kidTip, budget: question.budget, poured, goal: question.goal });
-  const move = suggestedPour(rack, question.goal);
+  const helps = !practising && hintsEnabled;
+  // Searched only for a settled rack: the half-poured ones on the way are not positions.
+  const planRef = useRef<Plan | null>(null);
+  if (helps && rack.length && !pouring && !celebrating) planRef.current = nextPlan(planRef.current, rack, question.goal);
+  const plan = helps ? planRef.current : null;
+  const hints = plan
+    ? bottleHints(plan.rack, { kidTip: copy.kidTip, budget: question.budget, poured, goal: question.goal, plan })
+    : [];
+  const move = plan && suggestedPour(plan, question.goal, question.budget === undefined ? undefined : question.budget - poured);
+
+  const say = (key: string) => {
+    if (speechEnabled && koda.config.isEnabled("guide_voice", true)) return koda.speech.say(tb(key), { rate: speechRate });
+  };
+  /**
+   * "Let's do it together": from the rack as it was dealt, Koda lights the way
+   * for up to three pours and the child makes them. The end is always left to
+   * the child, so Koda never finishes the puzzle.
+   */
+  const together = useTogether({
+    questionId: question.id,
+    order: walk,
+    useSupport: round.useSupport,
+    sayStart: () => say("together.start"),
+    sayStep: (n) => (n < walk.length ? say(n % 2 ? "together.to" : "together.from") : undefined),
+    sayDone: () => say("together.done"),
+  });
+  const guiding = together.active && !together.done;
+  const startTogether = () => {
+    const taps = (solveRack(dealt, question.goal).path ?? []).flatMap((p) => [p.from, p.to]);
+    setRack(dealt);
+    setHistory([]);
+    setPoured(0);
+    setPicked(null);
+    setWalk(taps.slice(0, Math.min(6, taps.length - 1)));
+    together.start();
+  };
+  const preview = hintsEnabled && !practising && picked !== null
+    && (spec.id === "one-pour" || spec.id === "two-pours");
+  const target = useMemo(() => {
+    if (!dealt.length || spec.mode !== "plain" || spec.colours !== 3 || question.budget !== undefined) return null;
+    return solveRack(dealt, question.goal).path?.length ?? null;
+  }, [dealt, spec, question.goal, question.budget]);
   const guide = useBottleGuide({
     params,
     koda,
@@ -513,7 +618,8 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
   return (
     <SkillRound koda={koda} lesson={lesson} fallbackTitle={tb("sorter.title")} round={round} totalQuestions={total}
       prompt={promptFor(question)} onExit={() => koda.ui.exit()} hints={hints}
-      guide={practising ? undefined : guide} guideMethod={bottleGuideMethod(params)} nudge={nudge}
+      guide={practising ? undefined : guide} guideMethod={bottleGuideMethod(params)}
+      together={practising ? undefined : { label: tb("together.label"), start: startTogether }}
       iconName="FlaskConical" iconTone="cyan"
       onReadAloud={practising || !speechEnabled ? undefined : () => {
         round.useSupport("audio_replay");
@@ -524,9 +630,18 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
           {tb("sorter.sortedCount", { done: String(rack.filter((b) => bottleDone(question.goal, b)).length), total: String(rack.length) })}
         </p>
 
-        {/* Six per row is the phone ceiling; a seventh drops a bottle under 44px. */}
+        {refusal && <p role="status" className="sr-only">{refusal}</p>}
+        {guiding && <TogetherCue text={tb(together.counted.length % 2 ? "together.to" : "together.from")} />}
+        {together.done && !round.feedback && <TogetherCue text={tb("together.done")} />}
+        {target !== null && !together.active && (
+          <p aria-live="polite" className="text-center text-sm font-semibold text-indigo-700 dark:text-indigo-200">
+            {tb("sorter.challenge", { target: String(target), count: String(poured) })}
+          </p>
+        )}
         {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
-        <div ref={rackRef} onKeyDown={onRackKey} className="relative grid grid-cols-[repeat(auto-fit,minmax(48px,64px))] items-end justify-center gap-3 rounded-2xl bg-slate-100 px-2 py-6 dark:bg-slate-900/50">
+        <div ref={rackRef} onKeyDown={onRackKey} style={labWall}
+          className="relative flex justify-center overflow-hidden rounded-3xl px-2 pb-6 pt-14 shadow-inner sm:pb-8 sm:pt-16">
+          <GlassScene rack={rack} picked={picked} tilt={pouring?.angle} beat={beat} />
           {stream && (
             <svg key={`${pouring?.from}-${pouring?.to}`}
               className="pointer-events-none absolute inset-0 z-[4] h-full w-full overflow-visible" aria-hidden="true">
@@ -608,14 +723,21 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
               </g>
             </svg>
           )}
+          <div className={`flex flex-wrap items-end justify-center gap-x-3 gap-y-5 ${shelfWidth(rack.length)}`}>
           {rack.map((b, i) => {
             const geo = geometry(b.cap);
+            const bodyHeight = b.cap * LAYER_H;
+            const middle = geo.liquidBottom - bodyHeight / 2;
+            const tilted = pouring?.from === i;
             const shown = b.shown ?? b.seg.length;
             // Hidden segments sit underneath, so they are the low indices.
             const buried = b.seg.length - shown;
+            const incoming = preview && picked !== null
+              ? pour(rack, picked, i, question.goal)[i].seg.slice(b.seg.length) : [];
             const sorted = b.seg.length > 0 && bottleDone(question.goal, b);
             return (
-              <button key={i} type="button" onClick={() => tap(i)}
+              <div key={i} className="flex flex-col items-center">
+              <button type="button" onClick={() => tap(i)}
                 ref={(node) => { if (node) bottles.current.set(i, node); else bottles.current.delete(i); }}
                 data-bottle={i} data-picked={picked === i} data-sorted={sorted}
                 // Announces "pressed" when a bottle is picked up, so the
@@ -626,6 +748,7 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
                   cap: String(b.cap),
                   contents: b.seg.length ? b.seg.map((c, k) => (k < buried ? tb("sorter.hidden") : numbered(spec) ? labelFor(question.goal, spec, c) : colourName(c))).join(", ") : tb("sorter.emptyBottle"),
                 })
+                  + (incoming.length ? ` ${tb("sorter.preview", { n: String(incoming.length) })}` : "")
                   + (showRunCount && picked === i ? ` ${tb("sorter.willPour", { n: String(topRun(b).n) })}` : "")
                   // A child using the label instead of the picture has to be
                   // told the same rules the badges show.
@@ -635,8 +758,11 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
                 data-pouring={pouring?.from === i || undefined}
                 style={pouring?.from === i
                   ? { transform: `translate(${pouring.dx}px, ${pouring.dy}px) rotate(${pouring.angle}deg)`, transformOrigin: `50% ${PIVOT_Y * 100}%`, zIndex: 6 }
-                  : pouring?.to === i ? { zIndex: 5 } : undefined}
-                className={`block w-full min-w-11 cursor-pointer rounded-xl leading-none focus:outline-none ${pouring ? "" : "focus-visible:ring-2 focus-visible:ring-indigo-500"} ${guide.target === i ? "outline outline-4 outline-offset-4 outline-sky-400" : ""} ${picked === i && !pouring ? "-translate-y-2" : ""} ${animate ? "transition-transform duration-[340ms] ease-in-out" : ""}`}>
+                  : pouring?.to === i ? { zIndex: 5 }
+                  : picked === i && animate && !pouring
+                    ? { transform: "perspective(480px) translate3d(0,-8px,26px) rotateX(-6deg)", zIndex: 2 }
+                    : undefined}
+                className={`relative block ${bottleWidth(rack.length)} min-w-11 cursor-pointer rounded-xl leading-none focus:outline-none ${pouring ? "" : "focus-visible:ring-2 focus-visible:ring-indigo-500"} ${together.glowing === i && !pouring ? TOGETHER_RING : guide.target === i && !together.active ? "outline outline-4 outline-offset-4 outline-sky-400" : ""} ${picked === i && !pouring && !animate ? "-translate-y-2" : ""} ${animate ? "transition-transform duration-[340ms] ease-in-out" : ""}`}>
                 <svg viewBox={`0 0 ${W} ${geo.height}`} className="h-auto w-full" aria-hidden="true">
                   <defs>
                     <clipPath id={`bs-clip-${i}`}><path d={geo.body} /></clipPath>
@@ -661,8 +787,20 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
                       glass. Both are outside the liquid clip — they are the
                       glass, not what is in it. */}
                   <ellipse cx="30" cy={geo.liquidBottom + 3} rx="21" ry="2.6"
-                    className="fill-slate-900/15 dark:fill-black/40" />
-                  <path d={geo.body} className="fill-white/70 dark:fill-white/10" />
+                    className="fill-amber-950/30" />
+                  <path d={geo.body} className="fill-white/60" />
+                  <path d={geo.body} fill={`url(#bs-round-${i})`} opacity=".55" />
+                  {!pouring && Array.from({ length: b.cap - b.seg.length }, (_, slot) => {
+                    const y = geo.liquidBottom - (b.seg.length + slot + 1) * LAYER_H;
+                    const colour = incoming[slot];
+                    return colour === undefined
+                      ? <path key={slot} d={`M44 ${y} h7`} stroke="#64748b" strokeWidth="1.6" strokeLinecap="round" />
+                      : <g key={slot} data-preview={i}>
+                          <rect x="9" y={y + 1} width="42" height={LAYER_H - 2} rx="6"
+                            fill={cssColour(question.hues, colour)} fillOpacity=".32" stroke="currentColor" strokeDasharray="3 3" />
+                          <path d={`M30 ${y + 5} v11 m-5 -5 l5 5 5 -5`} stroke="currentColor" strokeWidth="2" fill="none" />
+                        </g>;
+                  })}
 
                   {/* Two groups, not one. `clip-path` resolves in the user
                       space the element's own `transform` establishes, so a clip
@@ -672,7 +810,9 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
                       clip stays still on the outer group; only the liquid
                       counter-rotates inside it. */}
                   <g clipPath={`url(#bs-clip-${i})`}>
-                  <g transform={pouring?.from === i ? `rotate(${-pouring.angle} 30 ${geo.liquidBottom - 4})` : undefined}>
+                  <g transform={tilted
+                    ? `rotate(${-pouring.angle} 30 ${middle}) translate(30 ${middle}) scale(4 ${0.31 + 46 / bodyHeight}) translate(-30 ${-middle})`
+                    : undefined}>
                     {b.seg.map((colour, k) => {
                       const y = geo.liquidBottom - (k + 1) * LAYER_H;
                       if (k < buried) {
@@ -707,11 +847,14 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
                               <animate attributeName="height" from={LAYER_H} to={LAYER_H * 0.55} dur="0.11s" fill="freeze" />
                             )}
                           </rect>
-                          {/* The surface of a band, and the shadow under the one above it. */}
-                          <rect x="0" y={y} width={W} height="2.5" fill="#fff" opacity=".3" />
-                          <rect x="0" y={y + LAYER_H - 1.5} width={W} height="1.5" fill="#000" opacity=".12" />
+                          {/* Curved boundaries keep equal measures visible. */}
+                          {!pouring && k === b.seg.length - 1 && (
+                            <ellipse cx="30" cy={y} rx="24" ry="4" fill={cssColour(question.hues, colour)} />
+                          )}
+                          <ellipse cx="30" cy={y} rx="24" ry={pouring ? 1 : 4} fill="white" opacity=".3" />
+                          <path d={`M6 ${y} q24 8 48 0`} stroke="#fff" strokeOpacity=".6" fill="none" />
                           <rect x="0" y={y} width={W} height={LAYER_H} fill={`url(#bs-round-${i})`} />
-                          {bubbles && bubblesFor(k, y).map((bub) => (
+                          {!tilted && bubbles && bubblesFor(k, y).map((bub) => (
                             <circle key={bub.key} cx={bub.cx} cy={bub.from} r={bub.r} fill="#fff" opacity=".45">
                               <animate attributeName="cy" from={bub.from} to={bub.to} dur="3.6s" begin={`${bub.delay}s`} repeatCount="indefinite" />
                               <animate attributeName="opacity" values=".05;.5;0" dur="3.6s" begin={`${bub.delay}s`} repeatCount="indefinite" />
@@ -722,7 +865,7 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
                               the segment wears the thing being sorted — 1 2 3 4,
                               or the fraction — and the shape would only be
                               another name for the same colour. */}
-                          {!numbered(spec) ? (
+                          {tilted ? null : !numbered(spec) ? (
                             <path d={GLYPH[shapeOf(colour)]} transform={`translate(30 ${y + LAYER_H / 2})`} fill="#fff" fillOpacity=".92" />
                           ) : (
                             <text x="30" y={y + LAYER_H / 2 + 5} textAnchor="middle"
@@ -743,7 +886,7 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
                     <rect x="6" y={geo.bodyTop} width="48" height={b.cap * LAYER_H} fill={`url(#bs-sheen-${i})`} />
                   </g>
 
-                  <path d={geo.outline} fill="none" strokeWidth="2.5" strokeLinecap="round"
+                  <path d={geo.outline} fill="none" strokeWidth="1.5" strokeLinecap="round"
                     className={sorted ? "stroke-emerald-500" : picked === i ? "stroke-indigo-500" : "stroke-slate-400 dark:stroke-slate-500"} />
                   {/* The mouth. Read as an opening seen slightly from above,
                       not a cap: a glass rim ring, a genuinely darker bore
@@ -758,7 +901,7 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
                     <ellipse cx="30" cy={NECK_TOP + 1} rx={(NECK_R - NECK_L) / 2 + 1.6} ry="3"
                       fill="currentColor" opacity=".7" />
                     <ellipse cx="30" cy={NECK_TOP + 0.2} rx={(NECK_R - NECK_L) / 2 + 1.6} ry="2.9"
-                      className="fill-slate-100 dark:fill-slate-500" />
+                      className="fill-slate-100" />
                     <ellipse cx="30" cy={NECK_TOP + 0.4} rx={(NECK_R - NECK_L) / 2 - 1.8} ry="1.7"
                       className="fill-slate-400 dark:fill-slate-900" opacity=".8" />
                     {/* Down the bore: darker at the back, so it reads as depth. */}
@@ -798,12 +941,25 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
                         className="stroke-sky-600 dark:stroke-sky-400" />
                     </g>
                   )}
+                  {sorted && (
+                    <g fill="#fff" stroke="#059669" strokeWidth="1.1">
+                      {animate && !pouring && history.length > 0 && history[history.length - 1][i] && !bottleDone(question.goal, history[history.length - 1][i]) && (
+                        <animateTransform attributeName="transform" type="translate"
+                          values="0 8;0 -3;0 0" dur=".55s" />
+                      )}
+                      <path d="M49 3 Q50 10 56 11 Q50 12 49 19 Q48 12 42 11 Q48 10 49 3Z" />
+                      <path d="M12 12 Q13 17 17 18 Q13 19 12 24 Q11 19 7 18 Q11 17 12 12Z" />
+                    </g>
+                  )}
                   <circle r="0.4" cx="30" cy={NECK_TOP} fill="none" data-mouth={i}
                     ref={(node) => { if (node) mouths.current.set(i, node); else mouths.current.delete(i); }} />
                 </svg>
               </button>
+              <LabShelf n={i + 1} />
+              </div>
             );
           })}
+          </div>
         </div>
 
         {question.budget !== undefined && (
@@ -817,13 +973,13 @@ export const BottleSort: React.FC<ActivityProps<BottleSortParams>> = ({ params, 
         )}
 
         <div className="flex justify-center gap-2">
-          <button type="button" data-action="undo" disabled={!history.length || !!round.feedback}
-            onClick={() => stepBack(tb("sorter.stepped"), () => { setRack(history[history.length - 1]); setHistory((h) => h.slice(0, -1)); setPoured((n) => Math.max(0, n - 1)); })}
+          <button type="button" data-action="undo" disabled={!history.length || !!round.feedback || guiding}
+            onClick={() => stepBack(() => { setRack(history[history.length - 1]); setHistory((h) => h.slice(0, -1)); setPoured((n) => Math.max(0, n - 1)); })}
             className="min-h-11 rounded-xl border border-slate-300 px-4 text-sm font-semibold text-slate-700 disabled:opacity-40 dark:border-slate-600 dark:text-slate-200">
             {tb("sorter.undo")}
           </button>
-          <button type="button" data-action="reset" disabled={!!round.feedback}
-            onClick={() => stepBack(tb("sorter.dealt"), () => { setRack(dealt); setHistory([]); setPoured(0); })}
+          <button type="button" data-action="reset" disabled={!!round.feedback || guiding}
+            onClick={() => stepBack(() => { setRack(dealt); setHistory([]); setPoured(0); })}
             className="min-h-11 rounded-xl border border-slate-300 px-4 text-sm font-semibold text-slate-700 disabled:opacity-40 dark:border-slate-600 dark:text-slate-200">
             {tb("sorter.startOver")}
           </button>

@@ -203,10 +203,14 @@ describe("the pour budget", () => {
       .map((l) => (l.params as { play: { kidTip: string } }).play.kidTip);
     expect(new Set(tips).size, "two lessons share a kidTip").toBe(tips.length);
 
-    const rack: Rack = [{ cap: 4, seg: [0, 0, 1] }, { cap: 4, seg: [1, 1] }, { cap: 4, seg: [] }];
+    const rack: Rack = [{ cap: 4, seg: [0, 0, 1] }, { cap: 4, seg: [1, 1, 1] }, { cap: 4, seg: [0, 0] }];
     const hints = bottleHints(rack, { kidTip: tips[0] });
     expect(hints[0]).toBe(tips[0]);
-    expect(hints[hints.length - 1]).toMatch(/^Try pouring bottle \d+ onto bottle \d+\.$/);
+    expect(hints[hints.length - 1]).toMatch(/glowing bottle/);
+
+    // A rack that can no longer be finished says so, instead of sending the child round in circles.
+    const stuck: Rack = [{ cap: 4, seg: [0, 0, 1] }, { cap: 4, seg: [1, 1] }, { cap: 4, seg: [] }];
+    expect(bottleHints(stuck, { kidTip: tips[0] })[2]).toMatch(/Tap Undo/);
   });
 
   it("plays the pouring sound when the liquid moves, and only then", async () => {

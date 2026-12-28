@@ -36,68 +36,85 @@ function getAudioContext(): AudioContext {
   return audioCtx;
 }
 
-export function playSound(type: "pop" | "clink" | "success" | "hint" | "levelup" | "error" | "pour" | "page" | "thud" | "hop" | "bell") {
+/** How a pour goes, so it sounds like the one on screen. */
+export interface PourShape {
+  /** How long the liquid runs. */
+  seconds: number;
+  /** How full the receiving bottle is before and after, 0 to 1. */
+  from: number;
+  to: number;
+}
+
+/**
+ * Liquid going from one bottle into another, built rather than recorded.
+ *
+ * Three things make it sound like water. The stream is soft broadband noise.
+ * The bottle being filled rings: the air left above the liquid gets shorter, so
+ * its note climbs — that rise is how an ear knows a bottle is nearly full. And
+ * the bottle being emptied glugs, low and uneven, as air goes back in; a few
+ * drips finish it.
+ *
+ * Kept quiet: a child hears it a hundred times a session.
+ */
+function pourSound(ctx: AudioContext, now: number, { seconds, from, to }: PourShape = { seconds: 0.62, from: 0.2, to: 0.7 }) {
+  const end = now + seconds;
+  const frames = Math.floor(ctx.sampleRate * (seconds + 0.1));
+  const buffer = ctx.createBuffer(1, frames, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < frames; i += 1) data[i] = Math.random() * 2 - 1;
+  const noise = ctx.createBufferSource();
+  noise.buffer = buffer;
+
+  const layer = (q: number, hz: number, hzEnd: number, level: number) => {
+    const band = ctx.createBiquadFilter();
+    band.type = "bandpass";
+    band.Q.value = q;
+    band.frequency.setValueAtTime(hz, now);
+    band.frequency.exponentialRampToValueAtTime(hzEnd, end);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(level, now + 0.08);
+    gain.gain.setValueAtTime(level, end - 0.12);
+    gain.gain.exponentialRampToValueAtTime(0.0001, end + 0.05);
+    noise.connect(band);
+    band.connect(gain);
+    gain.connect(ctx.destination);
+  };
+  const ring = (fill: number) => 420 + 1100 * Math.min(1, Math.max(0, fill)) ** 1.4;
+  layer(0.8, 1500, 1900, 0.035);
+  layer(9, ring(from), ring(to), 0.16);
+  noise.start(now);
+  noise.stop(end + 0.08);
+
+  const bubble = (at: number, hz: number, level: number, long: number) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(hz, at);
+    osc.frequency.exponentialRampToValueAtTime(hz * 1.8, at + long);
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.exponentialRampToValueAtTime(level, at + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + long);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(at);
+    osc.stop(at + long + 0.01);
+  };
+  // Glugs, unevenly spaced: a metronome of bubbles sounds mechanical.
+  for (let at = now + 0.05; at < end - 0.08; at += 0.1 + Math.random() * 0.06) {
+    bubble(at, 170 + Math.random() * 90, 0.06, 0.08);
+  }
+  [0.05, 0.15].forEach((after, i) => bubble(end + after, 900 + i * 260, 0.03, 0.05));
+}
+
+export function playSound(type: "pop" | "clink" | "success" | "hint" | "levelup" | "error" | "pour" | "page" | "thud" | "hop" | "bell", shape?: PourShape) {
   if (!isSoundEnabled()) return;
   try {
     const ctx = getAudioContext();
     const now = ctx.currentTime;
 
     if (type === "pour") {
-      /*
-       * Liquid leaving a bottle, built rather than recorded.
-       *
-       * Two things make a pour sound like one. The stream itself is broadband
-       * noise, not a tone — so it is a noise buffer through a bandpass that
-       * opens as the flow gets going and closes as it runs dry. The glugs are
-       * bubbles, and a bubble's note *rises* as it collapses, which is why a
-       * falling pitch here would read as a drain rather than a pour.
-       *
-       * Kept quiet: this plays on every pour, and a sound a child hears a
-       * hundred times a session has to sit under the music, not on top of it.
-       */
-      const seconds = 0.62;
-      const frames = Math.floor(ctx.sampleRate * seconds);
-      const buffer = ctx.createBuffer(1, frames, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < frames; i += 1) data[i] = Math.random() * 2 - 1;
-
-      const noise = ctx.createBufferSource();
-      noise.buffer = buffer;
-      const band = ctx.createBiquadFilter();
-      band.type = "bandpass";
-      band.Q.value = 1.1;
-      band.frequency.setValueAtTime(700, now);
-      band.frequency.linearRampToValueAtTime(1500, now + 0.16);
-      band.frequency.linearRampToValueAtTime(900, now + seconds);
-
-      const stream = ctx.createGain();
-      stream.gain.setValueAtTime(0.0001, now);
-      stream.gain.exponentialRampToValueAtTime(0.075, now + 0.09);
-      stream.gain.setValueAtTime(0.075, now + seconds - 0.22);
-      stream.gain.exponentialRampToValueAtTime(0.0001, now + seconds);
-
-      noise.connect(band);
-      band.connect(stream);
-      stream.connect(ctx.destination);
-      noise.start(now);
-      noise.stop(now + seconds);
-
-      // The glugs, unevenly spaced: a metronome of bubbles sounds mechanical.
-      [[0.05, 190], [0.17, 240], [0.3, 205], [0.44, 260]].forEach(([at, hz]) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        const t = now + at;
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(hz, t);
-        osc.frequency.exponentialRampToValueAtTime(hz * 1.7, t + 0.06);
-        gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.exponentialRampToValueAtTime(0.06, t + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(t);
-        osc.stop(t + 0.08);
-      });
+      pourSound(ctx, now, shape);
     } else if (type === "pop") {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();

@@ -3873,7 +3873,7 @@
   {
     "id": "bottle-sort",
     "name": "Bottle Sort",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Pour coloured liquid between bottles until each one holds a single colour.",
     "category": "core",
     "author": "Koda Learning Lab",
@@ -3921,37 +3921,72 @@
       {
         "id": "audio_speech",
         "name": "Spoken voice",
-        "description": "Reads the lesson opening, the hint line and the reason a pour was refused.",
+        "description": "Reads each question aloud, speaks along as the child works, and speaks every hint. Turn off for a silent lesson.",
         "isEnabled": true,
         "tag": "Audio"
       },
       {
         "id": "sound_chimes",
         "name": "Sound chimes",
-        "description": "Plays the pour, refusal and solved sounds.",
+        "description": "Short sounds for taps, right answers and a finished round.",
         "isEnabled": true,
         "tag": "Audio"
       },
       {
         "id": "haptic_feedback",
-        "name": "Haptic feedback",
-        "description": "Pairs a pour and a refusal with device feedback.",
+        "name": "Haptic vibration",
+        "description": "A small vibration with taps and answers, on phones that support it.",
         "isEnabled": true,
         "tag": "Haptic"
       },
       {
         "id": "guide_coach",
         "name": "Smart guide",
-        "description": "Offers the current rack rule, a legal pour to consider, and a moving bottle focus when a learner stalls.",
+        "description": "Lets the Smart guide speak up on its own when a child stalls or drops the technique. Off, it waits to be asked: the Hint button opens the same guide.",
         "isEnabled": true,
         "tag": "Cognitive"
       },
       {
         "id": "guide_voice",
         "name": "Smart guide voice",
-        "description": "Reads each Smart guide step aloud as it appears. Off, the guide stays visible and silent.",
+        "description": "Reads each step of the Smart guide aloud as it appears. Off, the child reads it without hearing it.",
         "isEnabled": true,
         "tag": "Audio"
+      },
+      {
+        "id": "step_context_tags",
+        "name": "Step framing tags",
+        "description": "Labels each step beside the step counter: warm-up, guided, activity, final.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "learn_together",
+        "name": "Learn together",
+        "description": "After a second wrong answer, Koda offers to work the question through with the child, one step at a time. Sooner for a child it has helped before. Never in practice rounds.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "adaptive_questions",
+        "name": "Adjust to the child",
+        "description": "Two right answers in a row bring slightly harder questions, two misses easier ones, always inside the lesson's own range. Never in a race.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "find_your_start",
+        "name": "Find your start",
+        "description": "A child new to this skill can answer a few quick questions, with no help, to start at the right lesson. Earlier lessons stay open and are not marked done.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is \"Free lessons\" on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
       },
       {
         "id": "pour_animation",
@@ -3966,78 +4001,61 @@
         "description": "Three rungs: the lesson's own tip, then what to do on this rack, then a pour to try.",
         "isEnabled": true,
         "tag": "Cognitive"
-      },
-      {
-        "id": "step_context_tags",
-        "name": "Step framing tags",
-        "description": "Labels warm-up, challenge and milestone steps.",
-        "isEnabled": true,
-        "tag": "Cognitive"
-      },
-      {
-        "id": "premium_lessons",
-        "name": "Charge for later lessons",
-        "description": "Keeps a configurable number of lessons free.",
-        "isEnabled": false,
-        "tag": "Plan"
       }
     ],
     "settings": {
-      "warmupLabel": "",
-      "activityLabel": "",
-      "guidedLabel": "",
-      "milestoneLabel": "",
       "speechRate": 0.95,
+      "coachMode": "once",
+      "coachIdleSeconds": 15,
       "coachPatience": "normal",
+      "warmupLabel": "",
+      "guidedLabel": "",
+      "activityLabel": "",
+      "milestoneLabel": "",
+      "hapticIntensity": "crisp",
       "freeLessons": 3
     },
     "settingsSchema": [
       {
-        "key": "warmupLabel",
-        "label": "Warm-up tag",
-        "help": "Optional wording for step 1.",
-        "type": "text",
-        "placeholder": "First Pour",
-        "maxLength": 32
-      },
-      {
-        "key": "activityLabel",
-        "label": "Activity tag",
-        "help": "Optional wording for activity steps.",
-        "type": "text",
-        "placeholder": "Sorting",
-        "maxLength": 32
-      },
-      {
-        "key": "guidedLabel",
-        "label": "Guided tag",
-        "help": "Optional wording for guided steps.",
-        "type": "text",
-        "placeholder": "Guided Pour",
-        "maxLength": 32
-      },
-      {
-        "key": "milestoneLabel",
-        "label": "Final tag",
-        "help": "Optional wording for the final step.",
-        "type": "text",
-        "placeholder": "Sorted",
-        "maxLength": 32
-      },
-      {
         "key": "speechRate",
         "label": "Speech rate",
-        "help": "How quickly directions are spoken.",
+        "help": "How fast Koda speaks questions, counting and hints.",
         "type": "number",
         "min": 0.5,
-        "max": 1.5,
+        "max": 2,
         "step": 0.05,
         "unit": "x"
       },
       {
+        "key": "coachMode",
+        "label": "Smart guide hints",
+        "help": "Once, after idle: one hint per question, only after the child has done nothing for the idle time below; more help only when they press Hint. Keep helping: the guide keeps stepping in and gets more specific while the child is stuck.",
+        "type": "choice",
+        "options": [
+          {
+            "value": "once",
+            "label": "Once, after idle"
+          },
+          {
+            "value": "ladder",
+            "label": "Keep helping"
+          }
+        ]
+      },
+      {
+        "key": "coachIdleSeconds",
+        "label": "Idle time before a hint",
+        "help": "Seconds with no taps before the one hint appears. Only used by \"Once, after idle\".",
+        "type": "number",
+        "min": 3,
+        "max": 120,
+        "step": 1,
+        "unit": "s"
+      },
+      {
         "key": "coachPatience",
         "label": "Smart guide patience",
-        "help": "How long a learner is left to plan before the Smart guide steps in.",
+        "help": "How long a child is left to think before the Smart guide steps in, when it keeps helping. Relaxed waits about eleven seconds, Quick about four. Not used by \"Once, after idle\".",
         "type": "choice",
         "options": [
           {
@@ -4055,12 +4073,64 @@
         ]
       },
       {
+        "key": "warmupLabel",
+        "label": "Warm-up tag",
+        "help": "Wording for step 1. Leave blank to use the default.",
+        "type": "text",
+        "placeholder": "Warm-up",
+        "maxLength": 32
+      },
+      {
+        "key": "guidedLabel",
+        "label": "Guided tag",
+        "help": "Wording for odd-numbered steps. Leave blank to use the default.",
+        "type": "text",
+        "placeholder": "Guided challenge",
+        "maxLength": 32
+      },
+      {
+        "key": "activityLabel",
+        "label": "Activity tag",
+        "help": "Wording for even-numbered steps. Leave blank to use the default.",
+        "type": "text",
+        "placeholder": "Activity",
+        "maxLength": 32
+      },
+      {
+        "key": "milestoneLabel",
+        "label": "Final tag",
+        "help": "Wording for the last step. Leave blank to use the default.",
+        "type": "text",
+        "placeholder": "Final step",
+        "maxLength": 32
+      },
+      {
+        "key": "hapticIntensity",
+        "label": "Haptic intensity",
+        "help": "Strength of the vibration on each tap.",
+        "type": "choice",
+        "options": [
+          {
+            "value": "subtle",
+            "label": "Subtle"
+          },
+          {
+            "value": "crisp",
+            "label": "Crisp"
+          },
+          {
+            "value": "strong",
+            "label": "Strong"
+          }
+        ]
+      },
+      {
         "key": "freeLessons",
         "label": "Free lessons",
-        "help": "Number of lessons available before a plan is needed.",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while \"Charge for later lessons\" is on.",
         "type": "number",
         "min": 0,
-        "max": 10,
+        "max": 100,
         "step": 1
       }
     ],
@@ -4268,7 +4338,7 @@
               "Decide which bottle you can empty first.",
               "Pour, then look again."
             ],
-            "kidTip": "Think about which bottle you want to empty, not just which pour is possible.",
+            "kidTip": "Choose one bottle to empty first.",
             "audioPrompt": "Three colours now. Look at the whole rack before you pour."
           },
           "guide": {
@@ -4543,7 +4613,7 @@
               "Decide which bottle you can empty first.",
               "Pour, then look again."
             ],
-            "kidTip": "One more colour means one more thing to keep track of. Empty a bottle before you fill one.",
+            "kidTip": "Empty one bottle before you fill another.",
             "audioPrompt": "Four colours now. Keep one bottle free if you can."
           },
           "guide": {
@@ -4557,8 +4627,8 @@
         "standards": [],
         "trajectoryLevel": "colour-grower",
         "ageBand": [
-          6,
-          9
+          7,
+          12
         ]
       },
       {
@@ -4588,7 +4658,7 @@
               "A taller bottle takes a longer run.",
               "Pour, then look again."
             ],
-            "kidTip": "These bottles hold five. A run of five can move in one pour.",
+            "kidTip": "These bottles hold five. Count the space first.",
             "audioPrompt": "Taller bottles. They hold five now, not four."
           },
           "guide": {
@@ -4602,8 +4672,8 @@
         "standards": [],
         "trajectoryLevel": "capacity-grower",
         "ageBand": [
-          6,
-          9
+          7,
+          12
         ]
       },
       {
@@ -4633,7 +4703,7 @@
               "Ask what has to move into it first.",
               "Pour, then look again."
             ],
-            "kidTip": "There is only one space. Spend it on the pour that frees another.",
+            "kidTip": "Use the one space to make another space.",
             "audioPrompt": "Only one space left. Choose what goes into it carefully."
           },
           "guide": {
@@ -4647,8 +4717,8 @@
         "standards": [],
         "trajectoryLevel": "space-planner",
         "ageBand": [
-          6,
-          9
+          7,
+          12
         ]
       },
       {
@@ -4678,7 +4748,7 @@
               "Find a pour that empties one.",
               "Then use the space you made."
             ],
-            "kidTip": "You have to make space before you can use it. Look for a bottle that is nearly one colour already.",
+            "kidTip": "Find a bottle that is almost one colour. Finish it first.",
             "audioPrompt": "No empty bottle this time. Make one."
           },
           "guide": {
@@ -4692,8 +4762,8 @@
         "standards": [],
         "trajectoryLevel": "space-planner",
         "ageBand": [
-          6,
-          9
+          7,
+          12
         ]
       },
       {
@@ -4723,7 +4793,7 @@
               "See which bottle it is waiting on.",
               "Finish that one first."
             ],
-            "kidTip": "The cork comes off when the bottle it waits on holds one colour. Work out which one that is.",
+            "kidTip": "Finish the bottle that the cork is waiting for.",
             "audioPrompt": "One bottle is corked. Finish the bottle it is waiting on."
           },
           "guide": {
@@ -4737,8 +4807,8 @@
         "standards": [],
         "trajectoryLevel": "order-planner",
         "ageBand": [
-          6,
-          9
+          7,
+          12
         ]
       },
       {
@@ -4782,8 +4852,8 @@
         "standards": [],
         "trajectoryLevel": "order-planner",
         "ageBand": [
-          6,
-          9
+          7,
+          12
         ]
       },
       {
@@ -4827,8 +4897,8 @@
         "standards": [],
         "trajectoryLevel": "irreversible-mover",
         "ageBand": [
-          6,
-          9
+          8,
+          12
         ]
       },
       {
@@ -4858,7 +4928,7 @@
               "Plan before the first one.",
               "Undo costs you nothing."
             ],
-            "kidTip": "You have a couple of spare pours. Plan first and you will not need them.",
+            "kidTip": "Plan first, then pour. You have only a few extra pours.",
             "audioPrompt": "Watch your pours this time. You do not have many."
           },
           "guide": {
@@ -4872,8 +4942,8 @@
         "standards": [],
         "trajectoryLevel": "move-budgeter",
         "ageBand": [
-          6,
-          9
+          8,
+          12
         ]
       },
       {
@@ -4917,8 +4987,8 @@
         "standards": [],
         "trajectoryLevel": "move-budgeter",
         "ageBand": [
-          6,
-          9
+          8,
+          12
         ]
       },
       {
@@ -4968,7 +5038,7 @@
         "standards": [],
         "trajectoryLevel": "move-budgeter",
         "ageBand": [
-          6,
+          8,
           12
         ]
       },
@@ -4999,7 +5069,7 @@
               "You can always see the colour on top.",
               "Pour, and what was underneath comes into view."
             ],
-            "kidTip": "You cannot see the bottom yet. Work with the colours you can see, and find out the rest.",
+            "kidTip": "Start with the colours you can see.",
             "audioPrompt": "Some colours are covered. You can always see the top one."
           },
           "guide": {
@@ -5013,7 +5083,7 @@
         "standards": [],
         "trajectoryLevel": "hidden-state-reasoner",
         "ageBand": [
-          6,
+          8,
           12
         ]
       },
@@ -5044,7 +5114,7 @@
               "A plan made before you look may need changing.",
               "Undo costs nothing if a colour surprises you."
             ],
-            "kidTip": "Your first plan is a guess. Change it when a new colour appears.",
+            "kidTip": "When you see a new colour, plan again.",
             "audioPrompt": "Four colours, mostly covered. Pour to find out what is underneath."
           },
           "guide": {
@@ -5058,7 +5128,7 @@
         "standards": [],
         "trajectoryLevel": "hidden-state-reasoner",
         "ageBand": [
-          6,
+          8,
           12
         ]
       },
@@ -5090,7 +5160,7 @@
               "Find the run on top of the pouring bottle.",
               "Count the room in the bottle it pours into."
             ],
-            "kidTip": "The whole run of one colour moves together, as long as there is room for it.",
+            "kidTip": "The same colours on top move together, if there is room.",
             "audioPrompt": "Look before you pour. Which rack comes next?"
           },
           "guide": {
@@ -5104,7 +5174,7 @@
         "standards": [],
         "trajectoryLevel": "pour-predictor",
         "ageBand": [
-          6,
+          8,
           12
         ]
       },
@@ -5150,7 +5220,7 @@
         "standards": [],
         "trajectoryLevel": "pour-predictor",
         "ageBand": [
-          6,
+          8,
           12
         ]
       },
@@ -5181,7 +5251,7 @@
               "Only the next number will go on.",
               "Take apart what is in the wrong order first."
             ],
-            "kidTip": "The rule has changed: numbers no longer go on their own kind, they go on the number before them.",
+            "kidTip": "Each number goes on the one before it: 2 on 1, then 3 on 2.",
             "audioPrompt": "New rule. Numbers go in order now, not on their match."
           },
           "guide": {
@@ -5195,7 +5265,7 @@
         "standards": [],
         "trajectoryLevel": "order-builder",
         "ageBand": [
-          6,
+          8,
           12
         ]
       },
@@ -5224,7 +5294,7 @@
             "stepByStep": [
               "A finished bottle reads 4, 3, 2, 1 from the bottom.",
               "Only the next number down will go on.",
-              "The bottle you built yesterday is upside down today."
+              "Start with 4 at the bottom."
             ],
             "kidTip": "Same rule, other direction. Start with the biggest at the bottom.",
             "audioPrompt": "Backwards this time. Biggest at the bottom."
@@ -5240,7 +5310,7 @@
         "standards": [],
         "trajectoryLevel": "order-builder",
         "ageBand": [
-          6,
+          8,
           12
         ]
       },
@@ -5271,7 +5341,7 @@
               "A bottle may hold odds or evens, never both.",
               "The order inside a bottle does not matter here."
             ],
-            "kidTip": "You are not matching numbers now, you are matching a property. Ask: is it odd or even?",
+            "kidTip": "Look at the number. Is it odd or even?",
             "audioPrompt": "Odds with odds, evens with evens. The order inside does not matter."
           },
           "guide": {
@@ -5285,7 +5355,7 @@
         "standards": [],
         "trajectoryLevel": "parity-sorter",
         "ageBand": [
-          6,
+          7,
           12
         ]
       },
@@ -5316,7 +5386,7 @@
               "Bigger numbers underneath do not mean a bigger piece.",
               "Build from the smallest piece up."
             ],
-            "kidTip": "One third is smaller than one half, although three is bigger than two. Think about the piece, not the digits.",
+            "kidTip": "One third is smaller than one half. Think about the piece.",
             "audioPrompt": "Fractions now. Smallest piece at the bottom."
           },
           "guide": {
@@ -5330,7 +5400,7 @@
         "standards": [],
         "trajectoryLevel": "fraction-comparer",
         "ageBand": [
-          6,
+          9,
           12
         ]
       },
@@ -5375,7 +5445,7 @@
         "standards": [],
         "trajectoryLevel": "skip-counter",
         "ageBand": [
-          6,
+          9,
           12
         ]
       },
@@ -5420,7 +5490,7 @@
         "standards": [],
         "trajectoryLevel": "pattern-builder",
         "ageBand": [
-          6,
+          9,
           12
         ]
       },
@@ -5457,7 +5527,7 @@
               "A cork, a one-way bottle, a covered rack or a budget.",
               "Then sort it the way you always have."
             ],
-            "kidTip": "Every rack here plays by a different rule. Find out which one before you start pouring.",
+            "kidTip": "Find the special rule first. Then pour.",
             "audioPrompt": "Bigger racks now, and the rule changes every time. Look first."
           },
           "guide": {
@@ -5471,7 +5541,7 @@
         "standards": [],
         "trajectoryLevel": "independent-planner",
         "ageBand": [
-          6,
+          9,
           12
         ]
       },
@@ -5526,7 +5596,7 @@
         "standards": [],
         "trajectoryLevel": "independent-planner",
         "ageBand": [
-          6,
+          9,
           12
         ]
       }

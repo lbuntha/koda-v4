@@ -7,6 +7,7 @@ import * as predict from "./activities/PredictThePour";
 import { registerSkillVoice } from "../../lib/voiceClips";
 import audioManifest from "./audio/manifest.json";
 import voiceJson from "./voice.json";
+import { bottleVoiceLines } from "./internal/voiceLines";
 
 const info = describeSkill(manifestJson, lessonsJson);
 
@@ -22,6 +23,7 @@ registerSkillVoice(
 export const skill: Skill = {
   ...info,
   assets: [],
+  voiceLines: bottleVoiceLines,
   activities: {
     sort: {
       id: "sort",

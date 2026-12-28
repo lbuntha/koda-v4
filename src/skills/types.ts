@@ -79,7 +79,8 @@ export interface KodaSDK {
 
   /* Fire-and-forget feedback — safe to stay synchronous. */
   sound: {
-    play(type: SoundType): void;
+    /** `pour` may say how the pour goes, so it sounds like the one on screen. */
+    play(type: SoundType, shape?: import("../utils/audio").PourShape): void;
     /**
      * The device's mute preference, shared across every screen.
      *

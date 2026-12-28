@@ -1,7 +1,8 @@
 import { isSolvedRack, signature } from "./pour";
-import { minimumPours } from "./solve";
+import { DEAL_BUDGET, minimumPours } from "./solve";
 import { bottleDone, goalFor } from "./goal";
 import { topRun, type Bottle, type RackSpec } from "./types";
+import { adaptRange, type Pace } from "../../kit/round/pace";
 
 /**
  * Where a rack comes from, and why none of them can be impossible.
@@ -40,6 +41,9 @@ export const POOL: ReadonlyArray<readonly [number, number, number]> = [
   [77, 197, 219], [48, 116, 171], [120, 77, 219], [219, 77, 219], [171, 48, 140],
 ];
 
+/** What a child would call each of `POOL`: two from one family look like the same liquid. */
+const FAMILY = ["red", "orange", "green", "green", "green", "sky", "blue", "violet", "pink", "pink"] as const;
+
 /**
  * Far enough apart that no deal puts two blues side by side.
  *
@@ -64,10 +68,14 @@ export function drawPalette(k: number, next: () => number): number[] {
     const j = Math.floor(next() * (i + 1));
     [order[i], order[j]] = [order[j], order[i]];
   }
+  // One of each family: numbers alone let three greens onto one shelf.
   const picked: number[] = [];
+  const families = new Set<string>();
   for (const i of order) {
     if (picked.length >= k) break;
-    if (picked.every((j) => distance(POOL[i], POOL[j]) >= MIN_COLOUR_DISTANCE)) picked.push(i);
+    if (families.has(FAMILY[i]) || picked.some((j) => distance(POOL[i], POOL[j]) < MIN_COLOUR_DISTANCE)) continue;
+    picked.push(i);
+    families.add(FAMILY[i]);
   }
   // Relaxing beats failing: a deal must always be possible, even asking for
   // more colours than the spacing rule can supply.
@@ -161,6 +169,20 @@ export function dealRack(spec: RackSpec, seed: string): Deal {
   return { rack: dealt, hues, scramble: applied };
 }
 
+/**
+ * How hard question `index` should be, inside the lesson's own range.
+ *
+ * A round opens gently and then uses the whole range; two good answers bring
+ * the harder half, two misses the easier one. A child older than most who take
+ * the lesson starts in the harder half. In a race (`locked`) everyone gets the
+ * same.
+ */
+export function stepsFor(spec: RackSpec, index: number, { pace, older, locked }: { pace?: Pace; older?: boolean; locked?: boolean } = {}): [number, number] | undefined {
+  if (!spec.steps) return undefined;
+  const lean: Pace = locked || !pace ? (older && !locked ? 1 : index === 1 ? -1 : 0) : pace;
+  return adaptRange(spec.steps, lean);
+}
+
 /** How many earlier questions a rack is checked against for repeats. */
 const ROUND_MEMORY = 9;
 
@@ -185,11 +207,11 @@ const ROUND_MEMORY = 9;
  */
 const roundCache = new Map<string, Deal[]>();
 
-export function rackFor(spec: RackSpec, seed: string, index: number): Deal {
+export function rackFor(spec: RackSpec, seed: string, index: number, steps = spec.steps): Deal {
   // Built forward from question 1, never by recursion: asking each earlier
   // question to look up *its* predecessors makes the cost exponential in the
   // question number, which hung the suite outright.
-  const key = `${spec.id}:${seed}`;
+  const key = `${spec.id}:${seed}:${steps?.join("-") ?? ""}`;
   const round = roundCache.get(key) ?? [];
   if (!roundCache.has(key)) roundCache.set(key, round);
   if (roundCache.size > 64) { roundCache.clear(); roundCache.set(key, round); }
@@ -197,10 +219,10 @@ export function rackFor(spec: RackSpec, seed: string, index: number): Deal {
   const earlier = new Set<string>();
   const from = Math.max(1, index - ROUND_MEMORY);
   for (let i = from; i < index; i += 1) {
-    if (!round[i]) round[i] = dealOne(spec, seed, i, earlier);
+    if (!round[i]) round[i] = dealOne(spec, seed, i, earlier, steps);
     earlier.add(signature(round[i].rack));
   }
-  if (!round[index]) round[index] = dealOne(spec, seed, index, earlier);
+  if (!round[index]) round[index] = dealOne(spec, seed, index, earlier, steps);
   return round[index];
 }
 
@@ -213,7 +235,7 @@ export function rackFor(spec: RackSpec, seed: string, index: number): Deal {
  * the one to give up — a repeated puzzle is a disappointment, a finished or
  * unsolvable one is a broken question.
  */
-function dealOne(spec: RackSpec, seed: string, index: number, earlier: ReadonlySet<string>): Deal {
+function dealOne(spec: RackSpec, seed: string, index: number, earlier: ReadonlySet<string>, steps?: [number, number]): Deal {
   const goal = goalFor(spec);
   const finished = (deal: Deal) => isSolvedRack(deal.rack, goal);
   /**
@@ -225,15 +247,22 @@ function dealOne(spec: RackSpec, seed: string, index: number, earlier: ReadonlyS
     ? deal.rack.some((b) => b.seg.some((c, k) => k > 0 && c !== b.seg[k - 1]))
     : deal.rack.some((b) => b.seg.length > 0 && !bottleDone(goal, b));
   const playable = (deal: Deal) => !finished(deal) && deal.scramble >= 1
-    && (spec.scramble < 5 || mixed(deal))
-    && minimumPours(deal.rack, goal).moves !== null;
+    && (spec.scramble < 5 || mixed(deal));
 
+  /** How far a rack is from the difficulty asked for; 0 is inside it. */
+  const off = (moves: number) => (steps ? Math.max(steps[0] - moves, moves - steps[1], 0) : 0);
   let fallback: Deal | null = null;
+  let fallbackOff = Infinity;
   for (let attempt = 0; attempt <= 40; attempt += 1) {
     const deal = dealRack(spec, attempt === 0 ? `${seed}:${index}` : `${seed}:${index}:retry${attempt}`);
     if (!playable(deal)) continue;
-    if (!earlier.has(signature(deal.rack))) return deal;
-    fallback ??= deal;
+    const { moves } = minimumPours(deal.rack, goal, DEAL_BUDGET);
+    if (moves === null) continue;
+    const seen = earlier.has(signature(deal.rack));
+    if (!seen && off(moves) === 0) return deal;
+    // The closest in difficulty; a new rack always beats a repeated one.
+    const score = off(moves) + (seen ? 100 : 0);
+    if (score < fallbackOff) { fallback = deal; fallbackOff = score; }
   }
   // Every attempt repeated something, or none was playable. A repeat beats a
   // rack the child cannot play.

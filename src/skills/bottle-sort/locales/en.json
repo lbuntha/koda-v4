@@ -46,7 +46,8 @@
     },
     "noneEmpty": "Nothing is empty. Find the bottle you can clear first.",
     "free": "Bottle {n} is free. Use it for the colour that is in the way.",
-    "try": "Try pouring bottle {from} onto bottle {to}."
+    "try": "Pick up the glowing bottle. Then pour it into the next one that glows.",
+    "stuck": "This way is stuck. Tap Undo and try another pour."
   },
   "sorter": {
     "title": "Bottle Sort",
@@ -55,6 +56,8 @@
     "bottle": "Bottle {n}, holds {cap}. {contents}.",
     "hidden": "hidden",
     "emptyBottle": "Empty",
+    "challenge": "Try to finish in {target} pours. You used {count}.",
+    "preview": "Can take {n} layers.",
     "willPour": "{n} will pour.",
     "corkedUntil": "Corked until bottle {n} is finished.",
     "receivesOnly": "Receives only.",
@@ -65,8 +68,6 @@
     "noPoursMessage": "That path ran out. The rack is back as it was dealt.",
     "outOfTitle": "Out of pours",
     "outOfMessage": "You are out of pours. The rack is back as it was dealt.",
-    "stepped": "Stepped back.",
-    "dealt": "Back to the dealt rack.",
     "pours": "Pours: {poured} of {budget}",
     "undo": "Undo",
     "startOver": "Start over"
@@ -77,7 +78,6 @@
     "move": "bottle {from} into bottle {to}",
     "then": "{a}, then {b}",
     "prompt": "Pour {moves}. Which rack comes next?",
-    "now": "Now",
     "choice": "Choice {n}. {rack}",
     "bottleLine": "bottle {n}: {contents}",
     "empty": "empty",
@@ -87,9 +87,16 @@
     "wrongMessage": "Look again at how many move, and how much room there is.",
     "tipOne": "A pour moves the whole top run, not one layer.",
     "tipTwo": "Picture the first pour completely; the second pour starts from that new rack.",
-    "onTop": "Bottle {n} has {count} {name} on top.",
+    "onTop": "Look at the top of bottle {n}. How many are the same colour?",
     "roomOne": "Count the room in bottle {n}, then move as many as fit.",
-    "roomTwo": "Build the first result, then follow the second instruction from that rack."
+    "roomTwo": "Build the first result, then follow the second instruction from that rack.",
+    "look": "Look at bottle {n}",
+    "together": {
+      "from": "Look together. Tap the bottle that pours. How many are on top?",
+      "to": "Tap the bottle it goes into. How much room is there?",
+      "next": "Now the second pour. Tap the glowing bottle.",
+      "done": "You looked at every pour. Now pick the picture."
+    }
   },
   "reactions": {
     "correct": {
@@ -105,5 +112,12 @@
       "2": "Nearly. Think about which bottle to empty first.",
       "3": "Have another go."
     }
+  },
+  "together": {
+    "label": "Do it with Koda",
+    "start": "Let's do it together. Tap the glowing bottle.",
+    "from": "Tap the glowing bottle.",
+    "to": "Now pour it into the glowing bottle.",
+    "done": "Great. Now you finish it."
   }
 }

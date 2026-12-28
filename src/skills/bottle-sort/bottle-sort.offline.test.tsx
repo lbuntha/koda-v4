@@ -89,10 +89,12 @@ describe("with the network gone", () => {
 
     fireEvent.click(h.screen.getByRole("button", { name: new RegExp(`^Bottle ${refused.from + 1},`) }));
     fireEvent.click(h.screen.getByRole("button", { name: new RegExp(`^Bottle ${refused.to + 1},`) }));
+    // A refusal is a shake and a sound: told to a screen reader, never a message box.
+    await waitFor(() => expect(h.screen.getByRole("status").textContent).toBeTruthy());
+    expect(h.screen.queryByText(/Not yet/)).toBeNull();
+    fireEvent.click(h.screen.getByRole("button", { name: /read|listen|hear/i }));
     await waitFor(() => expect(h.koda.count("speech.say")).toBeGreaterThan(0));
 
-    // The refusal is on screen even though nothing has been said yet...
-    await waitFor(() => expect(h.screen.getByText(/Not yet/)).toBeTruthy());
     // ...and a real pour still lands, with the speech still hanging.
     const move = legal[0];
     fireEvent.click(h.screen.getByRole("button", { name: new RegExp(`^Bottle ${move.from + 1},`) }));

@@ -51,6 +51,11 @@ export interface RackSpec {
   caps?: number[];
   /** Legal pours applied to a solved rack. The solution is at most this long. */
   scramble: number;
+  /**
+   * How hard: the fewest pours that finish the rack, from the lesson's easiest
+   * question to its hardest. Rises through the course; `racks.ts` deals inside it.
+   */
+  steps?: [number, number];
   /** Index of a bottle that receives but never pours. */
   oneWay?: number;
   /** `{ tube }` is corked until `{ on }` is finished. */

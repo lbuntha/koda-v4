@@ -203,7 +203,7 @@
             "Decide which bottle you can empty first.",
             "Pour, then look again."
           ],
-          "kidTip": "Think about which bottle you want to empty, not just which pour is possible.",
+          "kidTip": "Choose one bottle to empty first.",
           "audioPrompt": "Three colours now. Look at the whole rack before you pour."
         },
         "guide": {
@@ -478,7 +478,7 @@
             "Decide which bottle you can empty first.",
             "Pour, then look again."
           ],
-          "kidTip": "One more colour means one more thing to keep track of. Empty a bottle before you fill one.",
+          "kidTip": "Empty one bottle before you fill another.",
           "audioPrompt": "Four colours now. Keep one bottle free if you can."
         },
         "guide": {
@@ -492,8 +492,8 @@
       "standards": [],
       "trajectoryLevel": "colour-grower",
       "ageBand": [
-        6,
-        9
+        7,
+        12
       ]
     },
     {
@@ -523,7 +523,7 @@
             "A taller bottle takes a longer run.",
             "Pour, then look again."
           ],
-          "kidTip": "These bottles hold five. A run of five can move in one pour.",
+          "kidTip": "These bottles hold five. Count the space first.",
           "audioPrompt": "Taller bottles. They hold five now, not four."
         },
         "guide": {
@@ -537,8 +537,8 @@
       "standards": [],
       "trajectoryLevel": "capacity-grower",
       "ageBand": [
-        6,
-        9
+        7,
+        12
       ]
     },
     {
@@ -568,7 +568,7 @@
             "Ask what has to move into it first.",
             "Pour, then look again."
           ],
-          "kidTip": "There is only one space. Spend it on the pour that frees another.",
+          "kidTip": "Use the one space to make another space.",
           "audioPrompt": "Only one space left. Choose what goes into it carefully."
         },
         "guide": {
@@ -582,8 +582,8 @@
       "standards": [],
       "trajectoryLevel": "space-planner",
       "ageBand": [
-        6,
-        9
+        7,
+        12
       ]
     },
     {
@@ -613,7 +613,7 @@
             "Find a pour that empties one.",
             "Then use the space you made."
           ],
-          "kidTip": "You have to make space before you can use it. Look for a bottle that is nearly one colour already.",
+          "kidTip": "Find a bottle that is almost one colour. Finish it first.",
           "audioPrompt": "No empty bottle this time. Make one."
         },
         "guide": {
@@ -627,8 +627,8 @@
       "standards": [],
       "trajectoryLevel": "space-planner",
       "ageBand": [
-        6,
-        9
+        7,
+        12
       ]
     },
     {
@@ -658,7 +658,7 @@
             "See which bottle it is waiting on.",
             "Finish that one first."
           ],
-          "kidTip": "The cork comes off when the bottle it waits on holds one colour. Work out which one that is.",
+          "kidTip": "Finish the bottle that the cork is waiting for.",
           "audioPrompt": "One bottle is corked. Finish the bottle it is waiting on."
         },
         "guide": {
@@ -672,8 +672,8 @@
       "standards": [],
       "trajectoryLevel": "order-planner",
       "ageBand": [
-        6,
-        9
+        7,
+        12
       ]
     },
     {
@@ -717,8 +717,8 @@
       "standards": [],
       "trajectoryLevel": "order-planner",
       "ageBand": [
-        6,
-        9
+        7,
+        12
       ]
     },
     {
@@ -762,8 +762,8 @@
       "standards": [],
       "trajectoryLevel": "irreversible-mover",
       "ageBand": [
-        6,
-        9
+        8,
+        12
       ]
     },
     {
@@ -793,7 +793,7 @@
             "Plan before the first one.",
             "Undo costs you nothing."
           ],
-          "kidTip": "You have a couple of spare pours. Plan first and you will not need them.",
+          "kidTip": "Plan first, then pour. You have only a few extra pours.",
           "audioPrompt": "Watch your pours this time. You do not have many."
         },
         "guide": {
@@ -807,8 +807,8 @@
       "standards": [],
       "trajectoryLevel": "move-budgeter",
       "ageBand": [
-        6,
-        9
+        8,
+        12
       ]
     },
     {
@@ -852,8 +852,8 @@
       "standards": [],
       "trajectoryLevel": "move-budgeter",
       "ageBand": [
-        6,
-        9
+        8,
+        12
       ]
     },
     {
@@ -903,7 +903,7 @@
       "standards": [],
       "trajectoryLevel": "move-budgeter",
       "ageBand": [
-        6,
+        8,
         12
       ]
     },
@@ -934,7 +934,7 @@
             "You can always see the colour on top.",
             "Pour, and what was underneath comes into view."
           ],
-          "kidTip": "You cannot see the bottom yet. Work with the colours you can see, and find out the rest.",
+          "kidTip": "Start with the colours you can see.",
           "audioPrompt": "Some colours are covered. You can always see the top one."
         },
         "guide": {
@@ -948,7 +948,7 @@
       "standards": [],
       "trajectoryLevel": "hidden-state-reasoner",
       "ageBand": [
-        6,
+        8,
         12
       ]
     },
@@ -979,7 +979,7 @@
             "A plan made before you look may need changing.",
             "Undo costs nothing if a colour surprises you."
           ],
-          "kidTip": "Your first plan is a guess. Change it when a new colour appears.",
+          "kidTip": "When you see a new colour, plan again.",
           "audioPrompt": "Four colours, mostly covered. Pour to find out what is underneath."
         },
         "guide": {
@@ -993,7 +993,7 @@
       "standards": [],
       "trajectoryLevel": "hidden-state-reasoner",
       "ageBand": [
-        6,
+        8,
         12
       ]
     },
@@ -1025,7 +1025,7 @@
             "Find the run on top of the pouring bottle.",
             "Count the room in the bottle it pours into."
           ],
-          "kidTip": "The whole run of one colour moves together, as long as there is room for it.",
+          "kidTip": "The same colours on top move together, if there is room.",
           "audioPrompt": "Look before you pour. Which rack comes next?"
         },
         "guide": {
@@ -1039,7 +1039,7 @@
       "standards": [],
       "trajectoryLevel": "pour-predictor",
       "ageBand": [
-        6,
+        8,
         12
       ]
     },
@@ -1085,7 +1085,7 @@
       "standards": [],
       "trajectoryLevel": "pour-predictor",
       "ageBand": [
-        6,
+        8,
         12
       ]
     },
@@ -1116,7 +1116,7 @@
             "Only the next number will go on.",
             "Take apart what is in the wrong order first."
           ],
-          "kidTip": "The rule has changed: numbers no longer go on their own kind, they go on the number before them.",
+          "kidTip": "Each number goes on the one before it: 2 on 1, then 3 on 2.",
           "audioPrompt": "New rule. Numbers go in order now, not on their match."
         },
         "guide": {
@@ -1130,7 +1130,7 @@
       "standards": [],
       "trajectoryLevel": "order-builder",
       "ageBand": [
-        6,
+        8,
         12
       ]
     },
@@ -1159,7 +1159,7 @@
           "stepByStep": [
             "A finished bottle reads 4, 3, 2, 1 from the bottom.",
             "Only the next number down will go on.",
-            "The bottle you built yesterday is upside down today."
+            "Start with 4 at the bottom."
           ],
           "kidTip": "Same rule, other direction. Start with the biggest at the bottom.",
           "audioPrompt": "Backwards this time. Biggest at the bottom."
@@ -1175,7 +1175,7 @@
       "standards": [],
       "trajectoryLevel": "order-builder",
       "ageBand": [
-        6,
+        8,
         12
       ]
     },
@@ -1206,7 +1206,7 @@
             "A bottle may hold odds or evens, never both.",
             "The order inside a bottle does not matter here."
           ],
-          "kidTip": "You are not matching numbers now, you are matching a property. Ask: is it odd or even?",
+          "kidTip": "Look at the number. Is it odd or even?",
           "audioPrompt": "Odds with odds, evens with evens. The order inside does not matter."
         },
         "guide": {
@@ -1220,7 +1220,7 @@
       "standards": [],
       "trajectoryLevel": "parity-sorter",
       "ageBand": [
-        6,
+        7,
         12
       ]
     },
@@ -1251,7 +1251,7 @@
             "Bigger numbers underneath do not mean a bigger piece.",
             "Build from the smallest piece up."
           ],
-          "kidTip": "One third is smaller than one half, although three is bigger than two. Think about the piece, not the digits.",
+          "kidTip": "One third is smaller than one half. Think about the piece.",
           "audioPrompt": "Fractions now. Smallest piece at the bottom."
         },
         "guide": {
@@ -1265,7 +1265,7 @@
       "standards": [],
       "trajectoryLevel": "fraction-comparer",
       "ageBand": [
-        6,
+        9,
         12
       ]
     },
@@ -1310,7 +1310,7 @@
       "standards": [],
       "trajectoryLevel": "skip-counter",
       "ageBand": [
-        6,
+        9,
         12
       ]
     },
@@ -1355,7 +1355,7 @@
       "standards": [],
       "trajectoryLevel": "pattern-builder",
       "ageBand": [
-        6,
+        9,
         12
       ]
     },
@@ -1392,7 +1392,7 @@
             "A cork, a one-way bottle, a covered rack or a budget.",
             "Then sort it the way you always have."
           ],
-          "kidTip": "Every rack here plays by a different rule. Find out which one before you start pouring.",
+          "kidTip": "Find the special rule first. Then pour.",
           "audioPrompt": "Bigger racks now, and the rule changes every time. Look first."
         },
         "guide": {
@@ -1406,7 +1406,7 @@
       "standards": [],
       "trajectoryLevel": "independent-planner",
       "ageBand": [
-        6,
+        9,
         12
       ]
     },
@@ -1461,7 +1461,7 @@
       "standards": [],
       "trajectoryLevel": "independent-planner",
       "ageBand": [
-        6,
+        9,
         12
       ]
     }
