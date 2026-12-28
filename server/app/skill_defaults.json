@@ -13518,6 +13518,921 @@
     ]
   },
   {
+    "id": "cube-play",
+    "name": "Cube Academy",
+    "version": "0.2.0",
+    "description": "Learn to solve a 3D cube, practise turn sequences and race the machine.",
+    "category": "core",
+    "author": "Koda Learning Lab",
+    "iconName": "Box",
+    "tagline": "Think ahead, twist and match.",
+    "thumbnail": "/skills/cube-play/thumbnail.png",
+    "status": "draft",
+    "audience": {
+      "ages": [
+        6,
+        12
+      ],
+      "category": "logic-and-planning"
+    },
+    "topics": [
+      "logic",
+      "shapes"
+    ],
+    "teaches": [
+      "cube-first-turn",
+      "cube-turn-pair",
+      "cube-cube-challenge",
+      "cube-cross",
+      "cube-corners",
+      "cube-middle",
+      "cube-edges",
+      "cube-sune",
+      "cube-swap",
+      "cube-full-solve"
+    ],
+    "requires": [],
+    "features": [
+      {
+        "id": "audio_speech",
+        "name": "Spoken voice",
+        "description": "Reads each question aloud, speaks along as the child works, and speaks every hint. Turn off for a silent lesson.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "sound_chimes",
+        "name": "Sound chimes",
+        "description": "Short sounds for taps, right answers and a finished round.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "haptic_feedback",
+        "name": "Haptic vibration",
+        "description": "A small vibration with taps and answers, on phones that support it.",
+        "isEnabled": true,
+        "tag": "Haptic"
+      },
+      {
+        "id": "guide_coach",
+        "name": "Smart guide",
+        "description": "Lets the Smart guide speak up on its own when a child stalls or drops the technique. Off, it waits to be asked: the Hint button opens the same guide.",
+        "isEnabled": false,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "guide_voice",
+        "name": "Smart guide voice",
+        "description": "Reads each step of the Smart guide aloud as it appears. Off, the child reads it without hearing it.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is \"Free lessons\" on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
+      },
+      {
+        "id": "swipe_turns",
+        "name": "Swipe to twist",
+        "description": "Turn layers by swiping edge tiles. The face buttons always work.",
+        "isEnabled": true,
+        "tag": "Input"
+      },
+      {
+        "id": "machine_demo",
+        "name": "Machine demonstrations",
+        "description": "Show automatic solutions outside timed challenges.",
+        "isEnabled": true,
+        "tag": "Support"
+      }
+    ],
+    "settings": {
+      "speechRate": 1,
+      "coachMode": "once",
+      "coachIdleSeconds": 15,
+      "coachPatience": "normal",
+      "hapticIntensity": "crisp",
+      "freeLessons": 5,
+      "swipeDistance": 18,
+      "raceTurnMs": 1500
+    },
+    "settingsSchema": [
+      {
+        "key": "speechRate",
+        "label": "Speech rate",
+        "help": "How fast Koda speaks questions, counting and hints.",
+        "type": "number",
+        "min": 0.5,
+        "max": 2,
+        "step": 0.05,
+        "unit": "x"
+      },
+      {
+        "key": "coachMode",
+        "label": "Smart guide hints",
+        "help": "Once, after idle: one hint per question, only after the child has done nothing for the idle time below; more help only when they press Hint. Keep helping: the guide keeps stepping in and gets more specific while the child is stuck.",
+        "type": "choice",
+        "options": [
+          {
+            "value": "once",
+            "label": "Once, after idle"
+          },
+          {
+            "value": "ladder",
+            "label": "Keep helping"
+          }
+        ]
+      },
+      {
+        "key": "coachIdleSeconds",
+        "label": "Idle time before a hint",
+        "help": "Seconds with no taps before the one hint appears. Only used by \"Once, after idle\".",
+        "type": "number",
+        "min": 3,
+        "max": 120,
+        "step": 1,
+        "unit": "s"
+      },
+      {
+        "key": "coachPatience",
+        "label": "Smart guide patience",
+        "help": "How long a child is left to think before the Smart guide steps in, when it keeps helping. Relaxed waits about eleven seconds, Quick about four. Not used by \"Once, after idle\".",
+        "type": "choice",
+        "options": [
+          {
+            "value": "relaxed",
+            "label": "Relaxed"
+          },
+          {
+            "value": "normal",
+            "label": "Normal"
+          },
+          {
+            "value": "quick",
+            "label": "Quick"
+          }
+        ]
+      },
+      {
+        "key": "hapticIntensity",
+        "label": "Haptic intensity",
+        "help": "Strength of the vibration on each tap.",
+        "type": "choice",
+        "options": [
+          {
+            "value": "subtle",
+            "label": "Subtle"
+          },
+          {
+            "value": "crisp",
+            "label": "Crisp"
+          },
+          {
+            "value": "strong",
+            "label": "Strong"
+          }
+        ]
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while \"Charge for later lessons\" is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
+      },
+      {
+        "key": "swipeDistance",
+        "label": "Swipe distance",
+        "help": "Distance a finger travels before a layer turns.",
+        "type": "number",
+        "min": 8,
+        "max": 44,
+        "step": 2,
+        "unit": "px"
+      },
+      {
+        "key": "raceTurnMs",
+        "label": "Machine turn time",
+        "help": "Time allowed for each machine turn in a race. Increase for an easier race.",
+        "type": "number",
+        "min": 250,
+        "max": 5000,
+        "step": 250,
+        "unit": "ms"
+      }
+    ],
+    "lessons": [
+      {
+        "id": "first-turn",
+        "title": "One Turn",
+        "concept": "Undo one turn to fix the cube.",
+        "conceptKey": "cube-first-turn",
+        "requires": [],
+        "activity": "cube-play/twist",
+        "params": {
+          "level": 1,
+          "question": {
+            "depth": 1,
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "cube_twist",
+            "tier": "beginner",
+            "difficultyColor": "cyan",
+            "category": "Thinking",
+            "shortDesc": "One Turn",
+            "targetObjective": "Make each face one colour.",
+            "stepByStep": [
+              "Drag the cube to look around.",
+              "Choose a face by its centre colour.",
+              "Use an arrow to turn that face."
+            ],
+            "kidTip": "The centre of each face stays in place.",
+            "audioPrompt": "Make each face one colour."
+          },
+          "guide": {
+            "enabled": true,
+            "startMs": 7000,
+            "betweenMs": 5000
+          }
+        },
+        "difficulty": "Easy",
+        "iconName": "box",
+        "iconTone": "cyan",
+        "pedagogyTip": "Trace the mixed rows back to their centre colours.",
+        "standards": [],
+        "trajectoryLevel": "cube-first-turn",
+        "ageBand": [
+          6,
+          12
+        ]
+      },
+      {
+        "id": "turn-pair",
+        "title": "Two Turns",
+        "concept": "Undo two turns, last one first.",
+        "conceptKey": "cube-turn-pair",
+        "requires": [],
+        "activity": "cube-play/twist",
+        "params": {
+          "level": 2,
+          "question": {
+            "depth": 2,
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "cube_twist",
+            "tier": "intermediate",
+            "difficultyColor": "cyan",
+            "category": "Thinking",
+            "shortDesc": "Two Turns",
+            "targetObjective": "Make each face one colour.",
+            "stepByStep": [
+              "Drag the cube to look around.",
+              "Choose a face by its centre colour.",
+              "Use an arrow to turn that face."
+            ],
+            "kidTip": "The centre of each face stays in place.",
+            "audioPrompt": "Make each face one colour."
+          },
+          "guide": {
+            "enabled": true,
+            "startMs": 7000,
+            "betweenMs": 5000
+          }
+        },
+        "difficulty": "Medium",
+        "iconName": "box",
+        "iconTone": "cyan",
+        "pedagogyTip": "Trace the mixed rows back to their centre colours.",
+        "standards": [],
+        "trajectoryLevel": "cube-turn-pair",
+        "ageBand": [
+          6,
+          12
+        ]
+      },
+      {
+        "id": "cube-challenge",
+        "title": "Five Turns",
+        "concept": "Undo five turns, last one first.",
+        "conceptKey": "cube-cube-challenge",
+        "requires": [],
+        "activity": "cube-play/twist",
+        "params": {
+          "level": 3,
+          "question": {
+            "depth": 5,
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "cube_twist",
+            "tier": "advanced",
+            "difficultyColor": "cyan",
+            "category": "Thinking",
+            "shortDesc": "Five Turns",
+            "targetObjective": "Make each face one colour.",
+            "stepByStep": [
+              "Drag the cube to look around.",
+              "Choose a face by its centre colour.",
+              "Use an arrow to turn that face."
+            ],
+            "kidTip": "The centre of each face stays in place.",
+            "audioPrompt": "Make each face one colour."
+          },
+          "guide": {
+            "enabled": true,
+            "startMs": 7000,
+            "betweenMs": 5000
+          }
+        },
+        "difficulty": "Hard",
+        "iconName": "box",
+        "iconTone": "cyan",
+        "pedagogyTip": "Trace the mixed rows back to their centre colours.",
+        "standards": [],
+        "trajectoryLevel": "cube-cube-challenge",
+        "ageBand": [
+          6,
+          12
+        ]
+      },
+      {
+        "id": "practice-cube",
+        "title": "Practice: 3D Cube Play",
+        "concept": "Fix three mixed cubes by yourself.",
+        "conceptKey": "cube-cube-challenge",
+        "requires": [],
+        "activity": "cube-play/twist",
+        "params": {
+          "level": 4,
+          "question": {
+            "practice": true,
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "cube_twist",
+            "tier": "advanced",
+            "difficultyColor": "cyan",
+            "category": "Thinking",
+            "shortDesc": "Three mixed puzzles",
+            "targetObjective": "Make each face one colour.",
+            "stepByStep": [
+              "Drag the cube to look around.",
+              "Choose a face by its centre colour.",
+              "Use an arrow to turn that face."
+            ],
+            "kidTip": "Take your time.",
+            "audioPrompt": ""
+          }
+        },
+        "difficulty": "Hard",
+        "iconName": "box",
+        "iconTone": "cyan",
+        "pedagogyTip": "Plan each sequence without hints.",
+        "standards": [],
+        "trajectoryLevel": "cube-cube-challenge",
+        "ageBand": [
+          6,
+          12
+        ]
+      },
+      {
+        "id": "cross",
+        "title": "Build the White Cross",
+        "concept": "Bring the four white edges around the white centre.",
+        "conceptKey": "cube-cross",
+        "requires": [],
+        "activity": "cube-play/twist",
+        "params": {
+          "level": 5,
+          "question": {
+            "questionsPerRound": 2,
+            "technique": 0
+          },
+          "play": {
+            "mode": "cube_twist",
+            "tier": "advanced",
+            "difficultyColor": "cyan",
+            "category": "Thinking",
+            "shortDesc": "Build the White Cross",
+            "targetObjective": "Make each face one colour.",
+            "stepByStep": [
+              "Find the four white edges. Line up their other colours with the side centres.",
+              "Use the centre colours to follow the turns.",
+              "Check all six sides after the last turn."
+            ],
+            "kidTip": "Find the four white edges. Line up their other colours with the side centres.",
+            "audioPrompt": "Find the four white edges. Line up their other colours with the side centres."
+          },
+          "guide": {
+            "enabled": true,
+            "startMs": 7000,
+            "betweenMs": 5000
+          }
+        },
+        "difficulty": "Hard",
+        "iconName": "box",
+        "iconTone": "cyan",
+        "pedagogyTip": "Find the four white edges. Line up their other colours with the side centres.",
+        "standards": [],
+        "trajectoryLevel": "cube-cross",
+        "ageBand": [
+          8,
+          12
+        ]
+      },
+      {
+        "id": "corners",
+        "title": "Insert a Corner",
+        "concept": "Put a white corner in its place.",
+        "conceptKey": "cube-corners",
+        "requires": [],
+        "activity": "cube-play/twist",
+        "params": {
+          "level": 6,
+          "question": {
+            "questionsPerRound": 2,
+            "technique": 1
+          },
+          "play": {
+            "mode": "cube_twist",
+            "tier": "advanced",
+            "difficultyColor": "cyan",
+            "category": "Thinking",
+            "shortDesc": "Insert a Corner",
+            "targetObjective": "Make each face one colour.",
+            "stepByStep": [
+              "Watch the white, blue and red corner. Open the right side, move the bottom, then restore the side.",
+              "Use the centre colours to follow the turns.",
+              "Check all six sides after the last turn."
+            ],
+            "kidTip": "Watch the white, blue and red corner. Open the right side, move the bottom, then restore the side.",
+            "audioPrompt": "Watch the white, blue and red corner. Open the right side, move the bottom, then restore the side."
+          },
+          "guide": {
+            "enabled": true,
+            "startMs": 7000,
+            "betweenMs": 5000
+          }
+        },
+        "difficulty": "Hard",
+        "iconName": "box",
+        "iconTone": "cyan",
+        "pedagogyTip": "Watch the white, blue and red corner. Open the right side, move the bottom, then restore the side.",
+        "standards": [],
+        "trajectoryLevel": "cube-corners",
+        "ageBand": [
+          8,
+          12
+        ]
+      },
+      {
+        "id": "middle",
+        "title": "Fill the Middle Layer",
+        "concept": "Put an edge between two side colours.",
+        "conceptKey": "cube-middle",
+        "requires": [],
+        "activity": "cube-play/twist",
+        "params": {
+          "level": 7,
+          "question": {
+            "questionsPerRound": 2,
+            "technique": 2
+          },
+          "play": {
+            "mode": "cube_twist",
+            "tier": "advanced",
+            "difficultyColor": "cyan",
+            "category": "Thinking",
+            "shortDesc": "Fill the Middle Layer",
+            "targetObjective": "Make each face one colour.",
+            "stepByStep": [
+              "Keep purple on the bottom. Move the top edge into the gap between blue and red.",
+              "Use the centre colours to follow the turns.",
+              "Check all six sides after the last turn."
+            ],
+            "kidTip": "Keep purple on the bottom. Move the top edge into the gap between blue and red.",
+            "audioPrompt": "Keep purple on the bottom. Move the top edge into the gap between blue and red."
+          },
+          "guide": {
+            "enabled": true,
+            "startMs": 7000,
+            "betweenMs": 5000
+          }
+        },
+        "difficulty": "Hard",
+        "iconName": "box",
+        "iconTone": "cyan",
+        "pedagogyTip": "Keep purple on the bottom. Move the top edge into the gap between blue and red.",
+        "standards": [],
+        "trajectoryLevel": "cube-middle",
+        "ageBand": [
+          8,
+          12
+        ]
+      },
+      {
+        "id": "edges",
+        "title": "Turn the Last Edges Up",
+        "concept": "Make a white cross on the last face.",
+        "conceptKey": "cube-edges",
+        "requires": [],
+        "activity": "cube-play/twist",
+        "params": {
+          "level": 8,
+          "question": {
+            "questionsPerRound": 2,
+            "technique": 3
+          },
+          "play": {
+            "mode": "cube_twist",
+            "tier": "advanced",
+            "difficultyColor": "cyan",
+            "category": "Thinking",
+            "shortDesc": "Turn the Last Edges Up",
+            "targetObjective": "Make each face one colour.",
+            "stepByStep": [
+              "Look for the white line on top. Open the front, turn the right and top, then close the front.",
+              "Use the centre colours to follow the turns.",
+              "Check all six sides after the last turn."
+            ],
+            "kidTip": "Look for the white line on top. Open the front, turn the right and top, then close the front.",
+            "audioPrompt": "Look for the white line on top. Open the front, turn the right and top, then close the front."
+          },
+          "guide": {
+            "enabled": true,
+            "startMs": 7000,
+            "betweenMs": 5000
+          }
+        },
+        "difficulty": "Hard",
+        "iconName": "box",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look for the white line on top. Open the front, turn the right and top, then close the front.",
+        "standards": [],
+        "trajectoryLevel": "cube-edges",
+        "ageBand": [
+          8,
+          12
+        ]
+      },
+      {
+        "id": "sune",
+        "title": "Turn the Last Corners Up",
+        "concept": "Make the whole last face white.",
+        "conceptKey": "cube-sune",
+        "requires": [],
+        "activity": "cube-play/twist",
+        "params": {
+          "level": 9,
+          "question": {
+            "questionsPerRound": 2,
+            "technique": 4
+          },
+          "play": {
+            "mode": "cube_twist",
+            "tier": "advanced",
+            "difficultyColor": "cyan",
+            "category": "Thinking",
+            "shortDesc": "Turn the Last Corners Up",
+            "targetObjective": "Make each face one colour.",
+            "stepByStep": [
+              "Find the one white corner facing up. Hold the white cross on top while turning the other corners.",
+              "Use the centre colours to follow the turns.",
+              "Check all six sides after the last turn."
+            ],
+            "kidTip": "Find the one white corner facing up. Hold the white cross on top while turning the other corners.",
+            "audioPrompt": "Find the one white corner facing up. Hold the white cross on top while turning the other corners."
+          },
+          "guide": {
+            "enabled": true,
+            "startMs": 7000,
+            "betweenMs": 5000
+          }
+        },
+        "difficulty": "Hard",
+        "iconName": "box",
+        "iconTone": "cyan",
+        "pedagogyTip": "Find the one white corner facing up. Hold the white cross on top while turning the other corners.",
+        "standards": [],
+        "trajectoryLevel": "cube-sune",
+        "ageBand": [
+          8,
+          12
+        ]
+      },
+      {
+        "id": "swap",
+        "title": "Swap the Last Pieces",
+        "concept": "Move the last pieces to finish the cube.",
+        "conceptKey": "cube-swap",
+        "requires": [],
+        "activity": "cube-play/twist",
+        "params": {
+          "level": 10,
+          "question": {
+            "questionsPerRound": 2,
+            "technique": 5
+          },
+          "play": {
+            "mode": "cube_twist",
+            "tier": "advanced",
+            "difficultyColor": "cyan",
+            "category": "Thinking",
+            "shortDesc": "Swap the Last Pieces",
+            "targetObjective": "Make each face one colour.",
+            "stepByStep": [
+              "The top is already white. Check the side colours for two corners and two edges that need to trade places.",
+              "Use the centre colours to follow the turns.",
+              "Check all six sides after the last turn."
+            ],
+            "kidTip": "The top is already white. Check the side colours for two corners and two edges that need to trade places.",
+            "audioPrompt": "The top is already white. Check the side colours for two corners and two edges that need to trade places."
+          },
+          "guide": {
+            "enabled": true,
+            "startMs": 7000,
+            "betweenMs": 5000
+          }
+        },
+        "difficulty": "Hard",
+        "iconName": "box",
+        "iconTone": "cyan",
+        "pedagogyTip": "The top is already white. Check the side colours for two corners and two edges that need to trade places.",
+        "standards": [],
+        "trajectoryLevel": "cube-swap",
+        "ageBand": [
+          8,
+          12
+        ]
+      },
+      {
+        "id": "practice-layers",
+        "title": "Practice: Layer Skills",
+        "concept": "Solve six positions by yourself.",
+        "conceptKey": "cube-swap",
+        "requires": [],
+        "activity": "cube-play/twist",
+        "params": {
+          "level": 11,
+          "question": {
+            "questionsPerRound": 6,
+            "practice": true,
+            "mixed": [
+              2,
+              0,
+              4,
+              1,
+              5,
+              3
+            ]
+          },
+          "play": {
+            "mode": "cube_twist",
+            "tier": "advanced",
+            "difficultyColor": "cyan",
+            "category": "Thinking",
+            "shortDesc": "Practice: Layer Skills",
+            "targetObjective": "Make each face one colour.",
+            "stepByStep": [
+              "Look for the pieces that need to move.",
+              "Use the centre colours to follow the turns.",
+              "Check all six sides after the last turn."
+            ],
+            "kidTip": "Look at each cube. Remember the turns that fix it.",
+            "audioPrompt": ""
+          }
+        },
+        "difficulty": "Hard",
+        "iconName": "box",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look at each cube. Remember the turns that fix it.",
+        "standards": [],
+        "trajectoryLevel": "cube-swap",
+        "ageBand": [
+          8,
+          12
+        ]
+      },
+      {
+        "id": "full-solve",
+        "title": "Full Scramble",
+        "concept": "Solve a fully mixed cube.",
+        "conceptKey": "cube-full-solve",
+        "requires": [],
+        "activity": "cube-play/challenge",
+        "params": {
+          "level": 12,
+          "question": {
+            "questionsPerRound": 1,
+            "mode": "free",
+            "depth": 25
+          },
+          "play": {
+            "mode": "cube_free",
+            "tier": "advanced",
+            "difficultyColor": "cyan",
+            "category": "Thinking",
+            "shortDesc": "Full Scramble",
+            "targetObjective": "Make each face one colour.",
+            "stepByStep": [
+              "Find four matching edges.",
+              "Complete the corners and middle layer.",
+              "Turn and swap the last pieces."
+            ],
+            "kidTip": "Start with a cross, then work layer by layer.",
+            "audioPrompt": "Start with a cross, then work layer by layer."
+          }
+        },
+        "difficulty": "Hard",
+        "iconName": "box",
+        "iconTone": "cyan",
+        "pedagogyTip": "Start with a cross, then work layer by layer.",
+        "standards": [],
+        "trajectoryLevel": "cube-full-solve",
+        "ageBand": [
+          8,
+          12
+        ]
+      },
+      {
+        "id": "speed-3",
+        "title": "Practice: Speed Challenge",
+        "concept": "Fix a short mix as fast as you can.",
+        "conceptKey": "cube-full-solve",
+        "requires": [],
+        "activity": "cube-play/challenge",
+        "params": {
+          "level": 13,
+          "question": {
+            "questionsPerRound": 3,
+            "mode": "speed",
+            "depth": 3,
+            "practice": true
+          },
+          "play": {
+            "mode": "cube_speed",
+            "tier": "advanced",
+            "difficultyColor": "cyan",
+            "category": "Thinking",
+            "shortDesc": "Speed Challenge",
+            "targetObjective": "Make each face one colour.",
+            "stepByStep": [
+              "Inspect the cube.",
+              "Press Start when ready.",
+              "Solve all six faces to stop the clock."
+            ],
+            "kidTip": "Look first, then turn. Solve all six faces by yourself.",
+            "audioPrompt": ""
+          }
+        },
+        "difficulty": "Hard",
+        "iconName": "box",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look first, then turn. Solve all six faces by yourself.",
+        "standards": [],
+        "trajectoryLevel": "cube-full-solve",
+        "ageBand": [
+          8,
+          12
+        ]
+      },
+      {
+        "id": "race-3",
+        "title": "Practice: Race the Machine",
+        "concept": "Fix a short mix before the machine.",
+        "conceptKey": "cube-full-solve",
+        "requires": [],
+        "activity": "cube-play/challenge",
+        "params": {
+          "level": 14,
+          "question": {
+            "questionsPerRound": 3,
+            "mode": "race",
+            "depth": 3,
+            "practice": true
+          },
+          "play": {
+            "mode": "cube_race",
+            "tier": "advanced",
+            "difficultyColor": "cyan",
+            "category": "Thinking",
+            "shortDesc": "Race the Machine",
+            "targetObjective": "Make each face one colour.",
+            "stepByStep": [
+              "Inspect the cube.",
+              "Press Start when ready.",
+              "Solve all six faces to stop the clock."
+            ],
+            "kidTip": "Look first, then turn. Solve all six faces by yourself.",
+            "audioPrompt": ""
+          }
+        },
+        "difficulty": "Hard",
+        "iconName": "box",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look first, then turn. Solve all six faces by yourself.",
+        "standards": [],
+        "trajectoryLevel": "cube-full-solve",
+        "ageBand": [
+          8,
+          12
+        ]
+      },
+      {
+        "id": "speed-25",
+        "title": "Practice: Full Speed Solve",
+        "concept": "Solve a full cube as fast as you can.",
+        "conceptKey": "cube-full-solve",
+        "requires": [],
+        "activity": "cube-play/challenge",
+        "params": {
+          "level": 15,
+          "question": {
+            "questionsPerRound": 1,
+            "mode": "speed",
+            "depth": 25,
+            "practice": true
+          },
+          "play": {
+            "mode": "cube_speed",
+            "tier": "advanced",
+            "difficultyColor": "cyan",
+            "category": "Thinking",
+            "shortDesc": "Full Speed Solve",
+            "targetObjective": "Make each face one colour.",
+            "stepByStep": [
+              "Inspect the cube.",
+              "Press Start when ready.",
+              "Solve all six faces to stop the clock."
+            ],
+            "kidTip": "Look first, then turn. Solve all six faces by yourself.",
+            "audioPrompt": ""
+          }
+        },
+        "difficulty": "Hard",
+        "iconName": "box",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look first, then turn. Solve all six faces by yourself.",
+        "standards": [],
+        "trajectoryLevel": "cube-full-solve",
+        "ageBand": [
+          8,
+          12
+        ]
+      },
+      {
+        "id": "race-25",
+        "title": "Practice: Full Cube Race",
+        "concept": "Solve a full cube before the machine.",
+        "conceptKey": "cube-full-solve",
+        "requires": [],
+        "activity": "cube-play/challenge",
+        "params": {
+          "level": 16,
+          "question": {
+            "questionsPerRound": 1,
+            "mode": "race",
+            "depth": 25,
+            "practice": true
+          },
+          "play": {
+            "mode": "cube_race",
+            "tier": "advanced",
+            "difficultyColor": "cyan",
+            "category": "Thinking",
+            "shortDesc": "Full Cube Race",
+            "targetObjective": "Make each face one colour.",
+            "stepByStep": [
+              "Inspect the cube.",
+              "Press Start when ready.",
+              "Solve all six faces to stop the clock."
+            ],
+            "kidTip": "Look first, then turn. Solve all six faces by yourself.",
+            "audioPrompt": ""
+          }
+        },
+        "difficulty": "Hard",
+        "iconName": "box",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look first, then turn. Solve all six faces by yourself.",
+        "standards": [],
+        "trajectoryLevel": "cube-full-solve",
+        "ageBand": [
+          8,
+          12
+        ]
+      }
+    ]
+  },
+  {
     "id": "division",
     "name": "Division",
     "version": "0.1.0",

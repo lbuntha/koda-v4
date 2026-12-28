@@ -24,6 +24,7 @@ export const DEFAULT_SUBJECTS: SubjectCatalog = {
     division: "math",
     fractions: "math",
     observation: "thinking",
+    "cube-play": "thinking",
     "bottle-sort": "thinking",
     "color-sweeper": "thinking",
   },

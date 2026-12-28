@@ -44,6 +44,8 @@ export interface SkillRoundProps {
   totalQuestions: number;
   /** The question, in words. Read aloud and shown in the step header. */
   prompt: string;
+  /** Reserve space for a directly manipulated board, retaining named help controls. */
+  compactPrompt?: boolean;
   onExit(): void;
   /** Read the question aloud. Omitted hides the button — see the header. */
   onReadAloud?(): void;
@@ -155,6 +157,7 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
   round,
   totalQuestions,
   prompt,
+  compactPrompt,
   onExit,
   onReadAloud,
   hints = [],
@@ -367,7 +370,9 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
         scored={scored}
       />
 
-      <main className="flex-1 p-3 sm:p-6 pb-32 flex flex-col justify-center max-w-4xl mx-auto w-full">
+      <main className={compactPrompt
+        ? "flex-1 p-3 flex flex-col justify-center max-w-4xl mx-auto w-full"
+        : "flex-1 p-3 sm:p-6 pb-32 flex flex-col justify-center max-w-4xl mx-auto w-full"}>
         {/*
           * No card around the question.
           *
@@ -376,8 +381,9 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
           * — the play scene — and boxes inside boxes is most of what makes a
           * screen feel busy. The activity is the page; it does not need framing.
           */}
-        <div className="space-y-5">
+        <div className={compactPrompt ? "space-y-2" : "space-y-5"}>
           <PracticeStepHeader
+            compact={compactPrompt}
             teachingBand={band}
             stepNumber={round.index}
             totalSteps={totalQuestions}

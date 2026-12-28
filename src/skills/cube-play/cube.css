@@ -1,0 +1,142 @@
+/* The scene has its own light source. Everything outside it uses the host theme. */
+.cube-stage {
+  --tile: clamp(31px, calc((100dvh - 444px) / 5.6), min(15vw, 64px));
+  --space: 32px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  height: calc(5.6 * var(--tile) + var(--space));
+  padding-bottom: var(--space);
+  background: radial-gradient(ellipse at 42% 32%, #4869b1, #1c3466 62%, #0e1c3f);
+  color: white;
+  border-radius: 24px;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.cube-stage:has(.cube-help) {
+  --space: 92px;
+  padding: 46px 0;
+}
+.cube-stage::before {
+  content: "";
+  position: absolute;
+  width: calc(4.6 * var(--tile));
+  height: calc(.72 * var(--tile));
+  bottom: calc(var(--space) / 2 + 6px);
+  background: radial-gradient(ellipse, #050924b0, transparent 70%);
+  pointer-events: none;
+}
+.cube-stage span {
+  position: absolute;
+  bottom: 9px;
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.cube-stage:has(.cube-help) span { bottom: 16px; }
+.cube-stage .cube-guidance { left: 14px; text-align: left; max-width: calc(100% - 70px); }
+.cube-model { transform-style: preserve-3d; width: var(--tile); height: var(--tile); }
+.cube-core {
+  position: absolute;
+  inset: -99%;
+  background: #0d1429;
+  backface-visibility: hidden;
+  pointer-events: none;
+}
+.cube-tile {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  backface-visibility: hidden;
+  border: calc(var(--tile) * .055) solid #101a33;
+  border-radius: 12%;
+  color: #101a33;
+  font-size: calc(var(--tile) * .39);
+  font-weight: 800;
+  outline-offset: calc(var(--tile) * -.14);
+  background-image: linear-gradient(140deg, #ffffff45, transparent 52%, #0f172a12);
+  box-shadow: inset 0 0 0 var(--tile) rgb(9 20 55 / var(--shade)),
+    inset 0 3px #ffffff6b, inset 0 -4px #0003, inset 0 0 0 1px #ffffff47;
+}
+@keyframes cube-turn { from { rotate: var(--from); } to { rotate: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .cube-model[data-orbiting=false] { transition: transform .32s ease-out; }
+  .cube-tile { animation-duration: .22s; }
+  .cube-demo:not(.cube-machine) .cube-tile,
+  .cube-machine[data-slow=true] .cube-tile { animation-duration: .72s; }
+}
+.cube-stage button, .cube-palette button {
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+  font-weight: 750;
+  border-radius: 14px;
+}
+.cube-stage button {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: #101c3b80;
+  color: white;
+  font-size: 12px;
+  padding: 0 10px;
+  box-shadow: inset 0 0 0 1px #ffffff30;
+}
+.cube-help { top: 6px; right: 8px; }
+.cube-bot { left: 8px; right: auto; }
+.cube-guide-toggle { bottom: 5px; right: 8px; }
+.cube-stage button:hover { background: #101c3bbb; }
+.cube-controls { margin-top: 12px; }
+.cube-palette button {
+  font-size: clamp(10px, 3vw, 13px);
+  color: #101a33;
+  box-shadow: inset 0 0 0 1px #101a3330, inset 0 -3px #101a3320, var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000);
+}
+.cube-palette button[aria-pressed=true] { box-shadow: inset 0 0 0 3px #101a33, inset 0 0 0 5px white, var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000); }
+.cube-play button:disabled { opacity: .55; }
+.cube-play button:active:not(:disabled) { transform: translateY(2px); }
+.cube-play button:focus-visible { outline: 3px solid var(--color-indigo-600); outline-offset: 2px; }
+.cube-actions button { flex: 1; min-width: 0; padding-inline: 4px; }
+.cube-demo { color: var(--koda-ink); font-size: 14px; text-align: center; }
+.cube-demo > p { margin-bottom: 10px; }
+.cube-demo .cube-stage { --tile: min(12vw, 5.8dvh, 52px); }
+.cube-demo > .flex { flex-wrap: wrap; margin-top: 12px; }
+.cube-demo > .flex button { flex: 1 1 110px; padding-inline: 6px; }
+.cube-machine button[aria-pressed=true] { outline: 2px solid var(--color-indigo-600); }
+.cube-clock button { padding-inline: 10px; }
+@media (max-width: 340px) {
+  .cube-palette { gap: 2px; }
+  .cube-stage button { padding: 0 8px; }
+}
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 540px) {
+  .cube-play:has(> .cube-controls):has(.cube-help) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 12px;
+    max-width: 720px;
+  }
+  .cube-stage { --tile: min(8dvh, 7vw); }
+  .cube-play .cube-help { padding: 0 6px; gap: 3px; font-size: 11px; }
+  .cube-palette { grid-template-columns: repeat(3,1fr); }
+  .cube-actions { display: grid; grid-template-columns: 1fr 1fr; }
+}
+.cube-actions button svg { width: 22px; height: 22px; }
+.cube-clock progress {
+  display: block;
+  appearance: none;
+  height: 6px;
+  margin: 8px auto 6px;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--koda-line);
+}
+.cube-clock progress::-webkit-progress-bar { background: var(--koda-line); }
+.cube-clock progress::-webkit-progress-value { background: var(--color-indigo-600); }
+.cube-clock progress::-moz-progress-bar { background: var(--color-indigo-600); }

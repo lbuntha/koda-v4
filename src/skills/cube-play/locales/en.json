@@ -1,0 +1,110 @@
+{
+  "colours": {
+    "red": "Red",
+    "orange": "Orange",
+    "purple": "Purple",
+    "white": "White",
+    "blue": "Blue",
+    "green": "Green"
+  },
+  "letters": {
+    "red": "R",
+    "orange": "O",
+    "purple": "P",
+    "white": "W",
+    "blue": "B",
+    "green": "G"
+  },
+  "move": {
+    "clockwise": "{colour} clockwise",
+    "anticlockwise": "{colour} anticlockwise"
+  },
+  "turns": {
+    "one": "{count} turn",
+    "other": "{count} turns"
+  },
+  "faces": "{count}/6 faces",
+  "seconds": "{n} s",
+  "prompt": {
+    "match": "Make each face one colour.",
+    "free": "Solve all six faces at your own pace.",
+    "race": "Beat the machine.",
+    "speed": "Beat your best time."
+  },
+  "hint": {
+    "match": "Match the tiles to the centre of each face.",
+    "centre": "Turn a face by its centre colour. The centre always stays put.",
+    "undo": "Try Undo to return to the suggested sequence.",
+    "reset": "Reset to see the starting position.",
+    "try": "Try {move}."
+  },
+  "guide": {
+    "show": "Guide me",
+    "hide": "Hide steps",
+    "fresh": "New steps",
+    "step": "Turn {n} of {total} · {move}",
+    "done": "Sequence complete",
+    "detour": "Undo to rejoin or try your own route.",
+    "finding": "Finding a route…",
+    "failed": "Solver unavailable. Try again.",
+    "lost": "Undo to return to the route or ask for new steps."
+  },
+  "undo": "Undo",
+  "reset": "Reset",
+  "solved": {
+    "title": "Cube solved!",
+    "message": "All six faces match.",
+    "beat": "You beat the machine!",
+    "finished": "You finished!",
+    "you": "You · {time}",
+    "machine": "Machine · {time}",
+    "best": "Personal best!"
+  },
+  "clock": {
+    "best": "Best {time}",
+    "first": "Set your first time",
+    "preparing": "Preparing…",
+    "startRace": "Start race",
+    "startTimer": "Start timer",
+    "failed": "The machine could not start. Reopen this round to retry.",
+    "turns": "Machine turns",
+    "progress": "Machine · {n}/{total} · {state}",
+    "finished": "Finished",
+    "perTurn": "{time} per turn"
+  },
+  "tutorial": {
+    "title": "How to play",
+    "about": "Match each side to its centre. Drag a centre to look around. Swipe an edge to twist, or pick a colour and tap an arrow.",
+    "say": {
+      "watch": "Watch the right column slide down.",
+      "solved": "One turn brought the blue tiles together!",
+      "try": "Your turn! Swipe the purple column down, or pick Red and tap the left arrow.",
+      "done": "You did it! All six faces match."
+    },
+    "replay": "Replay demo",
+    "tryIt": "Try it",
+    "play": "Play lesson"
+  },
+  "machine": {
+    "title": "Machine solve",
+    "watch": "Watch solution",
+    "won": "You solved it!",
+    "yours": "Your turn on the same scramble.",
+    "preparing": "Preparing the solver…",
+    "failed": "Could not start the solver. Try again.",
+    "fullCube": "Full cube",
+    "sixTurns": "Six-turn scramble",
+    "search": "Search {ms} ms · {turns}",
+    "playback": "Solved! Playback {time}",
+    "ready": "Ready",
+    "solving": "Solving…",
+    "replay": "Replay",
+    "start": "Start solve",
+    "slow": "Slow motion",
+    "fresh": "New scramble",
+    "short": "Short",
+    "full": "Full scramble",
+    "tryCube": "Try this cube",
+    "show": "Show machine"
+  }
+}

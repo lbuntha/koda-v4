@@ -1,0 +1,99 @@
+{
+  "id": "cube-play",
+  "name": "Cube Academy",
+  "version": "0.2.0",
+  "description": "Learn to solve a 3D cube, practise turn sequences and race the machine.",
+  "category": "core",
+  "author": "Koda Learning Lab",
+  "iconName": "Box",
+  "tagline": "Think ahead, twist and match.",
+  "thumbnail": "/skills/cube-play/thumbnail.png",
+  "status": "draft",
+  "audience": {
+    "ages": [
+      6,
+      12
+    ],
+    "category": "logic-and-planning"
+  },
+  "topics": [
+    "logic",
+    "shapes"
+  ],
+  "teaches": [
+    "cube-first-turn",
+    "cube-turn-pair",
+    "cube-cube-challenge",
+    "cube-cross",
+    "cube-corners",
+    "cube-middle",
+    "cube-edges",
+    "cube-sune",
+    "cube-swap",
+    "cube-full-solve"
+  ],
+  "requires": [],
+  "features": [
+    {
+      "id": "swipe_turns",
+      "name": "Swipe to twist",
+      "description": "Turn layers by swiping edge tiles. The face buttons always work.",
+      "isEnabled": true,
+      "tag": "Input"
+    },
+    {
+      "id": "machine_demo",
+      "name": "Machine demonstrations",
+      "description": "Show automatic solutions outside timed challenges.",
+      "isEnabled": true,
+      "tag": "Support"
+    }
+  ],
+  "settings": {
+    "swipeDistance": 18,
+    "raceTurnMs": 1500
+  },
+  "settingsSchema": [
+    {
+      "key": "swipeDistance",
+      "label": "Swipe distance",
+      "help": "Distance a finger travels before a layer turns.",
+      "type": "number",
+      "min": 8,
+      "max": 44,
+      "step": 2,
+      "unit": "px"
+    },
+    {
+      "key": "raceTurnMs",
+      "label": "Machine turn time",
+      "help": "Time allowed for each machine turn in a race. Increase for an easier race.",
+      "type": "number",
+      "min": 250,
+      "max": 5000,
+      "step": 250,
+      "unit": "ms"
+    }
+  ],
+  "standard": {
+    "features": [
+      "audio_speech",
+      "sound_chimes",
+      "haptic_feedback",
+      {
+        "id": "guide_coach",
+        "isEnabled": false
+      },
+      "guide_voice",
+      "premium_lessons"
+    ],
+    "settings": [
+      "speechRate",
+      "coachMode",
+      "coachIdleSeconds",
+      "coachPatience",
+      "hapticIntensity",
+      "freeLessons"
+    ]
+  }
+}

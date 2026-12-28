@@ -72,6 +72,10 @@ export interface SkillResult {
  */
 export interface KodaSDK {
   readonly skillId: string;
+  readonly personalBests?: {
+    read(event: string): number | undefined;
+    record(event: string, milliseconds: number): boolean;
+  };
 
   /* Fire-and-forget feedback — safe to stay synchronous. */
   sound: {

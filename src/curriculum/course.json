@@ -2874,6 +2874,76 @@
       "lessons": [
         "division/divide-with-a-rectangle"
       ]
+    },
+    {
+      "id": "u218",
+      "unitNumber": 218,
+      "title": "Unit 218: 3D Cube Play",
+      "description": "Turn the faces of a 3D cube to match each colour to its centre.",
+      "icon": "kit-target",
+      "lessons": [
+        "cube-play/first-turn",
+        "cube-play/turn-pair",
+        "cube-play/cube-challenge"
+      ]
+    },
+    {
+      "id": "u219",
+      "unitNumber": 219,
+      "title": "Unit 219: Practice — 3D Cube Play",
+      "description": "Reverse mixed turns independently",
+      "icon": "kit-target",
+      "lessons": [
+        "cube-play/practice-cube"
+      ]
+    },
+    {
+      "id": "u220",
+      "unitNumber": 220,
+      "title": "Unit 220: Cube Academy — Layer skills",
+      "description": "Build a cross, insert pieces and finish the last layer.",
+      "icon": "kit-target",
+      "lessons": [
+        "cube-play/cross",
+        "cube-play/corners",
+        "cube-play/middle",
+        "cube-play/edges",
+        "cube-play/sune",
+        "cube-play/swap"
+      ]
+    },
+    {
+      "id": "u221",
+      "unitNumber": 221,
+      "title": "Unit 221: Practice — Layer skills",
+      "description": "Solve six positions without guidance.",
+      "icon": "kit-target",
+      "lessons": [
+        "cube-play/practice-layers"
+      ]
+    },
+    {
+      "id": "u222",
+      "unitNumber": 222,
+      "title": "Unit 222: Cube Academy — Full cube",
+      "description": "Solve a fresh 25-turn scramble.",
+      "icon": "kit-target",
+      "lessons": [
+        "cube-play/full-solve"
+      ]
+    },
+    {
+      "id": "u223",
+      "unitNumber": 223,
+      "title": "Unit 223: Practice — Speed and racing",
+      "description": "Beat your own time or race the machine.",
+      "icon": "kit-target",
+      "lessons": [
+        "cube-play/speed-3",
+        "cube-play/race-3",
+        "cube-play/speed-25",
+        "cube-play/race-25"
+      ]
     }
   ]
 }

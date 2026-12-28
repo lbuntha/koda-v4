@@ -57,7 +57,7 @@ DEFAULT_SETTINGS: list[dict] = [
         "value": (
             '{"subjects":[{"id":"math","name":"Math"},{"id":"thinking","name":"Thinking"}],'
             '"assignments":{"counting":"math","addition":"math",'
-            '"subtraction":"math","observation":"thinking"}}'
+            '"subtraction":"math","observation":"thinking","cube-play":"thinking"}}'
         ),
         "order": 1,
     },

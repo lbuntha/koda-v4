@@ -1,3 +1,4 @@
+import { personalBests } from "./personalBests";
 import { SkillStoreAPI } from "../../lib/skillStore";
 import {
   isKhmerText,
@@ -149,6 +150,7 @@ export function createKodaSDK(
 
   return {
     skillId,
+    personalBests: learningContext ? personalBests(skillId) : undefined,
 
     sound: {
       play(type: SoundType) {
