@@ -8,6 +8,7 @@ import {
   suggestedLearningGrade,
   gradeForAge,
   isUnlocked,
+  lessonFitsGrade,
   lessonGrade,
   lessonGrades,
   lessonsInGrade,
@@ -48,6 +49,15 @@ describe("grades", () => {
     expect(browsingLessonGrade({ curricula: { KH: "G6" }, ageBand: [5, 6] })).toBe(6);
     expect(browsingLessonGrade({ ageBand: [5, 6] })).toBe(1);
     expect(browsingLessonGrade({})).toBeUndefined();
+  });
+
+  it("Pre-K has its own lessons and the ones a 5-year-old can begin; Grade 1 loses nothing", () => {
+    expect(suggestedLearningGrade(2021, 2026)).toBe(0);
+    expect(browsingLessonGrade({ ageBand: [4, 5] })).toBe(0);
+    expect(lessonFitsGrade({ ageBand: [4, 5] }, 1)).toBe(false);
+    for (const grade of [0, 1]) expect(lessonFitsGrade({ ageBand: [5, 6] }, grade)).toBe(true);
+    expect(lessonFitsGrade({ ageBand: [6, 7] }, 0)).toBe(false);
+    expect(lessonFitsGrade({ curricula: { KH: "G1" }, ageBand: [5, 6] }, 0)).toBe(false);
   });
 
   it("only treats a skill as graded when it covers two grades or more", () => {

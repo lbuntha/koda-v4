@@ -11,7 +11,8 @@ import { refreshSystem } from "../lib/sync/system";
 import { useT } from "../lib/i18n";
 import { GradeRow, isYoung, NextCard, SkillPictures, SkillThumb } from "./learn/DiscoveryParts";
 import { LearnPickContext, LearnTileGrid, useLearnTiles, type LearnPick } from "./learn/LearnTiles";
-import { browsingLessonGrade, type LearningGrade } from "../curriculum";
+import { browsingLessonGrade, lessonFitsGrade, type LearningGrade } from "../curriculum";
+import { gradeName } from "../lib/gradeName";
 
 export interface SkillCatalogPageProps {
   activeLevelNumber: number;
@@ -55,7 +56,7 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
   const gradeSkills = useMemo(
     () => grade === null ? skills : buildSkillCatalog(skills.map((skill) => ({
       ...skill,
-      lessons: skill.lessons.filter((lesson) => browsingLessonGrade(lesson) === grade),
+      lessons: skill.lessons.filter((lesson) => lessonFitsGrade(lesson, grade)),
     })), completedLevels),
     [completedLevels, grade, skills],
   );
@@ -151,9 +152,12 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
   }
 
   const searching = searchOpen && !young && subject === null;
-  const found = learnOrder(
+  const ordered = learnOrder(
     filterSkillCatalog(gradeSkills, searching ? query : "", "all").filter((skill) => subject === null || subjects.assignments[skill.id] === subject),
   );
+  // Pre-K: what was made for the smallest children, before the first steps of a school skill.
+  const madeFor = (skill: (typeof ordered)[number]) => skill.lessons.every((lesson) => browsingLessonGrade(lesson) === 0);
+  const found = grade === 0 ? [...ordered.filter(madeFor), ...ordered.filter((skill) => !madeFor(skill))] : ordered;
   const started = found.filter((skill) => skill.completedLessons > 0 && skill.progressPercent < 100);
   const resume = started.find((skill) => skill.lessons.some((lesson) => lesson.levelNumber === activeLevelNumber)) ?? started[0];
   const next = query ? undefined : resume ?? found.find((skill) => skill.completedLessons === 0);
@@ -181,7 +185,7 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
       {others.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-xl font-bold leading-tight text-ink">
-            {query ? t("catalog.searchResults") : grade === null ? t("catalog.forYou") : t("learnHub.forGrade", { grade })}
+            {query ? t("catalog.searchResults") : grade === null ? t("catalog.forYou") : t("learnHub.forGrade", { grade: gradeName(t, grade) })}
           </h2>
           <SkillPictures skills={others.slice(0, shown)} young={young} onOpen={open} />
           {others.length > shown && (

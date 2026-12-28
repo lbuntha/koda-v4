@@ -1,4 +1,5 @@
 import { isLearningGrade, LEARNING_GRADES, type LearningGrade } from "../../curriculum";
+import { gradeName } from "../../lib/gradeName";
 import { useT } from "../../lib/i18n";
 import { UISelect } from "../ui";
 
@@ -20,15 +21,16 @@ export function LearningGradeField({
       <UISelect
         value={grade ?? ""}
         onChange={(event) => {
-          const next = Number(event.target.value);
+          // "" is "no choice"; as a number it would be 0, which is Pre-K.
+          const next = event.target.value === "" ? null : Number(event.target.value);
           onChange(isLearningGrade(next) ? next : null);
         }}
       >
         <option value="">
-          {suggestedGrade === null ? t("catalog.noPreferredGrade") : t("catalog.useSuggestedGrade", { grade: suggestedGrade })}
+          {suggestedGrade === null ? t("catalog.noPreferredGrade") : t("catalog.useSuggestedGrade", { grade: gradeName(t, suggestedGrade) })}
         </option>
         {LEARNING_GRADES.map((value) => (
-          <option key={value} value={value}>{t("ages.grade", { grade: value })}</option>
+          <option key={value} value={value}>{gradeName(t, value)}</option>
         ))}
       </UISelect>
     </label>

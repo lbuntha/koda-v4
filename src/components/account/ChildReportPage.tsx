@@ -1,3 +1,4 @@
+import { gradeName } from "../../lib/gradeName";
 import React, { useEffect, useMemo, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 
@@ -96,7 +97,7 @@ export const ChildReportPage: React.FC<ChildReportPageProps> = ({ learnerId, lea
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<ReportView>("overview");
   const grade = useLearningGrade(learnerId) ?? ChildSettingsAPI.for(learnerId).schoolGrade;
-  const gradeLabel = grade == null ? undefined : grade === 0 ? t("ages.preK") : t("ages.grade", { grade });
+  const gradeLabel = grade == null ? undefined : gradeName(t, grade);
   const trace = useChildTrace(learnerId, canRead);
   const { journal, settled } = useLearningJournal(canRead ? learnerId : null);
   const names = useMemo(conceptNames, [language]);

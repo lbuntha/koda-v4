@@ -1,3 +1,4 @@
+import { gradeName } from "../../lib/gradeName";
 import React from "react";
 import { GRADE_CHIPS, chipSelected, gradesOf, isAgeRange, toggleGrade, type AgeRange } from "../../lib/ages";
 import { useT } from "../../lib/i18n";
@@ -19,7 +20,7 @@ export interface UIAgePickerProps {
  */
 export const UIAgePicker: React.FC<UIAgePickerProps> = ({ value, onChange, className = "" }) => {
   const { t } = useT();
-  const gradeName = (grade: number) => (grade === 0 ? t("ages.preK") : t("ages.grade", { grade }));
+  const nameOf = (grade: number) => gradeName(t, grade);
   const set = isAgeRange(value);
   const [first, last] = set ? gradesOf(value) : [0, 0];
 
@@ -48,7 +49,7 @@ export const UIAgePicker: React.FC<UIAgePickerProps> = ({ value, onChange, class
       <p className={`text-xs ${set ? "text-muted" : "font-bold text-rose-600 dark:text-rose-400"}`} aria-live="polite">
         {set
           ? t(value[0] === value[1] ? "ages.summaryOne" : "ages.summary", {
-              grades: first === last ? gradeName(first) : `${gradeName(first)} – ${gradeName(last)}`,
+              grades: first === last ? nameOf(first) : `${nameOf(first)} – ${nameOf(last)}`,
               from: value[0],
               to: value[1],
             })

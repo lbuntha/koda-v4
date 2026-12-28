@@ -23,7 +23,8 @@ try {
   mkdirSync(COVER, { recursive: true });
   for (const [name, url] of Object.entries(JSON.parse(found))) {
     const bytes = Buffer.from(url.split(",")[1], "base64");
-    writeFileSync(name === "cover" ? join(COVER, "thumbnail.webp") : join(OUT, `prek-${name}.webp`), bytes);
+    const shared = { cover: "thumbnail.webp", "pre-k": "pre-k.webp" }[name];
+    writeFileSync(shared ? join(COVER, shared) : join(OUT, `prek-${name}.webp`), bytes);
     console.log(name, `${(bytes.length / 1024).toFixed(1)} KB`);
   }
 } finally {

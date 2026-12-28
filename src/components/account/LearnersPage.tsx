@@ -1,3 +1,4 @@
+import { gradeName } from "../../lib/gradeName";
 import { suggestedLearningGrade, type LearningGrade } from "../../curriculum";
 import { readLearningGrade, saveLearningGrade } from "../../lib/learningGrade";
 import { LearningGradeField } from "../learn/LearningGradeField";
@@ -240,7 +241,7 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
   const about = (learner: Learner): string => {
     const grade = readLearningGrade(learner.id) ?? ChildSettingsAPI.for(learner.id).schoolGrade;
     return [
-      grade === undefined ? "" : grade === 0 ? t("ages.preK") : t("ages.grade", { grade }),
+      grade === undefined ? "" : gradeName(t, grade),
       learner.birthYear ? t("children.born", { year: String(learner.birthYear) }) : "",
     ].filter(Boolean).join(" · ");
   };

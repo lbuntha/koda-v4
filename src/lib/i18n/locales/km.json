@@ -379,7 +379,7 @@
     "fewer": "បង្ហាញតិចវិញ",
     "keepGoing": "រៀនបន្ត",
     "startHere": "ចាប់ផ្ដើមនៅទីនេះ",
-    "forGrade": "សម្រាប់ថ្នាក់ទី {grade}"
+    "forGrade": "សម្រាប់{grade}"
   },
   "discovery": {
     "admin": {
@@ -1919,7 +1919,7 @@
     "suggestedGrade": "ថ្នាក់ទី {grade} · បានណែនាំ",
     "learningGrade": "ថ្នាក់សិក្សា",
     "noPreferredGrade": "គ្មានថ្នាក់ដែលបានជ្រើសរើស",
-    "useSuggestedGrade": "ប្រើថ្នាក់ទី {grade} ដែលបានណែនាំ",
+    "useSuggestedGrade": "ថ្នាក់ដែលបានណែនាំ៖ {grade}",
     "saveLearningGrade": "កំណត់ជាថ្នាក់សិក្សារបស់ខ្ញុំ",
     "tryGrade": "សាកល្បងថ្នាក់ទី {grade}",
     "adminBadge": "អ្នកគ្រប់គ្រង · ជំនាញទាំងអស់",

@@ -471,6 +471,11 @@ put(tile("circle", "orange"), -3.3, 1.35, 0, 0.42); put(tile("square", "purple")
 pictures.cover = shot(cover, 800, 400, new THREE.Box3(new THREE.Vector3(-4, -1.95, 0), new THREE.Vector3(4, 2, 1)),
   [[0, "#cfeafe"], [0.74, "#eaf6ff"], [0.75, "#b9ecc8"], [1, "#93dcaa"]]);
 
+// The Pre-K button on Discovery.
+const button = new THREE.Group();
+for (const [o, x, y, z, k] of [[tile("circle", "orange"), -0.62, -0.55, 0, 0.62], [tile("square", "blue"), 0.66, -0.55, 0, 0.6], [tile("triangle", "green"), 0, 0.62, 0.3, 0.72]]) { const g = new THREE.Group(); g.add(o); g.position.set(x, y, z); g.scale.setScalar(k); button.add(g); }
+pictures["pre-k"] = shot(button, 128, 128);
+
 const holder = document.createElement("pre");
 holder.id = "out";
 holder.textContent = JSON.stringify(pictures);

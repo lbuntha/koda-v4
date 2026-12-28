@@ -1,0 +1,47 @@
+# Pre-K: every topic, and where Koda teaches it
+
+The owner asked (2026-12-29) for Koda to cover every topic in IXL's Pre-K math and language lists.
+**Topics only.** Lessons, words, pictures and questions are always our own. Several of their
+"count dots", "count cubes" and "count shapes" skills are one lesson here, with things that change.
+
+## Math
+
+| Topic | Koda |
+|---|---|
+| Find and hear numbers to 10; count to 10; show a number; count out | Math for Little Ones, Count to 10 |
+| One more, one less | same |
+| More, fewer, same number | Compare |
+| Colour, shape, size and longer patterns | Sort and patterns |
+| Inside and outside, on and under, top and bottom, next to | Where is it? |
+| Same, different, sort by colour, shape and kind | Same and different; Colours and shapes; Sort |
+| Circle, square, triangle, rectangle; shapes in real things | Colours and shapes |
+| Long and short, tall and short | Compare |
+
+**To build: Math for Little Ones, part 2 (23 lessons + 6 practices)**
+
+| Unit | Lessons |
+|---|---|
+| More numbers | what number comes next; numbers in order; first, second, third; bigger or smaller number; numbers and counting 11 to 20; is there one for everyone? |
+| More places | above and below; in front and behind; left, middle and right |
+| More shapes | count the sides and corners; ball, box, can and cone; flat or solid; solid shapes in real things |
+| More sizes | wide and narrow; heavy and light (a seesaw shows it); holds more, holds less |
+| Put together, take away | together to 5; together to 10; take away to 5; take away to 10; little number stories |
+| Money | know the notes and coins; which one is that? (riel, and US coins for children who use dollars) |
+
+Sums with + and = stay in Addition and Subtraction, which a child of 5 can already open.
+
+## Language (English only for now)
+
+**To build: Words for Little Ones (46 lessons + 6 practices)**
+
+| Unit | Lessons | Topics |
+|---|---|---|
+| Names of things | 6 | things at home, animals, food, colour words, number words, what goes together |
+| Words that tell more | 6 | action words, describing words, opposites, place words, one and many, feelings |
+| Listen to the sounds | 8 | rhymes (2), clap the word parts (2), put sounds together, first sound (2), last sound |
+| Letters | 10 | big letters (4), small letters (4), match big and small, letters that look alike |
+| Letters make sounds | 8 | letter sounds (3), short a e i o u (2), read a short word and find its picture (3) |
+| First reading | 8 | find the same word, small words we see often (4), words in a sentence, parts of a book, real or pretend and what happens next |
+
+Writing letters stays in Trace. The English course "Letters and sounds" is for older beginners.
+Every picture is a clear 3D render, as in math.

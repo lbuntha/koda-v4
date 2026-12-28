@@ -2,12 +2,12 @@ import { useLearningGrade } from "../lib/learningGrade";
 import React from "react";
 import { ArrowRight, BookOpen, Check, ChevronRight, Flame, Sparkles } from "lucide-react";
 import {
-  browsingLessonGrade,
   getCourseLessons,
   isLearningGrade,
   type LearningGrade,
   isPracticeLesson,
   isUnlocked,
+  lessonFitsGrade,
   lessonsInGrade,
   pathPosition,
   practiceTitle,
@@ -852,7 +852,7 @@ export const Home: React.FC<HomeProps> = ({
     );
     const nextGrade = grade === undefined ? undefined : grade + 1;
     const canTryNext = isLearningGrade(nextGrade) && graded.length > 0 && done.length === graded.length
-      && teaching.some((lesson) => browsingLessonGrade(lesson) === nextGrade);
+      && teaching.some((lesson) => lessonFitsGrade(lesson, nextGrade));
     childProgress = (
       <ChildProgressCard
         completed={done.length}

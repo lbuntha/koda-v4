@@ -381,7 +381,7 @@
     "fewer": "Show less",
     "keepGoing": "Keep going",
     "startHere": "Start here",
-    "forGrade": "For Grade {grade}"
+    "forGrade": "For {grade}"
   },
   "discovery": {
     "admin": {
@@ -1990,7 +1990,7 @@
     "suggestedGrade": "Grade {grade} · Suggested",
     "learningGrade": "Learning grade",
     "noPreferredGrade": "No preferred grade",
-    "useSuggestedGrade": "Use suggested Grade {grade}",
+    "useSuggestedGrade": "Suggested: {grade}",
     "saveLearningGrade": "Set as my learning grade",
     "tryGrade": "Try Grade {grade}",
     "adminBadge": "Admin · all skills",

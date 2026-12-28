@@ -550,8 +550,8 @@ async def _apply_mutation(
             if not principal_can(principal, "learner:update") or not await learners.by_id(db, mutation.key, family_id):
                 raise Forbidden("This account cannot change this learner's grade.")
         grade = mutation.body.get("grade")
-        if grade is not None and (type(grade) is not int or not 1 <= grade <= 6):
-            raise AppError(400, "invalid_learning_grade", "Choose a grade between 1 and 6.")
+        if grade is not None and (type(grade) is not int or not 0 <= grade <= 6):
+            raise AppError(400, "invalid_learning_grade", "Choose Pre-K or a grade between 1 and 6.")
 
     if mutation.kind == "placement" and not mutation.deleted:
         if not principal.learner_id:

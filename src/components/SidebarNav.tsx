@@ -8,6 +8,7 @@ import {
 import { AccountMenu } from "./AccountMenu";
 import { learnerItems, navDefaults, useNavItems } from "./navRecord";
 import type { TabId } from "./navTabs";
+import { gradeName } from "../lib/gradeName";
 import { hasMessage, useT } from "../lib/i18n";
 import { useLearnerGrade } from "./learn/ChildLearning";
 
@@ -73,7 +74,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             profile={config.profile}
             onOpenProfile={() => onSelectTab("profile")}
             onOpenSettings={() => onSelectTab("settings")}
-            roleLine={childLayout && grade !== undefined ? t("ages.grade", { grade }) : undefined}
+            roleLine={childLayout && grade !== undefined ? gradeName(t, grade) : undefined}
           />
         ) : null
       }

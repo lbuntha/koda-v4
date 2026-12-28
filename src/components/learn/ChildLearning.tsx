@@ -6,7 +6,8 @@ import { svgAssetIds, type SvgAssetId } from "../../assets/svg";
 import { UIArtIcon } from "../ui";
 import type { TalentRow } from "../../lib/learning/talent";
 import { TalentInsights } from "./TalentInsights";
-import { browsingLessonGrade, learningGradeForAge, suggestedLearningGrade, type LearningGrade } from "../../curriculum";
+import { lessonFitsGrade, learningGradeForAge, suggestedLearningGrade, type LearningGrade } from "../../curriculum";
+import { gradeName } from "../../lib/gradeName";
 import { useLearningGrade } from "../../lib/learningGrade";
 import { useSession } from "../../lib/sync/useSession";
 import type { Lesson } from "../../skills/types";
@@ -72,7 +73,7 @@ export function gradeLessons<T extends Pick<Lesson, "ageBand" | "curricula">>(
   preferredGrade: LearningGrade | null = null,
 ): { grade: LearningGrade | undefined; lessons: readonly T[] } {
   const grade = preferredGrade ?? (age === null ? undefined : learningGradeForAge(age));
-  return { grade, lessons: grade === undefined ? lessons : lessons.filter((lesson) => browsingLessonGrade(lesson) === grade) };
+  return { grade, lessons: grade === undefined ? lessons : lessons.filter((lesson) => lessonFitsGrade(lesson, grade)) };
 }
 
 export function useLearnerGrade(): LearningGrade | undefined {
@@ -100,7 +101,7 @@ export function ChildProgressCard({ completed, total, grade, strengths, onOpenSu
   const { t } = useT();
   const percent = total > 0 ? Math.round(100 * completed / total) : 0;
   const label = t("home.yourProgress");
-  const heading = grade == null ? t("home.lessonsMastered") : t("ages.grade", { grade });
+  const heading = grade == null ? t("home.lessonsMastered") : gradeName(t, grade);
   return (
     <section aria-label={label} className={themeSystem.card("default", "p-4 sm:p-5")}>
       <h2 className="text-lg font-bold leading-tight text-ink">{label}</h2>

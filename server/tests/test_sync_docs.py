@@ -482,6 +482,9 @@ async def test_learning_grade_sync_is_owned_by_the_learner(db, client, parent):
     assert grade["body"] == {"grade": 6}
     cleared = await set_grade(parent, mia["id"], None, "op_grade_4", grade["rev"])
     assert cleared.status_code == 200, cleared.text
+    # 0 is Pre-K.
+    pre_k = await set_grade(parent, sam["id"], 0, "op_grade_5")
+    assert pre_k.status_code == 200, pre_k.text
     assert cleared.json()["accepted"] == 1
 
 

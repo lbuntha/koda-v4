@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { ArrowLeft, BookOpen, CheckCircle2, ChevronRight, Circle, CircleDot, Compass, Printer, Repeat } from "lucide-react";
+import { gradeName } from "../lib/gradeName";
 import { outcomeSummary } from "../lib/learnOutcomes";
 import {
   type CourseUnit,
@@ -10,7 +11,8 @@ import {
   blockedFrom,
   lessonGrade,
   lessonGrades,
-  browsingLessonGrade,
+  LEARNING_GRADES,
+  lessonFitsGrade,
   type LearningGrade,
   skillGrade,
   isUnlocked,
@@ -138,18 +140,21 @@ export const LearnPage: React.FC<LearnPageProps> = ({
   const { progress: offline, prepare } = useOfflineDownload();
   const skill = getSkill(skillId);
   const allLessons = useMemo(() => getSkillLessons(skillId, viewer), [skillId, viewer]);
-  const gradeOf = initialGrade == null ? lessonGrade : browsingLessonGrade;
   const grades = useMemo(
     () => initialGrade == null
       ? lessonGrades(allLessons)
-      : [...new Set(allLessons.map(browsingLessonGrade).filter((value) => value !== undefined))].sort((a, b) => a - b),
+      : LEARNING_GRADES.filter((value) => allLessons.some((lesson) => lessonFitsGrade(lesson, value))),
     [allLessons, initialGrade],
+  );
+  const inGrade = useCallback(
+    (lesson: (typeof allLessons)[number], value: number) => (initialGrade == null ? lessonGrade(lesson) === value : lessonFitsGrade(lesson, value)),
+    [initialGrade],
   );
   const [browsedGrade, setBrowsedGrade] = useState<number | null>(initialGrade ?? null);
   const grade = browsedGrade ?? skillGrade(allLessons, learnerAge, preferredGrade);
   const lessons = useMemo(
-    () => allLessons.filter((lesson) => grade === undefined || gradeOf(lesson) === grade),
-    [allLessons, grade, gradeOf],
+    () => allLessons.filter((lesson) => grade === undefined || inGrade(lesson, grade)),
+    [allLessons, grade, inGrade],
   );
   const pickGrade = (value: number) => {
     setBrowsedGrade(value);
@@ -169,11 +174,11 @@ export const LearnPage: React.FC<LearnPageProps> = ({
           ...unit,
           lessons: unit.lessons.filter(
             (lesson) =>
-              lesson.skillId === skillId && (grade === undefined || gradeOf(lesson) === grade),
+              lesson.skillId === skillId && (grade === undefined || inGrade(lesson, grade)),
           ),
         }))
         .filter((unit) => unit.lessons.length > 0),
-    [skillId, viewer, grade, gradeOf],
+    [skillId, viewer, grade, inGrade],
   );
 
   /*
@@ -281,7 +286,9 @@ export const LearnPage: React.FC<LearnPageProps> = ({
     (lesson) => starsFor(lesson) === 0 && isUnlocked(lesson, completedLevels, viewer),
   );
   const registered = viewer.showAllSkills || registeredIds.has(skillId);
+  // Not for a Pre-K skill: at 3 to 5 a child begins at the beginning, not with a quiz.
   const offerPlacement = registered && taughtDone === 0 && placement === null && taught.length >= 4
+    && !taught.every((lesson) => lessonFitsGrade(lesson, 0) && !lessonFitsGrade(lesson, 1))
     // "Find your start" is a standard switch, per skill.
     && findYourStartOn(skillId);
 
@@ -475,7 +482,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
       {grade !== undefined && grades.length > 1 && (
         <UITabs
           label={t("learn.chooseGrade")}
-          items={grades.map((g) => ({ id: String(g), label: t("ages.grade", { grade: g }) }))}
+          items={grades.map((g) => ({ id: String(g), label: gradeName(t, g) }))}
           value={String(grade)}
           onChange={(id) => pickGrade(Number(id))}
         />

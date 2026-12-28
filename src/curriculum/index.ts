@@ -351,7 +351,8 @@ export function lessonGrade(lesson: Pick<Lesson, "curricula">): number | undefin
   return tag ? Number(tag[1]) : undefined;
 }
 
-export const LEARNING_GRADES = [1, 2, 3, 4, 5, 6] as const;
+/** 0 is Pre-K, the year or two before Grade 1. */
+export const LEARNING_GRADES = [0, 1, 2, 3, 4, 5, 6] as const;
 export type LearningGrade = (typeof LEARNING_GRADES)[number];
 
 export function isLearningGrade(value: unknown): value is LearningGrade {
@@ -359,18 +360,33 @@ export function isLearningGrade(value: unknown): value is LearningGrade {
 }
 
 export function learningGradeForAge(age: number): LearningGrade {
-  return LEARNING_GRADES[Math.min(5, Math.max(0, Math.floor(age) - 6))];
+  return LEARNING_GRADES[Math.min(6, Math.max(0, Math.floor(age) - 5))];
 }
 
 export function suggestedLearningGrade(birthYear: number | null | undefined, year = new Date().getFullYear()): LearningGrade | null {
   return birthYear == null ? null : learningGradeForAge(ageFromBirthYear(birthYear, year));
 }
 
-/** Published lessons without a curriculum tag use the start of their existing age band. */
+/**
+ * The one grade a lesson belongs to. Published lessons without a curriculum tag
+ * use the start of their existing age band; only a lesson that ends before
+ * Grade 1 begins is a Pre-K lesson.
+ */
 export function browsingLessonGrade(lesson: Pick<Lesson, "curricula" | "ageBand">): LearningGrade | undefined {
   const tagged = lessonGrade(lesson);
   if (tagged !== undefined) return isLearningGrade(tagged) ? tagged : undefined;
-  return lesson.ageBand ? learningGradeForAge(lesson.ageBand[0]) : undefined;
+  if (!lesson.ageBand) return undefined;
+  return lesson.ageBand[1] <= 5 ? 0 : learningGradeForAge(Math.max(6, lesson.ageBand[0]));
+}
+
+/**
+ * Whether a lesson is offered in a grade. The same as belonging to it, except
+ * that Pre-K also takes the lessons a 5-year-old can begin: the first counting
+ * lessons are for ages 4 to 6, so they are in both.
+ */
+export function lessonFitsGrade(lesson: Pick<Lesson, "curricula" | "ageBand">, grade: number): boolean {
+  if (browsingLessonGrade(lesson) === grade) return true;
+  return grade === 0 && lessonGrade(lesson) === undefined && (lesson.ageBand?.[0] ?? 99) <= 5;
 }
 
 /** The grades a list of lessons covers, lowest first — empty unless two or more. */
