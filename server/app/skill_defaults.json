@@ -33422,6 +33422,299 @@
     ]
   },
   {
+    "id": "prek-math",
+    "name": "First Math",
+    "version": "0.1.0",
+    "description": "First math for ages 3 to 5: what is the same, first shapes, and in and out. Koda shows every move first, and says every question aloud.",
+    "category": "core",
+    "author": "Koda Learning Lab",
+    "iconName": "Shapes",
+    "tagline": "Look, listen and play.",
+    "thumbnail": "/skills/prek-math/thumbnail.webp",
+    "status": "draft",
+    "audience": {
+      "ages": [
+        3,
+        5
+      ],
+      "category": "number-sense"
+    },
+    "topics": [
+      "shapes",
+      "patterns"
+    ],
+    "teaches": [
+      "match-same",
+      "sort-circle-square",
+      "in-and-out"
+    ],
+    "requires": [],
+    "features": [
+      {
+        "id": "audio_speech",
+        "name": "Spoken voice",
+        "description": "Reads each question aloud, speaks along as the child works, and speaks every hint. Turn off for a silent lesson.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "sound_chimes",
+        "name": "Sound chimes",
+        "description": "Short sounds for taps, right answers and a finished round.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "haptic_feedback",
+        "name": "Haptic vibration",
+        "description": "A small vibration with taps and answers, on phones that support it.",
+        "isEnabled": true,
+        "tag": "Haptic"
+      },
+      {
+        "id": "guide_coach",
+        "name": "Smart guide",
+        "description": "Lets the Smart guide speak up on its own when a child stalls or drops the technique. Off, it waits to be asked: the Hint button opens the same guide.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "learn_together",
+        "name": "Learn together",
+        "description": "After a second wrong answer, Koda offers to work the question through with the child, one step at a time. Sooner for a child it has helped before. Never in practice rounds.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "adaptive_questions",
+        "name": "Adjust to the child",
+        "description": "Two right answers in a row bring slightly harder questions, two misses easier ones, always inside the lesson's own range. Never in a race.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "follow_interests",
+        "name": "Follow interests",
+        "description": "Pictures of things the child said they like come up more often, about two questions in three.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is \"Free lessons\" on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
+      },
+      {
+        "id": "koda_first",
+        "name": "Koda goes first",
+        "description": "Before the first question, a hand shows how to tap or drag, then says it is the child's turn. A tap skips it.",
+        "isEnabled": true,
+        "tag": "Support"
+      }
+    ],
+    "settings": {
+      "speechRate": 0.9,
+      "coachIdleSeconds": 8,
+      "hapticIntensity": "crisp",
+      "freeLessons": 5
+    },
+    "settingsSchema": [
+      {
+        "key": "speechRate",
+        "label": "Speech rate",
+        "help": "How fast Koda speaks questions, counting and hints.",
+        "type": "number",
+        "min": 0.5,
+        "max": 2,
+        "step": 0.05,
+        "unit": "x"
+      },
+      {
+        "key": "coachIdleSeconds",
+        "label": "Idle time before a hint",
+        "help": "Seconds with no taps before the one hint appears. Only used by \"Once, after idle\".",
+        "type": "number",
+        "min": 3,
+        "max": 120,
+        "step": 1,
+        "unit": "s"
+      },
+      {
+        "key": "hapticIntensity",
+        "label": "Haptic intensity",
+        "help": "Strength of the vibration on each tap.",
+        "type": "choice",
+        "options": [
+          {
+            "value": "subtle",
+            "label": "Subtle"
+          },
+          {
+            "value": "crisp",
+            "label": "Crisp"
+          },
+          {
+            "value": "strong",
+            "label": "Strong"
+          }
+        ]
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while \"Charge for later lessons\" is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
+      }
+    ],
+    "lessons": [
+      {
+        "id": "find-the-same",
+        "title": "Find the Same One",
+        "concept": "Seeing What Is the Same",
+        "conceptKey": "match-same",
+        "requires": [],
+        "activity": "prek-math/same",
+        "params": {
+          "level": 1,
+          "question": {
+            "countRange": [
+              2,
+              4
+            ],
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "same",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Same",
+            "shortDesc": "Find the picture that is the same.",
+            "targetObjective": "Find the picture that is the same.",
+            "stepByStep": [
+              "Look at the big picture.",
+              "Look at the others.",
+              "Tap the one that is the same."
+            ],
+            "kidTip": "Look at the big picture first.",
+            "audioPrompt": "Find the one that is the same."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-same",
+        "iconName": "shapes",
+        "iconTone": "pink",
+        "pedagogyTip": "Name the picture together, then ask \"Which one is the same?\" Matching comes before counting: a child counts things that belong together.",
+        "standards": [
+          "ELOF.P-MATH.8"
+        ],
+        "trajectoryLevel": "match-same",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "circle-or-square",
+        "title": "Circle or Square?",
+        "concept": "Sorting Circles and Squares",
+        "conceptKey": "sort-circle-square",
+        "requires": [],
+        "activity": "prek-math/sort",
+        "params": {
+          "level": 2,
+          "question": {
+            "countRange": [
+              2,
+              4
+            ],
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "sort",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Shapes",
+            "shortDesc": "Put circles together and squares together.",
+            "targetObjective": "Put circles together and squares together.",
+            "stepByStep": [
+              "Look at the shape.",
+              "Find the box with the same shape.",
+              "Drag the shape to its box."
+            ],
+            "kidTip": "A circle is round. A square has corners.",
+            "audioPrompt": "Put each shape in its box."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-shapes",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Colours and sizes change on purpose: a big pink circle and a small blue one are both circles. Look for round plates and square tiles at home.",
+        "standards": [
+          "CCSS.K.G.A.2",
+          "ELOF.P-MATH.9"
+        ],
+        "trajectoryLevel": "sort-circle-square",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "in-and-out-of-the-box",
+        "title": "In the Box, Out of the Box",
+        "concept": "In and Out",
+        "conceptKey": "in-and-out",
+        "requires": [],
+        "activity": "prek-math/place",
+        "params": {
+          "level": 3,
+          "question": {
+            "countRange": [
+              2,
+              4
+            ],
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "place",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Where is it?",
+            "shortDesc": "Put things in the box and take them out.",
+            "targetObjective": "Put things in the box and take them out.",
+            "stepByStep": [
+              "Listen for the name.",
+              "Find that thing.",
+              "Drag it in or out of the box."
+            ],
+            "kidTip": "Listen: in the box, or out of the box?",
+            "audioPrompt": "Listen, then put things in or take them out."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-in-the-box",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "Say it as you tidy up: \"Put the cup in the box. Take the cup out of the box.\" The words are learned with the hands.",
+        "standards": [
+          "CCSS.K.G.A.1",
+          "ELOF.P-MATH.10"
+        ],
+        "trajectoryLevel": "in-and-out",
+        "ageBand": [
+          3,
+          5
+        ]
+      }
+    ]
+  },
+  {
     "id": "reverse-math",
     "name": "Reverse Math",
     "version": "0.1.0",

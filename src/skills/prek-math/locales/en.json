@@ -1,0 +1,48 @@
+{
+  "watch": "Watch me.",
+  "yourTurn": "Your turn!",
+  "things": {
+    "ball": "ball",
+    "cup": "cup",
+    "car": "car",
+    "hat": "hat",
+    "book": "book",
+    "apple": "apple",
+    "mango": "mango",
+    "dog": "dog",
+    "cat": "cat",
+    "fish": "fish",
+    "bird": "bird",
+    "flower": "flower"
+  },
+  "shapes": {
+    "circle": "Circle",
+    "square": "Square"
+  },
+  "same": {
+    "title": "Find the Same One",
+    "find": "Find the same {thing}.",
+    "yes": "Yes! The same!"
+  },
+  "sort": {
+    "title": "Circle or Square?",
+    "put": "Put each shape in its box.",
+    "box": "{shape} box",
+    "yes": "Yes! All done!"
+  },
+  "place": {
+    "title": "In the Box, Out of the Box",
+    "in": "Put the {thing} in the box.",
+    "out": "Take the {thing} out of the box.",
+    "box": "In the box",
+    "mat": "Out of the box",
+    "yes": {
+      "in": "Yes! In the box!",
+      "out": "Yes! Out of the box!"
+    }
+  },
+  "paper": {
+    "same": "Circle the one that is the same.",
+    "sort": "Colour the circles. How many?"
+  }
+}

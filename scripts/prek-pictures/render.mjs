@@ -1,0 +1,31 @@
+/**
+ * Renders `models.js` in headless Chrome and saves each picture. Run it only after changing a model.
+ * The `prek-` in front of each name is what keeps it for offline play (`globPatterns` in vite.config.ts).
+ */
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { buildSync } from "esbuild";
+
+const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const OUT = "src/skills/prek-math/pictures";
+const COVER = "public/skills/prek-math";
+const work = mkdtempSync(join(tmpdir(), "prek-"));
+try {
+  const js = buildSync({ entryPoints: ["scripts/prek-pictures/models.js"], bundle: true, write: false, format: "iife" }).outputFiles[0].text;
+  const page = join(work, "page.html");
+  writeFileSync(page, `<!doctype html><meta charset="utf-8"><body><script>${js.replaceAll("</script", "<\\/script")}</script>`);
+  const { stdout, stderr } = spawnSync(CHROME, ["--headless=new", "--enable-unsafe-swiftshader", `--user-data-dir=${join(work, "profile")}`, "--virtual-time-budget=20000", "--dump-dom", `file://${page}`], { encoding: "utf8", maxBuffer: 1 << 28, timeout: 90000, killSignal: "SIGKILL" });
+  const found = stdout?.match(/<pre id="out">([^<]*)<\/pre>/)?.[1];
+  if (!found) throw new Error(`Nothing was drawn.\n${stderr?.slice(-1500)}`);
+  mkdirSync(OUT, { recursive: true });
+  mkdirSync(COVER, { recursive: true });
+  for (const [name, url] of Object.entries(JSON.parse(found))) {
+    const bytes = Buffer.from(url.split(",")[1], "base64");
+    writeFileSync(name === "cover" ? join(COVER, "thumbnail.webp") : join(OUT, `prek-${name}.webp`), bytes);
+    console.log(name, `${(bytes.length / 1024).toFixed(1)} KB`);
+  }
+} finally {
+  rmSync(work, { recursive: true, force: true });
+}

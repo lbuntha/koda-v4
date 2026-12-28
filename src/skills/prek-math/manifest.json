@@ -1,0 +1,61 @@
+{
+  "id": "prek-math",
+  "name": "First Math",
+  "version": "0.1.0",
+  "description": "First math for ages 3 to 5: what is the same, first shapes, and in and out. Koda shows every move first, and says every question aloud.",
+  "category": "core",
+  "author": "Koda Learning Lab",
+  "iconName": "Shapes",
+  "tagline": "Look, listen and play.",
+  "thumbnail": "/skills/prek-math/thumbnail.webp",
+  "status": "draft",
+  "audience": {
+    "ages": [
+      3,
+      5
+    ],
+    "category": "number-sense"
+  },
+  "topics": [
+    "shapes",
+    "patterns"
+  ],
+  "teaches": [
+    "match-same",
+    "sort-circle-square",
+    "in-and-out"
+  ],
+  "requires": [],
+  "standard": {
+    "features": [
+      "audio_speech",
+      "sound_chimes",
+      "haptic_feedback",
+      "guide_coach",
+      "learn_together",
+      "adaptive_questions",
+      "follow_interests",
+      "premium_lessons"
+    ],
+    "settings": [
+      "speechRate",
+      "coachIdleSeconds",
+      "hapticIntensity",
+      "freeLessons"
+    ]
+  },
+  "features": [
+    {
+      "id": "koda_first",
+      "name": "Koda goes first",
+      "description": "Before the first question, a hand shows how to tap or drag, then says it is the child's turn. A tap skips it.",
+      "isEnabled": true,
+      "tag": "Support"
+    }
+  ],
+  "settings": {
+    "speechRate": 0.9,
+    "coachIdleSeconds": 8
+  },
+  "settingsSchema": []
+}

@@ -2944,6 +2944,18 @@
         "cube-play/speed-25",
         "cube-play/race-25"
       ]
+    },
+    {
+      "id": "u224",
+      "unitNumber": 224,
+      "title": "Unit 224: Pre-K — First Math",
+      "description": "What is the same, first shapes, and in and out.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/find-the-same",
+        "prek-math/circle-or-square",
+        "prek-math/in-and-out-of-the-box"
+      ]
     }
   ]
 }

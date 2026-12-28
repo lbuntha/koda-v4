@@ -126,6 +126,9 @@ export default defineConfig(() => {
             // Each companion has a still for results when 3D is unavailable.
             'assets/koda-full-*.webp',
             'assets/koda*-portrait-*.webp',
+            // The Pre-K questions are pictures: without them there is no lesson.
+            'assets/prek-*.webp',
+            'skills/prek-math/*.webp',
           ],
           // …except the messaging SDK. A child playing a counting game offline
           // never needs it, and a parent turning notifications on is online by

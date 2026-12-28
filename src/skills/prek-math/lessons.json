@@ -1,0 +1,144 @@
+{
+  "lessons": [
+    {
+      "id": "find-the-same",
+      "title": "Find the Same One",
+      "concept": "Seeing What Is the Same",
+      "conceptKey": "match-same",
+      "requires": [],
+      "activity": "prek-math/same",
+      "params": {
+        "level": 1,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "same",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Same",
+          "shortDesc": "Find the picture that is the same.",
+          "targetObjective": "Find the picture that is the same.",
+          "stepByStep": [
+            "Look at the big picture.",
+            "Look at the others.",
+            "Tap the one that is the same."
+          ],
+          "kidTip": "Look at the big picture first.",
+          "audioPrompt": "Find the one that is the same."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-same",
+      "iconName": "shapes",
+      "iconTone": "pink",
+      "pedagogyTip": "Name the picture together, then ask \"Which one is the same?\" Matching comes before counting: a child counts things that belong together.",
+      "standards": [
+        "ELOF.P-MATH.8"
+      ],
+      "trajectoryLevel": "match-same",
+      "ageBand": [
+        3,
+        5
+      ]
+    },
+    {
+      "id": "circle-or-square",
+      "title": "Circle or Square?",
+      "concept": "Sorting Circles and Squares",
+      "conceptKey": "sort-circle-square",
+      "requires": [],
+      "activity": "prek-math/sort",
+      "params": {
+        "level": 2,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "sort",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Shapes",
+          "shortDesc": "Put circles together and squares together.",
+          "targetObjective": "Put circles together and squares together.",
+          "stepByStep": [
+            "Look at the shape.",
+            "Find the box with the same shape.",
+            "Drag the shape to its box."
+          ],
+          "kidTip": "A circle is round. A square has corners.",
+          "audioPrompt": "Put each shape in its box."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-shapes",
+      "iconName": "shapes",
+      "iconTone": "cyan",
+      "pedagogyTip": "Colours and sizes change on purpose: a big pink circle and a small blue one are both circles. Look for round plates and square tiles at home.",
+      "standards": [
+        "CCSS.K.G.A.2",
+        "ELOF.P-MATH.9"
+      ],
+      "trajectoryLevel": "sort-circle-square",
+      "ageBand": [
+        3,
+        5
+      ]
+    },
+    {
+      "id": "in-and-out-of-the-box",
+      "title": "In the Box, Out of the Box",
+      "concept": "In and Out",
+      "conceptKey": "in-and-out",
+      "requires": [],
+      "activity": "prek-math/place",
+      "params": {
+        "level": 3,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "place",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Where is it?",
+          "shortDesc": "Put things in the box and take them out.",
+          "targetObjective": "Put things in the box and take them out.",
+          "stepByStep": [
+            "Listen for the name.",
+            "Find that thing.",
+            "Drag it in or out of the box."
+          ],
+          "kidTip": "Listen: in the box, or out of the box?",
+          "audioPrompt": "Listen, then put things in or take them out."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-in-the-box",
+      "iconName": "shapes",
+      "iconTone": "emerald",
+      "pedagogyTip": "Say it as you tidy up: \"Put the cup in the box. Take the cup out of the box.\" The words are learned with the hands.",
+      "standards": [
+        "CCSS.K.G.A.1",
+        "ELOF.P-MATH.10"
+      ],
+      "trajectoryLevel": "in-and-out",
+      "ageBand": [
+        3,
+        5
+      ]
+    }
+  ]
+}
