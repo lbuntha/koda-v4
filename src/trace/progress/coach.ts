@@ -24,6 +24,8 @@ export const AID_FOR: Record<Fault, Aid> = {
   scribble: "slow",
   unfit: "slow",
   placement: "zone",
+  slant: "slow",
+  other: "slow",
 };
 
 export interface CoachState {

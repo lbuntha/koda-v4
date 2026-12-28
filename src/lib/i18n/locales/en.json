@@ -5248,7 +5248,9 @@
       "checkpointHook": "Curl the end of stroke {n}.",
       "coverage": "Stroke {n} stopped early. Keep going to the end.",
       "placement": "This mark goes on the other side of the letter.",
-      "path": "Stay inside the path on stroke {n}."
+      "path": "Stay inside the path on stroke {n}.",
+      "slant": "Lean the letter to the right, like the model.",
+      "other": "This looks like {wrote}. Look at {asked} once more."
     },
     "event": {
       "up": "Next step: {step}",
@@ -5284,7 +5286,9 @@
       "checkpoint": "skipped a part",
       "coverage": "stopped early",
       "placement": "wrong side",
-      "path": "off the path"
+      "path": "off the path",
+      "slant": "not leaning",
+      "other": "another letter"
     },
     "reviewNote": "The numbered strokes show how it is written. Your writing is on top, moved onto the model.",
     "noCollections": "No collections yet. New ones appear here when they are published.",
@@ -5351,6 +5355,12 @@
       "round": "Circle",
       "wave": "Wave",
       "zigzag": "Zigzag"
+    },
+    "style": {
+      "upright": "Upright",
+      "slant": "Slanted",
+      "label": "Letter style",
+      "locked": "Write it upright first"
     }
   },
   "traceStudio": {

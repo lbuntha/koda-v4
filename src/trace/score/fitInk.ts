@@ -44,7 +44,7 @@ export function applyTransform(p: Point, t: Transform): Point {
 }
 
 /** Mean distance of each point to the nearest point of the other set, both ways. */
-function chamfer(a: Point[], b: Point[]): number {
+export function chamfer(a: Point[], b: Point[]): number {
   const oneWay = (from: Point[], to: Point[]) => {
     let total = 0;
     for (const p of from) {

@@ -40,6 +40,9 @@ export const TRACE_SKILL_ID = "koda-trace";
 /** The activity id a colouring page is logged under; tracing logs "writing" or "drawing". */
 export const TRACE_COLOR_ACTIVITY = "color";
 
+/** A letter again in another style (leaning): it pays as a quick round, since the child knows the letter. */
+export const TRACE_STYLE_ACTIVITY = "style";
+
 /** Writing is mastered per script; drawing is one skill whatever is drawn. */
 export const conceptFor = (item: Pick<TraceItem, "kind" | "script">): string =>
   modeOf(item.kind) === "drawing" ? "trace-draw" : item.script === "latin" ? "trace-write-latin" : "trace-write-khmer";
@@ -81,7 +84,7 @@ export class TraceRecorder {
   ) {
     this.tracker = new LessonTracker({
       skillId: TRACE_SKILL_ID,
-      activityId: activityOf(item) === "color" ? TRACE_COLOR_ACTIVITY : modeOf(item.kind),
+      activityId: activityOf(item) === "color" ? TRACE_COLOR_ACTIVITY : item.slant ? TRACE_STYLE_ACTIVITY : modeOf(item.kind),
       lessonId: item.id,
       conceptKey: conceptFor(item),
       ageBand: options.ages ? [options.ages[0], options.ages[1]] : undefined,

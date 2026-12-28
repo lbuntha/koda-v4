@@ -20,6 +20,8 @@ import { clamp, dist } from "../geometry/vec";
 import type { Transform } from "./fitInk";
 import { applyTransform, fitInk } from "./fitInk";
 import { assign, dtw } from "./match";
+import { writtenInstead } from "./lookalikes";
+import { lean } from "../writing/slant";
 import type { ToleranceOptions } from "./tolerance";
 import { radius } from "./tolerance";
 
@@ -33,6 +35,8 @@ export type Fault =
   | "checkpoint" // skipped a part in the middle (a loop not closed, a hook not curled)
   | "coverage" // stopped early
   | "placement" // a mark written on the wrong side of its letter
+  | "other" // another letter that looks like this one
+  | "slant" // a leaning letter written upright
   | "path"; // accepted, but wobbly — advice, never a gate
 
 /** Which fault to talk about first when several strokes have one. */
@@ -45,6 +49,8 @@ export const FAULT_PRIORITY: Fault[] = [
   "checkpoint",
   "coverage",
   "placement",
+  "other",
+  "slant",
   // Below the rest: a stroke not reached because an earlier one needs fixing is not the news.
   "missing",
   "path",
@@ -314,6 +320,8 @@ export interface AttemptOptions extends ToleranceOptions {
   step: StepId;
   /** Default: strict for writing items, loose for drawing items. */
   orderMatters?: boolean;
+  /** The letters it is taught with: writing one of them instead is not accepted (see lookalikes.ts). */
+  siblings?: readonly TraceItem[];
 }
 
 export interface StrokeResult {
@@ -339,6 +347,8 @@ export interface Feedback {
   /** Order fault: "that was stroke `order` — do `expected` first". */
   expected?: number;
   shape: StrokeShape;
+  /** Other-letter fault: the title of the letter that was written. */
+  wrote?: string;
 }
 
 export interface AttemptResult {
@@ -624,7 +634,37 @@ function scoreUnguided(
     }
   }
 
+  if (opts.siblings?.length && results.every((r) => r.accepted)) {
+    const wrote = writtenInstead(ink, item, opts.siblings);
+    if (wrote) {
+      results[0] = { ...results[0], accepted: false, score: 0, fault: "other" };
+      const result = finish(item, targets, results, extra, transform);
+      return { ...result, feedback: result.feedback && { ...result.feedback, wrote: wrote.title } };
+    }
+  }
+  if (item.slant && results.every((r) => r.accepted)) {
+    const stood = writtenUpright(ink, targets, item.slant);
+    if (stood) {
+      results[0] = { ...results[0], accepted: false, score: 0, fault: "slant" };
+      return finish(item, targets, results, extra, stood);
+    }
+  }
+
   return finish(item, targets, results, extra, transform);
+}
+
+/**
+ * Whether a leaning letter was written standing up: with no turning allowed,
+ * the ink lies closer to the letter stood upright than to the leaning one.
+ * Returns how to lay the ink on the model without turning it, so the child
+ * sees it standing beside the lean; null when it leans.
+ */
+function writtenUpright(ink: Point[][], targets: PreparedStroke[], slant: number): Transform | null {
+  const pen = ink.map((s) => resample(s, 24));
+  const model = targets.map((t) => (t.dot ? t.samples : resample(t.samples, 24)));
+  const leaning = fitInk(pen, model, { rotation: 0 });
+  const upright = fitInk(pen, model.map((s) => s.map((p) => lean(p, -slant))), { rotation: 0 });
+  return upright.cost < leaning.cost ? leaning.transform : null;
 }
 
 /** One thing to say: the highest-priority fault, on the earliest stroke; else a wobbly stroke; else nothing. */

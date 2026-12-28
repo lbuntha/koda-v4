@@ -13,6 +13,7 @@ import { COMMON_VOICE } from "../lib/voiceClips";
  */
 
 import { NextCard } from "../components/learn/DiscoveryParts";
+import { slantedSet } from "./writing/slant";
 import { writingSets } from "./writing/sets";
 import { RoundTool } from "./ui/DrawParts";
 import { ArtShelf, ArtWorkshop } from "./art/ArtWorkshop";
@@ -20,20 +21,20 @@ import { artBand, type Activity } from "./art/projects";
 import { isGuided, paintId, readyToPaint, shippedItems, wordIn } from "./art/pictures";
 import { fitsAge, type AgeRange } from "../lib/ages";
 import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { AlarmClock, ArrowLeft, Check, Images, RotateCcw } from "lucide-react";
-import { UIButton, UICarousel, UIProgressBar } from "../components/ui";
+import { AlarmClock, ArrowLeft, Check, Images, Lock, RotateCcw } from "lucide-react";
+import { UIButton, UICarousel, UIProgressBar, UITabs } from "../components/ui";
 import { useSession } from "../lib/sync";
 import { useT } from "../lib/i18n";
 import { useTraceShelf } from "./data/shelf";
 import type { TraceItem } from "./geometry/types";
-import { activityOf, hasArt, modeOf } from "./geometry/types";
+import { activityOf, hasArt, letterOf, modeOf } from "./geometry/types";
 import { ColorPlayer } from "./paint/ColorPlayer";
 import { crayonHex } from "./paint/palette";
 import { PaintingTile, PaintingViewer, usePaintings } from "./paint/MyPictures";
 import { PhotoPages, isPhotoPage } from "./paint/photoPages";
 import type { StepPlan } from "./progress/ladder";
 import { defaultPlan, isRecheckDue } from "./progress/ladder";
-import { isFinished, needsColoring, uniqueById } from "./home";
+import { isDone, isFinished, needsColoring, uniqueById } from "./home";
 import { TraceProgress } from "./progress/store";
 import { TracePlayer } from "./player/TracePlayer";
 import { ItemThumb } from "./player/Thumb";
@@ -72,6 +73,8 @@ export function TracePage({ canCreate = false, onGoHome, onDeepChange, onPlaying
   const learnerKey = useSession()?.learnerId ?? "me";
   /** The collection whose cover was tapped: its page, until the child goes back. */
   const [shelfId, setShelfId] = useState<string | null>(null);
+  /** The style the open set is shown in: upright, or leaning. */
+  const [style, setStyle] = useState<Style>("upright");
   const [allSets, setAllSets] = useState(false);
   /** A page made from the child's own photo, open to paint. */
   const [photoItem, setPhotoItem] = useState<TraceItem | null>(null);
@@ -108,6 +111,18 @@ export function TracePage({ canCreate = false, onGoHome, onDeepChange, onPlaying
   const collections = [...writingSets(band, language), ...shelf.collections.flatMap((c) => (shelf.bundles[c.id] ? [shelf.bundles[c.id]] : []))]
     .sort((a, b) => Number(fitsAge(b.ages, todayContext.age)) - Number(fitsAge(a.ages, todayContext.age)) || Number(b.language === language) - Number(a.language === language))
     .map((c) => (c.items.some((e) => e.item.guided) ? { ...c, items: c.items.map((e) => (e.item.guided ? { ...e, item: { ...e.item, title: wordIn(e.item.guided.title, language) } } : e)) } : c));
+
+  /* The leaning letters, each opened by writing it upright first (an author sees them all). Kept beside
+     the sets, not among them: they are a second way to write a set, never a set to choose. */
+  const learned = (e: { item: TraceItem }) => canCreate || isDone(TraceProgress.get(e.item.id));
+  const withStyles = collections.flatMap((c) => {
+    const s = slantedSet(c);
+    return s ? [c, s] : [c];
+  });
+  const isOpen = (id: string, i: number, set: { items: { item: TraceItem }[] }) => {
+    const upright = collections.find((c) => slantedSet(c)?.id === id);
+    return !upright || learned(upright.items[i]) || isDone(TraceProgress.get(set.items[i].item.id));
+  };
 
   const guidedPainting = useMemo(() => (art && "paint" in art ? readyToPaint({ ...art.paint, title: wordIn(art.paint.guided?.title, language) || art.paint.title }) : null), [art, language]);
   if (art && guidedPainting)
@@ -152,15 +167,17 @@ export function TracePage({ canCreate = false, onGoHome, onDeepChange, onPlaying
     );
   }
   if (open) {
-    const place = placeOf(open, collections, setOpen);
-    const ages = collections.find((c) => c.id === open.source?.collectionId)?.ages;
+    const place = placeOf(open, withStyles, setOpen, isOpen);
+    const home = withStyles.find((c) => c.id === open.source?.collectionId);
+    const ages = home?.ages;
+    const siblings = home?.items.map((e) => e.item);
     // Drawn already, colour step still to do: open straight on colouring. Decided once, as it opens —
     // earning "can draw" inside the player hands over to colouring there, with its own card.
     if (colorOnOpen)
       return <ColorPlayer ageBand={band} key={`${open.item.id}#color`} item={open.item} afterTrace source={open.source} place={place} ages={ages} onExit={() => setOpen(null)} onGoHome={onGoHome} />;
     if (activityOf(open.item) === "color")
       return <ColorPlayer ageBand={band} key={open.item.id} item={open.item} source={open.source} place={place} ages={ages} onExit={() => setOpen(null)} onGoHome={onGoHome} />;
-    return <TracePlayer ageBand={band} key={open.item.id} item={open.item} plan={open.plan} source={open.source} place={place} ages={ages} onExit={() => setOpen(null)} onGoHome={onGoHome} />;
+    return <TracePlayer ageBand={band} key={open.item.id} item={open.item} plan={open.plan} source={open.source} siblings={siblings} place={place} ages={ages} onExit={() => setOpen(null)} onGoHome={onGoHome} />;
   }
 
   const entriesOf = (c: (typeof collections)[number]): Entry[] => c.items.map((e) => ({ ...e, source: { collectionId: c.id, rev: c.rev } }));
@@ -170,13 +187,22 @@ export function TracePage({ canCreate = false, onGoHome, onDeepChange, onPlaying
 
   const chosen = collections.find((c) => c.id === shelfId);
   if (chosen) {
+    const slanted = slantedSet(chosen);
+    const shown = slanted && style === "slant" ? slanted : chosen;
     return (
       <PaintingsContext.Provider value={paintingOf}>
       <CollectionView
         title={chosen.title}
-        entries={entriesOf(chosen)}
+        entries={entriesOf(shown)}
+        style={slanted ? style : undefined}
+        onStyle={setStyle}
+        // A leaning letter not opened yet leads to the upright one that opens it.
+        uprightFor={shown === slanted ? (i) => (isOpen(shown.id, i, shown) ? null : entriesOf(chosen)[i]) : undefined}
         onOpen={setOpen}
-        onBack={() => setShelfId(null)}
+        onBack={() => {
+          setShelfId(null);
+          setStyle("upright");
+        }}
       />
       </PaintingsContext.Provider>
     );
@@ -184,7 +210,7 @@ export function TracePage({ canCreate = false, onGoHome, onDeepChange, onPlaying
 
   // Each item once: an item in two collections, or an author's draft of a
   // published item, would otherwise be listed twice.
-  const published: Entry[] = uniqueById(collections.flatMap(entriesOf));
+  const published: Entry[] = uniqueById(withStyles.flatMap(entriesOf));
   const publishedIds = new Set(published.map((e) => e.item.id));
   const drafts = canCreate ? TraceDrafts.list().filter((d) => hasArt(d.item) && !publishedIds.has(d.item.id)) : [];
   const draftEntries: Entry[] = drafts.map((d) => ({ item: d.item, plan: d.plan }));
@@ -203,7 +229,7 @@ export function TracePage({ canCreate = false, onGoHome, onDeepChange, onPlaying
   const pickId = todayPick?.collection.id;
   const today = collections.find((c) => c.id === pickId) ?? collections[0];
   const next = due[0] ?? going[0] ?? (today && collectionProgress(entriesOf(today)).next);
-  const nextSet = collections.find((c) => c.id === next?.source?.collectionId);
+  const nextSet = withStyles.find((c) => c.id === next?.source?.collectionId);
   // The sets for this child's age; the others, and every finished one, wait behind "More to write".
   const own = collections.filter((c) => fitsAge(c.ages, todayContext.age) && !collectionProgress(entriesOf(c)).all);
   const first = (own.length ? own : collections).slice(0, 6);
@@ -290,21 +316,23 @@ export function TracePage({ canCreate = false, onGoHome, onDeepChange, onPlaying
 type Bundle = { id: string; rev: number; items: Omit<Entry, "source">[] };
 
 /**
- * Where an open item sits, and what to offer when it is finished: the next item
- * of its collection, or — after the last — the first not-yet-done item of the
- * next collection. Drafts and test items have no place.
+ * Where an open item sits, and what to offer when it is finished: the next open
+ * item of its collection, or — after the last — the first not-yet-done item of
+ * the next collection. After a leaning letter that is the upright set again,
+ * which opens the next one. Drafts and test items have no place.
  */
-function placeOf(open: Entry, collections: Bundle[], go: (e: Entry) => void) {
+function placeOf(open: Entry, collections: Bundle[], go: (e: Entry) => void, isOpen: (id: string, i: number, set: Bundle) => boolean) {
   const at = collections.findIndex((c) => c.id === open.source?.collectionId);
   if (at < 0) return undefined;
   const c = collections[at];
   const i = c.items.findIndex((e) => e.item.id === open.item.id);
   if (i < 0) return undefined;
   const entry = (b: Bundle, e: Omit<Entry, "source">): Entry => ({ ...e, source: { collectionId: b.id, rev: b.rev } });
-  if (i + 1 < c.items.length) return { n: i + 1, total: c.items.length, next: { n: i + 2, newCollection: false, open: () => go(entry(c, c.items[i + 1])) } };
-  for (const b of collections.slice(at + 1)) {
-    const j = b.items.findIndex((e) => !isFinished(e.item, TraceProgress.get(e.item.id)));
-    if (j >= 0) return { n: i + 1, total: c.items.length, next: { n: j + 1, newCollection: true, open: () => go(entry(b, b.items[j])) } };
+  const k = c.items.findIndex((_, x) => x > i && isOpen(c.id, x, c));
+  if (k >= 0) return { n: i + 1, total: c.items.length, next: { n: k + 1, newCollection: false, open: () => go(entry(c, c.items[k])) } };
+  for (const b of [...(open.item.slant ? [collections[at - 1]] : []), ...collections.slice(at + 1)]) {
+    const j = b.items.findIndex((e, x) => !isFinished(e.item, TraceProgress.get(e.item.id)) && isOpen(b.id, x, b));
+    if (j >= 0) return { n: i + 1, total: c.items.length, next: { n: j + 1, newCollection: !open.item.slant || i + 1 === c.items.length, open: () => go(entry(b, b.items[j])) } };
   }
   return { n: i + 1, total: c.items.length };
 }
@@ -351,12 +379,18 @@ function CoverArt({ item, picture, others, tone, className = "" }: { item: Trace
   );
 }
 
+type Style = "upright" | "slant";
+const STYLES: Style[] = ["upright", "slant"];
+
+/** A printed letter leaned as its strokes are. */
+const leaning = (item: TraceItem) => (item.slant ? { transform: `skewX(${-Math.atan(item.slant)}rad)` } : undefined);
+
 /** A short letter reads best as itself; anything else as its own strokes. */
 function Glyph({ item, className }: { item: TraceItem; className: string }) {
-  if (modeOf(item.kind) === "writing" && item.title.length <= 4)
+  if (modeOf(item.kind) === "writing" && letterOf(item).length <= 4)
     return (
-      <span className={`flex items-center justify-center font-bold leading-none ${className}`} lang={item.script === "khmer" ? "km" : undefined}>
-        {item.carrier ? `${item.carrier.text}${item.title}` : item.title}
+      <span className={`flex items-center justify-center font-bold leading-none ${className}`} style={leaning(item)} lang={item.script === "khmer" ? "km" : undefined}>
+        {item.carrier ? `${item.carrier.text}${item.title}` : letterOf(item)}
       </span>
     );
   return <ItemThumb item={item} className={className} />;
@@ -402,9 +436,11 @@ function SetTile({ title, cover, picture, tone, entries, onOpen }: { title: stri
 const TILES = { itemClass: "[&>li]:w-28 sm:[&>li]:w-32", gridClass: "grid-cols-3 sm:grid-cols-5 lg:grid-cols-8", seeAllAfter: 7 };
 
 /** A collection's own page: how far the child is, the next item to press, and every item. */
-function CollectionView({ title, entries, onOpen, onBack }: { title: string; entries: Entry[]; onOpen(e: Entry): void; onBack(): void }) {
+function CollectionView({ title, entries, style, onStyle, uprightFor, onOpen, onBack }: { title: string; entries: Entry[]; /** Set when the letters come in two styles. */ style?: Style; onStyle(s: Style): void; /** The upright letter that opens the i-th one, while it is closed. */ uprightFor?(i: number): Entry | null; onOpen(e: Entry): void; onBack(): void }) {
   const { t } = useT();
   const p = collectionProgress(entries);
+  const nextAt = entries.indexOf(p.next);
+  const next = p.next && (uprightFor?.(nextAt) ?? p.next);
   return (
     <div className="@container mx-auto flex w-full max-w-6xl flex-col gap-5 pb-10">
       <header className="flex items-center gap-3">
@@ -412,27 +448,29 @@ function CollectionView({ title, entries, onOpen, onBack }: { title: string; ent
           <ArrowLeft />
         </RoundTool>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <h1 className="truncate text-xl font-bold leading-tight text-ink sm:text-2xl">{title}</h1>
+          <h1 className="truncate text-xl font-bold leading-relaxed text-ink sm:text-2xl">{title}</h1>
           <UIProgressBar value={p.done} max={entries.length} size="sm" label={title} />
         </div>
         <span className="shrink-0 font-bold tabular-nums text-body">{p.done}/{entries.length}</span>
       </header>
-      {p.next && (
+      {style && <UITabs items={STYLES.map((id) => ({ id, label: t(`trace.style.${id}`) }))} value={style} onChange={onStyle} label={t("trace.style.label")} />}
+      {next && (
         <NextCard
           picture={
             <span className="absolute inset-0 grid place-items-center text-white">
-              <Glyph item={p.next.item} className="size-16 text-6xl sm:size-20 sm:text-7xl" />
+              <Glyph item={next.item} className="size-16 text-6xl sm:size-20 sm:text-7xl" />
             </span>
           }
-          title={p.next.item.title}
-          label={t(p.all ? "trace.cover.again" : p.started ? "learnHub.keepGoing" : "learnHub.startHere")}
-          onOpen={() => onOpen(p.next)}
+          title={next.item.title}
+          label={t(next !== p.next ? "trace.style.locked" : p.all ? "trace.cover.again" : p.started ? "learnHub.keepGoing" : "learnHub.startHere")}
+          onOpen={() => onOpen(next)}
         />
       )}
       <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
-        {entries.map((e) => (
-          <Tile key={e.item.id} entry={e} onOpen={() => onOpen(e)} />
-        ))}
+        {entries.map((e, i) => {
+          const upright = uprightFor?.(i);
+          return <Tile key={e.item.id} entry={e} locked={Boolean(upright)} onOpen={() => onOpen(upright ?? e)} />;
+        })}
       </ul>
     </div>
   );
@@ -444,7 +482,7 @@ const PaintingsContext = createContext<Map<string, string>>(new Map());
 /** My pictures: square paintings, a little larger than item tiles. */
 const PICTURES = { itemClass: "[&>li]:w-36 sm:[&>li]:w-40", gridClass: "grid-cols-2 sm:grid-cols-4 lg:grid-cols-6", seeAllAfter: 6 };
 
-function Tile({ entry, draft = false, onOpen }: { entry: Entry; draft?: boolean; onOpen(): void }) {
+function Tile({ entry, draft = false, locked = false, onOpen }: { entry: Entry; draft?: boolean; locked?: boolean; onOpen(): void }) {
   const { t } = useT();
   const painting = useContext(PaintingsContext).get(entry.item.id);
   const { item } = entry;
@@ -457,9 +495,9 @@ function Tile({ entry, draft = false, onOpen }: { entry: Entry; draft?: boolean;
   const toColor = needsColoring(item, p);
   const stepsDone = done ? plan.steps.length : at;
   // Letters read best as the letter itself; drawings as their own strokes.
-  const showText = writing && item.title.length <= 4;
+  const showText = writing && letterOf(item).length <= 4;
   const coloring = activityOf(item) === "color";
-  const label = coloring || toColor ? (done ? t("paint.status.colored") : t("paint.status.toColor")) : due ? t("trace.status.checkUp") : done ? t(writing ? "trace.status.canWrite" : "trace.status.canDraw") : p.status === "needsPractice" ? t("trace.status.needsPractice") : t(`trace.step.${p.step}`);
+  const label = locked ? t("trace.style.locked") : coloring || toColor ? (done ? t("paint.status.colored") : t("paint.status.toColor")) : due ? t("trace.status.checkUp") : done ? t(writing ? "trace.status.canWrite" : "trace.status.canDraw") : p.status === "needsPractice" ? t("trace.status.needsPractice") : t(`trace.step.${p.step}`);
   return (
     <li>
       <button
@@ -478,13 +516,14 @@ function Tile({ entry, draft = false, onOpen }: { entry: Entry; draft?: boolean;
             {due ? <AlarmClock className="h-3.5 w-3.5" /> : done ? <Check className="h-3.5 w-3.5" /> : <RotateCcw className="h-3.5 w-3.5" />}
           </span>
         )}
+        {locked && <Lock className="absolute right-2 top-2 size-4 text-muted" aria-hidden="true" />}
         {draft && <span className="absolute left-1.5 top-1.5 rounded-full bg-indigo-100 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200">{t("trace.draft")}</span>}
-        <span className="flex flex-1 items-center justify-center text-ink">
+        <span className={`flex flex-1 items-center justify-center text-ink ${locked ? "opacity-35" : ""}`}>
           {painting ? (
             <img src={painting} alt="" className="h-20 w-20 rounded-xl bg-white object-contain sm:h-24 sm:w-24" />
           ) : showText ? (
-            <span className="text-4xl font-bold leading-none sm:text-5xl" lang={item.script === "khmer" ? "km" : undefined}>
-              {item.carrier ? `${item.carrier.text}${item.title}` : item.title}
+            <span className="text-4xl font-bold leading-none sm:text-5xl" style={leaning(item)} lang={item.script === "khmer" ? "km" : undefined}>
+              {item.carrier ? `${item.carrier.text}${item.title}` : letterOf(item)}
             </span>
           ) : (
             <span className="text-indigo-700 dark:text-indigo-300">

@@ -18,7 +18,7 @@ import { PracticeRoundCompleteModal } from "../../skills/kit/chrome/RoundComplet
 import { isVoiceEnabled, playSound } from "../../utils/audio";
 import { say, stop as stopVoice } from "../../library/voice";
 import type { AgeBand, Sensitivity, StepId, TraceItem } from "../geometry/types";
-import { isGuidedStep, lookOf, modeOf } from "../geometry/types";
+import { isGuidedStep, lookOf, letterOf, modeOf } from "../geometry/types";
 import { strokePolyline } from "../geometry/bezier";
 import { Dock, DockButton, DrawHeader, DrawHint, DrawStage, FitBox, RoundTool } from "../ui/DrawParts";
 import { ColorPlayer } from "../paint/ColorPlayer";
@@ -57,6 +57,8 @@ interface Props {
   onResult?(step: StepId, result: { accepted: boolean; score: number }): void;
   /** The published collection this item was opened from — sent with a report. */
   source?: { collectionId: string; rev: number };
+  /** The items it is taught with: writing one that looks like it is told apart. */
+  siblings?: readonly TraceItem[];
   /** Where this item sits in its collection, and what comes after it — for the screen that ends an item. */
   place?: TracePlace;
   /** Leave Trace for the home screen. Omitted: the end screen offers no Home. */
@@ -95,7 +97,7 @@ const MODE_ICON: Record<PlayMode, React.ReactNode> = {
 const LOOSER: Record<Sensitivity, Sensitivity> = { strict: "balanced", balanced: "relaxed", relaxed: "relaxed" };
 
 export function faultText(t: Translate, f: Feedback, item: TraceItem, unguided = false): string {
-  const vars = { n: badge(f.order, item), m: f.expected !== undefined ? badge(f.expected, item) : "" };
+  const vars = { n: badge(f.order, item), m: f.expected !== undefined ? badge(f.expected, item) : "", asked: letterOf(item), wrote: f.wrote ? letterOf({ title: f.wrote }) : "" };
   // Copy and From memory have no green dot or arrows on the slate: point to the model instead.
   if (unguided && (f.fault === "start" || f.fault === "direction")) return t(`trace.faultFree.${f.fault}`, vars);
   if (f.fault === "direction" && f.shape === "loop") return t("trace.fault.directionLoop", vars);
@@ -109,7 +111,7 @@ interface InkEntry extends SceneInk {
   hidden?: boolean;
 }
 
-export function TracePlayer({ item, onExit, ageBand = "B", plan: planProp, forceStep, onResult, source, place, onGoHome, ages }: Props) {
+export function TracePlayer({ item, onExit, ageBand = "B", plan: planProp, forceStep, onResult, source, siblings, place, onGoHome, ages }: Props) {
   const { t } = useT();
   const plan = useMemo(() => planProp ?? defaultPlan(item), [item, planProp]);
   const sandbox = forceStep !== undefined;
@@ -177,7 +179,7 @@ export function TracePlayer({ item, onExit, ageBand = "B", plan: planProp, force
   const current = guided && play !== "justDraw" ? prepared.findIndex((_, i) => !done.has(i)) : -1;
   const aids = current >= 0 && !(step === "copy" || step === "memory") ? aidsFor(coach, prepared[current].stroke.order) : [];
   const sensitivity = aids.includes("widerBand") ? LOOSER[item.sensitivity] : item.sensitivity;
-  const opts = { step, sensitivity, ageBand };
+  const opts = { step, sensitivity, ageBand, siblings: drill === null ? siblings : undefined };
 
   const switches: Switches =
     play === "myWay" && drill === null
@@ -406,7 +408,7 @@ export function TracePlayer({ item, onExit, ageBand = "B", plan: planProp, force
         const attempt = { step: ladderStep, accepted: result.accepted, score: result.score, fault: result.feedback?.fault };
         const r = applyAttempt(progress, plan, attempt, Date.now(), recheck && play === "steps");
         recorder?.attempt(ladderStep, { passed: passesBar(plan, attempt), score: result.score, fault: attempt.fault });
-        TraceProgress.set(item.id, { ...r.progress, title: item.title, kind: item.kind });
+        TraceProgress.set(item.id, { ...r.progress, title: item.slant ? `${item.title} (${t("trace.style.slant")})` : item.title, kind: item.kind });
         event = r.event;
         counted = true;
         if (recheck) setRecheck(false);
@@ -574,7 +576,7 @@ export function TracePlayer({ item, onExit, ageBand = "B", plan: planProp, force
       return;
     }
     const r = applyAttempt(progress, plan, { step: "watch", accepted: true, score: 100 });
-    TraceProgress.set(item.id, { ...r.progress, title: item.title, kind: item.kind });
+    TraceProgress.set(item.id, { ...r.progress, title: item.slant ? `${item.title} (${t("trace.style.slant")})` : item.title, kind: item.kind });
     resetAttempt();
     setMessage({ text: t("trace.event.up", { step: t(`trace.step.${r.progress.step}`) }), tone: "info" });
   };

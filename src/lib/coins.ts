@@ -212,7 +212,7 @@ const fitShare = (fit: GradeFit, c: CoinsConfig): number =>
 
 /**
  * Quick rounds pay this share of a lesson: a
- * colour-only picture (Drawing) and one Word Guess word each take seconds where
+ * colour-only picture (Drawing), a letter again in another style, and one Word Guess word each take seconds where
  * a lesson takes minutes. Colouring a traced picture is that picture's last
  * step instead, and pays as one.
  */
@@ -223,7 +223,7 @@ const sizeShare = (parts: number | undefined): number => (parts === undefined ? 
 
 /** The share of a lesson a finished round is worth: a quick round or a whole one, a small picture or a big one. */
 export const roundShare = (skillId: string | undefined, activityId: string | undefined, parts?: number): number =>
-  ((skillId === "koda-trace" && activityId === "color") || skillId === "koda-word-guess" ? QUICK_ROUND_SHARE : 1) * sizeShare(parts);
+  ((skillId === "koda-trace" && (activityId === "color" || activityId === "style")) || skillId === "koda-word-guess" ? QUICK_ROUND_SHARE : 1) * sizeShare(parts);
 
 /** Coins one finished round pays, before the daily cap. "Mastered" counts as below. */
 export const roundCoins = (stars: 1 | 2 | 3, fit: GradeFit, c: CoinsConfig, s: StarShares): number =>

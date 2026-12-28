@@ -84,6 +84,9 @@ export type TraceMode = "writing" | "drawing";
 
 export const modeOf = (kind: TraceKind): TraceMode => (kind === "line" || kind === "drawing" ? "drawing" : "writing");
 
+/** The letter alone, from a title that also names a word for it ("ក — កង្កែប"). */
+export const letterOf = (item: { title: string }): string => item.title.split(" — ")[0];
+
 export interface Box {
   x: number;
   y: number;
@@ -103,6 +106,8 @@ export interface TraceItem {
   grid: "none" | "3x3" | "4x3-moeys" | "baseline-4-lines" | "dots";
   strokes: Stroke[];
   sensitivity: Sensitivity;
+  /** Written leaning: how far the top leans right, as a share of the height (see writing/slant.ts). Absent = upright. */
+  slant?: number;
   /** A mark (foot, vowel, sign) is written around a faded base letter that is not scored. */
   carrier?: { text: string; box: Box };
   zone?: Zone;
