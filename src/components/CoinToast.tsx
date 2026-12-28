@@ -19,11 +19,17 @@ export const CoinToast: React.FC = () => {
   useEffect(() => {
     let n = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    /** Paid since the message came up: a second payment adds to it (the lesson, then the plan). */
+    let sum = 0;
     const off = onCoinAward((a) => {
       n += 1;
-      setAward({ ...a, n });
+      sum += a.coins;
+      setAward({ ...a, coins: sum, n });
       clearTimeout(timer);
-      timer = setTimeout(() => setAward(null), SHOW_MS);
+      timer = setTimeout(() => {
+        sum = 0;
+        setAward(null);
+      }, SHOW_MS);
     });
     return () => {
       off();
@@ -34,7 +40,7 @@ export const CoinToast: React.FC = () => {
   if (!award) return null;
   const text = award.coins > 0 ? t("coins.earned", { count: award.coins }) : t("coins.capReached");
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-16 z-[60] flex justify-center px-4" role="status" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-0 top-[calc(4rem+env(safe-area-inset-top))] z-[60] flex justify-center px-4" role="status" aria-live="polite">
       <div
         key={award.n}
         data-testid="coin-toast"

@@ -448,7 +448,8 @@ export const themeSystem = {
   kidMessage: {
     wrap: (tone: KidMessageTone = "correct") => {
       const base =
-        "flex items-start gap-3 p-4 sm:p-5 rounded-2xl border-2 w-full max-w-3xl mx-auto " +
+        /* On a small phone the button takes a row of its own, so the words keep the width. */
+        "flex flex-wrap sm:flex-nowrap items-start gap-3 p-4 sm:p-5 rounded-2xl border-2 w-full max-w-3xl mx-auto " +
         "shadow-lg shadow-slate-900/5 dark:shadow-black/40";
       return `${base} ${{
         correct: "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800",
@@ -476,7 +477,7 @@ export const themeSystem = {
 
     action: (tone: KidMessageTone = "correct") => {
       const base =
-        "shrink-0 self-center px-5 py-3 min-h-[48px] rounded-2xl font-black font-mono uppercase tracking-wider text-sm text-white border-2 border-b-4 active:border-b-2 active:translate-y-0.5 transition-all duration-100 cursor-pointer";
+        "shrink-0 self-center w-full sm:w-auto px-5 py-3 min-h-[48px] rounded-2xl font-black font-mono uppercase tracking-wider text-sm text-white border-2 border-b-4 active:border-b-2 active:translate-y-0.5 transition-all duration-100 cursor-pointer";
       return `${base} ${{
         correct: "bg-emerald-600 hover:bg-emerald-500 border-emerald-800",
         celebrate: "bg-indigo-600 hover:bg-indigo-500 border-indigo-800",
@@ -540,14 +541,17 @@ export const themeSystem = {
    * again — and each is a white card with one coloured medallion, so the
    * colour marks the verdict and nothing else on the card competes with it.
    */
+  /* The words scroll when they are long; the buttons never do, so the way on is
+     always on screen. On a phone held sideways Koda stands beside the words. */
   answerFlash: {
     layer:
       "fixed inset-0 z-40 flex items-center justify-center p-4 " +
       "pb-[calc(1rem+env(safe-area-inset-bottom))] pointer-events-none",
     scrim: "ui-scrim-in absolute inset-0 bg-slate-900/25 dark:bg-black/50",
     card: (tone: AnswerFlashTone) =>
-      "ui-flash-in pointer-events-auto relative w-full max-w-sm rounded-[28px] border-2 bg-white dark:bg-slate-900 " +
+      "ui-flash-in pointer-events-auto relative flex max-h-full w-full max-w-sm flex-col rounded-[28px] border-2 bg-white dark:bg-slate-900 " +
       "px-6 pt-8 pb-6 text-center shadow-2xl shadow-slate-900/20 dark:shadow-black/50 " +
+      "[@media(orientation:landscape)_and_(max-height:480px)]:max-w-xl [@media(orientation:landscape)_and_(max-height:480px)]:flex-row [@media(orientation:landscape)_and_(max-height:480px)]:items-center [@media(orientation:landscape)_and_(max-height:480px)]:gap-5 [@media(orientation:landscape)_and_(max-height:480px)]:py-4 " +
       { correct: "border-emerald-200 dark:border-emerald-800", tryAgain: "border-sky-200 dark:border-sky-800" }[tone],
     medallion: (tone: AnswerFlashTone) =>
       "mx-auto flex h-20 w-20 items-center justify-center rounded-full text-white [&>svg]:h-10 [&>svg]:w-10 " +
@@ -555,10 +559,12 @@ export const themeSystem = {
         correct: "ui-pop-in bg-emerald-500 ring-8 ring-emerald-100 dark:ring-emerald-900/60",
         tryAgain: "ui-shake bg-sky-500 ring-8 ring-sky-100 dark:ring-sky-900/60",
       }[tone],
-    title: "mt-5 text-2xl sm:text-3xl font-black text-ink",
+    side: "flex min-h-0 min-w-0 flex-1 flex-col [@media(orientation:landscape)_and_(max-height:480px)]:max-h-full",
+    words: "min-h-0 overflow-y-auto overscroll-contain",
+    title: "mt-5 text-2xl sm:text-3xl font-black text-ink [@media(orientation:landscape)_and_(max-height:480px)]:mt-0 [@media(orientation:landscape)_and_(max-height:480px)]:text-2xl",
     message: "mt-1.5 text-base font-semibold text-body",
     action: (tone: AnswerFlashTone) =>
-      "mt-6 w-full min-h-[52px] rounded-2xl border-2 border-b-4 px-5 py-3 font-black text-base text-white " +
+      "mt-6 w-full min-h-[52px] shrink-0 rounded-2xl border-2 border-b-4 px-5 py-3 font-black text-base text-white [@media(orientation:landscape)_and_(max-height:480px)]:mt-3 " +
       "active:border-b-2 active:translate-y-0.5 transition-all duration-100 cursor-pointer " +
       "focus:outline-none focus-visible:ring-4 focus-visible:ring-offset-2 " +
       {

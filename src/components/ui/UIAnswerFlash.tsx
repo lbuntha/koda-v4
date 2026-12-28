@@ -69,45 +69,55 @@ export const UIAnswerFlash: React.FC<UIAnswerFlashProps> = ({
     <div className={s.layer}>
       <div className={s.scrim} aria-hidden="true" />
       <div
-        className={`${s.card(tone)}${showMascot ? " koda-ask-glass max-h-[calc(100dvh-2rem-env(safe-area-inset-bottom))] overflow-y-auto" : retryVisual ? "max-h-[90dvh] overflow-y-auto" : ""}`}
+        className={`${s.card(tone)}${showMascot ? " koda-ask-glass" : ""}`}
         role="status"
         aria-live="polite"
       >
         {tone === "correct" && <UIBurst className="left-1/2 top-16" />}
-        {showMascot ? <AnswerMascot reaction={reaction ?? "think"} /> : (
-          <span className={s.medallion(tone)}>
-            <Icon aria-hidden="true" strokeWidth={3} />
-          </span>
-        )}
-        <p className={s.title}>{title}</p>
-        {retryVisual}
-        {message && (
-          <p className={showMascot ? "koda-ask-frost mt-3 rounded-2xl border px-4 py-3 text-base leading-relaxed text-ink" : s.message}>
-            {message}
-          </p>
-        )}
-        <button ref={button} type="button" onClick={onAction} className={s.action(tone)}>
-          {actionLabel}
-        </button>
-        {secondaryAction && (
-          <button
-            type="button"
-            onClick={secondaryAction.onClick}
-            className="mt-2 min-h-11 w-full rounded-xl px-3 text-sm font-semibold text-slate-700 hover:bg-slate-400/15 focus-visible:ring-2 focus-visible:ring-violet-500 dark:text-slate-200"
-          >
-            {secondaryAction.label}
+        <div className="shrink-0">
+          {showMascot ? <AnswerMascot reaction={reaction ?? "think"} /> : (
+            <span className={s.medallion(tone)}>
+              <Icon aria-hidden="true" strokeWidth={3} />
+            </span>
+          )}
+        </div>
+        <div className={s.side}>
+          <div className={s.words}>
+            <p className={s.title}>{title}</p>
+            {retryVisual}
+            {message && (
+              <p className={showMascot ? "koda-ask-frost mt-3 rounded-2xl border px-4 py-3 text-base leading-relaxed text-ink" : s.message}>
+                {message}
+              </p>
+            )}
+          </div>
+          <button ref={button} type="button" onClick={onAction} className={s.action(tone)}>
+            {actionLabel}
           </button>
-        )}
-        {exampleAction && (
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            onClick={exampleAction.onClick}
-            className="mt-2 min-h-11 w-full rounded-xl px-3 text-sm font-semibold text-violet-800 underline decoration-violet-400/60 underline-offset-4 hover:bg-violet-400/15 focus-visible:ring-2 focus-visible:ring-violet-500 dark:text-violet-200"
-          >
-            {exampleAction.label}
-          </button>
-        )}
+          {(secondaryAction || exampleAction) && (
+            <div className="mt-2 flex shrink-0 flex-wrap gap-x-2 gap-y-1">
+              {secondaryAction && (
+                <button
+                  type="button"
+                  onClick={secondaryAction.onClick}
+                  className="min-h-11 min-w-0 flex-1 basis-full rounded-xl [@media(orientation:landscape)_and_(max-height:480px)]:basis-0 px-3 text-sm font-semibold text-slate-700 hover:bg-slate-400/15 focus-visible:ring-2 focus-visible:ring-violet-500 dark:text-slate-200"
+                >
+                  {secondaryAction.label}
+                </button>
+              )}
+              {exampleAction && (
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={exampleAction.onClick}
+                  className="min-h-11 min-w-0 flex-1 basis-full rounded-xl [@media(orientation:landscape)_and_(max-height:480px)]:basis-0 px-3 text-sm font-semibold text-violet-800 underline decoration-violet-400/60 underline-offset-4 hover:bg-violet-400/15 focus-visible:ring-2 focus-visible:ring-violet-500 dark:text-violet-200"
+                >
+                  {exampleAction.label}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

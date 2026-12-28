@@ -1,4 +1,4 @@
-import { bubbleRoom } from "./glass";
+import { bubbleRoom, GLASS_PICTURE } from "./glass";
 import type { ReactNode } from "react";
 import { BubbleTrail } from "./GlassBubble";
 import { GlassButton } from "./GlassButton";
@@ -40,7 +40,7 @@ export function GlassFactCard({ picture, fact, other, otherLang, badge, found, o
           </span>
         )}
         <div className="flex items-center gap-3">
-          <div className="grid size-20 shrink-0 place-items-center rounded-[1.4rem] bg-gradient-to-br from-white/90 to-violet-100/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_4px_14px_rgba(76,29,149,0.14)] ring-1 ring-white/80">
+          <div className={GLASS_PICTURE}>
             {picture}
           </div>
           <div className="min-w-0 flex-1 text-left">

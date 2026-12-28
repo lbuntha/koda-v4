@@ -46,6 +46,15 @@ export function WayPin({ source, to, picture, label, onTap, words, sides = true,
 
   useEffect(() => {
     let frame = 0;
+    /* Measured when it changes, never while drawing: reading it each frame would make the browser lay the page out again. */
+    const size = { width: 0, height: 0 };
+    const measure = () => {
+      size.width = layer.current?.clientWidth ?? 0;
+      size.height = layer.current?.clientHeight ?? 0;
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    if (layer.current) watch.observe(layer.current);
     let steps: Vec3[] = [];
     let looked = 0;
     let shown: WayWord | null = null;
@@ -55,7 +64,6 @@ export function WayPin({ source, to, picture, label, onTap, words, sides = true,
       const box = layer.current, eye = live.current.source();
       const at = eye?.spot(to);
       if (!box || !eye || !at || !pin.current || !word.current) return;
-      const size = { width: box.clientWidth, height: box.clientHeight };
       if (!size.width || !size.height) return;
       const koda = eye.koda();
       const head = eye.see({ x: koda.x, y: koda.y + 2.1, z: koda.z });
@@ -87,7 +95,10 @@ export function WayPin({ source, to, picture, label, onTap, words, sides = true,
       word.current.style.transform = side || !on ? "" : `translate(${Math.min(size.width - 90, Math.max(90, head.x * size.width))}px, ${Math.max(150, head.y * size.height)}px) translate(-50%, -100%)`;
     };
     frame = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      watch.disconnect();
+    };
   }, [to, motion]);
 
   return (

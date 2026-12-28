@@ -2,7 +2,7 @@ import { createRoutineVisit } from "../../skills/kit/world3d/brain/routine";
 import { bonusFor, type BonusGame } from "../../lib/roomRewards";
 import { useRunMode } from "../../skills/kit/world3d/ui/useRunMode";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { LayoutList, Moon } from "lucide-react";
+import { LayoutList, Moon, Music2 } from "lucide-react";
 import { useCityTime } from "../city/useCityTime";
 import { useDayPhase } from "../../skills/kit/world3d/time/useDayPhase";
 import { GlassFoldingNotice } from "../../skills/kit/world3d/ui/GlassFoldingNotice";
@@ -47,6 +47,7 @@ import { KodaFullBody } from "../../components/KodaFullBody";
 import { GlassTopButton } from "../../skills/kit/world3d/ui/GlassTopButton";
 import { MapButton } from "../MapButton";
 import { WorldScreen } from "../WorldScreen";
+import { IdeaBubble } from "../IdeaBubble";
 import { WorldLoading } from "../WorldLoading";
 import { buildHomeRoom, type HomeHandle } from "./homeRoom";
 import type { RoomDecor } from "./roomShell";
@@ -648,7 +649,7 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
                   ? `${t("world.home.shop.trying", { name: pieceName(trying.piece) })} ${t("shop.needMore", { count: formatNumber(need) })}`
                   : t("world.home.shop.trying", { name: pieceName(trying.piece) }));
                 return (
-                  <GlassBubble leaving={tryingShown.leaving} title={title} actions={[
+                  <GlassBubble leaving={tryingShown.leaving} title={title} picture={<PieceThumb id={trying.piece} size={64} />} actions={[
                     ...(need > 0 ? [] : [{ label: t("world.home.shop.buy", { price: formatNumber(price) }), primary: true, onClick: () => {
                       void buyPiece(trying.id).then((why) => why && setTryNote(why));
                     } }]),
@@ -659,7 +660,7 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
             )}
 
             {slowShown.mounted && (
-              <GlassBubble leaving={slowShown.leaving} title={t("world.home.slow")} actions={[
+              <GlassBubble leaving={slowShown.leaving} title={t("world.home.slow")} picture={<LayoutList className="text-violet-700" />} actions={[
                 { label: t("world.home.plainView"), primary: true, onClick: () => {
                   closeSlow();
                   onPlainView?.();
@@ -669,7 +670,7 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
             )}
 
             {unlocked && !closed && !pauseSuggestions && !open && !choosing && !arranging && !slowShown.mounted && (
-              <GlassBubble title={t("roomGoal.unlocked", { game: t(`world.dance.style.${unlocked}`) })} actions={[
+              <GlassBubble title={t("roomGoal.unlocked", { game: t(`world.dance.style.${unlocked}`) })} picture={<Music2 className="text-emerald-700" />} actions={[
                 { label: t("roomGoal.danceNow"), primary: true, onClick: () => {
                   setUnlocked(null);
                   if (studyGateNow().closed) return;
@@ -680,12 +681,9 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
             )}
 
             {!unlocked && !pauseSuggestions && ideaShown.mounted && !slowShown.mounted && !open && !choosing && !arranging && (
-              <GlassBubble leaving={ideaShown.leaving} title={ideaText(ideaShown.mounted)} actions={ideaShown.mounted.need === "encouragement" ? [
-                { label: t("companion.thanks"), primary: true, onClick: () => setIdea(null) },
-              ] : [
-                { label: t("world.home.idea.yes"), primary: true, onClick: () => takeIdea(ideaShown.mounted!) },
-                { label: t("world.home.idea.notNow"), onClick: () => notNow(ideaShown.mounted!) },
-              ]} />
+              <IdeaBubble idea={ideaShown.mounted} text={ideaText(ideaShown.mounted)} learner={learner} leaving={ideaShown.leaving}
+              onYes={() => takeIdea(ideaShown.mounted!)} onNotNow={() => notNow(ideaShown.mounted!)} onThanks={() => setIdea(null)}
+              onPlan={onPlanStep ? () => { setIdea(null); go("plan"); } : undefined} />
             )}
 
             {whereTo.mounted && (

@@ -619,7 +619,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
               </GlassPanel>
             )}
             {nudge && (
-              <GlassBubble title={t("friends.onlineFriends.nudge", { friend: nudge.nickname || friendLabel })} actions={[
+              <GlassBubble title={t("friends.onlineFriends.nudge", { friend: nudge.nickname || friendLabel })} picture={<PlacePicture id="school" learner={learner} />} actions={[
                 { label: t("friends.onlineFriends.goToo"), primary: true, onClick: () => void respondToNudge(nudge.id, true) },
                 { label: t("world.city.notNow"), onClick: () => void respondToNudge(nudge.id, false) },
               ]} />

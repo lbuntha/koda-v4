@@ -23,6 +23,10 @@ export const GLASS_CLOSE = "koda-press grid size-9 shrink-0 place-items-center r
 export const glassTile = (on = false) =>
   `koda-press rounded-[1.25rem] transition ${on ? "bg-gradient-to-r from-violet-200/90 via-violet-100/80 to-white/60 shadow-[0_6px_18px_rgba(124,58,237,0.25)] ring-2 ring-violet-400/80" : "koda-glass-chip active:bg-white/80"}`;
 
+/** The frame a picture stands in beside the words of a bubble or a card. */
+export const GLASS_PICTURE =
+  "grid size-20 shrink-0 place-items-center rounded-[1.4rem] bg-gradient-to-br from-white/90 to-violet-100/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_4px_14px_rgba(76,29,149,0.14)] ring-1 ring-white/80";
+
 /** A quiet glass note (a status line, an empty shelf). */
 export const GLASS_NOTE = "rounded-2xl bg-white/45 px-3 py-2.5 text-sm font-semibold text-slate-700";
 

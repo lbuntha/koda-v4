@@ -59,6 +59,7 @@ import type { Suggestion } from "../../skills/kit/world3d/brain/suggest";
 import { housePiece, soldShape } from "./housePieces";
 import { MapButton } from "../MapButton";
 import { WorldScreen } from "../WorldScreen";
+import { IdeaBubble } from "../IdeaBubble";
 import { WorldLoading } from "../WorldLoading";
 import { GuestsHere } from "./HouseGuests";
 import { WALKED } from "./streetRoutes";
@@ -644,24 +645,21 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
             </GlassPanel>
           )}
           {slow.shown.mounted && !pauseSuggestions && (
-            <GlassBubble leaving={slow.shown.leaving} title={t("world.house.slow")} actions={[
+            <GlassBubble leaving={slow.shown.leaving} title={t("world.house.slow")} picture={<LayoutList className="text-violet-700" />} actions={[
               { label: t("world.home.plainView"), primary: true, onClick: () => { slow.close(); onPlainView?.(); } },
               { label: t("world.home.stay"), onClick: slow.close },
             ]} />
           )}
           {unlocked && talking && !pauseSuggestions && (
-            <GlassBubble title={t("roomGoal.unlocked", { game: t(`world.dance.style.${unlocked}`) })} actions={[
+            <GlassBubble title={t("roomGoal.unlocked", { game: t(`world.dance.style.${unlocked}`) })} picture={<Music2 className="text-emerald-700" />} actions={[
               { label: t("roomGoal.danceNow"), primary: true, onClick: () => { setUnlocked(undefined); if (!studyGateNow().closed) openSpot("play", unlocked); } },
               { label: t("world.home.idea.notNow"), onClick: () => setUnlocked(undefined) },
             ]} />
           )}
           {!unlocked && talking && ideaShown.mounted && !pauseSuggestions && !slow.shown.mounted && (
-            <GlassBubble leaving={ideaShown.leaving} title={ideaText(ideaShown.mounted)} actions={ideaShown.mounted.need === "encouragement" ? [
-              { label: t("companion.thanks"), primary: true, onClick: () => setIdea(null) },
-            ] : [
-              { label: t("world.home.idea.yes"), primary: true, onClick: () => takeIdea(ideaShown.mounted!) },
-              { label: t("world.home.idea.notNow"), onClick: () => notNow(ideaShown.mounted!) },
-            ]} />
+            <IdeaBubble idea={ideaShown.mounted} text={ideaText(ideaShown.mounted)} learner={learner} leaving={ideaShown.leaving}
+              onYes={() => takeIdea(ideaShown.mounted!)} onNotNow={() => notNow(ideaShown.mounted!)} onThanks={() => setIdea(null)}
+              onPlan={onPlanStep ? () => { setIdea(null); setPanel("plan"); } : undefined} />
           )}
           {shownAsk.mounted && (
             <CityMap learner={learner} at="home" leaving={shownAsk.leaving} onPick={(id) => void goTo(id)} onClose={() => setAsking(false)}
