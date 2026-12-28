@@ -5,8 +5,9 @@
  * this set once the Phase 1 player can save them.
  */
 import { describe, expect, it } from "vitest";
-import { AA_MARK, CAT, CHA, GOLDEN_ITEMS, HOOK, KHA, LOOP, SEVEN } from "../fixtures/items";
+import { AA_MARK, CAT, CHA, GOLDEN_ITEMS, HOOK, KHA, LOOP, makeStroke, SEVEN } from "../fixtures/items";
 import { ideal, idealAll, moved, part, reversed, scribble, wobbleAll } from "../fixtures/traces";
+import { strokePolyline } from "../geometry/bezier";
 import type { TraceItem } from "../geometry/types";
 import type { AttemptOptions } from "./score";
 import { scoreAttempt } from "./score";
@@ -146,6 +147,17 @@ describe("shapes", () => {
 });
 
 describe("marks around a carrier letter", () => {
+  it("a foot that climbs beside its letter is not refused for not being below it", () => {
+    const line: [number, number][] = [[760, 150], [745, 450], [740, 700], [640, 860], [500, 760]];
+    const foot: TraceItem = {
+      id: "foot", rev: 1, title: "្យ", kind: "mark", script: "khmer", numerals: "khmer", grid: "none", sensitivity: "balanced",
+      carrier: { text: "ក", box: { x: 150, y: 150, w: 450, h: 600 } }, zone: "below",
+      strokes: [makeStroke("s1", 1, line, { smooth: true })],
+    };
+    const ink = strokePolyline(foot.strokes[0]);
+    expect(scoreAttempt(foot, [ink], { step: "memory" }).accepted).toBe(true);
+  });
+
   it("◌ា written on the wrong side of ក → placement", () => {
     const r = scoreAttempt(AA_MARK, moved(idealAll(AA_MARK), { dx: -560 }), memory);
     expect(r.feedback).toMatchObject({ fault: "placement", order: 1 });

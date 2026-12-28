@@ -598,7 +598,9 @@ function scoreUnguided(
     result.fault = m.fault;
     const zone = target.stroke.zone ?? item.zone;
     if (result.accepted && item.carrier && zone && zone !== "around") {
-      if (!ZONE_TEST[zone](centroid([piece.raw]), item.carrier.box)) {
+      // Judged only where the model itself sits in that zone: a foot that climbs beside its letter (្យ ្រ ្ប) is not "below" it.
+      const inZone = ZONE_TEST[zone];
+      if (inZone(want, item.carrier.box) && !inZone(centroid([piece.raw]), item.carrier.box)) {
         result.accepted = false;
         result.score = 0;
         result.fault = "placement";
