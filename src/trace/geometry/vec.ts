@@ -6,7 +6,12 @@ export const scale = (a: Point, k: number): Point => ({ x: a.x * k, y: a.y * k }
 export const dot = (a: Point, b: Point) => a.x * b.x + a.y * b.y;
 export const cross = (a: Point, b: Point) => a.x * b.y - a.y * b.x;
 export const len = (a: Point) => Math.hypot(a.x, a.y);
-export const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+/** Square root by hand: `Math.hypot` is many times slower, and scoring one letter measures some hundred thousand distances. */
+export const dist = (a: Point, b: Point) => {
+  const dx = a.x - b.x;
+  const dy = a.y - b.y;
+  return Math.sqrt(dx * dx + dy * dy);
+};
 export const lerp = (a: Point, b: Point, t: number): Point => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
 
 /** Unit vector; the zero vector stays zero. */

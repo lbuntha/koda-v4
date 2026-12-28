@@ -43,22 +43,43 @@ export function applyTransform(p: Point, t: Transform): Point {
   return { x: t.to.x + x * c - y * s, y: t.to.y + x * s + y * c };
 }
 
-/** Mean distance of each point to the nearest point of the other set, both ways. */
-export function chamfer(a: Point[], b: Point[]): number {
-  const oneWay = (from: Point[], to: Point[]) => {
-    let total = 0;
-    for (const p of from) {
-      let best = Infinity;
-      for (const q of to) {
-        const d = dist(p, q);
-        if (d < best) best = d;
-      }
-      total += best;
+/** Points as x,y,x,y… : the fit compares every point with every point hundreds of times, so it walks plain numbers. */
+const flatOf = (points: Point[]): Float64Array => {
+  const out = new Float64Array(points.length * 2);
+  points.forEach((p, i) => {
+    out[2 * i] = p.x;
+    out[2 * i + 1] = p.y;
+  });
+  return out;
+};
+
+/** Mean distance of each point to the nearest point of the other set, both ways. Gives up (Infinity) once it cannot be under `limit`. */
+function chamferFlat(a: Float64Array, b: Float64Array, near: Float64Array, limit = Infinity): number {
+  const na = a.length / 2;
+  const nb = b.length / 2;
+  near.fill(Infinity, 0, nb);
+  let there = 0;
+  for (let i = 0; i < a.length; i += 2) {
+    const x = a[i];
+    const y = a[i + 1];
+    let best = Infinity;
+    for (let j = 0, k = 0; k < nb; j += 2, k++) {
+      const dx = b[j] - x;
+      const dy = b[j + 1] - y;
+      const d = dx * dx + dy * dy;
+      if (d < best) best = d;
+      if (d < near[k]) near[k] = d;
     }
-    return total / Math.max(1, from.length);
-  };
-  return (oneWay(a, b) + oneWay(b, a)) / 2;
+    there += Math.sqrt(best);
+    if (there / na / 2 > limit) return Infinity;
+  }
+  let back = 0;
+  for (let k = 0; k < nb; k++) back += Math.sqrt(near[k]);
+  return (there / Math.max(1, na) + back / Math.max(1, nb)) / 2;
 }
+
+/** Mean distance of each point to the nearest point of the other set, both ways. */
+export const chamfer = (a: Point[], b: Point[]): number => (a.length && b.length ? chamferFlat(flatOf(a), flatOf(b), new Float64Array(b.length)) : Infinity);
 
 const diagonal = (groups: Point[][]) => {
   const b = bounds(groups);
@@ -81,7 +102,18 @@ export function fitInk(ink: Point[][], target: Point[][], limits: FitLimits = {}
   const inkDiag = diagonal(ink);
   const baseScale = inkDiag === 0 ? 1 : Math.min(scaleRange[1], Math.max(scaleRange[0], diagonal(target) / inkDiag));
 
-  const cost = (t: Transform) => chamfer(inkPoints.map((p) => applyTransform(p, t)), targetPoints);
+  const goal = flatOf(targetPoints);
+  const near = new Float64Array(targetPoints.length);
+  const moved = new Float64Array(inkPoints.length * 2);
+  /** How far the ink, moved by `t`, lies from the target; not worked out to the end when it is worse than `limit`. */
+  const cost = (t: Transform, limit?: number) => {
+    inkPoints.forEach((p, i) => {
+      const q = applyTransform(p, t);
+      moved[2 * i] = q.x;
+      moved[2 * i + 1] = q.y;
+    });
+    return chamferFlat(moved, goal, near, limit);
+  };
 
   let best: Transform = { from, to: shifted, scale: baseScale, aspect: 1, rotation: 0 };
   let bestCost = cost(best);
@@ -91,7 +123,7 @@ export function fitInk(ink: Point[][], target: Point[][], limits: FitLimits = {}
   for (const r of rotations) {
     for (const a of aspects) {
       const t = { ...best, rotation: r, aspect: a };
-      const c = cost(t);
+      const c = cost(t, bestCost);
       if (c < bestCost) {
         best = t;
         bestCost = c;
@@ -126,7 +158,7 @@ export function fitInk(ink: Point[][], target: Point[][], limits: FitLimits = {}
         tries.push({ ...best, rotation: Math.max(-rotation, best.rotation - step.rotation) });
       }
       for (const t of tries) {
-        const c = cost(t);
+        const c = cost(t, bestCost);
         if (c < bestCost - 1e-6) {
           best = t;
           bestCost = c;

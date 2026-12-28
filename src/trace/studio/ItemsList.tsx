@@ -2,25 +2,25 @@
  * Every trace item an author has, a page at a time.
  *
  * All drafts live on the device (they are edited offline), so search, filters
- * and sort run here — but only one page of cards is drawn, and each item's
- * checks are worked out once per change to the store rather than once per
- * card per render. Deleting asks first, because a deleted item also leaves
+ * and sort run here — but only one page of cards is drawn, and only those are
+ * checked (every item only when the status filter asks), in turn, after the
+ * list is on screen (issues.ts). Deleting asks first, because a deleted item also leaves
  * every collection it was in.
  */
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { AlertCircle, Check, Copy, PenLine, Plus, Trash2 } from "lucide-react";
+import { Copy, PenLine, Plus, Trash2 } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
 import { UIBadge, UIButton, UIDialog, UIPagination, UISearchInput } from "../../components/ui";
 import type { TraceKind } from "../geometry/types";
 import { activityOf, hasArt } from "../geometry/types";
-import { runChecks } from "./checks";
+import { useIssues } from "./issues";
 import { TraceDrafts, type TraceDraft } from "./drafts";
 import { matches, pageOf, sortBy, usage, type ListSort } from "./listView";
 import { fetchStudioCollections, saveStudioCollection, type StudioCollection } from "../data/api";
 import { ItemThumb } from "../player/Thumb";
-import { IconButton, inputCls } from "./ui";
+import { IconButton, ItemStatus, inputCls } from "./ui";
 
 const PAGE_SIZE = 24;
 const uid = (p: string) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -46,18 +46,24 @@ export function ItemsList({ kinds, onOpen, onCreate }: { kinds: readonly TraceKi
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirm, setConfirm] = useState<TraceDraft[] | null>(null);
 
-  // Checks once per store change, not once per card per keystroke.
-  const all = useMemo(
-    () => TraceDrafts.list().map((d) => ({ d, issues: runChecks(d).filter((c) => !c.ok).length })),
-    [version],
-  );
+  const all = useMemo(() => TraceDrafts.list(), [version]);
+  const byStatus = status === "ready" || status === "issues";
+  const [onPage, setOnPage] = useState<TraceDraft[]>([]);
+  const issuesOf = useIssues(byStatus ? all : onPage);
+  const unchecked = byStatus ? all.filter((d) => !issuesOf(d)).length : 0;
   const shown = useMemo(() => {
-    const kept = all.filter(({ d, issues }) =>
-      matches(d.item.title, q) && (!kind || d.item.kind === kind) &&
-      (!status || (status === "unused" ? !!used && !used.has(d.item.id) : (status === "ready") === (issues === 0))));
-    return sortBy(kept, sort, (r) => r.d.item.title, (r) => r.d.updatedAt);
-  }, [all, q, kind, status, sort, used]);
+    const inStatus = (d: TraceDraft) => {
+      if (!status) return true;
+      if (status === "unused") return !!used && !used.has(d.item.id);
+      const found = issuesOf(d);
+      return found !== null && (status === "ready") === (found.count === 0);
+    };
+    const kept = all.filter((d) => matches(d.item.title, q) && (!kind || d.item.kind === kind) && inStatus(d));
+    return sortBy(kept, sort, (d) => d.item.title, (d) => d.updatedAt);
+  }, [all, q, kind, status, sort, used, issuesOf]);
   const view = pageOf(shown, page, PAGE_SIZE);
+  const rows = view.rows;
+  useEffect(() => setOnPage((cur) => (cur.length === rows.length && cur.every((d, i) => d === rows[i]) ? cur : rows)), [rows]);
 
   useEffect(() => setPage(1), [q, kind, status, sort]);
   useEffect(() => setSelected(new Set()), [q, kind, status, sort, page]);
@@ -118,9 +124,9 @@ export function ItemsList({ kinds, onOpen, onCreate }: { kinds: readonly TraceKi
       {selected.size > 0 && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl bg-indigo-50 px-3 py-2 dark:bg-indigo-950/40">
           <span className="text-sm font-bold text-ink">{t("studio.selectedCount", { count: selected.size })}</span>
-          <UIButton size="sm" variant="ghost" onClick={() => setSelected(new Set(view.rows.map((r) => r.d.item.id)))}>{t("studio.selectPage")}</UIButton>
+          <UIButton size="sm" variant="ghost" onClick={() => setSelected(new Set(rows.map((d) => d.item.id)))}>{t("studio.selectPage")}</UIButton>
           <UIButton size="sm" variant="ghost" onClick={() => setSelected(new Set())}>{t("studio.clearSelection")}</UIButton>
-          <UIButton size="sm" variant="danger" className="ml-auto" icon={<Trash2 className="h-4 w-4" />} onClick={() => setConfirm(view.rows.map((r) => r.d).filter((d) => selected.has(d.item.id)))}>
+          <UIButton size="sm" variant="danger" className="ml-auto" icon={<Trash2 className="h-4 w-4" />} onClick={() => setConfirm(rows.filter((d) => selected.has(d.item.id)))}>
             {t("studio.deleteSelected", { count: selected.size })}
           </UIButton>
         </div>
@@ -130,7 +136,8 @@ export function ItemsList({ kinds, onOpen, onCreate }: { kinds: readonly TraceKi
         <p className="rounded-2xl border border-dashed border-line p-6 text-center text-muted">{t("traceStudio.noMatch")}</p>
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {view.rows.map(({ d, issues }) => {
+          {rows.map((d) => {
+            const found = issuesOf(d);
             const ticked = selected.has(d.item.id);
             return (
               <li key={d.item.id} className={`group relative flex flex-col rounded-2xl border-2 bg-surface transition hover:border-indigo-400 ${ticked ? "border-indigo-500 ring-2 ring-indigo-500/30" : "border-line"}`}>
@@ -147,9 +154,8 @@ export function ItemsList({ kinds, onOpen, onCreate }: { kinds: readonly TraceKi
                       : `${t(`traceStudio.kind.${d.item.kind}`)} · ${t("traceStudio.strokeCount", { count: d.item.strokes.length })}`}
                     {used && ` · ${used.get(d.item.id) ? t("traceStudio.inCollections", { count: used.get(d.item.id) ?? 0 }) : t("traceStudio.inNoCollection")}`}
                   </span>
-                  <UIBadge variant={issues ? "danger" : "success"} className="inline-flex items-center gap-1">
-                    {issues ? <AlertCircle className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />}
-                    {issues ? t("traceStudio.issues", { count: issues }) : t("traceStudio.ready")}
+                  <UIBadge variant={!found || found.onlyLook ? "neutral" : found.count ? "danger" : "success"} className="inline-flex items-center gap-1">
+                    <ItemStatus issues={found} />
                   </UIBadge>
                 </button>
                 <input
@@ -174,7 +180,10 @@ export function ItemsList({ kinds, onOpen, onCreate }: { kinds: readonly TraceKi
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
-        <span aria-live="polite">{t("traceStudio.itemTotal", { count: view.total })}</span>
+        <span aria-live="polite">
+          {t("traceStudio.itemTotal", { count: view.total })}
+          {unchecked > 0 && ` · ${t("traceStudio.checkingLeft", { count: unchecked })}`}
+        </span>
         <UIPagination page={view.page} pages={view.pages} onPage={setPage} />
       </div>
 

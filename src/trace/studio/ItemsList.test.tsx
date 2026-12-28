@@ -7,7 +7,7 @@ const api = vi.hoisted(() => ({
   saveStudioCollection: vi.fn(async (c: StudioCollection) => c),
   deleteStudioItem: vi.fn(async () => undefined),
   saveStudioItem: vi.fn(async () => ({})),
-  fetchStudioItems: vi.fn(async () => []),
+  fetchStudioItems: vi.fn(async () => ({ items: [], ids: [] })),
 }));
 vi.mock("../data/api", () => api);
 

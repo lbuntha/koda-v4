@@ -218,6 +218,14 @@ function measureDot(target: PreparedStroke, ink: Point[], r: number): StrokeScor
 }
 
 /**
+ * How far apart ink is read: `fine`, unless there is far more ink than any
+ * letter has. That is a scribble, and reading it more coarsely keeps a phone
+ * from waiting seconds to say so.
+ */
+const LONGEST_LETTER = 6000;
+const spacing = (fine: number, inkLength: number) => fine * Math.max(1, inkLength / LONGEST_LETTER);
+
+/**
  * Compare one ink stroke with one target stroke, with tolerance radius `r`.
  * `free` = written with no guide (copy, memory): a stroke has started right
  * when it begins at its own start end — within 30% of its length — rather
@@ -226,7 +234,8 @@ function measureDot(target: PreparedStroke, ink: Point[], r: number): StrokeScor
 export function measureStroke(target: PreparedStroke, rawInk: Point[], r: number, free = false): StrokeScore {
   if (target.dot) return measureDot(target, rawInk, r);
 
-  const inkTrack = track(rawInk.length > 1 ? resample(rawInk, 4) : rawInk);
+  const rawLength = polylineLength(rawInk);
+  const inkTrack = track(rawInk.length > 1 ? resample(rawInk, spacing(4, rawLength)) : rawInk);
   const ink = inkTrack.points;
   const near: Nearest[] = ink.map((p) => nearest(target.track, p));
   const distances = near.map((n) => n.dist).sort((a, b) => a - b);
@@ -252,7 +261,7 @@ export function measureStroke(target: PreparedStroke, rawInk: Point[], r: number
       direction = Math.sign(inkArea) === Math.sign(target.area) ? "forward" : "reverse";
     }
   } else {
-    const sampled = resample(rawInk, SAMPLE);
+    const sampled = resample(rawInk, spacing(SAMPLE, rawLength));
     const forward = dtw(sampled, target.samples);
     const backward = dtw(sampled, target.reversed);
     if (backward < forward * 0.75) direction = "reverse";
@@ -553,7 +562,7 @@ function scoreUnguided(
   // landed is judged separately (placement), on the raw ink.
   const limits = item.carrier ? { rotation: 0, aspect: 0, scale: [0.85, 1.15] as [number, number] } : {};
   const { transform } = fitInk(
-    ink.map((s) => resample(s, 16)),
+    ink.map((s) => resample(s, spacing(16, inkLength))),
     targets.map((t) => (t.dot ? t.samples : resample(t.samples, 16))),
     limits,
   );
@@ -571,7 +580,7 @@ function scoreUnguided(
     targets.map((t) => {
       const r = rOf(t, opts);
       if (t.dot) return dist(centroid([piece]), t.start) / r;
-      const sampled = resample(piece, SAMPLE);
+      const sampled = resample(piece, spacing(SAMPLE, inkLength));
       return Math.min(dtw(sampled, t.samples), dtw(sampled, t.reversed)) / r;
     }),
   );

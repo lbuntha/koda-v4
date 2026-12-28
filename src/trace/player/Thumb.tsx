@@ -4,10 +4,12 @@
  * picture shows its line art.
  */
 
+import { memo } from "react";
 import { strokePolyline } from "../geometry/bezier";
 import type { TraceItem } from "../geometry/types";
 
-export function ItemThumb({ item, className = "h-16 w-16" }: { item: TraceItem; className?: string }) {
+/** Drawn once per item: a board redraws often, its items seldom change. */
+export const ItemThumb = memo(function ItemThumb({ item, className = "h-16 w-16" }: { item: TraceItem; className?: string }) {
   return (
     <svg viewBox="0 0 1000 1000" className={className} aria-hidden="true">
       {item.carrier && (
@@ -34,4 +36,4 @@ export function ItemThumb({ item, className = "h-16 w-16" }: { item: TraceItem; 
       })}
     </svg>
   );
-}
+});

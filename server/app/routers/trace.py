@@ -20,6 +20,7 @@ import binascii
 import json
 import re
 import secrets
+from datetime import datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
@@ -106,6 +107,12 @@ class ItemOut(Model):
     plan: dict[str, Any]
     tests: dict[str, Any]
     updatedAt: str
+
+
+class ItemsOut(Model):
+    items: list[ItemOut]
+    # Every live item, sent or not.
+    ids: list[str]
 
 
 class ReportWrite(Model):
@@ -202,7 +209,6 @@ async def published_collections(db: Db, _: CanRead) -> dict[str, list[dict[str, 
     """A device's shelves: each published collection's summary. Items come with the bundle."""
     out = []
     for b in await trace_repo.list_published(db):
-        items = b.get("items", [])
         out.append(
             {
                 "id": b["id"],
@@ -210,9 +216,9 @@ async def published_collections(db: Db, _: CanRead) -> dict[str, list[dict[str, 
                 "title": b.get("title", ""),
                 "description": b.get("description", ""),
                 "language": b.get("language", "km"),
-                "count": len(items),
+                "count": b["count"],
                 # The chosen item's strokes are the cover (else the first); small, drawn without images.
-                "cover": next((x["item"] for x in items if x["item"].get("id") == b.get("cover")), items[0]["item"] if items else None),
+                "cover": b["coverItem"],
                 "picture": b.get("picture"),
                 "ages": b.get("ages"),
                 "topics": b.get("topics"),
@@ -234,9 +240,12 @@ async def published_bundle(collection_id: str, db: Db, _: CanRead) -> dict[str, 
 
 
 @router.get("/studio/items")
-async def list_items(db: Db, p: CanWrite) -> dict[str, list[ItemOut]]:
-    """A creator's own items; every item for an admin."""
-    return {"items": [_item_out(r) for r in await trace_repo.list_items(db, None if _is_admin(p) else p.subject_id)]}
+async def list_items(db: Db, p: CanWrite, since: datetime | None = None) -> ItemsOut:
+    """A creator's own items; every item for an admin. With `since` (the newest `updatedAt` a device holds), only
+    what was saved from then on, beside the ids of all of them — so opening the Studio again costs next to nothing."""
+    owner = None if _is_admin(p) else p.subject_id
+    rows = await trace_repo.list_items(db, owner, since)
+    return ItemsOut(items=[_item_out(r) for r in rows], ids=await trace_repo.item_ids(db, owner))
 
 
 @router.put("/studio/items/{item_id}")
@@ -526,7 +535,7 @@ async def item_stats(db: Db, p: CanWrite) -> dict[str, dict[str, Any]]:
     A creator sees numbers only for their own items. An item most children
     fail the same way usually has a stroke drawn wrongly — this is how to find it.
     """
-    mine = None if _is_admin(p) else {r["id"] for r in await trace_repo.list_items(db, p.subject_id)}
+    mine = None if _is_admin(p) else set(await trace_repo.item_ids(db, p.subject_id))
     out: dict[str, dict[str, Any]] = {}
     for body in await trace_repo.all_progress(db):
         for item_id, rec in body.items():

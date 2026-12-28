@@ -5,7 +5,9 @@
  */
 
 import { useState, type ReactNode } from "react";
-import { ChevronDown, Redo2, Undo2 } from "lucide-react";
+import { AlertCircle, Check, ChevronDown, Eye, Loader2, Redo2, Undo2 } from "lucide-react";
+import { useT } from "../../lib/i18n";
+import type { Issues } from "./issues";
 import { themeSystem } from "../../lib/themeSystem";
 
 /** The app's own field, at the studio's compact height. */
@@ -13,6 +15,24 @@ export const inputCls = themeSystem.field("lg", "min-h-9 !py-1.5 bg-surface");
 
 /** A tinted panel for an inline task (add items, apply to all, auto strokes). */
 export const panelCls = "flex flex-col gap-3 rounded-2xl border-2 border-indigo-200 bg-indigo-50/60 p-4 dark:border-indigo-900 dark:bg-indigo-950/30";
+
+/** Where an item stands, in a word: being checked, to be looked at, ready, or how much is left to fix. */
+export function ItemStatus({ issues }: { issues: Issues | null }) {
+  const { t } = useT();
+  const [Icon, text] = !issues
+    ? [Loader2, t("traceStudio.checking")]
+    : issues.onlyLook
+      ? [Eye, t("traceStudio.written.todo")]
+      : issues.count
+        ? [AlertCircle, t("traceStudio.issues", { count: issues.count })]
+        : [Check, t("traceStudio.ready")];
+  return (
+    <>
+      <Icon className={`h-3.5 w-3.5 ${issues ? "" : "animate-spin"}`} />
+      {text}
+    </>
+  );
+}
 
 interface IconButtonProps {
   label: string;

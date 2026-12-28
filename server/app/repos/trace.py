@@ -12,6 +12,7 @@ trace_revisions     every published revision of a collection, immutable, with
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 from motor.motor_asyncio import AsyncIOMotorDatabase
@@ -21,13 +22,23 @@ from app.models.common import now
 # ------------------------------------------------------------------ items
 
 
-async def list_items(db: AsyncIOMotorDatabase, owner: str | None = None) -> list[dict[str, Any]]:
-    """Every item, or only `owner`'s — a creator sees their own work, an admin sees all."""
+async def list_items(db: AsyncIOMotorDatabase, owner: str | None = None, since: datetime | None = None) -> list[dict[str, Any]]:
+    """Every item, or only `owner`'s — a creator sees their own work, an admin sees all. `since` leaves out the ones not saved after it."""
     query: dict[str, Any] = {"deletedAt": None}
     if owner is not None:
         query["ownerId"] = owner
+    if since is not None:
+        query["updatedAt"] = {"$gte": since}
     cursor = db.trace_items.find(query, {"_id": 0}).sort("updatedAt", -1)
     return await cursor.to_list(length=5000)
+
+
+async def item_ids(db: AsyncIOMotorDatabase, owner: str | None = None) -> list[str]:
+    """The ids of every live item, so a device can tell which of its copies were deleted elsewhere."""
+    query: dict[str, Any] = {"deletedAt": None}
+    if owner is not None:
+        query["ownerId"] = owner
+    return [r["id"] for r in await db.trace_items.find(query, {"_id": 0, "id": 1}).to_list(length=5000)]
 
 
 async def get_item(db: AsyncIOMotorDatabase, item_id: str) -> dict[str, Any] | None:
@@ -63,18 +74,35 @@ async def delete_item(db: AsyncIOMotorDatabase, item_id: str, by: str | None) ->
 
 
 async def list_collections(db: AsyncIOMotorDatabase, owner: str | None = None) -> list[dict[str, Any]]:
+    """Each collection without its published items: they are the heavy part, and a list never shows them."""
     query: dict[str, Any] = {"deletedAt": None}
     if owner is not None:
         query["ownerId"] = owner
-    cursor = db.trace_collections.find(query, {"_id": 0}).sort("updatedAt", -1)
+    cursor = db.trace_collections.find(query, {"_id": 0, "published.items": 0, "pending": 0}).sort("updatedAt", -1)
     return await cursor.to_list(length=2000)
 
 
 async def list_published(db: AsyncIOMotorDatabase) -> list[dict[str, Any]]:
-    cursor = db.trace_collections.find({"deletedAt": None, "published": {"$ne": None}}, {"_id": 0, "published": 1}).sort(
-        "published.order", 1
+    """Each published collection with `count` and `coverItem` in place of its items, picked inside the database."""
+    items = {"$ifNull": ["$published.items", []]}
+    chosen = {"$filter": {"input": items, "as": "x", "cond": {"$eq": ["$$x.item.id", "$published.cover"]}}}
+    cursor = db.trace_collections.aggregate(
+        [
+            {"$match": {"deletedAt": None, "published": {"$ne": None}}},
+            {
+                "$project": {
+                    "_id": 0,
+                    "published": 1,
+                    "count": {"$size": items},
+                    "coverItem": {"$ifNull": [{"$first": chosen}, {"$first": items}]},
+                }
+            },
+            {"$unset": "published.items"},
+            {"$sort": {"published.order": 1}},
+        ]
     )
-    return [r["published"] for r in await cursor.to_list(length=2000)]
+    rows = await cursor.to_list(length=2000)
+    return [{**r["published"], "count": r["count"], "coverItem": (r.get("coverItem") or {}).get("item")} for r in rows]
 
 
 async def get_collection(db: AsyncIOMotorDatabase, collection_id: str) -> dict[str, Any] | None:
@@ -207,7 +235,9 @@ async def all_progress(db: AsyncIOMotorDatabase, limit: int = 20_000) -> list[di
 async def titles(db: AsyncIOMotorDatabase) -> dict[str, dict[str, str]]:
     """Item id → its title and the collection it is published in, for reports."""
     out: dict[str, dict[str, str]] = {}
-    for bundle in await list_published(db):
+    fields = {"_id": 0, "published.title": 1, "published.items.item.id": 1, "published.items.item.title": 1, "published.items.item.kind": 1}
+    rows = db.trace_collections.find({"deletedAt": None, "published": {"$ne": None}}, fields).sort("published.order", 1)
+    for bundle in [r["published"] for r in await rows.to_list(length=2000)]:
         for entry in bundle.get("items", []):
             item = entry.get("item") or {}
             if item.get("id"):

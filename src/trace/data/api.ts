@@ -96,8 +96,9 @@ export async function fetchBundle(id: string): Promise<CollectionBundle> {
 
 /* ---------------------------------------------------- studio */
 
-export async function fetchStudioItems(): Promise<StudioItemRow[]> {
-  return (await request<{ items: StudioItemRow[] }>("/trace/studio/items", { token: await token() })).items;
+/** The author's items, or with `since` only those saved from then on; `ids` always names them all. */
+export async function fetchStudioItems(since?: string): Promise<{ items: StudioItemRow[]; ids: string[] }> {
+  return request(`/trace/studio/items${since ? `?since=${enc(since)}` : ""}`, { token: await token() });
 }
 
 export async function saveStudioItem(d: TraceDraft): Promise<StudioItemRow> {

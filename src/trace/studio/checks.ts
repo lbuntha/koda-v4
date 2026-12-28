@@ -8,13 +8,14 @@ import { strokePolyline } from "../geometry/bezier";
 import { polylineLength } from "../geometry/polyline";
 import type { TraceItem } from "../geometry/types";
 import { activityOf, hasArt } from "../geometry/types";
-import { labelAreas, stepAreas } from "../paint/areas";
+import { labelAreas, stepAreas, type Areas } from "../paint/areas";
 import { dist } from "../geometry/vec";
 import { isGuided } from "../art/pictures";
 import { prepareItem } from "../score/score";
 import { leavesPage } from "../geometry/trim";
 import type { TraceDraft } from "./drafts";
 import { strokesPrint } from "./drafts";
+import { looked, needsLook } from "./autoTest";
 
 export type CheckId =
   | "hasTitle"
@@ -26,6 +27,7 @@ export type CheckId =
   | "continueTouches"
   | "planEndsAtCanDo"
   | "tested"
+  | "looked"
   | "hasLineArt"
   | "paintSteps"
   | "paintAreas"
@@ -101,15 +103,28 @@ export function runChecks(draft: TraceDraft): CheckResult[] {
     { id: "continueTouches", ok: loose.length === 0, strokes: loose },
     { id: "planEndsAtCanDo", ok: draft.plan.steps.some((s) => s.id === draft.plan.canDoAt) && draft.plan.steps[draft.plan.steps.length - 1]?.id === draft.plan.canDoAt },
     { id: "tested", ok: untested.length === 0, steps: untested },
+    // The Studio can write a letter as it is drawn, but only a person knows if that is how it is taught.
+    ...(needsLook(draft) ? [{ id: "looked" as const, ok: looked(draft, print) }] : []),
     // Traced, then coloured: the colour steps must be as sound as a colouring item's.
     ...(item.colorAfter ? paintChecks(item) : []),
   ];
 }
 
+/** Finding a picture's areas is the slow part (about a million cells): kept for the picture being worked on, so typing its title costs nothing. */
+let last: { strokes: TraceItem["strokes"]; picture: unknown; areas: Areas } | null = null;
+function areasOf(item: TraceItem): Areas {
+  const picture = item.paint?.picture;
+  if (!last || last.strokes !== item.strokes || last.picture !== picture) last = { strokes: item.strokes, picture, areas: labelAreas(item) };
+  return last.areas;
+}
+
+/** Whether checking this item means finding its areas. */
+export const slowToCheck = (item: TraceItem) => activityOf(item) === "color" || isGuided(item) || Boolean(item.colorAfter);
+
 /** Colour steps: there are some, each colours a part, and no two colour the same part. */
 function paintChecks(item: TraceItem): CheckResult[] {
   const steps = item.paint?.steps ?? [];
-  const areas = labelAreas(item);
+  const areas = areasOf(item);
   const sets = steps.map((st) => stepAreas(areas, st));
   const empty = sets.flatMap((a, k) => (a.size === 0 ? [k + 1] : []));
   const seen = new Map<number, number>();

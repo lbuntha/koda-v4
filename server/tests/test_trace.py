@@ -1,8 +1,10 @@
 """Koda Trace: who may make collections, the publish gate, and what children download."""
 
+import asyncio
 import base64
 import copy
 
+from app.repos import trace as trace_repo
 from app.repos import users
 from app.security import passwords
 from app.trace_verify import item_problems
@@ -502,3 +504,34 @@ def test_a_drawing_lesson_needs_words_and_colours_but_no_test_drawing():
     assert item_problems({**item, "guided": None}, PLAN, {}) == ["its drawing lesson has no title in English"]
     assert item_problems({**item, "strokes": [{**stroke, "closed": False}]}, PLAN, {}) == ["every shape of a drawing lesson must be closed"]
     assert item_problems({**item, "paint": {"steps": []}}, PLAN, {}) == ["it has no colour steps"]
+
+
+async def test_the_studio_asks_only_for_items_saved_since_its_last_visit(client, db):
+    dev = await _login(client, db, "dev@example.com", platform_role="core")
+    body = {"item": LINE, "plan": PLAN, "tests": PASSED}
+    await client.put("/trace/studio/items/line-1", json=body, headers=dev)
+    await asyncio.sleep(0.01)
+    second = (await client.put("/trace/studio/items/line-2", json=body, headers=dev)).json()
+    every = (await client.get("/trace/studio/items", headers=dev)).json()
+    assert {i["id"] for i in every["items"]} == {"line-1", "line-2"}
+    later = (await client.get("/trace/studio/items", params={"since": second["updatedAt"]}, headers=dev)).json()
+    assert [i["id"] for i in later["items"]] == ["line-2"]
+    assert sorted(later["ids"]) == ["line-1", "line-2"]
+
+
+async def test_lists_of_collections_leave_their_items_out(client, db):
+    dev = await _login(client, db, "dev@example.com", platform_role="core")
+    await client.put("/trace/studio/items/line-1", json={"item": LINE, "plan": PLAN, "tests": PASSED}, headers=dev)
+    await client.put("/trace/studio/collections/lines", json={"ages": [6, 8], "title": "Lines", "itemIds": ["line-1"]}, headers=dev)
+    await client.post("/trace/studio/collections/lines/publish", headers=dev)
+    assert "items" not in (await trace_repo.list_collections(db))[0]["published"]
+    assert "items" not in (await trace_repo.list_published(db))[0]
+    shelf = (await client.get("/trace/collections", headers=dev)).json()["collections"][0]
+    assert (shelf["count"], shelf["cover"]["id"]) == (1, "line-1")
+    assert (await trace_repo.titles(db))["line-1"] == {"title": "Line", "collection": "Lines", "kind": "line"}
+
+
+def test_a_letter_the_studio_tested_itself_still_needs_a_person_to_look():
+    auto = {k: {**v, "auto": True} for k, v in PASSED.items()}
+    assert item_problems(LINE, PLAN, auto) == ["nobody has looked at how it is written yet"]
+    assert item_problems(LINE, PLAN, {**auto, "looked": {"accepted": True, "strokes": "x"}}) == []

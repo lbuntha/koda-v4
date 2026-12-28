@@ -5,7 +5,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { AlertCircle, ArrowLeft, Check, ChevronDown, ChevronLeft, ChevronRight, Download, Flag, GripVertical, ImagePlus, Loader2, ListPlus, MoreHorizontal, PanelRightClose, PanelRightOpen, Pencil, Plus, Rocket, Settings2, Star, Trash2, Undo2, Upload, Wand2, X } from "lucide-react";
+import { AlertCircle, ArrowLeft, Check, ChevronDown, ChevronLeft, ChevronRight, Download, Eye, Flag, GripVertical, ImagePlus, Loader2, ListPlus, MoreHorizontal, PanelRightClose, PanelRightOpen, Pencil, Plus, Rocket, Settings2, Star, Trash2, Undo2, Upload, Wand2, X } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
 import { usePermissions } from "../../lib/sync";
@@ -30,10 +30,12 @@ import type { TraceItem } from "../geometry/types";
 import { hasArt } from "../geometry/types";
 import { ItemThumb } from "../player/Thumb";
 import { itemFor, parseList } from "./batch";
-import { runChecks } from "./checks";
+import { autoTest, looked, needsAutoTest, needsLook } from "./autoTest";
+import { useIssues } from "./issues";
+import { LetterCheck } from "./LetterCheck";
 import type { TraceDraft } from "./drafts";
 import { TraceDrafts, blankItem, newDraft } from "./drafts";
-import { Field, IconButton, Section, inputCls, panelCls } from "./ui";
+import { Field, IconButton, ItemStatus, Section, inputCls, panelCls } from "./ui";
 import { AutoStrokesForSet } from "./AutoStrokesPanel";
 import { collectionTags } from "../tags";
 import { PicturePanel } from "../../library/studio/PicturePanel";
@@ -374,7 +376,7 @@ export function CollectionBoard({ id, onBack, onOpenItem }: { id: string; onBack
   useSyncExternalStore(TraceDrafts.subscribe, TraceDrafts.version);
   const [col, setCol] = useState<StudioCollection | null>(null);
   const [saving, setSaving] = useState<"saved" | "saving" | "error">("saved");
-  const [panel, setPanel] = useState<"list" | "existing" | "apply" | "auto" | null>(null);
+  const [panel, setPanel] = useState<"list" | "existing" | "apply" | "auto" | "look" | null>(null);
   const [problems, setProblems] = useState<Problem[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: "good" | "bad"; text: string } | null>(null);
@@ -438,6 +440,10 @@ export function CollectionBoard({ id, onBack, onOpenItem }: { id: string; onBack
 
   const drafts = useMemo(() => new Map(TraceDrafts.list().map((d) => [d.item.id, d])), [TraceDrafts.version()]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const mine = useMemo(() => (col?.itemIds ?? []).flatMap((i) => drafts.get(i) ?? []), [col?.itemIds, drafts]);
+  const issuesOf = useIssues(mine);
+  const testing = useSetTests(mine);
+
   if (!col) return <p className="text-muted">{saving === "error" ? t("traceStudio.col.offline") : t("traceStudio.col.loading")}</p>;
 
   const items = col.itemIds.map((i) => ({ id: i, draft: drafts.get(i) }));
@@ -456,7 +462,9 @@ export function CollectionBoard({ id, onBack, onOpenItem }: { id: string; onBack
       .catch(() => setSaving("error"));
     onOpenItem(item.id);
   };
-  const ready = items.filter((x) => x.draft && runChecks(x.draft).every((c) => c.ok)).length;
+  const ready = mine.filter((d) => issuesOf(d)?.count === 0).length;
+  const checkable = mine.filter((d) => needsLook(d));
+  const toLook = checkable.filter((d) => !looked(d)).length;
 
   const move = (i: number, dir: -1 | 1) => moveTo(i, i + dir);
   /** Drag and drop (or the arrows): take the item out and put it back at `to`. */
@@ -597,9 +605,18 @@ export function CollectionBoard({ id, onBack, onOpenItem }: { id: string; onBack
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-semibold text-body">{t("traceStudio.col.itemCount", { count: items.length })}</span>
             <span className="text-xs text-muted">{t("traceStudio.col.readyCount", { ready, total: items.length })}</span>
-            {items.length > 1 && <span className="hidden text-xs text-muted sm:inline">· {t("traceStudio.col.dragHint")}</span>}
+            {testing > 0 ? (
+              <span role="status" className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">{t("traceStudio.written.testing", { count: testing })}</span>
+            ) : (
+              items.length > 1 && <span className="hidden text-xs text-muted sm:inline">· {t("traceStudio.col.dragHint")}</span>
+            )}
             <div className="ml-auto flex flex-wrap items-center gap-2">
-              <UIButton size="sm" icon={<Plus className="h-4 w-4" />} onClick={addBlank}>
+              {checkable.length > 0 && (
+                <UIButton size="sm" variant={toLook ? "primary" : "secondary"} icon={<Eye className="h-4 w-4" />} aria-pressed={panel === "look"} onClick={() => setPanel(panel === "look" ? null : "look")}>
+                  {toLook ? t("traceStudio.written.open", { count: toLook }) : t("traceStudio.written.title")}
+                </UIButton>
+              )}
+              <UIButton size="sm" variant={toLook ? "secondary" : "primary"} icon={<Plus className="h-4 w-4" />} onClick={addBlank}>
                 {t("traceStudio.newItem")}
               </UIButton>
               {/* The less common ways to fill a collection, and the tools that change every item at once. */}
@@ -674,6 +691,7 @@ export function CollectionBoard({ id, onBack, onOpenItem }: { id: string; onBack
               }}
             />
           )}
+          {panel === "look" && <LetterCheck drafts={checkable} onFix={onOpenItem} onDone={() => setPanel(null)} />}
           {panel === "auto" && <AutoStrokesForSet itemIds={col.itemIds} onDone={() => undefined} />}
           {panel === "apply" && (
             <ApplyAll
@@ -694,7 +712,7 @@ export function CollectionBoard({ id, onBack, onOpenItem }: { id: string; onBack
           ) : (
             <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 2xl:grid-cols-6">
               {items.map(({ id: itemId, draft }, i) => {
-                const issues = draft ? runChecks(draft).filter((c) => !c.ok).length : -1;
+                const issues = draft ? issuesOf(draft) : null;
                 return (
                   <li
                     key={itemId}
@@ -752,9 +770,8 @@ export function CollectionBoard({ id, onBack, onOpenItem }: { id: string; onBack
                           {stats[itemId].topFault && <span className="text-rose-600 dark:text-rose-300"> · {t(`trace.faultShort.${stats[itemId].topFault}`)}</span>}
                         </span>
                       )}
-                      <span className={`flex items-center gap-1 text-[11px] font-semibold ${issues === 0 ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}`}>
-                        {issues === 0 ? <Check className="h-3.5 w-3.5" /> : <AlertCircle className="h-3.5 w-3.5" />}
-                        {issues === -1 ? t("traceStudio.col.missing") : issues === 0 ? t("traceStudio.ready") : t("traceStudio.issues", { count: issues })}
+                      <span className={`flex items-center gap-1 text-[11px] font-semibold ${issues?.count === 0 ? "text-emerald-700 dark:text-emerald-300" : draft && (!issues || issues.onlyLook) ? "text-muted" : "text-rose-700 dark:text-rose-300"}`}>
+                        {draft ? <ItemStatus issues={issues} /> : <><AlertCircle className="h-3.5 w-3.5" />{t("traceStudio.col.missing")}</>}
                       </span>
                     </button>
                     <div className="absolute right-1 top-1 flex gap-0.5 opacity-0 transition group-focus-within:opacity-100 group-hover:opacity-100">
@@ -767,7 +784,7 @@ export function CollectionBoard({ id, onBack, onOpenItem }: { id: string; onBack
                       <IconButton size="sm" label={t("traceStudio.col.useAsCover")} active={cover === itemId} onClick={() => update({ cover: itemId })}>
                         <Star className="h-4 w-4" />
                       </IconButton>
-                      <IconButton size="sm" tone="danger" label={t("traceStudio.col.remove")} onClick={() => update({ itemIds: col.itemIds.filter((x) => x !== itemId) })}>
+                      <IconButton size="sm" tone="danger" tip="bottom-end" label={t("traceStudio.col.remove")} onClick={() => update({ itemIds: col.itemIds.filter((x) => x !== itemId) })}>
                         <X className="h-4 w-4" />
                       </IconButton>
                     </div>
@@ -831,6 +848,38 @@ export function CollectionBoard({ id, onBack, onOpenItem }: { id: string; onBack
       )}
     </div>
   );
+}
+
+/** The set test-writes itself: each letter with untested steps, in turn, saved together at the end. Returns how many are left. */
+function useSetTests(drafts: TraceDraft[]): number {
+  const [left, setLeft] = useState(0);
+  useEffect(() => {
+    const todo = drafts.filter(needsAutoTest);
+    if (!todo.length) return;
+    let live = true;
+    const siblings = drafts.map((d) => d.item);
+    void (async () => {
+      const done: TraceDraft[] = [];
+      for (const d of todo) {
+        setLeft(todo.length - done.length);
+        const tests = await autoTest(d, siblings, () => !live);
+        if (!tests) break;
+        done.push({ ...d, tests });
+      }
+      // Leaving the board early keeps what was finished; a draft edited meanwhile is left alone.
+      const fresh = done.filter((d) => TraceDrafts.get(d.item.id)?.item === d.item);
+      if (fresh.length) {
+        TraceDrafts.saveAll(fresh);
+        void TraceDrafts.flush().catch(() => undefined);
+      }
+      if (live) setLeft(0);
+    })();
+    return () => {
+      live = false;
+      setLeft(0);
+    };
+  }, [drafts]);
+  return left;
 }
 
 /** What "Make with AI" opens with for a collection's cover: its name, and what it is for. */

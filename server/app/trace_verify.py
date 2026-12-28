@@ -136,6 +136,9 @@ def item_problems(item: Any, plan: Any, tests: Any) -> list[str]:
             untested.append(step["id"])
     if untested:
         out.append("not every step was test-written and passed (" + ", ".join(untested) + ")")
+    elif any(tests[i].get("auto") for i in ids) and not (isinstance(tests.get("looked"), dict) and tests["looked"].get("accepted") is True):
+        # The Studio wrote the steps itself; only a person can say the letter is written the way it is taught.
+        out.append("nobody has looked at how it is written yet")
     return out
 
 

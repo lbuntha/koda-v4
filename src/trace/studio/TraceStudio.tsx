@@ -104,6 +104,8 @@ import { defaultPlan } from "../progress/ladder";
 import { TracePlayer } from "../player/TracePlayer";
 import { badge } from "../player/render";
 import { allPass, runChecks } from "./checks";
+import { autoTest, looked, looksRight, needsAutoTest, needsLook } from "./autoTest";
+import { WrittenOrder } from "./LetterCheck";
 import { StrokeClipboard, pasteStrokes } from "./clipboard";
 import { CollectionBoard, CollectionsList } from "./Collections";
 import { ItemsList } from "./ItemsList";
@@ -302,6 +304,20 @@ function DraftEditor({ id, onClose }: { id: string; onClose(): void }) {
       setSaveFailed(!TraceDrafts.save(draft));
     }, 350);
     return () => window.clearTimeout(h);
+  }, [draft]);
+  // Steps with no test on these strokes are test-written by the Studio, once the author's hand has rested.
+  useEffect(() => {
+    if (!needsAutoTest(draft)) return;
+    let live = true;
+    const h = window.setTimeout(() => {
+      void autoTest(draft, [], () => !live).then((tests) => {
+        if (live && tests) setDraft((d) => (d.item === draft.item && d.plan === draft.plan ? { ...d, tests } : d));
+      });
+    }, 900);
+    return () => {
+      live = false;
+      window.clearTimeout(h);
+    };
   }, [draft]);
   useEffect(() => {
     const flush = () => {
@@ -1811,7 +1827,7 @@ function StepsPanel({ draft, onChange, checks }: { draft: TraceDraft; onChange(d
                     {plan.canDoAt === id && <UIBadge variant="success">{t(modeOf(item.kind) === "writing" ? "trace.status.canWrite" : "trace.status.canDraw")}</UIBadge>}
                     <span className={`flex items-center gap-1 text-xs font-semibold ${passed ? "text-emerald-700 dark:text-emerald-300" : fresh ? "text-rose-700 dark:text-rose-300" : "text-muted"}`}>
                       {passed ? <Check className="h-4 w-4" /> : fresh ? <AlertCircle className="h-4 w-4" /> : null}
-                      {passed ? test!.score : fresh ? t("traceStudio.belowBar", { score: test!.score }) : t("traceStudio.notTested")}
+                      {passed ? test!.score : fresh ? (test!.why ? t(`traceStudio.why.${test!.why}`) : t("traceStudio.belowBar", { score: test!.score })) : t("traceStudio.notTested")}
                     </span>
                     <IconButton size="sm" label={t("traceStudio.test")} active={testing === id} disabled={item.strokes.length === 0} onClick={() => setTesting(id)}>
                       <Play className="h-4 w-4" />
@@ -1827,6 +1843,19 @@ function StepsPanel({ draft, onChange, checks }: { draft: TraceDraft; onChange(d
             {t("traceStudio.resetSteps")}
           </UIButton>
         </div>
+        {needsLook(draft) && (
+          <div className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-3">
+            <WrittenOrder key={print} item={item} className="h-32 w-32 shrink-0" />
+            <div className="flex flex-col items-start gap-2">
+              <p className="text-sm text-muted">{t("traceStudio.written.intro")}</p>
+              {looked(draft, print) ? (
+                <UIBadge variant="success" className="inline-flex items-center gap-1"><Check className="h-3.5 w-3.5" />{t("traceStudio.written.done")}</UIBadge>
+              ) : (
+                <UIButton size="sm" icon={<Check className="h-4 w-4" />} onClick={() => onChange(looksRight(draft))}>{t("traceStudio.written.right")}</UIButton>
+              )}
+            </div>
+          </div>
+        )}
         <Section title={t("traceStudio.checksTitle")} defaultOpen aside={allPass(checks) ? t("traceStudio.ready") : t("traceStudio.issues", { count: checks.filter((c) => !c.ok).length })}>
           <ChecksList checks={checks} />
         </Section>
@@ -1843,7 +1872,7 @@ function StepsPanel({ draft, onChange, checks }: { draft: TraceDraft; onChange(d
             onExit={() => setTesting(null)}
             onResult={(step, r) => {
               const prev = draft.tests[step];
-              const keep = prev && prev.strokes === print && prev.accepted && prev.score >= r.score && !(!prev.accepted && r.accepted);
+              const keep = prev && !prev.auto && prev.strokes === print && prev.accepted && prev.score >= r.score && !(!prev.accepted && r.accepted);
               if (!keep) onChange({ ...draft, tests: { ...draft.tests, [step]: { score: r.score, accepted: r.accepted, strokes: print } } });
             }}
           />

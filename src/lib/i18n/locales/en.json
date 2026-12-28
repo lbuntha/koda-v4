@@ -5522,7 +5522,7 @@
       "right": "After (right)",
       "around": "Around"
     },
-    "stepsNote": "Choose the steps a child climbs and the score each needs. The last step earns the tick. Test-write every step before publishing.",
+    "stepsNote": "Choose the steps a child climbs and the score each needs. The last step earns the tick. Koda test-writes every step for you.",
     "bar": "Score",
     "times": "Times",
     "testedScore": "Tested · {score}",
@@ -5545,10 +5545,11 @@
       "paintSteps": "It has at least one colour step",
       "paintAreas": "Every colour step has an area to colour",
       "paintShared": "No two colour steps colour the same area",
-      "hasLineArt": "It has line art: a picture or strokes"
+      "hasLineArt": "It has line art: a picture or strokes",
+      "looked": "Someone looked at how it is written"
     },
-    "allChecksPass": "Everything passes. Publishing arrives in the next phase.",
-    "publishLater": "Fix these before publishing. Publishing arrives in the next phase.",
+    "allChecksPass": "Everything passes. It is ready to publish in a collection.",
+    "publishLater": "Fix these before publishing.",
     "tools": "Tools",
     "addShapeNamed": "Add {shape}",
     "zoomIn": "Zoom in",
@@ -6111,6 +6112,26 @@
       "sky": "Morning sky",
       "field": "Sunny field",
       "paper": "Soft paper"
+    },
+    "checking": "Checking…",
+    "checkingLeft": "{count} still to check",
+    "why": {
+      "refused": "Careful writing was not accepted",
+      "loose": "Unfinished writing was accepted",
+      "mixed": "Taken for another letter"
+    },
+    "written": {
+      "title": "Check the writing",
+      "open": "Check the writing ({count})",
+      "todo": "Look at it",
+      "done": "Looks right",
+      "testing": "Koda is test-writing: {count} left",
+      "intro": "Koda has test-written every step. Watch the strokes: is this the order and direction it is taught at school?",
+      "right": "Looks right",
+      "fix": "Fix it",
+      "again": "Watch again",
+      "previous": "Previous",
+      "next": "Next"
     }
   },
   "pager": {
