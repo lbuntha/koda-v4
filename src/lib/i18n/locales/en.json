@@ -5122,7 +5122,6 @@
     "idea6": "Draw your home.",
     "idea7": "Draw a tree with something in it.",
     "idea8": "Draw you and a friend playing.",
-    "forYou": "For you",
     "ages": "Ages {from}–{to}",
     "agesUp": "Ages {from} and up",
     "lesson": "Drawing lesson",
@@ -5308,13 +5307,11 @@
     },
     "home": {
       "due": "Check-up time",
-      "continue": "Keep going",
-      "collections": "Collections",
-      "row": {
-        "continue": "Continue your collections",
-        "new": "Start something new",
-        "finished": "Finished — practise again"
-      }
+      "write": "Write",
+      "draw": "Draw",
+      "moreSets": "More to write",
+      "morePictures": "More pictures",
+      "myPhoto": "My photo"
     },
     "flow": {
       "start": "Start",
@@ -5327,19 +5324,9 @@
       "pass": "Nice work!"
     },
     "cover": {
-      "count": {
-        "one": "{count} item",
-        "other": "{count} items"
-      },
       "allDone": "All done",
       "back": "All collections",
       "again": "Play again"
-    },
-    "hero": {
-      "carryOn": "Pick up where you left off",
-      "tryNew": "Try something new",
-      "allItems": "See all items",
-      "again": "Practise again"
     },
     "partHint": "{n} of {total} · {title}",
     "partNext": "Draw the next part",
@@ -5347,6 +5334,23 @@
       "title": "You drew it!",
       "text": "Now colour your picture to finish it.",
       "go": "Colour it"
+    },
+    "sets": {
+      "lines": "Lines and curves",
+      "numbers": "Numbers",
+      "capitals": "Capital letters",
+      "small": "Small letters"
+    },
+    "lines": {
+      "down": "Line down",
+      "across": "Line across",
+      "slantLeft": "Slant left",
+      "slantRight": "Slant right",
+      "cup": "Cup",
+      "hill": "Hill",
+      "round": "Circle",
+      "wave": "Wave",
+      "zigzag": "Zigzag"
     }
   },
   "traceStudio": {
@@ -6228,8 +6232,6 @@
     "myColour": "My colour",
     "nowColour": "Now colour it",
     "own": {
-      "cta": "My own colouring page",
-      "note": "Take a photo of a colouring page or tracing. Black lines on white work best.",
       "reading": "Getting it ready…",
       "title": "My colouring page",
       "instruction": "Colour it your way!",

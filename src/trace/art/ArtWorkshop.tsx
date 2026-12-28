@@ -1,12 +1,13 @@
 import { ArtRound } from './rewards';
 import { UIRewardIcon } from '../../components/ui/UIRewardIcon';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Blend, Brush, Check, Download, Eye, Grid3x3, Lightbulb, PaintBucket, Palette, Pencil, Redo2, RotateCcw, Undo2 } from 'lucide-react';
 import { UIButton, UIModal } from '../../components/ui';
 import { useT } from '../../lib/i18n';
 import { sayAny, stop } from '../../library/voice';
 import { activeLearnerId } from '../../lib/learning';
 import { Crayons, Dock, DockButton, DrawHeader, DrawHint, DrawStage, PaintDock, RoundTool, SizeDots } from '../ui/DrawParts';
+import { OwnPageMaker } from '../paint/OwnPageMaker';
 import { playSound } from '../../utils/audio';
 import { Gallery, sharePicture } from '../paint/gallery';
 import { crayonHex, PALETTE } from '../paint/palette';
@@ -87,16 +88,17 @@ function ShapeStrip({ item, at, allDone }: { item: TraceItem; at: number; allDon
   );
 }
 
-/** Pictures to draw, by age: the child's own first. `first` is offered at the front of its group. */
-export function ArtShelf({ items, age, first, onOpen }: { items: TraceItem[]; age: number | null; first?: string; onOpen: (activity: Activity) => void }) {
+/** Pictures to draw: the ones for the child's age, the other ages behind "More pictures". `first` is offered at the front of its group. */
+export function ArtShelf({ items, age, first, onOpen, onPhoto }: { items: TraceItem[]; age: number | null; first?: string; onOpen: (activity: Activity) => void; onPhoto(item: TraceItem): void }) {
+  const [all, setAll] = useState(false);
   const { t, language } = useT();
   const groups = useMemo(() => byAge([...items].sort((a, b) => Number(b.id === first) - Number(a.id === first)), age), [items, age, first]);
   const label = (ages: AgeRange) =>
     ages === AGE_GROUPS[AGE_GROUPS.length - 1] ? t('artFlow.agesUp', { from: ages[0] }) : t('artFlow.ages', { from: ages[0], to: ages[1] });
   return (
     <section className="space-y-3">
-      <h2 className="text-xl font-black text-ink">{t('artFlow.title')}</h2>
-      <div className="grid grid-cols-2 gap-2 sm:gap-3">
+      <h2 className="text-xl font-black text-ink">{t('trace.home.draw')}</h2>
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6">
         <button type="button" className={tile + ' from-play-ground'} onClick={() => onOpen('free')}>
           <Brush className="my-2 size-9 text-violet-600" />
           {t('artFlow.free')}
@@ -111,14 +113,10 @@ export function ArtShelf({ items, age, first, onOpen }: { items: TraceItem[]; ag
           </svg>
           {t('artFlow.mix')}
         </button>
-      </div>
-      {groups.map((g) => (
-        <div key={g.ages[0]} className="space-y-2">
-          <h3 className="flex items-baseline gap-2 font-extrabold text-ink">
-            {g.own && t('artFlow.forYou')}
-            <span className={g.own ? 'text-sm font-semibold text-muted' : ''}>{label(g.ages)}</span>
-          </h3>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-3">
+        <OwnPageMaker onMade={onPhoto} className={tile + ' from-play-ground'} />
+        {(all ? groups : groups.slice(0, 1)).map((g) => (
+          <Fragment key={g.ages[0]}>
+            {all && <h3 className="col-span-full mt-1 font-bold text-body">{label(g.ages)}</h3>}
             {g.items.map((item) => (
               <button type="button" key={item.id} className={tile + ' from-play-sky'} onClick={() => onOpen(item)}>
                 <span className="size-16 sm:size-24">
@@ -132,9 +130,16 @@ export function ArtShelf({ items, age, first, onOpen }: { items: TraceItem[]; ag
                 )}
               </button>
             ))}
-          </div>
+          </Fragment>
+        ))}
+      </div>
+      {!all && groups.length > 1 && (
+        <div className="flex justify-center">
+          <UIButton variant="ghost" size="sm" onClick={() => setAll(true)}>
+            {t('trace.home.morePictures')}
+          </UIButton>
         </div>
-      ))}
+      )}
     </section>
   );
 }

@@ -49,7 +49,7 @@ export function GradeRow({ value, own, onChange, children }: { value: LearningGr
   );
 }
 
-const Thumb = ({ skill }: { skill: SkillCatalogEntry }) => (
+export const SkillThumb = ({ skill }: { skill: SkillCatalogEntry }) => (
   <UISkillThumbnail thumbnail={skill.thumbnail} fallbackIconName={skill.iconName} category={skill.category} fill cover />
 );
 
@@ -60,7 +60,7 @@ const Progress = ({ percent }: { percent: number }) => (
 );
 
 /** The one thing to press next: where the child left off, or the first thing for their grade. */
-export function NextCard({ skill, label, onOpen }: { skill: SkillCatalogEntry; label: string; onOpen(): void }) {
+export function NextCard({ picture, title, label, onOpen }: { picture: ReactNode; title: string; label: string; onOpen(): void }) {
   return (
     <button
       type="button"
@@ -68,11 +68,11 @@ export function NextCard({ skill, label, onOpen }: { skill: SkillCatalogEntry; l
       className="group flex w-full items-center gap-4 rounded-3xl bg-gradient-to-r from-violet-600 to-indigo-500 p-3 text-left text-white shadow-md transition hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-300 sm:gap-6 sm:p-4"
     >
       <span className="relative aspect-video w-32 shrink-0 overflow-hidden rounded-2xl bg-white/20 sm:w-52">
-        <Thumb skill={skill} />
+        {picture}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold text-white/85">{label}</span>
-        <span className="line-clamp-2 text-xl font-bold leading-tight sm:text-2xl">{skill.name}</span>
+        <span className="line-clamp-2 text-xl font-bold leading-snug pb-1 sm:text-2xl">{title}</span>
       </span>
       <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-full bg-white text-violet-700 transition group-hover:scale-105 motion-reduce:transition-none sm:mr-2 sm:size-16">
         <Play className="ml-0.5 size-7 fill-current" />
@@ -93,7 +93,7 @@ export function SkillPictures({ skills, young, onOpen }: { skills: readonly Skil
             className="flex h-full w-full flex-col gap-2 rounded-3xl bg-surface p-2 pb-3 text-left shadow-sm ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 motion-reduce:transition-none"
           >
             <span className="relative block aspect-video w-full overflow-hidden rounded-2xl bg-surface-muted">
-              <Thumb skill={skill} />
+              <SkillThumb skill={skill} />
             </span>
             <span className={`px-1 font-bold leading-tight text-ink ${young ? "text-base sm:text-lg" : "text-sm sm:text-base"}`}>{skill.name}</span>
             {skill.completedLessons > 0 && (

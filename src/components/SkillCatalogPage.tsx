@@ -9,7 +9,7 @@ import { UIBadge, UIButton, UISearchInput } from "./ui";
 import { useSubjects } from "../lib/subjects";
 import { refreshSystem } from "../lib/sync/system";
 import { useT } from "../lib/i18n";
-import { GradeRow, isYoung, NextCard, SkillPictures } from "./learn/DiscoveryParts";
+import { GradeRow, isYoung, NextCard, SkillPictures, SkillThumb } from "./learn/DiscoveryParts";
 import { LearnPickContext, LearnTileGrid, useLearnTiles, type LearnPick } from "./learn/LearnTiles";
 import { browsingLessonGrade, type LearningGrade } from "../curriculum";
 
@@ -175,7 +175,7 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
           onChange={(event) => setQuery(event.target.value)}
         />
       )}
-      {next && <NextCard skill={next} label={t(resume ? "learnHub.keepGoing" : "learnHub.startHere")} onOpen={() => open(next.id)} />}
+      {next && <NextCard picture={<SkillThumb skill={next} />} title={next.name} label={t(resume ? "learnHub.keepGoing" : "learnHub.startHere")} onOpen={() => open(next.id)} />}
       {pickPlace && places.length > 0 && <LearnTileGrid tiles={places} young={young} onPick={(id: LearnPick) => pickPlace(id)} />}
       {!found.length && <p className="text-center text-muted">{t(query ? "catalog.noMatch" : "catalog.empty.grade")}</p>}
       {others.length > 0 && (

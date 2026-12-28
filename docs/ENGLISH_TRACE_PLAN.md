@@ -1,5 +1,7 @@
 # English tracing — letters and numbers
 
+> **Built 2026-12-28:** the four sets ship inside the app from `src/trace/writing/sets.ts` (offline, no publishing). `sets.test.ts` checks each item's strokes, that careful writing passes, and that a wrong letter does not.
+
 Plan for the English half of Koda Trace: capital letters, small letters and the numbers 0–9,
 drafted as **collections** in Trace Studio and **traced by children** in the Trace tab.
 Builds on `docs/TRACE_STUDIO_BUILD_PLAN.md` (§3.3 left "Latin 0–9 … an English collection later").

@@ -12,27 +12,28 @@ import { COMMON_VOICE } from "../lib/voiceClips";
  * as a child would before publishing.
  */
 
+import { NextCard } from "../components/learn/DiscoveryParts";
+import { writingSets } from "./writing/sets";
+import { RoundTool } from "./ui/DrawParts";
 import { ArtShelf, ArtWorkshop } from "./art/ArtWorkshop";
 import { artBand, type Activity } from "./art/projects";
 import { isGuided, paintId, readyToPaint, shippedItems, wordIn } from "./art/pictures";
 import { fitsAge, type AgeRange } from "../lib/ages";
 import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { AlarmClock, ArrowLeft, ArrowRight, Check, Images, LayoutGrid, PenLine, Play, RotateCcw } from "lucide-react";
+import { AlarmClock, ArrowLeft, Check, Images, RotateCcw } from "lucide-react";
 import { UIButton, UICarousel, UIProgressBar } from "../components/ui";
 import { useSession } from "../lib/sync";
 import { useT } from "../lib/i18n";
-import { themeSystem } from "../lib/themeSystem";
 import { useTraceShelf } from "./data/shelf";
 import type { TraceItem } from "./geometry/types";
 import { activityOf, hasArt, modeOf } from "./geometry/types";
 import { ColorPlayer } from "./paint/ColorPlayer";
 import { crayonHex } from "./paint/palette";
 import { PaintingTile, PaintingViewer, usePaintings } from "./paint/MyPictures";
-import { OwnPageMaker } from "./paint/OwnPageMaker";
 import { PhotoPages, isPhotoPage } from "./paint/photoPages";
 import type { StepPlan } from "./progress/ladder";
 import { defaultPlan, isRecheckDue } from "./progress/ladder";
-import { homeRows, isFinished, needsColoring, uniqueById, type RowId } from "./home";
+import { isFinished, needsColoring, uniqueById } from "./home";
 import { TraceProgress } from "./progress/store";
 import { TracePlayer } from "./player/TracePlayer";
 import { ItemThumb } from "./player/Thumb";
@@ -64,8 +65,6 @@ interface Entry {
   source?: { collectionId: string; rev: number };
 }
 
-/** What a step of this entry pays at three stars: its collection's setting, if it has one. */
-
 export function TracePage({ canCreate = false, onGoHome, onDeepChange, onPlayingChange, embedded = false, openCollectionId, onOpened }: Props) {
   const { t, language } = useT();
   useEffect(() => { void loadSkillVoice(COMMON_VOICE, language); }, [language]);
@@ -73,6 +72,7 @@ export function TracePage({ canCreate = false, onGoHome, onDeepChange, onPlaying
   const learnerKey = useSession()?.learnerId ?? "me";
   /** The collection whose cover was tapped: its page, until the child goes back. */
   const [shelfId, setShelfId] = useState<string | null>(null);
+  const [allSets, setAllSets] = useState(false);
   /** A page made from the child's own photo, open to paint. */
   const [photoItem, setPhotoItem] = useState<TraceItem | null>(null);
   const [art,setArt] = useState<{ play: Activity; source?: { collectionId: string; rev: number; ages?: AgeRange | null } } | { paint: TraceItem; source?: { collectionId: string; rev: number; ages?: AgeRange | null } } | null>(null);
@@ -103,13 +103,12 @@ export function TracePage({ canCreate = false, onGoHome, onDeepChange, onPlaying
   const paintingOf = useMemo(() => new Map(paintings.map((p) => [p.itemId, p.url])), [paintings]);
   const [viewing, setViewing] = useState<string | null>(null);
 
-  // Collections for this child's age come first; a guided picture is named in the child's language.
-  const collections = shelf.collections
-    .flatMap((c) => (shelf.bundles[c.id] ? [shelf.bundles[c.id]] : []))
-    .sort((a, b) => Number(fitsAge(b.ages, todayContext.age)) - Number(fitsAge(a.ages, todayContext.age)))
+  const band = artBand(todayContext.age);
+  // The sets that come with Koda, then the published ones. This child's age comes first, then the language they read; a guided picture is named in the child's language.
+  const collections = [...writingSets(band, language), ...shelf.collections.flatMap((c) => (shelf.bundles[c.id] ? [shelf.bundles[c.id]] : []))]
+    .sort((a, b) => Number(fitsAge(b.ages, todayContext.age)) - Number(fitsAge(a.ages, todayContext.age)) || Number(b.language === language) - Number(a.language === language))
     .map((c) => (c.items.some((e) => e.item.guided) ? { ...c, items: c.items.map((e) => (e.item.guided ? { ...e, item: { ...e.item, title: wordIn(e.item.guided.title, language) } } : e)) } : c));
 
-  const band = artBand(todayContext.age);
   const guidedPainting = useMemo(() => (art && "paint" in art ? readyToPaint({ ...art.paint, title: wordIn(art.paint.guided?.title, language) || art.paint.title }) : null), [art, language]);
   if (art && guidedPainting)
     return (
@@ -175,10 +174,6 @@ export function TracePage({ canCreate = false, onGoHome, onDeepChange, onPlaying
       <PaintingsContext.Provider value={paintingOf}>
       <CollectionView
         title={chosen.title}
-        description={chosen.description}
-        cover={coverOf(chosen)}
-        picture={pictureOf(chosen)}
-        tone={toneOf(chosen.id)}
         entries={entriesOf(chosen)}
         onOpen={setOpen}
         onBack={() => setShelfId(null)}
@@ -202,23 +197,22 @@ export function TracePage({ canCreate = false, onGoHome, onDeepChange, onPlaying
       const p = progressOf(e);
       return !isRecheckDue(p) && ((p.status === "learning" && p.step !== "watch") || p.status === "needsPractice");
     })
-    .sort((a, b) => progressOf(b).updatedAt - progressOf(a).updatedAt)
-    .slice(0, 12);
-
-  const shelfOf = collections.map((c) => ({ id: c.id, itemIds: c.items.map((e) => e.item.id), c }));
-  const { hero: shelfHero, rows } = homeRows(shelfOf, (id) => TraceProgress.get(id));
-  /* The banner is Today's Write pick — the same one Home offers — so a child who
-     tapped it there finds it here. The shelf's own choice is the fallback. */
+    .sort((a, b) => progressOf(b).updatedAt - progressOf(a).updatedAt);
+  // One thing to press: a check-up that is due, what was left half done, or the next item of Today's Write pick — the same one Home offers.
   const todayPick = writePickFrom(collections, todayContext, "trace") ?? writePickFrom(collections, todayContext, "color");
-  const hero = (todayPick && shelfOf.find((s) => s.id === todayPick.collection.id)) ?? shelfHero;
+  const pickId = todayPick?.collection.id;
+  const today = collections.find((c) => c.id === pickId) ?? collections[0];
+  const next = due[0] ?? going[0] ?? (today && collectionProgress(entriesOf(today)).next);
+  const nextSet = collections.find((c) => c.id === next?.source?.collectionId);
+  // The sets for this child's age; the others, and every finished one, wait behind "More to write".
+  const own = collections.filter((c) => fitsAge(c.ages, todayContext.age) && !collectionProgress(entriesOf(c)).all);
+  const first = (own.length ? own : collections).slice(0, 6);
+  const sets = allSets ? [...first, ...collections.filter((c) => !first.includes(c))] : first;
 
   return (
     <PaintingsContext.Provider value={paintingOf}>
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-7 pb-10">
-      {/* As the Library does: on a phone the app bar names the page and the
-          tagline is a sentence read once, so the banner leads. With no counts
-          to show the header is empty there, and the column's gap is taken
-          back so the banner sits at the top instead of under a blank band. */}
+      {/* On a phone the app bar names the page, so the big card leads. */}
       {!embedded && (
         <header className="flex flex-wrap items-end justify-between gap-3 max-sm:-mb-7">
           <div className="flex min-w-0 flex-col gap-1">
@@ -231,26 +225,37 @@ export function TracePage({ canCreate = false, onGoHome, onDeepChange, onPlaying
         </header>
       )}
 
-      <ArtShelf items={shippedItems} age={todayContext.age} first={todayContext.interests?.includes("animals") ? "art-fish" : undefined} onOpen={(play) => setArt({ play })} />
-      {hero && (
-        <Hero
-          title={hero.c.title}
-          description={hero.c.description}
-          cover={coverOf(hero.c)}
-          picture={pictureOf(hero.c)}
-          tone={themeSystem.heroGradient}
-          entries={entriesOf(hero.c)}
-          onPlay={setOpen}
-          onBrowse={() => setShelfId(hero.c.id)}
+      {next && (
+        <NextCard
+          picture={
+            <span className="absolute inset-0 grid place-items-center text-white">
+              <Glyph item={next.item} className="size-16 text-6xl sm:size-20 sm:text-7xl" />
+            </span>
+          }
+          title={nextSet?.title ?? next.item.title}
+          label={due[0] ? t("trace.home.due") : t(going[0] ? "learnHub.keepGoing" : "learnHub.startHere")}
+          onOpen={() => setOpen(next)}
         />
       )}
 
-      {due.length > 0 && (
-        <UICarousel title={t("trace.home.due")} icon={<AlarmClock className="h-5 w-5 text-indigo-600" />} count={due.length} {...TILES}>
-          {due.map((e) => <Tile key={e.item.id} entry={e} onOpen={() => setOpen(e)} />)}
-        </UICarousel>
-      )}
-      <OwnPageMaker onMade={setPhotoItem} />
+      <section className="space-y-3">
+        <h2 className="text-xl font-bold leading-tight text-ink">{t("trace.home.write")}</h2>
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+          {sets.map((c) => (
+            <li key={c.id}>
+              <SetTile title={c.title} cover={coverOf(c)} picture={pictureOf(c)} tone={toneOf(c.id)} entries={entriesOf(c)} onOpen={() => setShelfId(c.id)} />
+            </li>
+          ))}
+        </ul>
+        {!allSets && collections.length > first.length && (
+          <div className="flex justify-center">
+            <UIButton variant="ghost" size="sm" onClick={() => setAllSets(true)}>{t("trace.home.moreSets")}</UIButton>
+          </div>
+        )}
+      </section>
+
+      <ArtShelf items={shippedItems} age={todayContext.age} first={todayContext.interests?.includes("animals") ? "art-fish" : undefined} onOpen={(play) => setArt({ play })} onPhoto={setPhotoItem} />
+
       {paintings.length > 0 && (
         <UICarousel title={t("paint.myPictures")} subtitle={t("paint.myPicturesNote")} icon={<Images className="h-5 w-5 text-indigo-600" />} count={paintings.length} {...PICTURES}>
           {paintings.map((p) => (
@@ -271,29 +276,6 @@ export function TracePage({ canCreate = false, onGoHome, onDeepChange, onPlaying
           if (e) setOpen(e);
         }}
       />
-
-      {going.length > 0 && (
-        <UICarousel title={t("trace.home.continue")} icon={<Play className="h-5 w-5 text-indigo-600" />} count={going.length} {...TILES}>
-          {going.map((e) => <Tile key={e.item.id} entry={e} onOpen={() => setOpen(e)} />)}
-        </UICarousel>
-      )}
-
-      {rows.map((row) => (
-        <UICarousel key={row.id} title={t(`trace.home.row.${row.id satisfies RowId}`)} count={row.collections.length} {...POSTERS}>
-          {row.collections.map(({ c }) => (
-            <li key={c.id}>
-              <Poster title={c.title} cover={coverOf(c)} picture={pictureOf(c)} tone={toneOf(c.id)} entries={entriesOf(c)} onOpen={() => setShelfId(c.id)} />
-            </li>
-          ))}
-        </UICarousel>
-      ))}
-
-      {collections.length === 0 && (
-        <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-line px-6 py-14 text-center">
-          <PenLine className="h-10 w-10 text-indigo-500" />
-          <p className="max-w-md text-body">{shelf.checkedAt ? t("trace.noCollections") : t("trace.loadingShelf")}</p>
-        </div>
-      )}
 
       {canCreate && draftEntries.length > 0 && (
         <UICarousel title={t("trace.draftsShelf")} subtitle={t("trace.draftsShelfNote")} count={draftEntries.length} {...TILES}>
@@ -388,119 +370,65 @@ function collectionProgress(entries: Entry[]) {
   return { done, started, next, pct: entries.length ? Math.round((100 * done) / entries.length) : 0, all: entries.length > 0 && done === entries.length };
 }
 
-/**
- * The banner's picture, as the Library's: a band across the top on a phone and
- * the right-hand side on a wider screen. A photo fills it and fades into the
- * colour; a drawing floats whole, since cropping one cuts off what it shows.
- */
-function Banner({ item, picture, others }: { item: TraceItem | null; picture: string | null; others: TraceItem[] }) {
-  if (picture && isPhoto(picture))
-    return (
-      <span className="relative block h-44 [mask-image:linear-gradient(to_bottom,black_55%,transparent)] sm:order-last sm:h-auto sm:min-h-64 sm:[mask-image:linear-gradient(to_right,transparent,black_35%)]" aria-hidden="true">
-        <Picture name={picture} fill />
-      </span>
-    );
-  if (picture)
-    return (
-      <span className="relative flex h-40 items-center justify-center p-4 sm:order-last sm:h-auto sm:min-h-64 sm:p-8" aria-hidden="true">
-        <span className="block h-full w-full max-w-56 drop-shadow-lg"><Picture name={picture} /></span>
-      </span>
-    );
-  return <CoverArt item={item} others={others} tone="" className="h-40 sm:order-last sm:h-auto sm:min-h-56" />;
-}
-
-/** The collection to carry on with, large, with Play going straight to its next item. */
-function Hero({ title, description, cover, picture, tone, entries, onPlay, onBrowse }: { title: string; description: string; cover: TraceItem | null; picture: string | null; tone: string; entries: Entry[]; onPlay(e: Entry): void; onBrowse(): void }) {
+/** One set of things to write: its picture, its name, and a bar once it is begun. */
+function SetTile({ title, cover, picture, tone, entries, onOpen }: { title: string; cover: TraceItem | null; picture: string | null; tone: string; entries: Entry[]; onOpen(): void }) {
   const { t } = useT();
   const p = collectionProgress(entries);
-  /* A check-up due here leads: the banner says so and its button opens that item,
-     as Home's "Warm up" card promised. */
-  const due = entries.find((e) => isRecheckDue(TraceProgress.get(e.item.id)));
   return (
-    <section className={`relative grid overflow-hidden rounded-3xl bg-gradient-to-br text-white sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] ${tone}`} aria-label={title}>
-      <Banner item={cover} picture={picture} others={entries.map((e) => e.item).filter((i) => i.id !== cover?.id)} />
-      <div className="relative z-10 flex flex-col gap-3 p-5 pt-1 sm:p-8">
-        <span className="text-xs font-extrabold uppercase tracking-widest text-white/80">{due ? t("trace.home.due") : p.all ? t("trace.hero.again") : p.started ? t("trace.hero.carryOn") : t("trace.hero.tryNew")}</span>
-        <h2 className="text-3xl font-extrabold leading-tight text-white sm:text-4xl">{title}</h2>
-        {description && description !== title && <p className="line-clamp-2 max-w-lg text-sm text-white/85 sm:text-base">{description}</p>}
-        <UIProgressBar onColor value={p.done} max={entries.length} label={title} caption={t("trace.shelfProgress", { done: p.done, total: entries.length })} className="max-w-sm" />
-        {/* Medium, not large: two large buttons outweighed the title. On a phone
-            they share the row half and half rather than wrapping ragged. */}
-        <div className="mt-1 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-          {(due ?? p.next) && (
-            <UIButton variant="light" icon={<Play className="fill-current" />} onClick={() => onPlay(due ?? p.next!)} className="w-full sm:w-auto">
-              {due ? t("trace.checkUp") : p.all ? t("trace.cover.again") : p.started ? t("trace.action.continue") : t("trace.flow.start")}
-            </UIButton>
-          )}
-          <UIButton variant="glass" icon={<LayoutGrid />} onClick={onBrowse} className={`w-full sm:w-auto ${p.next ? "" : "col-span-2"}`}>
-            {t("trace.hero.allItems")}
-          </UIButton>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** One collection in a row, as the Library shows a book: a wide cover, then its name and how far the child is. */
-function Poster({ title, cover, picture, tone, entries, onOpen }: { title: string; cover: TraceItem | null; picture: string | null; tone: string; entries: Entry[]; onOpen(): void }) {
-  const { t } = useT();
-  const p = collectionProgress(entries);
-  const status = p.all ? t("trace.cover.allDone") : t("trace.shelfProgress", { done: p.done, total: entries.length });
-  return (
-    <button type="button" onClick={onOpen} aria-label={`${title} · ${status}`}
-      className={`group grid w-full overflow-hidden rounded-2xl text-left text-white shadow-sm transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${themeSystem.heroGradient}`}>
-      {/* The banner's violet, with the cover fading down into it as the Library's "pick up where you left off" card does. */}
-      <span className="relative block overflow-hidden [mask-image:linear-gradient(to_bottom,black_70%,transparent)]">
-        <CoverArt item={cover} picture={picture} others={entries.map((e) => e.item).filter((i) => i.id !== cover?.id)} tone={tone} className="aspect-[2/1] w-full" />
-        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-black text-slate-900">{t("trace.cover.count", { count: entries.length })}</span>
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`${title} · ${p.all ? t("trace.cover.allDone") : t("trace.shelfProgress", { done: p.done, total: entries.length })}`}
+      className="group flex h-full w-full flex-col gap-2 rounded-3xl bg-surface p-2 pb-3 text-left shadow-sm ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 motion-reduce:transition-none"
+    >
+      <span className="relative block w-full overflow-hidden rounded-2xl">
+        <CoverArt item={cover} picture={picture} others={entries.map((e) => e.item).filter((i) => i.id !== cover?.id)} tone={tone} className="aspect-video w-full" />
         {p.all && (
-          <span className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500 text-white ring-2 ring-white">
-            <Check className="h-4 w-4" />
+          <span className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-emerald-500 text-white ring-2 ring-white">
+            <Check className="size-4" />
           </span>
         )}
       </span>
-      <span className="grid gap-2 p-3 pt-0">
-        <span className="line-clamp-2 text-lg font-extrabold leading-tight text-white">{title}</span>
-        <UIProgressBar onColor value={p.done} max={entries.length} />
-        <span className="flex min-h-10 items-center justify-between gap-3">
-          <span className="text-sm font-semibold tabular-nums text-white/90">{status}</span>
-          <span className={themeSystem.button("light", "icon", "shrink-0")} aria-hidden="true"><ArrowRight /></span>
+      <span className="line-clamp-2 px-1 pb-1 text-base font-bold leading-snug text-ink sm:text-lg">{title}</span>
+      {p.done > 0 && (
+        <span className="mt-auto px-1">
+          <UIProgressBar value={p.done} max={entries.length} size="sm" />
         </span>
-      </span>
+      )}
     </button>
   );
 }
 
-/* As the Library's rows: one card across a phone, a sideways row on wider screens. */
-const POSTERS = { itemClass: "[&>li]:w-full sm:[&>li]:w-72", gridClass: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4", seeAllAfter: 3 };
 const TILES = { itemClass: "[&>li]:w-28 sm:[&>li]:w-32", gridClass: "grid-cols-3 sm:grid-cols-5 lg:grid-cols-8", seeAllAfter: 7 };
 
-/** A collection's own page: its cover as a banner, one button to play on, and every item. */
-function CollectionView({ title, description, cover, picture, tone, entries, onOpen, onBack }: { title: string; description: string; cover: TraceItem | null; picture: string | null; tone: string; entries: Entry[]; onOpen(e: Entry): void; onBack(): void }) {
+/** A collection's own page: how far the child is, the next item to press, and every item. */
+function CollectionView({ title, entries, onOpen, onBack }: { title: string; entries: Entry[]; onOpen(e: Entry): void; onBack(): void }) {
   const { t } = useT();
   const p = collectionProgress(entries);
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 pb-10">
-      <div className="flex">
-        <UIButton variant="ghost" size="sm" icon={<ArrowLeft />} onClick={onBack}>
-          {t("trace.cover.back")}
-        </UIButton>
-      </div>
-      <section className="grid overflow-hidden rounded-3xl border-2 border-line bg-surface sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <CoverArt item={cover} picture={picture} others={entries.map((e) => e.item).filter((i) => i.id !== cover?.id)} tone={tone} className="aspect-[16/9] sm:aspect-auto sm:min-h-56" />
-        <div className="flex flex-col gap-3 p-4 sm:p-6">
-          <h1 className="text-2xl font-extrabold leading-tight text-ink sm:text-3xl">{title}</h1>
-          {description && <p className="text-sm text-body sm:text-base">{description}</p>}
-          <UIProgressBar value={p.done} max={entries.length} label={title} caption={t("trace.shelfProgress", { done: p.done, total: entries.length })} />
-          {p.next && (
-            <div className="mt-auto">
-              <UIButton size="lg" icon={p.all ? <RotateCcw /> : <Play />} onClick={() => onOpen(p.next)} className="w-full sm:w-auto">
-                {p.all ? t("trace.cover.again") : p.started ? t("trace.action.continue") : t("trace.flow.start")}
-              </UIButton>
-            </div>
-          )}
+    <div className="@container mx-auto flex w-full max-w-6xl flex-col gap-5 pb-10">
+      <header className="flex items-center gap-3">
+        <RoundTool label={t("trace.cover.back")} onClick={onBack}>
+          <ArrowLeft />
+        </RoundTool>
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <h1 className="truncate text-xl font-bold leading-tight text-ink sm:text-2xl">{title}</h1>
+          <UIProgressBar value={p.done} max={entries.length} size="sm" label={title} />
         </div>
-      </section>
+        <span className="shrink-0 font-bold tabular-nums text-body">{p.done}/{entries.length}</span>
+      </header>
+      {p.next && (
+        <NextCard
+          picture={
+            <span className="absolute inset-0 grid place-items-center text-white">
+              <Glyph item={p.next.item} className="size-16 text-6xl sm:size-20 sm:text-7xl" />
+            </span>
+          }
+          title={p.next.item.title}
+          label={t(p.all ? "trace.cover.again" : p.started ? "learnHub.keepGoing" : "learnHub.startHere")}
+          onOpen={() => onOpen(p.next)}
+        />
+      )}
       <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
         {entries.map((e) => (
           <Tile key={e.item.id} entry={e} onOpen={() => onOpen(e)} />
@@ -574,7 +502,7 @@ function Tile({ entry, draft = false, onOpen }: { entry: Entry; draft?: boolean;
         ) : (
           <span className="flex w-full gap-0.5 px-1 pb-0.5" aria-hidden="true">
             {plan.steps.map((s, i) => (
-              <span key={s.id} className={`h-1 flex-1 rounded-full ${i < stepsDone ? "bg-emerald-500" : i === at ? "bg-indigo-500" : "bg-line"}`} />
+              <span key={s.id} className={`h-1 flex-1 rounded-full ${i < stepsDone ? "bg-emerald-500" : i === at && p.step !== "watch" ? "bg-indigo-500" : "bg-line"}`} />
             ))}
           </span>
         )}

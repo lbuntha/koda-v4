@@ -10,6 +10,8 @@
  * refresh themselves when their pages are opened.
  */
 
+import { PreferencesAPI } from "../../lib/preferences";
+import { writingSets } from "../../trace/writing/sets";
 import { useSyncExternalStore } from "react";
 import { LearningLog, activeLearnerId } from "../../lib/learning";
 import { useInterests } from "../../lib/interests";
@@ -137,10 +139,10 @@ const toBook = (pick: Pick<BookCandidate> | null, books: readonly Passage[]): Re
   return pick && book ? { book, why: pick.why, link: pick.link } : null;
 };
 
-/** The published collections, in shelf order, with their bundles. */
+/** The writing sets that come with Koda, then the published collections in shelf order. */
 export const shelfBundles = (): CollectionBundle[] => {
   const shelf = TraceShelf.read();
-  return shelf.collections.flatMap((c) => (shelf.bundles[c.id] ? [shelf.bundles[c.id]] : []));
+  return [...writingSets("B", PreferencesAPI.current().language ?? "en"), ...shelf.collections.flatMap((c) => (shelf.bundles[c.id] ? [shelf.bundles[c.id]] : []))];
 };
 
 /** Repaints when any store the picks read changes. */
