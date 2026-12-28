@@ -35,6 +35,7 @@ const SHOW_MS = SHOW_DAYS * 24 * 60 * 60 * 1000;
 
 const CACHE_KEY = "koda.whatsNew.items";
 const CLOSED_PREFIX = "koda.whatsNew.closed.";
+const TOLD_PREFIX = "koda.whatsNew.told.";
 const DEADLINE_MS = 4_000;
 
 const read = <T,>(key: string): T | null => {
@@ -74,6 +75,23 @@ export function closeItems(who: string, closing: readonly NewItem[], current: re
   const live = new Set(current.map(itemKey));
   const next = [...closedKeys(who), ...closing.map(itemKey)].filter((key) => live.has(key));
   write(CLOSED_PREFIX + who, [...new Set(next)]);
+}
+
+/**
+ * What Koda has told this learner about in the 3D places: "told" was shown once
+ * and waits behind the New button, "opened" is done. Apart from "closed", so
+ * Home's own card still shows it.
+ */
+export type Told = Readonly<Record<string, "told" | "opened">>;
+
+export const toldItems = (who: string): Told => read<Record<string, "told" | "opened">>(TOLD_PREFIX + who) ?? {};
+
+export function tellItems(who: string, items: readonly NewItem[], as: "told" | "opened", current: readonly NewItem[]): Told {
+  const live = new Set(current.map(itemKey));
+  const next = Object.fromEntries(Object.entries(toldItems(who)).filter(([key]) => live.has(key)));
+  for (const item of items) if (next[itemKey(item)] !== "opened") next[itemKey(item)] = as;
+  write(TOLD_PREFIX + who, next);
+  return next;
 }
 
 /** Whether an item is for a learner of this age. No ages means everyone. */

@@ -10,7 +10,7 @@ import type { VoiceLine } from "../../skills/types";
  * line with the English in `voice.json`. A new language is a new file; nothing
  * else here changes.
  *
- * What Koda says about the whole app (finding the way) comes first. Its words
+ * What Koda says about the whole app (finding the way, what is new) comes first. Its words
  * live in the app's catalog and only their keys are here, so the screen and the
  * recording never differ. No recording of these ships, in English either.
  */
@@ -18,9 +18,12 @@ import type { VoiceLine } from "../../skills/types";
 /** Said on the way to a place, in the City and in the house. */
 const WAY_KEYS = ["world.city.whereTo", "world.way.left", "world.way.right", "world.way.straight", "world.way.up", "world.way.down", "world.way.here"] as const;
 
-const wayLines = (lang: string): (VoiceLine & { label: string })[] =>
+/** Koda tells what was just published, in the room, the house and the City. */
+const NEWS_KEYS = ["whatsNew.koda.skill", "whatsNew.koda.book", "whatsNew.koda.rebus"] as const;
+
+const appLines = (lang: string, keys: readonly string[], title: string): (VoiceLine & { label: string })[] =>
   availableLanguages().some((l) => l.code === lang)
-    ? WAY_KEYS.map((key) => ({ text: translate(key, undefined, lang), base: translate(key, undefined, BASE_LANGUAGE), label: translate("world.way.title") }))
+    ? keys.map((key) => ({ text: translate(key, undefined, lang), base: translate(key, undefined, BASE_LANGUAGE), label: translate(title) }))
     : [];
 
 interface CommonLocale {
@@ -37,7 +40,7 @@ export const commonVoiceLanguages = (): string[] =>
 
 export function commonVoiceLines(lang: string): VoiceLine[] {
   const local = localeFor(lang);
-  const lines: VoiceLine[] = wayLines(lang);
+  const lines: VoiceLine[] = [...appLines(lang, WAY_KEYS, "world.way.title"), ...appLines(lang, NEWS_KEYS, "whatsNew.title")];
   if (!local) return lines;
   const english = voiceJson.groups as Record<string, { phrases?: string[] }>;
   for (const [group, phrases] of Object.entries(local.groups ?? {})) {

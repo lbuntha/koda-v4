@@ -34,6 +34,8 @@ import { WorldPlanProvider } from "../panels/PlanPanel";
 import { useDoorSound } from "../useDoorSound";
 import { FIRST_IDEA_MS, homeOffers, useSuggestions } from "../useSuggestions";
 import { useSlowAsk } from "../useSlowAsk";
+import { useWorldNews } from "../news/useWorldNews";
+import type { NewsOpeners } from "../../components/useNews";
 import { useFurnitureShop } from "./useFurnitureShop";
 export { FIRST_IDEA_MS, IDEA_GAP_MS, homeOffers } from "../useSuggestions";
 
@@ -77,8 +79,10 @@ const FURNITURE_PREVIEW = "world.furniturePreview";
 type AppPanelKey = `app:${string}`;
 const isAppPanel = (open: string): open is AppPanelKey => open.startsWith("app:");
 
-export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, pauseSuggestions = false, onBack, onPlainView, onShop, onOutside, onRead, onPlanStep, onOpenPlan, startSpot, startGoal, fromOutside = false, completedLevels, status, panels, appPlaces, onPlace, notice, onVisit, decor }: {
+export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, pauseSuggestions = false, onBack, onPlainView, onShop, onOutside, onRead, onPlanStep, onOpenPlan, startSpot, startGoal, fromOutside = false, completedLevels, status, panels, appPlaces, onPlace, notice, onVisit, decor, news: newsOpeners }: {
   learner: string;
+  /** Where a new skill, book or puzzle opens; given, Koda tells the child what is new. */
+  news?: NewsOpeners;
   /** What the place is called, and where Back goes (the house: "Bedroom", back to "My house"). */
   title?: string;
   backLabel?: string;
@@ -294,8 +298,9 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
 
   /** Koda's suggestion, from the brain: on arriving, and after standing quietly a while. */
   const busyNow = useRef<() => boolean>(() => false);
+  const newsHolding = useRef<() => boolean>(() => false);
   const { idea, setIdea, ask, take, notNow: declineIdea, text: ideaText } = useSuggestions({
-    learner, lessonTitle, busy: () => busyNow.current(),
+    learner, lessonTitle, busy: () => busyNow.current() || newsHolding.current(),
     offers: () => homeOffers({ plan: Boolean(onPlanStep), outside: Boolean(onOutside) }),
     act: (next) => {
       const steps = actFor(next, homePlaceOf);
@@ -364,8 +369,10 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
   const busy = useRef(false);
   busy.current = Boolean(pauseSuggestions || unlocked || trying || open || choosing || slowShown.mounted || arranging || leaving.current);
   busyNow.current = () => busy.current;
+  const news = useWorldNews({ learner, completedLevels, openers: newsOpeners, quiet: !busy.current && !ideaShown.mounted });
+  newsHolding.current = news.holding;
   const routines = useRef<ReturnType<typeof createRoutineVisit> | null>(null);
-  const routinePaused = Boolean(busy.current || idea);
+  const routinePaused = Boolean(busy.current || idea || news.telling || news.listing);
   useEffect(() => {
     const visit = createRoutineVisit();
     routines.current = visit;
@@ -476,7 +483,7 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
   };
 
   /** Koda is saying something in a bubble at the top. */
-  const talking = Boolean(tryingShown.mounted || slowShown.mounted || (!pauseSuggestions && (unlocked || ideaShown.mounted)));
+  const talking = Boolean(news.telling || tryingShown.mounted || slowShown.mounted || (!pauseSuggestions && (unlocked || ideaShown.mounted)));
 
   const still = <div className="grid h-full place-items-center"><div className="h-full max-h-80 w-40"><KodaFullBody avatar={avatar} outfit={outfit} /></div></div>;
 
@@ -513,9 +520,10 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
                   <GlassOnlineChip testId="room-online" text={t("world.home.friendsOnline", { count: onlineNow })}
                     onClick={() => { setIdea(null); setOpen("online"); }} />
                 )}
-                right={phase === "night" && !open && !arranging && !trying && (
-                  <GlassFoldingNotice id="rest" icon={<Moon />} text={t("world.city.time.rest")} />
-                )} />}
+                right={!open && !arranging && !trying && (news.chip || phase === "night") && <>
+                  {news.chip}
+                  {phase === "night" && <GlassFoldingNotice id="rest" icon={<Moon />} text={t("world.city.time.rest")} />}
+                </>} />}
               <World3D
                 build={build}
                 paused={dressing}
@@ -587,10 +595,10 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
                   }
                 }}
               />
-              {!choosing && !open && !arranging && !trying && (
+              {!choosing && !open && !arranging && !trying && !news.listing && (
                 <ZoomButtons onZoom={(f) => room.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}</ZoomButtons>
               )}
-              {!choosing && !open && !arranging && !trying && (
+              {!choosing && !open && !arranging && !trying && !news.listing && (
                 <RoomMenu
                   withPlan={Boolean(onPlanStep)}
                   shopOn={furniture.on}
@@ -685,6 +693,8 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
               onYes={() => takeIdea(ideaShown.mounted!)} onNotNow={() => notNow(ideaShown.mounted!)} onThanks={() => setIdea(null)}
               onPlan={onPlanStep ? () => { setIdea(null); go("plan"); } : undefined} />
             )}
+
+            {news.view}
 
             {whereTo.mounted && (
               <CityMap learner={learner} at="home" leaving={whereTo.leaving} onPick={(id) => void goOutside(id)} onClose={() => {

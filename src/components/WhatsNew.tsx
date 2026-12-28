@@ -1,28 +1,17 @@
-import React, { useMemo, useState } from "react";
+import React from "react";
 import { BookOpen, ChevronRight, Lightbulb, Puzzle, Sparkles, X } from "lucide-react";
 import { useT } from "../lib/i18n";
-import { closeItems, closedKeys, fitsAge, itemKey, showing, useWhatsNew, type NewItem } from "../lib/whatsNew";
-import type { SkillCatalogEntry } from "../lib/skillCatalog";
+import { itemKey } from "../lib/whatsNew";
 import { Picture } from "../library/Picture";
 import { UIArtIcon, UIButton, UISkillThumbnail } from "./ui";
+import { NewsCover, useNews, type NewsFor } from "./useNews";
 
 const ICON = { skill: Lightbulb, book: BookOpen, rebus: Puzzle } as const;
-const DAY = 24 * 60 * 60 * 1000;
 
 /** Rows under the lead item; more than this and the card stops being news. */
 const MORE_SHOWN = 3;
 
-interface WhatsNewProps {
-  /** Whose "closed" list this is: the learner, or the signed-in adult. */
-  who: string | null;
-  age: number;
-  /** Admins see everything, whatever the age. */
-  allAges?: boolean;
-  /** Skills this viewer can open, by id; a skill not here is left off the card. */
-  skills: ReadonlyMap<string, SkillCatalogEntry>;
-  onOpenSkill(id: string): void;
-  onOpenBook?(id: string): void;
-  onOpenRebus?(): void;
+interface WhatsNewProps extends NewsFor {
   /** A learner's Home: every new thing as a cover in one swipe row, instead of one lead and rows. */
   layout?: "card" | "row";
 }
@@ -40,61 +29,17 @@ interface WhatsNewProps {
  * thing. The close button hides what is on it for this learner; anything
  * published after that brings the card back.
  */
-export const WhatsNew: React.FC<WhatsNewProps> = ({ who, age, allAges = false, skills, onOpenSkill, onOpenBook, onOpenRebus, layout = "card" }) => {
+export const WhatsNew: React.FC<WhatsNewProps> = ({ layout = "card", ...source }) => {
   const { t } = useT();
-  const items = useWhatsNew(Boolean(who));
-  const [closedAt, setClosedAt] = useState(0);
-
-  const fresh = useMemo(() => {
-    if (!who) return [];
-    return showing(items, closedKeys(who)).filter((item) => {
-      if (item.kind === "skill") return skills.has(item.id);
-      if (item.kind === "book") return Boolean(onOpenBook) && (allAges || fitsAge(item, age));
-      return Boolean(onOpenRebus);
-    });
-    // `closedAt` re-reads the closed list after the close button.
-  }, [items, who, age, allAges, skills, onOpenBook, onOpenRebus, closedAt]);
+  const { fresh, name, when, about, open, close } = useNews(source);
+  const { who, skills } = source;
 
   if (!who || fresh.length === 0) return null;
 
   const [lead, ...others] = fresh;
   const entry = lead.kind === "skill" ? skills.get(lead.id) : undefined;
 
-  const name = (item: NewItem) =>
-    item.kind === "rebus"
-      ? t("whatsNew.rebus", { count: item.count ?? 0 })
-      : item.kind === "skill"
-        ? skills.get(item.id)?.name ?? item.title
-        : item.title;
-
-  const when = (item: NewItem) => {
-    const days = Math.floor((Date.now() - item.publishedAt) / DAY);
-    return days <= 0 ? t("whatsNew.today") : days === 1 ? t("whatsNew.yesterday") : t("whatsNew.daysAgo", { count: days });
-  };
-
-  /** One line under the name: the skill's own tagline, else what kind of thing it is. */
-  const about = (item: NewItem) =>
-    (item.kind === "skill" && skills.get(item.id)?.tagline) || t(`whatsNew.about.${item.kind}`);
-
-  const open = (item: NewItem) => {
-    if (item.kind === "skill") onOpenSkill(item.id);
-    else if (item.kind === "book") onOpenBook?.(item.id);
-    else onOpenRebus?.();
-  };
-
-  const close = () => {
-    closeItems(who, fresh, items);
-    setClosedAt(Date.now());
-  };
-
   if (layout === "row") {
-    /** A cover for anything new: the skill's poster, the book's cover, Rebus Rush's own art. */
-    const cover = (item: NewItem) => {
-      const skill = item.kind === "skill" ? skills.get(item.id) : undefined;
-      if (skill) return <UISkillThumbnail thumbnail={skill.thumbnail} fallbackIconName={skill.iconName} category={skill.category} size="lg" fill cover />;
-      if (item.kind === "book" && item.picture) return <Picture key={item.picture} name={item.picture} whole />;
-      return <UIArtIcon id={item.kind === "rebus" ? "discovery-rebus-rush" : "discovery-reading"} className="h-20 w-28" />;
-    };
     const tint = { skill: "bg-purple-50 dark:bg-purple-500/10", book: "bg-pink-50 dark:bg-pink-500/10", rebus: "bg-cyan-50 dark:bg-cyan-500/10" } as const;
     return (
       <section aria-label={t("whatsNew.title")} className="min-w-0 space-y-3">
@@ -123,7 +68,7 @@ export const WhatsNew: React.FC<WhatsNewProps> = ({ who, age, allAges = false, s
                 className="block w-full overflow-hidden rounded-2xl border-2 border-line bg-surface text-left transition hover:border-indigo-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
               >
                 <span aria-hidden="true" className={`relative grid h-28 place-items-center overflow-hidden ${tint[item.kind]}`}>
-                  {cover(item)}
+                  <NewsCover item={item} skill={item.kind === "skill" ? skills.get(item.id) : undefined} />
                   <span className="absolute left-2 top-2 rounded-full bg-pink-500 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white shadow">
                     {t("whatsNew.newTag")}
                   </span>

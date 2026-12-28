@@ -165,14 +165,14 @@ describe('commonVoiceLines', () => {
     for (const line of lines) expect(line.base, line.text).toBeTruthy();
   });
 
-  it('starts with the way words, in English too, exactly as the screen says them', () => {
-    const km = commonVoiceLines('km').slice(0, 7);
+  it('starts with the way words and the news, in English too, exactly as the screen says them', () => {
+    const km = commonVoiceLines('km').slice(0, 10);
     const en = commonVoiceLines('en');
     expect(en.map((l) => l.text)).toEqual(km.map((l) => l.base));
     expect(km.find((l) => l.base === 'Left')?.text).toBe(
       translate('world.way.left', undefined, 'km'),
     );
-    expect(new Set(en.map((l) => l.text)).size).toBe(7);
+    expect(new Set(en.map((l) => l.text)).size).toBe(10);
   });
 
   it('is a file per language: Khmer today, nothing for a language without one', () => {

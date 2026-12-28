@@ -780,6 +780,31 @@ export default function App() {
     setInRound(true);
   };
   const [selectedLearnSkillGrade, setSelectedLearnSkillGrade] = useState<LearningGrade | null>(null);
+  /* Opening one skill, book or the picture puzzles, from Home, Friends or Koda's news in the 3D places. */
+  const openSkill = (skillId: string) => {
+    setRebusOpen(false);
+    setWordGuessOpen(false);
+    setKhmerPathOpen(null);
+    setSelectedLearnSkillGrade(null);
+    setSelectedLearnSkillId(skillId);
+    setInRound(false);
+    setLearnCategory("lessons");
+    setActiveTab("game");
+  };
+  const openBook = (bookId: string) => {
+    setInRound(false);
+    setLearnCategory("books");
+    setLearnTarget({ bookId });
+    setActiveTab("game");
+  };
+  const openRebus = () => {
+    setInRound(false);
+    setLearnCategory("lessons");
+    setKhmerPathOpen(null);
+    setRebusOpen(true);
+    setActiveTab("game");
+  };
+  const newsOpeners = { onOpenSkill: openSkill, onOpenBook: openBook, onOpenRebus: openRebus };
   const viewer = useAudienceViewer();
   const lessonTitle = (ref: string) => getCourseLessons(viewer).find(l => `${l.skillId}/${l.id}` === ref)?.title;
   const [completedGameLevels, setCompletedGameLevels] =
@@ -1507,13 +1532,7 @@ export default function App() {
               userProgress={userProgress}
               completedLevels={completedGameLevels}
               onStartLesson={startLesson}
-              onOpenSkill={(skillId) => {
-                setSelectedLearnSkillGrade(null);
-                setSelectedLearnSkillId(skillId);
-                setInRound(false);
-                setLearnCategory("lessons");
-                setActiveTab("game");
-              }}
+              onOpenSkill={openSkill}
               onBrowseSkills={(grade) => {
                 if (grade !== undefined) {
                   setLearnSubject(null);
@@ -1532,25 +1551,14 @@ export default function App() {
               onAddChild={() => setSetupOpen(true)}
               onChildSettings={openChildTask("settings")}
               onChildDevice={openChildTask("device")}
-              onOpenBook={(bookId) => {
-                setInRound(false);
-                setLearnCategory("books");
-                setLearnTarget({ bookId });
-                setActiveTab("game");
-              }}
+              onOpenBook={openBook}
               onOpenCollection={(collectionId) => {
                 setInRound(false);
                 setLearnCategory("trace");
                 setLearnTarget({ collectionId });
                 setActiveTab("game");
               }}
-              onOpenRebus={() => {
-                setInRound(false);
-                setLearnCategory("lessons");
-                setKhmerPathOpen(null);
-                setRebusOpen(true);
-                setActiveTab("game");
-              }}
+              onOpenRebus={openRebus}
               onOpenWordGuess={() => {
                 setInRound(false);
                 setLearnCategory("lessons");
@@ -1677,6 +1685,7 @@ export default function App() {
                 panels={homeView.room ? worldPanels : undefined}
                 appPlaces={homeView.room ? worldPlaces : undefined}
                 onPlace={(id) => setActiveTab(id as TabId)}
+                news={newsOpeners}
                 onShop={() => enterShop(activeTab)}
                 onPlanStep={(step) => startWorldStep(step, { tab: activeTab })}
                 onRead={() => enterReadingRoom(activeTab)}
@@ -1698,6 +1707,7 @@ export default function App() {
                 learner={session.learnerId}
                 online={{ ...online, publish: online.publishCity }}
                 onVisit={houseOn ? visitFriend : undefined}
+                news={newsOpeners}
                 onStudy={cityLesson ? () => void startLesson(cityLesson.levelNumber) : undefined}
                 completedLevels={completedGameLevels}
                 onPlanStep={(step, place) => startWorldStep(step, { tab: "koda-city", place, step })}
@@ -1816,19 +1826,8 @@ export default function App() {
                 onOpenLeaderboard={() => setActiveTab("leaderboard")}
                 onPlayTogether={(friend) => openPlayTogether({ friend })}
                 onStartLesson={(levelNumber) => void startLesson(levelNumber)}
-                onOpenSkill={(skillId) => {
-                  setSelectedLearnSkillGrade(null);
-                  setSelectedLearnSkillId(skillId);
-                  setInRound(false);
-                  setLearnCategory("lessons");
-                  setActiveTab("game");
-                }}
-                onOpenBook={(bookId) => {
-                  setInRound(false);
-                  setLearnCategory("books");
-                  setLearnTarget({ bookId });
-                  setActiveTab("game");
-                }}
+                onOpenSkill={openSkill}
+                onOpenBook={openBook}
               />
             </Deferred>
           )}

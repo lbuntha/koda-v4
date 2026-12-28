@@ -7116,6 +7116,13 @@
       "skill": "A new skill to practise.",
       "book": "A new book on your shelf.",
       "rebus": "Fresh puzzles to solve."
+    },
+    "koda": {
+      "skill": "Look! A new skill!",
+      "book": "Look! A new book!",
+      "rebus": "Look! New puzzles!",
+      "seeAll": "See all ({count})",
+      "chip": "{count} new"
     }
   },
   "todayPlan": {

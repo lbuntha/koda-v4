@@ -50,6 +50,8 @@ import { usePresence } from "../../skills/kit/world3d/ui/usePresence";
 import { KodaFullBody } from "../../components/KodaFullBody";
 import { useOutfit } from "../useOutfit";
 import { WorldScreen } from "../WorldScreen";
+import { useWorldNews } from "../news/useWorldNews";
+import type { NewsOpeners } from "../../components/useNews";
 import { WorldLoading } from "../WorldLoading";
 import { buildCity, type CityHandle } from "./cityScene";
 import { CITY_PLACES, placeById, visitablePlaces, type CityPlaceId, type PlaceOpens } from "./places";
@@ -85,7 +87,9 @@ interface CityOnlinePresence extends OnlinePresenceView {
  * Built from the 3D kit's tools (bubbles, menu, zoom, nearby): the page only
  * brings the city's places and words.
  */
-export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack, onOpen, completedLevels, onPlanStep, online, onStudy, onVisit }: {
+export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack, onOpen, completedLevels, onPlanStep, online, onStudy, onVisit, news: newsOpeners }: {
+  /** Where a new skill, book or puzzle opens; given, Koda tells the child what is new. */
+  news?: NewsOpeners;
   /** Go to a friend's house, from the list of friends online. */
   onVisit?(friend: { id: string; name: string }): void;
   /** Just back from a plan step started here: its door opens the plan, showing what counted (SC3-03). */
@@ -418,6 +422,10 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     if (nudgeId) recordOffer?.(nudgeId);
     setPresentedNudge(nudgeId);
   }, [nudgeId, presentedNudge, recordOffer]);
+  const news = useWorldNews({
+    learner, completedLevels, openers: newsOpeners, bottom: bubbleBottom,
+    quiet: !(focusOpen || going || entering || meeting || nudge),
+  });
   /* Left alone, Koda goes for a walk of its own; any touch gives Koda back. */
   const motionOK = useMotionOK();
   const { start: justWalk, heading, alone } = useWalkAround({
@@ -436,7 +444,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
       const mine = trip.current;
       await visitSpot(scene, spot, () => mounted.current && mine === trip.current);
     },
-    busy: hidePlaces || Boolean(thinking.mounted) || entering || meeting || Boolean(going || nudge),
+    busy: hidePlaces || Boolean(thinking.mounted) || entering || meeting || Boolean(going || nudge || news.active),
     atDoor: Boolean(here),
   });
 
@@ -449,7 +457,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     pose: () => city.current?.way?.koda(),
     wait: () => (help.opens && way.current.walks >= FREE_WALKS ? SOONER_MS : help.wait),
     opens: help.opens,
-    busy: focusOpen || alone || entering || meeting || Boolean(going || nudge),
+    busy: focusOpen || alone || entering || meeting || Boolean(going || nudge || news.active),
     make() {
       const eye = city.current?.way;
       if (!eye) return null;
@@ -563,14 +571,14 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
               }}
             />
             <p aria-live="polite" className="sr-only">{going ? t("world.city.walking") : ""}</p>
-            {!focusOpen && !going && !entering && !nudge && !offering && <CityControls city={program} open={setPanel} />}
+            {!focusOpen && !going && !entering && !nudge && !offering && !news.telling && !news.listing && <CityControls city={program} open={setPanel} />}
             {(panel === "growth" || panel === "book") && <MyCity city={program} book={panel === "book"}
               close={closePanel} toggle={() => setPanel(panel === "book" ? "growth" : "book")}
               go={id => { closePanel(); void go(id); }} start={id => setPanel("visit:" + id)} />}
             {selected?.active && <VisitLesson key={learner + panel + today + language}
               learner={learner} city={program} visit={selected.visit} close={closePanel} />}
             {/* SC10: one line under the header: friends on the left, the day's quiet lines on the right. */}
-            {!focusOpen && !nudge && <GlassStatusRow
+            {!focusOpen && !nudge && !news.telling && <GlassStatusRow
               left={online?.enabled ? (
                 <GlassOnlineChip
                   live={online.connection === "ready"}
@@ -585,7 +593,8 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
                   {visitorStatus && <p className="text-xs font-medium">{visitorStatus}</p>}
                 </div>
               )}
-              right={(events.some((e) => e.fact) || phase === "night") && <>
+              right={(news.chip || events.some((e) => e.fact) || phase === "night") && <>
+                {news.chip}
                 {/* A holiday button opens its optional fact. */}
                 {events.filter((e) => e.fact).map((e) => (
                   <GlassButton key={e.id} icon={<PartyPopper />} onClick={() => setFestival(e)}>
@@ -609,8 +618,8 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
               picture={<PlacePicture id={going} learner={learner} />} label={t("world.city.letsGo", { place: t(placeById(going).label) })}
               words={help.words && !byItself ? words : null} onWord={(w) => say(words[w])} onTap={byItself ? () => choose(going) : undefined} />}
             <WayOfferView offer={offer} title={t("world.city.whereTo")} onPick={choose} />
-            {!focusOpen && <ZoomButtons aside={offering} onZoom={(f) => city.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}{rideButton}</ZoomButtons>}
-            {!hidePlaces && <div data-world-hud className="absolute right-3 z-20" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
+            {!focusOpen && !news.listing && <ZoomButtons aside={offering} onZoom={(f) => city.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}{rideButton}</ZoomButtons>}
+            {!hidePlaces && !news.listing && <div data-world-hud className="absolute right-3 z-20" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
               <FloatingButton label={t("world.city.places")} icon={<MapPin className="size-6" aria-hidden />} open={wondering} onClick={() => (wondering ? setWondering(false) : wonder())} />
             </div>}
             {friendsOpen && online?.enabled && (
@@ -618,6 +627,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
                 <OnlineFriends view={online} onVisit={onVisit} />
               </GlassPanel>
             )}
+            {news.view}
             {nudge && (
               <GlassBubble title={t("friends.onlineFriends.nudge", { friend: nudge.nickname || friendLabel })} picture={<PlacePicture id="school" learner={learner} />} actions={[
                 { label: t("friends.onlineFriends.goToo"), primary: true, onClick: () => void respondToNudge(nudge.id, true) },

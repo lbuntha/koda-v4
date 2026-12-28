@@ -33,6 +33,7 @@ import { useDayPhase } from "../../skills/kit/world3d/time/useDayPhase";
 import { CityMap } from "../city/CityMap";
 import { useCityTime } from "../city/useCityTime";
 import type { KodaHomePage } from "../home/KodaHomePage";
+import { useWorldNews } from "../news/useWorldNews";
 import { BedPanel, CharactersPanel, FocusPanel, FurnitureShopPanel, PlanPanel, PlayPanel, WardrobePanel } from "../panels";
 import { WorldPlanProvider, useWorldPlanSummary } from "../panels/PlanPanel";
 import { wayArrow } from "../../skills/kit/world3d/guide/way";
@@ -100,7 +101,7 @@ function PlanButton({ onClick }: { onClick(): void }) {
  * down the stairs. Colours and styles are free; rooms and furniture cost coins,
  * and the server sells those.
  */
-export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack, onPlainView, onOutside, onPlanStep, onOpenPlan, onRead, completedLevels, pauseSuggestions, online, notice, onVisit, onRoom, onShop, lessonTitle, startSpot, startGoal, fromOutside, guests = [], onAct, onBye }: ComponentProps<typeof KodaHomePage> & {
+export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack, onPlainView, onOutside, onPlanStep, onOpenPlan, onRead, completedLevels, pauseSuggestions, online, notice, onVisit, onRoom, onShop, lessonTitle, startSpot, startGoal, fromOutside, guests = [], onAct, onBye, news: newsOpeners }: ComponentProps<typeof KodaHomePage> & {
   /** The room Koda is in now, for friends who visit. */
   onRoom?(room: HouseRoomId | null): void;
   guests?: readonly HouseGuest[];
@@ -364,12 +365,18 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
   }, []);
 
   /* Koda speaks up: soon after the child arrives, and when it has been quiet a while. */
+  const newsHolding = useRef<() => boolean>(() => false);
   const { idea, setIdea, ask, take, notNow, text: ideaText } = useSuggestions({
     learner, lessonTitle,
     offers: () => homeOffers({ plan: Boolean(onPlanStep), outside: Boolean(onOutside) }).filter((o) => dressAccess || o.id !== "wardrobe"),
-    busy: () => Boolean(pauseSuggestions || panel || asking || going || busy || unlocked || notice || slow.shown.mounted || (mode !== "home" && mode !== "room")),
+    busy: () => newsHolding.current() || Boolean(pauseSuggestions || panel || asking || going || busy || unlocked || notice || slow.shown.mounted || (mode !== "home" && mode !== "room")),
   });
   const ideaShown = usePresence(idea);
+  const news = useWorldNews({
+    learner, completedLevels, openers: newsOpeners,
+    quiet: !(pauseSuggestions || panel || asking || going || busy || unlocked || notice || ideaShown.mounted || slow.shown.mounted || heading || mode !== "home"),
+  });
+  newsHolding.current = news.holding;
   useEffect(() => {
     const first = setTimeout(ask, FIRST_IDEA_MS);
     const later = setInterval(ask, QUIET_MS);
@@ -555,7 +562,7 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
     pose: () => house.current?.way?.koda(),
     wait: () => help.wait,
     opens: help.opens,
-    busy: mode !== "home" || covered > MENU_FOLDED || !talking || Boolean(heading || busy || notice || unlocked || pauseSuggestions || ideaShown.mounted || slow.shown.mounted),
+    busy: mode !== "home" || covered > MENU_FOLDED || !talking || Boolean(heading || busy || notice || unlocked || pauseSuggestions || ideaShown.mounted || slow.shown.mounted || news.active),
     make() {
       const eye = house.current?.way;
       if (!eye) return null;
@@ -609,8 +616,8 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
                 else handle.openFront(true);
               }} />
           </div>
-          {onlineNow > 0 && !panel && !asking && (
-            <GlassStatusRow left={<GlassOnlineChip testId="house-online" text={t("world.home.friendsOnline", { count: onlineNow })} onClick={() => setPanel("online")} />} />
+          {(onlineNow > 0 || news.chip) && !panel && !asking && !news.telling && !ideaShown.mounted && (
+            <GlassStatusRow right={news.chip} left={onlineNow > 0 && <GlassOnlineChip testId="house-online" text={t("world.home.friendsOnline", { count: onlineNow })} onClick={() => setPanel("online")} />} />
           )}
           {notice}
           {heading && !covering && <WayPin source={() => house.current?.way} to={heading} sides={false} covered={covered} motion={motionOK} picture={<RoomIcon id={heading} />} label={roomName(heading)}
@@ -619,11 +626,11 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
           {going && (
             <p role="status" className="koda-glass pointer-events-none absolute left-1/2 top-20 z-10 -translate-x-1/2 rounded-full px-4 py-2 text-sm font-black text-violet-900">{t("world.house.route.going")}</p>
           )}
-          {!shownPanel.mounted && !shownAsk.mounted && (
+          {!shownPanel.mounted && !shownAsk.mounted && !news.listing && (
             <ZoomButtons aside={Boolean(offer.shown)} above={covered > 0.12 ? covered : 0} onZoom={(f) => house.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>
             </ZoomButtons>
           )}
-          {!shownPanel.mounted && !shownAsk.mounted && (
+          {!shownPanel.mounted && !shownAsk.mounted && !news.listing && (
             <GlassDock key={mode} label={dockTitle ?? t("world.house.title")} title={dockTitle} closeLabel={t("common.close")}
               fold={mode === "home" ? { id: "house", icon: <House className="size-7" />, openLabel: t("world.house.showMenu"), foldLabel: t("world.house.hideMenu"), dot: Boolean(next && priceOf(next) <= balance) } : undefined}
               onClose={mode === "home" || busy ? undefined : (mode === "paint" || mode === "furniture") && room ? () => toMode("room") : goHome}
@@ -661,6 +668,7 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
               onYes={() => takeIdea(ideaShown.mounted!)} onNotNow={() => notNow(ideaShown.mounted!)} onThanks={() => setIdea(null)}
               onPlan={onPlanStep ? () => { setIdea(null); setPanel("plan"); } : undefined} />
           )}
+          {news.view}
           {shownAsk.mounted && (
             <CityMap learner={learner} at="home" leaving={shownAsk.leaving} onPick={(id) => void goTo(id)} onClose={() => setAsking(false)}
               footer={<GlassButton wide onClick={() => void goTo()}>{t("world.city.justWalk")}</GlassButton>} />
