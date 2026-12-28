@@ -1,7 +1,7 @@
 {
   "id": "cube-play",
   "name": "Cube Academy",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Learn to solve a 3D cube, practise turn sequences and race the machine.",
   "category": "core",
   "author": "Koda Learning Lab",

@@ -1,11 +1,12 @@
 /* The scene has its own light source. Everything outside it uses the host theme. */
 .cube-stage {
-  --tile: clamp(31px, calc((100dvh - 444px) / 5.6), min(15vw, 64px));
-  --space: 32px;
+  --fit: 5;
+  --tile: clamp(31px, calc((100dvh - 480px) / var(--fit)), min(18vw, 84px));
+  --space: 58px;
   display: grid;
   place-items: center;
   position: relative;
-  height: calc(5.6 * var(--tile) + var(--space));
+  height: calc(var(--fit) * var(--tile) + var(--space));
   padding-bottom: var(--space);
   background: radial-gradient(ellipse at 42% 32%, #4869b1, #1c3466 62%, #0e1c3f);
   color: white;
@@ -14,29 +15,25 @@
   user-select: none;
   cursor: grab;
 }
-.cube-stage:has(.cube-help) {
-  --space: 92px;
-  padding: 46px 0;
-}
+.cube-frame { position: relative; }
+/* What stands around the cube on a lesson: the bars above it and the turn buttons below. */
+.cube-stage[data-menu=true] { --tile: clamp(31px, calc((100dvh - 352px) / var(--fit)), min(18vw, 84px)); }
+.cube-with-trick .cube-stage[data-menu=true] { --tile: clamp(31px, calc((100dvh - 440px) / var(--fit)), min(18vw, 84px)); }
 .cube-stage::before {
   content: "";
   position: absolute;
   width: calc(4.6 * var(--tile));
   height: calc(.72 * var(--tile));
-  bottom: calc(var(--space) / 2 + 6px);
+  bottom: calc(var(--space) - 4px);
   background: radial-gradient(ellipse, #050924b0, transparent 70%);
   pointer-events: none;
 }
-.cube-stage span {
-  position: absolute;
-  bottom: 9px;
-  font-size: 13px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-}
-.cube-stage:has(.cube-help) span { bottom: 16px; }
-.cube-stage .cube-guidance { left: 14px; text-align: left; max-width: calc(100% - 70px); }
+.cube-status { position: absolute; inset: auto 10px 8px 14px; display: flex; align-items: center; gap: 12px; pointer-events: none; }
+.cube-status button { pointer-events: auto; flex: none; }
+.cube-far { flex: 1; min-width: 0; text-align: left; font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.cube-far:only-child:not(:has(.cube-progress)) { text-align: center; }
+.cube-progress { display: flex; align-items: center; gap: 10px; }
+.cube-more { position: absolute; top: 6px; right: 8px; }
 .cube-model { transform-style: preserve-3d; width: var(--tile); height: var(--tile); }
 .cube-core {
   position: absolute;
@@ -68,15 +65,14 @@
   .cube-demo:not(.cube-machine) .cube-tile,
   .cube-machine[data-slow=true] .cube-tile { animation-duration: .72s; }
 }
-.cube-stage button, .cube-palette button {
+.cube-stage button, .cube-more [aria-haspopup], .cube-palette button {
   min-height: 44px;
   min-width: 44px;
   cursor: pointer;
   font-weight: 750;
   border-radius: 14px;
 }
-.cube-stage button {
-  position: absolute;
+.cube-stage button, .cube-more [aria-haspopup] {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -87,11 +83,8 @@
   padding: 0 10px;
   box-shadow: inset 0 0 0 1px #ffffff30;
 }
-.cube-help { top: 6px; right: 8px; }
-.cube-bot { left: 8px; right: auto; }
-.cube-guide-toggle { bottom: 5px; right: 8px; }
 .cube-stage button:hover { background: #101c3bbb; }
-.cube-controls { margin-top: 12px; }
+.cube-controls { margin-top: 8px; }
 .cube-palette button {
   font-size: clamp(10px, 3vw, 13px);
   color: #101a33;
@@ -114,15 +107,14 @@
   .cube-stage button { padding: 0 8px; }
 }
 @media (orientation: landscape) and (max-height: 540px) and (min-width: 540px) {
-  .cube-play:has(> .cube-controls):has(.cube-help) {
+  .cube-play:has(> .cube-controls):has(.cube-more) {
     display: grid;
     grid-template-columns: 1fr 1fr;
     align-items: center;
     gap: 12px;
     max-width: 720px;
   }
-  .cube-stage { --tile: min(8dvh, 7vw); }
-  .cube-play .cube-help { padding: 0 6px; gap: 3px; font-size: 11px; }
+  .cube-stage, .cube-stage[data-menu=true], .cube-with-trick .cube-stage[data-menu=true] { --tile: max(34px, min(calc((100dvh - 230px) / var(--fit)), 9vw)); }
   .cube-palette { grid-template-columns: repeat(3,1fr); }
   .cube-actions { display: grid; grid-template-columns: 1fr 1fr; }
 }
@@ -140,3 +132,15 @@
 .cube-clock progress::-webkit-progress-bar { background: var(--koda-line); }
 .cube-clock progress::-webkit-progress-value { background: var(--color-indigo-600); }
 .cube-clock progress::-moz-progress-bar { background: var(--color-indigo-600); }
+/* The trick: a line of words and its turns as pictures. */
+.cube-trick { max-width: 28rem; margin: 0 auto 8px; text-align: center; color: var(--koda-ink); font-size: 14px; font-weight: 650; }
+.cube-trick p { margin-bottom: 6px; }
+.cube-trick ol { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; }
+.cube-trick li { position: relative; display: flex; align-items: center; gap: 5px; min-height: 32px; padding: 2px 6px; border-radius: 12px; }
+.cube-trick li[data-done=true] { opacity: .45; }
+.cube-trick-next { position: absolute; left: -19px; }
+.cube-turn-chip { display: inline-flex; align-items: center; gap: 2px; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 9px; color: #101a33; box-shadow: inset 0 0 0 1px #101a3340; }
+.cube-tile[data-look=true]::after {
+  content: ""; position: absolute; inset: 6%; border-radius: 12%;
+  border: calc(var(--tile) * .1) solid #6d28d9; box-shadow: 0 0 0 2px white, inset 0 0 0 2px white;
+}

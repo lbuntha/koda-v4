@@ -21,7 +21,7 @@
  */
 
 /** A small deterministic PRNG. Enough to shuffle four items reproducibly. */
-const seededRandom = (seed: string): (() => number) => {
+export const seededRandom = (seed: string): (() => number) => {
   let h = 2166136261;
   for (let i = 0; i < seed.length; i += 1) {
     h ^= seed.charCodeAt(i);

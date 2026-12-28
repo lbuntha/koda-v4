@@ -1,7 +1,17 @@
 import { expect, it } from "vitest";
+import { fireEvent } from "@testing-library/react";
 import { describeSkillContract, describeActivitySmoke, describeSkillLocales, renderActivity } from "../kit/testing";
 import { skill } from ".";
-import { matched, scramble, solved, swipe, turn } from "./cube";
+import { matched, solved, swipe, turn } from "./cube";
+import { describeMove } from "./internal/notation";
+import { puzzleFor } from "./internal/tricks";
+
+/** Open the "More" menu on the cube and choose from it. */
+async function pickMore(h: ReturnType<typeof renderActivity>, name: string) {
+  await h.press("More");
+  fireEvent.click(h.screen.getByRole("menuitem", { name }));
+  await h.settle();
+}
 
 describeSkillContract(skill);
 describeActivitySmoke(skill);
@@ -33,33 +43,23 @@ it("moves an outer row and reverses every turn", () => {
     expect(matched(turn(solved,m))).toBe(2);
   }
 });
-it("can restore all puzzles", () => {
-  for (const depth of [1,2,5]) for (const i of [1,2,3]) {
-    const moves = scramble(depth,i);
-    const cube = moves.reduce(turn,solved);
-    expect(matched(cube)).toBeLessThan(6);
-    expect(moves.reverse().map(m => -m).reduce(turn,cube)).toEqual(solved);
-  }
-});
 it("scores only the completed cube", async () => {
-  const h = renderActivity(skill.activities.twist, {params:{depth:1,questionsPerRound:1},settings:{praiseMs:0}});
-  await h.press("Blue clockwise");
+  const h = renderActivity(skill.activities.twist, {params:{depth:1,questionsPerRound:1,seed:"a"},settings:{praiseMs:0}});
+  const fix = describeMove(puzzleFor({depth:1},1,"a").solution[0]);
+  await h.press("Purple"); await h.press("Purple clockwise");
   await h.press("Undo");
   expect(h.koda.count("learning.answered")).toBe(0);
-  await h.press("Red");
-  await h.press("Red anticlockwise");
+  await h.press(fix.split(" ")[0]);
+  await h.press(fix);
   expect(h.results).toHaveLength(1);
   h.unmount();
 });
 
 it("finishes mixed practice without hints", async () => {
-  const h = renderActivity(skill.activities.twist, { params: skill.lessons[3].params });
+  const h = renderActivity(skill.activities.twist, { params: { ...skill.lessons[3].params, seed: "a" } });
   expect(h.buttons()).not.toContain("Hint");
-  for (const solution of [
-    ["Red anticlockwise"],
-    ["Red anticlockwise", "Blue clockwise"],
-    ["Blue clockwise", "Purple anticlockwise", "Red clockwise", "Blue anticlockwise", "White anticlockwise"],
-  ]) {
+  for (const index of [1, 2, 3]) {
+    const solution = puzzleFor({ practice: true }, index, "a").solution.map(describeMove);
     for (const label of solution) {
       await h.press(label.split(" ")[0]);
       await h.press(label);
@@ -72,16 +72,15 @@ it("finishes mixed practice without hints", async () => {
 }, 15000);
 
 it("lets a learner watch and try a turn without changing their puzzle", async () => {
-  const h = renderActivity(skill.activities.twist);
+  const h = renderActivity(skill.activities.twist, { params: { depth: 2, seed: "a" } });
   try {
     await h.press("Blue clockwise");
-    await h.press("How to play");
+    await pickMore(h, "How to play");
     expect(h.screen.getByRole("dialog").textContent).toContain("Watch the right column");
     await h.settle(1850);
     expect(h.screen.getByRole("dialog").textContent).toContain("One turn brought");
     await h.press("Try it");
     const demo = h.within(h.screen.getByRole("dialog"));
-    const { fireEvent } = await import("@testing-library/react");
     fireEvent.click(demo.getByRole("button", {name:"Red"}));
     fireEvent.click(demo.getByRole("button", {name:"Red anticlockwise"}));
     expect(h.screen.getByRole("dialog").textContent).toContain("You did it!");
@@ -107,7 +106,7 @@ it("finds shortest solutions from sticker positions alone", async () => {
 it("times the machine and keeps its solve separate from the learner", async () => {
   const h = renderActivity(skill.activities.twist);
   try {
-    await h.press("Machine solve");
+    await pickMore(h, "Machine solve");
     await h.press("Start solve");
     const demo = h.within(h.screen.getByRole("dialog"));
     await demo.findByText(/Solved! Playback/, {}, { timeout: 5000 });

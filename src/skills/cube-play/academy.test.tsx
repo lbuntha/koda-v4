@@ -7,24 +7,28 @@ import { drill, techniques } from "./internal/techniques";
 import { describeMove, facelets } from "./internal/notation";
 import { solveFullCube } from "./internal/fullSolver";
 import { personalBests } from "../sdk/personalBests";
+import { puzzleFor } from "./internal/tricks";
 import * as solver from "./solver";
 
 it("registers working controls and honours a quiet, button-only lesson", async () => {
   expect(skill.features.length).toBe(8);
   expect(skill.settingsSchema.length).toBe(8);
-  const params = skill.lessons[0].params;
+  const params = { ...skill.lessons[1].params, seed: "a" };
   const h = renderActivity(skill.activities.twist,{params, features:{
     machine_demo:false, audio_speech:false, sound_chimes:false, haptic_feedback:false, swipe_turns:false,
   }});
   try {
-    expect(h.buttons()).not.toContain("Machine solve");
+    await h.press("More");
+    expect(h.screen.queryByRole("menuitem", {name:"Machine solve"})).toBeNull();
+    expect(h.screen.getByRole("menuitem", {name:"How to play"})).toBeTruthy();
     expect(h.text()).not.toContain("Swipe edges");
     await h.press("Blue clockwise");
     for (const call of ["speech.say","haptics.tap","sound.play"]) expect(h.koda.count(call)).toBe(0);
   } finally { h.unmount(); }
   const active = renderActivity(skill.activities.twist,{params});
   try {
-    expect(active.buttons()).toContain("Machine solve");
+    await active.press("More");
+    expect(active.screen.getByRole("menuitem", {name:"Machine solve"})).toBeTruthy();
     await active.press("Blue clockwise");
     expect(active.koda.count("haptics.tap")).toBeGreaterThan(0);
     expect(active.koda.count("sound.play")).toBeGreaterThan(0);
@@ -40,7 +44,9 @@ it("teaches positions with the expected preserved pieces", () => {
   starts.forEach((cube,i) => expect(matched(drill(i).solution.reduce(turn,cube))).toBe(6));
 });
 
-const oneCube = { ...skill.lessons[4].params, question: { technique: 0, questionsPerRound: 1 } };
+// A seed whose first cross faces the usual way: blue in front, red on the right.
+const SEED = Array.from({length:40},(_,i) => `s${i}`).find(s => puzzleFor({technique:0},1,s).solution.join() === "5,5,1,1")!;
+const oneCube = { ...skill.lessons[4].params, question: { technique: 0, questionsPerRound: 1 }, seed: SEED };
 it("guides the cross, allows a detour and restores the guide after undo", async () => {
   const h = renderActivity(skill.activities.twist,{params:oneCube,settings:{praiseMs:0}});
   try {

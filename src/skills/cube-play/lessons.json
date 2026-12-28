@@ -21,12 +21,12 @@
           "shortDesc": "One Turn",
           "targetObjective": "Make each face one colour.",
           "stepByStep": [
-            "Drag the cube to look around.",
-            "Choose a face by its centre colour.",
-            "Use an arrow to turn that face."
+            "Drag the cube and find the mixed stripes.",
+            "Find the face they go around.",
+            "Turn that face. Wrong way? Tap Undo and turn it the other way."
           ],
-          "kidTip": "The centre of each face stays in place.",
-          "audioPrompt": "Make each face one colour."
+          "kidTip": "The stripes go around one face. Turn that face back. Still not right? Tap Undo and turn it the other way.",
+          "audioPrompt": "Look for the mixed stripes. They all go around one face."
         },
         "guide": {
           "enabled": true,
@@ -37,7 +37,7 @@
       "difficulty": "Easy",
       "iconName": "box",
       "iconTone": "cyan",
-      "pedagogyTip": "Trace the mixed rows back to their centre colours.",
+      "pedagogyTip": "The stripes go around one face. Turn that face back. Still not right? Tap Undo and turn it the other way.",
       "standards": [],
       "trajectoryLevel": "cube-first-turn",
       "ageBand": [
@@ -66,12 +66,12 @@
           "shortDesc": "Two Turns",
           "targetObjective": "Make each face one colour.",
           "stepByStep": [
-            "Drag the cube to look around.",
-            "Choose a face by its centre colour.",
-            "Use an arrow to turn that face."
+            "Try turning one face.",
+            "Look at the number of faces. 2/6 means only one turn is left.",
+            "Not 2/6? Tap Undo and try another turn."
           ],
-          "kidTip": "The centre of each face stays in place.",
-          "audioPrompt": "Make each face one colour."
+          "kidTip": "Try a turn. If you see 2/6 faces, one turn is left. If not, tap Undo and try another.",
+          "audioPrompt": "This cube was turned two times. Undo the last turn first."
         },
         "guide": {
           "enabled": true,
@@ -82,7 +82,7 @@
       "difficulty": "Medium",
       "iconName": "box",
       "iconTone": "cyan",
-      "pedagogyTip": "Trace the mixed rows back to their centre colours.",
+      "pedagogyTip": "Try a turn. If you see 2/6 faces, one turn is left. If not, tap Undo and try another.",
       "standards": [],
       "trajectoryLevel": "cube-turn-pair",
       "ageBand": [
@@ -111,12 +111,12 @@
           "shortDesc": "Five Turns",
           "targetObjective": "Make each face one colour.",
           "stepByStep": [
-            "Drag the cube to look around.",
-            "Choose a face by its centre colour.",
-            "Use an arrow to turn that face."
+            "Find the last turn in the row.",
+            "Turn the same face the other way.",
+            "Go back one turn at a time until the cube matches."
           ],
-          "kidTip": "The centre of each face stays in place.",
-          "audioPrompt": "Make each face one colour."
+          "kidTip": "Look at the last turn in the row. Turn the same face the other way. Then do the one before it.",
+          "audioPrompt": "This cube was turned five times. Start from the last turn and go back."
         },
         "guide": {
           "enabled": true,
@@ -127,7 +127,7 @@
       "difficulty": "Hard",
       "iconName": "box",
       "iconTone": "cyan",
-      "pedagogyTip": "Trace the mixed rows back to their centre colours.",
+      "pedagogyTip": "Look at the last turn in the row. Turn the same face the other way. Then do the one before it.",
       "standards": [],
       "trajectoryLevel": "cube-cube-challenge",
       "ageBand": [
@@ -158,16 +158,16 @@
           "stepByStep": [
             "Drag the cube to look around.",
             "Choose a face by its centre colour.",
-            "Use an arrow to turn that face."
+            "For a row of turns, start from the last one and go back."
           ],
-          "kidTip": "Take your time.",
+          "kidTip": "Take your time. If you see the row of turns, start from the last one.",
           "audioPrompt": ""
         }
       },
       "difficulty": "Hard",
       "iconName": "box",
       "iconTone": "cyan",
-      "pedagogyTip": "Plan each sequence without hints.",
+      "pedagogyTip": "Take your time. If you see the row of turns, start from the last one.",
       "standards": [],
       "trajectoryLevel": "cube-cube-challenge",
       "ageBand": [
@@ -185,7 +185,7 @@
       "params": {
         "level": 5,
         "question": {
-          "questionsPerRound": 2,
+          "questionsPerRound": 3,
           "technique": 0
         },
         "play": {
@@ -194,14 +194,14 @@
           "difficultyColor": "cyan",
           "category": "Thinking",
           "shortDesc": "Build the White Cross",
-          "targetObjective": "Make each face one colour.",
+          "targetObjective": "Make the white cross.",
           "stepByStep": [
-            "Find the four white edges. Line up their other colours with the side centres.",
-            "Use the centre colours to follow the turns.",
-            "Check all six sides after the last turn."
+            "Find a white edge at the bottom.",
+            "Slide the bottom until its side colour matches the centre above it.",
+            "Turn that face two times. The white edge goes up."
           ],
-          "kidTip": "Find the four white edges. Line up their other colours with the side centres.",
-          "audioPrompt": "Find the four white edges. Line up their other colours with the side centres."
+          "kidTip": "Slide the bottom until each edge is under its own colour. Then turn that face two times.",
+          "audioPrompt": "Some white edges are hiding at the bottom. Bring them up to make a white cross."
         },
         "guide": {
           "enabled": true,
@@ -212,7 +212,7 @@
       "difficulty": "Hard",
       "iconName": "box",
       "iconTone": "cyan",
-      "pedagogyTip": "Find the four white edges. Line up their other colours with the side centres.",
+      "pedagogyTip": "Slide the bottom until each edge is under its own colour. Then turn that face two times.",
       "standards": [],
       "trajectoryLevel": "cube-cross",
       "ageBand": [
@@ -230,7 +230,7 @@
       "params": {
         "level": 6,
         "question": {
-          "questionsPerRound": 2,
+          "questionsPerRound": 3,
           "technique": 1
         },
         "play": {
@@ -239,14 +239,14 @@
           "difficultyColor": "cyan",
           "category": "Thinking",
           "shortDesc": "Insert a Corner",
-          "targetObjective": "Make each face one colour.",
+          "targetObjective": "Put the white corner home.",
           "stepByStep": [
-            "Watch the white, blue and red corner. Open the right side, move the bottom, then restore the side.",
-            "Use the centre colours to follow the turns.",
-            "Check all six sides after the last turn."
+            "Find the white corner and slide it under its place.",
+            "Open the side, slide the bottom, then close the side.",
+            "White not on top? Slide back and do it again."
           ],
-          "kidTip": "Watch the white, blue and red corner. Open the right side, move the bottom, then restore the side.",
-          "audioPrompt": "Watch the white, blue and red corner. Open the right side, move the bottom, then restore the side."
+          "kidTip": "Open, slide, close. If white is not on top, slide back and do it again.",
+          "audioPrompt": "Look for the white corner at the bottom. Get it under its place."
         },
         "guide": {
           "enabled": true,
@@ -257,7 +257,7 @@
       "difficulty": "Hard",
       "iconName": "box",
       "iconTone": "cyan",
-      "pedagogyTip": "Watch the white, blue and red corner. Open the right side, move the bottom, then restore the side.",
+      "pedagogyTip": "Open, slide, close. If white is not on top, slide back and do it again.",
       "standards": [],
       "trajectoryLevel": "cube-corners",
       "ageBand": [

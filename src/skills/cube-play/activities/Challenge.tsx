@@ -60,13 +60,13 @@ function Attempt({moves,mode,koda,event,pace,locked,helped,complete}: {
   },[start,locked]);
 
   function finish() {
-    if (free) { complete(tCube("solved.title"), tCube("solved.message")); return; }
+    if (free) { complete(tCube("solved.title.cube"), tCube("solved.message.cube")); return; }
     if (start === undefined) return;
     const ms = performance.now()-start;
     setElapsed(ms);
     const record = koda.personalBests?.record(event,ms);
     const rival = path.length*pace;
-    const title = !race ? tCube("solved.title") : ms < rival ? tCube("solved.beat") : tCube("solved.finished");
+    const title = !race ? tCube("solved.title.cube") : ms < rival ? tCube("solved.beat") : tCube("solved.finished");
     complete(title, [tCube("solved.you", { time: showSeconds(ms) }), race && tCube("solved.machine", { time: showSeconds(rival) }),
       record && tCube("solved.best")].filter(Boolean).join(" · "));
   }
