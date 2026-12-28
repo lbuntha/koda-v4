@@ -20,6 +20,8 @@ const count = (h: ActivityHarness) => h.koda.count("learning.answered");
 const fill = (h: ActivityHarness, value: string) => h.screen.getAllByRole("textbox").forEach((box) => {
   if (!(box as HTMLInputElement).disabled) fireEvent.change(box, { target: { value } });
 });
+/** `digit` typed in every box, or the next one when that would happen to be the answer (questions are random). */
+const wrongDigit = (h: ActivityHarness, digit: number) => (new RegExp(`^${digit}+$`).test(expected(h)) ? String(digit + 1) : String(digit));
 const wrongNumber = (h: ActivityHarness, right: string, prefix = "") =>
   h.buttons().find((name) => new RegExp(`^${prefix}\\d+$`).test(name) && name !== `${prefix}${right}`)!;
 const pressAll = async (h: ActivityHarness, name: RegExp, until: () => boolean) => {
@@ -75,14 +77,15 @@ const MISS: Record<string, (h: ActivityHarness, mode: string) => Promise<void>> 
         for (let guard = 0; guard < 10 && h.buttons().includes(`Take ${block} 1`); guard += 1) await h.press(`Take ${block} 1`);
       }
     }
-    fill(h, "1");
+    fill(h, wrongDigit(h, 1));
     await h.press("Check");
   },
-  async chart(h) { fill(h, "99"); await h.press("Check"); },
+  async chart(h) { fill(h, expected(h) === "99" ? "98" : "99"); await h.press("Check"); },
   async column(h) {
+    const digit = wrongDigit(h, 0);
     for (const place of ["ones", "tens", "hundreds"]) {
       const box = h.screen.queryByRole("textbox", { name: `${place} column` });
-      if (box) fireEvent.change(box, { target: { value: "0" } });
+      if (box) fireEvent.change(box, { target: { value: digit } });
     }
     await h.press("Check");
   },
