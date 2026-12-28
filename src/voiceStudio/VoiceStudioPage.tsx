@@ -19,7 +19,7 @@ import { VoiceWorkbench } from './VoiceWorkbench';
  * skill uses — belongs to no skill, so it lives here.
  */
 
-type View = 'skills' | 'common';
+type View = 'skills' | 'common' | 'art';
 
 export function VoiceStudioPage() {
   const { t } = useT();
@@ -59,6 +59,7 @@ export function VoiceStudioPage() {
             label: t('voiceStudio.overview.tab'),
             count: SKILLS.length,
           },
+          { id: 'art', label: t('artFlow.title') },
           { id: 'common', label: t('voiceStudio.common') },
         ]}
         value={view}
@@ -73,7 +74,7 @@ export function VoiceStudioPage() {
           <VoiceOverview onOpen={setOpen} />
         </>
       ) : (
-        <VoiceWorkbench skillId={COMMON_VOICE} />
+        <VoiceWorkbench key={view} skillId={COMMON_VOICE} art={view === 'art'} />
       )}
     </div>
   );

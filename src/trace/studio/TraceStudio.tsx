@@ -96,6 +96,8 @@ import { PaintSteps } from "./PaintSteps";
 import { fittedPixels, loadImage, pictureFrom, pictureWalls, smoothLines } from "../paint/picture";
 import { PaintPicture } from "./PaintPicture";
 import { PaintPublish } from "./PaintPublish";
+import { PICTURES, pictureItem, wordIn } from "../art/pictures";
+import { PicturesImport } from "./PicturesImport";
 import { ColorPlayer } from "../paint/ColorPlayer";
 import type { StepPlan } from "../progress/ladder";
 import { defaultPlan } from "../progress/ladder";
@@ -166,8 +168,17 @@ const renumber = (strokes: Stroke[]) => strokes.map((s, i) => ({ ...s, order: i 
 
 /* ================================================================= list */
 
+function BandPicker({value,change}:{value:"A"|"B"|"C";change:(b:"A"|"B"|"C")=>void}) {
+  const {t}=useT();
+  return <div className="mb-3 flex flex-wrap items-center gap-2">
+    <span className="text-sm font-bold text-ink">{t("artFlow.preview")}</span>
+    {(["A","B","C"] as const).map((band,i)=><UIButton key={band} size="sm" aria-pressed={value===band}
+      variant={value===band?"primary":"secondary"} onClick={()=>change(band)}>{["4–6","7–9","10+"][i]}</UIButton>)}
+  </div>;
+}
+
 export function TraceStudio() {
-  const { t } = useT();
+  const { t, language } = useT();
   useSyncExternalStore(TraceDrafts.subscribe, TraceDrafts.version);
   const [openId, setOpenId] = useState<string | null>(null);
   const [view, setView] = useState<"collections" | "items">("collections");
@@ -233,6 +244,15 @@ export function TraceStudio() {
         )
       ) : (
         <>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-bold text-ink">{t("artFlow.templates")}</span>
+          {PICTURES.map((p) => (
+            <UIButton key={p.id} size="sm" variant="secondary" onClick={() => create(pictureItem(p, uid("t-"), language))}>
+              {wordIn(p.title, language)}
+            </UIButton>
+          ))}
+          <PicturesImport onDone={() => setView("collections")} />
+        </div>
         <ItemsList kinds={KINDS} onOpen={setOpenId} onCreate={() => create(blankItem(uid("t-")))} />
         </>
       )}
@@ -516,6 +536,7 @@ function DraftEditor({ id, onClose }: { id: string; onClose(): void }) {
       })
       .catch(() => undefined);
   }, [activity, item.paint?.picture, item.guide?.image?.src, setItem]);
+  const [previewBand, setPreviewBand] = useState<"A"|"B"|"C">("B");
   const [tryingColor, setTryingColor] = useState(false);
   /** Where a colouring item is in its flow: drawing extra lines belongs to the Picture step. */
   const flowAt: (typeof COLOR_FLOW)[number] = tab === "shape" || tab === "picture" ? "picture" : tab === "colour" ? "steps" : tab;
@@ -925,7 +946,8 @@ function DraftEditor({ id, onClose }: { id: string; onClose(): void }) {
               </UIButton>
               <span className="text-sm text-muted">{t("traceStudio.paint.tryNote")}</span>
             </div>
-            <ColorPlayer item={item} sandbox onExit={() => setTryingColor(false)} />
+            <BandPicker value={previewBand} change={setPreviewBand}/>
+            <ColorPlayer key={previewBand} ageBand={previewBand} item={item} sandbox onExit={() => setTryingColor(false)} />
           </div>
         ) : (
           <PaintPublish item={item} ready={issues === 0} checks={<ChecksList checks={checks} />} onTry={() => setTryingColor(true)} />
@@ -1590,11 +1612,12 @@ function DetailsPanel({ item, onChange, onPen }: { item: TraceItem; onChange(i: 
                 value={item.flow ?? ""}
                 onChange={(e) => {
                   const { flow: _f, ...bare } = item;
-                  onChange(e.target.value ? { ...bare, flow: "parts" } : bare);
+                  onChange(e.target.value === "guided" ? { ...bare, flow: "guided" } : e.target.value ? { ...bare, flow: "parts" } : bare);
                 }}
               >
                 <option value="">{t("traceStudio.flowWhole")}</option>
                 <option value="parts">{t("traceStudio.flowParts")}</option>
+                {item.guided && <option value="guided">{t("artFlow.lesson")}</option>}
               </select>
               <span className="text-xs text-muted">{item.flow === "parts" ? t("traceStudio.flowPartsNote") : t("traceStudio.flowWholeNote")}</span>
             </Field>
@@ -1738,6 +1761,7 @@ function DetailsPanel({ item, onChange, onPen }: { item: TraceItem; onChange(i: 
 function StepsPanel({ draft, onChange, checks }: { draft: TraceDraft; onChange(d: TraceDraft): void; checks: ReturnType<typeof runChecks> }) {
   const { t } = useT();
   const { plan, item } = draft;
+  const [previewBand, setPreviewBand] = useState<"A"|"B"|"C">("B");
   const [testing, setTesting] = useState<StepId | null>(null);
   const print = strokesPrint(item);
   const fallback = defaultPlan(item);
@@ -1808,9 +1832,11 @@ function StepsPanel({ draft, onChange, checks }: { draft: TraceDraft; onChange(d
         </Section>
       </div>
       <div className="min-w-0">
+        {testing && <BandPicker value={previewBand} change={setPreviewBand}/>}
         {testing ? (
           <TracePlayer
-            key={`${testing}-${print}`}
+            ageBand={previewBand}
+            key={`${previewBand}-${testing}-${print}`}
             item={item}
             plan={plan}
             forceStep={testing}

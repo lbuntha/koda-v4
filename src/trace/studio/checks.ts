@@ -10,6 +10,7 @@ import type { TraceItem } from "../geometry/types";
 import { activityOf, hasArt } from "../geometry/types";
 import { labelAreas, stepAreas } from "../paint/areas";
 import { dist } from "../geometry/vec";
+import { isGuided } from "../art/pictures";
 import { prepareItem } from "../score/score";
 import { leavesPage } from "../geometry/trim";
 import type { TraceDraft } from "./drafts";
@@ -63,6 +64,19 @@ export function runChecks(draft: TraceDraft): CheckResult[] {
       { id: "hasTitle", ok: item.title.trim().length > 0 },
       { id: "hasLineArt", ok: hasArt(item) },
       { id: "strokeNodes", ok: fewNodes.length === 0, strokes: fewNodes },
+      { id: "insideCanvas", ok: outside.length === 0, strokes: outside },
+      ...paintChecks(item),
+    ];
+  }
+
+  if (isGuided(item)) {
+    // A drawing lesson is checked by measuring it, not by drawing each step: collections of them run to hundreds.
+    return [
+      { id: "hasTitle", ok: item.title.trim().length > 0 },
+      { id: "hasStrokes", ok: sorted.length > 0 },
+      { id: "strokeNodes", ok: fewNodes.length === 0, strokes: fewNodes },
+      { id: "strokeLength", ok: short.length === 0, strokes: short },
+      { id: "orders", ok: sorted.every((s, i) => s.order === i + 1) },
       { id: "insideCanvas", ok: outside.length === 0, strokes: outside },
       ...paintChecks(item),
     ];

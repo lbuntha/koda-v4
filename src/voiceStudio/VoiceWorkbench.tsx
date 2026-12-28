@@ -1,3 +1,4 @@
+import { artVoiceLines } from './artLines';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
@@ -68,7 +69,7 @@ const PAGE = 30;
  * Used by a skill's Voice tab and by Voice Studio, which is why the skill is a
  * prop: nothing here picks one.
  */
-export function VoiceWorkbench({ skillId }: { skillId: string }) {
+export function VoiceWorkbench({ skillId, art = false }: { skillId: string; art?: boolean }) {
   const { t } = useT();
   const languages = voiceLanguages(skillId);
   const [prefs] = useVoicePrefs();
@@ -103,7 +104,7 @@ export function VoiceWorkbench({ skillId }: { skillId: string }) {
           ? Promise.resolve({
               manifest: { id: COMMON_VOICE },
               lessons: [],
-              voiceLines: commonVoiceLines,
+              voiceLines: art ? artVoiceLines : commonVoiceLines,
             })
           : loadSkill(skillId);
       const [loaded, list] = await Promise.all([
@@ -121,7 +122,7 @@ export function VoiceWorkbench({ skillId }: { skillId: string }) {
       );
       setRows([]);
     }
-  }, [skillId, lang]);
+  }, [skillId, lang, art]);
 
   useEffect(() => {
     stop();
@@ -140,8 +141,12 @@ export function VoiceWorkbench({ skillId }: { skillId: string }) {
   const job = useVoiceJob(skillId, lang, () => void refreshRows());
 
   const lines = useMemo(
-    () => (skill && rows ? studioLines(skill, lang, heard, rows) : []),
-    [skill, rows, lang, heard],
+    () => {
+      if (!skill || !rows) return [];
+      const all = studioLines(skill, lang, heard, rows);
+      return art ? all.filter(line => line.source === 'skill') : all;
+    },
+    [skill, rows, lang, heard, art],
   );
   // Declared English this skill never translated: a text job before a voice one.
   const untranslated = useMemo(

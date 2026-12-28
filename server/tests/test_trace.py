@@ -476,3 +476,29 @@ async def test_a_childs_painting_is_kept_one_per_picture_and_only_for_the_family
     assert (await client.delete(f"/trace/paintings/{kid}/carrot-1", headers=parent)).status_code == 204
     assert (await client.get(f"/trace/paintings/{kid}", headers=parent)).json()["paintings"] == []
     assert list((tmp_path / "paintings").rglob("*.png")) == []
+
+
+def test_a_drawing_lesson_needs_words_and_colours_but_no_test_drawing():
+    stroke = {
+        "order": 1,
+        "shape": "free",
+        "closed": True,
+        "join": "lift",
+        "nodes": [{"x": 200, "y": 200}, {"x": 800, "y": 200}, {"x": 500, "y": 700}],
+    }
+    say = {"en": "Draw a triangle.", "km": "គូរត្រីកោណ។"}
+    item = {
+        "title": "Kite",
+        "kind": "drawing",
+        "grid": "none",
+        "flow": "guided",
+        "strokes": [stroke],
+        "guided": {"title": {"en": "Kite", "km": "ខ្លែង"}, "say": [say], "ages": [4, 6]},
+        "paint": {"steps": [{"color": "red", "seeds": [{"x": 500, "y": 400}]}]},
+    }
+    assert item_problems(item, PLAN, {}) == []
+    assert item_problems({**item, "flow": "parts"}, PLAN, {}) != []
+    assert item_problems({**item, "guided": {**item["guided"], "say": []}}, PLAN, {}) == ["not every shape has its words"]
+    assert item_problems({**item, "guided": None}, PLAN, {}) == ["its drawing lesson has no title in English"]
+    assert item_problems({**item, "strokes": [{**stroke, "closed": False}]}, PLAN, {}) == ["every shape of a drawing lesson must be closed"]
+    assert item_problems({**item, "paint": {"steps": []}}, PLAN, {}) == ["it has no colour steps"]

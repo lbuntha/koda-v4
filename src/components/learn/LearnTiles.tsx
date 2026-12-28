@@ -1,5 +1,5 @@
-import React, { useState, useSyncExternalStore } from "react";
-import { ChevronDown, ChevronRight, ChevronUp } from "lucide-react";
+import React, { createContext, useState, useSyncExternalStore } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { getCourseLessons } from "../../curriculum";
 import { useT } from "../../lib/i18n";
 import { useSubjects } from "../../lib/subjects";
@@ -11,7 +11,7 @@ import type { SvgAssetId } from "../../assets/svg";
 import type { Subject } from "../../lib/subjects";
 import { themeSystem, type SubjectTint } from "../../lib/themeSystem";
 import { playSound } from "../../utils/audio";
-import { UIArtIcon } from "../ui";
+import { UIArtIcon, UIButton } from "../ui";
 import { useSystem } from "../../lib/sync/useSystem";
 import { arrangeTiles, useDiscovery } from "../../lib/discovery";
 import { isPhoto } from "../../library/photos";
@@ -137,71 +137,42 @@ const customPicture = (key: string, size: string) =>
 export const tilePicture = (tile: LearnTile, size: string) =>
   tile.customPicture ? customPicture(tile.customPicture, size) : <UIArtIcon id={tile.art} className={size} />;
 
-/**
- * The places, as the owner's mockup draws them: small square tiles in a row on
- * a tablet or laptop (three, then five or six across), and on a phone a list —
- * a picture, the name and an arrow — which fits more on one screen than tiles.
- */
-/** A phone's list shows this many places; the rest wait behind "More". */
-export const PHONE_SHOWN = 5;
+/** How a page inside Learn opens another place. */
+export const LearnPickContext = createContext<((pick: LearnPick) => void) | null>(null);
 
-export const LearnTileGrid: React.FC<{ tiles: readonly LearnTile[]; onPick(pick: LearnPick): void }> = ({ tiles, onPick }) => {
+/** The places as big picture tiles. A phone shows the first few and keeps the rest behind "More"; larger screens have room for all. */
+export const LearnTileGrid: React.FC<{ tiles: readonly LearnTile[]; young?: boolean; onPick(pick: LearnPick): void }> = ({ tiles, young = false, onPick }) => {
   const { t } = useT();
   const [open, setOpen] = useState(false);
-  const listed = open ? tiles : tiles.slice(0, PHONE_SHOWN);
-  const waiting = tiles.length - PHONE_SHOWN;
-  const pick = (tile: LearnTile) => {
-    playSound("pop");
-    onPick(tile.id);
-  };
+  const first = young ? 4 : 6;
+  const waiting = tiles.length - first;
   return (
-    <>
-      <ul className="hidden grid-cols-4 gap-3 sm:grid lg:grid-cols-[repeat(auto-fit,minmax(7rem,1fr))]">
-        {tiles.map((tile) => (
-          <li key={tile.id}>
+    <div className="space-y-2">
+      <ul id="learn-places" className={`grid gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] ${young ? "grid-cols-2" : "grid-cols-3"}`}>
+        {tiles.map((tile, i) => (
+          <li key={tile.id} className={i >= first && !open ? "max-sm:hidden" : undefined}>
             <button
               type="button"
-              onClick={() => pick(tile)}
-              className={`flex h-full min-h-[6.5rem] w-full flex-col items-center justify-center gap-2 rounded-2xl border p-3 text-center transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 motion-reduce:transition-none ${themeSystem.subject.tile(tile.tone)}`}
+              onClick={() => {
+                playSound("pop");
+                onPick(tile.id);
+              }}
+              className={`flex h-full w-full flex-col items-center gap-2 rounded-3xl border px-2 text-center transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 motion-reduce:transition-none ${young ? "py-5" : "py-4"} ${themeSystem.subject.tile(tile.tone)}`}
             >
-              <span aria-hidden className="grid h-11 place-items-center">{tilePicture(tile, "size-11")}</span>
-              <span className="max-w-full text-sm font-semibold leading-tight">{tile.label}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <div className={`${themeSystem.card("default")} overflow-hidden sm:hidden`}>
-      <ul id="learn-places" className="divide-y divide-line">
-        {listed.map((tile) => (
-          <li key={tile.id}>
-            <button
-              type="button"
-              onClick={() => pick(tile)}
-              className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-400"
-            >
-              <span aria-hidden className={`grid size-10 shrink-0 place-items-center rounded-xl ${themeSystem.subject.well(tile.tone)}`}>
-                {tilePicture(tile, "size-7")}
-              </span>
-              <span className="min-w-0 flex-1 truncate font-semibold text-ink">{tile.label}</span>
-              <ChevronRight aria-hidden className="size-5 shrink-0 text-muted" />
+              <span aria-hidden>{tilePicture(tile, young ? "size-20 sm:size-24" : "size-14 sm:size-16")}</span>
+              <span className={`max-w-full font-bold leading-tight ${young ? "text-lg" : "text-sm sm:text-base"}`}>{tile.label}</span>
             </button>
           </li>
         ))}
       </ul>
       {waiting > 0 && (
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls="learn-places"
-          onClick={() => setOpen((o) => !o)}
-          className="flex min-h-12 w-full items-center justify-center gap-1 border-t border-line text-sm font-semibold text-violet-700 transition hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-400 dark:text-violet-300"
-        >
-          {open ? t("learnHub.fewer") : t("learnHub.morePlaces", { n: String(waiting) })}
-          {open ? <ChevronUp aria-hidden className="size-4" /> : <ChevronDown aria-hidden className="size-4" />}
-        </button>
+        <div className="flex justify-center sm:hidden">
+          <UIButton variant="ghost" size="sm" aria-expanded={open} aria-controls="learn-places" icon={open ? <ChevronUp /> : <ChevronDown />} onClick={() => setOpen(!open)}>
+            {open ? t("learnHub.fewer") : t("learnHub.morePlaces", { n: String(waiting) })}
+          </UIButton>
+        </div>
       )}
-      </div>
-    </>
+    </div>
   );
 };
 

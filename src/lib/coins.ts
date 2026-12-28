@@ -218,9 +218,12 @@ const fitShare = (fit: GradeFit, c: CoinsConfig): number =>
  */
 export const QUICK_ROUND_SHARE = 0.5;
 
-/** The share of a lesson a finished round is worth: a quick round, or a whole one. */
-export const roundShare = (skillId: string | undefined, activityId: string | undefined): number =>
-  (skillId === "koda-trace" && activityId === "color") || skillId === "koda-word-guess" ? QUICK_ROUND_SHARE : 1;
+/** Pictures pay by how much there is to draw or colour: up to 4 parts, 5 or 6, 7 and more. */
+const sizeShare = (parts: number | undefined): number => (parts === undefined ? 1 : parts <= 4 ? 0.8 : parts <= 6 ? 1 : 1.3);
+
+/** The share of a lesson a finished round is worth: a quick round or a whole one, a small picture or a big one. */
+export const roundShare = (skillId: string | undefined, activityId: string | undefined, parts?: number): number =>
+  ((skillId === "koda-trace" && activityId === "color") || skillId === "koda-word-guess" ? QUICK_ROUND_SHARE : 1) * sizeShare(parts);
 
 /** Coins one finished round pays, before the daily cap. "Mastered" counts as below. */
 export const roundCoins = (stars: 1 | 2 | 3, fit: GradeFit, c: CoinsConfig, s: StarShares): number =>

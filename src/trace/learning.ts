@@ -127,9 +127,9 @@ export class TraceRecorder {
   }
 
   /** The item ended on a milestone. A child who carries on afterwards starts a new lesson. */
-  complete(milestone: TraceMilestone, stars: number) {
+  complete(milestone: TraceMilestone, stars: number, parts?: number) {
     if (!this.open) return;
-    const event = this.tracker.completeLesson({ stars, milestone });
+    const event = this.tracker.completeLesson({ stars, milestone, ...(parts ? { parts } : {}) });
     this.open = false;
     this.question = null;
     return coinsForCompletedLesson(event);

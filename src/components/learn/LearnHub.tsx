@@ -27,7 +27,7 @@ import { playSound } from "../../utils/audio";
 import { BookOpen, Lightbulb, PenLine, type LucideIcon } from "lucide-react";
 import { UINavTile, UIPageHeader, UIPageLoader } from "../ui";
 import { ChildPageTitle } from "./ChildLearning";
-import { LearnChips, LearnTileGrid, useLearnTiles, type LearnPick } from "./LearnTiles";
+import { LearnChips, LearnPickContext, useLearnTiles, type LearnPick } from "./LearnTiles";
 
 export type LearnCategory = "lessons" | "books" | "trace";
 
@@ -219,11 +219,9 @@ export const LearnHub: React.FC<LearnHubProps> = ({ value, onChange, immersed, p
            "All" one grid of subject tiles above the shelf. Each tile is a place
            — a subject's skills, the books, writing, a language course. */
         <>
-          {/* On "All" the tiles are the menu, so chips would say it twice; inside a
-              place the chips are how to hop to the next one, or back to All. */}
-          {pick === "all" ? (
-            <LearnTileGrid tiles={tiles} onPick={onPick} />
-          ) : (
+          {/* On "All" the page's own tiles are the menu, so chips would say it twice;
+              inside a place the chips are how to hop to the next one, or back to All. */}
+          {pick !== "all" && (
             <LearnChips tiles={tiles} value={pick} allLabel={t("learnHub.all")} label={t("learnHub.pick")} onPick={onPick} />
           )}
         </>
@@ -231,7 +229,9 @@ export const LearnHub: React.FC<LearnHubProps> = ({ value, onChange, immersed, p
         <LearnSwitcher value={value} onChange={onChange} childLayout={childLayout} />
       ))}
       <div role="tabpanel" aria-busy={pending} className={pending ? "opacity-60 transition-opacity" : undefined}>
-        <Suspense fallback={<UIPageLoader label={t("learnHub.loading")} />}>{children}</Suspense>
+        <LearnPickContext.Provider value={onPick ?? null}>
+          <Suspense fallback={<UIPageLoader label={t("learnHub.loading")} />}>{children}</Suspense>
+        </LearnPickContext.Provider>
       </div>
     </div>
   );

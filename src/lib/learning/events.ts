@@ -257,6 +257,8 @@ export interface LessonCompletedEvent extends LearningEventBase {
    * Absent for lessons and books.
    */
   milestone?: "canDo" | "rechecked" | "learned";
+  /** How many shapes were drawn or parts coloured: a bigger picture is more work, and pays more. */
+  parts?: number;
 }
 
 /** The learner left mid-round. Abandonment is a stronger difficulty signal than

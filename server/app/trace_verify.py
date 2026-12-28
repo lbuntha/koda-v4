@@ -108,6 +108,11 @@ def item_problems(item: Any, plan: Any, tests: Any) -> list[str]:
         # A colouring item has colour steps instead of writing steps, and no test to pass.
         return out + _paint_problems(item.get("paint"))
 
+    if item.get("flow") == "guided":
+        # A drawing lesson: watched, traced and practised shape by shape. The Studio measures each
+        # shape when it is added, so it needs no test drawing; what it teaches must be complete.
+        return out + _guided_problems(item, strokes) + _paint_problems(item.get("paint"))
+
     if not isinstance(plan, dict) or not isinstance(plan.get("steps"), list) or not plan["steps"]:
         out.append("it has no writing steps")
         return out
@@ -132,6 +137,30 @@ def item_problems(item: Any, plan: Any, tests: Any) -> list[str]:
     if untested:
         out.append("not every step was test-written and passed (" + ", ".join(untested) + ")")
     return out
+
+
+def _guided_problems(item: dict[str, Any], strokes: list[Any]) -> list[str]:
+    """A drawing lesson's own rules: closed shapes, and words for every one of them."""
+    guided = item.get("guided")
+    if not isinstance(guided, dict) or not _words(guided.get("title"), MAX_TITLE):
+        return ["its drawing lesson has no title in English"]
+    out: list[str] = []
+    say = guided.get("say")
+    if not isinstance(say, list) or len(say) != len(strokes) or not all(_words(w, 120) for w in say):
+        out.append("not every shape has its words")
+    if not all(isinstance(s, dict) and s.get("closed") is True for s in strokes):
+        out.append("every shape of a drawing lesson must be closed")
+    return out
+
+
+def _words(v: Any, longest: int) -> bool:
+    """Text by language code, English at least."""
+    return (
+        isinstance(v, dict)
+        and isinstance(v.get("en"), str)
+        and bool(v["en"].strip())
+        and all(isinstance(t, str) and len(t) <= longest for t in v.values())
+    )
 
 
 # A line mask packed one bit per cell and base64'd: on the old 500-cell grid or

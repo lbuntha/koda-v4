@@ -36,6 +36,8 @@ export interface Painting {
   png: Blob;
   /** On the server already. */
   uploaded: boolean;
+  /** Ungraded sketches stay on this device. */
+  localOnly?: boolean;
 }
 
 export type PaintingMeta = Omit<Painting, "png">;
@@ -121,17 +123,19 @@ export const Gallery = {
       return false;
     }
     notify();
-    void Gallery.upload();
+    if (!p.localOnly) void Gallery.upload();
     return true;
   },
 
   async remove(itemId: string, learnerId = activeLearnerId()): Promise<void> {
+    const localOnly=(await Gallery.get(itemId,learnerId))?.localOnly;
     try {
       await run("readwrite", (s) => s.delete(keyOf(learnerId, itemId)));
     } catch {
       /* nothing kept */
     }
     notify();
+    if (localOnly) return;
     try {
       const token = await accessToken();
       await request(`/trace/paintings/${encodeURIComponent(learnerId)}/${encodeURIComponent(itemId)}`, { method: "DELETE", token, timeoutMs: UPLOAD_MS });
@@ -148,7 +152,7 @@ export const Gallery = {
       const all = await run<Painting[]>("readonly", (s) => s.getAll());
       const token = await accessToken();
       if (!token) return;
-      for (const p of all.filter((x) => !x.uploaded)) {
+      for (const p of all.filter((x) => !x.uploaded && !x.localOnly)) {
         try {
           await request(`/trace/paintings/${encodeURIComponent(p.learnerId)}/${encodeURIComponent(p.itemId)}`, {
             method: "PUT",

@@ -51,13 +51,13 @@ export function PaintingTile({ p, onOpen }: { p: Shown; onOpen(): void }) {
       <button
         type="button"
         onClick={onOpen}
-        aria-label={`${p.title} · ${t("paint.stars", { n: p.stars })}`}
+        aria-label={p.localOnly ? p.title : `${p.title} · ${t("paint.stars", { n: p.stars })}`}
         className="group flex w-full flex-col overflow-hidden rounded-2xl bg-surface text-left ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-md hover:ring-indigo-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
       >
         <img src={p.url} alt="" className="aspect-square w-full bg-white object-contain" />
         <span className="flex items-center gap-1 px-2.5 py-2">
           <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{p.title}</span>
-          <Stars n={p.stars} />
+          {!p.localOnly && <Stars n={p.stars} />}
         </span>
       </button>
     </li>
@@ -90,8 +90,8 @@ export function PaintingViewer({ p, onClose, onColourAgain }: { p: Shown | null;
       <div className="flex flex-col gap-4">
         <img src={p.url} alt={p.title} className="mx-auto aspect-square w-full max-w-[min(100%,55dvh)] rounded-2xl bg-white object-contain ring-1 ring-line" />
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          <Stars n={p.stars} size="h-4 w-4" />
-          <span className="font-semibold text-ink">{t("paint.accuracyIs", { n: p.accuracy })}</span>
+          {!p.localOnly && <><Stars n={p.stars} size="h-4 w-4" />
+          <span className="font-semibold text-ink">{t("paint.accuracyIs", { n: p.accuracy })}</span></>}
           <span className="text-muted">· {when}</span>
           {p.ownColours && <span className="text-muted">· {t("paint.ownColours")}</span>}
         </div>
@@ -99,7 +99,7 @@ export function PaintingViewer({ p, onClose, onColourAgain }: { p: Shown | null;
           <UIButton icon={saved ? <Check /> : <Download />} onClick={async () => setSaved(await sharePicture(p.png, p.title))}>
             {saved ? t("paint.saved") : t("paint.save")}
           </UIButton>
-          {onColourAgain && (
+          {onColourAgain && !p.localOnly && (
             <UIButton variant="secondary" icon={<Paintbrush />} onClick={() => onColourAgain(p.itemId)}>
               {t("paint.colourAgain")}
             </UIButton>

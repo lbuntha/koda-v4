@@ -10,7 +10,7 @@
 
 import { ActivityDone } from "../../lib/streak";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowLeft, ArrowRight, Check, CircleDot, Columns3, Eraser, Eye, Flag, Ghost, Grid3x3, Hash, ListOrdered, MoveRight, Palette, RotateCcw, Route, SlidersHorizontal, Sparkles, Undo2, ChevronDown, Volume2 } from "lucide-react";
+import { ArrowRight, Check, CircleDot, Columns3, Eye, Flag, Ghost, Grid3x3, Hash, ListOrdered, MoveRight, Palette, RotateCcw, Route, SlidersHorizontal, Sparkles, Undo2, Volume2 } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { UIBadge, UIButton, UIKidMessage, UIModal, UITextarea } from "../../components/ui";
 import { themeSystem } from "../../lib/themeSystem";
@@ -20,6 +20,7 @@ import { say, stop as stopVoice } from "../../library/voice";
 import type { AgeBand, Sensitivity, StepId, TraceItem } from "../geometry/types";
 import { isGuidedStep, lookOf, modeOf } from "../geometry/types";
 import { strokePolyline } from "../geometry/bezier";
+import { Dock, DockButton, DrawHeader, DrawHint, DrawStage, FitBox, RoundTool } from "../ui/DrawParts";
 import { ColorPlayer } from "../paint/ColorPlayer";
 import { needsColoring } from "../home";
 import { isPartByPart, partsOf } from "../geometry/parts";
@@ -768,89 +769,10 @@ export function TracePlayer({ item, onExit, ageBand = "B", plan: planProp, force
   );
 
   if (colorStep === "on")
-    return <ColorPlayer key={`${item.id}#color`} item={item} afterTrace source={source} place={place} ages={ages} onExit={onExit} onGoHome={onGoHome} />;
+    return <ColorPlayer ageBand={ageBand} key={`${item.id}#color`} item={item} afterTrace source={source} place={place} ages={ages} onExit={onExit} onGoHome={onGoHome} />;
 
-  return (
-    <div className="@container mx-auto flex w-full max-w-6xl flex-col gap-4 pb-8">
-      {!sandbox && (
-        <header className="flex items-start gap-3">
-          <RoundIcon label={t("trace.action.backToList")} onClick={onExit}>
-            <ArrowLeft className="h-5 w-5" />
-          </RoundIcon>
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="truncate text-xl font-bold leading-tight text-ink" lang={item.script === "khmer" ? "km" : undefined}>
-                {item.title}
-              </h1>
-              {item.voice && (
-                <button
-                  type="button"
-                  aria-label={t("trace.action.listen")}
-                  title={t("trace.action.listen")}
-                  onClick={sayIt}
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-surface text-indigo-600 transition hover:border-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-300"
-                >
-                  <Volume2 className="h-5 w-5" />
-                </button>
-              )}
-              {status && (
-                <UIBadge variant="success" className="gap-1">
-                  <Check className="h-3.5 w-3.5" />
-                  {t(`trace.status.${status}`)}
-                </UIBadge>
-              )}
-              {recheck && play === "steps" && <UIBadge>{t("trace.checkUp")}</UIBadge>}
-            </div>
-            {play === "steps" && (
-              <StepTrack
-                steps={plan.steps.map((x) => t(`trace.step.${x.id}`))}
-                at={stepIndex}
-                allDone={progress.status !== "learning"}
-                label={t("trace.stepProgress", { n: stepIndex + 1, total: plan.steps.length })}
-              />
-            )}
-          </div>
-          {practiceAvailable && (
-            <UIButton
-              size="sm"
-              variant={practising ? "primary" : "ghost"}
-              icon={<Columns3 className="h-4 w-4" />}
-              aria-pressed={practising}
-              onClick={() => changeMode(practising ? "steps" : "practice")}
-            >
-              {t("trace.mode.practice")}
-            </UIButton>
-          )}
-          <div className="@3xl:hidden">
-            <RoundIcon label={t("trace.flow.moreOptions")} onClick={() => setSheet(true)}>
-              <SlidersHorizontal className="h-5 w-5" />
-            </RoundIcon>
-          </div>
-          <UIModal isOpen={sheet} onClose={() => setSheet(false)} title={t("trace.flow.moreOptions")} tone="plain">
-            <div className="flex flex-col gap-4">
-              {options}
-              {report}
-            </div>
-          </UIModal>
-        </header>
-      )}
-
-      <div className={`grid items-start gap-5 ${practising ? "" : "@3xl:grid-cols-[minmax(0,1fr)_300px] [@media(orientation:landscape)_and_(max-height:640px)]:grid-cols-1"}`}>
-        {/* The slate, as large as the screen allows */}
-        <section className={`flex min-w-0 flex-col items-center gap-3 ${practising ? "" : "[@media(orientation:landscape)_and_(max-height:640px)]:flex-row [@media(orientation:landscape)_and_(max-height:640px)]:justify-center"}`}>
-          {practising ? (
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center">
-              <p className="text-base font-medium text-body">{hint}</p>
-              <p role="status" className="rounded-full bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">
-                {t("trace.practice.progress", { done: copiesDone, total: PRACTICE_COPIES })}
-              </p>
-            </div>
-          ) : (
-            <p className={`w-full text-center text-base font-medium text-body [@media(orientation:landscape)_and_(max-height:640px)]:hidden ${introShown || outcome ? "invisible" : ""}`}>{hint}</p>
-          )}
-          <div className={`relative aspect-square shrink-0 ${practising
-            ? "w-full max-w-96 @min-[36rem]:aspect-[3/1] @min-[36rem]:max-w-[54rem]"
-            : "w-[min(100%,calc(100dvh_-_22rem))] rail:w-[min(100%,calc(100dvh_-_16rem))] [@media(orientation:landscape)_and_(max-height:640px)]:w-[calc(100dvh_-_8rem)]"}`}>
+  const slate = (
+    <>
             <canvas
               ref={canvasRef}
               aria-label={t("trace.slate")}
@@ -888,66 +810,86 @@ export function TracePlayer({ item, onExit, ageBand = "B", plan: planProp, force
                 </span>
               </div>
             )}
-          </div>
+    </>
+  );
 
-          {/* Actions: big round touch targets, the main one wide — a column beside the slate on a short landscape screen */}
-          <div className="relative flex min-h-12 w-full max-w-xl items-center justify-center gap-2.5 [@media(orientation:landscape)_and_(max-height:640px)]:w-auto [@media(orientation:landscape)_and_(max-height:640px)]:flex-col [@media(orientation:landscape)_and_(max-height:640px)]:[&>button]:flex-none">
-            {rowDone ? (
-              <MainButton onClick={() => changeMode("practice")} icon={<RotateCcw />}>
-                {t("trace.practice.again")}
-              </MainButton>
-            ) : watching ? (
-              <>
-                <RoundIcon label={t("trace.action.watchAgain")} onClick={() => setWatchKey((k) => k + 1)}>
-                  <RotateCcw className="h-5 w-5" />
-                </RoundIcon>
-                <MainButton onClick={watched} disabled={!watchDone} icon={<Check />}>
-                  {watchOnly !== null ? t("trace.action.continue") : t("trace.action.watched")}
-                </MainButton>
-              </>
-            ) : outcome ? (
-              // Laid over the row rather than in it, growing upwards, so the screen keeps its height.
-              <div className="absolute inset-x-0 bottom-0 z-10 motion-safe:animate-[trace-pop_200ms_ease-out] [@media(orientation:landscape)_and_(max-height:640px)]:static [@media(orientation:landscape)_and_(max-height:640px)]:w-72">
-                <UIKidMessage
-                  tone={outcomeTone}
-                  title={outcomeTitle}
-                  message={outcomeText}
-                  actionLabel={outcome.result?.accepted ? t("trace.action.next") : t("trace.action.tryAgain")}
-                  onAction={resetAttempt}
-                />
-              </div>
-            ) : (
-              <>
-                {play !== "justDraw" && (
-                  <RoundIcon
-                    label={t("trace.action.watchAgain")}
-                    onClick={() => {
-                      setWatchOnly(current >= 0 ? current : 0);
-                      setWatchKey((k) => k + 1);
-                    }}
-                  >
-                    <Eye className="h-5 w-5" />
-                  </RoundIcon>
-                )}
-                <RoundIcon label={t("trace.action.undo")} onClick={undo} disabled={inkCount === 0}>
-                  <Undo2 className="h-5 w-5" />
-                </RoundIcon>
-                <RoundIcon label={t("trace.action.clear")} onClick={resetAttempt} disabled={inkCount === 0}>
-                  <Eraser className="h-5 w-5" />
-                </RoundIcon>
-                {!guided && play !== "justDraw" && (
-                  <MainButton onClick={check} disabled={inkCount === 0} icon={<Check />}>
-                    {t("trace.action.check")}
-                  </MainButton>
-                )}
-              </>
-            )}
-          </div>
-        </section>
-
-        {/* How to practise, help, and what the coach suggests */}
-        <aside className="@container/aside flex min-w-0 flex-col gap-3">
-          {!practising && <p className="hidden text-base font-medium text-body [@media(orientation:landscape)_and_(max-height:640px)]:block">{hint}</p>}
+  return (
+    <DrawStage
+      header={
+        !sandbox && (
+        <DrawHeader
+          title={item.title}
+          lang={item.script === "khmer" ? "km" : undefined}
+          steps={play === "steps" ? plan.steps.map((x) => t(`trace.step.${x.id}`)) : undefined}
+          at={stepIndex}
+          allDone={progress.status !== "learning"}
+          onBack={onExit}
+          beside={
+            <>
+              {item.voice && (
+                <RoundTool label={t("trace.action.listen")} onClick={sayIt}>
+                  <Volume2 />
+                </RoundTool>
+              )}
+              {status && (
+                <UIBadge variant="success" className="gap-1">
+                  <Check className="h-3.5 w-3.5" />
+                  {t(`trace.status.${status}`)}
+                </UIBadge>
+              )}
+              {recheck && play === "steps" && <UIBadge>{t("trace.checkUp")}</UIBadge>}
+            </>
+          }
+        >
+          {practiceAvailable && (
+            <UIButton
+              size="sm"
+              variant={practising ? "primary" : "ghost"}
+              icon={<Columns3 className="h-4 w-4" />}
+              aria-pressed={practising}
+              onClick={() => changeMode(practising ? "steps" : "practice")}
+            >
+              {t("trace.mode.practice")}
+            </UIButton>
+          )}
+            <RoundTool label={t("trace.flow.moreOptions")} onClick={() => setSheet(true)}>
+              <SlidersHorizontal className="h-5 w-5" />
+            </RoundTool>
+          <UIModal isOpen={sheet} onClose={() => setSheet(false)} title={t("trace.flow.moreOptions")} tone="plain">
+            <div className="flex flex-col gap-4">
+              {options}
+              {report}
+            </div>
+          </UIModal>
+        </DrawHeader>
+        )
+      }
+      hint={
+        practising ? (
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center">
+              <p className="text-base font-medium text-body">{hint}</p>
+              <p role="status" className="rounded-full bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">
+                {t("trace.practice.progress", { done: copiesDone, total: PRACTICE_COPIES })}
+              </p>
+            </div>
+        ) : (
+          <DrawHint
+            words={hint}
+            className={introShown || outcome ? "invisible" : ""}
+            picture={
+              /* Copy: the model beside the empty grid */
+              step === "copy" && play === "steps" && drill === null && !watching && (
+                <span className="size-24 shrink-0">
+                  <ModelPreview item={item} />
+                </span>
+              )
+            }
+          />
+        )
+      }
+      parts={
+        (suggestion || sandbox) && (
+          <div className="flex flex-col gap-3">
           {suggestion && (
             <div className="flex flex-col gap-3 rounded-3xl border-2 border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-800 dark:bg-indigo-900/40">
               <p className="flex items-start gap-2 text-base font-semibold text-ink">
@@ -964,34 +906,65 @@ export function TracePlayer({ item, onExit, ageBand = "B", plan: planProp, force
               </div>
             </div>
           )}
-
-          {/* Copy: the model beside the empty grid */}
-          {step === "copy" && play === "steps" && drill === null && !watching && (
-            <div className="flex flex-col items-center gap-2 rounded-3xl bg-surface p-3 ring-1 ring-line">
-              <ModelPreview item={item} />
-            </div>
-          )}
-
-          <details
-            className="group hidden rounded-3xl bg-surface ring-1 ring-line @3xl:block"
-            open={sandbox || play === "myWay" || play === "justDraw" || undefined}
-          >
-            <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold text-body">
-              <SlidersHorizontal className="h-4 w-4 text-indigo-600" />
-              <span className="flex-1">{t("trace.flow.moreOptions")}</span>
-              <ChevronDown className="h-4 w-4 text-muted transition group-open:rotate-180" />
-            </summary>
-            <div className="flex flex-col gap-3 px-3 pb-3">
-              {options}
-            </div>
-          </details>
-
-          <div className="hidden flex-col gap-3 @3xl:flex">
-            {report}
+            {sandbox && options}
           </div>
-        </aside>
-      </div>
-
+        )
+      }
+      // One box for both, so the slate being drawn on is never swapped for a new one.
+      paper={<FitBox row={practising}>{slate}</FitBox>}
+      tools={
+        <>
+            {rowDone ? (
+              <MainButton onClick={() => changeMode("practice")} icon={<RotateCcw />}>
+                {t("trace.practice.again")}
+              </MainButton>
+            ) : watching ? (
+              <Dock>
+                <div className="flex gap-1">
+                  <DockButton icon={<RotateCcw />} label={t("trace.action.watchAgain")} onClick={() => setWatchKey((k) => k + 1)} />
+                </div>
+                <MainButton onClick={watched} disabled={!watchDone} icon={<Check />}>
+                  {watchOnly !== null ? t("trace.action.continue") : t("trace.action.watched")}
+                </MainButton>
+              </Dock>
+            ) : outcome ? (
+              <div className="motion-safe:animate-[trace-pop_200ms_ease-out]">
+                <UIKidMessage
+                  tone={outcomeTone}
+                  title={outcomeTitle}
+                  message={outcomeText}
+                  actionLabel={outcome.result?.accepted ? t("trace.action.next") : t("trace.action.tryAgain")}
+                  onAction={resetAttempt}
+                />
+              </div>
+            ) : (
+              <>
+                <Dock>
+                  <div className="flex gap-1">
+                    {play !== "justDraw" && (
+                      <DockButton
+                        icon={<Eye />}
+                        label={t("trace.action.watchAgain")}
+                        onClick={() => {
+                          setWatchOnly(current >= 0 ? current : 0);
+                          setWatchKey((k) => k + 1);
+                        }}
+                      />
+                    )}
+                    <DockButton icon={<Undo2 />} label={t("trace.action.undo")} onClick={undo} disabled={inkCount === 0} />
+                    <DockButton icon={<RotateCcw />} label={t("trace.action.tryAgain")} onClick={resetAttempt} disabled={inkCount === 0} />
+                  </div>
+                {!guided && play !== "justDraw" && (
+                  <MainButton onClick={check} disabled={inkCount === 0} icon={<Check />}>
+                    {t("trace.action.check")}
+                  </MainButton>
+                )}
+                </Dock>
+              </>
+            )}
+        </>
+      }
+    >
       <UIModal isOpen={colorStep === "ask"} onClose={() => setColorStep("on")} title={t("trace.colorStep.title")} tone="plain">
         <div className="flex flex-col items-center gap-4 text-center">
           <Palette className="h-12 w-12 text-indigo-600 dark:text-indigo-300" />
@@ -1020,20 +993,11 @@ export function TracePlayer({ item, onExit, ageBand = "B", plan: planProp, force
           onGoHome={onGoHome}
         />
       )}
-    </div>
+    </DrawStage>
   );
 }
 
 /* ------------------------------------------------------------ pieces */
-
-/** A large, round, touch-sized icon button with a tooltip. */
-function RoundIcon({ label, onClick, disabled, children }: { label: string; onClick(): void; disabled?: boolean; children: React.ReactNode }) {
-  return (
-    <UIButton type="button" variant="secondary" size="step" aria-label={label} title={label} onClick={onClick} disabled={disabled} className="!rounded-full">
-      {children}
-    </UIButton>
-  );
-}
 
 /** The one thing to press next. */
 function MainButton({ onClick, disabled, icon, children }: { onClick(): void; disabled?: boolean; icon?: React.ReactNode; children: React.ReactNode }) {
@@ -1041,27 +1005,6 @@ function MainButton({ onClick, disabled, icon, children }: { onClick(): void; di
     <UIButton type="button" size="lg" onClick={onClick} disabled={disabled} icon={icon} className="min-w-0 max-w-xs flex-1">
       <span className="truncate">{children}</span>
     </UIButton>
-  );
-}
-
-/** Where the child is on the writing steps: a slim segmented bar and its name. */
-function StepTrack({ steps, at, allDone, label }: { steps: string[]; at: number; allDone: boolean; label: string }) {
-  return (
-    <div className="flex flex-col gap-1" aria-label={label}>
-      <div className="flex gap-1">
-        {steps.map((s, i) => (
-          <span
-            key={s}
-            title={s}
-            className={`h-1.5 flex-1 rounded-full ${allDone || i < at ? "bg-emerald-500" : i === at ? "bg-indigo-600" : "bg-line"}`}
-          />
-        ))}
-      </div>
-      <span className="text-xs font-medium text-muted">
-        <span className="hidden @md:inline">{label} · </span>
-        <span className="font-semibold text-body">{steps[Math.max(0, at)]}</span>
-      </span>
-    </div>
   );
 }
 

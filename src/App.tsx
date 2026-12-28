@@ -1479,9 +1479,7 @@ export default function App() {
                 />
               ) : (
                 <SkillCatalogPage
-                  childLayout={childLayout}
                   subject={learnSubject}
-                  embedded
                   activeLevelNumber={activeLevelNumber}
                   completedLevels={completedGameLevels}
                   grade={browseGrade}
@@ -1496,10 +1494,6 @@ export default function App() {
                     setSelectedLearnSkillGrade(grade);
                     setSelectedLearnSkillId(skillId);
                   }}
-                  onStartLesson={startLesson}
-                  onOpenRebus={() => setRebusOpen(true)}
-                  onOpenWordGuess={() => setWordGuessOpen(true)}
-                  onOpenKhmerPath={(course) => setKhmerPathOpen(course)}
                 />
               )}
             </LearnHub>

@@ -1,3 +1,5 @@
+import { loadSkillVoice } from "../lib/skillVoice";
+import { COMMON_VOICE } from "../lib/voiceClips";
 /**
  * Koda Trace — the learner's page, laid out like a streaming home: one banner
  * for the collection to carry on with, then rows that scroll sideways —
@@ -10,9 +12,13 @@
  * as a child would before publishing.
  */
 
+import { ArtShelf, ArtWorkshop } from "./art/ArtWorkshop";
+import { artBand, type Activity } from "./art/projects";
+import { isGuided, paintId, readyToPaint, shippedItems, wordIn } from "./art/pictures";
+import { fitsAge, type AgeRange } from "../lib/ages";
 import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AlarmClock, ArrowLeft, ArrowRight, Check, Images, LayoutGrid, PenLine, Play, RotateCcw } from "lucide-react";
-import { UIBanner, UIButton, UICarousel, UIProgressBar } from "../components/ui";
+import { UIButton, UICarousel, UIProgressBar } from "../components/ui";
 import { useSession } from "../lib/sync";
 import { useT } from "../lib/i18n";
 import { themeSystem } from "../lib/themeSystem";
@@ -61,34 +67,30 @@ interface Entry {
 /** What a step of this entry pays at three stars: its collection's setting, if it has one. */
 
 export function TracePage({ canCreate = false, onGoHome, onDeepChange, onPlayingChange, embedded = false, openCollectionId, onOpened }: Props) {
-  const { t } = useT();
+  const { t, language } = useT();
+  useEffect(() => { void loadSkillVoice(COMMON_VOICE, language); }, [language]);
   const [open, setOpen] = useState<Entry | null>(null);
-  const tallyKey = `koda.traceTallyClosed.${useSession()?.learnerId ?? "me"}`;
-  const [closedTally, setClosedTally] = useState<string | null>(() => {
-    try {
-      return localStorage.getItem(tallyKey);
-    } catch {
-      return null;
-    }
-  });
+  const learnerKey = useSession()?.learnerId ?? "me";
   /** The collection whose cover was tapped: its page, until the child goes back. */
   const [shelfId, setShelfId] = useState<string | null>(null);
   /** A page made from the child's own photo, open to paint. */
   const [photoItem, setPhotoItem] = useState<TraceItem | null>(null);
-  const deep = Boolean(open || shelfId || photoItem);
+  const [art,setArt] = useState<{ play: Activity; source?: { collectionId: string; rev: number; ages?: AgeRange | null } } | { paint: TraceItem; source?: { collectionId: string; rev: number; ages?: AgeRange | null } } | null>(null);
+  const deep = Boolean(open || shelfId || photoItem || art);
   useEffect(() => {
     onDeepChange?.(deep);
   }, [onDeepChange, deep]);
   useEffect(() => {
-    onPlayingChange?.(Boolean(open || photoItem));
+    onPlayingChange?.(Boolean(open || photoItem || art));
     return () => onPlayingChange?.(false);
-  }, [onPlayingChange, open, photoItem]);
+  }, [onPlayingChange, open, photoItem, art]);
   const shelf = useTraceShelf();
   const todayContext = useTodayContext();
   // A Today pick from Home: open its collection once, then let the host forget it.
   useEffect(() => {
     if (!openCollectionId) return;
     setOpen(null);
+    setArt(null);
     setShelfId(openCollectionId);
     onOpened?.();
   }, [openCollectionId]); // eslint-disable-line react-hooks/exhaustive-deps -- once per target
@@ -101,20 +103,65 @@ export function TracePage({ canCreate = false, onGoHome, onDeepChange, onPlaying
   const paintingOf = useMemo(() => new Map(paintings.map((p) => [p.itemId, p.url])), [paintings]);
   const [viewing, setViewing] = useState<string | null>(null);
 
-  const collections = shelf.collections.flatMap((c) => (shelf.bundles[c.id] ? [shelf.bundles[c.id]] : []));
+  // Collections for this child's age come first; a guided picture is named in the child's language.
+  const collections = shelf.collections
+    .flatMap((c) => (shelf.bundles[c.id] ? [shelf.bundles[c.id]] : []))
+    .sort((a, b) => Number(fitsAge(b.ages, todayContext.age)) - Number(fitsAge(a.ages, todayContext.age)))
+    .map((c) => (c.items.some((e) => e.item.guided) ? { ...c, items: c.items.map((e) => (e.item.guided ? { ...e, item: { ...e.item, title: wordIn(e.item.guided.title, language) } } : e)) } : c));
 
-  if (photoItem) return <ColorPlayer key={photoItem.id} item={photoItem} freePaint onExit={() => setPhotoItem(null)} onGoHome={onGoHome} />;
+  const band = artBand(todayContext.age);
+  const guidedPainting = useMemo(() => (art && "paint" in art ? readyToPaint({ ...art.paint, title: wordIn(art.paint.guided?.title, language) || art.paint.title }) : null), [art, language]);
+  if (art && guidedPainting)
+    return (
+      <ColorPlayer
+        key={learnerKey + guidedPainting.id}
+        item={guidedPainting}
+        ageBand={band}
+        ages={art.source?.ages ?? guidedPainting.guided?.ages}
+        source={art.source ?? { collectionId: "art-basics", rev: 1 }}
+        onExit={() => setArt(null)}
+        onGoHome={onGoHome}
+      />
+    );
+  if (art && "play" in art)
+    return (
+      <ArtWorkshop
+        key={learnerKey + (typeof art.play === "string" ? art.play : art.play.id)}
+        activity={art.play}
+        band={band}
+        source={art.source}
+        onPaint={(paint) => setArt({ paint, source: art.source })}
+        onBack={() => setArt(null)}
+      />
+    );
+  if (photoItem) return <ColorPlayer ageBand={band} key={photoItem.id} item={photoItem} freePaint onExit={() => setPhotoItem(null)} onGoHome={onGoHome} />;
 
+  if (open && isGuided(open.item)) {
+    const source = open.source && { ...open.source, ages: collections.find((c) => c.id === open.source?.collectionId)?.ages };
+    return (
+      <ArtWorkshop
+        key={learnerKey + open.item.id}
+        activity={open.item}
+        band={band}
+        source={source}
+        onPaint={(paint) => {
+          setOpen(null);
+          setArt({ paint, source });
+        }}
+        onBack={() => setOpen(null)}
+      />
+    );
+  }
   if (open) {
     const place = placeOf(open, collections, setOpen);
     const ages = collections.find((c) => c.id === open.source?.collectionId)?.ages;
     // Drawn already, colour step still to do: open straight on colouring. Decided once, as it opens —
     // earning "can draw" inside the player hands over to colouring there, with its own card.
     if (colorOnOpen)
-      return <ColorPlayer key={`${open.item.id}#color`} item={open.item} afterTrace source={open.source} place={place} ages={ages} onExit={() => setOpen(null)} onGoHome={onGoHome} />;
+      return <ColorPlayer ageBand={band} key={`${open.item.id}#color`} item={open.item} afterTrace source={open.source} place={place} ages={ages} onExit={() => setOpen(null)} onGoHome={onGoHome} />;
     if (activityOf(open.item) === "color")
-      return <ColorPlayer key={open.item.id} item={open.item} source={open.source} place={place} ages={ages} onExit={() => setOpen(null)} onGoHome={onGoHome} />;
-    return <TracePlayer key={open.item.id} item={open.item} plan={open.plan} source={open.source} place={place} ages={ages} onExit={() => setOpen(null)} onGoHome={onGoHome} />;
+      return <ColorPlayer ageBand={band} key={open.item.id} item={open.item} source={open.source} place={place} ages={ages} onExit={() => setOpen(null)} onGoHome={onGoHome} />;
+    return <TracePlayer ageBand={band} key={open.item.id} item={open.item} plan={open.plan} source={open.source} place={place} ages={ages} onExit={() => setOpen(null)} onGoHome={onGoHome} />;
   }
 
   const entriesOf = (c: (typeof collections)[number]): Entry[] => c.items.map((e) => ({ ...e, source: { collectionId: c.id, rev: c.rev } }));
@@ -157,19 +204,6 @@ export function TracePage({ canCreate = false, onGoHome, onDeepChange, onPlaying
     })
     .sort((a, b) => progressOf(b).updatedAt - progressOf(a).updatedAt)
     .slice(0, 12);
-  const canWrite = published.filter((e) => modeOf(e.item.kind) === "writing" && isFinished(e.item, progressOf(e))).length;
-  const canDraw = published.filter((e) => modeOf(e.item.kind) === "drawing" && isFinished(e.item, progressOf(e))).length;
-  /* Closed until the counts change: a learner who closes "1 can write" sees the card again at 2. */
-  const tally = `${canWrite}:${canDraw}`;
-  const showTally = (canWrite > 0 || canDraw > 0) && closedTally !== tally;
-  const closeTally = () => {
-    setClosedTally(tally);
-    try {
-      localStorage.setItem(tallyKey, tally);
-    } catch {
-      /* Closed for this visit only. */
-    }
-  };
 
   const shelfOf = collections.map((c) => ({ id: c.id, itemIds: c.items.map((e) => e.item.id), c }));
   const { hero: shelfHero, rows } = homeRows(shelfOf, (id) => TraceProgress.get(id));
@@ -197,17 +231,7 @@ export function TracePage({ canCreate = false, onGoHome, onDeepChange, onPlaying
         </header>
       )}
 
-      {/* What the learner can already do, as a card they can close — the full
-          width of a phone rather than a chip squeezed beside an empty title. */}
-      {showTally && (
-        <UIBanner tone="success" tinted icon={<PenLine />} onDismiss={closeTally}>
-          <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            {canWrite > 0 && <Stat value={canWrite} label={t("trace.status.canWrite")} />}
-            {canDraw > 0 && <Stat value={canDraw} label={t("trace.status.canDraw")} />}
-          </span>
-        </UIBanner>
-      )}
-
+      <ArtShelf items={shippedItems} age={todayContext.age} first={todayContext.interests?.includes("animals") ? "art-fish" : undefined} onOpen={(play) => setArt({ play })} />
       {hero && (
         <Hero
           title={hero.c.title}
@@ -241,6 +265,8 @@ export function TracePage({ canCreate = false, onGoHome, onDeepChange, onPlaying
           setViewing(null);
           // A photo page lives on the device that made it; elsewhere there is only the painting.
           if (isPhotoPage(itemId)) return void PhotoPages.get(itemId).then((item) => item && setPhotoItem(item));
+          const paint = [...shippedItems, ...everything.map((x) => x.item).filter(isGuided)].find((x) => paintId(x.id) === itemId);
+          if (paint) return setArt({ paint });
           const e = everything.find((x) => x.item.id === itemId);
           if (e) setOpen(e);
         }}
@@ -481,15 +507,6 @@ function CollectionView({ title, description, cover, picture, tone, entries, onO
         ))}
       </ul>
     </div>
-  );
-}
-
-function Stat({ value, label }: { value: number; label: string }) {
-  return (
-    <span className="inline-flex items-baseline gap-1.5">
-      <span className="text-2xl font-bold tabular-nums text-emerald-700 dark:text-emerald-300">{value}</span>
-      <span className="text-sm font-semibold text-ink">{label}</span>
-    </span>
   );
 }
 

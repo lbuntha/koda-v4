@@ -40,14 +40,15 @@ it("lets a learner with no suggested grade browse Grade 6, explicitly save it, a
   }
 
   render(<Catalog />);
-  const picker = screen.getByRole<HTMLSelectElement>("combobox", { name: "Choose a grade" });
-  expect(picker.value).toBe("");
-  fireEvent.change(picker, { target: { value: "6" } });
+  expect(screen.getByRole("radio", { name: "All grades" }).getAttribute("aria-checked")).toBe("true");
+  fireEvent.click(screen.getByRole("radio", { name: "Grade 6" }));
   expect(save).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: /play.*reverse math/i }));
+  fireEvent.click(screen.getByRole("button", { name: /start here.*reverse math/i }));
   expect(open).toHaveBeenCalledWith("reverse-math", 6);
   fireEvent.click(screen.getByRole("button", { name: "Set as my learning grade" }));
   expect(save).toHaveBeenCalledWith(6);
-  fireEvent.change(picker, { target: { value: "1" } });
-  expect(screen.getByRole("button", { name: /review.*reverse math/i })).toBeTruthy();
+  // Grade 1 is finished, so it is a picture to open again rather than the next thing to do.
+  fireEvent.click(screen.getByRole("radio", { name: "Grade 1" }));
+  expect(screen.queryByRole("button", { name: /start here/i })).toBeNull();
+  expect(screen.getByRole("button", { name: /reverse math/i })).toBeTruthy();
 });

@@ -59,6 +59,8 @@ export interface LessonSummaryExtras {
   unpaid?: boolean;
   /** See `LessonCompletedEvent.milestone`. */
   milestone?: "canDo" | "rechecked" | "learned";
+  /** See `LessonCompletedEvent.parts`. */
+  parts?: number;
 }
 
 /**

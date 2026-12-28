@@ -1667,3 +1667,55 @@ html.theme-light,
     translate: -50% 0;
   }
 }
+
+/*
+ * The drawing desk: writing, drawing and colouring all sit on it, one screen
+ * high and never scrolling. Upright: words, shapes, paper, tools under the
+ * thumb. Sideways or on a computer: the paper on the left, the rest beside it.
+ * `--room` is the height the page leaves, measured by DrawStage.
+ */
+.draw-stage {
+  --desk: calc(var(--room, 90dvh) - 4rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  width: 100%;
+  max-width: 46rem;
+  min-height: var(--room, 90dvh);
+  margin-inline: auto;
+}
+.draw-paper {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 15rem;
+}
+.draw-fit {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  container-type: size;
+}
+@media (min-aspect-ratio: 11/10) {
+  .draw-stage {
+    display: grid;
+    grid-template: "head head" auto "paper say" auto "paper parts" auto "paper tools" 1fr / minmax(0, 1fr) clamp(18rem, 36%, 22rem);
+    column-gap: 1rem;
+    max-width: calc(var(--room, 90dvh) + 23rem);
+  }
+  .draw-paper {
+    grid-area: paper;
+    height: var(--desk);
+  }
+}
+/* A phone held sideways: the words matter more than Koda standing beside them. */
+@media (min-aspect-ratio: 11/10) and (max-height: 540px) {
+  .draw-extra {
+    display: none;
+  }
+  .draw-stage {
+    row-gap: 0.375rem;
+  }
+}

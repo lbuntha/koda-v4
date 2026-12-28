@@ -405,3 +405,17 @@ describe('VoiceWorkbench', () => {
     expect(screen.queryByText(/are hidden/)).toBeNull();
   }, 20_000);
 });
+
+it('opens only art prompts in the recording tab and switches to English', async () => {
+  const { VoiceStudioPage } = await import('./VoiceStudioPage');
+  const { translate } = await import('../lib/i18n');
+  api.voiceSummary.mockResolvedValue({ lang: 'km', skills: {} });
+  render(<VoiceStudioPage />);
+  fireEvent.click(screen.getByRole('tab', { name: /Art studio/i }));
+  expect(await screen.findByText(translate('artFlow.sayRound', undefined, 'km'))).toBeTruthy();
+  expect(screen.queryByText('ពូកែណាស់!')).toBeNull();
+  fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'en' } });
+  await waitFor(() => expect(api.savedLines).toHaveBeenLastCalledWith('common', 'en'));
+  expect((await screen.findAllByText('Draw a round shape.')).length).toBeTruthy();
+  expect(screen.queryByText('Up the stairs')).toBeNull();
+});

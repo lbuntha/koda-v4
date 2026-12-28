@@ -269,6 +269,12 @@ export const TraceDrafts = {
     schedulePush(draft.item.id);
     return ok;
   },
+  /** Many at once (a file of pictures): kept together here; `flush` sends them. */
+  saveAll(drafts: readonly TraceDraft[]): boolean {
+    const all = read();
+    for (const d of drafts) all[d.item.id] = { ...d, updatedAt: Date.now(), dirty: true };
+    return write(all);
+  },
   remove(id: string) {
     const all = read();
     delete all[id];

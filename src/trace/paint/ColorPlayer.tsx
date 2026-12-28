@@ -1,3 +1,4 @@
+import { UIRewardIcon } from "../../components/ui/UIRewardIcon";
 /**
  * The colouring player — a child colours one picture's line art, step by step.
  *
@@ -13,16 +14,18 @@
 
 import { ActivityDone } from "../../lib/streak";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowLeft, ArrowRight, Brush, Check, Download, Eraser, Images, Lightbulb, Maximize2, MoreHorizontal, PaintBucket, Palette, Plus, RotateCcw, ShieldCheck, Star, Undo2, Volume2 } from "lucide-react";
+import { ArrowRight, Brush, Check, Download, Images, Lightbulb, Maximize2, Palette, Plus, RotateCcw, ShieldCheck, Star, Volume2 } from "lucide-react";
 import { useT } from "../../lib/i18n";
+import { MyKodaBody } from "../../components/MyKodaBody";
+import { Crayons, DrawHeader, DrawHint, DrawStage, FitBox, PaintDock, RoundTool, SizeDots } from "../ui/DrawParts";
 import { UIBadge, UIButton, UIModal, UIProgressBar } from "../../components/ui";
-import { say, stop as stopVoice } from "../../library/voice";
+import { say, sayAny, stop as stopVoice } from "../../library/voice";
 import { isVoiceEnabled, playSound } from "../../utils/audio";
 import type { AgeRange } from "../../lib/ages";
 import { drawLineArt } from "./lineArt";
 import { depthIn, partSpans, shade } from "./shade";
 import { drawBackground } from "./backgrounds";
-import type { PaintStep, Point, TraceItem } from "../geometry/types";
+import type { AgeBand, PaintStep, Point, TraceItem } from "../geometry/types";
 import { linesOf } from "../geometry/types";
 import { isDone } from "../home";
 import type { TracePlace } from "../player/TracePlayer";
@@ -35,6 +38,7 @@ import { Gallery, sharePicture } from "./gallery";
 import { PALETTE, colourName, crayonHex, crayonIndex, customColours, hexOfIndex, isCustom, rgb } from "./palette";
 
 interface Props {
+  ageBand?: AgeBand;
   item: TraceItem;
   onExit(): void;
   /** Studio test: save nothing. */
@@ -114,8 +118,9 @@ const INK_LINE = "#1f2544";
 
 type Message = { tone: "correct" | "hint" | "nudge"; title: string; text?: string; action?: { label: string; run(): void }; /** Stays this long (ms) instead of its tone's usual time. */ hold?: number };
 
-export function ColorPlayer({ item, onExit, sandbox = false, source, place, onGoHome, afterTrace = false, freePaint = false, ages }: Props) {
-  const { t } = useT();
+export function ColorPlayer({ item, onExit, sandbox = false, source, place, onGoHome, afterTrace = false, freePaint = false, ages, ageBand = "B" }: Props) {
+  const { t, language } = useT();
+  const young = ageBand === "A";
   /* A colouring page in the learning log, as tracing is (../learning.ts), so a
      finished picture ticks Today's Write step and counts as a day practised.
      Not after tracing (the tracing already recorded the item), not a Studio
@@ -139,9 +144,9 @@ export function ColorPlayer({ item, onExit, sandbox = false, source, place, onGo
   /** The author can take Fill away, so every part is painted with the brush. */
   const fillAllowed = item.paint?.allowFill !== false;
   // A phone starts on Fill: tapping a part is how a small screen is best coloured; the brush is one tap away.
-  const [tool, setTool] = useState<"brush" | "fill" | "eraser">(() => (fillAllowed && isPhone() ? "fill" : "brush"));
+  const [tool, setTool] = useState<"brush" | "fill" | "eraser">(() => (fillAllowed && (young || isPhone()) ? "fill" : "brush"));
   // The author can start children on a sharper or bigger brush (a style preset sets it).
-  const [size, setSize] = useState<Size>(() => item.paint?.brush ?? "m");
+  const [size, setSize] = useState<Size>(() => item.paint?.brush ?? (young ? "l" : "m"));
   const [inside, setInside] = useState(true);
   /** My own colours: the child picks the colours; any colour completes a step and none is "wrong". */
   const [own, setOwn] = useState(freePaint);
@@ -767,15 +772,22 @@ export function ColorPlayer({ item, onExit, sandbox = false, source, place, onGo
   };
 
   /* ------------------------------------------------------------ finish */
+  const completed=useRef(false);
+  const [coins,setCoins]=useState(0);
   const finish = () => {
     const score = scorePainting(paintRef.current, areas, steps, own);
     if (!sandbox && !freePaint) {
       const prev = TraceProgress.get(item.id);
       const passed = score.stars >= 2;
       // A colour step after tracing was already counted when the tracing ended.
-      if (!afterTrace) ActivityDone.announce();
+      if (!completed.current && passed && !afterTrace) ActivityDone.announce();
+      if (!completed.current) {
       recorder?.attempt("paint", { passed, score: Math.round(score.accuracy) });
-      if (passed) recorder?.complete("learned", score.stars);
+        if (passed) {
+          completed.current=true;
+          setCoins(recorder?.complete("learned", score.stars, steps.length || undefined) ?? 0);
+        }
+      }
       TraceProgress.set(item.id, {
         ...prev,
         // After tracing, the picture is already drawn: colouring it adds `coloredAt`, never a ladder status.
@@ -865,6 +877,8 @@ export function ColorPlayer({ item, onExit, sandbox = false, source, place, onGo
   };
 
   const again = () => {
+    completed.current=false;
+    setCoins(0);
     fade.current = { cells: null, gone: null, fading: null, since: 0 };
     bgSince.current = null;
     paintRef.current = blankPaint();
@@ -889,6 +903,12 @@ export function ColorPlayer({ item, onExit, sandbox = false, source, place, onGo
   // Full only when complete: a bar at 100% beside a white sleeve would say the opposite of the glow.
   const stepNow = step ? stateOf(paintRef.current, cur, own) : null;
   const progress = !stepNow ? 0 : isComplete(stepNow, need) ? 1 : Math.min(0.95, stepNow.cover / need);
+  const spokenStep = !own && step && !done.has(cur) ? instruction(step) : "";
+  useEffect(() => {
+    if (!young || sandbox || result || !spokenStep || (cur === 0 && item.voice)) return;
+    const timer = window.setTimeout(() => void sayAny(spokenStep, language), 350);
+    return () => { window.clearTimeout(timer); stopVoice(); };
+  }, [spokenStep, language, young, sandbox, result, cur, item.voice]);
   const next = place?.next;
 
   /* ------------------------------------------------------------ view
@@ -941,7 +961,7 @@ export function ColorPlayer({ item, onExit, sandbox = false, source, place, onGo
   };
 
   const stepChips = (compact: boolean) => (
-    <ol className={`flex gap-1.5 ${compact ? "overflow-x-auto px-1 py-1.5 [scrollbar-width:none]" : "flex-wrap"}`} aria-label={t("paint.steps")}>
+    <ol className={`flex gap-1.5 ${compact ? "justify-center overflow-x-auto px-1 py-1 [scrollbar-width:none]" : "flex-wrap"}`} aria-label={t("paint.steps")}>
       {steps.map((s, k) => {
         const isDoneK = done.has(k);
         const isCur = k === cur && !result;
@@ -971,22 +991,7 @@ export function ColorPlayer({ item, onExit, sandbox = false, source, place, onGo
   );
 
   const sizePicker = (
-    <div className="flex items-center gap-0.5 self-start rounded-full bg-surface-muted p-1" role="radiogroup" aria-label={t("paint.size")}>
-      {(Object.keys(SIZES) as Size[]).map((s, k) => (
-        <button
-          key={s}
-          type="button"
-          role="radio"
-          aria-checked={size === s}
-          aria-label={t(`paint.sizes.${s}`)}
-          title={`${t(`paint.sizes.${s}`)} (${k + 1})`}
-          onClick={() => setSize(s)}
-          className={`grid h-9 w-9 place-items-center rounded-full transition ${size === s ? "bg-surface shadow-sm" : ""}`}
-        >
-          <span className="rounded-full bg-ink" style={{ width: 4 + SIZES[s] / 4, height: 4 + SIZES[s] / 4 }} />
-        </button>
-      ))}
-    </div>
+    <SizeDots<Size> sizes={(Object.keys(SIZES) as Size[]).map((s, k) => ({ id: s, width: SIZES[s], label: `${t(`paint.sizes.${s}`)} (${k + 1})` }))} value={size} onChange={setSize} />
   );
 
   const switches = (
@@ -1053,75 +1058,58 @@ export function ColorPlayer({ item, onExit, sandbox = false, source, place, onGo
   );
 
   return (
-    <div className="@container mx-auto flex w-full max-w-6xl flex-col gap-3 pb-4 @lg:gap-4 @lg:pb-8">
-      {!sandbox && (
-        <header className="flex items-center gap-2 @lg:gap-3">
-          <UIButton variant="secondary" size="step" aria-label={t("trace.action.backToList")} title={t("trace.action.backToList")} onClick={onExit} className="!rounded-full">
-            <ArrowLeft className="h-5 w-5" />
-          </UIButton>
-          <div className="flex min-w-0 flex-1 items-center gap-2">
-            <h1 className="truncate text-lg font-bold leading-tight text-ink @lg:text-xl" lang={item.script === "khmer" ? "km" : undefined}>
-              {item.title}
-            </h1>
-            {afterTrace && <UIBadge variant="primary">{t("paint.nowColour")}</UIBadge>}
-            {item.voice && (
-              <button
-                type="button"
-                aria-label={t("trace.action.listen")}
-                title={t("trace.action.listen")}
-                onClick={sayIt}
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-surface text-indigo-600 transition hover:border-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-300"
-              >
-                <Volume2 className="h-5 w-5" />
-              </button>
-            )}
-          </div>
-          {next && !result && (
+    <DrawStage
+      header={
+        !sandbox && (
+        <DrawHeader
+          title={item.title}
+          lang={item.script === "khmer" ? "km" : undefined}
+          onBack={onExit}
+          beside={
             <>
-              {/* Wrapped, because a button's own display style would win over "hidden" */}
-              <span className="hidden @lg:inline-flex">
-                <UIButton variant="ghost" size="sm" icon={<ArrowRight />} onClick={next.open}>
-                  {t("paint.nextPicture")}
-                </UIButton>
-              </span>
-              <span className="@lg:hidden">
-                <RoundTool label={t("paint.nextPicture")} onClick={next.open}>
-                  <ArrowRight className="h-[18px] w-[18px]" />
+              {afterTrace && <UIBadge variant="primary">{t("paint.nowColour")}</UIBadge>}
+              {item.voice && (
+                <RoundTool label={t("trace.action.listen")} onClick={sayIt}>
+                  <Volume2 />
                 </RoundTool>
-              </span>
+              )}
             </>
+          }
+        >
+          {next && !result && (
+            <RoundTool label={t("paint.nextPicture")} onClick={next.open}>
+              <ArrowRight />
+            </RoundTool>
           )}
-        </header>
-      )}
-
-      <div className="grid items-start gap-5 @4xl:grid-cols-[minmax(0,1fr)_300px]">
-        <section className="flex min-w-0 flex-col items-center gap-3 [@media(orientation:landscape)_and_(max-height:520px)]:flex-row [@media(orientation:landscape)_and_(max-height:520px)]:items-start [@media(orientation:landscape)_and_(max-height:520px)]:justify-center">
-          <div className="flex w-full min-w-0 flex-col items-center gap-2 [@media(orientation:landscape)_and_(max-height:520px)]:w-auto">
-            {/* What to do now: the crayon, the step's words, and Done */}
-            {!result && step && (
-              <div className="relative flex w-full max-w-xl flex-col gap-1 rounded-2xl bg-surface px-3 py-2 ring-1 ring-line">
+        </DrawHeader>
+        )
+      }
+      hint={
+        !result &&
+        step && (
+              <div className="relative w-full">
                 {flash}
-                <div className="flex items-center gap-2.5">
-                  <span className="h-7 w-7 shrink-0 rounded-full shadow ring-2 ring-white @lg:h-8 @lg:w-8" style={{ background: crayonHex(step.color) }} aria-hidden="true" />
-                  <p className="min-w-0 flex-1 text-sm font-semibold leading-snug text-ink">
-                    <span className="text-muted">
-                      <span className="@lg:hidden">{cur + 1}/{steps.length}</span>
-                      <span className="hidden @lg:inline">{t("paint.stepOf", { n: cur + 1, total: steps.length })}</span> ·{" "}
-                    </span>
-                    {instruction(step)}
-                  </p>
+                <DrawHint
+                  words={own ? t("paint.ownColours") : instruction(step)}
+                  count={`${cur + 1}/${steps.length}`}
+                  onListen={spokenStep ? () => void sayAny(spokenStep, language) : undefined}
+                  picture={<span className="size-8 shrink-0 rounded-full shadow ring-2 ring-white" style={{ background: crayonHex(step.color) }} aria-hidden="true" />}
+                  below={
+                    <div className="flex items-center gap-3 pb-1">
+                      <span className="min-w-0 flex-1"><UIProgressBar value={Math.round(progress * 100)} max={100} size="sm" tone={done.has(cur) ? "emerald" : "primary"} label={t("paint.stepProgress")} /></span>
                   {/* The child's word ends a step: the check can miss what they cannot see */}
                   <UIButton size="sm" variant={done.has(cur) ? "ghost" : "secondary"} icon={<Check />} onClick={completeStep} disabled={done.has(cur) || !painted}>
                     {done.has(cur) ? t("paint.done") : t("paint.stepDoneButton")}
                   </UIButton>
-                </div>
-                <UIProgressBar value={Math.round(progress * 100)} max={100} size="sm" tone={done.has(cur) ? "emerald" : "primary"} label={t("paint.stepProgress")} />
-                {/* Under a computer's width the step list is these dots; a computer has the side panel */}
-                <div className="-mx-1 @4xl:hidden">{stepChips(true)}</div>
+                    </div>
+                  }
+                />
               </div>
-            )}
-
-            <div className="relative aspect-square w-[min(100%,calc(100dvh_-_24rem))] shrink-0 @lg:w-[min(100%,calc(100dvh_-_21rem))] @4xl:w-[min(100%,calc(100dvh_-_19rem))] [@media(orientation:landscape)_and_(max-height:520px)]:w-[calc(100dvh_-_7rem)]">
+        )
+      }
+      parts={!result && step && stepChips(true)}
+      paper={
+        <FitBox>
               <canvas
                 ref={canvasRef}
                 aria-label={t("paint.slate")}
@@ -1143,41 +1131,24 @@ export function ColorPlayer({ item, onExit, sandbox = false, source, place, onGo
                   {t("paint.fit")}
                 </button>
               )}
-            </div>
-          </div>
-
-          {result ? (
-            <ResultCard result={result} kept={kept} onSave={savePicture} onKeep={keepColouring} onNext={next ? next.open : undefined} onAgain={again} onBack={sandbox ? undefined : onExit} onHome={onGoHome} />
-          ) : (
-            /* The tools: fixed to the bottom of a phone, under the picture on a tablet or computer, beside it on a phone held sideways */
-            <div className="sticky bottom-0 z-20 flex w-full max-w-xl flex-col gap-2.5 @lg:max-w-2xl rounded-t-3xl border-t border-line bg-surface/95 px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur @lg:static @lg:rounded-none @lg:border-0 @lg:bg-transparent @lg:p-0 @lg:backdrop-blur-none [@media(orientation:landscape)_and_(max-height:520px)]:static [@media(orientation:landscape)_and_(max-height:520px)]:w-64 [@media(orientation:landscape)_and_(max-height:520px)]:border-0 [@media(orientation:landscape)_and_(max-height:520px)]:bg-transparent">
-              {/* Crayons: one row to swipe on a phone (a fade at the edge says there is more), rows that wrap on a larger screen */}
-              <div
-                ref={crayonRowRef}
-                className="flex gap-2 overflow-x-auto px-1.5 py-1.5 [mask-image:linear-gradient(to_right,black_88%,transparent)] [scrollbar-width:none] @lg:flex-wrap @lg:justify-center @lg:gap-1.5 @lg:overflow-visible @lg:[mask-image:none] [@media(orientation:landscape)_and_(max-height:520px)]:flex-wrap [@media(orientation:landscape)_and_(max-height:520px)]:overflow-visible [@media(orientation:landscape)_and_(max-height:520px)]:[mask-image:none]"
-                role="radiogroup"
-                aria-label={t("paint.crayons")}
+        </FitBox>
+      }
+      tools={
+        result ? (
+            <ResultCard coins={coins} young={young} result={result} kept={kept} onSave={savePicture} onKeep={keepColouring} onNext={next ? next.open : undefined} onAgain={again} onBack={sandbox ? undefined : onExit} onHome={onGoHome} />
+        ) : (
+          <PaintDock
+            crayons={
+              <Crayons
+                rowRef={crayonRowRef}
+                crayons={box}
+                value={tool === "eraser" ? null : crayon}
+                big={young}
+                onPick={(id) => {
+                  setCrayon(id);
+                  if (tool === "eraser") setTool("brush");
+                }}
               >
-                {box.map((c) => {
-                  const on = tool !== "eraser" && crayon === c.id;
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={on}
-                      aria-label={c.label}
-                      title={c.label}
-                      data-crayon={c.id}
-                      onClick={() => {
-                        setCrayon(c.id);
-                        if (tool === "eraser") setTool("brush");
-                      }}
-                      className={`h-8 w-8 shrink-0 rounded-full shadow-sm ring-1 ring-black/10 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 @lg:h-9 @lg:w-9 ${on ? "scale-110 ring-[3px] !ring-indigo-500 ring-offset-2 ring-offset-surface" : "hover:scale-105"}`}
-                      style={{ background: c.hex }}
-                    />
-                  );
-                })}
                 {/* My own colours: any colour from the device's picker, kept in the row for next time */}
                 {own && (
                   <label
@@ -1202,78 +1173,21 @@ export function ColorPlayer({ item, onExit, sandbox = false, source, place, onGo
                     />
                   </label>
                 )}
-              </div>
-              <div className="flex items-center gap-1.5 @lg:flex-wrap @lg:justify-center @lg:gap-2 [@media(orientation:landscape)_and_(max-height:520px)]:flex-wrap">
-                {/* Brush, fill, eraser: one compact switch rather than three big buttons */}
-                <div className="flex shrink-0 items-center gap-0.5 rounded-full bg-surface-muted p-1" role="radiogroup" aria-label={t("paint.tools")}>
-                  {(
-                    [
-                      ["brush", t("paint.brush"), "B", <Brush key="b" className="h-[18px] w-[18px]" />],
-                      ["fill", t("paint.fill"), "F", <PaintBucket key="f" className="h-[18px] w-[18px]" />],
-                      ["eraser", t("paint.eraser"), "E", <Eraser key="e" className="h-[18px] w-[18px]" />],
-                    ] as const
-                  )
-                    .filter(([id]) => id !== "fill" || fillAllowed)
-                    .map(([id, label, key, icon]) => (
-                    <button
-                      key={id}
-                      type="button"
-                      role="radio"
-                      aria-checked={tool === id}
-                      aria-label={label}
-                      title={`${label} (${key})`}
-                      onClick={() => setTool(id)}
-                      className={`grid h-9 w-9 place-items-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 @lg:h-10 @lg:w-10 ${tool === id ? "bg-indigo-600 text-white shadow-sm" : "text-body hover:bg-surface hover:text-ink"}`}
-                    >
-                      {icon}
-                    </button>
-                  ))}
-                </div>
-                <div className="hidden @lg:block">{sizePicker}</div>
-                <RoundTool label={`${t("paint.undo")} (⌘Z)`} onClick={undo} disabled={historyRef.current.length === 0}>
-                  <Undo2 className="h-[18px] w-[18px]" />
-                </RoundTool>
-                <span className="hidden @4xl:inline-flex">
-                  <RoundTool label={t("paint.clear")} onClick={clearAll} disabled={!painted}>
-                    <RotateCcw className="h-[18px] w-[18px]" />
-                  </RoundTool>
-                </span>
-                <span className="@4xl:hidden">
-                  <RoundTool label={t("paint.more")} onClick={() => setSheet(true)}>
-                    <MoreHorizontal className="h-[18px] w-[18px]" />
-                  </RoundTool>
-                </span>
-                <span className="min-w-0 flex-1 @lg:hidden" />
-                <UIButton
-                  icon={<Check />}
-                  onClick={() => finish()}
-                  disabled={!painted}
-                  className={`shrink-0 @lg:min-w-36 ${steps.length > 0 && done.size === steps.length ? "ring-4 ring-emerald-300 motion-safe:animate-pulse dark:ring-emerald-700" : ""}`}
-                >
-                  <span className="@lg:hidden">{t("paint.finish")}</span>
-                  <span className="hidden @lg:inline">{t("paint.imDone")}</span>
-                </UIButton>
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* A computer's side panel: every step, and the two switches */}
-        <aside className="hidden min-w-0 flex-col gap-3 @4xl:flex">
-          <div className="flex flex-col gap-3 rounded-3xl bg-surface p-4 ring-1 ring-line">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-ink">{t("paint.steps")}</h2>
-              <span className="text-xs text-muted">{t("paint.doneOf", { done: done.size, total: steps.length })}</span>
-            </div>
-            {stepChips(false)}
-            <p className="text-xs text-muted">{t("paint.anyOrder")}</p>
-          </div>
-          {switches}
-          <p className="px-1 text-xs text-muted">{t("paint.shortcuts")}</p>
-        </aside>
-      </div>
-
-      {/* More, on a phone or tablet: what the bar has no room for */}
+              </Crayons>
+            }
+            tool={tool}
+            fill={fillAllowed}
+            onTool={setTool}
+            sizes={sizePicker}
+            canUndo={historyRef.current.length > 0}
+            onUndo={undo}
+            onMore={() => setSheet(true)}
+            done={{ label: t("paint.imDone"), disabled: !painted, ready: steps.length > 0 && done.size === steps.length, onClick: () => finish() }}
+          />
+        )
+      }
+    >
+      {/* What the tray has no room for */}
       <UIModal isOpen={sheet} onClose={() => setSheet(false)} title={t("paint.more")} tone="plain">
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
@@ -1305,7 +1219,7 @@ export function ColorPlayer({ item, onExit, sandbox = false, source, place, onGo
           </UIButton>
         </div>
       </UIModal>
-    </div>
+    </DrawStage>
   );
 }
 
@@ -1318,24 +1232,8 @@ function isPhone(): boolean {
   }
 }
 
-/** A small round icon button for the tool bar: 36px on a phone, 40px larger. */
-function RoundTool({ label, disabled, onClick, children }: { label: string; disabled?: boolean; onClick(): void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-      disabled={disabled}
-      className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface text-body ring-1 ring-line transition hover:text-ink hover:ring-indigo-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-40 @lg:h-10 @lg:w-10"
-    >
-      {children}
-    </button>
-  );
-}
-
 /** How the painting went: the accuracy, its three parts, and where to go next. */
-function ResultCard({ result, kept, onSave, onKeep, onNext, onAgain, onBack, onHome }: { result: PaintScore; kept: boolean | null; onSave(): Promise<boolean>; onKeep(): void; onNext?(): void; onAgain(): void; onBack?(): void; onHome?(): void }) {
+function ResultCard({ coins, young, result, kept, onSave, onKeep, onNext, onAgain, onBack, onHome }: { coins:number; young: boolean; result: PaintScore; kept: boolean | null; onSave(): Promise<boolean>; onKeep(): void; onNext?(): void; onAgain(): void; onBack?(): void; onHome?(): void }) {
   const { t } = useT();
   const [saved, setSaved] = useState<"idle" | "saving" | "saved" | "failed">("idle");
   // In their own colours, colour was the child's to choose: it is not a part of the score.
@@ -1353,11 +1251,11 @@ function ResultCard({ result, kept, onSave, onKeep, onNext, onAgain, onBack, onH
   return (
     <div ref={ref} role="status" className="flex w-full max-w-xl flex-col gap-4 rounded-3xl bg-surface p-5 ring-1 ring-line motion-safe:animate-[trace-pop_220ms_ease-out]">
       <div className="flex items-center gap-4">
-        <div className="relative grid h-20 w-20 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(#4f46e5 ${result.accuracy * 3.6}deg, var(--color-line, #e5e7eb) 0)` }}>
+        {young ? <MyKodaBody size={80}/> : <div className="relative grid h-20 w-20 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(#4f46e5 ${result.accuracy * 3.6}deg, var(--color-line, #e5e7eb) 0)` }}>
           <span className="grid h-16 w-16 place-items-center rounded-full bg-surface text-xl font-bold tabular-nums text-ink">{result.accuracy}%</span>
-        </div>
+        </div>}
         <div className="flex min-w-0 flex-col gap-1">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted">{t("paint.accuracy")}</p>
+          {!young && <p className="text-xs font-semibold uppercase tracking-wider text-muted">{t("paint.accuracy")}</p>}
           <h2 className="text-xl font-bold text-ink">{t(`paint.result.${headline}`)}</h2>
           <div className="flex items-center gap-1" aria-label={t("paint.stars", { n: result.stars })}>
             {[1, 2, 3].map((n) => (
@@ -1366,7 +1264,7 @@ function ResultCard({ result, kept, onSave, onKeep, onNext, onAgain, onBack, onH
           </div>
         </div>
       </div>
-      <ul className="flex flex-col gap-2.5">
+      {!young && <ul className="flex flex-col gap-2.5">
         {parts.map((p) => (
           <li key={p.key} className="flex flex-col gap-1">
             <span className="flex justify-between text-sm">
@@ -1376,7 +1274,8 @@ function ResultCard({ result, kept, onSave, onKeep, onNext, onAgain, onBack, onH
             <UIProgressBar value={Math.round(p.value * 100)} max={100} size="sm" tone={p.value >= 0.85 ? "emerald" : "primary"} label={t(`paint.part.${p.key}`)} />
           </li>
         ))}
-      </ul>
+      </ul>}
+      {coins>0 && <p className="flex items-center gap-2 font-bold text-ink"><UIRewardIcon kind="coins" size={22}/>{t("round.coinsEarned")} +{coins}</p>}
       {result.ownColours && (
         <p className="flex items-center gap-2 text-sm text-body">
           <Palette className="h-4 w-4 text-indigo-600 dark:text-indigo-300" />

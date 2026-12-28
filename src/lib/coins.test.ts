@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("./deploymentRules", () => ({ saveDeploymentRule: vi.fn(async () => undefined) }));
 
 import { saveDeploymentRule } from "./deploymentRules";
-import { COINS_DEFAULTS, CoinsAPI, bookCoins, roundCoins, sanitiseCoins, simulateDay } from "./coins";
+import { COINS_DEFAULTS, CoinsAPI, bookCoins, roundCoins, roundShare, sanitiseCoins, simulateDay } from "./coins";
 
 describe("the coin rule", () => {
   beforeEach(() => {
@@ -54,6 +54,14 @@ describe("what learning pays", () => {
     expect(roundCoins(3, "at", c, shares)).toBe(10);
     expect(roundCoins(2, "at", c, shares)).toBe(7);
     expect(roundCoins(1, "at", c, shares)).toBe(4);
+  });
+
+  it("pays a picture by how much there is to draw or colour", () => {
+    const pays = (activity: string, parts?: number) => Math.round(10 * roundShare("koda-trace", activity, parts));
+    expect([3, 5, 7].map((parts) => pays("drawing", parts))).toEqual([8, 10, 13]);
+    expect([3, 5, 7].map((parts) => pays("color", parts))).toEqual([4, 5, 7]);
+    // Letters and lessons have no parts to count: a whole round.
+    expect(pays("writing")).toBe(10);
   });
 
   it("halves a round below grade and adds half again for a stretch", () => {

@@ -120,8 +120,10 @@ export interface TraceItem {
   look?: TraceLook;
   /** Traced, then coloured: once the child can draw it, they colour it in (the `paint` steps) to finish it. Absent = tracing only. */
   colorAfter?: boolean;
-  /** "parts": the picture is built part by part — each part appears in its turn, the parts before it already drawn. Absent = the whole picture at once. */
-  flow?: "parts";
+  /** "guided": see `guided`. "parts": the picture is built part by part — each part appears in its turn, the parts before it already drawn. Absent = the whole picture at once. */
+  flow?: "parts" | "guided";
+  /** "guided": a drawing lesson (see art/): watch, trace, practise, then colour. Its words in each language, one `say` per stroke. */
+  guided?: { title: Record<string, string>; say: Record<string, string>[]; ages: readonly [number, number] };
 }
 
 /** A cleaner slate for busy drawings. Only what is drawn changes; scoring stays the same. */

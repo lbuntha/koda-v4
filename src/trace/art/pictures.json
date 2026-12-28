@@ -1,0 +1,55 @@
+[
+  {"id":"house","title":{"en":"Little house","km":"ផ្ទះតូច"},"ages":[4,6],"parts":[
+    {"color":"yellow","shape":{"rect":[200,420,600,440]},"say":{"en":"Draw a rectangle for the walls.","km":"គូរចតុកោណកែងសម្រាប់ជញ្ជាំង។"}},
+    {"color":"red","shape":{"points":[[100,420],[500,100],[900,420]]},"say":{"en":"Draw a triangle for the roof.","km":"គូរត្រីកោណសម្រាប់ដំបូល។"}},
+    {"color":"blue","shape":{"rect":[410,615,180,245]},"say":{"en":"Add a little rectangle for the door.","km":"គូរចតុកោណកែងតូចធ្វើជាទ្វារ។"}},
+    {"color":"sky","shape":{"oval":[315,540,65,65]},"say":{"en":"Draw a round window.","km":"គូរបង្អួចរាងមូល។"}}]},
+  {"id":"boat","title":{"en":"River boat","km":"ទូក"},"ages":[4,6],"parts":[
+    {"color":"brown","shape":{"points":[[90,560],[910,560],[740,800],[260,800]]},"say":{"en":"Draw the bottom of the boat.","km":"គូរតួទូក។"}},
+    {"color":"peach","shape":{"rect":[330,390,340,170]},"say":{"en":"Draw a rectangle for the cabin.","km":"គូរចតុកោណកែងធ្វើជាបន្ទប់ទូក។"}},
+    {"color":"green","shape":{"curve":[[270,390,0,0,0,-170],[730,390,0,-170,0,0]]},"say":{"en":"Draw a round roof on top.","km":"គូរដំបូលកោងនៅខាងលើ។"}},
+    {"color":"orange","shape":{"oval":[830,190,85,85]},"say":{"en":"Draw a circle for the sun.","km":"គូររង្វង់ធ្វើជាព្រះអាទិត្យ។"}}]},
+  {"id":"fish","title":{"en":"Bubble fish","km":"ត្រីតូច"},"ages":[4,6],"parts":[
+    {"color":"orange","shape":{"oval":[420,510,295,208]},"say":{"en":"Start with a big oval for the fish.","km":"គូររាងពងក្រពើធំធ្វើជាខ្លួនត្រី។"}},
+    {"color":"yellow","shape":{"points":[[715,510],[910,340],[910,680]]},"say":{"en":"Add a triangle for the tail.","km":"គូរត្រីកោណធ្វើជាកន្ទុយ។"}},
+    {"color":"blue","shape":{"oval":[275,465,53,53]},"say":{"en":"Add a small circle for the eye.","km":"គូររង្វង់តូចធ្វើជាភ្នែក។"}},
+    {"color":"red","shape":{"points":[[400,540],[545,482],[545,610]]},"say":{"en":"Draw a little triangle for the fin.","km":"គូរត្រីកោណតូចធ្វើជាព្រុយ។"}},
+    {"color":"sky","shape":{"oval":[170,226,65,65]},"say":{"en":"Draw a bubble above the fish.","km":"គូរពពុះលើត្រី។"}}]},
+  {"id":"rocket","title":{"en":"Rocket","km":"រ៉ុក្កែត"},"ages":[7,9],"parts":[
+    {"color":"sky","shape":{"rect":[325,335,350,395]},"say":{"en":"Draw a tall rectangle for the rocket.","km":"គូរចតុកោណកែងខ្ពស់ធ្វើជាតួរ៉ុក្កែត។"}},
+    {"color":"red","shape":{"points":[[325,335],[500,70],[675,335]]},"say":{"en":"Add a triangle on top.","km":"បន្ថែមត្រីកោណនៅខាងលើ។"}},
+    {"color":"blue","shape":{"oval":[500,480,93,93]},"say":{"en":"Draw a circle for the window.","km":"គូររង្វង់ធ្វើជាបង្អួច។"}},
+    {"color":"purple","shape":{"points":[[325,525],[165,800],[325,730]]},"say":{"en":"Draw a triangle for one wing.","km":"គូរត្រីកោណធ្វើជាស្លាបម្ខាង។"}},
+    {"color":"purple","shape":{"points":[[675,525],[835,800],[675,730]]},"say":{"en":"Add the other wing.","km":"បន្ថែមស្លាបម្ខាងទៀត។"}},
+    {"color":"orange","shape":{"points":[[400,730],[500,940],[600,730]]},"say":{"en":"Draw a flame under the rocket.","km":"គូរអណ្ដាតភ្លើងក្រោមរ៉ុក្កែត។"}}]},
+  {"id":"stilt-house","title":{"en":"House on stilts","km":"ផ្ទះឈើ"},"ages":[7,9],"parts":[
+    {"color":"brown","shape":{"rect":[210,390,580,230]},"say":{"en":"Draw a wide rectangle for the house.","km":"គូរចតុកោណកែងធំធ្វើជាតួផ្ទះ។"}},
+    {"color":"red","shape":{"points":[[110,390],[310,130],[690,130],[890,390]]},"say":{"en":"Draw the big roof.","km":"គូរដំបូលធំ។"}},
+    {"color":"gray","shape":{"rect":[245,620,100,270]},"say":{"en":"Draw a tall post on one side.","km":"គូរសសរខ្ពស់មួយនៅម្ខាង។"}},
+    {"color":"gray","shape":{"rect":[655,620,100,270]},"say":{"en":"Draw a post on the other side.","km":"គូរសសរមួយទៀតនៅម្ខាងទៀត។"}},
+    {"color":"orange","shape":{"points":[[440,620],[560,620],[610,890],[490,890]]},"say":{"en":"Draw the steps going down.","km":"គូរជណ្ដើរចុះក្រោម។"}},
+    {"color":"sky","shape":{"rect":[290,455,120,105]},"say":{"en":"Add a window.","km":"បន្ថែមបង្អួចមួយ។"}}]},
+  {"id":"lotus","title":{"en":"Lotus flower","km":"ផ្កាឈូក"},"ages":[7,9],"parts":[
+    {"color":"green","shape":{"oval":[500,775,370,95]},"say":{"en":"Draw a wide oval for the leaf.","km":"គូររាងពងក្រពើវែងធ្វើជាស្លឹក។"}},
+    {"color":"pink","shape":{"curve":[[480,740,60,-140,-190,-10],[120,500,70,200,170,-20]]},"say":{"en":"Draw a petal leaning far to one side.","km":"គូរត្របកផ្កាទ្រេតទៅម្ខាង។"}},
+    {"color":"pink","shape":{"curve":[[520,740,-60,-140,190,-10],[880,500,-70,200,-170,-20]]},"say":{"en":"Draw the same petal on the other side.","km":"គូរត្របកដូចគ្នានៅម្ខាងទៀត។"}},
+    {"color":"red","shape":{"curve":[[485,740,90,-190,-210,-90],[270,270,-90,170,150,90]]},"say":{"en":"Draw a tall petal beside it.","km":"គូរត្របកខ្ពស់មួយនៅក្បែរនោះ។"}},
+    {"color":"red","shape":{"curve":[[515,740,-90,-190,210,-90],[730,270,90,170,-150,90]]},"say":{"en":"Draw another tall petal.","km":"គូរត្របកខ្ពស់មួយទៀត។"}},
+    {"color":"pink","shape":{"curve":[[500,745,190,-150,-190,-150],[500,170,-110,150,110,150]]},"say":{"en":"Draw the big petal in the middle.","km":"គូរត្របកធំនៅកណ្ដាល។"}}]},
+  {"id":"elephant","title":{"en":"Elephant","km":"ដំរី"},"ages":[10,12],"parts":[
+    {"color":"gray","shape":{"rect":[470,580,115,290]},"say":{"en":"Draw the front leg.","km":"គូរជើងមុខ។"}},
+    {"color":"gray","shape":{"rect":[725,580,115,290]},"say":{"en":"Draw the back leg.","km":"គូរជើងក្រោយ។"}},
+    {"color":"gray","shape":{"oval":[640,480,270,195]},"say":{"en":"Draw a big oval for the body.","km":"គូររាងពងក្រពើធំធ្វើជាខ្លួនដំរី។"}},
+    {"color":"gray","shape":{"curve":[[170,430,0,0,-10,130],[95,760,-10,-120,40,40],[210,745,-40,40,-20,-120],[300,520,-60,60,0,0]]},"say":{"en":"Draw the long trunk.","km":"គូរប្រមោយវែង។"}},
+    {"color":"gray","shape":{"oval":[300,390,165,165]},"say":{"en":"Draw a circle for the head.","km":"គូររង្វង់ធ្វើជាក្បាល។"}},
+    {"color":"pink","shape":{"oval":[410,400,85,125]},"say":{"en":"Draw a big ear.","km":"គូរត្រចៀកធំ។"}},
+    {"color":"black","shape":{"oval":[235,350,34,34]},"say":{"en":"Add a small eye.","km":"បន្ថែមភ្នែកតូច។"}}]},
+  {"id":"tuktuk","title":{"en":"Tuk-tuk","km":"តុកតុក"},"ages":[10,12],"parts":[
+    {"color":"green","shape":{"points":[[130,560],[260,420],[880,420],[880,730],[130,730]]},"say":{"en":"Draw the body of the tuk-tuk.","km":"គូរតួតុកតុក។"}},
+    {"color":"red","shape":{"curve":[[240,220,0,0,30,-110],[900,220,-30,-110,0,0]]},"say":{"en":"Draw a curved roof above.","km":"គូរដំបូលកោងនៅខាងលើ។"}},
+    {"color":"gray","shape":{"rect":[285,220,90,200]},"say":{"en":"Join the roof with a front bar.","km":"គូរបង្គោលមុខភ្ជាប់ដំបូល។"}},
+    {"color":"gray","shape":{"rect":[770,220,90,200]},"say":{"en":"Add a bar at the back.","km":"បន្ថែមបង្គោលនៅខាងក្រោយ។"}},
+    {"color":"orange","shape":{"rect":[480,490,250,140]},"say":{"en":"Draw the seat.","km":"គូរកៅអី។"}},
+    {"color":"black","shape":{"oval":[270,750,95,95]},"say":{"en":"Draw the front wheel.","km":"គូរកង់មុខ។"}},
+    {"color":"black","shape":{"oval":[730,750,95,95]},"say":{"en":"Draw the back wheel.","km":"គូរកង់ក្រោយ។"}}]}
+]

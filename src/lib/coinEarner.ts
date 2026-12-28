@@ -86,7 +86,7 @@ export function payFor(
     const st = Math.min(3, stars) as 1 | 2 | 3;
     // A lesson already mastered pays like an easy one.
     const fit = mastered ? "below" : gradeFit(e.ageBand, grade);
-    return { kind: "round", coins: Math.round(roundCoins(st, fit, c, s) * roundShare(e.skillId, e.activityId)), fit, stars: st, ref };
+    return { kind: "round", coins: Math.round(roundCoins(st, fit, c, s) * roundShare(e.skillId, e.activityId, e.parts)), fit, stars: st, ref };
   }
   if (e.type === "reading_finished") {
     return { kind: "book", coins: bookCoins(e.pageCount, c), ref: e.readId };
