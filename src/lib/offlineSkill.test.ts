@@ -12,6 +12,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const clipUrls = vi.hoisted(() => ({ current: [] as string[] }));
 vi.mock("./voiceClips", () => ({ clipUrlsFor: () => clipUrls.current }));
+/* Lines recorded in Studio load on their own (skillVoice.test.ts); here only the shipped clips count. */
+vi.mock("./skillVoice", () => ({ loadSkillVoice: async () => ({ total: 0, ready: 0 }) }));
 
 const load = async () => import("./offlineSkill");
 
