@@ -1,11 +1,12 @@
 import { UIButton, UIMenu, UIMenuItem, UIModal, UIProgressBar } from "../../components/ui";
-import { HOME, homeCount, isDone, puzzleFor, type Look, type Puzzle } from "./internal/tricks";
-import { piecesPercent, routePercent, tidy } from "./internal/progress";
-import { TrickBox, partLabel } from "./TrickBox";
+import { HOME, PURPLE, WHITE, flipView, goalCount, isDone, isFlipped, puzzleFor, type Goal, type Look, type Puzzle } from "./internal/tricks";
+import { piecesPercent, routePercent, follow } from "./internal/progress";
+import { stageOf } from "./internal/layers";
+import { TrickBox, TrickCard } from "./TrickBox";
 import { describeMove } from "./internal/notation";
 import { tCube } from "./internal/i18n";
 import { Machine } from "./Machine";
-import { Bot, CircleHelp, Lightbulb, MoreHorizontal, RotateCcw, RotateCw, Undo2, X } from "lucide-react";
+import { BookOpen, Bot, CircleHelp, FlipVertical2, Lightbulb, MoreHorizontal, RotateCcw, RotateCw, Undo2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { ActivityProps, KodaSDK } from "../types";
 import { SkillRound, useSkillRound, isPractice, composeHints, guideSetup, useGuide, playCopy, TOGETHER_RING } from "../kit";
@@ -19,6 +20,8 @@ const views = [
   { pitch: 65, yaw: -20 }, { pitch: -65, yaw: -20 },
   { pitch: -18, yaw: -20 }, { pitch: -18, yaw: 160 },
 ];
+/** Turn to a face, keeping the cube the way up it is. Upside down, left and right, top and bottom change places. */
+const viewOf = (i: number, flipped: boolean) => flipped ? flipView(views[[1, 0, WHITE-1, PURPLE-1, 4, 5][i]]) : views[i];
 const rotations = ["Y(90deg)", "Y(-90deg)", "X(-90deg)", "X(90deg)", "Y(0deg)", "Y(180deg)"];
 
 export function CubePlay({ params, koda, lesson, onComplete }: ActivityProps<Setup & { question?: Setup }>) {
@@ -45,12 +48,11 @@ export function CubePlay({ params, koda, lesson, onComplete }: ActivityProps<Set
   });
   const { puzzle, prompt = "" } = round.question as typeof round.question & { puzzle: Puzzle };
   const plan = puzzle.solution;
-  const path = tidy(history);
-  const aligned = path.every((move,i) => move === plan[i]);
-  const next = aligned ? plan[path.length] : undefined;
+  const { at, off } = follow(plan, history);
+  const aligned = !off.length;
+  const next = aligned ? plan[at] : undefined;
   // First with the whole trick, then with its picture clue, then alone.
-  const show = practice ? "none" : guided || round.index === 1 ? "full" : round.index === 2 ? "parts" : "none";
-  const step = next && partLabel(puzzle, path.length);
+  const show = practice ? "none" : guided || round.index === 1 || puzzle.isNew ? "full" : round.index === 2 ? "parts" : "none";
   const hints = practice ? [] : composeHints(copy.kidTip ?? tCube("hint.match"),
     aligned ? tCube("hint.centre") : tCube("hint.undo"),
     next ? tCube("hint.try", { move: describeMove(next) }) : tCube("hint.reset"));
@@ -70,19 +72,20 @@ export function CubePlay({ params, koda, lesson, onComplete }: ActivityProps<Set
       void koda.speech.say(copy.audioPrompt ?? prompt,{rate:koda.config.get("speechRate",1)});
     }}>
     <div className={show !== "none" || puzzle.showMix ? "cube-with-trick" : undefined}>
-    <TrickBox puzzle={puzzle} tip={copy.kidTip} show={show} done={path.length} aligned={aligned}/>
+    <TrickBox puzzle={puzzle} tip={copy.kidTip} show={show} done={at} aligned={aligned}/>
     <Board
       guideLabel={practice ? undefined : tCube(guided ? "guide.hide" : "guide.show")}
       toggleGuide={() => {
         if (!guided) round.useSupport("walkthrough",1);
         setGuided(!guided);
       }}
-      cue={guided && !practice ? next ? [tCube("guide.step", { n: path.length+1, total: plan.length, move: describeMove(next) }), step].filter(Boolean).join(" · ") :
+      cue={guided && !practice ? next ? tCube("guide.step", { n: at+1, total: plan.length, move: describeMove(next) }) :
         round.feedback ? tCube("guide.done") : tCube("guide.detour") : undefined}
-      percent={practice ? undefined : routePercent(puzzle.moves, plan, history, puzzle.goalPieces)}
+      percent={practice ? undefined : routePercent(puzzle.moves, plan, history, puzzle.goal)}
       nextMove={guided && !practice ? next : undefined}
-      look={show === "none" ? undefined : puzzle.look} goal={puzzle.goal} goalPieces={puzzle.goalPieces} from={puzzle.view}
+      look={show === "none" ? undefined : puzzle.look} goal={puzzle.goal} from={puzzle.view}
       demo={practice ? "practice" : undefined} key={round.question.id} moves={puzzle.moves} locked={!!round.feedback} koda={koda}
+      onCard={practice || puzzle.parts.length === 0 ? undefined : () => round.useSupport("walkthrough",1)}
       onHistory={h => { note(h); guide.moved(); }} onOverlay={setOverlay}
       finish={() => {
         // The trick stays as it was while the praise is up; the next question clears it.
@@ -131,6 +134,8 @@ interface BoardProps {
   koda?: KodaSDK;
   onHistory?(moves: number[]): void;
   onOverlay?(open: boolean): void;
+  /** Offers the trick card in the menu; told when it opens. */
+  onCard?(): void;
   guideLabel?: string;
   toggleGuide?(): void;
   cue?: string;
@@ -139,28 +144,31 @@ interface BoardProps {
   /** Tiles to look for: the piece this trick moves. */
   look?: number[];
   /** Tiles that must be home to finish. Without it, all six faces. */
-  goal?: number[];
-  goalPieces?: number[][];
+  goal?: Goal;
   /** Where the child stands. Turns then keep this view, so the piece stays in sight. */
   from?: Look;
   /** The guided turn: its colour glows first, then its arrow. */
   nextMove?: number;
 }
 
-export function Board({ moves, locked, finish, demo, playback, koda, onHistory, onOverlay, guideLabel, toggleGuide, cue, nextMove, look, goal, goalPieces, from, percent }: BoardProps) {
+export function Board({ moves, locked, finish, demo, playback, koda, onHistory, onOverlay, guideLabel, toggleGuide, cue, nextMove, look, goal, from, percent, onCard }: BoardProps) {
   const home = from ?? HOME;
   const [machine, showMachine] = useState(false);
   const [help, showHelp] = useState(false);
+  const [card, showCard] = useState(false);
   const watching = demo === "watch" || demo === "solved" || demo === "machine";
   const [initial] = useState(() => moves.reduce(turn, solved));
   const [current, setCube] = useState(initial);
   const cube = demo === "solved" ? solved : playback ? playback.reduce(turn, initial) : current;
   const [history, updateHistory] = useState<number[]>([]);
   function setHistory(h: number[]) { updateHistory(h); onHistory?.(h); }
-  useEffect(() => { onOverlay?.(help || machine); },[help,machine,onOverlay]);
+  useEffect(() => { onOverlay?.(help || machine || card); },[help,machine,card,onOverlay]);
   const [selected, select] = useState(5);
   const [view, setView] = useState<Look>(home);
   const [orbiting, setOrbiting] = useState(false);
+  // A guide that walks around the cube takes the child along.
+  useEffect(() => { if (from) setView(from); }, [from]);
+  const flipped = isFlipped(view);
   // Dot products of the rotated face normals with a fixed upper-left light.
   const pitch = view.pitch * Math.PI/180;
   const yaw = view.yaw * Math.PI/180;
@@ -211,7 +219,9 @@ export function Board({ moves, locked, finish, demo, playback, koda, onHistory, 
         if (move) { drag.current = null; twist(move); }
       } else {
         setOrbiting(true);
-        setView({ pitch: Math.max(-85, Math.min(85, d.start.pitch-dy*.6)), yaw: d.start.yaw+dx*.6 });
+        // Upside down, the cube still follows the finger.
+        const over = isFlipped(d.start) ? 180 : 0;
+        setView({ pitch: Math.max(over-85, Math.min(over+85, d.start.pitch-dy*.6)), yaw: d.start.yaw+dx*(over ? -.6 : .6) });
       }
     }} onPointerUp={e => {
       const d = drag.current;
@@ -220,7 +230,7 @@ export function Board({ moves, locked, finish, demo, playback, koda, onHistory, 
       drag.current = null;
       setOrbiting(false);
     }} onLostPointerCapture={e => { if (drag.current?.id === e.pointerId) { drag.current = null; setOrbiting(false); } }}>
-      <div className="cube-model" data-orbiting={orbiting} style={{transform: `perspective(calc(var(--tile) * 16)) rotateX(${view.pitch}deg) rotateY(${view.yaw}deg)`}}>
+      <div className="cube-model" data-orbiting={orbiting} data-flipped={flipped} style={{transform: `perspective(calc(var(--tile) * 16)) rotateX(${view.pitch}deg) rotateY(${view.yaw}deg)`}}>
         {rotations.map(rotation => <div key={rotation} aria-hidden="true" className="cube-core"
           style={{ transform: `rotate${rotation} translateZ(calc(var(--tile) * 1.48))` }}/>)}
         {cube.map(({position:p, colour}, i) => {
@@ -232,7 +242,7 @@ export function Board({ moves, locked, finish, demo, playback, koda, onHistory, 
             backgroundColor: colours[colour], outline: i%9===4 && f+1===selected ? "3px solid #172554" : undefined,
             animationName: moving ? "cube-turn" : undefined,
             ...{"--shade": Math.max(0, .19 - .21 * lighting[axis(f+1)] * side(f+1)), "--from": moving ? `${"xyz"[axis(m)]} ${-90*side(m)*Math.sign(m)}deg` : "none"},
-          }}>{i%9===4 && tCube(`letters.${names[colour]}`)}</div>;
+          }}>{i%9===4 && <b>{tCube(`letters.${names[colour]}`)}</b>}</div>;
         })}
       </div>
       <div className="cube-status">
@@ -241,7 +251,7 @@ export function Board({ moves, locked, finish, demo, playback, koda, onHistory, 
             <strong>{tCube("progress.percent", { n: progress })}</strong>
             <UIProgressBar className="flex-1" size="sm" onColor value={progress} max={100} label={tCube("progress.label")}/>
           </div>}
-          <p aria-live="polite">{cue ?? <>{goalPieces ? tCube("pieces", { count: homeCount(cube, goalPieces), total: goalPieces.length }) : tCube("faces", { count })}{!watching && <> · {tCube("turns", { count: history.length })}</>}</>}</p>
+          <p aria-live="polite">{cue ?? <>{goal ? tCube(goal.up ? "purpleUp" : "pieces", { count: goalCount(cube, goal), total: goal.count.length }) : tCube("faces", { count })}{!watching && <> · {tCube("turns", { count: history.length })}</>}</>}</p>
         </div>
         {guideLabel && <button type="button" aria-label={guideLabel}
           onPointerDown={e => e.stopPropagation()} onClick={toggleGuide} disabled={locked}>
@@ -257,19 +267,24 @@ export function Board({ moves, locked, finish, demo, playback, koda, onHistory, 
           <UIMenuItem icon={<CircleHelp size={18}/>} onSelect={pick(() => showHelp(true))}>{tCube("tutorial.title")}</UIMenuItem>
           {(!koda || koda.config.isEnabled("machine_demo",true)) &&
             <UIMenuItem icon={<Bot size={18}/>} onSelect={pick(() => showMachine(true))}>{tCube("machine.title")}</UIMenuItem>}
+          {onCard && <UIMenuItem icon={<BookOpen size={18}/>} onSelect={pick(() => { onCard(); showCard(true); })}>{tCube("card.title")}</UIMenuItem>}
           <UIMenuItem icon={<RotateCcw size={18}/>} disabled={!history.length} onSelect={pick(startOver)}>{tCube("reset")}</UIMenuItem>
         </>;
       }}
     </UIMenu></div>}
+    {demo === "challenge" && <div className="cube-more">
+      <button type="button" aria-label={tCube("flip")} aria-haspopup="false" disabled={locked} onClick={() => setView(flipView(view))}><FlipVertical2 size={20}/></button>
+    </div>}
     </div>
     {machine && <Machine close={() => showMachine(false)}/>}
+    {card && <TrickCard stage={stageOf(cube)} close={() => showCard(false)}/>}
     {help && <Tutorial koda={koda} close={() => showHelp(false)}/>}
     {!watching && <>
     <div className="cube-controls">
     <div className="cube-palette grid grid-cols-6 gap-1">
       {names.map((name,i) => <button type="button" key={name} aria-pressed={selected===i+1} disabled={locked}
         className={nextFace === i+1 && selected !== nextFace ? TOGETHER_RING : ""}
-        style={{background: colours[i]}} onClick={() => { select(i+1); setView(from ?? views[i]); }}>{tCube(`colours.${name}`)}</button>)}
+        style={{background: colours[i]}} onClick={() => { select(i+1); setView(from ?? viewOf(i, flipped)); }}>{tCube(`colours.${name}`)}</button>)}
     </div>
     <div className="cube-actions mt-2 flex justify-center gap-2">
       <UIButton size="sm" type="button" disabled={locked} className={arrowGlow(-selected)} aria-label={describeMove(-selected)} onClick={() => twist(-selected)}><RotateCcw size={22}/></UIButton>

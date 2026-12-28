@@ -1,10 +1,16 @@
 import { UIButton } from "../../../components/ui";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SkillRound, useSkillRound, playCopy } from "../../kit";
 import type { ActivityProps } from "../../types";
 import { Board } from "../CubePlay";
 import { Machine } from "../Machine";
 import { machinePuzzle } from "../solver";
+import { solved, turn } from "../cube";
+import { solveByLayers, stageOf } from "../internal/layers";
+import { follow } from "../internal/progress";
+import { STAGES } from "../internal/tricks";
+import { stageCopy } from "../internal/stages";
+import { TrickBox, TrickCard } from "../TrickBox";
 import { useSolution } from "../internal/useSolution";
 import { describeMove, showSeconds } from "../internal/notation";
 import { tCube } from "../internal/i18n";
@@ -45,11 +51,16 @@ function Attempt({moves,mode,koda,event,pace,locked,helped,complete}: {
   const [history,saveMoves] = useState<number[]>([]);
   const [help,setHelp] = useState<number[]>();
   const [guideFrom, setGuideFrom] = useState<number[] | null>(null);
-  const guide = useSolution(guideFrom);
-  const unchanged = guideFrom?.every((m,i) => i < moves.length || history[i-moves.length] === m);
-  const offset = moves.length + history.length - (guideFrom?.length ?? 0);
-  const aligned = guideFrom && unchanged && guide && history.slice(guideFrom.length-moves.length).every((m,i) => guide.path[i] === m);
-  const hint = aligned && guide ? guide.path[offset] : undefined;
+  const [card, setCard] = useState(false);
+  // The guide solves with the tricks of the lessons, not the machine's shortest answer, so it can say why.
+  const steps = useMemo(() => guideFrom && solveByLayers(guideFrom.reduce(turn, solved)), [guideFrom]);
+  const route = useMemo(() => steps?.flatMap(({ solution }, i) => solution.map((move, at) => ({ move, at, step: i }))), [steps]);
+  const asked = (guideFrom?.length ?? 0) - moves.length;
+  const kept = guideFrom && route && history.length >= asked && guideFrom.slice(moves.length).every((m,i) => history[i] === m);
+  const on = kept ? follow(route.map((r) => r.move), history.slice(asked)) : undefined;
+  const now = on && !on.off.length ? route?.[on.at] : undefined;
+  const hint = now?.move;
+  const trick = now && steps ? steps[now.step] : undefined;
   const [best] = useState(() => koda.personalBests?.read(event));
   const path = answer?.path ?? [];
   const step = Math.min(path.length, Math.floor(elapsed/pace));
@@ -86,18 +97,24 @@ function Attempt({moves,mode,koda,event,pace,locked,helped,complete}: {
           start === undefined ? tCube("clock.perTurn", { time: showSeconds(pace) }) : describeMove(path[step]) })}</p>
       </>}
     </div>}
-    {guideFrom && !locked && <p aria-live="polite" className="mb-2 rounded-xl bg-surface-muted p-2 text-sm font-bold text-ink">
-      {guide === undefined ? tCube("guide.finding") : guide === null ? tCube("guide.failed") :
-        hint ? tCube("guide.step", { n: offset+1, total: guide.path.length, move: describeMove(hint) }) : tCube("guide.lost")}
-    </p>}
+    <div className={guideFrom ? "cube-with-trick" : undefined}>
+    {guideFrom && !locked && (now && trick
+      ? <TrickBox puzzle={trick} title={tCube("card.step", { n: trick.stage+1, total: STAGES.length, name: stageCopy(trick.stage).title })}
+          show="full" done={now.at} aligned/>
+      : <p aria-live="polite" className="cube-trick">{tCube("guide.lost")}</p>)}
     <Board demo="challenge" moves={moves} locked={locked || (!free && start === undefined)}
-      koda={koda} nextMove={hint} finish={finish} onHistory={saveMoves}/>
-    {free && koda.config.isEnabled("machine_demo",true) && <div className="cube-clock mt-2 flex justify-center gap-2">
+      koda={koda} nextMove={hint} from={trick?.view}
+      cue={now && trick ? describeMove(now.move) : undefined}
+      finish={finish} onHistory={saveMoves}/>
+    </div>
+    {free && <div className="cube-clock mt-2 flex justify-center gap-2">
       <UIButton size="sm" type="button" disabled={locked} onClick={() => { if (!hint) helped(); setGuideFrom(hint ? null : [...moves,...history]); }}>
         {tCube(hint ? "guide.hide" : guideFrom ? "guide.fresh" : "guide.show")}
       </UIButton>
-      <UIButton size="sm" variant="secondary" type="button" disabled={locked} onClick={() => { helped(); setHelp([...moves,...history]); }}>{tCube("machine.watch")}</UIButton>
+      <UIButton size="sm" variant="secondary" type="button" disabled={locked} onClick={() => { helped(); setCard(true); }}>{tCube("card.title")}</UIButton>
+      {koda.config.isEnabled("machine_demo",true) && <UIButton size="sm" variant="secondary" type="button" disabled={locked} onClick={() => { helped(); setHelp([...moves,...history]); }}>{tCube("machine.watch")}</UIButton>}
     </div>}
+    {card && <TrickCard stage={stageOf([...moves,...history].reduce(turn, solved))} close={() => setCard(false)}/>}
     {help && <Machine startMoves={help} close={() => setHelp(undefined)}/>}
   </div>;
 }

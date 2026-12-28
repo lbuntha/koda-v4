@@ -25,6 +25,7 @@
   },
   "faces": "{count}/6 faces",
   "pieces": "{count}/{total} pieces home",
+  "purpleUp": "{count}/{total} purple on top",
   "progress": {
     "label": "How much of this cube is solved",
     "percent": "{n}% solved"
@@ -36,7 +37,10 @@
     "race": "Beat the machine.",
     "speed": "Beat your best time.",
     "cross": "Make the white cross.",
-    "corner": "Put the white corner home."
+    "corner": "Put the white corner home.",
+    "middle": "Fill the middle layer.",
+    "edges": "Make a purple cross on top.",
+    "top": "Make the whole top purple."
   },
   "hint": {
     "match": "Match the tiles to the centre of each face.",
@@ -65,22 +69,51 @@
       "open": "Open",
       "slide": "Slide",
       "close": "Close",
-      "back": "Slide back"
+      "back": "Slide back",
+      "down": "Bring down",
+      "meet": "Meet its colour",
+      "away": "Move away",
+      "pick": "Pick up",
+      "turn": "Turn back",
+      "drop": "Drop in",
+      "line": "Turn the line",
+      "place": "Turn the top",
+      "go": "Up, over, down, back",
+      "first": "Up, over, down",
+      "over": "Over",
+      "second": "Up, over twice, down",
+      "swing": "Swing",
+      "twist": "Turn, back, turn",
+      "finish": "Finish",
+      "match": "Match the sides"
     }
+  },
+  "card": {
+    "title": "All the tricks",
+    "step": "Step {n} of {total} · {name}",
+    "done": "Done",
+    "flip": "Now turn the cube upside down, so purple is on top."
   },
   "undo": "Undo",
   "more": "More",
+  "flip": "Turn the cube upside down",
   "reset": "Reset",
   "solved": {
     "title": {
       "cube": "Cube solved!",
       "cross": "White cross made!",
-      "corner": "Corner is home!"
+      "corner": "Corner is home!",
+      "middle": "Middle layer is full!",
+      "edges": "Purple cross made!",
+      "top": "The top is all purple!"
     },
     "message": {
       "cube": "All six faces match.",
       "cross": "Four white edges, each next to its own colour.",
-      "corner": "The whole white layer is finished."
+      "corner": "The whole white layer is finished.",
+      "middle": "Two layers are finished.",
+      "edges": "Four purple edges face up.",
+      "top": "Only the last pieces are left to move."
     },
     "beat": "You beat the machine!",
     "finished": "You finished!",

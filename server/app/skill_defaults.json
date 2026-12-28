@@ -13590,7 +13590,7 @@
   {
     "id": "cube-play",
     "name": "Cube Academy",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "description": "Learn to solve a 3D cube, practise turn sequences and race the machine.",
     "category": "core",
     "author": "Koda Learning Lab",
@@ -13983,7 +13983,7 @@
         "params": {
           "level": 5,
           "question": {
-            "questionsPerRound": 3,
+            "questionsPerRound": 4,
             "technique": 0
           },
           "play": {
@@ -13994,7 +13994,7 @@
             "shortDesc": "Build the White Cross",
             "targetObjective": "Make the white cross.",
             "stepByStep": [
-              "Find a white edge at the bottom.",
+              "Find a white edge. If it is stuck at the side, bring it down first.",
               "Slide the bottom until its side colour matches the centre above it.",
               "Turn that face two times. The white edge goes up."
             ],
@@ -14066,14 +14066,14 @@
       {
         "id": "middle",
         "title": "Fill the Middle Layer",
-        "concept": "Put an edge between two side colours.",
+        "concept": "Put an edge into its gap without breaking the white layer.",
         "conceptKey": "cube-middle",
         "requires": [],
         "activity": "cube-play/twist",
         "params": {
           "level": 7,
           "question": {
-            "questionsPerRound": 2,
+            "questionsPerRound": 3,
             "technique": 2
           },
           "play": {
@@ -14082,14 +14082,14 @@
             "difficultyColor": "cyan",
             "category": "Thinking",
             "shortDesc": "Fill the Middle Layer",
-            "targetObjective": "Make each face one colour.",
+            "targetObjective": "Fill the middle layer.",
             "stepByStep": [
-              "Keep purple on the bottom. Move the top edge into the gap between blue and red.",
-              "Use the centre colours to follow the turns.",
-              "Check all six sides after the last turn."
+              "Find a top edge with no purple. Turn the top until it meets its own colour.",
+              "See which side its gap is on. Move the edge the other way.",
+              "Pick up the corner, turn back, then drop both in."
             ],
-            "kidTip": "Keep purple on the bottom. Move the top edge into the gap between blue and red.",
-            "audioPrompt": "Keep purple on the bottom. Move the top edge into the gap between blue and red."
+            "kidTip": "Match the top edge to its colour. Move it away, pick up its corner, turn back, then drop both in.",
+            "audioPrompt": "White is finished, so the cube is upside down now. Find an edge on top with no purple."
           },
           "guide": {
             "enabled": true,
@@ -14100,7 +14100,7 @@
         "difficulty": "Hard",
         "iconName": "box",
         "iconTone": "cyan",
-        "pedagogyTip": "Keep purple on the bottom. Move the top edge into the gap between blue and red.",
+        "pedagogyTip": "Match the top edge to its colour. Move it away, pick up its corner, turn back, then drop both in.",
         "standards": [],
         "trajectoryLevel": "cube-middle",
         "ageBand": [
@@ -14110,15 +14110,15 @@
       },
       {
         "id": "edges",
-        "title": "Turn the Last Edges Up",
-        "concept": "Make a white cross on the last face.",
+        "title": "Make a Purple Cross",
+        "concept": "Turn the last four edges so purple faces up.",
         "conceptKey": "cube-edges",
         "requires": [],
         "activity": "cube-play/twist",
         "params": {
           "level": 8,
           "question": {
-            "questionsPerRound": 2,
+            "questionsPerRound": 3,
             "technique": 3
           },
           "play": {
@@ -14126,15 +14126,15 @@
             "tier": "advanced",
             "difficultyColor": "cyan",
             "category": "Thinking",
-            "shortDesc": "Turn the Last Edges Up",
-            "targetObjective": "Make each face one colour.",
+            "shortDesc": "Make a Purple Cross",
+            "targetObjective": "Make a purple cross on top.",
             "stepByStep": [
-              "Look for the white line on top. Open the front, turn the right and top, then close the front.",
-              "Use the centre colours to follow the turns.",
-              "Check all six sides after the last turn."
+              "Look at the top edges: a dot, a corner or a line?",
+              "Turn the top so the line goes left to right, or the corner is at the back and left.",
+              "Open, do the trick, close. Look again until you see a cross."
             ],
-            "kidTip": "Look for the white line on top. Open the front, turn the right and top, then close the front.",
-            "audioPrompt": "Look for the white line on top. Open the front, turn the right and top, then close the front."
+            "kidTip": "Hold a line from left to right, or a corner at the back and left. Do the trick, then look again.",
+            "audioPrompt": "Look at the purple edges on top. Do they make a line or a corner?"
           },
           "guide": {
             "enabled": true,
@@ -14145,7 +14145,7 @@
         "difficulty": "Hard",
         "iconName": "box",
         "iconTone": "cyan",
-        "pedagogyTip": "Look for the white line on top. Open the front, turn the right and top, then close the front.",
+        "pedagogyTip": "Hold a line from left to right, or a corner at the back and left. Do the trick, then look again.",
         "standards": [],
         "trajectoryLevel": "cube-edges",
         "ageBand": [
@@ -14155,15 +14155,15 @@
       },
       {
         "id": "sune",
-        "title": "Turn the Last Corners Up",
-        "concept": "Make the whole last face white.",
+        "title": "Make the Top All Purple",
+        "concept": "Turn the last corners so the whole top is purple.",
         "conceptKey": "cube-sune",
         "requires": [],
         "activity": "cube-play/twist",
         "params": {
           "level": 9,
           "question": {
-            "questionsPerRound": 2,
+            "questionsPerRound": 3,
             "technique": 4
           },
           "play": {
@@ -14171,15 +14171,15 @@
             "tier": "advanced",
             "difficultyColor": "cyan",
             "category": "Thinking",
-            "shortDesc": "Turn the Last Corners Up",
-            "targetObjective": "Make each face one colour.",
+            "shortDesc": "Make the Top All Purple",
+            "targetObjective": "Make the whole top purple.",
             "stepByStep": [
-              "Find the one white corner facing up. Hold the white cross on top while turning the other corners.",
-              "Use the centre colours to follow the turns.",
-              "Check all six sides after the last turn."
+              "Count the purple corners on top.",
+              "One: bring it nearest to you. None: purple on the left side of the nearest corner. Two: purple on its right side.",
+              "Do the trick, then look again until the top is all purple."
             ],
-            "kidTip": "Find the one white corner facing up. Hold the white cross on top while turning the other corners.",
-            "audioPrompt": "Find the one white corner facing up. Hold the white cross on top while turning the other corners."
+            "kidTip": "One: bring it nearest to you. None: put purple on the left side of the nearest corner. Then do the trick.",
+            "audioPrompt": "Count the purple corners on top. Is there just one?"
           },
           "guide": {
             "enabled": true,
@@ -14190,7 +14190,7 @@
         "difficulty": "Hard",
         "iconName": "box",
         "iconTone": "cyan",
-        "pedagogyTip": "Find the one white corner facing up. Hold the white cross on top while turning the other corners.",
+        "pedagogyTip": "One: bring it nearest to you. None: put purple on the left side of the nearest corner. Then do the trick.",
         "standards": [],
         "trajectoryLevel": "cube-sune",
         "ageBand": [
@@ -14201,14 +14201,14 @@
       {
         "id": "swap",
         "title": "Swap the Last Pieces",
-        "concept": "Move the last pieces to finish the cube.",
+        "concept": "Move the last pieces home to finish the cube.",
         "conceptKey": "cube-swap",
         "requires": [],
         "activity": "cube-play/twist",
         "params": {
           "level": 10,
           "question": {
-            "questionsPerRound": 2,
+            "questionsPerRound": 3,
             "technique": 5
           },
           "play": {
@@ -14219,12 +14219,12 @@
             "shortDesc": "Swap the Last Pieces",
             "targetObjective": "Make each face one colour.",
             "stepByStep": [
-              "The top is already white. Check the side colours for two corners and two edges that need to trade places.",
-              "Use the centre colours to follow the turns.",
-              "Check all six sides after the last turn."
+              "Find two matching corners on one side. Put that side at the front left and do the swap trick.",
+              "All corners match? Hide the finished side at the back and move the last three edges.",
+              "Turn the top until all six faces match."
             ],
-            "kidTip": "The top is already white. Check the side colours for two corners and two edges that need to trade places.",
-            "audioPrompt": "The top is already white. Check the side colours for two corners and two edges that need to trade places."
+            "kidTip": "Put matching corners at the front left and do the trick. All match? Hide the finished side at the back.",
+            "audioPrompt": "The top is all purple. Look for a side with two matching corners."
           },
           "guide": {
             "enabled": true,
@@ -14235,7 +14235,7 @@
         "difficulty": "Hard",
         "iconName": "box",
         "iconTone": "cyan",
-        "pedagogyTip": "The top is already white. Check the side colours for two corners and two edges that need to trade places.",
+        "pedagogyTip": "Put matching corners at the front left and do the trick. All match? Hide the finished side at the back.",
         "standards": [],
         "trajectoryLevel": "cube-swap",
         "ageBand": [
@@ -14272,18 +14272,18 @@
             "shortDesc": "Practice: Layer Skills",
             "targetObjective": "Make each face one colour.",
             "stepByStep": [
-              "Look for the pieces that need to move.",
-              "Use the centre colours to follow the turns.",
-              "Check all six sides after the last turn."
+              "Look at the cube. Which part is not finished?",
+              "Say which trick it needs.",
+              "Do the trick, then look again."
             ],
-            "kidTip": "Look at each cube. Remember the turns that fix it.",
+            "kidTip": "Look first. Which trick is it? Then do it.",
             "audioPrompt": ""
           }
         },
         "difficulty": "Hard",
         "iconName": "box",
         "iconTone": "cyan",
-        "pedagogyTip": "Look at each cube. Remember the turns that fix it.",
+        "pedagogyTip": "Look first. Which trick is it? Then do it.",
         "standards": [],
         "trajectoryLevel": "cube-swap",
         "ageBand": [
@@ -14313,18 +14313,18 @@
             "shortDesc": "Full Scramble",
             "targetObjective": "Make each face one colour.",
             "stepByStep": [
-              "Find four matching edges.",
-              "Complete the corners and middle layer.",
-              "Turn and swap the last pieces."
+              "Make the white cross, then put the white corners home.",
+              "Turn the cube upside down and fill the middle layer.",
+              "Make the purple cross and the purple top, then swap the last pieces."
             ],
-            "kidTip": "Start with a cross, then work layer by layer.",
-            "audioPrompt": "Start with a cross, then work layer by layer."
+            "kidTip": "White cross, white corners, middle layer. Turn the cube upside down. Purple cross, purple top, then the last pieces.",
+            "audioPrompt": "Solve one step at a time. Start with the white cross."
           }
         },
         "difficulty": "Hard",
         "iconName": "box",
         "iconTone": "cyan",
-        "pedagogyTip": "Start with a cross, then work layer by layer.",
+        "pedagogyTip": "White cross, white corners, middle layer. Turn the cube upside down. Purple cross, purple top, then the last pieces.",
         "standards": [],
         "trajectoryLevel": "cube-full-solve",
         "ageBand": [
@@ -14355,18 +14355,18 @@
             "shortDesc": "Speed Challenge",
             "targetObjective": "Make each face one colour.",
             "stepByStep": [
-              "Inspect the cube.",
-              "Press Start when ready.",
-              "Solve all six faces to stop the clock."
+              "Look for the stripes. Which turn was the last?",
+              "Plan all your turns, then press Start.",
+              "Undo the last turn first."
             ],
-            "kidTip": "Look first, then turn. Solve all six faces by yourself.",
+            "kidTip": "Look before you start. Find the last turn, then plan the ones before it.",
             "audioPrompt": ""
           }
         },
         "difficulty": "Hard",
         "iconName": "box",
         "iconTone": "cyan",
-        "pedagogyTip": "Look first, then turn. Solve all six faces by yourself.",
+        "pedagogyTip": "Look before you start. Find the last turn, then plan the ones before it.",
         "standards": [],
         "trajectoryLevel": "cube-full-solve",
         "ageBand": [
@@ -14397,18 +14397,18 @@
             "shortDesc": "Race the Machine",
             "targetObjective": "Make each face one colour.",
             "stepByStep": [
-              "Inspect the cube.",
-              "Press Start when ready.",
-              "Solve all six faces to stop the clock."
+              "Look for the stripes. Which turn was the last?",
+              "Plan all your turns, then press Start.",
+              "Undo the last turn first."
             ],
-            "kidTip": "Look first, then turn. Solve all six faces by yourself.",
+            "kidTip": "Look before you start. Find the last turn, then plan the ones before it.",
             "audioPrompt": ""
           }
         },
         "difficulty": "Hard",
         "iconName": "box",
         "iconTone": "cyan",
-        "pedagogyTip": "Look first, then turn. Solve all six faces by yourself.",
+        "pedagogyTip": "Look before you start. Find the last turn, then plan the ones before it.",
         "standards": [],
         "trajectoryLevel": "cube-full-solve",
         "ageBand": [
@@ -14439,18 +14439,18 @@
             "shortDesc": "Full Speed Solve",
             "targetObjective": "Make each face one colour.",
             "stepByStep": [
-              "Inspect the cube.",
-              "Press Start when ready.",
-              "Solve all six faces to stop the clock."
+              "Find the white edges before you press Start.",
+              "Do the six steps in order.",
+              "Turn smoothly. Look for the next piece while you turn."
             ],
-            "kidTip": "Look first, then turn. Solve all six faces by yourself.",
+            "kidTip": "Go step by step. Smooth and right is faster than rushing.",
             "audioPrompt": ""
           }
         },
         "difficulty": "Hard",
         "iconName": "box",
         "iconTone": "cyan",
-        "pedagogyTip": "Look first, then turn. Solve all six faces by yourself.",
+        "pedagogyTip": "Go step by step. Smooth and right is faster than rushing.",
         "standards": [],
         "trajectoryLevel": "cube-full-solve",
         "ageBand": [
@@ -14481,18 +14481,18 @@
             "shortDesc": "Full Cube Race",
             "targetObjective": "Make each face one colour.",
             "stepByStep": [
-              "Inspect the cube.",
-              "Press Start when ready.",
-              "Solve all six faces to stop the clock."
+              "Find the white edges before you press Start.",
+              "Do the six steps in order.",
+              "Turn smoothly. Look for the next piece while you turn."
             ],
-            "kidTip": "Look first, then turn. Solve all six faces by yourself.",
+            "kidTip": "Go step by step. Smooth and right is faster than rushing.",
             "audioPrompt": ""
           }
         },
         "difficulty": "Hard",
         "iconName": "box",
         "iconTone": "cyan",
-        "pedagogyTip": "Look first, then turn. Solve all six faces by yourself.",
+        "pedagogyTip": "Go step by step. Smooth and right is faster than rushing.",
         "standards": [],
         "trajectoryLevel": "cube-full-solve",
         "ageBand": [

@@ -28,13 +28,25 @@ Interactive layer turns and inspection do not have a paper equivalent.
 
 ## Tricks
 
-`internal/tricks.ts` holds each taught puzzle as data: the mixing turns, one way
-home, the parts of the trick (open, slide, close…), the piece to look for and the
-goal. Lessons 5 and 6 finish when their goal pieces are home, so a child may take
-any order. Question 1 shows the whole trick, question 2 only its parts and the
-glowing piece, question 3 neither. Each round starts from another side of the
-cube, and a seed gives the same cubes on every device. Lessons 7–10 still use the
-prepared drills in `internal/techniques.ts`.
+`internal/tricks.ts` holds every trick once (`TRICKS`) and builds each taught
+puzzle from it: the mixing turns, one way home, the parts of the trick, the tiles
+to look for, the goal and where to stand. White is solved first, on top; from
+lesson 7 the cube is upside down with purple on top, so the six lessons join up
+into one full solve.
+
+| Lesson | Goal | Cases taught |
+|---|---|---|
+| 5 | Four white edges home | under its place, slide first, three edges, stuck at the side |
+| 6 | White layer home | one go, slide first, three goes |
+| 7 | Middle edges home | goes right, goes left, meet its colour first |
+| 8 | Purple edges up | line, line the wrong way, corner shape (twice) |
+| 9 | Purple top | one corner, turn first, none (twice) |
+| 10 | Whole cube | swap, turn first, last three edges |
+
+`internal/layers.ts` solves any cube with only these tricks (about 175 turns). It
+drives Guide me in Full Scramble and tells the trick card which step is next. The
+machine keeps its short answer. Question 1 shows the whole trick, question 2 only
+its parts and the glowing tiles, later ones neither, unless the trick is new.
 
 The percent bar (`internal/progress.ts`) measures turns left on the route, not
 matching colours, which drop in the middle of a correct trick. Practice and

@@ -3,8 +3,7 @@ import { skill } from ".";
 import { TOGETHER_RING } from "../kit";
 import { renderActivity } from "../kit/testing";
 import { matched, solved, turn } from "./cube";
-import { drill, techniques } from "./internal/techniques";
-import { describeMove, facelets } from "./internal/notation";
+import { describeMove } from "./internal/notation";
 import { solveFullCube } from "./internal/fullSolver";
 import { personalBests } from "../sdk/personalBests";
 import { puzzleFor } from "./internal/tricks";
@@ -33,15 +32,6 @@ it("registers working controls and honours a quiet, button-only lesson", async (
     expect(active.koda.count("haptics.tap")).toBeGreaterThan(0);
     expect(active.koda.count("sound.play")).toBeGreaterThan(0);
   } finally { active.unmount(); }
-});
-
-it("teaches positions with the expected preserved pieces", () => {
-  const starts = techniques.map((_,i) => drill(i).moves.reduce(turn,solved));
-  expect(starts.map(cube => facelets(cube).slice(0,9))).toEqual([
-    "UUDUUDUDD","UUUUUUUUF","UUFUULBRU","RFUUUURRU","RUFUUUUUL","UUUUUUUUU",
-  ]);
-  for (const cube of starts.slice(2)) expect(facelets(cube).slice(27,36)).toBe("DDDDDDDDD");
-  starts.forEach((cube,i) => expect(matched(drill(i).solution.reduce(turn,cube))).toBe(6));
 });
 
 // A seed whose first cross faces the usual way: blue in front, red on the right.
@@ -98,6 +88,21 @@ it("keeps only faster times and isolates learners and race lengths", () => {
   expect(a.read("speed-25")).toBeUndefined();
   expect(b.read("speed-3")).toBeUndefined();
 });
+
+it("guides a full solve step by step, and opens the trick card at the right step", async () => {
+  const h = renderActivity(skill.activities.challenge,{params:{mode:"free",depth:25}});
+  try {
+    await h.press("Guide me");
+    expect(h.text()).toContain("Step 1 of 6 · Build the White Cross");
+    const glow = () => h.screen.getAllByRole("button").find(b => b.className.includes(TOGETHER_RING))!;
+    for (let i = 0; i < 160 && h.text().includes("Step 1 of 6"); i++) await h.press((glow().getAttribute("aria-label") ?? glow().textContent)!);
+    expect(h.text()).toContain("Step 2 of 6 · Insert a Corner");
+    await h.press("All the tricks");
+    const card = h.screen.getByRole("dialog");
+    expect(card.querySelectorAll("details")).toHaveLength(6);
+    expect(card.querySelector("details[open]")?.textContent).toContain("Insert a Corner");
+  } finally { h.unmount(); }
+}, 20000);
 
 it("counts a guided full solve as helped", async () => {
   const puzzles = vi.spyOn(solver,"machinePuzzle").mockReturnValue([1]);
