@@ -48,7 +48,7 @@ export const TapIt: React.FC<ActivityProps<EarlyParams>> = ({ params, level, kod
               <motion.button key={`${question.id}-${choice.id}`} type="button" data-early={choice.id} aria-label={wordsOf(choice.label)} aria-pressed={done} disabled={!live || done}
                 onClick={() => {
                   early.touch();
-                  if (!choice.right) return early.wrong(choice.id, choice.label.words?.thing ?? choice.label.key);
+                  if (!choice.right) return early.wrong(choice.id, choice.given);
                   const now = [...found, choice.id];
                   setFound(now);
                   if (now.length === rights.length) early.right(question.expected!, tPre("tap.yes"));

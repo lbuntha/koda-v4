@@ -3018,6 +3018,32 @@
       "lessons": [
         "prek-math/practice-where-is-it"
       ]
+    },
+    {
+      "id": "u230",
+      "unitNumber": 230,
+      "title": "Unit 230: Pre-K — Compare",
+      "description": "Big and small, long and short, tall and short, more and fewer.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/big-and-small",
+        "prek-math/big-box-small-box",
+        "prek-math/long-and-short",
+        "prek-math/tall-and-short",
+        "prek-math/more-and-fewer",
+        "prek-math/the-same-number",
+        "prek-math/small-to-big"
+      ]
+    },
+    {
+      "id": "u231",
+      "unitNumber": 231,
+      "title": "Unit 231: Practice — Compare",
+      "description": "By yourself, without help.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/practice-compare"
+      ]
     }
   ]
 }

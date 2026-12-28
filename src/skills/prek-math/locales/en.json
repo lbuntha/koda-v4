@@ -13,7 +13,52 @@
     "cat": "cat",
     "fish": "fish",
     "bird": "bird",
-    "flower": "flower"
+    "flower": "flower",
+    "pencil": "pencil",
+    "snake": "snake",
+    "carrot": "carrot",
+    "tree": "tree",
+    "tower": "tower",
+    "egg": "egg"
+  },
+  "many": {
+    "apple": "apples",
+    "mango": "mangoes",
+    "egg": "eggs"
+  },
+  "numbers": {
+    "1": "1",
+    "2": "2",
+    "3": "3",
+    "4": "4",
+    "5": "5"
+  },
+  "plate": "Plate with {count} {things}",
+  "size": {
+    "big": "Find the big {thing}.",
+    "small": "Find the small {thing}.",
+    "bigName": "big {thing}",
+    "smallName": "small {thing}"
+  },
+  "length": {
+    "big": "Find the long {thing}.",
+    "small": "Find the short {thing}.",
+    "bigName": "long {thing}",
+    "smallName": "short {thing}"
+  },
+  "height": {
+    "big": "Find the tall {thing}.",
+    "small": "Find the short {thing}.",
+    "bigName": "tall {thing}",
+    "smallName": "short {thing}"
+  },
+  "more": "Which plate has more {things}?",
+  "fewer": "Which plate has fewer {things}?",
+  "sameNumber": "Find the same number.",
+  "sizes": {
+    "small": "Small",
+    "middle": "Middle",
+    "big": "Big"
   },
   "tile": "{colour} {shape}",
   "colours": {
@@ -66,6 +111,9 @@
     "put": "Put each shape in its box.",
     "colour": "Put each colour in its box.",
     "pairs": "Put the same ones together.",
+    "size": "Big or small? Put it in its box.",
+    "up": "Put them in order, small to big.",
+    "down": "Put them in order, big to small.",
     "box": "{name} box",
     "yes": "Yes! All done!"
   },

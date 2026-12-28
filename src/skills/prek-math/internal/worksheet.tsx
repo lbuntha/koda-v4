@@ -12,7 +12,7 @@ export const tapSheet: WorksheetSource<EarlyParams> = {
   printed: (q: TapQuestion) => ({ text: `${words(q.line)} ${tPre("paper.ring")}`, answer: words(q.choices.find((c) => c.right)!.label) }),
   figure: (q: TapQuestion) => (
     <span className="inline-flex items-center gap-4">
-      {q.model && <span className="rounded border-2 border-slate-500 p-2"><AnyArt art={q.model.art} size={56} /></span>}
+      {q.model && <span className="block h-20 w-20 rounded border-2 border-slate-500 p-2"><AnyArt art={q.model.art} size={56} /></span>}
       {q.choices.map((c) => <span key={c.id} className="block h-20 w-20 p-2"><AnyArt art={c.art} size={60} /></span>)}
     </span>
   ),

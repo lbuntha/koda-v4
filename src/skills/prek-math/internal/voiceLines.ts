@@ -1,6 +1,6 @@
 import { translate } from "../../../lib/i18n";
 import type { VoiceLine } from "../../types";
-import { EVERY_THINGS, PAINTS, SEEK_THINGS, SETS, SHAPES, SPOTS, THINGS } from "./questions";
+import { COMPARED, EVERY_THINGS, PAINTS, PLATE_FOODS, SEEK_THINGS, SETS, SHAPES, SIZES, SPOTS, THINGS } from "./questions";
 
 /**
  * Every sentence Koda can say here, for the owner to record. Whole sentences,
@@ -23,6 +23,9 @@ export function preKVoiceLines(lang: string): VoiceLine[] {
       ...["circle", "square", "triangle"].map((s) => say(`shapes.${s}`)), ...PAINTS.map((p) => say(`colours.${p}`)), ...THINGS.map((t) => say(`things.${t.id}`)),
       ...Object.values(SETS).flatMap((set) => set.places.flatMap((place) => set.things.map((id) => say(`place.${place}`, thing(id))))),
       ...SPOTS.flatMap((spot) => SEEK_THINGS.map((id) => say(`where.${spot}`, thing(id)))),
+      ...Object.entries(COMPARED).flatMap(([by, things]) => (["big", "small"] as const).flatMap((ask) => things.map((id) => say(`${by}.${ask}`, thing(id))))),
+      ...["more", "fewer"].flatMap((ask) => PLATE_FOODS.map((id) => say(ask, { things: say(`many.${id}`) }))),
+      say("sameNumber"), say("sort.size"), say("sort.up"), say("sort.down"), ...SIZES.map((s) => say(`sizes.${s}`)),
     ];
   };
   const base = lines("en");

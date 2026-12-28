@@ -33424,8 +33424,8 @@
   {
     "id": "prek-math",
     "name": "First Math",
-    "version": "0.2.0",
-    "description": "First math for ages 3 to 5: same and different, colours and shapes, and where things are. Koda shows every move first, and says every question aloud.",
+    "version": "0.3.0",
+    "description": "First math for ages 3 to 5: same and different, colours and shapes, where things are, and comparing sizes. Koda shows every move first, and says every question aloud.",
     "category": "core",
     "author": "Koda Learning Lab",
     "iconName": "Shapes",
@@ -33461,7 +33461,14 @@
       "top-and-bottom",
       "next-to",
       "where-table",
-      "where-mixed"
+      "where-mixed",
+      "compare-size",
+      "sort-size",
+      "compare-length",
+      "compare-height",
+      "compare-amount",
+      "match-number",
+      "order-size"
     ],
     "requires": [],
     "features": [
@@ -34587,6 +34594,411 @@
           "ELOF.P-MATH.10"
         ],
         "trajectoryLevel": "in-and-out",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "big-and-small",
+        "title": "Big and Small",
+        "concept": "Seeing Which Is Bigger",
+        "conceptKey": "compare-size",
+        "requires": [],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 21,
+          "question": {
+            "countRange": [
+              2,
+              3
+            ],
+            "mode": "size",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Compare",
+            "shortDesc": "Find the big one, or the small one.",
+            "targetObjective": "Find the big one, or the small one.",
+            "stepByStep": [
+              "Listen: big or small?",
+              "Look at all of them.",
+              "Tap the right one."
+            ],
+            "kidTip": "Look at all of them before you tap.",
+            "audioPrompt": "Find the big one or the small one."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-compare",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "Compare two real things at a time: \"Your shoe is small. My shoe is big.\" Big only means something next to something else.",
+        "standards": [
+          "CCSS.K.MD.A.2",
+          "ELOF.P-MATH.8"
+        ],
+        "trajectoryLevel": "compare-size",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "big-box-small-box",
+        "title": "Big Box, Small Box",
+        "concept": "Sorting by Size",
+        "conceptKey": "sort-size",
+        "requires": [
+          "compare-size"
+        ],
+        "activity": "prek-math/sort",
+        "params": {
+          "level": 22,
+          "question": {
+            "countRange": [
+              2,
+              4
+            ],
+            "mode": "size",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "sort",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Compare",
+            "shortDesc": "Put big things in the big box and small things in the small box.",
+            "targetObjective": "Put big things in the big box and small things in the small box.",
+            "stepByStep": [
+              "Look at the thing.",
+              "Is it big or small?",
+              "Drag it to its box."
+            ],
+            "kidTip": "Big goes with big. Small goes with small.",
+            "audioPrompt": "Put big and small in their boxes."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-compare",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "Sort the washing together: big clothes here, small clothes there.",
+        "standards": [
+          "CCSS.K.MD.A.2",
+          "ELOF.P-MATH.8"
+        ],
+        "trajectoryLevel": "sort-size",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "long-and-short",
+        "title": "Long and Short",
+        "concept": "Seeing Which Is Longer",
+        "conceptKey": "compare-length",
+        "requires": [
+          "compare-size"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 23,
+          "question": {
+            "countRange": [
+              2,
+              3
+            ],
+            "mode": "length",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Compare",
+            "shortDesc": "Find the long one, or the short one.",
+            "targetObjective": "Find the long one, or the short one.",
+            "stepByStep": [
+              "Listen: long or short?",
+              "Look from end to end.",
+              "Tap the right one."
+            ],
+            "kidTip": "Look from one end to the other end.",
+            "audioPrompt": "Find the long one or the short one."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-compare",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "Lay two spoons or two pencils side by side with the ends together, then ask which one is longer.",
+        "standards": [
+          "CCSS.K.MD.A.2",
+          "ELOF.P-MATH.8"
+        ],
+        "trajectoryLevel": "compare-length",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "tall-and-short",
+        "title": "Tall and Short",
+        "concept": "Seeing Which Is Taller",
+        "conceptKey": "compare-height",
+        "requires": [
+          "compare-size"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 24,
+          "question": {
+            "countRange": [
+              2,
+              3
+            ],
+            "mode": "height",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Compare",
+            "shortDesc": "Find the tall one, or the short one.",
+            "targetObjective": "Find the tall one, or the short one.",
+            "stepByStep": [
+              "Listen: tall or short?",
+              "Look at the top.",
+              "Tap the right one."
+            ],
+            "kidTip": "Look at the top. Which one goes up high?",
+            "audioPrompt": "Find the tall one or the short one."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-compare",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "Stand back to back in front of a mirror: who is tall, who is short? Build a tall tower and a short tower.",
+        "standards": [
+          "CCSS.K.MD.A.2",
+          "ELOF.P-MATH.8"
+        ],
+        "trajectoryLevel": "compare-height",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "more-and-fewer",
+        "title": "More and Fewer",
+        "concept": "Seeing Which Has More",
+        "conceptKey": "compare-amount",
+        "requires": [
+          "compare-size"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 25,
+          "question": {
+            "countRange": [
+              2,
+              2
+            ],
+            "mode": "more",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Compare",
+            "shortDesc": "Find the plate with more, or with fewer.",
+            "targetObjective": "Find the plate with more, or with fewer.",
+            "stepByStep": [
+              "Listen: more or fewer?",
+              "Look at both plates.",
+              "Tap the right plate."
+            ],
+            "kidTip": "You do not need to count. Just look.",
+            "audioPrompt": "Find the plate with more or fewer."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-compare",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "At a meal, ask \"Who has more?\" Let the child look and say before anyone counts.",
+        "standards": [
+          "CCSS.K.MD.A.2",
+          "ELOF.P-MATH.8"
+        ],
+        "trajectoryLevel": "compare-amount",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "the-same-number",
+        "title": "The Same Number",
+        "concept": "Matching Small Groups",
+        "conceptKey": "match-number",
+        "requires": [
+          "compare-size"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 26,
+          "question": {
+            "countRange": [
+              2,
+              3
+            ],
+            "mode": "same-number",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Compare",
+            "shortDesc": "Find the plate with the same number.",
+            "targetObjective": "Find the plate with the same number.",
+            "stepByStep": [
+              "Look at the big plate.",
+              "Look at the other plates.",
+              "Tap the one with the same number."
+            ],
+            "kidTip": "The food may move. The number stays the same.",
+            "audioPrompt": "Find the plate with the same number."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-compare",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "The food is in a new place on purpose. Put out three stones, move them around, and ask \"Are there still three?\"",
+        "standards": [
+          "CCSS.K.MD.A.2",
+          "ELOF.P-MATH.8"
+        ],
+        "trajectoryLevel": "match-number",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "small-to-big",
+        "title": "Small, Middle, Big",
+        "concept": "Putting Three Sizes in Order",
+        "conceptKey": "order-size",
+        "requires": [
+          "compare-size"
+        ],
+        "activity": "prek-math/sort",
+        "params": {
+          "level": 27,
+          "question": {
+            "countRange": [
+              3,
+              3
+            ],
+            "mode": "order",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "sort",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Compare",
+            "shortDesc": "Put three things in order by size.",
+            "targetObjective": "Put three things in order by size.",
+            "stepByStep": [
+              "Look at the three shadows.",
+              "Find the one that fits.",
+              "Drag it there."
+            ],
+            "kidTip": "Find the shadow that is the same size.",
+            "audioPrompt": "Put them in order."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-compare",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "Line up three cups or three shoes from small to big, then turn the line around: big to small.",
+        "standards": [
+          "CCSS.K.MD.A.2",
+          "ELOF.P-MATH.8"
+        ],
+        "trajectoryLevel": "order-size",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "practice-compare",
+        "title": "Practice: Compare",
+        "concept": "Practice Without Help",
+        "conceptKey": "compare-size",
+        "requires": [
+          "compare-size"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 28,
+          "question": {
+            "countRange": [
+              2,
+              3
+            ],
+            "practice": true,
+            "modes": [
+              "size",
+              "length",
+              "height",
+              "more",
+              "same-number"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Compare",
+            "shortDesc": "Compare things by yourself.",
+            "targetObjective": "Compare things by yourself.",
+            "stepByStep": [
+              "Listen to Koda.",
+              "Look well.",
+              "Do it by yourself."
+            ],
+            "kidTip": "Look at all of them first.",
+            "audioPrompt": "Now you try by yourself."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-compare",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "Words to use today: bigger, longer, taller, more. Say them when you cook, dress and walk together.",
+        "standards": [
+          "CCSS.K.MD.A.2",
+          "ELOF.P-MATH.8"
+        ],
+        "trajectoryLevel": "compare-size",
         "ageBand": [
           3,
           5

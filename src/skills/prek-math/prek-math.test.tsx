@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { describeActivitySmoke, describeSkillContract, describeSkillLocales, renderActivity } from "../kit/testing";
 import { createFlights, createMixer, growing, placeAt } from "../kit/early";
 import { skill } from ".";
-import { ALIKE, PAINTS, SETS, SHAPES, THINGS, placeQuestion, sortQuestion, tapQuestion, type Art, type EarlySetup } from "./internal/questions";
+import { ALIKE, COMPARED, PAINTS, PLATE_FOODS, SETS, SHAPES, SIZES, THINGS, placeQuestion, sortQuestion, tapQuestion, type Art, type EarlySetup } from "./internal/questions";
 import { words } from "./internal/say";
 
 describeSkillContract(skill);
@@ -11,7 +11,7 @@ describeActivitySmoke(skill);
 describeSkillLocales("prek-math", { complete: ["km"], source: { dir: "src/skills/prek-math", helper: "tPre" } });
 
 const rounds = [1, 2, 3] as const;
-const taps = ["same", "different", "every", "same-colour", "colour", "shape", "alike", "where-table", "where"];
+const taps = ["same", "different", "every", "same-colour", "colour", "shape", "alike", "where-table", "where", "size", "length", "height", "more", "same-number"];
 const many = (times: number, run: (mix: ReturnType<typeof createMixer>) => void) => { for (let i = 0; i < times; i += 1) run(createMixer()); };
 const look = (art: Art) => JSON.stringify(art);
 
@@ -55,7 +55,7 @@ describe("mixed-up questions", () => {
       expect(q.choices.some((c) => !c.right && c.art.kind === "tile" && c.art.shape === model.shape)).toBe(false);
     });
   });
-  it.each(["shape", "three-shapes", "colour", "pairs"])("sort %s: every box gets something", (mode) => {
+  it.each(["shape", "three-shapes", "colour", "pairs", "size", "order"])("sort %s: every box gets something", (mode) => {
     many(60, (mix) => { for (const n of rounds) {
       const q = sortQuestion({ mode }, n, 0, mix);
       expect(new Set(q.bins.map((b) => b.id)).size).toBe(q.bins.length);
@@ -70,6 +70,35 @@ describe("mixed-up questions", () => {
       expect(a.target).not.toBe(b.target);
       for (const q of [a, b, c]) { expect(q.things).toContain(q.target); expect(q.start).not.toBe(q.place); }
     } });
+  });
+  it.each(["size", "length", "height"])("%s: the right one is really the biggest or smallest, and both are asked", (mode) => {
+    const asked = new Set<string>();
+    many(60, (mix) => { for (const pace of [-1, 0, 1] as const) for (const n of rounds) {
+      const q = tapQuestion({ mode }, n, pace, mix);
+      const sizeOf = (art: Art) => (art.kind === "sized" ? SIZES.indexOf(art.size) : NaN);
+      const right = sizeOf(q.choices.find((c) => c.right)!.art);
+      const big = q.line.key.endsWith("big");
+      asked.add(q.line.key);
+      for (const c of q.choices) if (!c.right) expect(big ? right - sizeOf(c.art) : sizeOf(c.art) - right).toBeGreaterThan(0);
+      expect(q.choices.filter((c) => !c.right).map((c) => c.given)).not.toContain(q.expected);
+    } });
+    expect(asked.size).toBe(2);
+  });
+  it("more and fewer: the plates differ by 2 or more, and never hold more than 5", () => {
+    many(100, (mix) => { for (const pace of [-1, 0, 1] as const) for (const n of rounds) {
+      const q = tapQuestion({ mode: "more" }, n, pace, mix);
+      const count = (right: boolean) => { const art = q.choices.find((c) => c.right === right)!.art; return art.kind === "plate" ? art.count : NaN; };
+      const more = q.line.key === "more" ? count(true) - count(false) : count(false) - count(true);
+      expect(more).toBeGreaterThanOrEqual(2);
+      expect(Math.max(count(true), count(false))).toBeLessThanOrEqual(5);
+    } });
+  });
+  it("in order: one of each size, small to big or big to small", () => {
+    many(40, (mix) => {
+      const q = sortQuestion({ mode: "order" }, 3, 1, mix);
+      expect(q.pieces.map((p) => p.bin).sort()).toEqual(["big", "middle", "small"]);
+      expect(q.bins.map((b) => b.id)).toEqual(q.line.key === "sort.up" ? [...SIZES] : [...SIZES].reverse());
+    });
   });
   it("grows, stays small for a child finding it hard, and never passes the lesson", () => {
     expect([1, 2, 3, 4].map((i) => growing([2, 3], i))).toEqual([2, 3, 3, 3]);
@@ -261,5 +290,5 @@ it("a picture glides from where it was let go, but never from an old spot", () =
 
 it("has a picture for every thing it can name", () => {
   const drawn = Object.keys(import.meta.glob("./pictures/*.webp")).map((path) => path.split("/").pop()!.replace(/^prek-|\.webp$/g, ""));
-  expect(drawn).toEqual(expect.arrayContaining([...THINGS.map((t) => t.id), "box-back", "box-front", "table", "shelf", ...Object.values(ALIKE), ...PAINTS.map((p) => `bin-${p}`), ...SHAPES.flatMap((s) => [`hole-${s}`, ...PAINTS.map((p) => `${s}-${p}`)])]));
+  expect(drawn).toEqual(expect.arrayContaining([...THINGS.map((t) => t.id), "egg", ...PLATE_FOODS, ...[...COMPARED.length, ...COMPARED.height].flatMap((t) => SIZES.map((s) => `${t}-${s}`)), "box-back", "box-front", "table", "shelf", ...Object.values(ALIKE), ...PAINTS.map((p) => `bin-${p}`), ...SHAPES.flatMap((s) => [`hole-${s}`, ...PAINTS.map((p) => `${s}-${p}`)])]));
 });

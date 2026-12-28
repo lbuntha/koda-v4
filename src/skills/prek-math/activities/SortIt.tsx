@@ -60,9 +60,9 @@ export const SortIt: React.FC<ActivityProps<EarlyParams>> = ({ params, level, ko
               disabled={!live} onClick={() => drop(bin.id)}
               className={`relative aspect-[380/436] w-full max-w-48 touch-manipulation select-none rounded-3xl focus:outline-none focus-visible:ring-4 focus-visible:ring-violet-600 ${helping && piece?.bin === bin.id ? TOGETHER_RING : ""}`}>
               <BinArt look={bin.look} />
-              <span className="absolute inset-x-2 bottom-[7%] flex justify-center">
+              <span className={bin.look.kind === "shadow" ? "absolute inset-0 grid place-items-center" : "absolute inset-x-2 bottom-[7%] flex items-end justify-center"}>
                 {question.pieces.slice(0, inBox).map((p, i) => p.bin === bin.id && (
-                  <Landed key={i} name={`${question.id}-${i}`}><AnyArt art={p.art} size={small} /></Landed>
+                  <Landed key={i} name={`${question.id}-${i}`}><AnyArt art={p.art} size={p.landed ?? small} /></Landed>
                 ))}
               </span>
             </button>

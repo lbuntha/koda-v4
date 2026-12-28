@@ -28,12 +28,19 @@ export const FurnitureArt: React.FC<{ name: "table" | "shelf"; className?: strin
 );
 
 /** The box a sorted piece goes into: a hole of its shape, its colour, or the thing itself. */
-export const BinArt: React.FC<{ look: Bin["look"] }> = ({ look }) =>
-  look.kind === "thing" ? (
+export const BinArt: React.FC<{ look: Bin["look"] }> = ({ look }) => {
+  if (look.kind === "box") return <Img name={`bin-${look.paint}`} className={`absolute inset-x-0 bottom-0 mx-auto ${look.size === "big" ? "w-full" : "w-[58%]"}`} />;
+  if (look.kind === "shadow") return (
+    <span className="absolute inset-0 grid place-items-center rounded-3xl border-4 border-line bg-surface">
+      <Img name={look.thing} className="opacity-20 brightness-0 dark:invert" style={{ width: look.px, height: look.px }} />
+    </span>
+  );
+  return look.kind === "thing" ? (
     <span className="absolute inset-0 rounded-3xl border-4 border-line bg-surface">
       <Img name={look.thing} className="absolute inset-x-0 top-[6%] mx-auto h-[58%] w-[80%] object-contain" />
     </span>
   ) : <Img name={look.kind === "hole" ? `hole-${look.shape}` : `bin-${look.paint}`} className="absolute inset-0 h-full w-full" />;
+};
 
 /** Where the thing is in each little scene, in percent of a square. */
 const SCENES: Record<Spot, { set: "table" | "box"; left: number; bottom: number }> = {
@@ -66,11 +73,35 @@ export const ShapeArt: React.FC<{ shape: Shape; paint: Paint; size: number | str
   <Img name={`${shape}-${paint}`} className="block object-contain" style={{ width: size, height: size }} />
 );
 
+/** Things that come in one picture are drawn smaller; long and tall ones have a picture for each size. */
+const SCALE = { small: "42%", middle: "68%", big: "100%" } as const;
+const SizedArt: React.FC<{ art: Extract<Art, { kind: "sized" }>; size: number | string }> = ({ art, size }) => (
+  <span className="grid place-items-center" style={{ width: size, height: size }} data-size={art.size}>
+    {art.by === "size"
+      ? <Img name={art.thing} className="object-contain" style={{ width: SCALE[art.size], height: SCALE[art.size] }} />
+      : <Img name={`${art.thing}-${art.size}`} className="h-full w-full object-contain" />}
+  </span>
+);
+
+/** Food in a ring on a plate. Every piece is the same size, so more food really looks like more. */
+const PlateArt: React.FC<{ art: Extract<Art, { kind: "plate" }> }> = ({ art: { food, count, turn } }) => (
+  <span className="relative block h-full w-full" data-count={count}>
+    <Img name="plate" className="absolute inset-[3%] h-[94%] w-[94%] object-contain" />
+    {Array.from({ length: count }, (_, i) => {
+      const angle = ((turn + (i * 360) / count - 90) * Math.PI) / 180;
+      const away = count === 1 ? 0 : 23;
+      return <Img key={i} name={food} className="absolute h-[27%] w-[27%] object-contain" style={{ left: `${36.5 + Math.cos(angle) * away}%`, top: `${36.5 + Math.sin(angle) * away}%` }} />;
+    })}
+  </span>
+);
+
 /** Any picture a question can show, at a given size. */
 export const AnyArt: React.FC<{ art: Art; size: number | string }> = ({ art, size }) => {
   if (art.kind === "tile") return <ShapeArt shape={art.shape} paint={art.paint} size={size} />;
   if (art.kind === "thing") return <ThingArt id={art.thing} size={size} />;
   if (art.kind === "alike") return <Img name={ALIKE[art.shape]} className="block object-contain" style={{ width: size, height: size }} />;
+  if (art.kind === "sized") return <SizedArt art={art} size={size} />;
+  if (art.kind === "plate") return <PlateArt art={art} />;
   return <SceneArt spot={art.spot} thing={art.thing} />;
 };
 

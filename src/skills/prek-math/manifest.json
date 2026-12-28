@@ -1,8 +1,8 @@
 {
   "id": "prek-math",
   "name": "First Math",
-  "version": "0.2.0",
-  "description": "First math for ages 3 to 5: same and different, colours and shapes, and where things are. Koda shows every move first, and says every question aloud.",
+  "version": "0.3.0",
+  "description": "First math for ages 3 to 5: same and different, colours and shapes, where things are, and comparing sizes. Koda shows every move first, and says every question aloud.",
   "category": "core",
   "author": "Koda Learning Lab",
   "iconName": "Shapes",
@@ -38,7 +38,14 @@
     "top-and-bottom",
     "next-to",
     "where-table",
-    "where-mixed"
+    "where-mixed",
+    "compare-size",
+    "sort-size",
+    "compare-length",
+    "compare-height",
+    "compare-amount",
+    "match-number",
+    "order-size"
   ],
   "requires": [],
   "standard": {

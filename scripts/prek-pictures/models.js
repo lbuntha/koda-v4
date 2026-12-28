@@ -252,6 +252,65 @@ const shelf = () => {
   return g;
 };
 
+/*
+ * The same thing in three sizes, all drawn in one frame so the difference on
+ * screen is the real one. Long things lie down, tall things stand on the floor.
+ */
+const SIZES = { small: 1.5, middle: 2.5, big: 3.7 };
+const FLOOR = -1.85;
+const long = {
+  pencil(n) {
+    const g = group(
+      rod(0.3, n - 0.95, mat("#8458dd"), [0.1, 0, 0], [0, 0, Math.PI / 2]), rod(0.31, 0.18, "#cfd6e2", [n / 2 - 0.46, 0, 0], [0, 0, Math.PI / 2]), rod(0.3, 0.3, soft("#f58fb8"), [n / 2 - 0.22, 0, 0], [0, 0, Math.PI / 2]),
+      mesh(new THREE.ConeGeometry(0.3, 0.5, 40), soft("#f0cf9c"), [-n / 2 + 0.33, 0, 0], [1, 1, 1], [0, 0, Math.PI / 2]), mesh(new THREE.ConeGeometry(0.12, 0.2, 40), DARK, [-n / 2 + 0.17, 0, 0], [1, 1, 1], [0, 0, Math.PI / 2]),
+    );
+    g.rotation.x = 0.2;
+    return g;
+  },
+  snake(n) {
+    const end = n / 2 - 0.42;
+    const waves = Math.max(1, Math.round(n / 1.2));
+    const path = new THREE.CatmullRomCurve3(Array.from({ length: 41 }, (_, i) => { const t = i / 40; return new THREE.Vector3(-end + t * (n - 0.46), Math.sin(t * waves * Math.PI * 2) * 0.24, 0); }));
+    const green = mat("#25b06b", { roughness: 0.35 });
+    return group(
+      mesh(new THREE.TubeGeometry(path, 160, 0.2, 28), green), ball(0.2, green, path.getPoint(1).toArray()), ball(0.36, green, [-end, 0.06, 0.08], [1.12, 0.9, 0.95]),
+      eye(-end - 0.12, 0.18, 0.36, 0.075), eye(-end + 0.16, 0.18, 0.38, 0.075),
+    );
+  },
+  carrot(n) {
+    const g = group(
+      mesh(new THREE.ConeGeometry(0.42, n - 0.6, 48), mat("#ff8a1f"), [-0.3, 0, 0], [1, 1, 1], [0, 0, Math.PI / 2]), ball(0.42, mat("#ff8a1f"), [n / 2 - 0.6, 0, 0], [0.5, 1, 1]),
+      [0.45, 0, -0.45].map((t) => ball(0.3, soft("#3fae4a"), [n / 2 - 0.28, t * 0.45, 0], [1, 0.34, 0.34], [0, 0, t])),
+    );
+    return g;
+  },
+};
+const tall = {
+  tree(n) {
+    const g = group(rod(0.2, n * 0.5, soft("#9c6636"), [0, FLOOR + n * 0.25, 0], [0, 0, 0], 0.15));
+    const crown = soft("#3fae4a");
+    const top = FLOOR + n;
+    for (let y = FLOOR + n * 0.42 + 0.3; y < top - 0.3; y += 0.5) g.add(ball(0.62, crown, [0, Math.min(y, top - 0.6), 0], [1.08, 0.95, 0.9]));
+    g.add(ball(0.5, crown, [0, top - 0.5, 0]));
+    return g;
+  },
+  tower(n) {
+    const many = Math.round(n / 0.74);
+    const colours = Object.values(PAINTS);
+    const g = group(Array.from({ length: many }, (_, i) => box(0.98, 0.7, 0.98, 0.09, mat(colours[i % 5]), [i % 2 ? 0.05 : -0.05, FLOOR + 0.37 + i * 0.73, 0], [0, 0.5, 0])));
+    return g;
+  },
+  flower(n) {
+    const y = FLOOR + n - 0.72;
+    return group(
+      Array.from({ length: 7 }, (_, i) => { const t = (i * Math.PI * 2) / 7; return ball(0.3, soft("#f0569f"), [Math.cos(t) * 0.42, y + Math.sin(t) * 0.42, 0], [1.05, 0.72, 0.4], [0, 0, t]); }),
+      ball(0.24, soft("#fff4e0"), [0, y, 0.14], [1, 1, 0.6]), rod(0.07, n - 0.75, soft("#2f9a3f"), [0, FLOOR + (n - 0.75) / 2, -0.1]),
+      ball(0.32, soft("#3fae4a"), [0.3, FLOOR + 0.35, 0], [1, 0.34, 0.2], [0, 0, 0.6]), ball(0.32, soft("#3fae4a"), [-0.3, FLOOR + 0.25, 0], [1, 0.34, 0.2], [0, 0, -0.6]),
+    );
+  },
+};
+const egg = () => { const g = group(ball(0.95, soft("#e9b98c"), [0, 0, 0], [0.8, 1.05, 0.8])); g.rotation.z = -0.25; return g; };
+
 function shot(object, width, height, frame, sky) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setSize(width * 2, height * 2);
@@ -290,6 +349,9 @@ const pictures = {};
 for (const [id, make] of Object.entries(things)) pictures[id] = shot(make(), 256, 256);
 for (const [id, make] of Object.entries(alike)) pictures[id] = shot(make(), 224, 224);
 for (const paint of Object.keys(PAINTS)) pictures[`bin-${paint}`] = shot(sorter("circle", paint), 380, 436);
+const same = new THREE.Box3(new THREE.Vector3(-1.95, -1.95, -1), new THREE.Vector3(1.95, 1.95, 1));
+for (const [id, make] of Object.entries({ ...long, ...tall })) for (const [size, n] of Object.entries(SIZES)) pictures[`${id}-${size}`] = shot(make(n), 256, 256, same);
+pictures.egg = shot(egg(), 160, 160);
 pictures.table = shot(table(), 640, 380);
 pictures.shelf = shot(shelf(), 560, 590);
 for (const shape of ["circle", "square", "triangle", "rectangle"]) {
