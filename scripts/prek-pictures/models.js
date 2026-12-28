@@ -167,6 +167,91 @@ const crate = (half) => {
   return g;
 };
 
+/*
+ * Shapes as thick wooden tiles, seen from the front: solid to look at, and
+ * still a circle and a square. (A ball and a cube are other words.)
+ */
+const outline = (Kind, shape, r) => {
+  const p = new Kind();
+  if (shape === "circle") p.absarc(0, 0, r, 0, Math.PI * 2);
+  else if (shape === "triangle") p.moveTo(-r * 1.08, -r * 0.92).lineTo(r * 1.08, -r * 0.92).lineTo(0, r * 0.95).closePath();
+  else if (shape === "rectangle") p.moveTo(-r * 1.15, -r * 0.66).lineTo(r * 1.15, -r * 0.66).lineTo(r * 1.15, r * 0.66).lineTo(-r * 1.15, r * 0.66).closePath();
+  else p.moveTo(-r, -r).lineTo(r, -r).lineTo(r, r).lineTo(-r, r).closePath();
+  return p;
+};
+const slab = (face, depth, m, at, bevel = 0.09) => mesh(new THREE.ExtrudeGeometry(face, { depth, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 8, curveSegments: 96 }), m, at);
+export const PAINTS = { red: "#ee2f4d", blue: "#1f95ea", green: "#25b06b", purple: "#8458dd", orange: "#ff8a1f" };
+const tile = (shape, paint) => {
+  const g = group(slab(outline(THREE.Shape, shape, 0.9), 0.3, mat(PAINTS[paint], { roughness: 0.3, clearcoat: 0.7 })));
+  g.rotation.set(0.13, -0.13, 0);
+  return g;
+};
+/** A wooden box with one hole, and a ledge below it where the tiles collect. */
+const sorter = (shape, paint) => {
+  const W = 1.9, H = 2.2;
+  const face = new THREE.Shape();
+  const r = 0.35;
+  face.moveTo(-W + r, -H).lineTo(W - r, -H).quadraticCurveTo(W, -H, W, -H + r).lineTo(W, H - r).quadraticCurveTo(W, H, W - r, H).lineTo(-W + r, H).quadraticCurveTo(-W, H, -W, H - r).lineTo(-W, -H + r).quadraticCurveTo(-W, -H, -W + r, -H);
+  const lid = paint ? mat(PAINTS[paint], { roughness: 0.4 }) : soft("#eab676");
+  const hole = outline(THREE.Path, shape, 1.05);
+  hole.curves.forEach((c) => { if (c.aX !== undefined) c.aY += 0.72; else { c.v1.y += 0.72; c.v2.y += 0.72; } });
+  face.holes.push(hole);
+  const g = group(slab(face, 0.5, lid, [0, 0, 0], 0.08), box(W * 1.9, H * 1.9, 0.1, 0.04, soft(paint ? "#3a3f4b" : "#7b4a24"), [0, 0, -0.1]));
+  g.rotation.set(0.2, -0.12, 0); // Enough to see into the hole.
+  return g;
+};
+
+/** Everyday things with a clear shape, seen from the front. */
+const alike = {
+  plate() {
+    const g = group(
+      rod(1.15, 0.14, mat("#ffffff", { roughness: 0.2, clearcoat: 0.8 }), [0, 0, 0], [Math.PI / 2, 0, 0], 1.02),
+      mesh(new THREE.TorusGeometry(1.06, 0.08, 24, 96), "#2f9be8", [0, 0, 0.06]), mesh(new THREE.TorusGeometry(0.68, 0.025, 16, 96), "#b9d9f2", [0, 0, 0.09]),
+    );
+    g.rotation.set(0.14, -0.14, 0);
+    return g;
+  },
+  gift() {
+    const ribbon = "#ffffff";
+    const g = group(box(2, 2, 1, 0.08, mat("#8458dd")), box(0.32, 2.04, 1.04, 0.03, ribbon), box(2.04, 0.32, 1.04, 0.03, ribbon));
+    g.rotation.set(0.13, -0.16, 0);
+    return g;
+  },
+  pizza() {
+    const face = new THREE.Shape();
+    face.moveTo(0, -1.15).lineTo(0.98, 0.72).lineTo(-0.98, 0.72).closePath();
+    const g = group(
+      slab(face, 0.12, mat("#ffc65c", { roughness: 0.5 }), [0, 0, 0], 0.07), mesh(new THREE.CapsuleGeometry(0.17, 1.95, 16, 40), soft("#c9813c"), [0, 0.84, 0.08], [1, 1, 1], [0, 0, Math.PI / 2]),
+      [[-0.4, 0.38], [0.38, 0.3], [0, -0.32]].map(([x, y]) => rod(0.23, 0.08, "#d63a2f", [x, y, 0.22], [Math.PI / 2, 0, 0])),
+      [[0.02, 0.52], [-0.12, 0.04], [0.26, -0.1]].map(([x, y]) => ball(0.08, "#3fae4a", [x, y, 0.22], [1.3, 0.7, 0.5], [0, 0, x * 4])),
+    );
+    g.rotation.set(0.12, -0.12, 0);
+    return g;
+  },
+  door() {
+    const g = group(
+      box(1.42, 2.4, 0.2, 0.05, soft("#c98a4b")), box(1.2, 2.2, 0.1, 0.04, mat("#2f9be8"), [0, 0, 0.1]),
+      box(0.86, 0.72, 0.06, 0.03, mat("#1f7cc4"), [0, 0.54, 0.15]), box(0.86, 0.8, 0.06, 0.03, mat("#1f7cc4"), [0, -0.52, 0.15]), ball(0.09, "#ffffff", [0.46, -0.02, 0.24]),
+    );
+    g.rotation.set(0.1, -0.16, 0);
+    return g;
+  },
+};
+const table = () => {
+  const g = group(box(4.6, 0.24, 1.7, 0.1, soft("#dca066"), [0, 1.1, 0]), [[-2, 0.6], [2, 0.6], [-2, -0.6], [2, -0.6]].map(([x, z]) => box(0.24, 2.2, 0.24, 0.08, soft(z > 0 ? "#c48a4e" : "#a56f3a"), [x, 0, z])));
+  g.rotation.x = 0.2;
+  return g;
+};
+const shelf = () => {
+  const wood = "#dca066";
+  const g = group(
+    box(4.2, 4.3, 0.12, 0.05, soft("#a97340"), [0, 0, -0.6]), [-2.05, 2.05].map((x) => box(0.2, 4.4, 1.3, 0.08, soft(wood), [x, 0, 0])),
+    [-2.1, 0, 2.1].map((y) => box(4.2, 0.2, 1.3, 0.08, soft(wood), [0, y, 0])),
+  );
+  g.rotation.x = 0.1;
+  return g;
+};
+
 function shot(object, width, height, frame, sky) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setSize(width * 2, height * 2);
@@ -203,6 +288,14 @@ function shot(object, width, height, frame, sky) {
 
 const pictures = {};
 for (const [id, make] of Object.entries(things)) pictures[id] = shot(make(), 256, 256);
+for (const [id, make] of Object.entries(alike)) pictures[id] = shot(make(), 224, 224);
+for (const paint of Object.keys(PAINTS)) pictures[`bin-${paint}`] = shot(sorter("circle", paint), 380, 436);
+pictures.table = shot(table(), 640, 380);
+pictures.shelf = shot(shelf(), 560, 590);
+for (const shape of ["circle", "square", "triangle", "rectangle"]) {
+  for (const paint of Object.keys(PAINTS)) pictures[`${shape}-${paint}`] = shot(tile(shape, paint), 192, 192);
+  pictures[`hole-${shape}`] = shot(sorter(shape), 380, 436);
+}
 const whole = crate();
 whole.updateMatrixWorld(true);
 const frame = new THREE.Box3().setFromObject(whole, true);

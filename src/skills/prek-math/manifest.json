@@ -1,8 +1,8 @@
 {
   "id": "prek-math",
   "name": "First Math",
-  "version": "0.1.0",
-  "description": "First math for ages 3 to 5: what is the same, first shapes, and in and out. Koda shows every move first, and says every question aloud.",
+  "version": "0.2.0",
+  "description": "First math for ages 3 to 5: same and different, colours and shapes, and where things are. Koda shows every move first, and says every question aloud.",
   "category": "core",
   "author": "Koda Learning Lab",
   "iconName": "Shapes",
@@ -18,12 +18,27 @@
   },
   "topics": [
     "shapes",
+    "colours",
     "patterns"
   ],
   "teaches": [
     "match-same",
+    "spot-different",
+    "pair-same",
+    "find-all-same",
+    "match-colour",
     "sort-circle-square",
-    "in-and-out"
+    "sort-colours",
+    "name-colours",
+    "sort-triangle",
+    "name-shapes",
+    "shapes-in-things",
+    "in-and-out",
+    "on-and-under",
+    "top-and-bottom",
+    "next-to",
+    "where-table",
+    "where-mixed"
   ],
   "requires": [],
   "standard": {

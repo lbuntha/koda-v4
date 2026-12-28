@@ -3,51 +3,73 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { describeActivitySmoke, describeSkillContract, describeSkillLocales, renderActivity } from "../kit/testing";
 import { createFlights, createMixer, growing, placeAt } from "../kit/early";
 import { skill } from ".";
-import { BOX_THINGS, THINGS, placeQuestion, sameQuestion, sortQuestion } from "./internal/questions";
+import { ALIKE, PAINTS, SETS, SHAPES, THINGS, placeQuestion, sortQuestion, tapQuestion, type Art, type EarlySetup } from "./internal/questions";
+import { words } from "./internal/say";
 
 describeSkillContract(skill);
 describeActivitySmoke(skill);
 describeSkillLocales("prek-math", { complete: ["km"], source: { dir: "src/skills/prek-math", helper: "tPre" } });
 
 const rounds = [1, 2, 3] as const;
+const taps = ["same", "different", "every", "same-colour", "colour", "shape", "alike", "where-table", "where"];
+const many = (times: number, run: (mix: ReturnType<typeof createMixer>) => void) => { for (let i = 0; i < times; i += 1) run(createMixer()); };
+const look = (art: Art) => JSON.stringify(art);
 
 describe("mixed-up questions", () => {
-  it("starts with 2 choices, then 3, then 4, always with exactly one that is the same", () => {
-    for (let run = 0; run < 200; run += 1) {
-      const mix = createMixer();
-      const asked = rounds.map((i) => sameQuestion({}, i, 0, mix));
-      expect(asked.map((q) => q.choices.length)).toEqual([2, 3, 4]);
-      for (const q of asked) {
-        expect(q.choices.filter((c) => c === q.target)).toHaveLength(1);
-        expect(new Set(q.choices).size).toBe(q.choices.length);
+  it.each(taps)("%s: never two right answers by accident, never more than four pictures", (mode) => {
+    many(120, (mix) => {
+      for (const pace of [-1, 0, 1] as const) for (const n of rounds) {
+        const q = tapQuestion({ mode }, n, pace, mix);
+        const right = q.choices.filter((c) => c.right);
+        expect(q.choices.length).toBeGreaterThanOrEqual(2);
+        expect(q.choices.length).toBeLessThanOrEqual(4);
+        expect(right.length).toBeGreaterThanOrEqual(mode === "every" ? 2 : 1);
+        if (mode !== "every") expect(right).toHaveLength(1);
+        // Nothing marked wrong looks like something marked right.
+        const looks = new Set(right.map((c) => look(c.art)));
+        for (const c of q.choices) if (!c.right) expect(looks.has(look(c.art))).toBe(false);
       }
-      expect(new Set(asked.map((q) => q.target)).size, "a different word each question").toBe(3);
-    }
+    });
+  });
+  it("starts with 2 choices, then 3, then 4, with a different word each time", () => {
+    many(60, (mix) => {
+      const asked = rounds.map((i) => tapQuestion({ mode: "same" }, i, 0, mix));
+      expect(asked.map((q) => q.choices.length)).toEqual([2, 3, 4]);
+      expect(new Set(asked.map((q) => q.expected)).size).toBe(3);
+    });
   });
   it("puts the right one in every position", () => {
     const seen = new Set<number>();
-    for (let i = 0; i < 100; i += 1) { const q = sameQuestion({}, 3, 0, createMixer()); seen.add(q.choices.indexOf(q.target)); }
+    many(100, (mix) => seen.add(tapQuestion({ mode: "same" }, 3, 0, mix).choices.findIndex((c) => c.right)));
     expect(seen.size).toBe(4);
   });
-  it("always sorts both shapes", () => {
-    for (let i = 0; i < 100; i += 1) for (const n of rounds) {
-      const { pieces } = sortQuestion({}, n, 0, createMixer());
-      expect(pieces).toHaveLength(n + 1);
-      expect(new Set(pieces.map((p) => p.shape)).size).toBe(2);
-    }
+  it("only the colour, or only the shape, gives the answer", () => {
+    many(60, (mix) => {
+      const colour = tapQuestion({ mode: "colour" }, 3, 0, mix).choices.map((c) => c.art).filter((a) => a.kind === "tile");
+      expect(new Set(colour.map((a) => a.shape)).size).toBe(1);
+      const q = tapQuestion({ mode: "same-colour" }, 3, 0, mix);
+      const model = q.model!.art; const right = q.choices.find((c) => c.right)!.art;
+      if (model.kind !== "tile" || right.kind !== "tile") throw new Error("tiles");
+      expect(right.paint).toBe(model.paint);
+      expect(right.shape).not.toBe(model.shape);
+      expect(q.choices.some((c) => !c.right && c.art.kind === "tile" && c.art.shape === model.shape)).toBe(false);
+    });
   });
-  it("asks for in and out in the first two questions, in either order", () => {
-    const first = new Set<string>();
-    for (let i = 0; i < 60; i += 1) {
-      const mix = createMixer();
-      const firstWay = i % 2 ? "in" as const : "out" as const;
-      const [a, b, c] = rounds.map((n) => placeQuestion({ firstWay }, n, 0, mix));
-      expect(new Set([a.way, b.way]).size).toBe(2);
-      expect(new Set([a.target, b.target, c.target]).size).toBe(3);
-      for (const q of [a, b, c]) { expect(q.things).toContain(q.target); expect(BOX_THINGS).toEqual(expect.arrayContaining(q.things)); }
-      first.add(a.way);
-    }
-    expect(first.size).toBe(2);
+  it.each(["shape", "three-shapes", "colour", "pairs"])("sort %s: every box gets something", (mode) => {
+    many(60, (mix) => { for (const n of rounds) {
+      const q = sortQuestion({ mode }, n, 0, mix);
+      expect(new Set(q.bins.map((b) => b.id)).size).toBe(q.bins.length);
+      expect(new Set(q.pieces.map((p) => p.bin))).toEqual(new Set(q.bins.map((b) => b.id)));
+      expect(q.pieces.length).toBeLessThanOrEqual(4);
+    } });
+  });
+  it.each(["box", "table", "shelf", "beside"] as const)("place %s: both places in the first two questions", (mode) => {
+    many(40, (mix) => { for (const first of [0, 1] as const) {
+      const [a, b, c] = rounds.map((n) => placeQuestion({ mode, first }, n, 0, mix));
+      expect([a.place, b.place]).toEqual(first ? [...SETS[mode].places].reverse() : [...SETS[mode].places]);
+      expect(a.target).not.toBe(b.target);
+      for (const q of [a, b, c]) { expect(q.things).toContain(q.target); expect(q.start).not.toBe(q.place); }
+    } });
   });
   it("grows, stays small for a child finding it hard, and never passes the lesson", () => {
     expect([1, 2, 3, 4].map((i) => growing([2, 3], i))).toEqual([2, 3, 3, 3]);
@@ -56,14 +78,35 @@ describe("mixed-up questions", () => {
   });
 });
 
+it("every sentence any lesson can say is on the recording list", () => {
+  const listed = new Set(skill.voiceLines!("en").map((l) => l.text));
+  for (const lesson of skill.lessons) {
+    const setup = (lesson.params as { question: EarlySetup }).question;
+    many(40, (mix) => { for (const n of [1, 2, 3, 4, 5]) {
+      const kind = lesson.activity.split("/")[1];
+      const q = kind === "tap" ? tapQuestion(setup, n, 0, mix) : kind === "sort" ? sortQuestion(setup, n, 0, mix) : placeQuestion(setup, n, 0, mix);
+      expect(listed, lesson.id).toContain(words(q.line));
+      if ("pieces" in q) for (const p of q.pieces) expect(listed, lesson.id).toContain(words(p.label));
+    } });
+  }
+});
+
+it("every lesson opens, in both languages", async () => {
+  for (const lesson of skill.lessons) {
+    const h = renderActivity(skill.activities[lesson.activity.split("/")[1]], { params: lesson.params as Record<string, unknown> });
+    expect(h.text(), lesson.id).not.toMatch(/skills\.|\{\w+\}/);
+    h.unmount();
+  }
+});
+
 it("lists every sentence Koda can say, in English and Khmer", () => {
   for (const lang of ["en", "km"]) {
     const lines = skill.voiceLines!(lang);
     expect(new Set(lines.map((l) => l.text)).size).toBe(lines.length);
     for (const { text } of lines) {
       expect(text).not.toMatch(/skills\.|undefined|\{\w+\}/);
-      if (lang === "km") expect(text).toMatch(/^[ក-៿​\s!]+$/);
-      else expect(text.split(" ").length, text).toBeLessThanOrEqual(8);
+      if (lang === "km") expect(text).toMatch(/^[ក-៿​\s!?]+$/);
+      else expect(text.split(" ").length, text).toBeLessThanOrEqual(9);
     }
   }
 });
@@ -78,7 +121,7 @@ describe("playing", () => {
   afterEach(() => { vi.useRealTimers(); });
 
   it("Koda does one first, then hands over; none of it is scored", async () => {
-    const h = renderActivity(skill.activities.same);
+    const h = renderActivity(skill.activities.tap);
     expect(h.text()).toContain("Watch me.");
     await later(700);
     expect(h.screen.getByTestId("early-hand")).toBeTruthy();
@@ -99,7 +142,7 @@ describe("playing", () => {
   });
 
   it("a wrong tap shows no card: Koda says it again and shows the right one", async () => {
-    const h = renderActivity(skill.activities.same, alone);
+    const h = renderActivity(skill.activities.tap, alone);
     await later(0);
     const right = target(h);
     const wrong = h.buttons().find((b) => ["ball", "cup", "car", "hat", "book", "apple", "mango", "dog", "cat", "fish", "bird", "flower"].includes(b) && b !== right)!;
@@ -109,13 +152,13 @@ describe("playing", () => {
     expect(h.screen.getByTestId("early-hand")).toBeTruthy();
     expect(said(h).at(-1)).toBe(`Find the same ${right}.`);
     fireEvent.click(h.screen.getByRole("button", { name: right }));
-    expect(said(h)).toContain("Yes! The same!");
+    expect(said(h)).toContain("Yes! You found it!");
     await later(800);
     expect(h.koda.calls.filter((c) => c.name === "learning.answered").map((c) => (c.args[0] as { correct: boolean }).correct)).toEqual([false, true]);
   });
 
   it("says it again when nothing happens, then shows the move", async () => {
-    const h = renderActivity(skill.activities.same, { ...alone, settings: { praiseMs: 0, coachIdleSeconds: 8 } });
+    const h = renderActivity(skill.activities.tap, { ...alone, settings: { praiseMs: 0, coachIdleSeconds: 8 } });
     await later(0);
     const before = said(h).length;
     await later(8100);
@@ -163,8 +206,32 @@ describe("playing", () => {
     expect(h.screen.queryByTestId("early-hand")).toBeNull();
   });
 
+  it("finding every one: one tap is not the end, and a found one stays found", async () => {
+    const h = renderActivity(skill.activities.tap, { ...alone, params: { mode: "every" } });
+    await later(10);
+    const thing = said(h).at(-1)!.match(/every (\w+)\./)![1];
+    const [one, two] = h.screen.getAllByRole("button", { name: thing });
+    fireEvent.click(one);
+    await later(800);
+    expect(h.koda.count("learning.answered")).toBe(0);
+    expect((one as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(two);
+    await later(800);
+    expect(h.koda.count("learning.answered")).toBe(1);
+  });
+
+  it("the right thing in the wrong place is a miss", async () => {
+    const h = renderActivity(skill.activities.place, { ...alone, params: { mode: "table" } });
+    await later(10);
+    const line = said(h).at(-1)!;
+    fireEvent.click(h.screen.getByRole("button", { name: line.match(/the (\w+) /)![1] }));
+    fireEvent.click(h.screen.getByRole("button", { name: line.includes("under") ? "On the table" : "Under the table" }));
+    await later(10);
+    expect((h.koda.calls.find((c) => c.name === "learning.answered")!.args[0] as { correct: boolean }).correct).toBe(false);
+  });
+
   it("asks aloud but never helps in practice", async () => {
-    const h = renderActivity(skill.activities.same, { params: { practice: true } });
+    const h = renderActivity(skill.activities.tap, { params: { practice: true } });
     await later(10);
     expect(said(h)).toHaveLength(1);
     await later(40000);
@@ -194,5 +261,5 @@ it("a picture glides from where it was let go, but never from an old spot", () =
 
 it("has a picture for every thing it can name", () => {
   const drawn = Object.keys(import.meta.glob("./pictures/*.webp")).map((path) => path.split("/").pop()!.replace(/^prek-|\.webp$/g, ""));
-  expect(drawn).toEqual(expect.arrayContaining([...THINGS.map((t) => t.id), "box-back", "box-front"]));
+  expect(drawn).toEqual(expect.arrayContaining([...THINGS.map((t) => t.id), "box-back", "box-front", "table", "shelf", ...Object.values(ALIKE), ...PAINTS.map((p) => `bin-${p}`), ...SHAPES.flatMap((s) => [`hole-${s}`, ...PAINTS.map((p) => `${s}-${p}`)])]));
 });

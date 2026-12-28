@@ -15,34 +15,85 @@
     "bird": "bird",
     "flower": "flower"
   },
+  "tile": "{colour} {shape}",
+  "colours": {
+    "red": "red",
+    "blue": "blue",
+    "green": "green",
+    "purple": "purple",
+    "orange": "orange"
+  },
   "shapes": {
     "circle": "Circle",
-    "square": "Square"
+    "square": "Square",
+    "triangle": "Triangle",
+    "rectangle": "Rectangle"
+  },
+  "shapeNames": {
+    "circle": "circle",
+    "square": "square",
+    "triangle": "triangle",
+    "rectangle": "rectangle"
+  },
+  "alike": {
+    "plate": "plate",
+    "gift": "gift box",
+    "pizza": "pizza slice",
+    "door": "door"
+  },
+  "tap": {
+    "title": "Tap the Right One",
+    "yes": "Yes! You found it!"
   },
   "same": {
-    "title": "Find the Same One",
-    "find": "Find the same {thing}.",
-    "yes": "Yes! The same!"
+    "find": "Find the same {thing}."
+  },
+  "different": "Find the one that is different.",
+  "every": "Find every {thing}.",
+  "sameColour": "Find the same colour.",
+  "colour": "Find the {colour} one.",
+  "shape": "Find the {shape}.",
+  "looksLike": "Which one looks like a {shape}?",
+  "where": {
+    "table-on": "Find the {thing} on the table.",
+    "table-under": "Find the {thing} under the table.",
+    "table-next": "Find the {thing} next to the table.",
+    "box-in": "Find the {thing} in the box.",
+    "box-next": "Find the {thing} next to the box."
   },
   "sort": {
-    "title": "Circle or Square?",
+    "title": "Put It in Its Box",
     "put": "Put each shape in its box.",
-    "box": "{shape} box",
+    "colour": "Put each colour in its box.",
+    "pairs": "Put the same ones together.",
+    "box": "{name} box",
     "yes": "Yes! All done!"
   },
   "place": {
-    "title": "In the Box, Out of the Box",
+    "title": "Put It There",
     "in": "Put the {thing} in the box.",
     "out": "Take the {thing} out of the box.",
-    "box": "In the box",
-    "mat": "Out of the box",
-    "yes": {
-      "in": "Yes! In the box!",
-      "out": "Yes! Out of the box!"
+    "on": "Put the {thing} on the table.",
+    "under": "Put the {thing} under the table.",
+    "top": "Put the {thing} on the top shelf.",
+    "bottom": "Put the {thing} on the bottom shelf.",
+    "dog": "Put the {thing} next to the dog.",
+    "cat": "Put the {thing} next to the cat.",
+    "yes": "Yes! Well done!",
+    "name": {
+      "in": "In the box",
+      "out": "Out of the box",
+      "on": "On the table",
+      "under": "Under the table",
+      "top": "Top shelf",
+      "bottom": "Bottom shelf",
+      "dog": "Next to the dog",
+      "cat": "Next to the cat",
+      "mat": "Back on the mat"
     }
   },
   "paper": {
-    "same": "Circle the one that is the same.",
+    "ring": "Circle it.",
     "sort": "Colour the circles. How many?"
   }
 }

@@ -33424,8 +33424,8 @@
   {
     "id": "prek-math",
     "name": "First Math",
-    "version": "0.1.0",
-    "description": "First math for ages 3 to 5: what is the same, first shapes, and in and out. Koda shows every move first, and says every question aloud.",
+    "version": "0.2.0",
+    "description": "First math for ages 3 to 5: same and different, colours and shapes, and where things are. Koda shows every move first, and says every question aloud.",
     "category": "core",
     "author": "Koda Learning Lab",
     "iconName": "Shapes",
@@ -33441,12 +33441,27 @@
     },
     "topics": [
       "shapes",
+      "colours",
       "patterns"
     ],
     "teaches": [
       "match-same",
+      "spot-different",
+      "pair-same",
+      "find-all-same",
+      "match-colour",
       "sort-circle-square",
-      "in-and-out"
+      "sort-colours",
+      "name-colours",
+      "sort-triangle",
+      "name-shapes",
+      "shapes-in-things",
+      "in-and-out",
+      "on-and-under",
+      "top-and-bottom",
+      "next-to",
+      "where-table",
+      "where-mixed"
     ],
     "requires": [],
     "features": [
@@ -33578,7 +33593,7 @@
         "concept": "Seeing What Is the Same",
         "conceptKey": "match-same",
         "requires": [],
-        "activity": "prek-math/same",
+        "activity": "prek-math/tap",
         "params": {
           "level": 1,
           "question": {
@@ -33586,10 +33601,11 @@
               2,
               4
             ],
+            "mode": "same",
             "questionsPerRound": 3
           },
           "play": {
-            "mode": "same",
+            "mode": "tap",
             "tier": "beginner",
             "difficultyColor": "emerald",
             "category": "Same",
@@ -33619,6 +33635,257 @@
         ]
       },
       {
+        "id": "which-is-different",
+        "title": "Which Is Different?",
+        "concept": "Seeing What Is Different",
+        "conceptKey": "spot-different",
+        "requires": [
+          "match-same"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 2,
+          "question": {
+            "countRange": [
+              3,
+              4
+            ],
+            "mode": "different",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Same",
+            "shortDesc": "Find the one that is not like the others.",
+            "targetObjective": "Find the one that is not like the others.",
+            "stepByStep": [
+              "Look at the pictures.",
+              "Listen to Koda.",
+              "Tap the right one."
+            ],
+            "kidTip": "Some are the same. One is not.",
+            "audioPrompt": "Find the one that is different."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-same",
+        "iconName": "shapes",
+        "iconTone": "pink",
+        "pedagogyTip": "Say what is the same first: \"Dog, dog, dog... and a cup!\" Then the different one is easy to see.",
+        "standards": [
+          "ELOF.P-MATH.8"
+        ],
+        "trajectoryLevel": "spot-different",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "put-the-same-together",
+        "title": "Put the Same Together",
+        "concept": "Making Groups of the Same",
+        "conceptKey": "pair-same",
+        "requires": [
+          "match-same"
+        ],
+        "activity": "prek-math/sort",
+        "params": {
+          "level": 3,
+          "question": {
+            "countRange": [
+              2,
+              4
+            ],
+            "mode": "pairs",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "sort",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Same",
+            "shortDesc": "Put each thing with the one that is the same.",
+            "targetObjective": "Put each thing with the one that is the same.",
+            "stepByStep": [
+              "Look at the thing.",
+              "Find the same one below.",
+              "Drag it there."
+            ],
+            "kidTip": "Find the box with the same picture.",
+            "audioPrompt": "Put the same ones together."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-same",
+        "iconName": "shapes",
+        "iconTone": "pink",
+        "pedagogyTip": "Do it with real things: socks in pairs, spoons with spoons and cups with cups.",
+        "standards": [
+          "ELOF.P-MATH.8"
+        ],
+        "trajectoryLevel": "pair-same",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "find-every-one",
+        "title": "Find Every One",
+        "concept": "Finding All of a Kind",
+        "conceptKey": "find-all-same",
+        "requires": [
+          "match-same"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 4,
+          "question": {
+            "countRange": [
+              3,
+              4
+            ],
+            "mode": "every",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Same",
+            "shortDesc": "Find all of them, not only one.",
+            "targetObjective": "Find all of them, not only one.",
+            "stepByStep": [
+              "Listen for the name.",
+              "Tap one.",
+              "Look for more, and tap them too."
+            ],
+            "kidTip": "There is more than one. Keep looking.",
+            "audioPrompt": "Find every one."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-same",
+        "iconName": "shapes",
+        "iconTone": "pink",
+        "pedagogyTip": "Ask \"Are there more?\" after each tap. Finding all of a group is the step just before counting it.",
+        "standards": [
+          "ELOF.P-MATH.8"
+        ],
+        "trajectoryLevel": "find-all-same",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "find-the-same-colour",
+        "title": "Find the Same Colour",
+        "concept": "Matching Colours",
+        "conceptKey": "match-colour",
+        "requires": [
+          "match-same"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 5,
+          "question": {
+            "countRange": [
+              2,
+              4
+            ],
+            "mode": "same-colour",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Same",
+            "shortDesc": "Find the one with the same colour.",
+            "targetObjective": "Find the one with the same colour.",
+            "stepByStep": [
+              "Look at the big shape.",
+              "Look at its colour.",
+              "Tap the one with the same colour."
+            ],
+            "kidTip": "Look at the colour, not the shape.",
+            "audioPrompt": "Find the same colour."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-same",
+        "iconName": "shapes",
+        "iconTone": "pink",
+        "pedagogyTip": "The shape changes on purpose. Point to things at home that have the same colour as your shirt.",
+        "standards": [
+          "ELOF.P-MATH.8"
+        ],
+        "trajectoryLevel": "match-colour",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "practice-same-and-different",
+        "title": "Practice: Same and Different",
+        "concept": "Practice Without Help",
+        "conceptKey": "match-same",
+        "requires": [
+          "match-same"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 6,
+          "question": {
+            "countRange": [
+              3,
+              4
+            ],
+            "practice": true,
+            "modes": [
+              "same",
+              "different",
+              "every",
+              "same-colour"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Same",
+            "shortDesc": "Find the same and the different by yourself.",
+            "targetObjective": "Find the same and the different by yourself.",
+            "stepByStep": [
+              "Listen to Koda.",
+              "Look well.",
+              "Do it by yourself."
+            ],
+            "kidTip": "Look at all the pictures first.",
+            "audioPrompt": "Now you try by yourself."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-same",
+        "iconName": "shapes",
+        "iconTone": "pink",
+        "pedagogyTip": "No help from Koda this time. Let the child think quietly before you say anything.",
+        "standards": [
+          "ELOF.P-MATH.8"
+        ],
+        "trajectoryLevel": "match-same",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
         "id": "circle-or-square",
         "title": "Circle or Square?",
         "concept": "Sorting Circles and Squares",
@@ -33626,19 +33893,20 @@
         "requires": [],
         "activity": "prek-math/sort",
         "params": {
-          "level": 2,
+          "level": 7,
           "question": {
             "countRange": [
               2,
               4
             ],
+            "mode": "shape",
             "questionsPerRound": 3
           },
           "play": {
             "mode": "sort",
             "tier": "beginner",
             "difficultyColor": "emerald",
-            "category": "Shapes",
+            "category": "Colours and shapes",
             "shortDesc": "Put circles together and squares together.",
             "targetObjective": "Put circles together and squares together.",
             "stepByStep": [
@@ -33654,12 +33922,317 @@
         "icon": "prek-math-shapes",
         "iconName": "shapes",
         "iconTone": "cyan",
-        "pedagogyTip": "Colours and sizes change on purpose: a big pink circle and a small blue one are both circles. Look for round plates and square tiles at home.",
+        "pedagogyTip": "Colours and sizes change on purpose: a big red circle and a small blue one are both circles. Look for round plates and square tiles at home.",
         "standards": [
           "CCSS.K.G.A.2",
           "ELOF.P-MATH.9"
         ],
         "trajectoryLevel": "sort-circle-square",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "sort-the-colours",
+        "title": "Sort the Colours",
+        "concept": "Sorting by Colour",
+        "conceptKey": "sort-colours",
+        "requires": [
+          "sort-circle-square"
+        ],
+        "activity": "prek-math/sort",
+        "params": {
+          "level": 8,
+          "question": {
+            "countRange": [
+              2,
+              4
+            ],
+            "mode": "colour",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "sort",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Colours and shapes",
+            "shortDesc": "Put each colour in its box.",
+            "targetObjective": "Put each colour in its box.",
+            "stepByStep": [
+              "Look at the colour.",
+              "Find the box with that colour.",
+              "Drag it there."
+            ],
+            "kidTip": "Look at the colour, not the shape.",
+            "audioPrompt": "Put each colour in its box."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-shapes",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Say the colour as it goes in: \"Red!\" At home, sort clothes or blocks by colour.",
+        "standards": [
+          "CCSS.K.G.A.2",
+          "ELOF.P-MATH.9"
+        ],
+        "trajectoryLevel": "sort-colours",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "find-the-colour",
+        "title": "Find the Colour",
+        "concept": "Colour Names",
+        "conceptKey": "name-colours",
+        "requires": [
+          "sort-circle-square"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 9,
+          "question": {
+            "countRange": [
+              2,
+              4
+            ],
+            "mode": "colour",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Colours and shapes",
+            "shortDesc": "Find the colour that Koda says.",
+            "targetObjective": "Find the colour that Koda says.",
+            "stepByStep": [
+              "Listen for the colour.",
+              "Look at each one.",
+              "Tap that colour."
+            ],
+            "kidTip": "Listen for the name of the colour.",
+            "audioPrompt": "Find the colour."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-shapes",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Children often match colours long before they can name them. Use the names often: \"your red cup\".",
+        "standards": [
+          "CCSS.K.G.A.2",
+          "ELOF.P-MATH.9"
+        ],
+        "trajectoryLevel": "name-colours",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "here-comes-the-triangle",
+        "title": "Here Comes the Triangle",
+        "concept": "Circle, Square and Triangle",
+        "conceptKey": "sort-triangle",
+        "requires": [
+          "sort-circle-square"
+        ],
+        "activity": "prek-math/sort",
+        "params": {
+          "level": 10,
+          "question": {
+            "countRange": [
+              3,
+              4
+            ],
+            "mode": "three-shapes",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "sort",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Colours and shapes",
+            "shortDesc": "Put three kinds of shapes in their boxes.",
+            "targetObjective": "Put three kinds of shapes in their boxes.",
+            "stepByStep": [
+              "Look at the shape.",
+              "Find the box with the same shape.",
+              "Drag the shape to its box."
+            ],
+            "kidTip": "A triangle has three corners.",
+            "audioPrompt": "Put each shape in its box."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-shapes",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Trace the edge with a finger: round and round for a circle, \"corner, corner, corner\" for a triangle.",
+        "standards": [
+          "CCSS.K.G.A.2",
+          "ELOF.P-MATH.9"
+        ],
+        "trajectoryLevel": "sort-triangle",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "find-the-shape",
+        "title": "Find the Shape",
+        "concept": "Shape Names",
+        "conceptKey": "name-shapes",
+        "requires": [
+          "sort-circle-square"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 11,
+          "question": {
+            "countRange": [
+              2,
+              4
+            ],
+            "mode": "shape",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Colours and shapes",
+            "shortDesc": "Find the shape that Koda says.",
+            "targetObjective": "Find the shape that Koda says.",
+            "stepByStep": [
+              "Listen for the shape.",
+              "Look at each one.",
+              "Tap that shape."
+            ],
+            "kidTip": "Listen for the name of the shape.",
+            "audioPrompt": "Find the shape."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-shapes",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "A rectangle has two long sides and two short sides. Doors, books and phones are rectangles.",
+        "standards": [
+          "CCSS.K.G.A.2",
+          "ELOF.P-MATH.9"
+        ],
+        "trajectoryLevel": "name-shapes",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "shapes-around-us",
+        "title": "Shapes Around Us",
+        "concept": "Shapes in Real Things",
+        "conceptKey": "shapes-in-things",
+        "requires": [
+          "sort-circle-square"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 12,
+          "question": {
+            "countRange": [
+              2,
+              4
+            ],
+            "mode": "alike",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Colours and shapes",
+            "shortDesc": "Find a real thing with the same shape.",
+            "targetObjective": "Find a real thing with the same shape.",
+            "stepByStep": [
+              "Look at the big shape.",
+              "Look at the things.",
+              "Tap the thing with that shape."
+            ],
+            "kidTip": "Look at the outside edge.",
+            "audioPrompt": "Find the thing with the same shape."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-shapes",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Go on a shape walk at home: a round plate, a square tile, a door that is a rectangle.",
+        "standards": [
+          "CCSS.K.G.A.2",
+          "ELOF.P-MATH.9"
+        ],
+        "trajectoryLevel": "shapes-in-things",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "practice-colours-and-shapes",
+        "title": "Practice: Colours and Shapes",
+        "concept": "Practice Without Help",
+        "conceptKey": "name-shapes",
+        "requires": [
+          "name-shapes"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 13,
+          "question": {
+            "countRange": [
+              3,
+              4
+            ],
+            "practice": true,
+            "modes": [
+              "colour",
+              "shape",
+              "alike"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Colours and shapes",
+            "shortDesc": "Find colours and shapes by yourself.",
+            "targetObjective": "Find colours and shapes by yourself.",
+            "stepByStep": [
+              "Listen to Koda.",
+              "Look well.",
+              "Do it by yourself."
+            ],
+            "kidTip": "Listen well, then look.",
+            "audioPrompt": "Now you try by yourself."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-shapes",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "If a colour or shape name is hard, use that word a few times today in your own talk.",
+        "standards": [
+          "CCSS.K.G.A.2",
+          "ELOF.P-MATH.9"
+        ],
+        "trajectoryLevel": "name-shapes",
         "ageBand": [
           3,
           5
@@ -33673,12 +34246,13 @@
         "requires": [],
         "activity": "prek-math/place",
         "params": {
-          "level": 3,
+          "level": 14,
           "question": {
             "countRange": [
               2,
               4
             ],
+            "mode": "box",
             "questionsPerRound": 3
           },
           "play": {
@@ -33702,6 +34276,312 @@
         "iconName": "shapes",
         "iconTone": "emerald",
         "pedagogyTip": "Say it as you tidy up: \"Put the cup in the box. Take the cup out of the box.\" The words are learned with the hands.",
+        "standards": [
+          "CCSS.K.G.A.1",
+          "ELOF.P-MATH.10"
+        ],
+        "trajectoryLevel": "in-and-out",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "on-and-under-the-table",
+        "title": "On and Under the Table",
+        "concept": "On and Under",
+        "conceptKey": "on-and-under",
+        "requires": [
+          "in-and-out"
+        ],
+        "activity": "prek-math/place",
+        "params": {
+          "level": 15,
+          "question": {
+            "countRange": [
+              1,
+              3
+            ],
+            "mode": "table",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "place",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Where is it?",
+            "shortDesc": "Put things on the table or under it.",
+            "targetObjective": "Put things on the table or under it.",
+            "stepByStep": [
+              "Listen for the name.",
+              "Find that thing.",
+              "Drag it to its place."
+            ],
+            "kidTip": "Listen: on, or under?",
+            "audioPrompt": "Listen, then put it on the table or under it."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-in-the-box",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "Play it at home: \"Put your shoe under the chair. Put your book on the chair.\"",
+        "standards": [
+          "CCSS.K.G.A.1",
+          "ELOF.P-MATH.10"
+        ],
+        "trajectoryLevel": "on-and-under",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "top-shelf-bottom-shelf",
+        "title": "Top Shelf, Bottom Shelf",
+        "concept": "Top and Bottom",
+        "conceptKey": "top-and-bottom",
+        "requires": [
+          "in-and-out"
+        ],
+        "activity": "prek-math/place",
+        "params": {
+          "level": 16,
+          "question": {
+            "countRange": [
+              1,
+              3
+            ],
+            "mode": "shelf",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "place",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Where is it?",
+            "shortDesc": "Put things on the top or the bottom shelf.",
+            "targetObjective": "Put things on the top or the bottom shelf.",
+            "stepByStep": [
+              "Listen for the name.",
+              "Find that thing.",
+              "Drag it to its place."
+            ],
+            "kidTip": "The top is up high. The bottom is down low.",
+            "audioPrompt": "Listen, then put it on the right shelf."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-in-the-box",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "Use a real shelf or stairs: top step, bottom step.",
+        "standards": [
+          "CCSS.K.G.A.1",
+          "ELOF.P-MATH.10"
+        ],
+        "trajectoryLevel": "top-and-bottom",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "next-to",
+        "title": "Next To",
+        "concept": "Next To",
+        "conceptKey": "next-to",
+        "requires": [
+          "in-and-out"
+        ],
+        "activity": "prek-math/place",
+        "params": {
+          "level": 17,
+          "question": {
+            "countRange": [
+              1,
+              3
+            ],
+            "mode": "beside",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "place",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Where is it?",
+            "shortDesc": "Put things next to the dog or the cat.",
+            "targetObjective": "Put things next to the dog or the cat.",
+            "stepByStep": [
+              "Listen for the name.",
+              "Find that thing.",
+              "Drag it to its place."
+            ],
+            "kidTip": "Next to means close by its side.",
+            "audioPrompt": "Listen, then put it next to the right pet."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-in-the-box",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "At the table, ask: \"Who sits next to you?\"",
+        "standards": [
+          "CCSS.K.G.A.1",
+          "ELOF.P-MATH.10"
+        ],
+        "trajectoryLevel": "next-to",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "where-at-the-table",
+        "title": "Where Is It? The Table",
+        "concept": "On, Under and Next To",
+        "conceptKey": "where-table",
+        "requires": [
+          "in-and-out"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 18,
+          "question": {
+            "countRange": [
+              2,
+              3
+            ],
+            "mode": "where-table",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Where is it?",
+            "shortDesc": "Find the picture that shows the right place.",
+            "targetObjective": "Find the picture that shows the right place.",
+            "stepByStep": [
+              "Listen: where is it?",
+              "Look at each picture.",
+              "Tap the right one."
+            ],
+            "kidTip": "Look at where it is, not what it is.",
+            "audioPrompt": "Listen, then find the right picture."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-in-the-box",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "Everything is the same but the place. Ask \"Where is the cat?\" in each picture.",
+        "standards": [
+          "CCSS.K.G.A.1",
+          "ELOF.P-MATH.10"
+        ],
+        "trajectoryLevel": "where-table",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "where-is-it-now",
+        "title": "Where Is It Now?",
+        "concept": "All the Place Words",
+        "conceptKey": "where-mixed",
+        "requires": [
+          "in-and-out"
+        ],
+        "activity": "prek-math/tap",
+        "params": {
+          "level": 19,
+          "question": {
+            "countRange": [
+              2,
+              4
+            ],
+            "mode": "where",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Where is it?",
+            "shortDesc": "Find the right place in four pictures.",
+            "targetObjective": "Find the right place in four pictures.",
+            "stepByStep": [
+              "Listen: where is it?",
+              "Look at each picture.",
+              "Tap the right one."
+            ],
+            "kidTip": "Is it the box, or the table?",
+            "audioPrompt": "Listen, then find the right picture."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-in-the-box",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "Hide a toy and give clues: \"It is under something. It is next to the door.\"",
+        "standards": [
+          "CCSS.K.G.A.1",
+          "ELOF.P-MATH.10"
+        ],
+        "trajectoryLevel": "where-mixed",
+        "ageBand": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "practice-where-is-it",
+        "title": "Practice: Where Is It?",
+        "concept": "Practice Without Help",
+        "conceptKey": "in-and-out",
+        "requires": [
+          "in-and-out"
+        ],
+        "activity": "prek-math/place",
+        "params": {
+          "level": 20,
+          "question": {
+            "countRange": [
+              2,
+              3
+            ],
+            "practice": true,
+            "modes": [
+              "box",
+              "table",
+              "shelf",
+              "beside"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "place",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Where is it?",
+            "shortDesc": "Put things in the right place by yourself.",
+            "targetObjective": "Put things in the right place by yourself.",
+            "stepByStep": [
+              "Listen to Koda.",
+              "Look well.",
+              "Do it by yourself."
+            ],
+            "kidTip": "Listen for the name and the place.",
+            "audioPrompt": "Now you try by yourself."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-in-the-box",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "Two things to listen for: what, and where. Say the sentence again slowly if the child asks.",
         "standards": [
           "CCSS.K.G.A.1",
           "ELOF.P-MATH.10"

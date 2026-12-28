@@ -6,11 +6,11 @@ import manifestJson from "./manifest.json";
 import lessonsJson from "./lessons.json";
 import audioManifest from "./audio/manifest.json";
 import voiceJson from "./voice.json";
-import { FindSame } from "./activities/FindSame";
-import { SortShapes } from "./activities/SortShapes";
-import { InTheBox } from "./activities/InTheBox";
+import { TapIt } from "./activities/TapIt";
+import { SortIt } from "./activities/SortIt";
+import { PlaceIt } from "./activities/PlaceIt";
 import { preKVoiceLines } from "./internal/voiceLines";
-import { sameSheet, sortSheet } from "./internal/worksheet";
+import { tapSheet, sortSheet } from "./internal/worksheet";
 
 const info = describeSkill(manifestJson, lessonsJson);
 
@@ -28,9 +28,9 @@ export const skill: Skill = {
   assets,
   voiceLines: preKVoiceLines,
   activities: {
-    same: { id: "same", name: "Find the same one", defaultParams: { countRange: [2, 4], questionsPerRound: 3 }, component: FindSame, worksheet: sameSheet },
-    sort: { id: "sort", name: "Sort the shapes", defaultParams: { countRange: [2, 4], questionsPerRound: 3 }, component: SortShapes, worksheet: sortSheet },
-    // No worksheet: nothing on paper can be put in or taken out.
-    place: { id: "place", name: "In and out of the box", defaultParams: { countRange: [2, 4], questionsPerRound: 3 }, component: InTheBox, worksheet: undefined },
+    tap: { id: "tap", name: "Tap the right picture", defaultParams: { mode: "same", countRange: [2, 4], questionsPerRound: 3 }, component: TapIt, worksheet: tapSheet },
+    sort: { id: "sort", name: "Sort into boxes", defaultParams: { mode: "shape", countRange: [2, 4], questionsPerRound: 3 }, component: SortIt, worksheet: sortSheet },
+    // No worksheet: nothing on paper can be picked up and put somewhere.
+    place: { id: "place", name: "Put it there", defaultParams: { mode: "box", countRange: [2, 4], questionsPerRound: 3 }, component: PlaceIt, worksheet: undefined },
   },
 };

@@ -11,19 +11,24 @@ Skill `src/skills/prek-math`, draft. Koda's own content.
 5. 3 questions, 2 → 3 → 4 pictures. Things, places, order and words are mixed every round.
 
 Shared parts: `src/skills/kit/early` (also for Pre-K Words). Pictures: 3D models in
-`scripts/prek-pictures`, saved as small WebP files. Shapes stay flat: a 3D circle is a ball.
+`scripts/prek-pictures`, saved as small WebP files. Shapes are thick tiles seen from the front, never a ball or a cube: those are other words.
 
 ## Units
 
 | Unit | Lessons | State |
 |---|---|---|
-| Same and different | 5 | Find the Same One built |
-| Colours and shapes | 6 | Circle or Square? built |
-| Where is it? | 6 | In the Box, Out of the Box built |
-| Compare | 7 | |
+| Same and different | 5 + practice | built |
+| Colours and shapes | 6 + practice | built |
+| Where is it? | 6 + practice | built |
+| Compare | 7 | next |
 | Count to 10 (only what Counting lacks) | 8 | |
 | Sort and patterns | 6 | |
 | My day | 2 | |
 
-Next: the owner tries the three with a child of 3–5 on a phone; then 14 more, then the rest.
-Practice lessons, voices (owner records 35 lines per language) and a Pre-K grade button on Discovery come with them.
+## Three actions, many questions
+
+`internal/questions.ts` holds every question as data: `TAPS`, `SORTS` and `SETS` (places). A new
+lesson is one entry there, its sentence in `locales/`, and a row in `lessons.json`. The tests check
+that every sentence is on the recording list and that no wrong picture could also be right.
+
+Still to do: voices (the owner records them in Voice Studio) and a Pre-K grade button on Discovery.

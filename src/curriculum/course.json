@@ -2948,13 +2948,75 @@
     {
       "id": "u224",
       "unitNumber": 224,
-      "title": "Unit 224: Pre-K — First Math",
-      "description": "What is the same, first shapes, and in and out.",
+      "title": "Unit 224: Pre-K — Same and Different",
+      "description": "What is the same, and what is not.",
       "icon": "kit-target",
       "lessons": [
         "prek-math/find-the-same",
+        "prek-math/which-is-different",
+        "prek-math/put-the-same-together",
+        "prek-math/find-every-one",
+        "prek-math/find-the-same-colour"
+      ]
+    },
+    {
+      "id": "u225",
+      "unitNumber": 225,
+      "title": "Unit 225: Practice — Same and Different",
+      "description": "By yourself, without help.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/practice-same-and-different"
+      ]
+    },
+    {
+      "id": "u226",
+      "unitNumber": 226,
+      "title": "Unit 226: Pre-K — Colours and Shapes",
+      "description": "Names of colours and first shapes.",
+      "icon": "kit-target",
+      "lessons": [
         "prek-math/circle-or-square",
-        "prek-math/in-and-out-of-the-box"
+        "prek-math/sort-the-colours",
+        "prek-math/find-the-colour",
+        "prek-math/here-comes-the-triangle",
+        "prek-math/find-the-shape",
+        "prek-math/shapes-around-us"
+      ]
+    },
+    {
+      "id": "u227",
+      "unitNumber": 227,
+      "title": "Unit 227: Practice — Colours and Shapes",
+      "description": "By yourself, without help.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/practice-colours-and-shapes"
+      ]
+    },
+    {
+      "id": "u228",
+      "unitNumber": 228,
+      "title": "Unit 228: Pre-K — Where Is It?",
+      "description": "In, out, on, under, top, bottom and next to.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/in-and-out-of-the-box",
+        "prek-math/on-and-under-the-table",
+        "prek-math/top-shelf-bottom-shelf",
+        "prek-math/next-to",
+        "prek-math/where-at-the-table",
+        "prek-math/where-is-it-now"
+      ]
+    },
+    {
+      "id": "u229",
+      "unitNumber": 229,
+      "title": "Unit 229: Practice — Where Is It?",
+      "description": "By yourself, without help.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/practice-where-is-it"
       ]
     }
   ]
