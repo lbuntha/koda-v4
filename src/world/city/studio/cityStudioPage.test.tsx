@@ -85,7 +85,7 @@ describe("City Studio page (SC12a)", () => {
     fireEvent.change(screen.getByLabelText("Card (Khmer)"), { target: { value: "សត្វពីងពាងមានជើងប៉ុន្មាន?" } });
     fireEvent.change(screen.getByLabelText("Choice 1"), { target: { value: "6" } });
     fireEvent.change(screen.getByLabelText("Choice 2"), { target: { value: "8" } });
-    fireEvent.click(within(screen.getByRole("group", { name: "Who it's for" })).getByRole("button", { name: "2" }));
+    fireEvent.click(within(screen.getByRole("group", { name: "Who it's for" })).getByRole("button", { name: "Grade 2" }));
     fireEvent.click(screen.getByRole("button", { name: "Publish" }));
     await waitFor(() => expect(request.mock.calls.some(([p]) => p === "/city-cards/studio/new-card/status")).toBe(true));
     const sent = request.mock.calls.find(([p, o]) => p === "/city-cards/studio" && o?.method === "POST")![1].body;
