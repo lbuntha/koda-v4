@@ -1,0 +1,95 @@
+{
+  "watch": "Watch me.",
+  "yourTurn": "Your turn!",
+  "check": "Check",
+  "undo": "Undo",
+  "rubOut": "Rub out",
+  "nothing": "empty",
+  "board": "Your work",
+  "picture": "The number, in tens and ones",
+  "empty": "Add tens and ones here.",
+  "addTen": "Add ten",
+  "addOne": "Add one",
+  "packTen": "Make a ten",
+  "openTen": "Open this ten",
+  "takeTen": "Take this ten away",
+  "takeOut": "Take one away",
+  "tens": {
+    "one": "{count} ten",
+    "other": "{count} tens"
+  },
+  "ones": {
+    "one": "{count} one",
+    "other": "{count} ones"
+  },
+  "firstWay": "Your first way: {tens} and {ones}",
+  "tensBox": "Tens part: {value}",
+  "onesBox": "Ones part: {value}",
+  "ask": {
+    "make": "Make {n}.",
+    "again": "Now make it another way.",
+    "fill": "Fill the tray to make ten.",
+    "digit": "What is the marked digit worth?",
+    "trade": "Make as many full tens as you can.",
+    "read": "Which number is this?",
+    "split": "Split the number into tens and ones."
+  },
+  "teach": {
+    "fill": "Nine are in. One more makes ten.",
+    "pack": "1 ten and 3 ones make 13.",
+    "digit": "In 16, the 1 is worth one ten.",
+    "tens": "2 tens make 20. There are no loose ones.",
+    "trade": "Here are 12. Ten of them make a full ten.",
+    "read": "1 ten and 6 ones. This is 16.",
+    "split": "23 is 20 and 3.",
+    "ways": "21 can be 1 ten and 11 ones."
+  },
+  "praise": {
+    "fill": "Ten ones make one ten.",
+    "pack": "Tens first, then ones.",
+    "digit": "A digit's place tells its worth.",
+    "tens": "Only full tens. The ones digit is 0.",
+    "trade": "It is packed a new way, and it is still the same number.",
+    "read": "You counted the tens, then the ones.",
+    "split": "Tens and ones make the whole number.",
+    "ways": "Two ways, and the same number."
+  },
+  "tip": {
+    "gaps": "Look for the empty places.",
+    "over": "That is more than ten. Take some out.",
+    "few": "Not enough yet. Count the tens, then the ones.",
+    "many": "That is too many. Count the tens, then the ones.",
+    "trade": "The number is right. Now make ten loose ones into a full ten.",
+    "swapped": "Check the places. The first digit counts the tens.",
+    "still": "There are still ten loose ones.",
+    "notTen": "You need ten loose ones to make a ten.",
+    "same": "That is the same way. Open one ten.",
+    "digit": "The first digit is tens. The second digit is ones.",
+    "read": "Count the tens first. Then count the ones.",
+    "worth": "Count the tens like this: ten, twenty, thirty.",
+    "split": "How much are the tens? How many ones?"
+  },
+  "paper": {
+    "fill": "How many more?",
+    "pack": "Draw the tens and ones.",
+    "digit": "Circle it.",
+    "tens": "Draw the tens.",
+    "trade": "Circle each group of ten.",
+    "read": "Circle it.",
+    "split": "Write each part.",
+    "ways": "Draw it two ways."
+  },
+  "help": "Help",
+  "how": {
+    "fill": "Add one plant for each empty place.",
+    "pack": "First add the tens. Then add the ones.",
+    "digit": "The first digit is tens. The second digit is ones.",
+    "tens": "Add full tens. Count by tens.",
+    "trade": "Put ten loose ones together. Do it again if you can.",
+    "read": "Count the tens first. Then count the ones.",
+    "split": "How much are the tens? How many ones?",
+    "ways": "A ten can be opened into ten ones."
+  },
+  "tensPlace": "tens place",
+  "onesPlace": "ones place"
+}

@@ -4439,6 +4439,33 @@
       "lessons": [
         "kindergarten-english/practice-cover"
       ]
+    },
+    {
+      "id": "u344",
+      "unitNumber": 344,
+      "title": "Unit 344: Grade 1 — Tens and Ones",
+      "description": "Make a Full Ten · Tens and Ones · What Is Each Digit Worth? · No Loose Ones · Trade Ten Ones · Read the Number · Split the Number · Two Ways to Make It",
+      "icon": "counting-ten-rod",
+      "lessons": [
+        "grade1-math/full-ten",
+        "grade1-math/pack-tens",
+        "grade1-math/digit-worth",
+        "grade1-math/only-tens",
+        "grade1-math/trade-ten",
+        "grade1-math/read-number",
+        "grade1-math/split-number",
+        "grade1-math/two-ways"
+      ]
+    },
+    {
+      "id": "u345",
+      "unitNumber": 345,
+      "title": "Unit 345: Practice — Tens and Ones",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "counting-ten-rod",
+      "lessons": [
+        "grade1-math/practice-tens"
+      ]
     }
   ]
 }

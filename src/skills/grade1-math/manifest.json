@@ -1,0 +1,65 @@
+{
+  "id": "grade1-math",
+  "name": "Math Builders",
+  "version": "0.1.0",
+  "description": "Build numbers with tens and ones, read them, split them and make them in two ways. In English and Khmer.",
+  "category": "core",
+  "author": "Koda Learning Lab",
+  "iconName": "Shapes",
+  "tagline": "Tens, ones and big numbers.",
+  "grade": 1,
+  "status": "draft",
+  "audience": {
+    "ages": [
+      6,
+      7
+    ],
+    "category": "number-sense"
+  },
+  "topics": [
+    "numbers",
+    "counting"
+  ],
+  "teaches": [
+    "g1-full-ten",
+    "g1-pack-tens",
+    "g1-digit-worth",
+    "g1-only-tens",
+    "g1-trade-ten",
+    "g1-read-number",
+    "g1-split-number",
+    "g1-two-ways"
+  ],
+  "requires": [],
+  "standard": {
+    "features": [
+      "audio_speech",
+      "sound_chimes",
+      "haptic_feedback",
+      "guide_coach",
+      "learn_together",
+      "adaptive_questions",
+      "premium_lessons"
+    ],
+    "settings": [
+      "speechRate",
+      "coachIdleSeconds",
+      "hapticIntensity",
+      "freeLessons"
+    ]
+  },
+  "features": [
+    {
+      "id": "koda_first",
+      "name": "Koda goes first",
+      "description": "A hand demonstrates the first move. Tap to start your own turn.",
+      "isEnabled": true,
+      "tag": "Support"
+    }
+  ],
+  "settings": {
+    "speechRate": 0.9,
+    "coachIdleSeconds": 8
+  },
+  "settingsSchema": []
+}

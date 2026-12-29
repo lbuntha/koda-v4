@@ -72,7 +72,7 @@ export interface LearnPageProps {
  * same words twice on two consecutive lines. The grade is in the badge at the
  * top, so "Kindergarten — Listen Closely" is "Listen Closely" too.
  */
-const unitTitle = (title: string): string => title.replace(/^Unit\s*\d+\s*[:.\-\u2013]\s*/i, "").replace(/^(Pre-K|Kindergarten) — /, "");
+const unitTitle = (title: string): string => title.replace(/^Unit\s*\d+\s*[:.\-\u2013]\s*/i, "").replace(/^(Pre-K|Kindergarten|Grade \d+) — /, "");
 
 /**
  * A lesson's icon on the path. An id from the Art library ("kit-timer",
