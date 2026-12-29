@@ -49,10 +49,10 @@ DEFAULT_MENU: list[dict] = [
     {"itemId": "assets", "label": "Image Studio", "icon": "art:menu-art", "badge": "{art} SVG",
      "requires": "content:write", "order": 40},
     # Where library books are written, reviewed and published. Same gate as Art.
-    {"itemId": "library-studio", "label": "Library Studio", "icon": "art:menu-library-studio",
+    {"itemId": "library-studio", "label": "Book Studio", "icon": "art:menu-library-studio",
      "requires": "content:write", "order": 42},
     # Where a skill's voice in another language (Khmer first) is made with AI or
-    # a microphone, re-recorded and approved. Same gate as Library Studio, whose
+    # a microphone, re-recorded and approved. Same gate as Book Studio, whose
     # recording store it shares.
     {"itemId": "voice-studio", "label": "Voice Studio", "icon": "mic",
      "requires": "content:write", "order": 46},
@@ -61,7 +61,7 @@ DEFAULT_MENU: list[dict] = [
     {"itemId": "trace-studio", "label": "Trace Studio", "icon": "art:menu-trace-studio",
      "requires": "trace:create", "order": 43},
     # Where Rebus Rush puzzles are reviewed, written and published. Same gate as Art
-    # and the Library Studio.
+    # and the Book Studio.
     {"itemId": "rebus-studio", "label": "Rebus Studio", "icon": "art:menu-library-studio",
      "requires": "content:write", "order": 44},
     # Where the daily Word Guess words are added, reviewed and scheduled. Same gate
@@ -74,8 +74,6 @@ DEFAULT_MENU: list[dict] = [
      "requires": "content:write", "order": 44},
     # SC14: Music Studio, the songs children hear while they learn. Same gate as City Studio.
     {"itemId": "music-studio", "label": "Music Studio", "icon": "art:kit-sound",
-     "requires": "content:write", "order": 44},
-    {"itemId": "sound-names", "label": "Sound Names", "icon": "art:menu-library-studio",
      "requires": "content:write", "order": 44},
     {"itemId": "users", "label": "Users", "icon": "art:menu-users", "badge": "Manage",
      "requires": "user:manage", "order": 45},
@@ -140,7 +138,6 @@ LEGACY_ICONS: dict[str, str] = {
     "puzzle-studio": "pen",
     "city-studio": "pen",
     "music-studio": "pen",
-    "sound-names": "pen",
     "trace-studio": "pencil",
     "users": "users",
     "roles": "shield",

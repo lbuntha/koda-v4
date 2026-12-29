@@ -3,7 +3,7 @@ import { Mic, Play, Sparkles, Square, Trash2, Upload } from "lucide-react";
 import type { Passage } from "../data/passage";
 import { core } from "../data/text";
 import { asStandardAudio, clipSizes, uploadClip } from "../clips";
-import { say } from "../voice";
+import { playBookRecording, stop } from "../voice";
 import { useRecorder } from "./recorder";
 import { useT } from "../../lib/i18n";
 
@@ -63,7 +63,9 @@ export function wordsToVoice(sentences: Draft["sentences"]): WordToVoice[] {
   return [...found.values()];
 }
 
-export function WordVoicePanel({ draft, onEdit, generate, generatorName }: {
+export function WordVoicePanel({ disabled, onBusy, draft, onEdit, generate, generatorName }: {
+  disabled?: boolean;
+  onBusy?(busy: boolean): void;
   draft: Draft;
   onEdit(d: Draft): void;
   /** Reads one word in the studio's chosen voice. Absent when there is none. */
@@ -76,6 +78,8 @@ export function WordVoicePanel({ draft, onEdit, generate, generatorName }: {
   const [err, setErr] = useState("");
   const [sizes, setSizes] = useState<Record<string, number>>({});
   const recorder = useRecorder();
+  const working = busy !== null || recorder.recording !== null;
+  useEffect(() => { onBusy?.(working); }, [working, onBusy]);
   const canRecord = typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined";
 
   const words = useMemo(() => wordsToVoice(draft.sentences), [draft.sentences]);
@@ -157,7 +161,7 @@ export function WordVoicePanel({ draft, onEdit, generate, generatorName }: {
         <p className="text-sm text-muted">{t("studio.words.intro")}</p>
         {generate && (
           <div>
-            <button type="button" className={quiet} disabled={busy !== null || recorded === words.length} onClick={() => void readTheRest()}>
+            <button type="button" className={quiet} disabled={disabled || working || recorded === words.length} onClick={() => void readTheRest()}>
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               {busy !== null ? t("studio.voice.generating") : t("studio.voice.forTheRest", { name: generatorName ?? t("studio.voice.generated") })}
             </button>
@@ -179,7 +183,7 @@ export function WordVoicePanel({ draft, onEdit, generate, generatorName }: {
                   </span>
                 </span>
                 {clip && (
-                  <button type="button" className={icon} aria-label={t("studio.voice.playName", { name: w.shown })} onClick={() => void say(w.shown, draft.language, clip)}>
+                  <button type="button" className={icon} aria-label={t("studio.voice.playName", { name: w.shown })} disabled={disabled || working} onClick={() => void playBookRecording(clip).then((played) => { if (!played) setErr(t("studio.voice.playFailed")); })}>
                     <Play className="h-4 w-4" aria-hidden="true" />
                   </button>
                 )}
@@ -188,24 +192,36 @@ export function WordVoicePanel({ draft, onEdit, generate, generatorName }: {
                     type="button"
                     className={`${icon} ${live ? "border-rose-600 bg-rose-600 text-white" : ""}`}
                     aria-label={live ? t("studio.voice.stopRecording", { name: w.shown }) : t("studio.voice.recordName", { name: w.shown })}
-                    disabled={busy !== null || (recorder.recording !== null && !live)}
-                    onClick={() => (live ? recorder.stop() : void recorder.start(w.key, (blob) => void keep(w.key, blob)).catch(() => setErr(t("studio.voice.micFailed"))))}
+                    disabled={disabled || busy !== null || (recorder.recording !== null && !live)}
+                    onClick={async () => {
+                      if (live) return recorder.stop();
+                      stop();
+                      setBusy(w.key);
+                      setErr("");
+                      try {
+                        await recorder.start(w.key, (blob) => void keep(w.key, blob));
+                      } catch {
+                        setErr(t("studio.voice.micFailed"));
+                      } finally {
+                        setBusy(null);
+                      }
+                    }}
                   >
                     {live ? <Square className="h-4 w-4" aria-hidden="true" /> : <Mic className="h-4 w-4" aria-hidden="true" />}
                   </button>
                 )}
                 {generate && (
-                  <button type="button" className={icon} aria-label={t("studio.words.readIt", { word: w.shown })} disabled={busy !== null} onClick={() => void readIt(w)}>
+                  <button type="button" className={icon} aria-label={t("studio.words.readIt", { word: w.shown })} disabled={disabled || working} onClick={() => void readIt(w)}>
                     <Sparkles className="h-4 w-4" aria-hidden="true" />
                   </button>
                 )}
                 <label className={`${icon} cursor-pointer`} aria-label={t("studio.voice.uploadFor", { name: w.shown })}>
                   <Upload className="h-4 w-4" aria-hidden="true" />
-                  <input type="file" accept="audio/*" className="sr-only" disabled={busy !== null}
+                  <input type="file" accept="audio/*" className="sr-only" disabled={disabled || working}
                     onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void keep(w.key, f); }} />
                 </label>
                 {clip && (
-                  <button type="button" className={icon} aria-label={t("studio.voice.remove", { line: w.shown })} disabled={busy !== null} onClick={() => forget(w.key)}>
+                  <button type="button" className={icon} aria-label={t("studio.voice.remove", { line: w.shown })} disabled={disabled || working} onClick={() => forget(w.key)}>
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>
                 )}

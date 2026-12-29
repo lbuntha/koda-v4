@@ -2,7 +2,7 @@
 
 A row is one piece of one course: its recording (a clip id) and, for courses
 other than Khmer, the name the AI voice reads (Khmer pieces carry their
-classroom names in the app). Recorded in the Sound Names editor; children hear
+classroom names in the app). Children hear
 them while spelling (Library books).
 """
 

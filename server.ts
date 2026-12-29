@@ -11,7 +11,6 @@ import { readBrief as readRebusBrief } from "./src/rebus/generate/prompt";
 import { savedProfiles, voiceCatalog, VOICE_ID } from "./src/library/voxCatalog";
 import { VOXCPM_URL } from "./src/library/voxProvider";
 import { voxReadinessError } from "./src/library/voxReadiness";
-import { soundVoicePrompt } from "./src/soundNames/voicePrompt";
 
 dotenv.config();
 
@@ -978,7 +977,7 @@ app.post("/api/library/voice", async (req, res) => {
   const authorization = req.headers.authorization;
   const text = String(req.body?.text ?? "").trim().slice(0, 400);
   const language = req.body?.language === "km" ? "km" : "en";
-  // Any course's language (fr, th …) for the Sound Names editor; word timings stay as for English.
+  // Use the requested narration language. Word timings default to English outside Khmer.
   const spoken = typeof req.body?.language === "string" && /^[a-z]{2,3}$/.test(req.body.language) ? req.body.language : language;
   const spokenName = (() => {
     try {
@@ -1006,15 +1005,9 @@ app.post("/api/library/voice", async (req, res) => {
     const characterId = String(req.body?.character ?? "lila");
     const character = LIBRARY_VOICE_CHARACTERS[characterId as keyof typeof LIBRARY_VOICE_CHARACTERS]
       ?? LIBRARY_VOICE_CHARACTERS.lila;
-    // Sound names: one piece, said as a teacher names it, not read as a story sentence.
-    const sound = req.body?.sound;
-    const soundAsk =
-      sound && typeof sound.piece === "string" && sound.piece.length <= 20
-        ? soundVoicePrompt({ piece: sound.piece, say: text.slice(0, 60), written: sound.written === true, language: spoken })
-        : null;
     const response = await ai.models.generateContent({
       model: process.env.GEMINI_TTS_MODEL ?? "gemini-3.1-flash-tts-preview",
-      contents: [{ parts: [{ text: soundAsk ?? `Read this ${spokenName} sentence from a children's story aloud. ${character.direction} Read slowly and clearly, exactly as written. Do not translate or add anything: ${text}` }] }],
+      contents: [{ parts: [{ text: `Read this ${spokenName} sentence from a children's story aloud. ${character.direction} Read slowly and clearly, exactly as written. Do not translate or add anything: ${text}` }] }],
       config: {
         responseModalities: ["AUDIO"],
         speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: character.voice } } },
@@ -1022,8 +1015,7 @@ app.post("/api/library/voice", async (req, res) => {
     });
     const audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
     if (!audio) return res.status(502).json({ error: { code: "no_audio", message: "The voice returned no audio. Try again." } });
-    // One sound has no words to time: no second (billed) call.
-    const cues = soundAsk ? [] : await libraryWordCues(ai, audio, language, words.length ? words : text.split(/\s+/));
+    const cues = await libraryWordCues(ai, audio, language, words.length ? words : text.split(/\s+/));
     res.json({ audio, cues, mimeType: "audio/pcm;rate=24000" });
   } catch (error: any) {
     console.error("Error in /api/library/voice:", error);

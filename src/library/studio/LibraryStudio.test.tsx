@@ -29,7 +29,7 @@ const api = vi.hoisted(() => ({
 vi.mock("../api", () => api);
 vi.mock("../../lib/sync/useSession", () => ({ useSession: () => ({ userId: "author" }) }));
 vi.mock("../bookStore", () => ({ BookStore: { refresh: vi.fn() }, useShelf: () => [] }));
-vi.mock("../voice", () => ({ canSpeak: () => false, voiceStatus: () => "no-voice", bookSpeaks: () => false, sentenceSpeaks: () => false, say: vi.fn(async () => {}), stop: vi.fn() }));
+vi.mock("../voice", () => ({ canSpeak: () => false, voiceStatus: () => "no-voice", bookSpeaks: () => false, sentenceSpeaks: () => false, say: vi.fn(async () => {}), playBookRecording: vi.fn(async () => true), stop: vi.fn() }));
 vi.mock("../clips", async (original) => ({ ...(await original<typeof import("../clips")>()), clipSizes: vi.fn(async () => ({})), prefetchBook: vi.fn(async () => ({ ready: 0, total: 0 })), uploadClip: vi.fn(async () => ({ id: "c".repeat(64), bytes: 12_345 })), pcmToWav: vi.fn(() => new Blob()) }));
 vi.mock("../../assets/svg", () => ({
   SvgAsset: ({ fallback }: { fallback?: React.ReactNode }) => <>{fallback}</>,
@@ -52,6 +52,7 @@ vi.mock("../imageGenerationApi", async (orig) => ({ ...(await orig<typeof import
 vi.mock("../photos", async (orig) => ({ ...(await orig<typeof import("../photos")>()), uploadPhoto, photoUrl: vi.fn(async () => null) }));
 
 import { LibraryStudio } from "./LibraryStudio";
+import { playBookRecording } from "../voice";
 import { uploadClip } from "../clips";
 import { STARTER_PASSAGES } from "../data/starterPassages";
 
@@ -89,7 +90,7 @@ async function startBook() {
   fireEvent.change(counts[2], { target: { value: "3" } });
 }
 
-describe("Library Studio", () => {
+describe("Book Studio", () => {
   it("keeps another account’s unsaved new book private", async () => {
     const key = "koda-studio-recovery:other:new";
     localStorage.setItem(key, JSON.stringify({ dirty: true, input: { title: "Private book" } }));
@@ -130,7 +131,7 @@ describe("Library Studio", () => {
     expect(backup && localStorage.getItem(backup)).toBe(recovery);
   });
 
-  it("has no sound names: they are recorded in the Sound Names editor now", async () => {
+  it("does not offer a sound names editor", async () => {
     render(<LibraryStudio />);
     await screen.findByText(/No books yet/);
     expect(screen.queryByRole("button", { name: "Tools" })).toBeNull();
@@ -138,7 +139,7 @@ describe("Library Studio", () => {
   });
 });
 
-describe("Library Studio", () => {
+describe("Book Studio", () => {
   it("saves a Level B question's selected difficulty", async () => {
     await startBook();
     fireEvent.change(screen.getByRole("combobox", { name: "Level (school grade)" }), { target: { value: "B" } });
@@ -554,6 +555,72 @@ describe("Library Studio", () => {
     fireEvent.click(screen.getByRole("button", { name: /Delete word/ }));
     expect(screen.queryByRole("button", { name: "ដល់" })).toBeNull();
   });
+
+  it("reviews narration before upload, saves accepted audio and preserves it on discard", async () => {
+    const savedMediaDevices = Object.getOwnPropertyDescriptor(navigator, "mediaDevices");
+    const stopTrack = vi.fn();
+    Object.defineProperty(navigator, "mediaDevices", {
+      configurable: true,
+      value: { getUserMedia: vi.fn(async () => ({ getTracks: () => [{ stop: stopTrack }] })) },
+    });
+    class TestRecorder {
+      state = "inactive";
+      mimeType = "audio/webm";
+      ondataavailable?: (event: { data: Blob }) => void;
+      onstop?: () => void;
+      start() { this.state = "recording"; }
+      stop() {
+        this.state = "inactive";
+        this.ondataavailable?.({ data: new Blob(["quiz audio"]) });
+        this.onstop?.();
+      }
+    }
+    vi.stubGlobal("MediaRecorder", TestRecorder);
+    const revoke = vi.fn();
+    class PreviewURL extends URL {
+      static createObjectURL = () => "blob:review";
+      static revokeObjectURL = revoke;
+    }
+    vi.stubGlobal("URL", PreviewURL);
+    try {
+      await startBook();
+      fireEvent.click(screen.getByRole("radio", { name: /Offline drafter/ }));
+      fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+      await fillSections();
+      fireEvent.click(screen.getByRole("button", { name: /Voice \(optional\)/ }));
+      const click = async (name: string) => act(async () => {
+        fireEvent.click(screen.getByRole("button", { name }));
+      });
+      expect(screen.getByText(/0 of [0-9]+ pages ready for read-aloud/)).toBeTruthy();
+      await click("Next missing sentence");
+      expect(document.activeElement?.id).toBe("studio-sentence-s1");
+      await click("Record s1");
+      expect(screen.getByRole("timer")).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Record s2" })).toHaveProperty("disabled", true);
+      await click("Stop");
+      expect(document.querySelector("audio[controls]")?.getAttribute("src")).toBe("blob:review");
+      await click("Try again");
+      await click("Stop");
+      expect(uploadClip).not.toHaveBeenCalled();
+      await click("Use recording");
+      expect(document.activeElement?.id).toBe("studio-sentence-s2");
+      await click("Record s1");
+      await click("Stop");
+      await click("Discard");
+      expect(uploadClip).toHaveBeenCalledTimes(1);
+      expect(revoke).toHaveBeenCalledTimes(3);
+      await click("Play s1");
+      expect(playBookRecording).toHaveBeenCalledWith("c".repeat(64));
+      await act(async () => fireEvent.click(screen.getByRole("button", { name: /Save draft/ })));
+      const saved = api.saveDraft.mock.calls.at(-1)![1] as typeof STARTER_PASSAGES[number];
+      expect(saved.sentences[0].audio).toBe("c".repeat(64));
+    } finally {
+      vi.unstubAllGlobals();
+      if (savedMediaDevices) Object.defineProperty(navigator, "mediaDevices", savedMediaDevices);
+      else Reflect.deleteProperty(navigator, "mediaDevices");
+    }
+  });
+
 
   it("opens an Understand recording from Review and guides a microphone session through all questions", async () => {
     const savedMediaDevices = Object.getOwnPropertyDescriptor(navigator, "mediaDevices");

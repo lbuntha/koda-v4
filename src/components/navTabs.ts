@@ -15,7 +15,6 @@ export type TabId =
   | "rebus-studio"
   // Where the daily Word Guess words are added, reviewed and scheduled. content:write, like Rebus Studio.
   | "puzzle-studio"
-  | "sound-names"
   // Where trace items are made: strokes, steps, tests. content:write, like Library Studio.
   | "trace-studio"
   // Where a skill's voice in another language is made, re-recorded and approved. content:write.

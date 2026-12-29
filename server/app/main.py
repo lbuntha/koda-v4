@@ -174,6 +174,8 @@ async def _prepare(db) -> None:
         log.info("removed the legacy lesson-count badge from Learn")
     if await menu_repo.remove_legacy_badge(db, "home", "Pathway"):
         log.info("removed the legacy Pathway badge from Dashboard")
+    if await menu_repo.replace_legacy_label(db, "library-studio", "Library Studio", "Book Studio"):
+        log.info("renamed the default Library Studio menu item to Book Studio")
     if await menu_repo.replace_legacy_label(db, "home", "Dashboard", "Home"):
         log.info("renamed the legacy Dashboard menu item to Home")
     if await menu_repo.replace_legacy_label(db, "game", "Learn", "Discovery"):

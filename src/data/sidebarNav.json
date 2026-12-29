@@ -80,7 +80,7 @@
     },
     {
      "id": "library-studio",
-     "label": "Library Studio",
+     "label": "Book Studio",
      "icon": "pen",
      "requires": "content:write"
     },

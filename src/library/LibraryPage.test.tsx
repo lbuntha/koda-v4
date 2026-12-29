@@ -57,7 +57,7 @@ const advance = async (ms = 1700) => { await act(async () => { vi.advanceTimersB
 describe("the catalog", () => {
   it("shows the English books by default, grouped on shelves", () => {
     render(<LibraryPage />);
-    expect(screen.getByRole("heading", { name: "Library" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Books" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /^At the Market\. Level A\. Ages \d+–\d+\. New\./ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /^A Rainy Day\. Level B\. Ages \d+–\d+\. New\./ })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /នៅផ្សារ/ })).toBeNull();

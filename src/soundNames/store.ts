@@ -1,6 +1,6 @@
 /**
  * Sound names: each course's pieces named aloud (Khmer's ក, ជើងម, ស្រៈអែ …;
- * another course's letters), recorded or made by AI in the Sound Names editor.
+ * another course's letters).
  * Children hear them while spelling a Library book.
  *
  * Per course, the list (piece → clip id, and another course's spoken names) is
@@ -86,11 +86,6 @@ export const SoundNames = {
     return () => listeners.delete(cb);
   },
   version: () => version,
-  of: get,
-  clipFor: (course: string, unit: string): string | undefined => get(course).voices[unit],
-  /** What is said for a piece: Khmer's classroom name, another course's own name, else the piece itself. */
-  spoken: (course: string, unit: string): string => (course === "km" ? unitName(unit) : get(course).names[unit] || unit),
-
   /** Ask the server. Resolves either way; a failure keeps the list as it was. */
   refresh(course: string): Promise<void> {
     let p = inflight.get(course);
@@ -106,16 +101,6 @@ export const SoundNames = {
       inflight.set(course, p);
     }
     return p;
-  },
-
-  /** Record (or, with null, forget) a piece's clip, and/or set its spoken name. Sound Names editors; the server checks. */
-  async save(course: string, unit: string, changes: { clip?: string | null; name?: string | null }): Promise<void> {
-    const body = await request<CourseSoundNames>(`/sound-names/${encodeURIComponent(course)}`, {
-      method: "PUT",
-      token: (await accessToken()) ?? null,
-      body: { unit, ...changes },
-    });
-    set(course, fromServer(body));
   },
 
   /** For tests. */

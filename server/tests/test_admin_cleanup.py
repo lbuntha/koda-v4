@@ -178,5 +178,5 @@ async def test_library_deletes_books_with_revisions_and_reports(client, db):
 
     r = await client.post("/admin/cleanup/library/delete", headers=admin, json={"all": True, "confirm": "DELETE"})
     assert r.json()["deleted"]["books"] == 1
-    # Sound names belong to the Sound Names editor: emptying the Library never touches them.
+    # Keep spelling recordings when emptying the Library.
     assert await db.sound_names.count_documents({}) == 1

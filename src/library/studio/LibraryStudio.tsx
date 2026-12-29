@@ -27,12 +27,12 @@ import { VOXCPM_URL } from "../voxProvider";
 import { fetchVoxVoices, orderedFor, voxVoice, type VoxVoice } from "../voxApi";
 import { PICTURE_KEYS } from "../Picture";
 import { BookStore } from "../bookStore";
-import { clipsOf, clipSizes, clipUrl, pcmToWav, uploadClip } from "../clips";
+import { asStandardAudio, clipsOf, clipSizes, clipUrl, pcmToWav, uploadClip } from "../clips";
 import { usePermissions } from "../../lib/sync";
 import { useSession } from "../../lib/sync/useSession";
 import { isPhoto, photoSizes, photoDimensions, wordPictures } from "../photos";
 import { joinPageToPrevious, layoutBook, pagePicture, paginate, withPageBreak, withPageChoice } from "../bookLayout";
-import { playBookRecording, say, stop } from "../voice";
+import { playBookRecording, stop } from "../voice";
 import { tutorHeaders } from "../../lib/tutorApi";
 import { aiDefault } from "../../lib/aiDefaults";
 import { isAgeRange, type AgeRange } from "../../lib/ages";
@@ -1308,6 +1308,28 @@ function formatBytes(bytes: number): string {
 }
 
 
+function RecordingTime() {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const start = Date.now();
+    const timer = setInterval(() => setSeconds(Math.floor((Date.now() - start) / 1000)), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return <span role="timer" className="koda-admin-label tabular-nums text-ink">
+    {translate("studio.voice.liveTake")} {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
+  </span>;
+}
+
+function TakePreview({ blob, label }: { blob: Blob; label: string }) {
+  const [url, setUrl] = useState<string>();
+  useEffect(() => {
+    const src = URL.createObjectURL(blob);
+    setUrl(src);
+    return () => URL.revokeObjectURL(src);
+  }, [blob]);
+  return <audio aria-label={label} controls src={url} className="h-10 w-full max-w-sm" onPlay={stop} />;
+}
+
 function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
   draft: Draft;
   onEdit(d: Draft): void;
@@ -1327,6 +1349,14 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
     if (focusQuestion) document.getElementById(`studio-voice-${focusQuestion}`)?.focus();
   }, [focusQuestion]);
   const recorder = useRecorder();
+  const [take, setTake] = useState<{ id: string; blob: Blob } | null>(null);
+  const [wordBusy, setWordBusy] = useState(false);
+  const locked = busy !== null || recorder.recording !== null || !!take || wordBusy;
+  const pages = paginate(draft);
+  const readyPages = pages.filter((page) => page.length && page.every((line) => line.audio)).length;
+  const missingLine = draft.sentences.find((line) => !line.audio);
+  const focusLine = (id: string) => document.getElementById(`studio-sentence-${id}`)?.focus();
+
   useEffect(() => {
     active.current = true;
     return () => { active.current = false; stop(); };
@@ -1428,7 +1458,8 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
   }, [clipKey]);
 
   const attach = async (sid: string, blob: Blob, cues?: WordCue[]) => {
-    const clip = await uploadClip(blob);
+    const clip = await uploadClip(asStandardAudio(blob));
+    if (!active.current) return;
     setSizes((current) => ({ ...current, [clip.id]: clip.bytes }));
     onEdit({
       ...draft,
@@ -1449,6 +1480,20 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
       setBusy(null);
     }
   };
+  const recordSentence = (id: string) => run(`mic:${id}`, async () => {
+    stop();
+    await recorder.start(id, (blob) => {
+      if (blob.size) setTake({ id, blob });
+      else setErr(t("studio.voice.emptyTake"));
+    });
+    setTake(null);
+  });
+  const acceptTake = (id: string, blob: Blob) => run(`save:${id}`, async () => {
+    await attach(id, blob);
+    setTake(null);
+    const next = draft.sentences.find((line) => !line.audio && line.id !== id);
+    if (next) focusLine(next.id);
+  });
   const attachQuestion = async (q: Question, section: VoiceSection, blob: Blob) => {
     const clip = await uploadClip(blob);
     if (active.current) onQuestionAudio(q, section, draft, clip.id);
@@ -1623,7 +1668,11 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-full bg-surface-muted px-3 py-1 text-sm font-black text-ink">{t("studio.voice.recordedOf", { done: recorded, total: draft.sentences.length })}</span>
         {recorded > 0 && sizesReady && <span className="text-sm font-bold text-muted">{t("studio.voice.stored", { size: formatBytes(totalBytes) })}</span>}
-        <button type="button" className={quiet} disabled={busy !== null || recorded === draft.sentences.length} onClick={() => void allByAi()}>
+        <span className="koda-admin-label text-muted" aria-live="polite">{t("studio.voice.pagesReady", { ready: readyPages, total: pages.length })}</span>
+        {missingLine && <UIButton type="button" size="sm" variant="outline" disabled={locked} onClick={() => focusLine(missingLine.id)}>
+          {t("studio.voice.nextMissing")}
+        </UIButton>}
+        <button type="button" className={quiet} disabled={locked || recorded === draft.sentences.length} onClick={() => void allByAi()}>
           <Sparkles className="h-4 w-4" aria-hidden="true" />
           {busy === "all" ? t("studio.voice.generating") : t("studio.voice.forTheRest", { name: readerName })}
         </button>
@@ -1631,40 +1680,56 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
       {err && <p role="alert" className="rounded-2xl bg-rose-50 px-3 py-2 text-sm font-bold text-rose-800 dark:bg-rose-950 dark:text-rose-200">{err}</p>}
       <ol className="grid gap-2">
         {draft.sentences.map((s) => (
-          <li key={s.id} className="flex flex-wrap items-center gap-2 rounded-2xl border border-line px-3 py-2">
+          <li key={s.id} id={`studio-sentence-${s.id}`} tabIndex={-1} className="flex focus:ring-2 focus:ring-current flex-wrap items-center gap-2 rounded-2xl border border-line px-3 py-2">
             <b className="w-8 font-mono text-xs text-muted">{s.id}</b>
             <span className={`min-w-40 flex-1 text-ink ${km ? `${KHMER} text-lg` : ""}`}>{s.text}</span>
             <span className={`rounded-full px-2 py-0.5 text-xs font-black ${s.audio ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200" : "bg-surface-muted text-muted"}`}>{s.audio ? `${t("studio.voice.recorded")}${sizes[s.audio] !== undefined ? ` · ${formatBytes(sizes[s.audio])}` : ""}` : t("studio.voice.notRecorded")}</span>
             {s.audio && (
-              <button type="button" className={quiet} aria-label={t("studio.voice.play", { line: s.id })} onClick={() => { stop(); void say(s.text, draft.language, s.audio); }}>
+              <button type="button" className={quiet} aria-label={t("studio.voice.play", { line: s.id })} disabled={locked} onClick={() => void run(`play:${s.id}`, async () => {
+                if (!await playBookRecording(s.audio!)) throw new Error(t("studio.voice.playFailed"));
+              })}>
                 <Play className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
             {s.audio && (
-              <button type="button" className={quiet} disabled={busy !== null} aria-label={t("studio.voice.download", { line: s.id })} title={t("studio.voice.downloadM4a")} onClick={() => void downloadRecording(s)}>
+              <button type="button" className={quiet} disabled={locked} aria-label={t("studio.voice.download", { line: s.id })} title={t("studio.voice.downloadM4a")} onClick={() => void downloadRecording(s)}>
                 <Download className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
             {canRecord && (recorder.recording === s.id ? (
-              <button type="button" className={`${btn} bg-rose-600 text-white`} onClick={recorder.stop}>
-                <Square className="h-4 w-4" aria-hidden="true" />{t("studio.voice.stop")}
-              </button>
+              <>
+                <RecordingTime />
+                <button type="button" className={`${btn} bg-rose-600 text-white`} onClick={recorder.stop}>
+                  <Square className="h-4 w-4" aria-hidden="true" />{t("studio.voice.stop")}
+                </button>
+              </>
             ) : (
-              <button type="button" className={quiet} disabled={busy !== null || recorder.recording !== null} aria-label={t("studio.voice.recordLine", { line: s.id })}
-                onClick={() => void run(s.id, () => recorder.start(s.id, (blob) => void run(s.id, () => attach(s.id, blob))))}>
+              <button type="button" className={quiet} disabled={locked} aria-label={t("studio.voice.recordLine", { line: s.id })}
+                onClick={() => void recordSentence(s.id)}>
                 <Mic className="h-4 w-4" aria-hidden="true" />{s.audio ? t("studio.voice.reRecord") : t("studio.voice.record")}
               </button>
             ))}
-            <button type="button" className={quiet} disabled={busy !== null} aria-label={t("studio.voice.generateLine", { name: SOURCE_NAME[source], line: s.id })} onClick={() => void run(s.id, async () => {
+            <button type="button" className={quiet} disabled={locked} aria-label={t("studio.voice.generateLine", { name: SOURCE_NAME[source], line: s.id })} onClick={() => void run(s.id, async () => {
               const generated = await generateLine(s.text, s.words);
               await attach(s.id, generated.blob, generated.cues);
             })}>
               <Sparkles className="h-4 w-4" aria-hidden="true" />{busy === s.id ? "…" : readerName}
             </button>
             {s.audio && (
-              <button type="button" className={quiet} aria-label={t("studio.voice.remove", { line: s.id })} onClick={() => onEdit({ ...draft, sentences: draft.sentences.map((x) => (x.id === s.id ? { ...x, audio: undefined, audioCues: undefined } : x)) })}>
+              <button type="button" className={quiet} disabled={locked} aria-label={t("studio.voice.remove", { line: s.id })} onClick={() => onEdit({ ...draft, sentences: draft.sentences.map((x) => (x.id === s.id ? { ...x, audio: undefined, audioCues: undefined } : x)) })}>
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
               </button>
+            )}
+            {take?.id === s.id && (
+              <div className="grid w-full gap-2 rounded-2xl bg-surface-muted p-3">
+                <p className="koda-admin-label">{t("studio.voice.reviewTake", { line: s.id })}</p>
+                <TakePreview blob={take.blob} label={s.text} />
+                <div className="flex flex-wrap gap-2">
+                  <UIButton type="button" size="sm" isLoading={busy === `save:${s.id}`} disabled={busy !== null} onClick={() => void acceptTake(s.id, take.blob)}>{t("studio.voice.useTake")}</UIButton>
+                  <UIButton type="button" size="sm" variant="outline" disabled={busy !== null} onClick={() => void recordSentence(s.id)}>{t("studio.voice.retryTake")}</UIButton>
+                  <UIButton type="button" size="sm" variant="ghost" disabled={busy !== null} onClick={() => { setTake(null); setErr(""); }}>{t("studio.voice.discardTake")}</UIButton>
+                </div>
+              </div>
             )}
           </li>
         ))}
@@ -1674,7 +1739,7 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
         const missing = questions.filter((q) => !q.audio);
         const queued = missing.length ? missing : questions;
         const sectionBusy = busy === `generate:${section}`;
-        const blocked = busy !== null || recorder.recording !== null || !!batchQuestion;
+        const blocked = locked || !!batchQuestion;
         const ready = questions.every((q) => questionVoiceReady(q, section, draft));
         return (
           <section key={section} aria-labelledby={`studio-voice-section-${section}`} className="grid gap-2 rounded-2xl border border-line bg-surface p-3">
@@ -1688,7 +1753,7 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
                   : t(missing.length ? "studio.voice.generateMissingQuestions" : "studio.voice.regenerateQuestions", { name: readerName })}
               </UIButton>
               {canRecord && (batchQuestion && batch?.section === section ? (
-                <UIButton type="button" size="sm" variant="outline" disabled={busy !== null || recorder.recording !== null}
+                <UIButton type="button" size="sm" variant="outline" disabled={locked}
                   onClick={() => setBatch(null)}>{t("studio.voice.endQuestionBatch")}</UIButton>
               ) : (
                 <UIButton type="button" size="sm" variant="outline" icon={<Mic aria-hidden="true" />}
@@ -1719,7 +1784,7 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
                 const id = voiceKey(section, q.id);
                 const key = `question:${id}`;
                 const line = String(i + 1);
-                const unavailable = !questionVoiceReady(q, section, draft) || busy !== null || recorder.recording !== null || (!!batchQuestion && batchQuestion !== id);
+                const unavailable = !questionVoiceReady(q, section, draft) || locked || (!!batchQuestion && batchQuestion !== id);
                 const [prompt, ...lines] = spokenQuestion(q, section, draft);
                 return (
                   <li key={id} id={`studio-voice-${id}`} tabIndex={-1}
@@ -1731,7 +1796,7 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
                     {lines.length > 0 && <p lang={draft.language} className={`whitespace-pre-line text-sm text-muted ${km ? KHMER : ""}`}>{lines.join("\n")}</p>}
                     <div className="flex flex-wrap items-center gap-2">
                       {q.audio && (
-                        <UIButton type="button" size="sm" variant="outline" icon={<Play aria-hidden="true" />} aria-label={t("studio.voice.playQuestion", { line })} disabled={busy !== null || recorder.recording !== null}
+                        <UIButton type="button" size="sm" variant="outline" icon={<Play aria-hidden="true" />} aria-label={t("studio.voice.playQuestion", { line })} disabled={locked}
                           onClick={() => void run(key, async () => {
                             if (!await playBookRecording(q.audio!)) throw new Error(t("reader.cannotPlay"));
                           })}>
@@ -1773,6 +1838,8 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
       {/* Sentences are for reading the story aloud; these are for a child who
           stops at one word. Both, not either — see WordVoicePanel. */}
       <WordVoicePanel
+        disabled={busy !== null || recorder.recording !== null || !!take}
+        onBusy={setWordBusy}
         draft={draft}
         onEdit={onEdit}
         generatorName={readerName}

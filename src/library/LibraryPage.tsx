@@ -359,7 +359,7 @@ function Catalog({ shelf, lang, onLang, onOpen, embedded }: { shelf: readonly Pa
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
             {/* Below `rail:` the app bar already names the page; the heading stays for screen readers. */}
-            <h1 className="sr-only text-3xl font-extrabold tracking-tight text-ink rail:not-sr-only">{tr("nav.library")}</h1>
+            <h1 className="sr-only text-3xl font-extrabold tracking-tight text-ink rail:not-sr-only">{tr("library.bookTitle")}</h1>
             <p className="hidden text-sm text-muted sm:block">{tr("library.tagline")}</p>
           </div>
         </header>
@@ -547,7 +547,7 @@ function BookPage({ book, onBack, onRead }: { book: Passage; onBack(): void; onR
   const progressLabel = progress?.stage === "done" ? `${tr("library.finished")}${progress.total ? ` ${progress.firstTry}/${progress.total}` : ""}` : progress ? tr("library.inProgress") : tr("lessonCard.tone.advance");
   return (
     <div>
-      <BackBar label={tr("nav.library")} onBack={onBack} />
+      <BackBar label={tr("library.bookTitle")} onBack={onBack} />
       <div className="grid gap-6 sm:grid-cols-[220px_minmax(0,1fr)]">
         <UIBookCard
           cover={<Cover book={book} />}

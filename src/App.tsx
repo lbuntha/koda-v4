@@ -170,7 +170,6 @@ import {
   RebusPage,
   RebusStudio,
   PuzzleStudio,
-  SoundNamesPage,
   WordGuessPage,
   RolesPage,
   SkillManagerPage,
@@ -514,7 +513,7 @@ export default function App() {
   // account change so a parent cannot inherit an operator's open Menu page.
   useEffect(() => {
     // Not before the permission table has loaded: until then `can()` says no to
-    // everything, and a click on Art or Library Studio in the first second after
+    // everything, and a click on Art or Book Studio in the first second after
     // load bounced straight back to Home. The pages themselves stay unrendered
     // until their capability is confirmed, so waiting exposes nothing.
     if (!permissionsKnown) return;
@@ -526,7 +525,6 @@ export default function App() {
     if (activeTab === "library-studio" && !canEditArt) setActiveTab("home");
     if (activeTab === "rebus-studio" && !canEditArt) setActiveTab("home");
     if (activeTab === "puzzle-studio" && !canEditArt) setActiveTab("home");
-    if (activeTab === "sound-names" && !canEditArt) setActiveTab("home");
     if (activeTab === "translations" && !canRunContent) setActiveTab("home");
     if (activeTab === "subjects" && !canRunContent) setActiveTab("home");
     if (activeTab === "trace-studio" && !canTrace) setActiveTab("home");
@@ -1573,7 +1571,7 @@ export default function App() {
 
           {/* TAB: LIBRARY STUDIO — write, check and publish books (content:write) */}
           {activeTab === "library-studio" && canEditArt && (
-            <Deferred label="Loading Library Studio">
+            <Deferred label="Loading Book Studio">
               <LibraryStudio />
             </Deferred>
           )}
@@ -1589,13 +1587,6 @@ export default function App() {
           {activeTab === "puzzle-studio" && canEditArt && (
             <Deferred label="Loading Puzzle Studio">
               <PuzzleStudio />
-            </Deferred>
-          )}
-
-          {/* TAB: SOUND NAMES (content:write) */}
-          {activeTab === "sound-names" && canEditArt && (
-            <Deferred label="Loading Sound Names">
-              <SoundNamesPage course={{ id: "km", language: "km" }} backLabel={translate("nav.home")} onClose={() => setActiveTab("home")} />
             </Deferred>
           )}
 
