@@ -333,7 +333,7 @@ const digit = (n, m, x = 0) => STROKES[n].flatMap((points) => points.flatMap(([a
   return [dot, rod(0.21, Math.hypot(a - c, b - d), m, [(a + c) / 2 + x, (b + d) / 2, 0], [0, 0, Math.atan2(b - d, a - c) - Math.PI / 2])];
 }));
 const number = (n) => {
-  const m = mat(Object.values(PAINTS)[(n - 1) % 5], { roughness: 0.3, clearcoat: 0.7 });
+  const m = mat(Object.values(PAINTS)[(n + 4) % 5], { roughness: 0.3, clearcoat: 0.7 });
   const g = group(n < 10 ? digit(n, m) : [digit(1, m, -0.72), digit(0, m, 0.52)].flat());
   g.rotation.set(0.1, -0.18, 0);
   return g;
@@ -586,7 +586,7 @@ for (const [id, make] of Object.entries(alike)) pictures[id] = shot(make(), 224,
 for (const paint of Object.keys(PAINTS)) pictures[`bin-${paint}`] = shot(sorter("circle", paint), 380, 436);
 const same = new THREE.Box3(new THREE.Vector3(-1.95, -1.95, -1), new THREE.Vector3(1.95, 1.95, 1));
 for (const [id, make] of Object.entries({ ...long, ...tall })) for (const [size, n] of Object.entries(SIZES)) pictures[`${id}-${size}`] = shot(make(n), 256, 256, same);
-for (let n = 1; n <= 10; n += 1) pictures[`number-${n}`] = shot(number(n), 192, 192);
+for (let n = 0; n <= 10; n += 1) pictures[`number-${n}`] = shot(number(n), 192, 192);
 for (const [id, make] of Object.entries({ ...day, ...night, ...stories })) pictures[id] = shot(make(), 224, 224);
 pictures.egg = shot(egg(), 160, 160);
 pictures.table = shot(table(), 640, 380);
@@ -647,6 +647,24 @@ show(more.rabbit(), 0, -0.5, 0.8, 0.95);
 ["#ef4453", "#ffd23f", "#2f8fe8"].forEach((c, i) => { const o = pot(c); o.rotation.x = 0.55; show(o, [-2.75, -1.65, 1.75][i], -1.15, 1.4, 0.72); });
 { const o = pot("#8b5cf6"); o.rotation.x = 0.55; show(o, 2.85, -1.15, 1.4, 0.72); }
 pictures["cover-art"] = shot(studio, 800, 400, new THREE.Box3(new THREE.Vector3(-4, -1.8, 0), new THREE.Vector3(4, 2.2, 1)), [[0, "#cfeaff"], [0.74, "#eef8ff"], [0.75, "#ffd9ea"], [1, "#fbb9d6"]]);
+
+// Kindergarten Math uses the same models as the boards and a crate of fruit.
+const market = new THREE.Group();
+const display = (object, x, y, z, scale) => {
+  const stand = new THREE.Group();
+  stand.add(object);
+  stand.position.set(x, y, z);
+  stand.scale.setScalar(scale);
+  market.add(stand);
+};
+display(more.rabbit(), -2.65, -0.48, 1, 0.94);
+display(cast.frog(), 2.64, -0.7, 1, 0.92);
+display(crate(), 0, -1.05, 0, 0.64);
+for (let i = 0; i < 3; i++) {
+  display(things.mango(), (i-1)*1.02, -0.26, 0, 0.48);
+  display(number(i+1), (i-1)*1.18, i === 1 ? 1.26 : 1.1, 1, 0.5);
+}
+pictures["cover-kindergarten"] = shot(market, 800, 400, new THREE.Box3(new THREE.Vector3(-4, -1.95, 0), new THREE.Vector3(4, 2, 1)), [[0, "#ccefff"], [0.74, "#fffae1"], [0.75, "#c5ed9d"], [1, "#94ddac"]]);
 
 const holder = document.createElement("pre");
 holder.id = "out";

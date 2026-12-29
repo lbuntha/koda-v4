@@ -3536,6 +3536,259 @@
       "lessons": [
         "prek-art/practice-making"
       ]
+    },
+    {
+      "id": "u272",
+      "unitNumber": 272,
+      "title": "Unit 272: Kindergarten — Number Detectives",
+      "description": "Quick Dots · Garden Birds · Hear the Number · Pack the Apples · Zero and Friends · Numbers in Order",
+      "icon": "kit-target",
+      "lessons": [
+        "kindergarten-math/quick",
+        "kindergarten-math/scatter",
+        "kindergarten-math/hear",
+        "kindergarten-math/pack",
+        "kindergarten-math/zero",
+        "kindergarten-math/order"
+      ]
+    },
+    {
+      "id": "u273",
+      "unitNumber": 273,
+      "title": "Unit 273: Practice — Number Detectives",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "kindergarten-math/practice-quick"
+      ]
+    },
+    {
+      "id": "u274",
+      "unitNumber": 274,
+      "title": "Unit 274: Kindergarten — Compare and Order",
+      "description": "A Carrot for Each Rabbit · Far Apart or Close · Which Has Fewer? · The Same Number · Bigger Numbers · Walk the Number Line · First in Line",
+      "icon": "kit-target",
+      "lessons": [
+        "kindergarten-math/pairs",
+        "kindergarten-math/spread",
+        "kindergarten-math/fewer",
+        "kindergarten-math/same",
+        "kindergarten-math/compare",
+        "kindergarten-math/line",
+        "kindergarten-math/queue"
+      ]
+    },
+    {
+      "id": "u275",
+      "unitNumber": 275,
+      "title": "Unit 275: Practice — Compare and Order",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "kindergarten-math/practice-pairs"
+      ]
+    },
+    {
+      "id": "u276",
+      "unitNumber": 276,
+      "title": "Unit 276: Kindergarten — Make Ten",
+      "description": "Fill Five · One More · One Less · Mango Market · Two Colors Make Ten · Rabbit’s Secret · Partners for Ten · Break It Apart",
+      "icon": "kit-target",
+      "lessons": [
+        "kindergarten-math/five",
+        "kindergarten-math/one-more",
+        "kindergarten-math/one-less",
+        "kindergarten-math/ten",
+        "kindergarten-math/split",
+        "kindergarten-math/hidden",
+        "kindergarten-math/partners",
+        "kindergarten-math/parts"
+      ]
+    },
+    {
+      "id": "u277",
+      "unitNumber": 277,
+      "title": "Unit 277: Practice — Make Ten",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "kindergarten-math/practice-five"
+      ]
+    },
+    {
+      "id": "u278",
+      "unitNumber": 278,
+      "title": "Unit 278: Kindergarten — Teen Numbers",
+      "description": "Find the Tens · Ten and a Few · Almost Twenty · Find My Teen · Two Full Tens",
+      "icon": "kit-target",
+      "lessons": [
+        "kindergarten-math/bundle",
+        "kindergarten-math/small-teen",
+        "kindergarten-math/big-teen",
+        "kindergarten-math/match-teen",
+        "kindergarten-math/twenty"
+      ]
+    },
+    {
+      "id": "u279",
+      "unitNumber": 279,
+      "title": "Unit 279: Practice — Teen Numbers",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "kindergarten-math/practice-bundle"
+      ]
+    },
+    {
+      "id": "u280",
+      "unitNumber": 280,
+      "title": "Unit 280: Kindergarten — Number Trails",
+      "description": "Count On · Count Back · Missing Neighbors · On to Thirty · Jump by Tens · Cross the Bridge",
+      "icon": "kit-target",
+      "lessons": [
+        "kindergarten-math/forward",
+        "kindergarten-math/back",
+        "kindergarten-math/neighbors",
+        "kindergarten-math/thirty",
+        "kindergarten-math/tens",
+        "kindergarten-math/decade"
+      ]
+    },
+    {
+      "id": "u281",
+      "unitNumber": 281,
+      "title": "Unit 281: Practice — Number Trails",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "kindergarten-math/practice-forward"
+      ]
+    },
+    {
+      "id": "u282",
+      "unitNumber": 282,
+      "title": "Unit 282: Kindergarten — Put Together",
+      "description": "Join the Ducks · Match the Sum · Count On from Here · Add Zero · Turn It Around · More Come Along",
+      "icon": "kit-target",
+      "lessons": [
+        "kindergarten-math/join",
+        "kindergarten-math/match-sum",
+        "kindergarten-math/count-on",
+        "kindergarten-math/add-zero",
+        "kindergarten-math/turn-around",
+        "kindergarten-math/join-story"
+      ]
+    },
+    {
+      "id": "u283",
+      "unitNumber": 283,
+      "title": "Unit 283: Practice — Put Together",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "kindergarten-math/practice-join"
+      ]
+    },
+    {
+      "id": "u284",
+      "unitNumber": 284,
+      "title": "Unit 284: Kindergarten — Take Apart",
+      "description": "Take Some Away · Match the Take-Away · Hop Back · How Many Went? · Come or Go? · Some Go Away",
+      "icon": "kit-target",
+      "lessons": [
+        "kindergarten-math/take",
+        "kindergarten-math/match-take",
+        "kindergarten-math/back-take",
+        "kindergarten-math/went",
+        "kindergarten-math/join-or-take",
+        "kindergarten-math/take-story"
+      ]
+    },
+    {
+      "id": "u285",
+      "unitNumber": 285,
+      "title": "Unit 285: Practice — Take Apart",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "kindergarten-math/practice-take"
+      ]
+    },
+    {
+      "id": "u286",
+      "unitNumber": 286,
+      "title": "Unit 286: Kindergarten — Shape Workshop",
+      "description": "Count the Sides · Turned Around · Two Make One · Will It Roll? · Find the Flat Face · Two Equal Halves",
+      "icon": "kit-target",
+      "lessons": [
+        "kindergarten-math/sides",
+        "kindergarten-math/turned",
+        "kindergarten-math/compose",
+        "kindergarten-math/solid-move",
+        "kindergarten-math/flat-faces",
+        "kindergarten-math/halves"
+      ]
+    },
+    {
+      "id": "u287",
+      "unitNumber": 287,
+      "title": "Unit 287: Practice — Shape Workshop",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "kindergarten-math/practice-sides"
+      ]
+    },
+    {
+      "id": "u288",
+      "unitNumber": 288,
+      "title": "Unit 288: Kindergarten — Patterns and Graphs",
+      "description": "What Comes Next? · Fix the Pattern · Two Clues · Which Does Not Belong? · Make a Graph · Read the Graph",
+      "icon": "kit-target",
+      "lessons": [
+        "kindergarten-math/pattern",
+        "kindergarten-math/fix",
+        "kindergarten-math/two-rules",
+        "kindergarten-math/belong",
+        "kindergarten-math/graph",
+        "kindergarten-math/read-graph"
+      ]
+    },
+    {
+      "id": "u289",
+      "unitNumber": 289,
+      "title": "Unit 289: Practice — Patterns and Graphs",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "kindergarten-math/practice-pattern"
+      ]
+    },
+    {
+      "id": "u290",
+      "unitNumber": 290,
+      "title": "Unit 290: Kindergarten — Everyday Math",
+      "description": "How Long Is It? · Heavy and Light · Which Holds More? · First, Next, Last · What Hour Is It? · Know the Money · Buy a Toy",
+      "icon": "kit-target",
+      "lessons": [
+        "kindergarten-math/measure",
+        "kindergarten-math/heavier",
+        "kindergarten-math/holds",
+        "kindergarten-math/order-day",
+        "kindergarten-math/clock",
+        "kindergarten-math/coins",
+        "kindergarten-math/pay"
+      ]
+    },
+    {
+      "id": "u291",
+      "unitNumber": 291,
+      "title": "Unit 291: Practice — Everyday Math",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "kindergarten-math/practice-measure"
+      ]
     }
   ]
 }

@@ -22479,6 +22479,3400 @@
     ]
   },
   {
+    "id": "kindergarten-math",
+    "name": "Kindergarten Math",
+    "version": "0.3.0",
+    "description": "Count birds, pack mango crates, build tens, add, take away, make shapes and go shopping. Ten English units: do it with your hands first, then show you know it.",
+    "category": "core",
+    "author": "Koda Learning Lab",
+    "iconName": "Shapes",
+    "tagline": "Count, compare and make ten!",
+    "thumbnail": "/skills/kindergarten-math/thumbnail.webp",
+    "status": "draft",
+    "audience": {
+      "ages": [
+        5,
+        6
+      ],
+      "category": "number-sense"
+    },
+    "topics": [
+      "counting",
+      "numbers",
+      "addition"
+    ],
+    "teaches": [
+      "kg-quick",
+      "kg-scatter",
+      "kg-hear",
+      "kg-pack",
+      "kg-zero",
+      "kg-order",
+      "kg-pairs",
+      "kg-spread",
+      "kg-fewer",
+      "kg-same",
+      "kg-compare",
+      "kg-line",
+      "kg-queue",
+      "kg-five",
+      "kg-one-more",
+      "kg-one-less",
+      "kg-ten",
+      "kg-split",
+      "kg-hidden",
+      "kg-partners",
+      "kg-parts",
+      "kg-bundle",
+      "kg-small-teen",
+      "kg-big-teen",
+      "kg-match-teen",
+      "kg-twenty",
+      "kg-forward",
+      "kg-back",
+      "kg-neighbors",
+      "kg-thirty",
+      "kg-tens",
+      "kg-decade",
+      "kg-join",
+      "kg-match-sum",
+      "kg-count-on",
+      "kg-add-zero",
+      "kg-turn-around",
+      "kg-join-story",
+      "kg-take",
+      "kg-match-take",
+      "kg-back-take",
+      "kg-went",
+      "kg-join-or-take",
+      "kg-take-story",
+      "kg-sides",
+      "kg-turned",
+      "kg-compose",
+      "kg-solid-move",
+      "kg-flat-faces",
+      "kg-halves",
+      "kg-pattern",
+      "kg-fix",
+      "kg-two-rules",
+      "kg-belong",
+      "kg-graph",
+      "kg-read-graph",
+      "kg-measure",
+      "kg-heavier",
+      "kg-holds",
+      "kg-order-day",
+      "kg-clock",
+      "kg-coins",
+      "kg-pay"
+    ],
+    "requires": [],
+    "features": [
+      {
+        "id": "audio_speech",
+        "name": "Spoken voice",
+        "description": "Reads each question aloud, speaks along as the child works, and speaks every hint. Turn off for a silent lesson.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "sound_chimes",
+        "name": "Sound chimes",
+        "description": "Short sounds for taps, right answers and a finished round.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "haptic_feedback",
+        "name": "Haptic vibration",
+        "description": "A small vibration with taps and answers, on phones that support it.",
+        "isEnabled": true,
+        "tag": "Haptic"
+      },
+      {
+        "id": "guide_coach",
+        "name": "Smart guide",
+        "description": "Lets the Smart guide speak up on its own when a child stalls or drops the technique. Off, it waits to be asked: the Hint button opens the same guide.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "learn_together",
+        "name": "Learn together",
+        "description": "After a second wrong answer, Koda offers to work the question through with the child, one step at a time. Sooner for a child it has helped before. Never in practice rounds.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "adaptive_questions",
+        "name": "Adjust to the child",
+        "description": "Two right answers in a row bring slightly harder questions, two misses easier ones, always inside the lesson's own range. Never in a race.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "follow_interests",
+        "name": "Follow interests",
+        "description": "Pictures of things the child said they like come up more often, about two questions in three.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is \"Free lessons\" on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
+      },
+      {
+        "id": "koda_first",
+        "name": "Koda goes first",
+        "description": "A hand demonstrates the first move. Tap to start your own turn.",
+        "isEnabled": true,
+        "tag": "Support"
+      }
+    ],
+    "settings": {
+      "speechRate": 0.9,
+      "coachIdleSeconds": 8,
+      "hapticIntensity": "crisp",
+      "freeLessons": 5
+    },
+    "settingsSchema": [
+      {
+        "key": "speechRate",
+        "label": "Speech rate",
+        "help": "How fast Koda speaks questions, counting and hints.",
+        "type": "number",
+        "min": 0.5,
+        "max": 2,
+        "step": 0.05,
+        "unit": "x"
+      },
+      {
+        "key": "coachIdleSeconds",
+        "label": "Idle time before a hint",
+        "help": "Seconds with no taps before the one hint appears. Only used by \"Once, after idle\".",
+        "type": "number",
+        "min": 3,
+        "max": 120,
+        "step": 1,
+        "unit": "s"
+      },
+      {
+        "key": "hapticIntensity",
+        "label": "Haptic intensity",
+        "help": "Strength of the vibration on each tap.",
+        "type": "choice",
+        "options": [
+          {
+            "value": "subtle",
+            "label": "Subtle"
+          },
+          {
+            "value": "crisp",
+            "label": "Crisp"
+          },
+          {
+            "value": "strong",
+            "label": "Strong"
+          }
+        ]
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while \"Charge for later lessons\" is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
+      }
+    ],
+    "lessons": [
+      {
+        "id": "quick",
+        "title": "Quick Dots",
+        "concept": "Quick Dots",
+        "conceptKey": "kg-quick",
+        "requires": [],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 1,
+          "question": {
+            "mode": "quick",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Number Detectives",
+            "shortDesc": "How many dots do you see?",
+            "targetObjective": "How many dots do you see?",
+            "stepByStep": [
+              "Listen to the question.",
+              "See the whole pattern at once. Tap the eye to look again.",
+              "Tap your answer."
+            ],
+            "kidTip": "See the whole pattern at once. Tap the eye to look again.",
+            "audioPrompt": "How many dots do you see?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "apple",
+        "iconName": "shapes",
+        "iconTone": "pink",
+        "pedagogyTip": "See the whole pattern at once. Tap the eye to look again. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-quick",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "scatter",
+        "title": "Garden Birds",
+        "concept": "Garden Birds",
+        "conceptKey": "kg-scatter",
+        "requires": [
+          "kg-quick"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 2,
+          "question": {
+            "mode": "scatter",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Number Detectives",
+            "shortDesc": "How many birds are in the garden?",
+            "targetObjective": "How many birds are in the garden?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Start at the top and count each bird just once.",
+              "Tap your answer."
+            ],
+            "kidTip": "Start at the top and count each bird just once.",
+            "audioPrompt": "How many birds are in the garden?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "apple",
+        "iconName": "shapes",
+        "iconTone": "pink",
+        "pedagogyTip": "Start at the top and count each bird just once. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-scatter",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "hear",
+        "title": "Hear the Number",
+        "concept": "Hear the Number",
+        "conceptKey": "kg-hear",
+        "requires": [
+          "kg-scatter"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 3,
+          "question": {
+            "mode": "hear",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Number Detectives",
+            "shortDesc": "Find the number you hear.",
+            "targetObjective": "Find the number you hear.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Say the number again, then find it.",
+              "Tap your answer."
+            ],
+            "kidTip": "Say the number again, then find it.",
+            "audioPrompt": "Find the number you hear."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "apple",
+        "iconName": "shapes",
+        "iconTone": "pink",
+        "pedagogyTip": "Say the number again, then find it. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-hear",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "pack",
+        "title": "Pack the Apples",
+        "concept": "Pack the Apples",
+        "conceptKey": "kg-pack",
+        "requires": [
+          "kg-hear"
+        ],
+        "activity": "kindergarten-math/build",
+        "params": {
+          "level": 4,
+          "question": {
+            "mode": "make-set",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Number Detectives",
+            "shortDesc": "Put that many apples in the box.",
+            "targetObjective": "Put that many apples in the box.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Count each apple as it goes in. Stop at the number.",
+              "Drag or tap to put them in. Then tap the tick."
+            ],
+            "kidTip": "Count each apple as it goes in. Stop at the number.",
+            "audioPrompt": "Put that many apples in the box."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "apple",
+        "iconName": "shapes",
+        "iconTone": "pink",
+        "pedagogyTip": "Count each apple as it goes in. Stop at the number. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-pack",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "zero",
+        "title": "Zero and Friends",
+        "concept": "Zero and Friends",
+        "conceptKey": "kg-zero",
+        "requires": [
+          "kg-pack"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 5,
+          "question": {
+            "mode": "zero",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Number Detectives",
+            "shortDesc": "How many oranges are on the shelf?",
+            "targetObjective": "How many oranges are on the shelf?",
+            "stepByStep": [
+              "Listen to the question.",
+              "An empty shelf means zero.",
+              "Tap your answer."
+            ],
+            "kidTip": "An empty shelf means zero.",
+            "audioPrompt": "How many oranges are on the shelf?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "apple",
+        "iconName": "shapes",
+        "iconTone": "pink",
+        "pedagogyTip": "An empty shelf means zero. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-zero",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "order",
+        "title": "Numbers in Order",
+        "concept": "Numbers in Order",
+        "conceptKey": "kg-order",
+        "requires": [
+          "kg-zero"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 6,
+          "question": {
+            "mode": "order",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Number Detectives",
+            "shortDesc": "Which number fills the gap?",
+            "targetObjective": "Which number fills the gap?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Count forward from the first stepping stone.",
+              "Tap your answer."
+            ],
+            "kidTip": "Count forward from the first stepping stone.",
+            "audioPrompt": "Which number fills the gap?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "apple",
+        "iconName": "shapes",
+        "iconTone": "pink",
+        "pedagogyTip": "Count forward from the first stepping stone. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-order",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "practice-quick",
+        "title": "Practice: Number Detectives",
+        "concept": "Number Detectives",
+        "conceptKey": "kg-quick",
+        "requires": [
+          "kg-quick",
+          "kg-scatter",
+          "kg-hear",
+          "kg-pack",
+          "kg-zero",
+          "kg-order"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 7,
+          "question": {
+            "practice": true,
+            "modes": [
+              "quick",
+              "scatter",
+              "hear",
+              "pack",
+              "zero",
+              "order"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Number Detectives",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Try a mix on your own.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Take your time and check each choice.",
+              "Tap your answer."
+            ],
+            "kidTip": "Take your time and check each choice.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "apple",
+        "iconName": "shapes",
+        "iconTone": "pink",
+        "pedagogyTip": "Take your time and check each choice. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-quick",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "pairs",
+        "title": "A Carrot for Each Rabbit",
+        "concept": "A Carrot for Each Rabbit",
+        "conceptKey": "kg-pairs",
+        "requires": [],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 8,
+          "question": {
+            "mode": "pairs",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Compare and Order",
+            "shortDesc": "How many more carrots do we need?",
+            "targetObjective": "How many more carrots do we need?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Pair each rabbit with one carrot.",
+              "Tap your answer."
+            ],
+            "kidTip": "Pair each rabbit with one carrot.",
+            "audioPrompt": "How many more carrots do we need?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Pair each rabbit with one carrot. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-pairs",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "spread",
+        "title": "Far Apart or Close",
+        "concept": "Far Apart or Close",
+        "conceptKey": "kg-spread",
+        "requires": [
+          "kg-pairs"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 9,
+          "question": {
+            "mode": "spread",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Compare and Order",
+            "shortDesc": "Which group has more animals?",
+            "targetObjective": "Which group has more animals?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Count both rows. A longer row can have fewer animals.",
+              "Tap your answer."
+            ],
+            "kidTip": "Count both rows. A longer row can have fewer animals.",
+            "audioPrompt": "Which group has more animals?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Count both rows. A longer row can have fewer animals. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-spread",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "fewer",
+        "title": "Which Has Fewer?",
+        "concept": "Which Has Fewer?",
+        "conceptKey": "kg-fewer",
+        "requires": [
+          "kg-spread"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 10,
+          "question": {
+            "mode": "fewer",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Compare and Order",
+            "shortDesc": "Which group has fewer animals?",
+            "targetObjective": "Which group has fewer animals?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Match them one to one. The group that runs out first has fewer.",
+              "Tap your answer."
+            ],
+            "kidTip": "Match them one to one. The group that runs out first has fewer.",
+            "audioPrompt": "Which group has fewer animals?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Match them one to one. The group that runs out first has fewer. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-fewer",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "same",
+        "title": "The Same Number",
+        "concept": "The Same Number",
+        "conceptKey": "kg-same",
+        "requires": [
+          "kg-fewer"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 11,
+          "question": {
+            "mode": "same",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Compare and Order",
+            "shortDesc": "Which box has the same number?",
+            "targetObjective": "Which box has the same number?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Count both. They can look different and still be the same number.",
+              "Tap your answer."
+            ],
+            "kidTip": "Count both. They can look different and still be the same number.",
+            "audioPrompt": "Which box has the same number?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Count both. They can look different and still be the same number. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-same",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "compare",
+        "title": "Bigger Numbers",
+        "concept": "Bigger Numbers",
+        "conceptKey": "kg-compare",
+        "requires": [
+          "kg-same"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 12,
+          "question": {
+            "mode": "compare",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Compare and Order",
+            "shortDesc": "Which number is greatest?",
+            "targetObjective": "Which number is greatest?",
+            "stepByStep": [
+              "Listen to the question.",
+              "The greatest number comes last when you count.",
+              "Tap your answer."
+            ],
+            "kidTip": "The greatest number comes last when you count.",
+            "audioPrompt": "Which number is greatest?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "The greatest number comes last when you count. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-compare",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "line",
+        "title": "Walk the Number Line",
+        "concept": "Walk the Number Line",
+        "conceptKey": "kg-line",
+        "requires": [
+          "kg-compare"
+        ],
+        "activity": "kindergarten-math/hop",
+        "params": {
+          "level": 13,
+          "question": {
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Compare and Order",
+            "shortDesc": "Help the frog hop to this number.",
+            "targetObjective": "Help the frog hop to this number.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Start at the first number and count each stone.",
+              "Tap the right stone."
+            ],
+            "kidTip": "Start at the first number and count each stone.",
+            "audioPrompt": "Help the frog hop to this number."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Start at the first number and count each stone. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-line",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "queue",
+        "title": "First in Line",
+        "concept": "First in Line",
+        "conceptKey": "kg-queue",
+        "requires": [
+          "kg-line"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 14,
+          "question": {
+            "mode": "queue",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Compare and Order",
+            "shortDesc": "Find who is first, second or third in line.",
+            "targetObjective": "Find who is first, second or third in line.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Start from the flag and count from the left.",
+              "Tap your answer."
+            ],
+            "kidTip": "Start from the flag and count from the left.",
+            "audioPrompt": "Find who is first, second or third in line."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Start from the flag and count from the left. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-queue",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "practice-pairs",
+        "title": "Practice: Compare and Order",
+        "concept": "Compare and Order",
+        "conceptKey": "kg-pairs",
+        "requires": [
+          "kg-pairs",
+          "kg-spread",
+          "kg-fewer",
+          "kg-same",
+          "kg-compare",
+          "kg-line",
+          "kg-queue"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 15,
+          "question": {
+            "practice": true,
+            "modes": [
+              "pairs",
+              "spread",
+              "fewer",
+              "same",
+              "compare",
+              "line",
+              "queue"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Compare and Order",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Try a mix on your own.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Take your time and check each choice.",
+              "Tap your answer."
+            ],
+            "kidTip": "Take your time and check each choice.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Take your time and check each choice. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-pairs",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "five",
+        "title": "Fill Five",
+        "concept": "Fill Five",
+        "conceptKey": "kg-five",
+        "requires": [],
+        "activity": "kindergarten-math/build",
+        "params": {
+          "level": 16,
+          "question": {
+            "mode": "fill-five",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Make Ten",
+            "shortDesc": "Put in enough apples to make five.",
+            "targetObjective": "Put in enough apples to make five.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Look at the empty places. One apple for each.",
+              "Drag or tap to put them in. Then tap the tick."
+            ],
+            "kidTip": "Look at the empty places. One apple for each.",
+            "audioPrompt": "Put in enough apples to make five."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "mango",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "Look at the empty places. One apple for each. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-five",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "one-more",
+        "title": "One More",
+        "concept": "One More",
+        "conceptKey": "kg-one-more",
+        "requires": [
+          "kg-five"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 17,
+          "question": {
+            "mode": "one-more",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Make Ten",
+            "shortDesc": "One more apple. How many now?",
+            "targetObjective": "One more apple. How many now?",
+            "stepByStep": [
+              "Listen to the question.",
+              "One more is the next number when you count.",
+              "Tap your answer."
+            ],
+            "kidTip": "One more is the next number when you count.",
+            "audioPrompt": "One more apple. How many now?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "mango",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "One more is the next number when you count. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-one-more",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "one-less",
+        "title": "One Less",
+        "concept": "One Less",
+        "conceptKey": "kg-one-less",
+        "requires": [
+          "kg-one-more"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 18,
+          "question": {
+            "mode": "one-less",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Make Ten",
+            "shortDesc": "One apple goes away. How many now?",
+            "targetObjective": "One apple goes away. How many now?",
+            "stepByStep": [
+              "Listen to the question.",
+              "One less is the number just before.",
+              "Tap your answer."
+            ],
+            "kidTip": "One less is the number just before.",
+            "audioPrompt": "One apple goes away. How many now?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "mango",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "One less is the number just before. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-one-less",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "ten",
+        "title": "Mango Market",
+        "concept": "Mango Market",
+        "conceptKey": "kg-ten",
+        "requires": [
+          "kg-one-less"
+        ],
+        "activity": "kindergarten-math/build",
+        "params": {
+          "level": 19,
+          "question": {
+            "mode": "fill-ten",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Make Ten",
+            "shortDesc": "Put in enough mangoes to make ten.",
+            "targetObjective": "Put in enough mangoes to make ten.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Look at the empty places. One mango for each.",
+              "Drag or tap to put them in. Then tap the tick."
+            ],
+            "kidTip": "Look at the empty places. One mango for each.",
+            "audioPrompt": "Put in enough mangoes to make ten."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "mango",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "Look at the empty places. One mango for each. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-ten",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "split",
+        "title": "Two Colors Make Ten",
+        "concept": "Two Colors Make Ten",
+        "conceptKey": "kg-split",
+        "requires": [
+          "kg-ten"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 20,
+          "question": {
+            "mode": "split",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Make Ten",
+            "shortDesc": "Which numbers match the red and the blue?",
+            "targetObjective": "Which numbers match the red and the blue?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Count red first and blue second.",
+              "Tap your answer."
+            ],
+            "kidTip": "Count red first and blue second.",
+            "audioPrompt": "Which numbers match the red and the blue?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "mango",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "Count red first and blue second. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-split",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "hidden",
+        "title": "Rabbit’s Secret",
+        "concept": "Rabbit’s Secret",
+        "conceptKey": "kg-hidden",
+        "requires": [
+          "kg-split"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 21,
+          "question": {
+            "mode": "hidden",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Make Ten",
+            "shortDesc": "How many mangoes are hiding under the cloth?",
+            "targetObjective": "How many mangoes are hiding under the cloth?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Start at the number you see and count on to ten.",
+              "Tap your answer."
+            ],
+            "kidTip": "Start at the number you see and count on to ten.",
+            "audioPrompt": "How many mangoes are hiding under the cloth?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "mango",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "Start at the number you see and count on to ten. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-hidden",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "partners",
+        "title": "Partners for Ten",
+        "concept": "Partners for Ten",
+        "conceptKey": "kg-partners",
+        "requires": [
+          "kg-hidden"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 22,
+          "question": {
+            "mode": "partners",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Make Ten",
+            "shortDesc": "Which pair makes ten?",
+            "targetObjective": "Which pair makes ten?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Imagine putting both groups in one full crate.",
+              "Tap your answer."
+            ],
+            "kidTip": "Imagine putting both groups in one full crate.",
+            "audioPrompt": "Which pair makes ten?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "mango",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "Imagine putting both groups in one full crate. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-partners",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "parts",
+        "title": "Break It Apart",
+        "concept": "Break It Apart",
+        "conceptKey": "kg-parts",
+        "requires": [
+          "kg-partners"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 23,
+          "question": {
+            "mode": "parts",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Make Ten",
+            "shortDesc": "Which numbers match the red and the blue?",
+            "targetObjective": "Which numbers match the red and the blue?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Count the red part, then the blue part. Together they make the whole.",
+              "Tap your answer."
+            ],
+            "kidTip": "Count the red part, then the blue part. Together they make the whole.",
+            "audioPrompt": "Which numbers match the red and the blue?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "mango",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "Count the red part, then the blue part. Together they make the whole. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-parts",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "practice-five",
+        "title": "Practice: Make Ten",
+        "concept": "Make Ten",
+        "conceptKey": "kg-five",
+        "requires": [
+          "kg-five",
+          "kg-one-more",
+          "kg-one-less",
+          "kg-ten",
+          "kg-split",
+          "kg-hidden",
+          "kg-partners",
+          "kg-parts"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 24,
+          "question": {
+            "practice": true,
+            "modes": [
+              "five",
+              "one-more",
+              "one-less",
+              "ten",
+              "split",
+              "hidden",
+              "partners",
+              "parts"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Make Ten",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Try a mix on your own.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Take your time and check each choice.",
+              "Tap your answer."
+            ],
+            "kidTip": "Take your time and check each choice.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "mango",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "Take your time and check each choice. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-five",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "bundle",
+        "title": "Find the Tens",
+        "concept": "Find the Tens",
+        "conceptKey": "kg-bundle",
+        "requires": [],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 25,
+          "question": {
+            "mode": "bundle",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Teen Numbers",
+            "shortDesc": "How many full tens can you see?",
+            "targetObjective": "How many full tens can you see?",
+            "stepByStep": [
+              "Listen to the question.",
+              "A full row is ten. Look for full rows.",
+              "Tap your answer."
+            ],
+            "kidTip": "A full row is ten. Look for full rows.",
+            "audioPrompt": "How many full tens can you see?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-star",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "A full row is ten. Look for full rows. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-bundle",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "small-teen",
+        "title": "Ten and a Few",
+        "concept": "Ten and a Few",
+        "conceptKey": "kg-small-teen",
+        "requires": [
+          "kg-bundle"
+        ],
+        "activity": "kindergarten-math/build",
+        "params": {
+          "level": 26,
+          "question": {
+            "mode": "build-teen",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Teen Numbers",
+            "shortDesc": "Add stars to the ten to make the number.",
+            "targetObjective": "Add stars to the ten to make the number.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Start at ten. Count on: eleven, twelve, thirteen.",
+              "Drag or tap to put them in. Then tap the tick."
+            ],
+            "kidTip": "Start at ten. Count on: eleven, twelve, thirteen.",
+            "audioPrompt": "Add stars to the ten to make the number."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-star",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "Start at ten. Count on: eleven, twelve, thirteen. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-small-teen",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "big-teen",
+        "title": "Almost Twenty",
+        "concept": "Almost Twenty",
+        "conceptKey": "kg-big-teen",
+        "requires": [
+          "kg-small-teen"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 27,
+          "question": {
+            "mode": "big-teen",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Teen Numbers",
+            "shortDesc": "How many stars are there?",
+            "targetObjective": "How many stars are there?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Count the full frame as ten and count on.",
+              "Tap your answer."
+            ],
+            "kidTip": "Count the full frame as ten and count on.",
+            "audioPrompt": "How many stars are there?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-star",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "Count the full frame as ten and count on. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-big-teen",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "match-teen",
+        "title": "Find My Teen",
+        "concept": "Find My Teen",
+        "conceptKey": "kg-match-teen",
+        "requires": [
+          "kg-big-teen"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 28,
+          "question": {
+            "mode": "match-teen",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Teen Numbers",
+            "shortDesc": "Which picture shows this number?",
+            "targetObjective": "Which picture shows this number?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Look for one full ten and the right number of ones.",
+              "Tap your answer."
+            ],
+            "kidTip": "Look for one full ten and the right number of ones.",
+            "audioPrompt": "Which picture shows this number?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-star",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "Look for one full ten and the right number of ones. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-match-teen",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "twenty",
+        "title": "Two Full Tens",
+        "concept": "Two Full Tens",
+        "conceptKey": "kg-twenty",
+        "requires": [
+          "kg-match-teen"
+        ],
+        "activity": "kindergarten-math/build",
+        "params": {
+          "level": 29,
+          "question": {
+            "mode": "fill-twenty",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Teen Numbers",
+            "shortDesc": "Put in enough stars to make twenty.",
+            "targetObjective": "Put in enough stars to make twenty.",
+            "stepByStep": [
+              "Listen to the question.",
+              "The first ten is full. Fill the second ten.",
+              "Drag or tap to put them in. Then tap the tick."
+            ],
+            "kidTip": "The first ten is full. Fill the second ten.",
+            "audioPrompt": "Put in enough stars to make twenty."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-star",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "The first ten is full. Fill the second ten. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-twenty",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "practice-bundle",
+        "title": "Practice: Teen Numbers",
+        "concept": "Teen Numbers",
+        "conceptKey": "kg-bundle",
+        "requires": [
+          "kg-bundle",
+          "kg-small-teen",
+          "kg-big-teen",
+          "kg-match-teen",
+          "kg-twenty"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 30,
+          "question": {
+            "practice": true,
+            "modes": [
+              "bundle",
+              "small-teen",
+              "big-teen",
+              "match-teen",
+              "twenty"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Teen Numbers",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Try a mix on your own.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Take your time and check each choice.",
+              "Tap your answer."
+            ],
+            "kidTip": "Take your time and check each choice.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-star",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "Take your time and check each choice. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-bundle",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "forward",
+        "title": "Count On",
+        "concept": "Count On",
+        "conceptKey": "kg-forward",
+        "requires": [],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 31,
+          "question": {
+            "mode": "forward",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Number Trails",
+            "shortDesc": "Which number comes next?",
+            "targetObjective": "Which number comes next?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Start at the last number and take one step forward.",
+              "Tap your answer."
+            ],
+            "kidTip": "Start at the last number and take one step forward.",
+            "audioPrompt": "Which number comes next?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "shapes",
+        "iconTone": "indigo",
+        "pedagogyTip": "Start at the last number and take one step forward. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-forward",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "back",
+        "title": "Count Back",
+        "concept": "Count Back",
+        "conceptKey": "kg-back",
+        "requires": [
+          "kg-forward"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 32,
+          "question": {
+            "mode": "back",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Number Trails",
+            "shortDesc": "Count back. Which number comes next?",
+            "targetObjective": "Count back. Which number comes next?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Take one step back each time.",
+              "Tap your answer."
+            ],
+            "kidTip": "Take one step back each time.",
+            "audioPrompt": "Count back. Which number comes next?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "shapes",
+        "iconTone": "indigo",
+        "pedagogyTip": "Take one step back each time. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-back",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "neighbors",
+        "title": "Missing Neighbors",
+        "concept": "Missing Neighbors",
+        "conceptKey": "kg-neighbors",
+        "requires": [
+          "kg-back"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 33,
+          "question": {
+            "mode": "neighbors",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Number Trails",
+            "shortDesc": "Which number goes between these two?",
+            "targetObjective": "Which number goes between these two?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Count one more than the number on the left.",
+              "Tap your answer."
+            ],
+            "kidTip": "Count one more than the number on the left.",
+            "audioPrompt": "Which number goes between these two?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "shapes",
+        "iconTone": "indigo",
+        "pedagogyTip": "Count one more than the number on the left. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-neighbors",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "thirty",
+        "title": "On to Thirty",
+        "concept": "On to Thirty",
+        "conceptKey": "kg-thirty",
+        "requires": [
+          "kg-neighbors"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 34,
+          "question": {
+            "mode": "thirty",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Number Trails",
+            "shortDesc": "Which number comes next?",
+            "targetObjective": "Which number comes next?",
+            "stepByStep": [
+              "Listen to the question.",
+              "After twenty, the ones start again: twenty-one, twenty-two.",
+              "Tap your answer."
+            ],
+            "kidTip": "After twenty, the ones start again: twenty-one, twenty-two.",
+            "audioPrompt": "Which number comes next?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "shapes",
+        "iconTone": "indigo",
+        "pedagogyTip": "After twenty, the ones start again: twenty-one, twenty-two. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-thirty",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "tens",
+        "title": "Jump by Tens",
+        "concept": "Jump by Tens",
+        "conceptKey": "kg-tens",
+        "requires": [
+          "kg-thirty"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 35,
+          "question": {
+            "mode": "tens",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Number Trails",
+            "shortDesc": "Which number comes next when we count by tens?",
+            "targetObjective": "Which number comes next when we count by tens?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Each jump adds a whole ten.",
+              "Tap your answer."
+            ],
+            "kidTip": "Each jump adds a whole ten.",
+            "audioPrompt": "Which number comes next when we count by tens?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "shapes",
+        "iconTone": "indigo",
+        "pedagogyTip": "Each jump adds a whole ten. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-tens",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "decade",
+        "title": "Cross the Bridge",
+        "concept": "Cross the Bridge",
+        "conceptKey": "kg-decade",
+        "requires": [
+          "kg-tens"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 36,
+          "question": {
+            "mode": "decade",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Number Trails",
+            "shortDesc": "Which number comes next?",
+            "targetObjective": "Which number comes next?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Nine ones and one more make a new ten.",
+              "Tap your answer."
+            ],
+            "kidTip": "Nine ones and one more make a new ten.",
+            "audioPrompt": "Which number comes next?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "shapes",
+        "iconTone": "indigo",
+        "pedagogyTip": "Nine ones and one more make a new ten. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-decade",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "practice-forward",
+        "title": "Practice: Number Trails",
+        "concept": "Number Trails",
+        "conceptKey": "kg-forward",
+        "requires": [
+          "kg-forward",
+          "kg-back",
+          "kg-neighbors",
+          "kg-thirty",
+          "kg-tens",
+          "kg-decade"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 37,
+          "question": {
+            "practice": true,
+            "modes": [
+              "forward",
+              "back",
+              "neighbors",
+              "thirty",
+              "tens",
+              "decade"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Number Trails",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Try a mix on your own.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Take your time and check each choice.",
+              "Tap your answer."
+            ],
+            "kidTip": "Take your time and check each choice.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "shapes",
+        "iconTone": "indigo",
+        "pedagogyTip": "Take your time and check each choice. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-forward",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "join",
+        "title": "Join the Ducks",
+        "concept": "Join the Ducks",
+        "conceptKey": "kg-join",
+        "requires": [],
+        "activity": "kindergarten-math/build",
+        "params": {
+          "level": 38,
+          "question": {
+            "mode": "add-more",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Put Together",
+            "shortDesc": "Put in some more ducks.",
+            "targetObjective": "Put in some more ducks.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Start at the number already there and count on.",
+              "Drag or tap to put them in. Then tap the tick."
+            ],
+            "kidTip": "Start at the number already there and count on.",
+            "audioPrompt": "Put in some more ducks."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-star",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Start at the number already there and count on. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-join",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "match-sum",
+        "title": "Match the Sum",
+        "concept": "Match the Sum",
+        "conceptKey": "kg-match-sum",
+        "requires": [
+          "kg-join"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 39,
+          "question": {
+            "mode": "match-sum",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Put Together",
+            "shortDesc": "Which sum matches the picture?",
+            "targetObjective": "Which sum matches the picture?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Count one group, then the other.",
+              "Tap your answer."
+            ],
+            "kidTip": "Count one group, then the other.",
+            "audioPrompt": "Which sum matches the picture?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-star",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Count one group, then the other. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-match-sum",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "count-on",
+        "title": "Count On from Here",
+        "concept": "Count On from Here",
+        "conceptKey": "kg-count-on",
+        "requires": [
+          "kg-match-sum"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 40,
+          "question": {
+            "mode": "count-on",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Put Together",
+            "shortDesc": "Start at the number and count on. How many?",
+            "targetObjective": "Start at the number and count on. How many?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Say the number, then count each star.",
+              "Tap your answer."
+            ],
+            "kidTip": "Say the number, then count each star.",
+            "audioPrompt": "Start at the number and count on. How many?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-star",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Say the number, then count each star. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-count-on",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "add-zero",
+        "title": "Add Zero",
+        "concept": "Add Zero",
+        "conceptKey": "kg-add-zero",
+        "requires": [
+          "kg-count-on"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 41,
+          "question": {
+            "mode": "add-zero",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Put Together",
+            "shortDesc": "One plate is empty. How many apples in all?",
+            "targetObjective": "One plate is empty. How many apples in all?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Nothing more came, so the number stays the same.",
+              "Tap your answer."
+            ],
+            "kidTip": "Nothing more came, so the number stays the same.",
+            "audioPrompt": "One plate is empty. How many apples in all?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-star",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Nothing more came, so the number stays the same. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-add-zero",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "turn-around",
+        "title": "Turn It Around",
+        "concept": "Turn It Around",
+        "conceptKey": "kg-turn-around",
+        "requires": [
+          "kg-add-zero"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 42,
+          "question": {
+            "mode": "turn-around",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Put Together",
+            "shortDesc": "Which sum makes the same number?",
+            "targetObjective": "Which sum makes the same number?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Look from the other side. It is still the same number.",
+              "Tap your answer."
+            ],
+            "kidTip": "Look from the other side. It is still the same number.",
+            "audioPrompt": "Which sum makes the same number?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-star",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look from the other side. It is still the same number. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-turn-around",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "join-story",
+        "title": "More Come Along",
+        "concept": "More Come Along",
+        "conceptKey": "kg-join-story",
+        "requires": [
+          "kg-turn-around"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 43,
+          "question": {
+            "mode": "join-story",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Put Together",
+            "shortDesc": "Listen to the story. How many now?",
+            "targetObjective": "Listen to the story. How many now?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Picture the story. More came, so add.",
+              "Tap your answer."
+            ],
+            "kidTip": "Picture the story. More came, so add.",
+            "audioPrompt": "Listen to the story. How many now?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-star",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Picture the story. More came, so add. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-join-story",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "practice-join",
+        "title": "Practice: Put Together",
+        "concept": "Put Together",
+        "conceptKey": "kg-join",
+        "requires": [
+          "kg-join",
+          "kg-match-sum",
+          "kg-count-on",
+          "kg-add-zero",
+          "kg-turn-around",
+          "kg-join-story"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 44,
+          "question": {
+            "practice": true,
+            "modes": [
+              "join",
+              "match-sum",
+              "count-on",
+              "add-zero",
+              "turn-around",
+              "join-story"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Put Together",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Try a mix on your own.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Take your time and check each choice.",
+              "Tap your answer."
+            ],
+            "kidTip": "Take your time and check each choice.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-star",
+        "iconName": "shapes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Take your time and check each choice. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-join",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "take",
+        "title": "Take Some Away",
+        "concept": "Take Some Away",
+        "conceptKey": "kg-take",
+        "requires": [],
+        "activity": "kindergarten-math/build",
+        "params": {
+          "level": 45,
+          "question": {
+            "mode": "take-out",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Take Apart",
+            "shortDesc": "Take some apples out of the box.",
+            "targetObjective": "Take some apples out of the box.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Count each apple as it goes out.",
+              "Drag or tap to put them in. Then tap the tick."
+            ],
+            "kidTip": "Count each apple as it goes out.",
+            "audioPrompt": "Take some apples out of the box."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "apple",
+        "iconName": "shapes",
+        "iconTone": "pink",
+        "pedagogyTip": "Count each apple as it goes out. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-take",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "match-take",
+        "title": "Match the Take-Away",
+        "concept": "Match the Take-Away",
+        "conceptKey": "kg-match-take",
+        "requires": [
+          "kg-take"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 46,
+          "question": {
+            "mode": "match-take",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Take Apart",
+            "shortDesc": "Some went away. Which sum matches?",
+            "targetObjective": "Some went away. Which sum matches?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Count them all first. Then count the pale ones.",
+              "Tap your answer."
+            ],
+            "kidTip": "Count them all first. Then count the pale ones.",
+            "audioPrompt": "Some went away. Which sum matches?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "apple",
+        "iconName": "shapes",
+        "iconTone": "pink",
+        "pedagogyTip": "Count them all first. Then count the pale ones. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-match-take",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "back-take",
+        "title": "Hop Back",
+        "concept": "Hop Back",
+        "conceptKey": "kg-back-take",
+        "requires": [
+          "kg-match-take"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 47,
+          "question": {
+            "mode": "back-take",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Take Apart",
+            "shortDesc": "Count back. Where does the frog land?",
+            "targetObjective": "Count back. Where does the frog land?",
+            "stepByStep": [
+              "Listen to the question.",
+              "One hop back for each one you take away.",
+              "Tap your answer."
+            ],
+            "kidTip": "One hop back for each one you take away.",
+            "audioPrompt": "Count back. Where does the frog land?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "apple",
+        "iconName": "shapes",
+        "iconTone": "pink",
+        "pedagogyTip": "One hop back for each one you take away. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-back-take",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "went",
+        "title": "How Many Went?",
+        "concept": "How Many Went?",
+        "conceptKey": "kg-went",
+        "requires": [
+          "kg-back-take"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 48,
+          "question": {
+            "mode": "went",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Take Apart",
+            "shortDesc": "There were this many ducks. How many went away?",
+            "targetObjective": "There were this many ducks. How many went away?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Count up from the ducks you see to the number before.",
+              "Tap your answer."
+            ],
+            "kidTip": "Count up from the ducks you see to the number before.",
+            "audioPrompt": "There were this many ducks. How many went away?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "apple",
+        "iconName": "shapes",
+        "iconTone": "pink",
+        "pedagogyTip": "Count up from the ducks you see to the number before. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-went",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "join-or-take",
+        "title": "Come or Go?",
+        "concept": "Come or Go?",
+        "conceptKey": "kg-join-or-take",
+        "requires": [
+          "kg-went"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 49,
+          "question": {
+            "mode": "join-or-take",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Take Apart",
+            "shortDesc": "Did more come, or did some go away?",
+            "targetObjective": "Did more come, or did some go away?",
+            "stepByStep": [
+              "Listen to the question.",
+              "More means add. Fewer means take away.",
+              "Tap your answer."
+            ],
+            "kidTip": "More means add. Fewer means take away.",
+            "audioPrompt": "Did more come, or did some go away?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "apple",
+        "iconName": "shapes",
+        "iconTone": "pink",
+        "pedagogyTip": "More means add. Fewer means take away. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-join-or-take",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "take-story",
+        "title": "Some Go Away",
+        "concept": "Some Go Away",
+        "conceptKey": "kg-take-story",
+        "requires": [
+          "kg-join-or-take"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 50,
+          "question": {
+            "mode": "take-story",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Take Apart",
+            "shortDesc": "Listen to the story. How many are left?",
+            "targetObjective": "Listen to the story. How many are left?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Picture the story. Some left, so take away.",
+              "Tap your answer."
+            ],
+            "kidTip": "Picture the story. Some left, so take away.",
+            "audioPrompt": "Listen to the story. How many are left?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "apple",
+        "iconName": "shapes",
+        "iconTone": "pink",
+        "pedagogyTip": "Picture the story. Some left, so take away. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-take-story",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "practice-take",
+        "title": "Practice: Take Apart",
+        "concept": "Take Apart",
+        "conceptKey": "kg-take",
+        "requires": [
+          "kg-take",
+          "kg-match-take",
+          "kg-back-take",
+          "kg-went",
+          "kg-join-or-take",
+          "kg-take-story"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 51,
+          "question": {
+            "practice": true,
+            "modes": [
+              "take",
+              "match-take",
+              "back-take",
+              "went",
+              "join-or-take",
+              "take-story"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Take Apart",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Try a mix on your own.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Take your time and check each choice.",
+              "Tap your answer."
+            ],
+            "kidTip": "Take your time and check each choice.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "apple",
+        "iconName": "shapes",
+        "iconTone": "pink",
+        "pedagogyTip": "Take your time and check each choice. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-take",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "sides",
+        "title": "Count the Sides",
+        "concept": "Count the Sides",
+        "conceptKey": "kg-sides",
+        "requires": [],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 52,
+          "question": {
+            "mode": "sides",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Shape Workshop",
+            "shortDesc": "Find the shape by its sides and corners.",
+            "targetObjective": "Find the shape by its sides and corners.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Follow the edge with a finger and count each side.",
+              "Tap your answer."
+            ],
+            "kidTip": "Follow the edge with a finger and count each side.",
+            "audioPrompt": "Find the shape by its sides and corners."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "Follow the edge with a finger and count each side. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-sides",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "turned",
+        "title": "Turned Around",
+        "concept": "Turned Around",
+        "conceptKey": "kg-turned",
+        "requires": [
+          "kg-sides"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 53,
+          "question": {
+            "mode": "turned",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Shape Workshop",
+            "shortDesc": "The shape has turned. Find the same shape.",
+            "targetObjective": "The shape has turned. Find the same shape.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Turning a shape does not change its sides.",
+              "Tap your answer."
+            ],
+            "kidTip": "Turning a shape does not change its sides.",
+            "audioPrompt": "The shape has turned. Find the same shape."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "Turning a shape does not change its sides. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-turned",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "compose",
+        "title": "Two Make One",
+        "concept": "Two Make One",
+        "conceptKey": "kg-compose",
+        "requires": [
+          "kg-turned"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 54,
+          "question": {
+            "mode": "compose",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Shape Workshop",
+            "shortDesc": "Which pieces make this shape?",
+            "targetObjective": "Which pieces make this shape?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Picture the two pieces sliding together.",
+              "Tap your answer."
+            ],
+            "kidTip": "Picture the two pieces sliding together.",
+            "audioPrompt": "Which pieces make this shape?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "Picture the two pieces sliding together. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-compose",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "solid-move",
+        "title": "Will It Roll?",
+        "concept": "Will It Roll?",
+        "conceptKey": "kg-solid-move",
+        "requires": [
+          "kg-compose"
+        ],
+        "activity": "kindergarten-math/sort",
+        "params": {
+          "level": 55,
+          "question": {
+            "mode": "rolls",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Shape Workshop",
+            "shortDesc": "Put each thing where it belongs. Can it roll?",
+            "targetObjective": "Put each thing where it belongs. Can it roll?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Round things roll. Flat sides stay still.",
+              "Drag or tap to put it there."
+            ],
+            "kidTip": "Round things roll. Flat sides stay still.",
+            "audioPrompt": "Put each thing where it belongs. Can it roll?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "Round things roll. Flat sides stay still. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-solid-move",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "flat-faces",
+        "title": "Find the Flat Face",
+        "concept": "Find the Flat Face",
+        "conceptKey": "kg-flat-faces",
+        "requires": [
+          "kg-solid-move"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 56,
+          "question": {
+            "mode": "flat-faces",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Shape Workshop",
+            "shortDesc": "Which flat shape can you see on it?",
+            "targetObjective": "Which flat shape can you see on it?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Look at the flat end of the solid.",
+              "Tap your answer."
+            ],
+            "kidTip": "Look at the flat end of the solid.",
+            "audioPrompt": "Which flat shape can you see on it?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "Look at the flat end of the solid. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-flat-faces",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "halves",
+        "title": "Two Equal Halves",
+        "concept": "Two Equal Halves",
+        "conceptKey": "kg-halves",
+        "requires": [
+          "kg-flat-faces"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 57,
+          "question": {
+            "mode": "halves",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Shape Workshop",
+            "shortDesc": "Which one is cut into two equal parts?",
+            "targetObjective": "Which one is cut into two equal parts?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Both parts must be the same size.",
+              "Tap your answer."
+            ],
+            "kidTip": "Both parts must be the same size.",
+            "audioPrompt": "Which one is cut into two equal parts?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "Both parts must be the same size. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-halves",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "practice-sides",
+        "title": "Practice: Shape Workshop",
+        "concept": "Shape Workshop",
+        "conceptKey": "kg-sides",
+        "requires": [
+          "kg-sides",
+          "kg-turned",
+          "kg-compose",
+          "kg-solid-move",
+          "kg-flat-faces",
+          "kg-halves"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 58,
+          "question": {
+            "practice": true,
+            "modes": [
+              "sides",
+              "turned",
+              "compose",
+              "solid-move",
+              "flat-faces",
+              "halves"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Shape Workshop",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Try a mix on your own.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Take your time and check each choice.",
+              "Tap your answer."
+            ],
+            "kidTip": "Take your time and check each choice.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "Take your time and check each choice. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-sides",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "pattern",
+        "title": "What Comes Next?",
+        "concept": "What Comes Next?",
+        "conceptKey": "kg-pattern",
+        "requires": [],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 59,
+          "question": {
+            "mode": "pattern",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Patterns and Graphs",
+            "shortDesc": "What comes next?",
+            "targetObjective": "What comes next?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Say the pattern out loud from the start.",
+              "Tap your answer."
+            ],
+            "kidTip": "Say the pattern out loud from the start.",
+            "audioPrompt": "What comes next?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "mango",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "Say the pattern out loud from the start. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-pattern",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "fix",
+        "title": "Fix the Pattern",
+        "concept": "Fix the Pattern",
+        "conceptKey": "kg-fix",
+        "requires": [
+          "kg-pattern"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 60,
+          "question": {
+            "mode": "fix",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Patterns and Graphs",
+            "shortDesc": "One is in the wrong place. Tap it.",
+            "targetObjective": "One is in the wrong place. Tap it.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Each row should be the same. Look for the odd one.",
+              "Tap your answer."
+            ],
+            "kidTip": "Each row should be the same. Look for the odd one.",
+            "audioPrompt": "One is in the wrong place. Tap it."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "mango",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "Each row should be the same. Look for the odd one. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-fix",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "two-rules",
+        "title": "Two Clues",
+        "concept": "Two Clues",
+        "conceptKey": "kg-two-rules",
+        "requires": [
+          "kg-fix"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 61,
+          "question": {
+            "mode": "two-rules",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Patterns and Graphs",
+            "shortDesc": "Tap every one that fits both clues.",
+            "targetObjective": "Tap every one that fits both clues.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Check the color, then check the shape.",
+              "Tap your answer."
+            ],
+            "kidTip": "Check the color, then check the shape.",
+            "audioPrompt": "Tap every one that fits both clues."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "mango",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "Check the color, then check the shape. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-two-rules",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "belong",
+        "title": "Which Does Not Belong?",
+        "concept": "Which Does Not Belong?",
+        "conceptKey": "kg-belong",
+        "requires": [
+          "kg-two-rules"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 62,
+          "question": {
+            "mode": "belong",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Patterns and Graphs",
+            "shortDesc": "Which one does not belong?",
+            "targetObjective": "Which one does not belong?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Three are the same kind. Which one is different?",
+              "Tap your answer."
+            ],
+            "kidTip": "Three are the same kind. Which one is different?",
+            "audioPrompt": "Which one does not belong?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "mango",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "Three are the same kind. Which one is different? Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-belong",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "graph",
+        "title": "Make a Graph",
+        "concept": "Make a Graph",
+        "conceptKey": "kg-graph",
+        "requires": [
+          "kg-belong"
+        ],
+        "activity": "kindergarten-math/sort",
+        "params": {
+          "level": 63,
+          "question": {
+            "mode": "graph",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Patterns and Graphs",
+            "shortDesc": "Put each fruit in its own column.",
+            "targetObjective": "Put each fruit in its own column.",
+            "stepByStep": [
+              "Listen to the question.",
+              "One picture for each fruit. The tallest column has the most.",
+              "Drag or tap to put it there."
+            ],
+            "kidTip": "One picture for each fruit. The tallest column has the most.",
+            "audioPrompt": "Put each fruit in its own column."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "mango",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "One picture for each fruit. The tallest column has the most. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-graph",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "read-graph",
+        "title": "Read the Graph",
+        "concept": "Read the Graph",
+        "conceptKey": "kg-read-graph",
+        "requires": [
+          "kg-graph"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 64,
+          "question": {
+            "mode": "read-graph",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Patterns and Graphs",
+            "shortDesc": "Look at the graph and answer.",
+            "targetObjective": "Look at the graph and answer.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Tall means more. Short means fewer.",
+              "Tap your answer."
+            ],
+            "kidTip": "Tall means more. Short means fewer.",
+            "audioPrompt": "Look at the graph and answer."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "mango",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "Tall means more. Short means fewer. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-read-graph",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "practice-pattern",
+        "title": "Practice: Patterns and Graphs",
+        "concept": "Patterns and Graphs",
+        "conceptKey": "kg-pattern",
+        "requires": [
+          "kg-pattern",
+          "kg-fix",
+          "kg-two-rules",
+          "kg-belong",
+          "kg-graph",
+          "kg-read-graph"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 65,
+          "question": {
+            "practice": true,
+            "modes": [
+              "pattern",
+              "fix",
+              "two-rules",
+              "belong",
+              "read-graph"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Patterns and Graphs",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Try a mix on your own.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Take your time and check each choice.",
+              "Tap your answer."
+            ],
+            "kidTip": "Take your time and check each choice.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "mango",
+        "iconName": "shapes",
+        "iconTone": "emerald",
+        "pedagogyTip": "Take your time and check each choice. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-pattern",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "measure",
+        "title": "How Long Is It?",
+        "concept": "How Long Is It?",
+        "conceptKey": "kg-measure",
+        "requires": [],
+        "activity": "kindergarten-math/build",
+        "params": {
+          "level": 66,
+          "question": {
+            "mode": "measure-it",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Everyday Math",
+            "shortDesc": "Put in blocks until they are as long as the pencil.",
+            "targetObjective": "Put in blocks until they are as long as the pencil.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Put the blocks side by side with no gaps.",
+              "Drag or tap to put them in. Then tap the tick."
+            ],
+            "kidTip": "Put the blocks side by side with no gaps.",
+            "audioPrompt": "Put in blocks until they are as long as the pencil."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "shapes",
+        "iconTone": "indigo",
+        "pedagogyTip": "Put the blocks side by side with no gaps. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-measure",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "heavier",
+        "title": "Heavy and Light",
+        "concept": "Heavy and Light",
+        "conceptKey": "kg-heavier",
+        "requires": [
+          "kg-measure"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 67,
+          "question": {
+            "mode": "heavier",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Everyday Math",
+            "shortDesc": "Look at the seesaw. Which one is heavier?",
+            "targetObjective": "Look at the seesaw. Which one is heavier?",
+            "stepByStep": [
+              "Listen to the question.",
+              "The heavy side goes down.",
+              "Tap your answer."
+            ],
+            "kidTip": "The heavy side goes down.",
+            "audioPrompt": "Look at the seesaw. Which one is heavier?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "shapes",
+        "iconTone": "indigo",
+        "pedagogyTip": "The heavy side goes down. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-heavier",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "holds",
+        "title": "Which Holds More?",
+        "concept": "Which Holds More?",
+        "conceptKey": "kg-holds",
+        "requires": [
+          "kg-heavier"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 68,
+          "question": {
+            "mode": "holds",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Everyday Math",
+            "shortDesc": "Which one holds more?",
+            "targetObjective": "Which one holds more?",
+            "stepByStep": [
+              "Listen to the question.",
+              "Count the cups that fill each one.",
+              "Tap your answer."
+            ],
+            "kidTip": "Count the cups that fill each one.",
+            "audioPrompt": "Which one holds more?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "shapes",
+        "iconTone": "indigo",
+        "pedagogyTip": "Count the cups that fill each one. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-holds",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "order-day",
+        "title": "First, Next, Last",
+        "concept": "First, Next, Last",
+        "conceptKey": "kg-order-day",
+        "requires": [
+          "kg-holds"
+        ],
+        "activity": "kindergarten-math/sort",
+        "params": {
+          "level": 69,
+          "question": {
+            "mode": "order",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Everyday Math",
+            "shortDesc": "Put the pictures in order.",
+            "targetObjective": "Put the pictures in order.",
+            "stepByStep": [
+              "Listen to the question.",
+              "What had to happen before the others?",
+              "Drag or tap to put it there."
+            ],
+            "kidTip": "What had to happen before the others?",
+            "audioPrompt": "Put the pictures in order."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "shapes",
+        "iconTone": "indigo",
+        "pedagogyTip": "What had to happen before the others? Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-order-day",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "clock",
+        "title": "What Hour Is It?",
+        "concept": "What Hour Is It?",
+        "conceptKey": "kg-clock",
+        "requires": [
+          "kg-order-day"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 70,
+          "question": {
+            "mode": "clock",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Everyday Math",
+            "shortDesc": "What hour does the clock show?",
+            "targetObjective": "What hour does the clock show?",
+            "stepByStep": [
+              "Listen to the question.",
+              "The short red hand points to the hour.",
+              "Tap your answer."
+            ],
+            "kidTip": "The short red hand points to the hour.",
+            "audioPrompt": "What hour does the clock show?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "shapes",
+        "iconTone": "indigo",
+        "pedagogyTip": "The short red hand points to the hour. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-clock",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "coins",
+        "title": "Know the Money",
+        "concept": "Know the Money",
+        "conceptKey": "kg-coins",
+        "requires": [
+          "kg-clock"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 71,
+          "question": {
+            "mode": "coins",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Everyday Math",
+            "shortDesc": "Find the coin or note you hear.",
+            "targetObjective": "Find the coin or note you hear.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Look for the number on it.",
+              "Tap your answer."
+            ],
+            "kidTip": "Look for the number on it.",
+            "audioPrompt": "Find the coin or note you hear."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "shapes",
+        "iconTone": "indigo",
+        "pedagogyTip": "Look for the number on it. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-coins",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "pay",
+        "title": "Buy a Toy",
+        "concept": "Buy a Toy",
+        "conceptKey": "kg-pay",
+        "requires": [
+          "kg-coins"
+        ],
+        "activity": "kindergarten-math/build",
+        "params": {
+          "level": 72,
+          "question": {
+            "mode": "pay-coins",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Everyday Math",
+            "shortDesc": "Count out the coins to buy it.",
+            "targetObjective": "Count out the coins to buy it.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Read the price. Count that many coins.",
+              "Drag or tap to put them in. Then tap the tick."
+            ],
+            "kidTip": "Read the price. Count that many coins.",
+            "audioPrompt": "Count out the coins to buy it."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "shapes",
+        "iconTone": "indigo",
+        "pedagogyTip": "Read the price. Count that many coins. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-pay",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "practice-measure",
+        "title": "Practice: Everyday Math",
+        "concept": "Everyday Math",
+        "conceptKey": "kg-measure",
+        "requires": [
+          "kg-measure",
+          "kg-heavier",
+          "kg-holds",
+          "kg-order-day",
+          "kg-clock",
+          "kg-coins",
+          "kg-pay"
+        ],
+        "activity": "kindergarten-math/explore",
+        "params": {
+          "level": 73,
+          "question": {
+            "practice": true,
+            "modes": [
+              "measure",
+              "heavier",
+              "holds",
+              "order-day",
+              "clock",
+              "coins",
+              "pay"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Everyday Math",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Try a mix on your own.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Take your time and check each choice.",
+              "Tap your answer."
+            ],
+            "kidTip": "Take your time and check each choice.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "shapes",
+        "iconTone": "indigo",
+        "pedagogyTip": "Take your time and check each choice. Ask the child to show how they knew.",
+        "trajectoryLevel": "kg-measure",
+        "ageBand": [
+          5,
+          6
+        ]
+      }
+    ]
+  },
+  {
     "id": "market-day",
     "name": "Market Day",
     "version": "0.1.0",

@@ -134,6 +134,7 @@ export default defineConfig(() => {
             'skills/prek-math/*.webp',
             'skills/prek-words/*.webp',
             'skills/prek-art/*.webp',
+            'skills/kindergarten-math/*.webp',
           ],
           // …except the messaging SDK. A child playing a counting game offline
           // never needs it, and a parent turning notifications on is online by

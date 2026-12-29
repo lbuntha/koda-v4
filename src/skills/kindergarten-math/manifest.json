@@ -1,0 +1,122 @@
+{
+  "id": "kindergarten-math",
+  "name": "Kindergarten Math",
+  "version": "0.3.0",
+  "description": "Count birds, pack mango crates, build tens, add, take away, make shapes and go shopping. Ten English units: do it with your hands first, then show you know it.",
+  "category": "core",
+  "author": "Koda Learning Lab",
+  "iconName": "Shapes",
+  "tagline": "Count, compare and make ten!",
+  "thumbnail": "/skills/kindergarten-math/thumbnail.webp",
+  "status": "draft",
+  "audience": {
+    "ages": [
+      5,
+      6
+    ],
+    "category": "number-sense"
+  },
+  "topics": [
+    "counting",
+    "numbers",
+    "addition"
+  ],
+  "teaches": [
+    "kg-quick",
+    "kg-scatter",
+    "kg-hear",
+    "kg-pack",
+    "kg-zero",
+    "kg-order",
+    "kg-pairs",
+    "kg-spread",
+    "kg-fewer",
+    "kg-same",
+    "kg-compare",
+    "kg-line",
+    "kg-queue",
+    "kg-five",
+    "kg-one-more",
+    "kg-one-less",
+    "kg-ten",
+    "kg-split",
+    "kg-hidden",
+    "kg-partners",
+    "kg-parts",
+    "kg-bundle",
+    "kg-small-teen",
+    "kg-big-teen",
+    "kg-match-teen",
+    "kg-twenty",
+    "kg-forward",
+    "kg-back",
+    "kg-neighbors",
+    "kg-thirty",
+    "kg-tens",
+    "kg-decade",
+    "kg-join",
+    "kg-match-sum",
+    "kg-count-on",
+    "kg-add-zero",
+    "kg-turn-around",
+    "kg-join-story",
+    "kg-take",
+    "kg-match-take",
+    "kg-back-take",
+    "kg-went",
+    "kg-join-or-take",
+    "kg-take-story",
+    "kg-sides",
+    "kg-turned",
+    "kg-compose",
+    "kg-solid-move",
+    "kg-flat-faces",
+    "kg-halves",
+    "kg-pattern",
+    "kg-fix",
+    "kg-two-rules",
+    "kg-belong",
+    "kg-graph",
+    "kg-read-graph",
+    "kg-measure",
+    "kg-heavier",
+    "kg-holds",
+    "kg-order-day",
+    "kg-clock",
+    "kg-coins",
+    "kg-pay"
+  ],
+  "requires": [],
+  "standard": {
+    "features": [
+      "audio_speech",
+      "sound_chimes",
+      "haptic_feedback",
+      "guide_coach",
+      "learn_together",
+      "adaptive_questions",
+      "follow_interests",
+      "premium_lessons"
+    ],
+    "settings": [
+      "speechRate",
+      "coachIdleSeconds",
+      "hapticIntensity",
+      "freeLessons"
+    ]
+  },
+  "features": [
+    {
+      "id": "koda_first",
+      "name": "Koda goes first",
+      "description": "A hand demonstrates the first move. Tap to start your own turn.",
+      "isEnabled": true,
+      "tag": "Support"
+    }
+  ],
+  "settings": {
+    "speechRate": 0.9,
+    "coachIdleSeconds": 8
+  },
+  "settingsSchema": []
+}

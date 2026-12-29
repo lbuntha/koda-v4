@@ -18,6 +18,7 @@ export const DEFAULT_SUBJECTS: SubjectCatalog = {
   subjects: [{ id: "math", name: "Math" }, { id: "thinking", name: "Thinking" }],
   assignments: {
     "prek-math": "math",
+    "kindergarten-math": "math",
     counting: "math",
     addition: "math",
     subtraction: "math",

@@ -20,12 +20,14 @@ try {
   const found = stdout?.match(/<pre id="out">([^<]*)<\/pre>/)?.[1];
   if (!found) throw new Error(`Nothing was drawn.\n${stderr?.slice(-1500)}`);
   for (const folder of [OUT, "public/grades"]) mkdirSync(folder, { recursive: true });
-  for (const id of ["prek-math", "prek-words", "prek-art"]) mkdirSync(join(COVER, id), { recursive: true });
+  for (const id of ["prek-math", "prek-words", "prek-art", "kindergarten-math"]) mkdirSync(join(COVER, id), { recursive: true });
   const { pictures, widths } = JSON.parse(found);
-  writeFileSync("src/skills/kit/early/letters.json", `${JSON.stringify(widths)}\n`);
+  const selected = new Set(process.argv.slice(2));
+  if (!selected.size) writeFileSync("src/skills/kit/early/letters.json", `${JSON.stringify(widths)}\n`);
   for (const [name, url] of Object.entries(pictures)) {
+    if (selected.size && !selected.has(name)) continue;
     const bytes = Buffer.from(url.split(",")[1], "base64");
-    const shared = { cover: "prek-math/thumbnail.webp", "cover-words": "prek-words/thumbnail.webp", "cover-art": "prek-art/thumbnail.webp" }[name];
+    const shared = { "cover-kindergarten": "kindergarten-math/thumbnail.webp", cover: "prek-math/thumbnail.webp", "cover-words": "prek-words/thumbnail.webp", "cover-art": "prek-art/thumbnail.webp" }[name];
     if (name.startsWith("grade-")) writeFileSync(join("public/grades", `${name}.webp`), bytes);
     else writeFileSync(shared ? join(COVER, shared) : join(OUT, `prek-${name}.webp`), bytes);
     console.log(name, `${(bytes.length / 1024).toFixed(1)} KB`);
