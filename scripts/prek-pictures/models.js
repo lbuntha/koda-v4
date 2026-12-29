@@ -8,6 +8,7 @@
  */
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { letterModel, wordModels } from "./words.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 const mat = (color, more = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.35, side: THREE.DoubleSide, ...more });
@@ -21,7 +22,7 @@ const ball = (r, m, at, size, turn) => mesh(new THREE.SphereGeometry(r, 64, 48),
 const box = (w, h, d, r, m, at, turn) => mesh(new RoundedBoxGeometry(w, h, d, 6, r), m, at, [1, 1, 1], turn);
 const rod = (r, h, m, at, turn, r2 = r) => mesh(new THREE.CylinderGeometry(r2, r, h, 40), m, at, [1, 1, 1], turn);
 const lathe = (points, m, at) => mesh(new THREE.LatheGeometry(new THREE.SplineCurve(points.map((p) => new THREE.Vector2(...p))).getPoints(80), 72), m, at);
-const group = (...parts) => { const g = new THREE.Group(); g.add(...parts.flat()); return g; };
+const group = (...parts) => { const g = new THREE.Group(); g.add(...parts.flat(Infinity)); return g; };
 const leaf = (at, turn, s = 1) => ball(0.3 * s, "#3fae4a", at, [1, 0.16, 0.5], turn);
 const DARK = "#20242e";
 const eye = (x, y, z, r = 0.1) => [ball(r, mat(DARK, { roughness: 0.15 }), [x, y, z]), ball(r * 0.34, mat("#fff", { emissive: "#fff", emissiveIntensity: 0.6 }), [x + r * 0.3, y + r * 0.4, z + r * 0.85])];
@@ -554,6 +555,19 @@ const note = (text, colour) => { const white = mat("#ffffff"); const g = group(b
 const coin = (text, colour, r) => { const metal = mat(colour, { roughness: 0.3, metalness: 0.35 }); const g = group(rod(r, 0.18, metal, [0, 0, 0], [Math.PI / 2, 0, 0]), mesh(new THREE.TorusGeometry(r * 0.94, 0.06, 16, 80), metal, [0, 0, 0.09]), small(numerals(text, mat(DARK)), text.length > 1 ? 0.34 : 0.42, [0, 0, 0.12])); g.rotation.set(0.14, -0.2, 0); return g; };
 
 const pictures = {};
+const widths = {};
+const brushes = { mat, soft, mesh, ball, box, rod, lathe, group, eye, smile, slab, tiltBack, pet, leaf, things, more, DARK };
+for (const [id, make] of Object.entries(wordModels(brushes))) pictures[id] = shot(make(), 224, 224);
+[..."ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"].forEach((c) => {
+  // One colour for all: a child should know a letter by its shape, not as "the blue one".
+  const model = letterModel(brushes, c, "#5a46d6");
+  // How wide it is, so words can be set from these pictures without gaps.
+  const { min, max } = new THREE.Box3().setFromObject(model, true);
+  widths[c] = [Math.round(((min.x + max.x) / 2) * 1000) / 1000, Math.round((max.x - min.x) * 1000) / 1000];
+  // One size for every letter, so a small one looks small and g hangs below the line.
+  const frame = new THREE.Box3(new THREE.Vector3(-1.45, -2.2, -1), new THREE.Vector3(1.45, 1.3, 1));
+  pictures[`letter-${c === c.toUpperCase() ? "big" : "small"}-${c.toLowerCase()}`] = shot(model, 160, 192, frame);
+});
 for (const [id, make] of Object.entries(more)) pictures[id] = shot(make(), 224, 224);
 const wideFrame = new THREE.Box3(new THREE.Vector3(-1.95, -1.95, -1), new THREE.Vector3(1.95, 1.95, 1));
 for (const [id, make] of Object.entries(wide)) for (const [size, n] of Object.entries(SIZES)) pictures[`${id}-${size}`] = shot(make(n), 256, 256, wideFrame);
@@ -600,7 +614,20 @@ const button = new THREE.Group();
 for (const [o, x, y, z, k] of [[tile("circle", "orange"), -0.62, -0.55, 0, 0.62], [tile("square", "blue"), 0.66, -0.55, 0, 0.6], [tile("triangle", "green"), 0, 0.62, 0.3, 0.72]]) { const g = new THREE.Group(); g.add(o); g.position.set(x, y, z); g.scale.setScalar(k); button.add(g); }
 pictures["pre-k"] = shot(button, 128, 128);
 
+// The five colour words, each written in its own colour.
+for (const [word, colour] of Object.entries(PAINTS)) for (const c of new Set(word)) {
+  pictures[`letter-small-${c}-${word}`] = shot(letterModel(brushes, c, colour), 160, 192, new THREE.Box3(new THREE.Vector3(-1.45, -2.2, -1), new THREE.Vector3(1.45, 1.3, 1)));
+}
+
+// Words for Little Ones.
+const shelfOf = new THREE.Group();
+const stand = (o, x, y, z, s) => { const g = new THREE.Group(); g.add(o); g.position.set(x, y, z); g.scale.setScalar(s); shelfOf.add(g); };
+const cast = wordModels(brushes);
+["A", "b", "c"].forEach((c, i) => stand(letterModel(brushes, c, [PAINTS.red, PAINTS.blue, PAINTS.green][i]), (i - 1) * 1.25, 1.28, 0.5, 0.5));
+stand(cast.read(), 0, -0.92, 1, 0.64); stand(cast.fox(), -2.75, -0.45, 1, 0.86); stand(cast.frog(), 2.7, -0.6, 1, 0.8); stand(things.apple(), -1.45, -1.25, 1, 0.42); stand(things.ball(), 1.4, -1.25, 1, 0.38); stand(cast.bee(), 3.1, 1.2, 1, 0.42);
+pictures["cover-words"] = shot(shelfOf, 800, 400, new THREE.Box3(new THREE.Vector3(-4, -1.95, 0), new THREE.Vector3(4, 2, 1)), [[0, "#e6e0ff"], [0.74, "#f5f1ff"], [0.75, "#b9ecc8"], [1, "#93dcaa"]]);
+
 const holder = document.createElement("pre");
 holder.id = "out";
-holder.textContent = JSON.stringify(pictures);
+holder.textContent = JSON.stringify({ pictures, widths });
 document.body.replaceChildren(holder);

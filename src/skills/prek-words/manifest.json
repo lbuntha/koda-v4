@@ -1,0 +1,105 @@
+{
+  "id": "prek-words",
+  "name": "Words for Little Ones",
+  "version": "0.1.0",
+  "description": "English words, sounds and letters for children before Grade 1: names of things, rhymes, first sounds, big and small letters, and first short words. Koda shows every move first, and says every question aloud.",
+  "category": "core",
+  "author": "Koda Learning Lab",
+  "iconName": "BookOpen",
+  "tagline": "Hear it, find it, read it.",
+  "thumbnail": "/skills/prek-words/thumbnail.webp",
+  "status": "draft",
+  "audience": {
+    "ages": [
+      4,
+      5
+    ],
+    "category": "number-sense"
+  },
+  "topics": [
+    "letters",
+    "words",
+    "reading"
+  ],
+  "teaches": [
+    "name-home",
+    "name-animals",
+    "name-food",
+    "colour-words",
+    "number-words",
+    "goes-together",
+    "action-words",
+    "describing-words",
+    "opposites",
+    "one-many",
+    "feelings",
+    "rhymes",
+    "rhyme-odd",
+    "clap-words",
+    "clap-sort",
+    "blend-sounds",
+    "first-sound",
+    "first-sound-sort",
+    "last-sound",
+    "letters-big",
+    "letters-big-2",
+    "letters-big-3",
+    "letters-big-4",
+    "letters-small",
+    "letters-small-2",
+    "letters-small-3",
+    "letters-small-4",
+    "letter-match",
+    "letter-lookalikes",
+    "letter-sounds-1",
+    "letter-sounds-2",
+    "letter-sounds-3",
+    "short-vowels",
+    "short-vowels-all",
+    "read-short-a",
+    "read-short-io",
+    "read-short-eu",
+    "same-word",
+    "sight-words",
+    "sight-words-2",
+    "sight-words-3",
+    "sight-words-4",
+    "words-in-sentence",
+    "book-parts",
+    "real-pretend",
+    "what-next"
+  ],
+  "requires": [],
+  "standard": {
+    "features": [
+      "audio_speech",
+      "sound_chimes",
+      "haptic_feedback",
+      "guide_coach",
+      "learn_together",
+      "adaptive_questions",
+      "follow_interests",
+      "premium_lessons"
+    ],
+    "settings": [
+      "speechRate",
+      "coachIdleSeconds",
+      "hapticIntensity",
+      "freeLessons"
+    ]
+  },
+  "features": [
+    {
+      "id": "koda_first",
+      "name": "Koda goes first",
+      "description": "Before the first question, a hand shows how to tap or drag, then says it is the child's turn. A tap skips it.",
+      "isEnabled": true,
+      "tag": "Support"
+    }
+  ],
+  "settings": {
+    "speechRate": 0.9,
+    "coachIdleSeconds": 8
+  },
+  "settingsSchema": []
+}

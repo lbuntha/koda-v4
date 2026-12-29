@@ -129,6 +129,7 @@ export default defineConfig(() => {
             // The Pre-K questions are pictures: without them there is no lesson.
             'assets/prek-*.webp',
             'skills/prek-math/*.webp',
+            'skills/prek-words/*.webp',
           ],
           // …except the messaging SDK. A child playing a counting game offline
           // never needs it, and a parent turning notifications on is online by

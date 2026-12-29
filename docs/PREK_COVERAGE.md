@@ -32,16 +32,19 @@ The sum (2 + 1 = 3) shows only after the child has the answer. Written sums stay
 
 ## Language (English only for now)
 
-**To build: Words for Little Ones (46 lessons + 6 practices)**
+**Built 2026-12-29: Words for Little Ones, `prek-words` (46 lessons + 6 practices)**
 
 | Unit | Lessons | Topics |
 |---|---|---|
 | Names of things | 6 | things at home, animals, food, colour words, number words, what goes together |
-| Words that tell more | 6 | action words, describing words, opposites, place words, one and many, feelings |
-| Listen to the sounds | 8 | rhymes (2), clap the word parts (2), put sounds together, first sound (2), last sound |
+| Words that tell more | 5 | action words, describing words, opposites, one and many, feelings |
+| Listen to the sounds | 8 | rhymes, which does not rhyme, clap the word, one clap or two, put sounds together, first sound, last sound |
 | Letters | 10 | big letters (4), small letters (4), match big and small, letters that look alike |
-| Letters make sounds | 8 | letter sounds (3), short a e i o u (2), read a short word and find its picture (3) |
-| First reading | 8 | find the same word, small words we see often (4), words in a sentence, parts of a book, real or pretend and what happens next |
+| Letters make sounds | 8 | letter sounds (3), the sound in the middle (2), read a short word and find its picture (3) |
+| First reading | 9 | same word, small words (4), words in a sentence, parts of a book, real or pretend, what happens next |
+
+Place words (in, on, under, above, behind) are taught in Math for Little Ones. Written words are set in the
+letters Trace teaches (`LetterWord`), all in one colour, so a letter is known by its shape.
 
 Writing letters stays in Trace. The English course "Letters and sounds" is for older beginners.
 Every picture is a clear 3D render, as in math.

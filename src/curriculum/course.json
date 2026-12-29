@@ -3257,6 +3257,166 @@
       "lessons": [
         "prek-math/practice-little-shop"
       ]
+    },
+    {
+      "id": "u250",
+      "unitNumber": 250,
+      "title": "Unit 250: Pre-K — Names of Things",
+      "description": "Animals, food, things at home, colours and numbers.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-words/things-at-home",
+        "prek-words/animal-names",
+        "prek-words/food-names",
+        "prek-words/colour-words",
+        "prek-words/number-words",
+        "prek-words/goes-together"
+      ]
+    },
+    {
+      "id": "u251",
+      "unitNumber": 251,
+      "title": "Unit 251: Practice — Names of Things",
+      "description": "By yourself, without help.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-words/practice-names"
+      ]
+    },
+    {
+      "id": "u252",
+      "unitNumber": 252,
+      "title": "Unit 252: Pre-K — Words That Tell More",
+      "description": "What someone does, how things are, and how we feel.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-words/action-words",
+        "prek-words/telling-words",
+        "prek-words/opposites",
+        "prek-words/one-or-many",
+        "prek-words/how-we-feel"
+      ]
+    },
+    {
+      "id": "u253",
+      "unitNumber": 253,
+      "title": "Unit 253: Practice — Words That Tell More",
+      "description": "By yourself, without help.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-words/practice-telling"
+      ]
+    },
+    {
+      "id": "u254",
+      "unitNumber": 254,
+      "title": "Unit 254: Pre-K — Listen to the Sounds",
+      "description": "Rhymes, claps, and the first and last sound.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-words/words-that-rhyme",
+        "prek-words/rhyme-odd",
+        "prek-words/clap-the-word",
+        "prek-words/one-clap-two",
+        "prek-words/put-sounds-together",
+        "prek-words/same-first-sound",
+        "prek-words/first-sound-boxes",
+        "prek-words/same-last-sound"
+      ]
+    },
+    {
+      "id": "u255",
+      "unitNumber": 255,
+      "title": "Unit 255: Practice — Listen to the Sounds",
+      "description": "By yourself, without help.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-words/practice-sounds"
+      ]
+    },
+    {
+      "id": "u256",
+      "unitNumber": 256,
+      "title": "Unit 256: Pre-K — Letters",
+      "description": "Big and small letters, A to Z.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-words/big-letters-a-g",
+        "prek-words/big-letters-h-n",
+        "prek-words/big-letters-o-t",
+        "prek-words/big-letters-u-z",
+        "prek-words/small-letters-a-g",
+        "prek-words/small-letters-h-n",
+        "prek-words/small-letters-o-t",
+        "prek-words/small-letters-u-z",
+        "prek-words/big-and-small",
+        "prek-words/look-alike-letters"
+      ]
+    },
+    {
+      "id": "u257",
+      "unitNumber": 257,
+      "title": "Unit 257: Practice — Letters",
+      "description": "By yourself, without help.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-words/practice-letters"
+      ]
+    },
+    {
+      "id": "u258",
+      "unitNumber": 258,
+      "title": "Unit 258: Pre-K — Letters Make Sounds",
+      "description": "The sound of each letter, and first short words.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-words/letter-sounds-1",
+        "prek-words/letter-sounds-2",
+        "prek-words/letter-sounds-3",
+        "prek-words/middle-sound-a-o",
+        "prek-words/middle-sound-all",
+        "prek-words/read-words-a",
+        "prek-words/read-words-i-o",
+        "prek-words/read-words-e-u"
+      ]
+    },
+    {
+      "id": "u259",
+      "unitNumber": 259,
+      "title": "Unit 259: Practice — Letters Make Sounds",
+      "description": "By yourself, without help.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-words/practice-letter-sounds"
+      ]
+    },
+    {
+      "id": "u260",
+      "unitNumber": 260,
+      "title": "Unit 260: Pre-K — First Reading",
+      "description": "Small words, books and stories.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-words/same-word",
+        "prek-words/small-words-1",
+        "prek-words/small-words-2",
+        "prek-words/small-words-3",
+        "prek-words/small-words-4",
+        "prek-words/words-in-a-sentence",
+        "prek-words/parts-of-a-book",
+        "prek-words/real-or-pretend",
+        "prek-words/what-happens-next"
+      ]
+    },
+    {
+      "id": "u261",
+      "unitNumber": 261,
+      "title": "Unit 261: Practice — First Reading",
+      "description": "By yourself, without help.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-words/practice-first-reading"
+      ]
     }
   ]
 }

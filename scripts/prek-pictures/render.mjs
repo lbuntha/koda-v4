@@ -10,7 +10,7 @@ import { buildSync } from "esbuild";
 
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const OUT = "src/skills/kit/early/pictures";
-const COVER = "public/skills/prek-math";
+const COVER = "public/skills";
 const work = mkdtempSync(join(tmpdir(), "prek-"));
 try {
   const js = buildSync({ entryPoints: ["scripts/prek-pictures/models.js"], bundle: true, write: false, format: "iife" }).outputFiles[0].text;
@@ -20,10 +20,12 @@ try {
   const found = stdout?.match(/<pre id="out">([^<]*)<\/pre>/)?.[1];
   if (!found) throw new Error(`Nothing was drawn.\n${stderr?.slice(-1500)}`);
   mkdirSync(OUT, { recursive: true });
-  mkdirSync(COVER, { recursive: true });
-  for (const [name, url] of Object.entries(JSON.parse(found))) {
+  for (const id of ["prek-math", "prek-words"]) mkdirSync(join(COVER, id), { recursive: true });
+  const { pictures, widths } = JSON.parse(found);
+  writeFileSync("src/skills/kit/early/letters.json", `${JSON.stringify(widths)}\n`);
+  for (const [name, url] of Object.entries(pictures)) {
     const bytes = Buffer.from(url.split(",")[1], "base64");
-    const shared = { cover: "thumbnail.webp", "pre-k": "pre-k.webp" }[name];
+    const shared = { cover: "prek-math/thumbnail.webp", "pre-k": "prek-math/pre-k.webp", "cover-words": "prek-words/thumbnail.webp" }[name];
     writeFileSync(shared ? join(COVER, shared) : join(OUT, `prek-${name}.webp`), bytes);
     console.log(name, `${(bytes.length / 1024).toFixed(1)} KB`);
   }

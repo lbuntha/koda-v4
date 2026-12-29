@@ -1,0 +1,2605 @@
+{
+  "lessons": [
+    {
+      "id": "things-at-home",
+      "title": "Things at Home",
+      "concept": "What Is It Called?",
+      "conceptKey": "name-home",
+      "requires": [],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 1,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "name",
+          "pool": "home",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Names of things",
+          "shortDesc": "Hear a word and find the thing.",
+          "targetObjective": "Hear a word and find the thing.",
+          "stepByStep": [
+            "Look at the pictures.",
+            "Listen to Koda.",
+            "Tap the right one."
+          ],
+          "kidTip": "Say the word after Koda.",
+          "audioPrompt": "Find the thing you hear."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-names",
+      "iconName": "book-open",
+      "iconTone": "cyan",
+      "pedagogyTip": "Name things as you use them: \"Here is your spoon.\"",
+      "standards": [
+        "CCSS.K.L.5"
+      ],
+      "trajectoryLevel": "name-home",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "animal-names",
+      "title": "Animals",
+      "concept": "Who Is It?",
+      "conceptKey": "name-animals",
+      "requires": [
+        "name-home"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 2,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "name",
+          "pool": "animals",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Names of things",
+          "shortDesc": "Hear an animal and find it.",
+          "targetObjective": "Hear an animal and find it.",
+          "stepByStep": [
+            "Look at the pictures.",
+            "Listen to Koda.",
+            "Tap the right one."
+          ],
+          "kidTip": "What sound does it make?",
+          "audioPrompt": "Find the animal you hear."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-names",
+      "iconName": "book-open",
+      "iconTone": "cyan",
+      "pedagogyTip": "Look at animals in books and ask \"Who is this?\"",
+      "standards": [
+        "CCSS.K.L.5"
+      ],
+      "trajectoryLevel": "name-animals",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "food-names",
+      "title": "Food",
+      "concept": "What Do We Eat?",
+      "conceptKey": "name-food",
+      "requires": [
+        "name-home"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 3,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "name",
+          "pool": "food",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Names of things",
+          "shortDesc": "Hear a food and find it.",
+          "targetObjective": "Hear a food and find it.",
+          "stepByStep": [
+            "Look at the pictures.",
+            "Listen to Koda.",
+            "Tap the right one."
+          ],
+          "kidTip": "Which one do you like to eat?",
+          "audioPrompt": "Find the food you hear."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-names",
+      "iconName": "book-open",
+      "iconTone": "cyan",
+      "pedagogyTip": "At the market, let your child name what you buy.",
+      "standards": [
+        "CCSS.K.L.5"
+      ],
+      "trajectoryLevel": "name-food",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "colour-words",
+      "title": "Colour Words",
+      "concept": "A Word for Each Colour",
+      "conceptKey": "colour-words",
+      "requires": [
+        "name-home"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 4,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "colour",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Names of things",
+          "shortDesc": "Find the written word for a colour.",
+          "targetObjective": "Find the written word for a colour.",
+          "stepByStep": [
+            "Look at the colour.",
+            "Look at the words.",
+            "Tap the word that matches."
+          ],
+          "kidTip": "The word is painted in its colour.",
+          "audioPrompt": "Which word says the colour?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-names",
+      "iconName": "book-open",
+      "iconTone": "cyan",
+      "pedagogyTip": "Write a colour word with a crayon of that colour.",
+      "standards": [
+        "CCSS.K.L.5"
+      ],
+      "trajectoryLevel": "colour-words",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "number-words",
+      "title": "Number Words",
+      "concept": "One, Two, Three in Words",
+      "conceptKey": "number-words",
+      "requires": [
+        "name-home"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 5,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "number",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Names of things",
+          "shortDesc": "Find the written word for a number.",
+          "targetObjective": "Find the written word for a number.",
+          "stepByStep": [
+            "Look at the number.",
+            "Count the dots.",
+            "Tap the word."
+          ],
+          "kidTip": "Count the dots under the word.",
+          "audioPrompt": "Which word says the number?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-names",
+      "iconName": "book-open",
+      "iconTone": "cyan",
+      "pedagogyTip": "Write one, two and three on paper next to that many stones.",
+      "standards": [
+        "CCSS.K.L.5"
+      ],
+      "trajectoryLevel": "number-words",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "goes-together",
+      "title": "Goes Together",
+      "concept": "Things We Use Together",
+      "conceptKey": "goes-together",
+      "requires": [
+        "name-home"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 6,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "goes-with",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Names of things",
+          "shortDesc": "Find two things that go together.",
+          "targetObjective": "Find two things that go together.",
+          "stepByStep": [
+            "Look at the big picture.",
+            "Think how we use it.",
+            "Tap what goes with it."
+          ],
+          "kidTip": "What do we need with it?",
+          "audioPrompt": "What goes with it?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-names",
+      "iconName": "book-open",
+      "iconTone": "cyan",
+      "pedagogyTip": "Ask why: \"Why do a key and a lock go together?\"",
+      "standards": [
+        "CCSS.K.L.5"
+      ],
+      "trajectoryLevel": "goes-together",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "practice-names",
+      "title": "Practice: Names",
+      "concept": "Practice Without Help",
+      "conceptKey": "name-home",
+      "requires": [
+        "name-home"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 7,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "practice": true,
+          "modes": [
+            "name",
+            "goes-with",
+            "colour",
+            "number"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Names of things",
+          "shortDesc": "Use the words you know.",
+          "targetObjective": "Use the words you know.",
+          "stepByStep": [
+            "Listen to Koda.",
+            "Look well.",
+            "Do it by yourself."
+          ],
+          "kidTip": "Say the word aloud.",
+          "audioPrompt": "Now you try by yourself."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-names",
+      "iconName": "book-open",
+      "iconTone": "cyan",
+      "pedagogyTip": "Little and often is best. Two or three minutes is enough.",
+      "standards": [
+        "CCSS.K.L.5"
+      ],
+      "trajectoryLevel": "name-home",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "action-words",
+      "title": "What Is Rabbit Doing?",
+      "concept": "Action Words",
+      "conceptKey": "action-words",
+      "requires": [],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 8,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "action",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Words that tell more",
+          "shortDesc": "Find who is sleeping, eating or jumping.",
+          "targetObjective": "Find who is sleeping, eating or jumping.",
+          "stepByStep": [
+            "Look at the pictures.",
+            "Listen to Koda.",
+            "Tap the right one."
+          ],
+          "kidTip": "Do the action too!",
+          "audioPrompt": "Who is jumping?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-tell",
+      "iconName": "book-open",
+      "iconTone": "pink",
+      "pedagogyTip": "Play a game: say \"jump\", \"sleep\" or \"eat\" and do it together.",
+      "standards": [
+        "CCSS.K.L.5"
+      ],
+      "trajectoryLevel": "action-words",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "telling-words",
+      "title": "Hot, Cold, Big, Tiny",
+      "concept": "Words That Tell How",
+      "conceptKey": "describing-words",
+      "requires": [
+        "action-words"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 9,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "describe",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Words that tell more",
+          "shortDesc": "Find something hot, cold, big or tiny.",
+          "targetObjective": "Find something hot, cold, big or tiny.",
+          "stepByStep": [
+            "Look at the pictures.",
+            "Listen to Koda.",
+            "Tap the right one."
+          ],
+          "kidTip": "Think: what does it feel like?",
+          "audioPrompt": "Find something cold."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-tell",
+      "iconName": "book-open",
+      "iconTone": "pink",
+      "pedagogyTip": "Add one word when you talk: \"the cold milk\", \"the big bus.\"",
+      "standards": [
+        "CCSS.K.L.5"
+      ],
+      "trajectoryLevel": "describing-words",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "opposites",
+      "title": "Opposites",
+      "concept": "Very Different",
+      "conceptKey": "opposites",
+      "requires": [
+        "action-words"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 10,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "opposite",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Words that tell more",
+          "shortDesc": "Find the opposite of a word.",
+          "targetObjective": "Find the opposite of a word.",
+          "stepByStep": [
+            "Listen to the word.",
+            "Think of the other one.",
+            "Tap it."
+          ],
+          "kidTip": "Hot, cold. Big, small. Day, night.",
+          "audioPrompt": "What is the opposite of hot?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-tell",
+      "iconName": "book-open",
+      "iconTone": "pink",
+      "pedagogyTip": "Play at dinner: you say \"up\", your child says \"down\".",
+      "standards": [
+        "CCSS.K.L.5"
+      ],
+      "trajectoryLevel": "opposites",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "one-or-many",
+      "title": "One or Many",
+      "concept": "Cat and Cats",
+      "conceptKey": "one-many",
+      "requires": [
+        "action-words"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 11,
+        "question": {
+          "countRange": [
+            2,
+            2
+          ],
+          "mode": "many",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Words that tell more",
+          "shortDesc": "Hear if there is one or more than one.",
+          "targetObjective": "Hear if there is one or more than one.",
+          "stepByStep": [
+            "Listen to the end of the word.",
+            "Is there an s?",
+            "Tap one, or many."
+          ],
+          "kidTip": "Cats, with an s, means more than one.",
+          "audioPrompt": "Find the cat. Find the cats."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-tell",
+      "iconName": "book-open",
+      "iconTone": "pink",
+      "pedagogyTip": "Say it clearly while you count: \"one egg, two eggs.\"",
+      "standards": [
+        "CCSS.K.L.5"
+      ],
+      "trajectoryLevel": "one-many",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "how-we-feel",
+      "title": "How We Feel",
+      "concept": "Happy, Sad, Angry",
+      "conceptKey": "feelings",
+      "requires": [
+        "action-words"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 12,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "feeling",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Words that tell more",
+          "shortDesc": "Find who is happy, sad, angry, scared or sleepy.",
+          "targetObjective": "Find who is happy, sad, angry, scared or sleepy.",
+          "stepByStep": [
+            "Look at the pictures.",
+            "Listen to Koda.",
+            "Tap the right one."
+          ],
+          "kidTip": "Look at the mouth and the eyes.",
+          "audioPrompt": "Who is happy?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-tell",
+      "iconName": "book-open",
+      "iconTone": "pink",
+      "pedagogyTip": "Name feelings when they happen: \"You look sad. What happened?\"",
+      "standards": [
+        "CCSS.K.L.5"
+      ],
+      "trajectoryLevel": "feelings",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "practice-telling",
+      "title": "Practice: Telling Words",
+      "concept": "Practice Without Help",
+      "conceptKey": "describing-words",
+      "requires": [
+        "describing-words"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 13,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "practice": true,
+          "modes": [
+            "action",
+            "describe",
+            "opposite",
+            "many",
+            "feeling"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Words that tell more",
+          "shortDesc": "Use words that tell more.",
+          "targetObjective": "Use words that tell more.",
+          "stepByStep": [
+            "Listen to Koda.",
+            "Look well.",
+            "Do it by yourself."
+          ],
+          "kidTip": "Listen to the whole question.",
+          "audioPrompt": "Now you try by yourself."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-tell",
+      "iconName": "book-open",
+      "iconTone": "pink",
+      "pedagogyTip": "Ask for one more word: \"What kind of dog?\"",
+      "standards": [
+        "CCSS.K.L.5"
+      ],
+      "trajectoryLevel": "describing-words",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "words-that-rhyme",
+      "title": "Words That Rhyme",
+      "concept": "The End Sounds the Same",
+      "conceptKey": "rhymes",
+      "requires": [],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 14,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "rhyme",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Listen to the sounds",
+          "shortDesc": "Find a word that rhymes.",
+          "targetObjective": "Find a word that rhymes.",
+          "stepByStep": [
+            "Say the big word.",
+            "Say the others.",
+            "Tap the one that sounds the same at the end."
+          ],
+          "kidTip": "Cat, hat. Do you hear it?",
+          "audioPrompt": "What rhymes with cat?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-sounds",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Sing rhymes and stop before the last word. Let your child finish.",
+      "standards": [
+        "CCSS.K.RF.2"
+      ],
+      "trajectoryLevel": "rhymes",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "rhyme-odd",
+      "title": "Which Does Not Rhyme?",
+      "concept": "Two Do, One Does Not",
+      "conceptKey": "rhyme-odd",
+      "requires": [
+        "rhymes"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 15,
+        "question": {
+          "countRange": [
+            3,
+            3
+          ],
+          "mode": "rhyme-odd",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Listen to the sounds",
+          "shortDesc": "Find the word that does not rhyme.",
+          "targetObjective": "Find the word that does not rhyme.",
+          "stepByStep": [
+            "Say the word aloud.",
+            "Listen to the sound.",
+            "Tap the right one."
+          ],
+          "kidTip": "Say all three. Which one is different?",
+          "audioPrompt": "Which one does not rhyme?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-sounds",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Say three words: \"dog, frog, sun.\" Which one does not fit?",
+      "standards": [
+        "CCSS.K.RF.2"
+      ],
+      "trajectoryLevel": "rhyme-odd",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "clap-the-word",
+      "title": "Clap the Word",
+      "concept": "Parts of a Word",
+      "conceptKey": "clap-words",
+      "requires": [
+        "rhymes"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 16,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "claps",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Listen to the sounds",
+          "shortDesc": "Clap a word and count the claps.",
+          "targetObjective": "Clap a word and count the claps.",
+          "stepByStep": [
+            "Say the word slowly.",
+            "Clap for each part.",
+            "Tap how many claps."
+          ],
+          "kidTip": "Ra-bbit. Two claps!",
+          "audioPrompt": "How many claps?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-sounds",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Clap the names of your family.",
+      "standards": [
+        "CCSS.K.RF.2"
+      ],
+      "trajectoryLevel": "clap-words",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "one-clap-two",
+      "title": "One Clap or Two?",
+      "concept": "Sort by Claps",
+      "conceptKey": "clap-sort",
+      "requires": [
+        "rhymes"
+      ],
+      "activity": "prek-words/sort",
+      "params": {
+        "level": 17,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "claps",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "sort",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Listen to the sounds",
+          "shortDesc": "Put words in the one-clap or two-clap box.",
+          "targetObjective": "Put words in the one-clap or two-clap box.",
+          "stepByStep": [
+            "Say the word aloud.",
+            "Think where it goes.",
+            "Drag it there."
+          ],
+          "kidTip": "Clap it first.",
+          "audioPrompt": "One clap, or two?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-sounds",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Clap while you walk: \"tree\", \"ta-ble\".",
+      "standards": [
+        "CCSS.K.RF.2"
+      ],
+      "trajectoryLevel": "clap-sort",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "put-sounds-together",
+      "title": "Put the Sounds Together",
+      "concept": "Guess the Word",
+      "conceptKey": "blend-sounds",
+      "requires": [
+        "rhymes"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 18,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "blend",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Listen to the sounds",
+          "shortDesc": "Hear a word in two parts and find it.",
+          "targetObjective": "Hear a word in two parts and find it.",
+          "stepByStep": [
+            "Listen to the two parts.",
+            "Say them fast.",
+            "Tap the picture."
+          ],
+          "kidTip": "Say it fast: c, at. Cat!",
+          "audioPrompt": "What word is it?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-sounds",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Play it in the car: \"I see a b... us.\"",
+      "standards": [
+        "CCSS.K.RF.2"
+      ],
+      "trajectoryLevel": "blend-sounds",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "same-first-sound",
+      "title": "Same First Sound",
+      "concept": "How a Word Starts",
+      "conceptKey": "first-sound",
+      "requires": [
+        "rhymes"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 19,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "first-sound",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Listen to the sounds",
+          "shortDesc": "Find a word that starts the same.",
+          "targetObjective": "Find a word that starts the same.",
+          "stepByStep": [
+            "Say the word aloud.",
+            "Listen to the sound.",
+            "Tap the right one."
+          ],
+          "kidTip": "Listen to the very start: b, ball.",
+          "audioPrompt": "What starts like ball?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-sounds",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Find things that start like your child's name.",
+      "standards": [
+        "CCSS.K.RF.2"
+      ],
+      "trajectoryLevel": "first-sound",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "first-sound-boxes",
+      "title": "First Sound Boxes",
+      "concept": "Sort by First Sound",
+      "conceptKey": "first-sound-sort",
+      "requires": [
+        "rhymes"
+      ],
+      "activity": "prek-words/sort",
+      "params": {
+        "level": 20,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "first",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "sort",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Listen to the sounds",
+          "shortDesc": "Put each picture with the one that starts the same.",
+          "targetObjective": "Put each picture with the one that starts the same.",
+          "stepByStep": [
+            "Say the word aloud.",
+            "Think where it goes.",
+            "Drag it there."
+          ],
+          "kidTip": "Say both words. Do they start the same?",
+          "audioPrompt": "Which one starts the same?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-sounds",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Make two piles of toys: things like ball, things like car.",
+      "standards": [
+        "CCSS.K.RF.2"
+      ],
+      "trajectoryLevel": "first-sound-sort",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "same-last-sound",
+      "title": "Same Last Sound",
+      "concept": "How a Word Ends",
+      "conceptKey": "last-sound",
+      "requires": [
+        "rhymes"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 21,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "last-sound",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Listen to the sounds",
+          "shortDesc": "Find a word that ends the same.",
+          "targetObjective": "Find a word that ends the same.",
+          "stepByStep": [
+            "Say the word aloud.",
+            "Listen to the sound.",
+            "Tap the right one."
+          ],
+          "kidTip": "Listen to the very end: cat, t.",
+          "audioPrompt": "What ends like cat?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-sounds",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "The last sound is harder than the first. Say it slowly together.",
+      "standards": [
+        "CCSS.K.RF.2"
+      ],
+      "trajectoryLevel": "last-sound",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "practice-sounds",
+      "title": "Practice: Sounds",
+      "concept": "Practice Without Help",
+      "conceptKey": "rhymes",
+      "requires": [
+        "rhymes"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 22,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "practice": true,
+          "modes": [
+            "rhyme",
+            "claps",
+            "blend",
+            "first-sound",
+            "last-sound"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Listen to the sounds",
+          "shortDesc": "Use your ears.",
+          "targetObjective": "Use your ears.",
+          "stepByStep": [
+            "Listen to Koda.",
+            "Look well.",
+            "Do it by yourself."
+          ],
+          "kidTip": "Say each word aloud.",
+          "audioPrompt": "Now you try by yourself."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-sounds",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "No letters needed yet. Hearing sounds comes before reading.",
+      "standards": [
+        "CCSS.K.RF.2"
+      ],
+      "trajectoryLevel": "rhymes",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "big-letters-a-g",
+      "title": "Big Letters A to G",
+      "concept": "Hear It and Find It",
+      "conceptKey": "letters-big",
+      "requires": [],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 23,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "big",
+          "pool": "abcdefg",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters",
+          "shortDesc": "Find the big letters A to G.",
+          "targetObjective": "Find the big letters A to G.",
+          "stepByStep": [
+            "Listen for the letter.",
+            "Look at each letter.",
+            "Tap the right one."
+          ],
+          "kidTip": "Say the letter after Koda.",
+          "audioPrompt": "Find the letter you hear."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "Start with the first letter of your child's name.",
+      "standards": [
+        "CCSS.K.RF.1"
+      ],
+      "trajectoryLevel": "letters-big",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "big-letters-h-n",
+      "title": "Big Letters H to N",
+      "concept": "Hear It and Find It",
+      "conceptKey": "letters-big-2",
+      "requires": [
+        "letters-big"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 24,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "big",
+          "pool": "hijklmn",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters",
+          "shortDesc": "Find the big letters H to N.",
+          "targetObjective": "Find the big letters H to N.",
+          "stepByStep": [
+            "Listen for the letter.",
+            "Look at each letter.",
+            "Tap the right one."
+          ],
+          "kidTip": "Say the letter after Koda.",
+          "audioPrompt": "Find the letter you hear."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "Point at big letters on signs and shops.",
+      "standards": [
+        "CCSS.K.RF.1"
+      ],
+      "trajectoryLevel": "letters-big-2",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "big-letters-o-t",
+      "title": "Big Letters O to T",
+      "concept": "Hear It and Find It",
+      "conceptKey": "letters-big-3",
+      "requires": [
+        "letters-big"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 25,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "big",
+          "pool": "opqrst",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters",
+          "shortDesc": "Find the big letters O to T.",
+          "targetObjective": "Find the big letters O to T.",
+          "stepByStep": [
+            "Listen for the letter.",
+            "Look at each letter.",
+            "Tap the right one."
+          ],
+          "kidTip": "Say the letter after Koda.",
+          "audioPrompt": "Find the letter you hear."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "Make letters from string, stones or dough.",
+      "standards": [
+        "CCSS.K.RF.1"
+      ],
+      "trajectoryLevel": "letters-big-3",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "big-letters-u-z",
+      "title": "Big Letters U to Z",
+      "concept": "Hear It and Find It",
+      "conceptKey": "letters-big-4",
+      "requires": [
+        "letters-big"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 26,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "big",
+          "pool": "uvwxyz",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters",
+          "shortDesc": "Find the big letters U to Z.",
+          "targetObjective": "Find the big letters U to Z.",
+          "stepByStep": [
+            "Listen for the letter.",
+            "Look at each letter.",
+            "Tap the right one."
+          ],
+          "kidTip": "Say the letter after Koda.",
+          "audioPrompt": "Find the letter you hear."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "Sing the alphabet song and point to each letter.",
+      "standards": [
+        "CCSS.K.RF.1"
+      ],
+      "trajectoryLevel": "letters-big-4",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "small-letters-a-g",
+      "title": "Small Letters a to g",
+      "concept": "Hear It and Find It",
+      "conceptKey": "letters-small",
+      "requires": [
+        "letters-big"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 27,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "small",
+          "pool": "abcdefg",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters",
+          "shortDesc": "Find the small letters a to g.",
+          "targetObjective": "Find the small letters a to g.",
+          "stepByStep": [
+            "Listen for the letter.",
+            "Look at each letter.",
+            "Tap the right one."
+          ],
+          "kidTip": "Look at its shape.",
+          "audioPrompt": "Find the letter you hear."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "Most words in books use small letters.",
+      "standards": [
+        "CCSS.K.RF.1"
+      ],
+      "trajectoryLevel": "letters-small",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "small-letters-h-n",
+      "title": "Small Letters h to n",
+      "concept": "Hear It and Find It",
+      "conceptKey": "letters-small-2",
+      "requires": [
+        "letters-big"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 28,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "small",
+          "pool": "hijklmn",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters",
+          "shortDesc": "Find the small letters h to n.",
+          "targetObjective": "Find the small letters h to n.",
+          "stepByStep": [
+            "Listen for the letter.",
+            "Look at each letter.",
+            "Tap the right one."
+          ],
+          "kidTip": "Look at its shape.",
+          "audioPrompt": "Find the letter you hear."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "Trace the letter in sand or rice while you say it.",
+      "standards": [
+        "CCSS.K.RF.1"
+      ],
+      "trajectoryLevel": "letters-small-2",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "small-letters-o-t",
+      "title": "Small Letters o to t",
+      "concept": "Hear It and Find It",
+      "conceptKey": "letters-small-3",
+      "requires": [
+        "letters-big"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 29,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "small",
+          "pool": "opqrst",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters",
+          "shortDesc": "Find the small letters o to t.",
+          "targetObjective": "Find the small letters o to t.",
+          "stepByStep": [
+            "Listen for the letter.",
+            "Look at each letter.",
+            "Tap the right one."
+          ],
+          "kidTip": "Look at its shape.",
+          "audioPrompt": "Find the letter you hear."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "Look for one letter on a page and count it.",
+      "standards": [
+        "CCSS.K.RF.1"
+      ],
+      "trajectoryLevel": "letters-small-3",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "small-letters-u-z",
+      "title": "Small Letters u to z",
+      "concept": "Hear It and Find It",
+      "conceptKey": "letters-small-4",
+      "requires": [
+        "letters-big"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 30,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "small",
+          "pool": "uvwxyz",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters",
+          "shortDesc": "Find the small letters u to z.",
+          "targetObjective": "Find the small letters u to z.",
+          "stepByStep": [
+            "Listen for the letter.",
+            "Look at each letter.",
+            "Tap the right one."
+          ],
+          "kidTip": "Look at its shape.",
+          "audioPrompt": "Find the letter you hear."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "Practise writing these letters in Trace too.",
+      "standards": [
+        "CCSS.K.RF.1"
+      ],
+      "trajectoryLevel": "letters-small-4",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "big-and-small",
+      "title": "Big and Small Together",
+      "concept": "Two Shapes, One Letter",
+      "conceptKey": "letter-match",
+      "requires": [
+        "letters-big"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 31,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "big-small",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters",
+          "shortDesc": "Find the small letter for a big one.",
+          "targetObjective": "Find the small letter for a big one.",
+          "stepByStep": [
+            "Look at the big letter.",
+            "Say its name.",
+            "Tap the small one."
+          ],
+          "kidTip": "Some look the same. Some do not!",
+          "audioPrompt": "Find the small letter that goes with it."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "Write a big letter and let your child write the small one beside it.",
+      "standards": [
+        "CCSS.K.RF.1"
+      ],
+      "trajectoryLevel": "letter-match",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "look-alike-letters",
+      "title": "Letters That Look Alike",
+      "concept": "b or d?",
+      "conceptKey": "letter-lookalikes",
+      "requires": [
+        "letters-big"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 32,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "alike",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters",
+          "shortDesc": "Tell apart letters that look nearly the same.",
+          "targetObjective": "Tell apart letters that look nearly the same.",
+          "stepByStep": [
+            "Listen for the letter.",
+            "Look at each letter.",
+            "Tap the right one."
+          ],
+          "kidTip": "Which way does it face?",
+          "audioPrompt": "Look well. Find the letter you hear."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "Mixing up b and d is normal until about age 7.",
+      "standards": [
+        "CCSS.K.RF.1"
+      ],
+      "trajectoryLevel": "letter-lookalikes",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "practice-letters",
+      "title": "Practice: Letters",
+      "concept": "Practice Without Help",
+      "conceptKey": "letters-big",
+      "requires": [
+        "letters-big"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 33,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "practice": true,
+          "modes": [
+            "big",
+            "small",
+            "big-small",
+            "alike"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters",
+          "shortDesc": "Find letters by yourself.",
+          "targetObjective": "Find letters by yourself.",
+          "stepByStep": [
+            "Listen to Koda.",
+            "Look well.",
+            "Do it by yourself."
+          ],
+          "kidTip": "Listen for the name of the letter.",
+          "audioPrompt": "Now you try by yourself."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "If one letter is hard, do only that one tomorrow.",
+      "standards": [
+        "CCSS.K.RF.1"
+      ],
+      "trajectoryLevel": "letters-big",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "letter-sounds-1",
+      "title": "Letter Sounds 1",
+      "concept": "s a t p i n m d",
+      "conceptKey": "letter-sounds-1",
+      "requires": [
+        "letters-small"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 34,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "letter-sound",
+          "pool": "satpinmd",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters make sounds",
+          "shortDesc": "Find the letter a word starts with.",
+          "targetObjective": "Find the letter a word starts with.",
+          "stepByStep": [
+            "Say the word.",
+            "Listen to the first sound.",
+            "Tap its letter."
+          ],
+          "kidTip": "Say the start: s, sun.",
+          "audioPrompt": "What letter does it start with?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-letter-sounds",
+      "iconName": "book-open",
+      "iconTone": "purple",
+      "pedagogyTip": "Say the sound, not the name: \"sss\", not \"ess\".",
+      "standards": [
+        "CCSS.K.RF.3"
+      ],
+      "trajectoryLevel": "letter-sounds-1",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "letter-sounds-2",
+      "title": "Letter Sounds 2",
+      "concept": "g o c k e u r h l",
+      "conceptKey": "letter-sounds-2",
+      "requires": [
+        "letter-sounds-1"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 35,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "letter-sound",
+          "pool": "gockeurhl",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters make sounds",
+          "shortDesc": "Find the letter a word starts with.",
+          "targetObjective": "Find the letter a word starts with.",
+          "stepByStep": [
+            "Say the word.",
+            "Listen to the first sound.",
+            "Tap its letter."
+          ],
+          "kidTip": "Say the start slowly.",
+          "audioPrompt": "What letter does it start with?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-letter-sounds",
+      "iconName": "book-open",
+      "iconTone": "purple",
+      "pedagogyTip": "The letters c and k make the same sound.",
+      "standards": [
+        "CCSS.K.RF.3"
+      ],
+      "trajectoryLevel": "letter-sounds-2",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "letter-sounds-3",
+      "title": "Letter Sounds 3",
+      "concept": "b f j v w y z q",
+      "conceptKey": "letter-sounds-3",
+      "requires": [
+        "letter-sounds-1"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 36,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "letter-sound",
+          "pool": "bfjvwyzq",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters make sounds",
+          "shortDesc": "Find the letter a word starts with.",
+          "targetObjective": "Find the letter a word starts with.",
+          "stepByStep": [
+            "Say the word.",
+            "Listen to the first sound.",
+            "Tap its letter."
+          ],
+          "kidTip": "Say the start slowly.",
+          "audioPrompt": "What letter does it start with?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-letter-sounds",
+      "iconName": "book-open",
+      "iconTone": "purple",
+      "pedagogyTip": "Hold a mirror. What does your mouth do for b? For f?",
+      "standards": [
+        "CCSS.K.RF.3"
+      ],
+      "trajectoryLevel": "letter-sounds-3",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "middle-sound-a-o",
+      "title": "Sound in the Middle: a i o",
+      "concept": "The Missing Letter",
+      "conceptKey": "short-vowels",
+      "requires": [
+        "letter-sounds-1"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 37,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "vowel",
+          "pool": "aio",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters make sounds",
+          "shortDesc": "Find the letter in the middle of a word.",
+          "targetObjective": "Find the letter in the middle of a word.",
+          "stepByStep": [
+            "Say the word.",
+            "Listen to the middle.",
+            "Tap the missing letter."
+          ],
+          "kidTip": "c, a, t. What is in the middle?",
+          "audioPrompt": "Which letter is missing?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-letter-sounds",
+      "iconName": "book-open",
+      "iconTone": "purple",
+      "pedagogyTip": "The middle sound is the hardest. Stretch it: \"caaat\".",
+      "standards": [
+        "CCSS.K.RF.3"
+      ],
+      "trajectoryLevel": "short-vowels",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "middle-sound-all",
+      "title": "Sound in the Middle: a e i o u",
+      "concept": "The Missing Letter",
+      "conceptKey": "short-vowels-all",
+      "requires": [
+        "letter-sounds-1"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 38,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "vowel",
+          "pool": "aeiou",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters make sounds",
+          "shortDesc": "Find the middle letter with all five.",
+          "targetObjective": "Find the middle letter with all five.",
+          "stepByStep": [
+            "Say the word.",
+            "Listen to the middle.",
+            "Tap the missing letter."
+          ],
+          "kidTip": "Say it slowly. What is in the middle?",
+          "audioPrompt": "Which letter is missing?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-letter-sounds",
+      "iconName": "book-open",
+      "iconTone": "purple",
+      "pedagogyTip": "Compare two words: pan, pen. Only the middle changes.",
+      "standards": [
+        "CCSS.K.RF.3"
+      ],
+      "trajectoryLevel": "short-vowels-all",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "read-words-a",
+      "title": "Read a Word: a",
+      "concept": "cat, hat, van",
+      "conceptKey": "read-short-a",
+      "requires": [
+        "letter-sounds-1"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 39,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "read",
+          "pool": "a",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters make sounds",
+          "shortDesc": "Read a short word and find its picture.",
+          "targetObjective": "Read a short word and find its picture.",
+          "stepByStep": [
+            "Look at the word.",
+            "Say each sound.",
+            "Tap the right one."
+          ],
+          "kidTip": "Say each sound, then say it fast.",
+          "audioPrompt": "Read the word. Find the picture."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-letter-sounds",
+      "iconName": "book-open",
+      "iconTone": "purple",
+      "pedagogyTip": "Wait. Give your child ten slow seconds before you help.",
+      "standards": [
+        "CCSS.K.RF.3"
+      ],
+      "trajectoryLevel": "read-short-a",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "read-words-i-o",
+      "title": "Read a Word: i and o",
+      "concept": "pig, dog, fox",
+      "conceptKey": "read-short-io",
+      "requires": [
+        "letter-sounds-1"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 40,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "read",
+          "pool": "io",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters make sounds",
+          "shortDesc": "Read a short word and find its picture.",
+          "targetObjective": "Read a short word and find its picture.",
+          "stepByStep": [
+            "Look at the word.",
+            "Say each sound.",
+            "Tap the right one."
+          ],
+          "kidTip": "Say each sound, then say it fast.",
+          "audioPrompt": "Read the word. Find the picture."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-letter-sounds",
+      "iconName": "book-open",
+      "iconTone": "purple",
+      "pedagogyTip": "Put a finger under each letter as you say its sound.",
+      "standards": [
+        "CCSS.K.RF.3"
+      ],
+      "trajectoryLevel": "read-short-io",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "read-words-e-u",
+      "title": "Read a Word: e and u",
+      "concept": "hen, sun, bus",
+      "conceptKey": "read-short-eu",
+      "requires": [
+        "letter-sounds-1"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 41,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "read",
+          "pool": "eu",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters make sounds",
+          "shortDesc": "Read a short word and find its picture.",
+          "targetObjective": "Read a short word and find its picture.",
+          "stepByStep": [
+            "Look at the word.",
+            "Say each sound.",
+            "Tap the right one."
+          ],
+          "kidTip": "Say each sound, then say it fast.",
+          "audioPrompt": "Read the word. Find the picture."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-letter-sounds",
+      "iconName": "book-open",
+      "iconTone": "purple",
+      "pedagogyTip": "Write one of these words on paper and draw it together.",
+      "standards": [
+        "CCSS.K.RF.3"
+      ],
+      "trajectoryLevel": "read-short-eu",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "practice-letter-sounds",
+      "title": "Practice: Letter Sounds",
+      "concept": "Practice Without Help",
+      "conceptKey": "letter-sounds-1",
+      "requires": [
+        "letter-sounds-1"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 42,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "practice": true,
+          "modes": [
+            "letter-sound",
+            "vowel",
+            "read"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters make sounds",
+          "shortDesc": "Use the sounds of letters to read.",
+          "targetObjective": "Use the sounds of letters to read.",
+          "stepByStep": [
+            "Listen to Koda.",
+            "Look well.",
+            "Do it by yourself."
+          ],
+          "kidTip": "Say each sound aloud.",
+          "audioPrompt": "Now you try by yourself."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-letter-sounds",
+      "iconName": "book-open",
+      "iconTone": "purple",
+      "pedagogyTip": "Reading a word alone for the first time is big. Celebrate it.",
+      "standards": [
+        "CCSS.K.RF.3"
+      ],
+      "trajectoryLevel": "letter-sounds-1",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "same-word",
+      "title": "Find the Same Word",
+      "concept": "Look at Every Letter",
+      "conceptKey": "same-word",
+      "requires": [
+        "letters-small"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 43,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "same-word",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "First reading",
+          "shortDesc": "Find a word that looks the same.",
+          "targetObjective": "Find a word that looks the same.",
+          "stepByStep": [
+            "Look at the big word.",
+            "Look at each letter.",
+            "Tap the same word."
+          ],
+          "kidTip": "Look at the first letter, then the next.",
+          "audioPrompt": "Find the same word."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-first-reading",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Find the same word twice on one page of a book.",
+      "standards": [
+        "CCSS.K.RF.3"
+      ],
+      "trajectoryLevel": "same-word",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "small-words-1",
+      "title": "Small Words 1",
+      "concept": "I, a, the, see, can",
+      "conceptKey": "sight-words",
+      "requires": [
+        "same-word"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 44,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "sight",
+          "pool": "0",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "First reading",
+          "shortDesc": "Hear a small word and find it.",
+          "targetObjective": "Hear a small word and find it.",
+          "stepByStep": [
+            "Listen to the word.",
+            "Look at each word.",
+            "Tap the right one."
+          ],
+          "kidTip": "You will see these words on every page.",
+          "audioPrompt": "Find the word you hear."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-first-reading",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "These words are read whole, not sound by sound.",
+      "standards": [
+        "CCSS.K.RF.3"
+      ],
+      "trajectoryLevel": "sight-words",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "small-words-2",
+      "title": "Small Words 2",
+      "concept": "my, go, to, we, is",
+      "conceptKey": "sight-words-2",
+      "requires": [
+        "same-word"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 45,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "sight",
+          "pool": "1",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "First reading",
+          "shortDesc": "Hear a small word and find it.",
+          "targetObjective": "Hear a small word and find it.",
+          "stepByStep": [
+            "Listen to the word.",
+            "Look at each word.",
+            "Tap the right one."
+          ],
+          "kidTip": "You will see these words on every page.",
+          "audioPrompt": "Find the word you hear."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-first-reading",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Find one of these words on a sign or a box.",
+      "standards": [
+        "CCSS.K.RF.3"
+      ],
+      "trajectoryLevel": "sight-words-2",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "small-words-3",
+      "title": "Small Words 3",
+      "concept": "you, he, she, it, and",
+      "conceptKey": "sight-words-3",
+      "requires": [
+        "same-word"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 46,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "sight",
+          "pool": "2",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "First reading",
+          "shortDesc": "Hear a small word and find it.",
+          "targetObjective": "Hear a small word and find it.",
+          "stepByStep": [
+            "Listen to the word.",
+            "Look at each word.",
+            "Tap the right one."
+          ],
+          "kidTip": "You will see these words on every page.",
+          "audioPrompt": "Find the word you hear."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-first-reading",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Write the words on cards. Turn over two and read them.",
+      "standards": [
+        "CCSS.K.RF.3"
+      ],
+      "trajectoryLevel": "sight-words-3",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "small-words-4",
+      "title": "Small Words 4",
+      "concept": "like, up, in, me, look",
+      "conceptKey": "sight-words-4",
+      "requires": [
+        "same-word"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 47,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "sight",
+          "pool": "3",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "First reading",
+          "shortDesc": "Hear a small word and find it.",
+          "targetObjective": "Hear a small word and find it.",
+          "stepByStep": [
+            "Listen to the word.",
+            "Look at each word.",
+            "Tap the right one."
+          ],
+          "kidTip": "You will see these words on every page.",
+          "audioPrompt": "Find the word you hear."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-first-reading",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Read a page together. Your child reads the small words.",
+      "standards": [
+        "CCSS.K.RF.3"
+      ],
+      "trajectoryLevel": "sight-words-4",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "words-in-a-sentence",
+      "title": "Words in a Sentence",
+      "concept": "Count the Words",
+      "conceptKey": "words-in-sentence",
+      "requires": [
+        "same-word"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 48,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "word-count",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "First reading",
+          "shortDesc": "Count the words in a sentence.",
+          "targetObjective": "Count the words in a sentence.",
+          "stepByStep": [
+            "Listen to the sentence.",
+            "Point to each word.",
+            "Tap how many."
+          ],
+          "kidTip": "There is a space between words.",
+          "audioPrompt": "How many words?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-first-reading",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Point under each word as you read a story.",
+      "standards": [
+        "CCSS.K.RF.3"
+      ],
+      "trajectoryLevel": "words-in-sentence",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "parts-of-a-book",
+      "title": "Parts of a Book",
+      "concept": "Front, Back, Page",
+      "conceptKey": "book-parts",
+      "requires": [
+        "same-word"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 49,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "book",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "First reading",
+          "shortDesc": "Find the front, the back and a page.",
+          "targetObjective": "Find the front, the back and a page.",
+          "stepByStep": [
+            "Look at the pictures.",
+            "Listen to Koda.",
+            "Tap the right one."
+          ],
+          "kidTip": "We start at the front.",
+          "audioPrompt": "Find the front of the book."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-first-reading",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Let your child hold the book and turn the pages.",
+      "standards": [
+        "CCSS.K.RF.3"
+      ],
+      "trajectoryLevel": "book-parts",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "real-or-pretend",
+      "title": "Real or Pretend?",
+      "concept": "Could It Be True?",
+      "conceptKey": "real-pretend",
+      "requires": [
+        "same-word"
+      ],
+      "activity": "prek-words/sort",
+      "params": {
+        "level": 50,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "real",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "sort",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "First reading",
+          "shortDesc": "Sort real things from things in stories.",
+          "targetObjective": "Sort real things from things in stories.",
+          "stepByStep": [
+            "Look at the picture.",
+            "Could you really see it?",
+            "Drag it there."
+          ],
+          "kidTip": "Can an elephant fly?",
+          "audioPrompt": "Is it real, or pretend?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-first-reading",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "After a story ask \"Could that really happen?\"",
+      "standards": [
+        "CCSS.K.RF.3"
+      ],
+      "trajectoryLevel": "real-pretend",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "what-happens-next",
+      "title": "What Happens Next?",
+      "concept": "Finish the Story",
+      "conceptKey": "what-next",
+      "requires": [
+        "same-word"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 51,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "next",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "First reading",
+          "shortDesc": "Look at a story and find what comes next.",
+          "targetObjective": "Look at a story and find what comes next.",
+          "stepByStep": [
+            "Look at the first picture.",
+            "Look at the second.",
+            "Tap what happens next."
+          ],
+          "kidTip": "Tell the story aloud.",
+          "audioPrompt": "What happens next?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-first-reading",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Stop in the middle of a story and ask \"What happens next?\"",
+      "standards": [
+        "CCSS.K.RF.3"
+      ],
+      "trajectoryLevel": "what-next",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "practice-first-reading",
+      "title": "Practice: First Reading",
+      "concept": "Practice Without Help",
+      "conceptKey": "sight-words",
+      "requires": [
+        "sight-words"
+      ],
+      "activity": "prek-words/tap",
+      "params": {
+        "level": 52,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "practice": true,
+          "modes": [
+            "same-word",
+            "sight",
+            "read",
+            "book",
+            "next"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "First reading",
+          "shortDesc": "Use everything you know about words.",
+          "targetObjective": "Use everything you know about words.",
+          "stepByStep": [
+            "Listen to Koda.",
+            "Look well.",
+            "Do it by yourself."
+          ],
+          "kidTip": "Look at every letter.",
+          "audioPrompt": "Now you try by yourself."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-words-first-reading",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Read together every day, even for five minutes.",
+      "standards": [
+        "CCSS.K.RF.3"
+      ],
+      "trajectoryLevel": "sight-words",
+      "ageBand": [
+        4,
+        5
+      ]
+    }
+  ]
+}
