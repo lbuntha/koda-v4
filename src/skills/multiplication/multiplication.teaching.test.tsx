@@ -162,7 +162,8 @@ const MISS: Record<string, (h: ActivityHarness, mode: string) => Promise<void>> 
   },
   async estimate(h, mode) {
     if (mode === "reasonable") return press(live(h).find((name) => name.startsWith(expected(h) === "Yes" ? "No, " : "Yes, "))!);
-    for (const down of live(h).filter((name) => /^Round \d+ down$/.test(name))) { await press(down); await press(down); }
+    // Up twice is always past the nearest. Down is not: 13 stops at 10, which is right.
+    for (const up of live(h).filter((name) => /^Round \d+ up$/.test(name))) { await press(up); await press(up); }
     await press("Check");
   },
   async story(h) { await press(wrong(h, /^\d+$/)); },
