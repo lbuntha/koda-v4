@@ -1,12 +1,13 @@
 {
   "id": "prek-words",
-  "name": "Words for Little Ones",
+  "name": "First Words",
   "version": "0.1.0",
   "description": "English words, sounds and letters for children before Grade 1: names of things, rhymes, first sounds, big and small letters, and first short words. Koda shows every move first, and says every question aloud.",
   "category": "core",
   "author": "Koda Learning Lab",
   "iconName": "BookOpen",
-  "tagline": "Hear it, find it, read it.",
+  "tagline": "Hear it, find it, say it.",
+  "previousTagline": "Hear it, find it, read it.",
   "thumbnail": "/skills/prek-words/thumbnail.webp",
   "grade": -1,
   "status": "draft",
@@ -15,7 +16,7 @@
       4,
       5
     ],
-    "category": "number-sense"
+    "category": "language"
   },
   "topics": [
     "letters",

@@ -24,6 +24,9 @@ export const SKILL_CATEGORY_ART: Record<
   fractions: { art: "from-rose-500 to-pink-500", solid: "bg-rose-600", label: "Fractions" },
   measurement: { art: "from-lime-500 to-emerald-500", solid: "bg-lime-600", label: "Measurement" },
   geometry: { art: "from-fuchsia-500 to-purple-500", solid: "bg-fuchsia-600", label: "Geometry" },
+  language: { art: "from-violet-500 to-fuchsia-500", solid: "bg-violet-600", label: "English" },
+  "social-studies": { art: "from-sky-500 to-blue-500", solid: "bg-sky-600", label: "Social Studies" },
+  art: { art: "from-pink-500 to-purple-500", solid: "bg-pink-600", label: "Art" },
   science: { art: "from-emerald-500 to-cyan-500", solid: "bg-emerald-600", label: "Science" },
 };
 

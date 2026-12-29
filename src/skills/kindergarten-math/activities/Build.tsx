@@ -75,7 +75,7 @@ export const Build: React.FC<ActivityProps<Params>> = ({ params, level, koda, on
   );
 
   return (
-    <EarlyRoundView koda={koda} lesson={lesson} fallbackTitle="Kindergarten Math" early={early} totalQuestions={total}
+    <EarlyRoundView koda={koda} lesson={lesson} fallbackTitle="Math Builders" early={early} totalQuestions={total}
       prompt={sentence(question)} watching={spoken.watch} move={move}>
       <div className="mx-auto flex w-full max-w-md flex-col gap-3 py-2">
         <div className="flex items-center justify-center gap-3">

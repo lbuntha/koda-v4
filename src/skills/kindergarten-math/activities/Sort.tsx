@@ -32,7 +32,7 @@ const boxName = (name: string) => words.box.replace("{name}", name);
 export const Sort: React.FC<ActivityProps<Params>> = ({ params, lesson, koda, level, onComplete }) => {
   const build = useCallback((index: number, pace?: Pace) => sortQuestion(params, index, pace), [params]);
   return (
-    <SortRound koda={koda} level={level} lesson={lesson} onComplete={onComplete} title="Kindergarten Math"
+    <SortRound koda={koda} level={level} lesson={lesson} onComplete={onComplete} title="Math Builders"
       {...roundOf(params, lesson)} yes={words.sorted} build={build} text={textOf} Art={Tile} BinArt={BinArt} boxName={boxName} landing={landing} />
   );
 };

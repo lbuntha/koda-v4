@@ -11,7 +11,7 @@ import { tapQuestion } from "../internal/tapQuestions";
 export const Explore: React.FC<ActivityProps<Params>> = ({ params, lesson, koda, level, onComplete }) => {
   const build = useCallback((index: number, pace?: Pace) => tapQuestion(params, index, pace), [params]);
   return (
-    <TapRound koda={koda} level={level} lesson={lesson} onComplete={onComplete} title="Kindergarten Math"
+    <TapRound koda={koda} level={level} lesson={lesson} onComplete={onComplete} title="Math Builders"
       {...roundOf(params, lesson)} yes={words.yes} build={build} text={textOf} Art={Tile} WideArt={LiveScene} isWide={isWide} />
   );
 };

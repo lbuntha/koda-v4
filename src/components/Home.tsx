@@ -28,7 +28,7 @@ import { themeSystem } from "../lib/themeSystem";
 import { useStreak } from "../lib/streak";
 import type { UserProgress } from "../types";
 import { playSound } from "../utils/audio";
-import { gradeName } from "../lib/grades";
+import { gradeName, withGrade } from "../lib/grades";
 import { UIButton, UILessonCard, UIRewardProgress, UISkillCard, UISubjectLessonCard, UIArtIcon } from "./ui";
 import { WelcomeBack, welcomeBackLine } from "./WelcomeBack";
 import { useAbsence } from "../lib/absence";
@@ -569,7 +569,7 @@ export const Home: React.FC<HomeProps> = ({
     current ? (
       <UISubjectLessonCard
         key={skill.id}
-        subject={skill.name}
+        subject={withGrade(t, skill.name, skill.grade)}
         thumbnail={skill.thumbnail}
         fallbackIconName={skill.iconName}
         category={skill.category}
@@ -737,7 +737,10 @@ export const Home: React.FC<HomeProps> = ({
         learnerId={feedLearner}
         className={className}
         picture={feedPicture(byId)}
-        skillName={(skillId) => byId.get(skillId)?.name ?? null}
+        skillName={(skillId) => {
+          const skill = byId.get(skillId);
+          return skill ? withGrade(t, skill.name, skill.grade) : null;
+        }}
         lessonTitle={(skillId, lessonId) =>
           byRef.get(`${skillId}/${lessonId}`)?.title ?? null
         }
@@ -1106,7 +1109,7 @@ export const Home: React.FC<HomeProps> = ({
                         thumbnail={skill.thumbnail}
                         fallbackIconName={skill.iconName}
                         category={skill.category}
-                        subjectName={skill.subjectName}
+                        subjectName={withGrade(t, skill.subjectName ?? "", skill.grade) || undefined}
                         completedLessons={skill.completedLessons}
                         lessonCount={skill.lessonCount}
                         onOpen={() => open(skill.id)}

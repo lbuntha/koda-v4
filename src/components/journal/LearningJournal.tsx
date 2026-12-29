@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { WeekGrowth } from "./WeekGrowth";
 import { Check, ChevronRight, Copy, Printer } from "lucide-react";
+import { withGrade } from "../../lib/grades";
 import { formatDate, formatNumber, translate, useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
 import { useLearningJournal } from "../../lib/learningJournal";
@@ -61,7 +62,7 @@ export function lessonNameOf(lesson: Pick<JournalLesson, "skillId" | "lessonId">
   const found = courseLessons.get(`${lesson.skillId}/${lesson.lessonId}`);
   const skill = getSkill(lesson.skillId);
   return {
-    skill: skill?.manifest.name ?? lesson.skillId,
+    skill: skill ? withGrade(translate, skill.manifest.name, skill.manifest.grade) : lesson.skillId,
     lesson: found?.title ?? null,
     iconName: found?.iconName ?? skill?.manifest.iconName,
     iconTone: found?.iconTone,

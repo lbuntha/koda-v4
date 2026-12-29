@@ -36,7 +36,7 @@ async def seed_default(db: AsyncIOMotorDatabase, manifest: dict[str, Any]) -> bo
     metadata = {
         key: value
         for key, value in manifest.items()
-        if key not in {"id", "status", "title", "tagline", "thumbnail", "features", "settings"}
+        if key not in {"id", "status", "title", "tagline", "previousTagline", "thumbnail", "features", "settings"}
     }
     result = await db.skill_registry.update_one(
         {"id": skill_id},
@@ -68,6 +68,12 @@ async def seed_default(db: AsyncIOMotorDatabase, manifest: dict[str, Any]) -> bo
         upsert=True,
     )
     if result.upserted_id is None:
+        # A reworded tagline replaces only the wording it names, so an operator's own line stays.
+        if manifest.get("previousTagline"):
+            await db.skill_registry.update_one(
+                {"id": skill_id, "tagline": manifest["previousTagline"]},
+                {"$set": {"tagline": manifest.get("tagline")}},
+            )
         await _add_new_features(db, skill_id, manifest.get("features") or [])
         await _add_new_settings(db, skill_id, manifest.get("settings") or {})
     return result.upserted_id is not None

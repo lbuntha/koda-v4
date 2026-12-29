@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import type { OnlinePresenceView } from "../../lib/presence/useOnlinePresence";
+import { withGrade } from "../../lib/grades";
 import { useT } from "../../lib/i18n";
 import { arrivedFriendCode, forgetArrivedFriendCode } from "../../lib/friendLink";
 import { LeaderboardAPI, type Buddy } from "../../lib/leaderboardApi";
@@ -183,7 +184,10 @@ export const FriendsPage: React.FC<FriendsPageProps> = ({ onPlayTogether, onOpen
         <StudyFeedCard
           learnerId={own}
           picture={feedPicture(skillById)}
-          skillName={(skillId) => skillById.get(skillId)?.name ?? null}
+          skillName={(skillId) => {
+            const skill = skillById.get(skillId);
+            return skill ? withGrade(t, skill.name, skill.grade) : null;
+          }}
           lessonTitle={(skillId, lessonId) => byRef.get(`${skillId}/${lessonId}`)?.title ?? null}
           onTry={(item) => {
             playSound("pop");

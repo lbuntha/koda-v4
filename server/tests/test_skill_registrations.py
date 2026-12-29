@@ -105,3 +105,19 @@ async def test_retired_courses_are_hidden_but_existing_records_survive(client, d
     )
     assert (await client.get("/skill-registrations", headers=auth)).json()["registrations"] == []
     assert await skill_registrations.get(db, "user", owner, "course:km")
+
+
+async def test_a_reworded_tagline_replaces_only_the_line_it_names(db):
+    from app.repos import skills
+
+    old = {**_skill("numbers"), "tagline": "Old line."}
+    new = {**old, "tagline": "New line.", "previousTagline": "Old line."}
+    await skills.seed_default(db, old)
+    await skills.seed_default(db, new)
+    row = await db.skill_registry.find_one({"id": "numbers"})
+    assert row["tagline"] == "New line."
+    assert "previousTagline" not in row
+
+    await db.skill_registry.update_one({"id": "numbers"}, {"$set": {"tagline": "Our own."}})
+    await skills.seed_default(db, new)
+    assert (await db.skill_registry.find_one({"id": "numbers"}))["tagline"] == "Our own."

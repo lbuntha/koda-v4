@@ -69,9 +69,10 @@ export interface LearnPageProps {
 /**
  * The course names its units "Unit 1: Subitizing & Dot Matrix". The eyebrow
  * above the title already says which unit this is, so the prefix would be the
- * same words twice on two consecutive lines.
+ * same words twice on two consecutive lines. The grade is in the badge at the
+ * top, so "Kindergarten — Listen Closely" is "Listen Closely" too.
  */
-const unitTitle = (title: string): string => title.replace(/^Unit\s*\d+\s*[:.\-\u2013]\s*/i, "");
+const unitTitle = (title: string): string => title.replace(/^Unit\s*\d+\s*[:.\-\u2013]\s*/i, "").replace(/^(Pre-K|Kindergarten) — /, "");
 
 /**
  * A lesson's icon on the path. An id from the Art library ("kit-timer",

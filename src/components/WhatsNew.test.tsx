@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { WhatsNew } from "./WhatsNew";
+import type { SkillCatalogEntry } from "../lib/skillCatalog";
 import type { NewItem } from "../lib/whatsNew";
 
 const feed = vi.hoisted(() => ({ items: [] as NewItem[] }));
@@ -29,4 +30,18 @@ it("shows the cover of each new book, including books in the compact rows", () =
   expect(fallback.querySelector("svg.lucide-book-open")).toBeTruthy();
   fireEvent.click(illustrated);
   expect(onOpenBook).toHaveBeenCalledWith("row");
+});
+
+it("tells only children of its age about a one-grade course, with the grade in its name", () => {
+  const skill = (id: string, name: string, grade?: number) => [id, { id, name, grade, tagline: "", category: "science" } as unknown as SkillCatalogEntry] as const;
+  const skills = new Map([skill("k", "World Explorers", 0), skill("any", "Addition")]);
+  feed.items = [
+    { kind: "skill", id: "k", title: "World Explorers", ages: [5, 6], publishedAt: Date.now() },
+    { kind: "skill", id: "any", title: "Addition", ages: [5, 6], publishedAt: Date.now() - 1 },
+  ];
+  const show = (who: string, age: number) => render(<WhatsNew who={who} age={age} skills={skills} onOpenSkill={() => {}} />).container.textContent;
+  expect(show("five", 5)).toContain("World Explorers · Kindergarten");
+  const nine = show("nine", 9);
+  expect(nine).not.toContain("World Explorers");
+  expect(nine).toContain("Addition");
 });

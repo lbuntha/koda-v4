@@ -1,3 +1,5 @@
+import { withGrade } from "./grades";
+import { translate } from "./i18n";
 import type React from "react";
 
 import type { ResolvedLesson } from "../curriculum";
@@ -244,8 +246,9 @@ export function buildWorksheet(lesson: ResolvedLesson, count: number): Worksheet
 
   const [example, ...questions] = items;
 
+  const skill = getSkill(skillId)?.manifest;
   return {
-    skillName: getSkill(skillId)?.manifest.name ?? skillId,
+    skillName: skill ? withGrade(translate, skill.name, skill.grade) : skillId,
     lessonTitle: lesson.title,
     instruction: play.audioPrompt,
     method: method ?? methodFor(lesson),

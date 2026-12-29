@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { withGrade } from "../lib/grades";
 import { useT } from "../lib/i18n";
 import { closeItems, closedKeys, fitsAge, showing, useWhatsNew, type NewItem } from "../lib/whatsNew";
 import type { SkillCatalogEntry } from "../lib/skillCatalog";
@@ -38,7 +39,11 @@ export function useNews({ who, age, allAges = false, skills, onOpenSkill, onOpen
   const fresh = useMemo(() => {
     if (!who) return [];
     return showing(items, closedKeys(who)).filter((item) => {
-      if (item.kind === "skill") return skills.has(item.id);
+      if (item.kind === "skill") {
+        const skill = skills.get(item.id);
+        // A course made for one grade is news to children of that age only.
+        return Boolean(skill) && (allAges || skill!.grade === undefined || fitsAge(item, age));
+      }
       if (item.kind === "book") return books && (allAges || fitsAge(item, age));
       return rebus;
     });
@@ -46,13 +51,18 @@ export function useNews({ who, age, allAges = false, skills, onOpenSkill, onOpen
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, who, age, allAges, skills, books, rebus, closedAt]);
 
+  const skillName = (item: NewItem): string => {
+    const skill = skills.get(item.id);
+    return skill ? withGrade(t, skill.name, skill.grade) : item.title;
+  };
+
   return {
     fresh,
     name: (item: NewItem): string =>
       item.kind === "rebus"
         ? t("whatsNew.rebus", { count: item.count ?? 0 })
         : item.kind === "skill"
-          ? skills.get(item.id)?.name ?? item.title
+          ? skillName(item)
           : item.title,
     when: (item: NewItem): string => {
       const days = Math.floor((Date.now() - item.publishedAt) / DAY);

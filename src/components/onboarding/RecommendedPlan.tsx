@@ -41,7 +41,7 @@ export function RecommendedPlan({ child, grade, onContinue }: {
   }, [nothing]);
   if (nothing) return null;
 
-  /* A course made for one grade is named by its subject: "Math", not "Kindergarten Math". */
+  /* A course made for one grade is named by its subject: "Math", not "Math Builders". */
   const nameOf = (skill: (typeof mains)[number]) =>
     (skill.grade === grade && knownSubjects(subjects).find((subject) => subject.id === subjectOf(skill.id, subjects))?.name) || skill.name;
   const reasons = [

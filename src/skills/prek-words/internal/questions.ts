@@ -8,7 +8,7 @@ import {
 } from "./words";
 
 /*
- * Every question of Words for Little Ones, made fresh each time: which word,
+ * Every question of First Words, made fresh each time: which word,
  * how many choices, in what order. Nothing here draws or speaks.
  */
 

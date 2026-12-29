@@ -1,3 +1,5 @@
+import { withGrade } from "../../lib/grades";
+import { translate } from "../../lib/i18n";
 import { withLessonEdits } from "../../lib/lessonContent";
 import { LIBRARY_CONCEPT_NAMES } from "../../library/session";
 import { SKILLS } from "../../skills/registry";
@@ -13,7 +15,7 @@ export interface ConceptName {
 export const lessonNameOf = (skillId: string, lessonId: string): ConceptName | null => {
   const skill = SKILLS.find((s) => s.manifest.id === skillId);
   const lesson = skill?.lessons.find((l) => l.id === lessonId);
-  return skill && lesson ? { lesson: withLessonEdits(skill.manifest.id, lesson).title, skill: skill.manifest.name } : null;
+  return skill && lesson ? { lesson: withLessonEdits(skill.manifest.id, lesson).title, skill: withGrade(translate, skill.manifest.name, skill.manifest.grade) } : null;
 };
 
 /**
@@ -28,7 +30,7 @@ export const conceptNames = (): Map<string, ConceptName> => {
   for (const skill of SKILLS) {
     for (const lesson of skill.lessons) {
       if (lesson.conceptKey && !names.has(lesson.conceptKey)) {
-        names.set(lesson.conceptKey, { lesson: withLessonEdits(skill.manifest.id, lesson).title, skill: skill.manifest.name });
+        names.set(lesson.conceptKey, { lesson: withLessonEdits(skill.manifest.id, lesson).title, skill: withGrade(translate, skill.manifest.name, skill.manifest.grade) });
       }
     }
   }

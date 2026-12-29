@@ -524,6 +524,7 @@ export interface Lesson {
  */
 export type LearningCategory =
   | "language"
+  | "art"
   | "science"
   | "social-studies"
   | "number-sense" // counting, subitizing, comparing, conservation
@@ -607,6 +608,8 @@ export interface SkillManifest {
    * when absent.
    */
   tagline?: string;
+  /** The tagline this replaced: a deployment still showing it gets the new one, an operator's own edit is kept. */
+  previousTagline?: string;
   /**
    * The tile a learner sees. One string, resolved in this order:
    *   1. starts with `http`, `/` or `data:` → an image

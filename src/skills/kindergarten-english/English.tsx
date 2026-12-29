@@ -338,7 +338,7 @@ export function English({ koda, params, level, lesson, onComplete }: ActivityPro
       lesson={lesson}
       totalQuestions={round.total}
       compactPrompt={compact}
-      fallbackTitle="Kindergarten English"
+      fallbackTitle="English Builders"
       prompt={text}
       spoken={spoken(q)}
       watching={text}

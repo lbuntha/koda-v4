@@ -334,6 +334,7 @@ const SkillRow: React.FC<{
           <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
             v{manifest.version}
           </span>
+          {manifest.grade !== undefined && <UIBadge variant="primary"><UIGradeBadge grades={[manifest.grade, manifest.grade]} /></UIBadge>}
           <UIBadge variant={STATUS_TONE[releaseStatus] ?? "neutral"}>{releaseStatus}</UIBadge>
           {hidden && <UIBadge variant="neutral">{translate("admin.skillManagerPage.notShown")}</UIBadge>}
         </span>
@@ -978,6 +979,7 @@ const SkillDetail: React.FC<{
               <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
                 v{manifest.version}
               </span>
+              {manifest.grade !== undefined && <UIBadge variant="primary"><UIGradeBadge grades={[manifest.grade, manifest.grade]} /></UIBadge>}
               <UIBadge variant={STATUS_TONE[releaseStatus] ?? "neutral"}>
                 {releaseStatus}
               </UIBadge>

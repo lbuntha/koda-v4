@@ -9,6 +9,7 @@ import { useInstalledSkills, skillTitle } from "../../lib/skillStore";
 import { themeSystem } from "../../lib/themeSystem";
 import { UIButton, UIDataTable } from "../ui";
 
+import { withGrade } from "../../lib/grades";
 import { translate } from "../../lib/i18n";
 export function SubjectsPanel() {
   const skills = useInstalledSkills();
@@ -166,7 +167,7 @@ export function SubjectsPanel() {
           { key: "select", header: "Select", render: (skill) => <input type="checkbox" aria-label={translate("admin.subjectsPanel.selectValue", { value: skillTitle(skill.name, skill) })} checked={selected.has(skill.id)} onChange={(event) => setSelected((prev) => {
             const next = new Set(prev); if (event.target.checked) next.add(skill.id); else next.delete(skill.id); return next;
           })} /> },
-          { key: "skill", header: "Skill", render: (skill) => skillTitle(skill.name, skill) },
+          { key: "skill", header: "Skill", render: (skill) => withGrade(translate, skillTitle(skill.name, skill), getSkill(skill.id)?.manifest.grade) },
           { key: "age", header: "Ages", render: (skill) => getSkill(skill.id)?.manifest.audience.ages.join("–") ?? "—" },
           { key: "status", header: "Status", render: (skill) => SkillRegistryAPI.get(skill.id)?.status ?? getSkill(skill.id)?.manifest.status ?? "—" },
           { key: "subject", header: "Subject", render: (skill) => <select aria-label={translate("admin.subjectsPanel.subjectForValue", { value: skillTitle(skill.name, skill) })}

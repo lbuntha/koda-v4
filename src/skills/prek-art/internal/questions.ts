@@ -7,7 +7,7 @@ import {
 } from "../../kit/early/art";
 
 /*
- * Every question of Art for Little Ones, made fresh each time: which colours,
+ * Every question of First Art, made fresh each time: which colours,
  * which picture, how much of it is left to do. Nothing here draws or speaks.
  */
 

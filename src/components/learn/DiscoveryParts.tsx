@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { Play } from "lucide-react";
 import type { LearningGrade } from "../../curriculum";
 import { tally } from "../../lib/gradeCourse";
+import { gradeName } from "../../lib/grades";
+import { useT } from "../../lib/i18n";
 import type { SkillCatalogEntry } from "../../lib/skillCatalog";
 import { UISkillThumbnail } from "../ui/UISkillThumbnail";
 import { Counts } from "./GradeDiscovery";
@@ -46,7 +48,8 @@ export function NextCard({ picture, title, label, onOpen }: { picture: ReactNode
 }
 
 /** Skills as pictures with a name and how much is inside. */
-export function SkillPictures({ skills, young, completed, onOpen }: { skills: readonly SkillCatalogEntry[]; young: boolean; completed: Record<number, number>; onOpen(skillId: string): void }) {
+export function SkillPictures({ skills, young, completed, showGrade = false, onOpen }: { /** For a list that mixes grades. */ showGrade?: boolean; skills: readonly SkillCatalogEntry[]; young: boolean; completed: Record<number, number>; onOpen(skillId: string): void }) {
+  const { t } = useT();
   return (
     <div className="@container">
       <ul className={`grid grid-cols-2 gap-3 @lg:grid-cols-3 @lg:gap-4 @3xl:grid-cols-4 ${young ? "" : "@5xl:grid-cols-5"}`}>
@@ -62,6 +65,7 @@ export function SkillPictures({ skills, young, completed, onOpen }: { skills: re
               </span>
               <span className="px-1">
                 <span className={`block font-bold leading-tight text-ink ${young ? "text-base sm:text-lg" : "text-sm sm:text-base"}`}>{skill.name}</span>
+                {showGrade && skill.grade !== undefined && <span className="mt-0.5 block text-xs font-bold text-muted">{gradeName(t, skill.grade)}</span>}
                 <Counts of={tally(skill.lessons, completed)} className="mt-0.5 !text-xs !font-medium text-muted" />
               </span>
               {skill.completedLessons > 0 && (

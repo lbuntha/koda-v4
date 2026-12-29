@@ -34,7 +34,7 @@ export const Hop: React.FC<ActivityProps<Params>> = ({ params, level, koda, onCo
 
   const path = times(steps + 1, (i) => i) as number[];
   return (
-    <EarlyRoundView koda={koda} lesson={lesson} fallbackTitle="Kindergarten Math" early={early} totalQuestions={total}
+    <EarlyRoundView koda={koda} lesson={lesson} fallbackTitle="Math Builders" early={early} totalQuestions={total}
       prompt={sentence()} watching={spoken.watch} move={{ from: `stone-${steps}` }}>
       <div className="mx-auto flex w-full max-w-md flex-col items-center gap-5 py-4">
         <span className="rounded-3xl bg-violet-50 p-2 dark:bg-violet-950/40"><Numeral value={String(target)} size={96} /></span>

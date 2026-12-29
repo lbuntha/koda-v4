@@ -150,7 +150,7 @@ export function Science({ koda, params, level, lesson, onComplete }: ActivityPro
       lesson={lesson}
       totalQuestions={round.total}
       compactPrompt={compact}
-      fallbackTitle="Kindergarten Science"
+      fallbackTitle="Science Explorers"
       prompt={prompt(q, step)}
       watching={promptFor(q)}
       move={move}

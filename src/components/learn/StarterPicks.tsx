@@ -15,6 +15,7 @@ import React, { useState } from "react";
 import { Play, Sparkles } from "lucide-react";
 import type { SkillCatalogEntry } from "../../lib/skillCatalog";
 import { themeSystem } from "../../lib/themeSystem";
+import { withGrade } from "../../lib/grades";
 import { useT } from "../../lib/i18n";
 import { playSound } from "../../utils/audio";
 import { UISkillThumbnail } from "../ui";
@@ -112,7 +113,9 @@ export const StarterPicks: React.FC<StarterPicksProps> = ({
                     </span>
                   )}
                   <span className="truncate text-base font-black leading-tight text-ink @2xl:text-lg">{skill.name}</span>
-                  {skill.subjectName && <span className="text-xs font-bold text-muted">{skill.subjectName}</span>}
+                  {(skill.subjectName || skill.grade !== undefined) && (
+                    <span className="text-xs font-bold text-muted">{withGrade(t, skill.subjectName ?? "", skill.grade)}</span>
+                  )}
                   {skill.tagline && (
                     <span className="mt-0.5 hidden text-sm leading-snug text-muted @2xl:line-clamp-2">
                       {skill.tagline}

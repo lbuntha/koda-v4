@@ -202,7 +202,7 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
   }
 
   const back = pickPlace && <DiscoveryBack label={t("nav.game")} onClick={go(() => pickPlace("all"))} />;
-  const pictures = (list: typeof skills) => <SkillPictures skills={learnOrder(list)} young={young} completed={completedLevels} onOpen={open} />;
+  const pictures = (list: typeof skills) => <SkillPictures skills={learnOrder(list)} young={young} completed={completedLevels} showGrade={grade === null} onOpen={open} />;
 
   /* Every game, in one place. */
   const gameTiles = tiles.filter((tile) => tile.id.startsWith("game:"));
