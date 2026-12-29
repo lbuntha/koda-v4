@@ -1,6 +1,9 @@
 import type { Interest } from "../../../lib/interests";
-import { growing, type Mixer } from "../../kit/early";
-import { preferInterests, type Pace, type RoundQuestion } from "../../kit";
+import { growing, type Line, type Mixer } from "../../kit/early";
+import type * as Early from "../../kit/early";
+import { preferInterests, type Pace } from "../../kit";
+
+export { givenAs, nextId, type Line } from "../../kit/early";
 
 /* What questions are made of: the things, the pictures of them, and the words for them. */
 
@@ -105,9 +108,6 @@ export type Art =
   /** `turn` moves the food round the plate, so only the number can match. */
   | { kind: "plate"; food: PlateFood; count: number; turn: number };
 
-/** A sentence from `locales/`; `words` are keys too, so each language uses its own. */
-export interface Line { key: string; words?: Record<string, string> }
-
 export interface EarlySetup {
   /** Fewest and most pictures (or pieces) on screen. */
   countRange?: [number, number];
@@ -125,9 +125,6 @@ export const range = (setup: EarlySetup, least = 2): [number, number] => {
   return [low, Math.min(4, Math.max(low, Math.round(b)))];
 };
 
-let made = 0;
-export const nextId = (kind: string) => `${kind}-${(made += 1)}`;
-
 export const pickThing = (mix: Mixer, key: string, from: readonly Thing[]): Thing => {
   const liked = preferInterests(info.filter((t) => from.includes(t.id)), (t) => t.interests, { random: mix.random, skillId: "prek-math" });
   return mix.pick(key, liked.map((t) => t.id));
@@ -135,23 +132,12 @@ export const pickThing = (mix: Mixer, key: string, from: readonly Thing[]): Thin
 export const except = <T>(all: readonly T[], one: T): T[] => all.filter((x) => x !== one);
 export const thingLine = (key: string, thing: Thing): Line => ({ key, words: { thing: `things.${thing}` } });
 
-/** What a choice is, for the learning log: the label and its words, so "big dog" is not "small dog". */
-export const givenAs = (label: Line): string => [label.key, ...Object.values(label.words ?? {})].join(" ");
 /** True once a round is under way or going well: time for closer pairs. */
 export const closer = (index: number, pace: Pace) => pace > 0 || (pace === 0 && index > 2);
 
-export interface Choice { id: string; label: Line; given: string; art: Art; right: boolean }
-export interface TapQuestion extends RoundQuestion {
-  line: Line;
-  /** The picture to match, above the choices. */
-  model?: { label: Line; art: Art };
-  /** The place is the question: keep them in this order, on one line. */
-  inOrder?: boolean;
-  choices: Choice[];
-}
-
-export type TapDraft = Pick<TapQuestion, "line" | "model"> & { /** The labels of the choices, left to right, when the place is the question. */ inOrder?: readonly string[];  right: Tapped[]; others: Tapped[] };
-export type Tapped = Pick<Choice, "label" | "art">;
+export type TapQuestion = Early.TapQuestion<Art>;
+export type TapDraft = Early.TapDraft<Art>;
+export type Tapped = Early.Tapped<Art>;
 
 export const thing = (id: Pic): Tapped => ({ label: { key: `things.${id}` }, art: { kind: "thing", thing: id } });
 export const tile = (shape: Shape, paint: Paint): Tapped => ({ label: { key: "tile", words: { colour: `colours.${paint}`, shape: `shapeNames.${shape}` } }, art: { kind: "tile", shape, paint } });

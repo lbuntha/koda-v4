@@ -1,43 +1,31 @@
 import React from "react";
 import { motion } from "motion/react";
 import { SPRING } from "../../kit";
+import { Picture, SquarePicture } from "../../kit/early/Picture";
 import { ALIKE, type Art, type Bin, type Paint, type Pic, type Shape, type Spot } from "./questions";
 
-/*
- * 3D models rendered once to small pictures (`scripts/prek-pictures`), so a
- * cheap phone moves an image, not a scene.
- */
-const files = import.meta.glob<string>("../pictures/*.webp", { query: "?url", import: "default", eager: true });
-const picture = (name: string): string => files[`../pictures/prek-${name}.webp`];
-
 /** One of this skill's things. The button around it carries the name. */
-export const ThingArt: React.FC<{ id: Pic; size?: number | string }> = ({ id, size = 96 }) => (
-  <img src={picture(id)} alt="" draggable={false} decoding="sync" className="pointer-events-none block select-none object-contain" style={{ width: size, height: size }} data-picture={id} />
-);
-
-const Img: React.FC<{ name: string; className?: string; style?: React.CSSProperties }> = ({ name, className = "", style }) => (
-  <img src={picture(name)} alt="" draggable={false} decoding="sync" className={`pointer-events-none select-none ${className}`} style={style} data-picture={name} />
-);
+export const ThingArt: React.FC<{ id: Pic; size?: number | string }> = ({ id, size }) => <SquarePicture name={id} size={size} />;
 
 /** One half of the open toy box; things stand between the two. */
 export const BoxArt: React.FC<{ half: "back" | "front"; className?: string }> = ({ half, className = "" }) => (
-  <Img name={`box-${half}`} className={`absolute inset-0 h-full w-full ${className}`} />
+  <Picture name={`box-${half}`} className={`absolute inset-0 h-full w-full ${className}`} />
 );
 
 /** A piece of furniture, filling its frame. */
 export const FurnitureArt: React.FC<{ name: "table" | "shelf" | "plate"; className?: string }> = ({ name, className = "" }) => (
-  <Img name={name} className={`absolute object-contain ${className}`} />
+  <Picture name={name} className={`absolute object-contain ${className}`} />
 );
 
 /** The box a sorted piece goes into: a hole of its shape, its colour, or the thing itself. */
 export const BinArt: React.FC<{ look: Bin["look"] }> = ({ look }) => {
-  if (look.kind === "box") return <Img name={`bin-${look.paint}`} className={`absolute inset-x-0 bottom-0 mx-auto ${look.size === "big" ? "w-full" : "w-[58%]"}`} />;
+  if (look.kind === "box") return <Picture name={`bin-${look.paint}`} className={`absolute inset-x-0 bottom-0 mx-auto ${look.size === "big" ? "w-full" : "w-[58%]"}`} />;
   if (look.kind === "stack") return (
-    <span className="absolute inset-0 rounded-3xl border-4 border-line bg-surface"><Img name={`stack-${look.n}`} className="absolute inset-x-0 bottom-[4%] mx-auto h-[66%]" /></span>
+    <span className="absolute inset-0 rounded-3xl border-4 border-line bg-surface"><Picture name={`stack-${look.n}`} className="absolute inset-x-0 bottom-[4%] mx-auto h-[66%]" /></span>
   );
   if (look.kind === "shadow") return (
     <span className="absolute inset-0 grid place-items-center rounded-3xl border-4 border-line bg-surface">
-      <Img name={look.thing} className="opacity-20 brightness-0 dark:invert" style={{ width: look.px, height: look.px }} />
+      <Picture name={look.thing} className="opacity-20 brightness-0 dark:invert" style={{ width: look.px, height: look.px }} />
     </span>
   );
   if (look.kind === "pair") return (
@@ -47,14 +35,14 @@ export const BinArt: React.FC<{ look: Bin["look"] }> = ({ look }) => {
   );
   if (look.kind === "sky") return (
     <span className={`absolute inset-0 overflow-hidden rounded-3xl border-4 border-line ${look.time === "day" ? "bg-gradient-to-b from-sky-300 to-sky-100" : "bg-gradient-to-b from-indigo-950 to-indigo-700"}`}>
-      <Img name={look.time === "day" ? "sun" : "moon"} className="absolute inset-x-0 top-[8%] mx-auto h-[46%] object-contain" />
+      <Picture name={look.time === "day" ? "sun" : "moon"} className="absolute inset-x-0 top-[8%] mx-auto h-[46%] object-contain" />
     </span>
   );
   return look.kind === "thing" ? (
     <span className="absolute inset-0 rounded-3xl border-4 border-line bg-surface">
-      <Img name={look.thing} className="absolute inset-x-0 top-[6%] mx-auto h-[58%] w-[80%] object-contain" />
+      <Picture name={look.thing} className="absolute inset-x-0 top-[6%] mx-auto h-[58%] w-[80%] object-contain" />
     </span>
-  ) : <Img name={look.kind === "hole" ? `hole-${look.shape}` : `bin-${look.paint}`} className="absolute inset-0 h-full w-full" />;
+  ) : <Picture name={look.kind === "hole" ? `hole-${look.shape}` : `bin-${look.paint}`} className="absolute inset-0 h-full w-full" />;
 };
 
 /** Where the thing is in each little scene, in percent of a square. */
@@ -79,19 +67,19 @@ const SceneArt: React.FC<{ spot: Spot; thing: Pic }> = ({ spot, thing }) => {
   return (
     <span className={`relative block h-full w-full ${set === "table" || set === "box" ? "-translate-y-[9%]" : ""}`} data-scene={spot}>
       {set === "table"
-        ? <Img name="table" className="absolute" style={{ left: "2%", bottom: "6%", width: "67%" }} />
-        : set === "box" ? <Img name="box-back" className="absolute" style={box} />
-          : set === "cloud" ? <Img name="cloud" className="absolute" style={{ left: "17%", bottom: "16%", width: "66%" }} /> : null}
-      {set === "gift" && <Img name="gift" className="absolute" style={{ left: "19%", bottom: "10%", width: "62%", zIndex: hidden ? 1 : 0 }} />}
-      <Img name={thing} className="absolute object-contain object-bottom" style={inside} />
-      {set === "box" && <Img name="box-front" className="absolute" style={{ ...box, zIndex: 1 }} />}
+        ? <Picture name="table" className="absolute" style={{ left: "2%", bottom: "6%", width: "67%" }} />
+        : set === "box" ? <Picture name="box-back" className="absolute" style={box} />
+          : set === "cloud" ? <Picture name="cloud" className="absolute" style={{ left: "17%", bottom: "16%", width: "66%" }} /> : null}
+      {set === "gift" && <Picture name="gift" className="absolute" style={{ left: "19%", bottom: "10%", width: "62%", zIndex: hidden ? 1 : 0 }} />}
+      <Picture name={thing} className="absolute object-contain object-bottom" style={inside} />
+      {set === "box" && <Picture name="box-front" className="absolute" style={{ ...box, zIndex: 1 }} />}
     </span>
   );
 };
 
 /** A thick wooden tile, seen from the front so a circle stays a circle, not a ball. */
 export const ShapeArt: React.FC<{ shape: Shape; paint: Paint; size: number | string }> = ({ shape, paint, size }) => (
-  <Img name={`${shape}-${paint}`} className="block object-contain" style={{ width: size, height: size }} />
+  <Picture name={`${shape}-${paint}`} className="block object-contain" style={{ width: size, height: size }} />
 );
 
 /** Things that come in one picture are drawn smaller; long and tall ones have a picture for each size. */
@@ -99,19 +87,19 @@ const SCALE = { small: "42%", middle: "68%", big: "100%" } as const;
 const SizedArt: React.FC<{ art: Extract<Art, { kind: "sized" }>; size: number | string }> = ({ art, size }) => (
   <span className="grid place-items-center" style={{ width: size, height: size }} data-size={art.size}>
     {art.by === "size" || art.by === "holds"
-      ? <Img name={art.thing} className="object-contain" style={{ width: SCALE[art.size], height: SCALE[art.size] }} />
-      : <Img name={`${art.thing}-${art.size}`} className="h-full w-full object-contain" />}
+      ? <Picture name={art.thing} className="object-contain" style={{ width: SCALE[art.size], height: SCALE[art.size] }} />
+      : <Picture name={`${art.thing}-${art.size}`} className="h-full w-full object-contain" />}
   </span>
 );
 
 /** Food in a ring on a plate. Every piece is the same size, so more food really looks like more. */
 const PlateArt: React.FC<{ art: Extract<Art, { kind: "plate" }> }> = ({ art: { food, count, turn } }) => (
   <span className="relative block h-full w-full" data-count={count}>
-    <Img name="plate" className="absolute inset-[3%] h-[94%] w-[94%] object-contain" />
+    <Picture name="plate" className="absolute inset-[3%] h-[94%] w-[94%] object-contain" />
     {Array.from({ length: count }, (_, i) => {
       const angle = ((turn + (i * 360) / count - 90) * Math.PI) / 180;
       const away = count === 1 ? 0 : 23;
-      return <Img key={i} name={food} className="absolute h-[27%] w-[27%] object-contain" style={{ left: `${36.5 + Math.cos(angle) * away}%`, top: `${36.5 + Math.sin(angle) * away}%` }} />;
+      return <Picture key={i} name={food} className="absolute h-[27%] w-[27%] object-contain" style={{ left: `${36.5 + Math.cos(angle) * away}%`, top: `${36.5 + Math.sin(angle) * away}%` }} />;
     })}
   </span>
 );
@@ -123,9 +111,9 @@ export const isWide = (art: Art): boolean => WIDE.has(art.kind);
 /** Ten places, some with a counter in them. */
 const Tray: React.FC<{ n: number; className?: string }> = ({ n, className = "" }) => (
   <span className={`relative block aspect-[480/210] ${className}`} data-count={n}>
-    <Img name="tray" className="absolute inset-0 h-full w-full" />
+    <Picture name="tray" className="absolute inset-0 h-full w-full" />
     <span className="absolute inset-x-[4.5%] inset-y-[8%] grid grid-cols-5 grid-rows-2">
-      {Array.from({ length: n }, (_, i) => <span key={i} className="grid min-h-0 place-items-center"><Img name="counter" className="w-[64%]" /></span>)}
+      {Array.from({ length: n }, (_, i) => <span key={i} className="grid min-h-0 place-items-center"><Picture name="counter" className="w-[64%]" /></span>)}
     </span>
   </span>
 );
@@ -160,7 +148,7 @@ const SumArt: React.FC<{ art: Extract<Art, { kind: "sum" }>; done: boolean }> = 
 export const WideArt: React.FC<{ art: Art; answer?: Art }> = ({ art, answer }) => {
   if (art.kind === "group") return (
     <span className="flex w-full flex-wrap justify-center gap-y-1" data-count={art.count}>
-      {Array.from({ length: art.count }, (_, i) => <span key={i} className="grid w-1/5 place-items-center"><Img name={art.food} className="w-[82%]" /></span>)}
+      {Array.from({ length: art.count }, (_, i) => <span key={i} className="grid w-1/5 place-items-center"><Picture name={art.food} className="w-[82%]" /></span>)}
     </span>
   );
   if (art.kind === "trays") return (
@@ -171,15 +159,15 @@ export const WideArt: React.FC<{ art: Art; answer?: Art }> = ({ art, answer }) =
   );
   if (art.kind === "friends") return (
     <span className="flex w-full items-end justify-center gap-1">
-      {art.door && <Img name="door" className="w-[17%] self-end" />}
-      {art.items.map((id) => <Img key={id} name={id} className={`min-w-0 ${art.door ? "w-[15%]" : "w-[21%]"}`} />)}
+      {art.door && <Picture name="door" className="w-[17%] self-end" />}
+      {art.items.map((id) => <Picture key={id} name={id} className={`min-w-0 ${art.door ? "w-[15%]" : "w-[21%]"}`} />)}
     </span>
   );
   if (art.kind === "seesaw") return (
     <span className="relative block aspect-[560/300] w-full">
-      <Img name="seesaw" className="absolute inset-x-0 bottom-0 w-full" />
-      <Img name={art.down} className="absolute bottom-[24%] left-[2%] h-[46%] w-[28%] object-contain object-bottom" />
-      <Img name={art.up} className="absolute bottom-[54%] right-[3%] h-[42%] w-[24%] object-contain object-bottom" />
+      <Picture name="seesaw" className="absolute inset-x-0 bottom-0 w-full" />
+      <Picture name={art.down} className="absolute bottom-[24%] left-[2%] h-[46%] w-[28%] object-contain object-bottom" />
+      <Picture name={art.up} className="absolute bottom-[54%] right-[3%] h-[42%] w-[24%] object-contain object-bottom" />
     </span>
   );
   if (art.kind === "sum") return <SumArt art={art} done={Boolean(answer)} />;
@@ -196,13 +184,13 @@ export const WideArt: React.FC<{ art: Art; answer?: Art }> = ({ art, answer }) =
 export const AnyArt: React.FC<{ art: Art; size: number | string }> = ({ art, size }) => {
   if (art.kind === "tile") return <ShapeArt shape={art.shape} paint={art.paint} size={size} />;
   if (art.kind === "thing") return <ThingArt id={art.thing} size={size} />;
-  if (art.kind === "alike") return <Img name={ALIKE[art.shape]} className="block object-contain" style={{ width: size, height: size }} />;
+  if (art.kind === "alike") return <Picture name={ALIKE[art.shape]} className="block object-contain" style={{ width: size, height: size }} />;
   if (art.kind === "sized") return <SizedArt art={art} size={size} />;
-  if (art.kind === "picture") return <Img name={art.name} className="block object-contain" style={{ width: size, height: size }} />;
+  if (art.kind === "picture") return <Picture name={art.name} className="block object-contain" style={{ width: size, height: size }} />;
   if (art.kind === "dots") return (
-    <span className="flex flex-col items-center justify-center gap-[6%]" style={{ width: size, height: size }}><Img name={`number-${art.n}`} className="h-[50%] min-h-0" /><Tray n={art.n} className="w-full" /></span>
+    <span className="flex flex-col items-center justify-center gap-[6%]" style={{ width: size, height: size }}><Picture name={`number-${art.n}`} className="h-[50%] min-h-0" /><Tray n={art.n} className="w-full" /></span>
   );
-  if (art.kind === "number") return <Img name={`number-${art.n}`} className="block object-contain" style={{ width: size, height: size }} />;
+  if (art.kind === "number") return <Picture name={`number-${art.n}`} className="block object-contain" style={{ width: size, height: size }} />;
   if (isWide(art)) return <WideArt art={art} />;
   if (art.kind === "plate") return <PlateArt art={art} />;
   if (art.kind !== "scene") return null;

@@ -2,6 +2,7 @@ import { act, fireEvent } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { describeActivitySmoke, describeSkillContract, describeSkillLocales, renderActivity } from "../kit/testing";
 import { createFlights, createMixer, growing, placeAt } from "../kit/early";
+import { PICTURES } from "../kit/early/Picture";
 import { skill } from ".";
 import { KINDS, STORIES, TIMES, giveQuestion, ALIKE, COMPARED, PAINTS, PLATE_FOODS, SETS, SHAPES, SIZES, THINGS, placeQuestion, sortQuestion, tapQuestion, type Art, type EarlySetup } from "./internal/questions";
 import { MORE_TAPS } from "./internal/moreTaps";
@@ -372,6 +373,6 @@ it("a picture glides from where it was let go, but never from an old spot", () =
 });
 
 it("has a picture for every thing it can name", () => {
-  const drawn = Object.keys(import.meta.glob("./pictures/*.webp")).map((path) => path.split("/").pop()!.replace(/^prek-|\.webp$/g, ""));
+  const drawn = [...PICTURES];
   expect(drawn).toEqual(expect.arrayContaining([...THINGS.map((t) => t.id), ...STORIES.flat(), ...Object.values(TIMES).flat(), ...Object.values(KINDS).flat(), ...rounds.map((n) => `number-${n + 7}`), ...PLATE_FOODS, ...[...COMPARED.length, ...COMPARED.height].flatMap((t) => SIZES.map((s) => `${t}-${s}`)), "box-back", "box-front", "table", "shelf", ...Object.values(ALIKE), ...PAINTS.map((p) => `bin-${p}`), ...SHAPES.flatMap((s) => [`hole-${s}`, ...PAINTS.map((p) => `${s}-${p}`)])]));
 });

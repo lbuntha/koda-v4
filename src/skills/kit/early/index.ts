@@ -5,3 +5,6 @@ export { Landed, createFlights } from "./flight";
 export { DragPiece, placeAt, type DragPieceProps } from "./DragPiece";
 export { useEarlyRound, type EarlyRound, type EarlyRoundOptions, type DemoStep } from "./useEarlyRound";
 export { EarlyRoundView, type EarlyRoundViewProps } from "./EarlyRoundView";
+export * from "./questions";
+export { TapRound, type EarlyBoardProps, type TapRoundProps } from "./TapRound";
+export { SortRound, type SortRoundProps } from "./SortRound";

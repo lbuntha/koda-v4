@@ -1,8 +1,9 @@
-import { createMixer, growing, type Mixer } from "../../kit/early";
+import { createMixer, growing, sortFrom, tapFrom, type Mixer } from "../../kit/early";
+import type * as Early from "../../kit/early";
 import { modeAt, type Pace, type RoundQuestion } from "../../kit";
 import {
   ALIKE, COMPARED, EVERY_THINGS, KINDS, BOX_THINGS, PAINTS, PLATE_FOODS, PUT_THINGS, SHAPES, SIZES, SPOTS, STORIES, THINGS, TIMES,
-  askNumber, closer, compare, digit, except, givenAs, nextId, pickThing, plate, range, solid, thing, thingLine, tile, upTo, where,
+  askNumber, closer, compare, digit, except, nextId, pickThing, plate, range, solid, thing, thingLine, tile, upTo, where,
   type Art, type EarlySetup, type Kind, type Line, type Paint, type Pic, type PlateFood, type Shape, type Size, type Solid, type TapDraft, type Tapped, type TapQuestion, type Thing,
 } from "./base";
 import { MORE_LEAST, MORE_MOST, MORE_TAPS } from "./moreTaps";
@@ -161,19 +162,16 @@ export function tapQuestion(setup: EarlySetup, index: number, pace: Pace = 0, mi
   const asked = modeAt(setup, index, "same");
   const mode: TapMode = asked in TAPS ? asked as TapMode : "same";
   const count = Math.min(MOST[mode] ?? 4, growing(range(setup, LEAST[mode]), index, pace));
-  const { line, model, inOrder, right, others }: TapDraft = TAPS[mode](mix, count, pace, index, setup.numbers ?? [1, 5]);
-  const all = [...right.map((c) => ({ ...c, right: true })), ...others.map((c) => ({ ...c, right: false }))];
-  const choices = (inOrder ? mix.shuffle(all).sort((a, b) => inOrder.indexOf(a.label.key) - inOrder.indexOf(b.label.key)) : mix.shuffle(all))
-    .map((c, i) => ({ ...c, given: givenAs(c.label), id: `choice-${i}` }));
-  return { id: nextId(mode), taskKind: `tap_${mode}`, expected: right.map((c) => givenAs(c.label)).join(","), itemCount: choices.length, line, model, inOrder: Boolean(inOrder), choices };
+  return tapFrom(mode, TAPS[mode](mix, count, pace, index, setup.numbers ?? [1, 5]), mix);
 }
 
 /* ---------- sort ---------- */
 
-/** `landed`: how big it is once in its box, when that is not the usual small copy. */
-export interface Piece { art: Art; label: Line; bin: string; size: number; landed?: number }
-export interface Bin { id: string; label: Line; look: { kind: "hole"; shape: Shape } | { kind: "colour"; paint: Paint } | { kind: "thing"; thing: Thing } | { kind: "box"; size: "big" | "small"; paint: Paint } | { kind: "pair"; things: readonly [Art, Art] } | { kind: "stack"; n: number } | { kind: "sky"; time: keyof typeof TIMES } | { kind: "shadow"; thing: Thing; px: number } }
-export interface SortQuestion extends RoundQuestion { line: Line; bins: Bin[]; pieces: Piece[] }
+type Look = { kind: "hole"; shape: Shape } | { kind: "colour"; paint: Paint } | { kind: "thing"; thing: Thing } | { kind: "box"; size: "big" | "small"; paint: Paint } | { kind: "pair"; things: readonly [Art, Art] } | { kind: "stack"; n: number } | { kind: "sky"; time: keyof typeof TIMES } | { kind: "shadow"; thing: Thing; px: number };
+export type Piece = Early.Piece<Art>;
+export type Bin = Early.Bin<Look>;
+export type SortQuestion = Early.SortQuestion<Art, Look>;
+type SortDraft = Early.SortDraft<Art, Look>;
 
 const someSize = (mix: Mixer) => 88 + Math.floor(mix.random() * 4) * 12;
 
@@ -259,9 +257,6 @@ const SORTS = {
 export type SortMode = keyof typeof SORTS;
 const pictured = (bin: string, pic: Pic): Piece => ({ bin, size: 100, label: { key: `things.${pic}` }, art: { kind: "thing", thing: pic } });
 
-/** `once`: exactly one piece for each box. */
-interface SortDraft { line: Line; bins: Bin[]; once?: boolean; piece(bin: string): Piece }
-
 function shapeSort(mix: Mixer, shapes: readonly Shape[]): SortDraft {
   const paints = mix.shuffle(PAINTS);
   let used = 0;
@@ -275,11 +270,7 @@ function shapeSort(mix: Mixer, shapes: readonly Shape[]): SortDraft {
 export function sortQuestion(setup: EarlySetup, index: number, pace: Pace = 0, mix: Mixer = mixers.sort): SortQuestion {
   const asked = modeAt(setup, index, "shape");
   const mode: SortMode = asked in SORTS ? asked as SortMode : "shape";
-  const { line, bins, piece, once }: SortDraft = SORTS[mode](mix);
-  const count = once ? bins.length : Math.max(bins.length, growing(range(setup), index, pace));
-  // One for each box first, so none stays empty; then mixed up.
-  const order = mix.shuffle([...bins.map((b) => b.id), ...Array.from({ length: count - bins.length }, () => bins[Math.floor(mix.random() * bins.length)].id)]);
-  return { id: nextId("sort"), taskKind: `sort_${mode}`, expected: order.join(","), itemCount: count, line, bins, pieces: order.map(piece) };
+  return sortFrom(mode, SORTS[mode](mix), growing(range(setup), index, pace), mix);
 }
 
 /* ---------- place ---------- */

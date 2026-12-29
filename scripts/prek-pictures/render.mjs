@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { buildSync } from "esbuild";
 
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const OUT = "src/skills/prek-math/pictures";
+const OUT = "src/skills/kit/early/pictures";
 const COVER = "public/skills/prek-math";
 const work = mkdtempSync(join(tmpdir(), "prek-"));
 try {
