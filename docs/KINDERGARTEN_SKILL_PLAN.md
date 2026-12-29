@@ -13,9 +13,9 @@ Updated 29 December 2026. 157 of 219 teaching lessons and 26 of 36 practices are
 | Subject | Teaching lessons | Practices | Status |
 |---|---|---|---|
 | Math | 63 of 63 | 10 of 10 | **Built.** On the live site as a draft (v0.3.0) |
-| Social Studies | 47 of 47 | 8 of 8 | **Built and reviewed.** Draft (v0.1.0), pushed for release in 4ad7b50a |
-| English Language Arts | 0 of 62 | 0 of 10 | **Next**, starting with Build a word |
-| Science | 47 of 47 | 8 of 8 | **Built and reviewed.** Draft (v0.1.0) |
+| Social Studies | 47 of 47 | 8 of 8 | **Built and reviewed.** On the live site as a draft (v0.1.0) |
+| English Language Arts | 62 of 62 | 10 of 10 | **Built.** Draft (v0.1.0), on this computer; not on the live site yet |
+| Science | 47 of 47 | 8 of 8 | **Built and reviewed.** On the live site as a draft (v0.1.0) |
 
 Kindergarten is its own grade on the live site, between Pre-K and Grade 1.
 
@@ -24,7 +24,8 @@ Kindergarten is its own grade on the live site, between Pre-K and Grade 1.
 | Who | Task |
 |---|---|
 | Owner | Try each subject with a child and note what was unclear |
-| Owner | In Admin → Subjects on the live site, put Kindergarten Math under Math, and Kindergarten Social Studies under Social Studies (add that subject if it is missing) |
+| Owner | In Admin → Subjects on the live site, put Kindergarten Math under Math, Kindergarten Social Studies under Social Studies, Kindergarten Science under Science and Kindergarten English under English (add any subject that is missing) |
+| Owner | Record every Kindergarten voice in the Studio on the server. Each skill lists its own lines there; until then Koda uses the automatic voice |
 | Owner | Check the Vann Molyvann question (Social Studies, Lesson 48). The Khmer New Year question is confirmed |
 | Owner | Record all the voices later: 118 lines for Math and 498 for Social Studies. Until then Koda uses the default voice of the device |
 | Claude | Fix what the child found unclear |
@@ -129,6 +130,8 @@ Offer short optional refreshers for returning learners. Do not require Pre-K com
 
 ### Kindergarten English Language Arts · kindergarten-english
 
+**Built 29 December 2026.** The [draft skill](../src/skills/kindergarten-english) has 62 lessons, ten five-question practices and 622 examples. There are four ways to play: choose a card, build with tiles, clap or tap the count, and put a thing where the sentence says. When a lesson asks the child to listen, the screen says “Build the word you hear” and does not print the word; with the sound off, the full sentence is written out. The 989 lines to record are in [lines.json](../src/skills/kindergarten-english/lines.json) and show in the Studio. No audio was made. Letter sounds are listed as “B, as in ball”, because an automatic voice cannot say a bare sound.
+
 | Unit | Teaching lessons, in order | What the 3D picture shows |
 |---|---|---|
 | E1 Alphabet detectives | Letter names · big and small partners ✋ · look-alike letters b d p q · alphabet order ✋ · vowels and consonants · where does a word end? | b and d turn around on the same stick, so the direction is what changes. |
@@ -209,10 +212,10 @@ Use world-wide examples with Cambodia among them. Show holidays and beliefs as t
 | 2 | Math M6–M7: put together, take apart | Built, live as a draft, 29 December 2026 |
 | 3 | Math M8–M10: shapes, patterns and graphs, everyday math | Built, live as a draft, 29 December 2026 |
 | – | Kindergarten as its own grade, between Pre-K and Grade 1 | Live, 29 December 2026 |
-| 4 | English E1–E5, starting with the Build a word board | Next |
-| 5 | Science S1–S4, starting with the rain test | Built and reviewed |
+| 4 | English E1–E5, starting with the Build a word board | Built, 29 December 2026 |
+| 5 | Science S1–S4, starting with the rain test | Built and reviewed, live as a draft |
 | 6 | Social Studies C1–C4, starting with the picture map | Built and reviewed, 29 December 2026 |
-| 7 | The remaining English, Science and Social Studies units | Social Studies C5–C8 built and reviewed. Science S5–S8 built and reviewed. English to do. |
+| 7 | The remaining English, Science and Social Studies units | Social Studies C5–C8 and Science S5–S8 live as drafts. English E6–E10 built, 29 December 2026 |
 
 After every step: the owner tries it with a child and then publishes. All the voices are recorded together later; new lessons use the device's default voice until then. Fix what was unclear before starting the next step.
 

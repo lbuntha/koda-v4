@@ -20,11 +20,13 @@ export const DEFAULT_SUBJECTS: SubjectCatalog = {
     { id: "thinking", name: "Thinking" },
     { id: "social-studies", name: "Social Studies", icon: "kit-globe", tone: "emerald" },
     { id: "science", name: "Science", icon: "kit-hint", tone: "cyan" },
+    { id: "english", name: "English", icon: "kit-letters", tone: "indigo" },
   ],
   assignments: {
     "prek-math": "math",
     "kindergarten-community": "social-studies",
     "kindergarten-science": "science",
+    "kindergarten-english": "english",
     "kindergarten-math": "math",
     counting: "math",
     addition: "math",

@@ -57,8 +57,9 @@ DEFAULT_SETTINGS: list[dict] = [
         "value": (
             '{"subjects":[{"id":"math","name":"Math"},{"id":"thinking","name":"Thinking"},'
             '{"id":"social-studies","name":"Social Studies","icon":"kit-globe","tone":"emerald"},'
-            '{"id":"science","name":"Science","icon":"kit-hint","tone":"cyan"}],'
-            '"assignments":{"kindergarten-science":"science","prek-math":"math","kindergarten-math":"math",'
+            '{"id":"science","name":"Science","icon":"kit-hint","tone":"cyan"},'
+            '{"id":"english","name":"English","icon":"kit-letters","tone":"indigo"}],'
+            '"assignments":{"kindergarten-english":"english","kindergarten-science":"science","prek-math":"math","kindergarten-math":"math",'
             '"kindergarten-community":"social-studies","counting":"math","addition":"math",'
             '"subtraction":"math","observation":"thinking","cube-play":"thinking"}}'
         ),

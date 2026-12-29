@@ -7,6 +7,7 @@
  * (src/skills/prek-math/internal/questions.ts) and its word in `locales/`.
  */
 import { science } from "./science.js";
+import { english } from "./english.js";
 import { community } from "./community.js";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -683,6 +684,13 @@ for (const [name, make] of Object.entries(science({ ...brushes, day, cast }))) {
   pictures[name] = name === "cover-science"
     ? shot(make(), 800, 400, new THREE.Box3(new THREE.Vector3(-4,-2,0), new THREE.Vector3(4,2,1)),
       [[0, "#95ccff"], [0.71, "#e6fbff"], [0.72, "#a1e4b6"], [1, "#60d1ac"]])
+    : shot(make(), 224, 224);
+}
+
+for (const [name, make] of Object.entries(english({ ...brushes, letterModel, cast }))) {
+  pictures[name] = name === "cover-english"
+    ? shot(make(), 800, 400, new THREE.Box3(new THREE.Vector3(-4, -2, 0), new THREE.Vector3(4, 2, 1)),
+      [[0, "#c9c3ff"], [0.71, "#f1efff"], [0.72, "#b9e8f5"], [1, "#8fd3ec"]])
     : shot(make(), 224, 224);
 }
 

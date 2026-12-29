@@ -22,6 +22,7 @@ const SKILL_IDS = [
   "kindergarten-math",
   "kindergarten-community",
   "kindergarten-science",
+  "kindergarten-english",
 ] as const;
 
 /*

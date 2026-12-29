@@ -1,0 +1,3142 @@
+{
+  "lessons": [
+    {
+      "id": "names",
+      "title": "Letter Names",
+      "concept": "Letter Names",
+      "conceptKey": "ke-names",
+      "requires": [],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 1,
+        "question": {
+          "mode": "names",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Alphabet Detectives",
+          "shortDesc": "Find the letter G.",
+          "targetObjective": "Say the letter as you tap it.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Say the letter as you tap it.",
+            "Tap your answer."
+          ],
+          "kidTip": "Say the letter as you tap it.",
+          "audioPrompt": "Find the letter G."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "Say the letter as you tap it. Play the same game with things around you.",
+      "trajectoryLevel": "ke-names",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "partners",
+      "title": "Big and Small Partners",
+      "concept": "Big and Small Partners",
+      "conceptKey": "ke-partners",
+      "requires": [
+        "ke-names"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 2,
+        "question": {
+          "mode": "partners",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Alphabet Detectives",
+          "shortDesc": "Which small letter goes with big B?",
+          "targetObjective": "The big letter and its small partner have the same name.",
+          "stepByStep": [
+            "Listen to the question.",
+            "The big letter and its small partner have the same name.",
+            "Tap your answer."
+          ],
+          "kidTip": "The big letter and its small partner have the same name.",
+          "audioPrompt": "Which small letter goes with big B?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "The big letter and its small partner have the same name. Play the same game with things around you.",
+      "trajectoryLevel": "ke-partners",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "alike",
+      "title": "Look-Alike Letters",
+      "concept": "Look-Alike Letters",
+      "conceptKey": "ke-alike",
+      "requires": [
+        "ke-partners"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 3,
+        "question": {
+          "mode": "alike",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Alphabet Detectives",
+          "shortDesc": "Find the small letter B.",
+          "targetObjective": "Look at which side the stick is on.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Look at which side the stick is on.",
+            "Tap your answer."
+          ],
+          "kidTip": "Look at which side the stick is on.",
+          "audioPrompt": "Find the small letter B."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "Look at which side the stick is on. Play the same game with things around you.",
+      "trajectoryLevel": "ke-alike",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "abc",
+      "title": "A B C Order",
+      "concept": "A B C Order",
+      "conceptKey": "ke-abc",
+      "requires": [
+        "ke-alike"
+      ],
+      "activity": "kindergarten-english/build",
+      "params": {
+        "level": 4,
+        "question": {
+          "mode": "abc",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Alphabet Detectives",
+          "shortDesc": "Put the letters in A B C order.",
+          "targetObjective": "Sing the alphabet and stop at the gap.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Sing the alphabet and stop at the gap.",
+            "Move each tile to its place."
+          ],
+          "kidTip": "Sing the alphabet and stop at the gap.",
+          "audioPrompt": "Put the letters in A B C order."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "Sing the alphabet and stop at the gap. Play the same game with things around you.",
+      "trajectoryLevel": "ke-abc",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "vowels",
+      "title": "Vowels and Not Vowels",
+      "concept": "Vowels and Not Vowels",
+      "conceptKey": "ke-vowels",
+      "requires": [
+        "ke-abc"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 5,
+        "question": {
+          "mode": "vowels",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Alphabet Detectives",
+          "shortDesc": "Which letter is a vowel?",
+          "targetObjective": "A, E, I, O and U are the vowels.",
+          "stepByStep": [
+            "Listen to the question.",
+            "A, E, I, O and U are the vowels.",
+            "Tap your answer."
+          ],
+          "kidTip": "A, E, I, O and U are the vowels.",
+          "audioPrompt": "Which letter is a vowel?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "A, E, I, O and U are the vowels. Play the same game with things around you.",
+      "trajectoryLevel": "ke-vowels",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "wordends",
+      "title": "Where Does a Word End?",
+      "concept": "Where Does a Word End?",
+      "conceptKey": "ke-wordends",
+      "requires": [
+        "ke-vowels"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 6,
+        "question": {
+          "mode": "wordends",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Alphabet Detectives",
+          "shortDesc": "How many words do you see?",
+          "targetObjective": "A space comes after each word.",
+          "stepByStep": [
+            "Listen to the question.",
+            "A space comes after each word.",
+            "Tap your answer."
+          ],
+          "kidTip": "A space comes after each word.",
+          "audioPrompt": "How many words do you see?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "A space comes after each word. Play the same game with things around you.",
+      "trajectoryLevel": "ke-wordends",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "practice-names",
+      "title": "Practice: Alphabet Detectives",
+      "concept": "Alphabet Detectives",
+      "conceptKey": "ke-names",
+      "requires": [
+        "ke-names",
+        "ke-partners",
+        "ke-alike",
+        "ke-abc",
+        "ke-vowels",
+        "ke-wordends"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 7,
+        "question": {
+          "practice": true,
+          "modes": [
+            "names",
+            "partners",
+            "alike",
+            "abc",
+            "vowels",
+            "wordends"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Alphabet Detectives",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Take your time and look at every card.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Take your time and look at every card.",
+            "Tap or move your answer."
+          ],
+          "kidTip": "Take your time and look at every card.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "Take your time and look at every card. Play the same game with things around you.",
+      "trajectoryLevel": "ke-names",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "rhyme",
+      "title": "Words That Rhyme",
+      "concept": "Words That Rhyme",
+      "conceptKey": "ke-rhyme",
+      "requires": [],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 8,
+        "question": {
+          "mode": "rhyme",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Listen Closely",
+          "shortDesc": "What rhymes with cat?",
+          "targetObjective": "Words that rhyme sound the same at the end.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Words that rhyme sound the same at the end.",
+            "Tap your answer."
+          ],
+          "kidTip": "Words that rhyme sound the same at the end.",
+          "audioPrompt": "What rhymes with cat?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-sound",
+      "iconName": "book-open",
+      "iconTone": "purple",
+      "pedagogyTip": "Words that rhyme sound the same at the end. Play the same game with things around you.",
+      "trajectoryLevel": "ke-rhyme",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "rhymeodd",
+      "title": "Which Does Not Rhyme?",
+      "concept": "Which Does Not Rhyme?",
+      "conceptKey": "ke-rhymeodd",
+      "requires": [
+        "ke-rhyme"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 9,
+        "question": {
+          "mode": "rhymeodd",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Listen Closely",
+          "shortDesc": "Cat, moon, hat. Which one does not rhyme?",
+          "targetObjective": "Say all three words out loud.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Say all three words out loud.",
+            "Tap your answer."
+          ],
+          "kidTip": "Say all three words out loud.",
+          "audioPrompt": "Cat, moon, hat. Which one does not rhyme?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-sound",
+      "iconName": "book-open",
+      "iconTone": "purple",
+      "pedagogyTip": "Say all three words out loud. Play the same game with things around you.",
+      "trajectoryLevel": "ke-rhymeodd",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "syllables",
+      "title": "Clap the Parts",
+      "concept": "Clap the Parts",
+      "conceptKey": "ke-syllables",
+      "requires": [
+        "ke-rhymeodd"
+      ],
+      "activity": "kindergarten-english/count",
+      "params": {
+        "level": 10,
+        "question": {
+          "mode": "syllables",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Listen Closely",
+          "shortDesc": "Say banana. Clap each part.",
+          "targetObjective": "Say the word slowly and clap each part.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Say the word slowly and clap each part.",
+            "Tap once for each one, then tap Done."
+          ],
+          "kidTip": "Say the word slowly and clap each part.",
+          "audioPrompt": "Say banana. Clap each part."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-sound",
+      "iconName": "book-open",
+      "iconTone": "purple",
+      "pedagogyTip": "Say the word slowly and clap each part. Play the same game with things around you.",
+      "trajectoryLevel": "ke-syllables",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "compound",
+      "title": "Two Words Make One",
+      "concept": "Two Words Make One",
+      "conceptKey": "ke-compound",
+      "requires": [
+        "ke-syllables"
+      ],
+      "activity": "kindergarten-english/build",
+      "params": {
+        "level": 11,
+        "question": {
+          "mode": "compound",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Listen Closely",
+          "shortDesc": "Make the word cupcake.",
+          "targetObjective": "Say the first word, then the second.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Say the first word, then the second.",
+            "Move each tile to its place."
+          ],
+          "kidTip": "Say the first word, then the second.",
+          "audioPrompt": "Make the word cupcake."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-sound",
+      "iconName": "book-open",
+      "iconTone": "purple",
+      "pedagogyTip": "Say the first word, then the second. Play the same game with things around you.",
+      "trajectoryLevel": "ke-compound",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "first",
+      "title": "Same First Sound",
+      "concept": "Same First Sound",
+      "conceptKey": "ke-first",
+      "requires": [
+        "ke-compound"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 12,
+        "question": {
+          "mode": "first",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Listen Closely",
+          "shortDesc": "What starts with the same sound as ball?",
+          "targetObjective": "Say the word and stretch the first sound.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Say the word and stretch the first sound.",
+            "Tap your answer."
+          ],
+          "kidTip": "Say the word and stretch the first sound.",
+          "audioPrompt": "What starts with the same sound as ball?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-sound",
+      "iconName": "book-open",
+      "iconTone": "purple",
+      "pedagogyTip": "Say the word and stretch the first sound. Play the same game with things around you.",
+      "trajectoryLevel": "ke-first",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "last",
+      "title": "Same Last Sound",
+      "concept": "Same Last Sound",
+      "conceptKey": "ke-last",
+      "requires": [
+        "ke-first"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 13,
+        "question": {
+          "mode": "last",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Listen Closely",
+          "shortDesc": "What ends with the same sound as cat?",
+          "targetObjective": "Say the word and listen to the end.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Say the word and listen to the end.",
+            "Tap your answer."
+          ],
+          "kidTip": "Say the word and listen to the end.",
+          "audioPrompt": "What ends with the same sound as cat?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-sound",
+      "iconName": "book-open",
+      "iconTone": "purple",
+      "pedagogyTip": "Say the word and listen to the end. Play the same game with things around you.",
+      "trajectoryLevel": "ke-last",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "practice-rhyme",
+      "title": "Practice: Listen Closely",
+      "concept": "Listen Closely",
+      "conceptKey": "ke-rhyme",
+      "requires": [
+        "ke-rhyme",
+        "ke-rhymeodd",
+        "ke-syllables",
+        "ke-compound",
+        "ke-first",
+        "ke-last"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 14,
+        "question": {
+          "practice": true,
+          "modes": [
+            "rhyme",
+            "rhymeodd",
+            "syllables",
+            "compound",
+            "first",
+            "last"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Listen Closely",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Take your time and look at every card.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Take your time and look at every card.",
+            "Tap or move your answer."
+          ],
+          "kidTip": "Take your time and look at every card.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-sound",
+      "iconName": "book-open",
+      "iconTone": "purple",
+      "pedagogyTip": "Take your time and look at every card. Play the same game with things around you.",
+      "trajectoryLevel": "ke-rhyme",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "sounds1",
+      "title": "First Sounds 1",
+      "concept": "First Sounds 1",
+      "conceptKey": "ke-sounds1",
+      "requires": [],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 15,
+        "question": {
+          "mode": "sounds1",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters Make Sounds",
+          "shortDesc": "Which letter makes the first sound in sun?",
+          "targetObjective": "Say the word. What does your mouth do first?",
+          "stepByStep": [
+            "Listen to the question.",
+            "Say the word. What does your mouth do first?",
+            "Tap your answer."
+          ],
+          "kidTip": "Say the word. What does your mouth do first?",
+          "audioPrompt": "Which letter makes the first sound in sun?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "cyan",
+      "pedagogyTip": "Say the word. What does your mouth do first? Play the same game with things around you.",
+      "trajectoryLevel": "ke-sounds1",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "sounds2",
+      "title": "First Sounds 2",
+      "concept": "First Sounds 2",
+      "conceptKey": "ke-sounds2",
+      "requires": [
+        "ke-sounds1"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 16,
+        "question": {
+          "mode": "sounds2",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters Make Sounds",
+          "shortDesc": "Which letter makes the first sound in dog?",
+          "targetObjective": "Say the word. What does your mouth do first?",
+          "stepByStep": [
+            "Listen to the question.",
+            "Say the word. What does your mouth do first?",
+            "Tap your answer."
+          ],
+          "kidTip": "Say the word. What does your mouth do first?",
+          "audioPrompt": "Which letter makes the first sound in dog?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "cyan",
+      "pedagogyTip": "Say the word. What does your mouth do first? Play the same game with things around you.",
+      "trajectoryLevel": "ke-sounds2",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "shortai",
+      "title": "Short A and I",
+      "concept": "Short A and I",
+      "conceptKey": "ke-shortai",
+      "requires": [
+        "ke-sounds2"
+      ],
+      "activity": "kindergarten-english/build",
+      "params": {
+        "level": 17,
+        "question": {
+          "mode": "shortai",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters Make Sounds",
+          "shortDesc": "Which letter goes in the middle of cat?",
+          "targetObjective": "Say the word and stretch the middle.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Say the word and stretch the middle.",
+            "Move each tile to its place."
+          ],
+          "kidTip": "Say the word and stretch the middle.",
+          "audioPrompt": "Which letter goes in the middle of cat?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "cyan",
+      "pedagogyTip": "Say the word and stretch the middle. Play the same game with things around you.",
+      "trajectoryLevel": "ke-shortai",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "shortou",
+      "title": "Short O and U",
+      "concept": "Short O and U",
+      "conceptKey": "ke-shortou",
+      "requires": [
+        "ke-shortai"
+      ],
+      "activity": "kindergarten-english/build",
+      "params": {
+        "level": 18,
+        "question": {
+          "mode": "shortou",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters Make Sounds",
+          "shortDesc": "Which letter goes in the middle of dog?",
+          "targetObjective": "Say the word and stretch the middle.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Say the word and stretch the middle.",
+            "Move each tile to its place."
+          ],
+          "kidTip": "Say the word and stretch the middle.",
+          "audioPrompt": "Which letter goes in the middle of dog?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "cyan",
+      "pedagogyTip": "Say the word and stretch the middle. Play the same game with things around you.",
+      "trajectoryLevel": "ke-shortou",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "shorte",
+      "title": "Short E",
+      "concept": "Short E",
+      "conceptKey": "ke-shorte",
+      "requires": [
+        "ke-shortou"
+      ],
+      "activity": "kindergarten-english/build",
+      "params": {
+        "level": 19,
+        "question": {
+          "mode": "shorte",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters Make Sounds",
+          "shortDesc": "Which letter goes in the middle of hen?",
+          "targetObjective": "Say the word and stretch the middle.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Say the word and stretch the middle.",
+            "Move each tile to its place."
+          ],
+          "kidTip": "Say the word and stretch the middle.",
+          "audioPrompt": "Which letter goes in the middle of hen?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "cyan",
+      "pedagogyTip": "Say the word and stretch the middle. Play the same game with things around you.",
+      "trajectoryLevel": "ke-shorte",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "middle",
+      "title": "Same Middle Sound",
+      "concept": "Same Middle Sound",
+      "conceptKey": "ke-middle",
+      "requires": [
+        "ke-shorte"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 20,
+        "question": {
+          "mode": "middle",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters Make Sounds",
+          "shortDesc": "What has the same middle sound as cat?",
+          "targetObjective": "Listen to the middle, not the start.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Listen to the middle, not the start.",
+            "Tap your answer."
+          ],
+          "kidTip": "Listen to the middle, not the start.",
+          "audioPrompt": "What has the same middle sound as cat?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "cyan",
+      "pedagogyTip": "Listen to the middle, not the start. Play the same game with things around you.",
+      "trajectoryLevel": "ke-middle",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "practice-sounds1",
+      "title": "Practice: Letters Make Sounds",
+      "concept": "Letters Make Sounds",
+      "conceptKey": "ke-sounds1",
+      "requires": [
+        "ke-sounds1",
+        "ke-sounds2",
+        "ke-shortai",
+        "ke-shortou",
+        "ke-shorte",
+        "ke-middle"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 21,
+        "question": {
+          "practice": true,
+          "modes": [
+            "sounds1",
+            "sounds2",
+            "shortai",
+            "shortou",
+            "shorte",
+            "middle"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Letters Make Sounds",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Take your time and look at every card.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Take your time and look at every card.",
+            "Tap or move your answer."
+          ],
+          "kidTip": "Take your time and look at every card.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "cyan",
+      "pedagogyTip": "Take your time and look at every card. Play the same game with things around you.",
+      "trajectoryLevel": "ke-sounds1",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "blend",
+      "title": "Push the Sounds Together",
+      "concept": "Push the Sounds Together",
+      "conceptKey": "ke-blend",
+      "requires": [],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 22,
+        "question": {
+          "mode": "blend",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Build a Word",
+          "shortDesc": "Push the sounds together. What is the word?",
+          "targetObjective": "Say each sound, then say them fast.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Say each sound, then say them fast.",
+            "Tap your answer."
+          ],
+          "kidTip": "Say each sound, then say them fast.",
+          "audioPrompt": "Push the sounds together. What is the word?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-words",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Say each sound, then say them fast. Play the same game with things around you.",
+      "trajectoryLevel": "ke-blend",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "segment",
+      "title": "How Many Sounds?",
+      "concept": "How Many Sounds?",
+      "conceptKey": "ke-segment",
+      "requires": [
+        "ke-blend"
+      ],
+      "activity": "kindergarten-english/count",
+      "params": {
+        "level": 23,
+        "question": {
+          "mode": "segment",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Build a Word",
+          "shortDesc": "Say bag slowly. Tap once for each sound.",
+          "targetObjective": "Say the word slowly. Tap once for each sound.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Say the word slowly. Tap once for each sound.",
+            "Tap once for each one, then tap Done."
+          ],
+          "kidTip": "Say the word slowly. Tap once for each sound.",
+          "audioPrompt": "Say bag slowly. Tap once for each sound."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-words",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Say the word slowly. Tap once for each sound. Play the same game with things around you.",
+      "trajectoryLevel": "ke-segment",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "spell",
+      "title": "Build the Word You Hear",
+      "concept": "Build the Word You Hear",
+      "conceptKey": "ke-spell",
+      "requires": [
+        "ke-segment"
+      ],
+      "activity": "kindergarten-english/build",
+      "params": {
+        "level": 24,
+        "question": {
+          "mode": "spell",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Build a Word",
+          "shortDesc": "Build the word bag.",
+          "targetObjective": "What sound comes first? What comes next?",
+          "stepByStep": [
+            "Listen to the question.",
+            "What sound comes first? What comes next?",
+            "Move each tile to its place."
+          ],
+          "kidTip": "What sound comes first? What comes next?",
+          "audioPrompt": "Build the word bag."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-words",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "What sound comes first? What comes next? Play the same game with things around you.",
+      "trajectoryLevel": "ke-spell",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "changefirst",
+      "title": "Change the First Sound",
+      "concept": "Change the First Sound",
+      "conceptKey": "ke-changefirst",
+      "requires": [
+        "ke-spell"
+      ],
+      "activity": "kindergarten-english/build",
+      "params": {
+        "level": 25,
+        "question": {
+          "mode": "changefirst",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Build a Word",
+          "shortDesc": "Change cat to hat. Which letter goes first?",
+          "targetObjective": "Only the first letter changes.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Only the first letter changes.",
+            "Move each tile to its place."
+          ],
+          "kidTip": "Only the first letter changes.",
+          "audioPrompt": "Change cat to hat. Which letter goes first?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-words",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Only the first letter changes. Play the same game with things around you.",
+      "trajectoryLevel": "ke-changefirst",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "changeother",
+      "title": "Change the Middle or the End",
+      "concept": "Change the Middle or the End",
+      "conceptKey": "ke-changeother",
+      "requires": [
+        "ke-changefirst"
+      ],
+      "activity": "kindergarten-english/build",
+      "params": {
+        "level": 26,
+        "question": {
+          "mode": "changeother",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Build a Word",
+          "shortDesc": "Change bag to bat. Which letter goes last?",
+          "targetObjective": "Say both words. Listen for what changed.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Say both words. Listen for what changed.",
+            "Move each tile to its place."
+          ],
+          "kidTip": "Say both words. Listen for what changed.",
+          "audioPrompt": "Change bag to bat. Which letter goes last?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-words",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Say both words. Listen for what changed. Play the same game with things around you.",
+      "trajectoryLevel": "ke-changeother",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "readnew",
+      "title": "Read a New Word",
+      "concept": "Read a New Word",
+      "conceptKey": "ke-readnew",
+      "requires": [
+        "ke-changeother"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 27,
+        "question": {
+          "mode": "readnew",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Build a Word",
+          "shortDesc": "Read the word. Which picture is it?",
+          "targetObjective": "Say each sound, then push them together.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Say each sound, then push them together.",
+            "Tap your answer."
+          ],
+          "kidTip": "Say each sound, then push them together.",
+          "audioPrompt": "Read the word. Which picture is it?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-words",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Say each sound, then push them together. Play the same game with things around you.",
+      "trajectoryLevel": "ke-readnew",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "practice-blend",
+      "title": "Practice: Build a Word",
+      "concept": "Build a Word",
+      "conceptKey": "ke-blend",
+      "requires": [
+        "ke-blend",
+        "ke-segment",
+        "ke-spell",
+        "ke-changefirst",
+        "ke-changeother",
+        "ke-readnew"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 28,
+        "question": {
+          "practice": true,
+          "modes": [
+            "blend",
+            "segment",
+            "spell",
+            "changefirst",
+            "changeother",
+            "readnew"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Build a Word",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Take your time and look at every card.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Take your time and look at every card.",
+            "Tap or move your answer."
+          ],
+          "kidTip": "Take your time and look at every card.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-words",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Take your time and look at every card. Play the same game with things around you.",
+      "trajectoryLevel": "ke-blend",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "reada",
+      "title": "Read Short A Words",
+      "concept": "Read Short A Words",
+      "conceptKey": "ke-reada",
+      "requires": [],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 29,
+        "question": {
+          "mode": "reada",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Read Short Words",
+          "shortDesc": "Read the word. Which picture is it?",
+          "targetObjective": "Say each sound, then push them together.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Say each sound, then push them together.",
+            "Tap your answer."
+          ],
+          "kidTip": "Say each sound, then push them together.",
+          "audioPrompt": "Read the word. Which picture is it?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-read-again",
+      "iconName": "book-open",
+      "iconTone": "pink",
+      "pedagogyTip": "Say each sound, then push them together. Play the same game with things around you.",
+      "trajectoryLevel": "ke-reada",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "reade",
+      "title": "Read Short E Words",
+      "concept": "Read Short E Words",
+      "conceptKey": "ke-reade",
+      "requires": [
+        "ke-reada"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 30,
+        "question": {
+          "mode": "reade",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Read Short Words",
+          "shortDesc": "Read the word. Which picture is it?",
+          "targetObjective": "Say each sound, then push them together.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Say each sound, then push them together.",
+            "Tap your answer."
+          ],
+          "kidTip": "Say each sound, then push them together.",
+          "audioPrompt": "Read the word. Which picture is it?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-read-again",
+      "iconName": "book-open",
+      "iconTone": "pink",
+      "pedagogyTip": "Say each sound, then push them together. Play the same game with things around you.",
+      "trajectoryLevel": "ke-reade",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "readi",
+      "title": "Read Short I Words",
+      "concept": "Read Short I Words",
+      "conceptKey": "ke-readi",
+      "requires": [
+        "ke-reade"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 31,
+        "question": {
+          "mode": "readi",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Read Short Words",
+          "shortDesc": "Read the word. Which picture is it?",
+          "targetObjective": "Say each sound, then push them together.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Say each sound, then push them together.",
+            "Tap your answer."
+          ],
+          "kidTip": "Say each sound, then push them together.",
+          "audioPrompt": "Read the word. Which picture is it?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-read-again",
+      "iconName": "book-open",
+      "iconTone": "pink",
+      "pedagogyTip": "Say each sound, then push them together. Play the same game with things around you.",
+      "trajectoryLevel": "ke-readi",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "reado",
+      "title": "Read Short O Words",
+      "concept": "Read Short O Words",
+      "conceptKey": "ke-reado",
+      "requires": [
+        "ke-readi"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 32,
+        "question": {
+          "mode": "reado",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Read Short Words",
+          "shortDesc": "Read the word. Which picture is it?",
+          "targetObjective": "Say each sound, then push them together.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Say each sound, then push them together.",
+            "Tap your answer."
+          ],
+          "kidTip": "Say each sound, then push them together.",
+          "audioPrompt": "Read the word. Which picture is it?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-read-again",
+      "iconName": "book-open",
+      "iconTone": "pink",
+      "pedagogyTip": "Say each sound, then push them together. Play the same game with things around you.",
+      "trajectoryLevel": "ke-reado",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "readu",
+      "title": "Read Short U Words",
+      "concept": "Read Short U Words",
+      "conceptKey": "ke-readu",
+      "requires": [
+        "ke-reado"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 33,
+        "question": {
+          "mode": "readu",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Read Short Words",
+          "shortDesc": "Read the word. Which picture is it?",
+          "targetObjective": "Say each sound, then push them together.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Say each sound, then push them together.",
+            "Tap your answer."
+          ],
+          "kidTip": "Say each sound, then push them together.",
+          "audioPrompt": "Read the word. Which picture is it?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-read-again",
+      "iconName": "book-open",
+      "iconTone": "pink",
+      "pedagogyTip": "Say each sound, then push them together. Play the same game with things around you.",
+      "trajectoryLevel": "ke-readu",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "finish",
+      "title": "Finish the Sentence",
+      "concept": "Finish the Sentence",
+      "conceptKey": "ke-finish",
+      "requires": [
+        "ke-readu"
+      ],
+      "activity": "kindergarten-english/build",
+      "params": {
+        "level": 34,
+        "question": {
+          "mode": "finish",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Read Short Words",
+          "shortDesc": "Read it. Which word is missing?",
+          "targetObjective": "Try each word in the gap and read it again.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Try each word in the gap and read it again.",
+            "Move each tile to its place."
+          ],
+          "kidTip": "Try each word in the gap and read it again.",
+          "audioPrompt": "Read it. Which word is missing?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-read-again",
+      "iconName": "book-open",
+      "iconTone": "pink",
+      "pedagogyTip": "Try each word in the gap and read it again. Play the same game with things around you.",
+      "trajectoryLevel": "ke-finish",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "practice-reada",
+      "title": "Practice: Read Short Words",
+      "concept": "Read Short Words",
+      "conceptKey": "ke-reada",
+      "requires": [
+        "ke-reada",
+        "ke-reade",
+        "ke-readi",
+        "ke-reado",
+        "ke-readu",
+        "ke-finish"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 35,
+        "question": {
+          "practice": true,
+          "modes": [
+            "reada",
+            "reade",
+            "readi",
+            "reado",
+            "readu",
+            "finish"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Read Short Words",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Take your time and look at every card.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Take your time and look at every card.",
+            "Tap or move your answer."
+          ],
+          "kidTip": "Take your time and look at every card.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-read-again",
+      "iconName": "book-open",
+      "iconTone": "pink",
+      "pedagogyTip": "Take your time and look at every card. Play the same game with things around you.",
+      "trajectoryLevel": "ke-reada",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "sh",
+      "title": "S H Makes One Sound",
+      "concept": "S H Makes One Sound",
+      "conceptKey": "ke-sh",
+      "requires": [],
+      "activity": "kindergarten-english/build",
+      "params": {
+        "level": 36,
+        "question": {
+          "mode": "sh",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Two Letters, One Sound",
+          "shortDesc": "Finish the word ship.",
+          "targetObjective": "Put a finger on your lips: that is the sound.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Put a finger on your lips: that is the sound.",
+            "Move each tile to its place."
+          ],
+          "kidTip": "Put a finger on your lips: that is the sound.",
+          "audioPrompt": "Finish the word ship."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "Put a finger on your lips: that is the sound. Play the same game with things around you.",
+      "trajectoryLevel": "ke-sh",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "ch",
+      "title": "C H Makes One Sound",
+      "concept": "C H Makes One Sound",
+      "conceptKey": "ke-ch",
+      "requires": [
+        "ke-sh"
+      ],
+      "activity": "kindergarten-english/build",
+      "params": {
+        "level": 37,
+        "question": {
+          "mode": "ch",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Two Letters, One Sound",
+          "shortDesc": "Finish the word chick.",
+          "targetObjective": "It is the sound a train makes.",
+          "stepByStep": [
+            "Listen to the question.",
+            "It is the sound a train makes.",
+            "Move each tile to its place."
+          ],
+          "kidTip": "It is the sound a train makes.",
+          "audioPrompt": "Finish the word chick."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "It is the sound a train makes. Play the same game with things around you.",
+      "trajectoryLevel": "ke-ch",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "th",
+      "title": "T H Makes One Sound",
+      "concept": "T H Makes One Sound",
+      "conceptKey": "ke-th",
+      "requires": [
+        "ke-ch"
+      ],
+      "activity": "kindergarten-english/build",
+      "params": {
+        "level": 38,
+        "question": {
+          "mode": "th",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Two Letters, One Sound",
+          "shortDesc": "Finish the word bath.",
+          "targetObjective": "Put your tongue between your teeth and blow.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Put your tongue between your teeth and blow.",
+            "Move each tile to its place."
+          ],
+          "kidTip": "Put your tongue between your teeth and blow.",
+          "audioPrompt": "Finish the word bath."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "Put your tongue between your teeth and blow. Play the same game with things around you.",
+      "trajectoryLevel": "ke-th",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "double",
+      "title": "C K, L L and S S",
+      "concept": "C K, L L and S S",
+      "conceptKey": "ke-double",
+      "requires": [
+        "ke-th"
+      ],
+      "activity": "kindergarten-english/build",
+      "params": {
+        "level": 39,
+        "question": {
+          "mode": "double",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Two Letters, One Sound",
+          "shortDesc": "Finish the word duck.",
+          "targetObjective": "These two letters come at the end and make one sound.",
+          "stepByStep": [
+            "Listen to the question.",
+            "These two letters come at the end and make one sound.",
+            "Move each tile to its place."
+          ],
+          "kidTip": "These two letters come at the end and make one sound.",
+          "audioPrompt": "Finish the word duck."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "These two letters come at the end and make one sound. Play the same game with things around you.",
+      "trajectoryLevel": "ke-double",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "startblend",
+      "title": "Two Sounds at the Start",
+      "concept": "Two Sounds at the Start",
+      "conceptKey": "ke-startblend",
+      "requires": [
+        "ke-double"
+      ],
+      "activity": "kindergarten-english/build",
+      "params": {
+        "level": 40,
+        "question": {
+          "mode": "startblend",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Two Letters, One Sound",
+          "shortDesc": "Finish the word frog. Listen to the start.",
+          "targetObjective": "You can hear both sounds. Say them slowly.",
+          "stepByStep": [
+            "Listen to the question.",
+            "You can hear both sounds. Say them slowly.",
+            "Move each tile to its place."
+          ],
+          "kidTip": "You can hear both sounds. Say them slowly.",
+          "audioPrompt": "Finish the word frog. Listen to the start."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "You can hear both sounds. Say them slowly. Play the same game with things around you.",
+      "trajectoryLevel": "ke-startblend",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "endblend",
+      "title": "Two Sounds at the End",
+      "concept": "Two Sounds at the End",
+      "conceptKey": "ke-endblend",
+      "requires": [
+        "ke-startblend"
+      ],
+      "activity": "kindergarten-english/build",
+      "params": {
+        "level": 41,
+        "question": {
+          "mode": "endblend",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Two Letters, One Sound",
+          "shortDesc": "Finish the word nest. Listen to the end.",
+          "targetObjective": "You can hear both sounds. Say them slowly.",
+          "stepByStep": [
+            "Listen to the question.",
+            "You can hear both sounds. Say them slowly.",
+            "Move each tile to its place."
+          ],
+          "kidTip": "You can hear both sounds. Say them slowly.",
+          "audioPrompt": "Finish the word nest. Listen to the end."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "You can hear both sounds. Say them slowly. Play the same game with things around you.",
+      "trajectoryLevel": "ke-endblend",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "longshort",
+      "title": "Long or Short Vowel?",
+      "concept": "Long or Short Vowel?",
+      "conceptKey": "ke-longshort",
+      "requires": [
+        "ke-endblend"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 42,
+        "question": {
+          "mode": "longshort",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Two Letters, One Sound",
+          "shortDesc": "Which one has a long A?",
+          "targetObjective": "A long vowel says its own name.",
+          "stepByStep": [
+            "Listen to the question.",
+            "A long vowel says its own name.",
+            "Tap your answer."
+          ],
+          "kidTip": "A long vowel says its own name.",
+          "audioPrompt": "Which one has a long A?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "A long vowel says its own name. Play the same game with things around you.",
+      "trajectoryLevel": "ke-longshort",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "practice-sh",
+      "title": "Practice: Two Letters, One Sound",
+      "concept": "Two Letters, One Sound",
+      "conceptKey": "ke-sh",
+      "requires": [
+        "ke-sh",
+        "ke-ch",
+        "ke-th",
+        "ke-double",
+        "ke-startblend",
+        "ke-endblend",
+        "ke-longshort"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 43,
+        "question": {
+          "practice": true,
+          "modes": [
+            "sh",
+            "ch",
+            "th",
+            "double",
+            "startblend",
+            "endblend",
+            "longshort"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Two Letters, One Sound",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Take your time and look at every card.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Take your time and look at every card.",
+            "Tap or move your answer."
+          ],
+          "kidTip": "Take your time and look at every card.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "Take your time and look at every card. Play the same game with things around you.",
+      "trajectoryLevel": "ke-sh",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "sight",
+      "title": "See It, Say It",
+      "concept": "See It, Say It",
+      "conceptKey": "ke-sight",
+      "requires": [],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 44,
+        "question": {
+          "mode": "sight",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Useful Little Words",
+          "shortDesc": "Find the word the.",
+          "targetObjective": "Look at the whole word, then say it.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Look at the whole word, then say it.",
+            "Tap your answer."
+          ],
+          "kidTip": "Look at the whole word, then say it.",
+          "audioPrompt": "Find the word the."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-words",
+      "iconName": "book-open",
+      "iconTone": "purple",
+      "pedagogyTip": "Look at the whole word, then say it. Play the same game with things around you.",
+      "trajectoryLevel": "ke-sight",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "insentence",
+      "title": "Find It in a Sentence",
+      "concept": "Find It in a Sentence",
+      "conceptKey": "ke-insentence",
+      "requires": [
+        "ke-sight"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 45,
+        "question": {
+          "mode": "insentence",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Useful Little Words",
+          "shortDesc": "Tap the word the.",
+          "targetObjective": "Point to each word as you look.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Point to each word as you look.",
+            "Tap your answer."
+          ],
+          "kidTip": "Point to each word as you look.",
+          "audioPrompt": "Tap the word the."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-words",
+      "iconName": "book-open",
+      "iconTone": "purple",
+      "pedagogyTip": "Point to each word as you look. Play the same game with things around you.",
+      "trajectoryLevel": "ke-insentence",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "buildsight",
+      "title": "Build a Little Word",
+      "concept": "Build a Little Word",
+      "conceptKey": "ke-buildsight",
+      "requires": [
+        "ke-insentence"
+      ],
+      "activity": "kindergarten-english/build",
+      "params": {
+        "level": 46,
+        "question": {
+          "mode": "buildsight",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Useful Little Words",
+          "shortDesc": "Build the word the.",
+          "targetObjective": "Say the word, then build it from the left.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Say the word, then build it from the left.",
+            "Move each tile to its place."
+          ],
+          "kidTip": "Say the word, then build it from the left.",
+          "audioPrompt": "Build the word the."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-words",
+      "iconName": "book-open",
+      "iconTone": "purple",
+      "pedagogyTip": "Say the word, then build it from the left. Play the same game with things around you.",
+      "trajectoryLevel": "ke-buildsight",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "finishsight",
+      "title": "Which Little Word Fits?",
+      "concept": "Which Little Word Fits?",
+      "conceptKey": "ke-finishsight",
+      "requires": [
+        "ke-buildsight"
+      ],
+      "activity": "kindergarten-english/build",
+      "params": {
+        "level": 47,
+        "question": {
+          "mode": "finishsight",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Useful Little Words",
+          "shortDesc": "Read it. Which word is missing?",
+          "targetObjective": "Try each word in the gap and read it again.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Try each word in the gap and read it again.",
+            "Move each tile to its place."
+          ],
+          "kidTip": "Try each word in the gap and read it again.",
+          "audioPrompt": "Read it. Which word is missing?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-words",
+      "iconName": "book-open",
+      "iconTone": "purple",
+      "pedagogyTip": "Try each word in the gap and read it again. Play the same game with things around you.",
+      "trajectoryLevel": "ke-finishsight",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "question",
+      "title": "Read a Question",
+      "concept": "Read a Question",
+      "conceptKey": "ke-question",
+      "requires": [
+        "ke-finishsight"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 48,
+        "question": {
+          "mode": "question",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Useful Little Words",
+          "shortDesc": "Read it. Yes or no?",
+          "targetObjective": "Read it to the end before you answer.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Read it to the end before you answer.",
+            "Tap your answer."
+          ],
+          "kidTip": "Read it to the end before you answer.",
+          "audioPrompt": "Read it. Yes or no?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-words",
+      "iconName": "book-open",
+      "iconTone": "purple",
+      "pedagogyTip": "Read it to the end before you answer. Play the same game with things around you.",
+      "trajectoryLevel": "ke-question",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "doit",
+      "title": "Do What It Says",
+      "concept": "Do What It Says",
+      "conceptKey": "ke-doit",
+      "requires": [
+        "ke-question"
+      ],
+      "activity": "kindergarten-english/place",
+      "params": {
+        "level": 49,
+        "question": {
+          "mode": "doit",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Useful Little Words",
+          "shortDesc": "Read it. Then do it.",
+          "targetObjective": "Read the thing first, then where it goes.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Read the thing first, then where it goes.",
+            "Move the thing to its place."
+          ],
+          "kidTip": "Read the thing first, then where it goes.",
+          "audioPrompt": "Read it. Then do it."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-words",
+      "iconName": "book-open",
+      "iconTone": "purple",
+      "pedagogyTip": "Read the thing first, then where it goes. Play the same game with things around you.",
+      "trajectoryLevel": "ke-doit",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "practice-sight",
+      "title": "Practice: Useful Little Words",
+      "concept": "Useful Little Words",
+      "conceptKey": "ke-sight",
+      "requires": [
+        "ke-sight",
+        "ke-insentence",
+        "ke-buildsight",
+        "ke-finishsight",
+        "ke-question",
+        "ke-doit"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 50,
+        "question": {
+          "practice": true,
+          "modes": [
+            "sight",
+            "insentence",
+            "buildsight",
+            "finishsight",
+            "question",
+            "doit"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Useful Little Words",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Take your time and look at every card.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Take your time and look at every card.",
+            "Tap or move your answer."
+          ],
+          "kidTip": "Take your time and look at every card.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-words",
+      "iconName": "book-open",
+      "iconTone": "purple",
+      "pedagogyTip": "Take your time and look at every card. Play the same game with things around you.",
+      "trajectoryLevel": "ke-sight",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "belong",
+      "title": "Words That Belong Together",
+      "concept": "Words That Belong Together",
+      "conceptKey": "ke-belong",
+      "requires": [],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 51,
+        "question": {
+          "mode": "belong",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "What Words Mean",
+          "shortDesc": "Where does the banana belong?",
+          "targetObjective": "Ask what the thing is for.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Ask what the thing is for.",
+            "Tap your answer."
+          ],
+          "kidTip": "Ask what the thing is for.",
+          "audioPrompt": "Where does the banana belong?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-hint",
+      "iconName": "book-open",
+      "iconTone": "cyan",
+      "pedagogyTip": "Ask what the thing is for. Play the same game with things around you.",
+      "trajectoryLevel": "ke-belong",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "actions",
+      "title": "Action Words",
+      "concept": "Action Words",
+      "conceptKey": "ke-actions",
+      "requires": [
+        "ke-belong"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 52,
+        "question": {
+          "mode": "actions",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "What Words Mean",
+          "shortDesc": "Which picture shows jump?",
+          "targetObjective": "Do the action yourself.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Do the action yourself.",
+            "Tap your answer."
+          ],
+          "kidTip": "Do the action yourself.",
+          "audioPrompt": "Which picture shows jump?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-hint",
+      "iconName": "book-open",
+      "iconTone": "cyan",
+      "pedagogyTip": "Do the action yourself. Play the same game with things around you.",
+      "trajectoryLevel": "ke-actions",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "describe",
+      "title": "Describing Words",
+      "concept": "Describing Words",
+      "conceptKey": "ke-describe",
+      "requires": [
+        "ke-actions"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 53,
+        "question": {
+          "mode": "describe",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "What Words Mean",
+          "shortDesc": "Which one is round?",
+          "targetObjective": "Say what each thing is like.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Say what each thing is like.",
+            "Tap your answer."
+          ],
+          "kidTip": "Say what each thing is like.",
+          "audioPrompt": "Which one is round?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-hint",
+      "iconName": "book-open",
+      "iconTone": "cyan",
+      "pedagogyTip": "Say what each thing is like. Play the same game with things around you.",
+      "trajectoryLevel": "ke-describe",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "opposites",
+      "title": "Opposites",
+      "concept": "Opposites",
+      "conceptKey": "ke-opposites",
+      "requires": [
+        "ke-describe"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 54,
+        "question": {
+          "mode": "opposites",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "What Words Mean",
+          "shortDesc": "What is the opposite of hot?",
+          "targetObjective": "An opposite is as different as it can be.",
+          "stepByStep": [
+            "Listen to the question.",
+            "An opposite is as different as it can be.",
+            "Tap your answer."
+          ],
+          "kidTip": "An opposite is as different as it can be.",
+          "audioPrompt": "What is the opposite of hot?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-hint",
+      "iconName": "book-open",
+      "iconTone": "cyan",
+      "pedagogyTip": "An opposite is as different as it can be. Play the same game with things around you.",
+      "trajectoryLevel": "ke-opposites",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "plural",
+      "title": "One and Many",
+      "concept": "One and Many",
+      "conceptKey": "ke-plural",
+      "requires": [
+        "ke-opposites"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 55,
+        "question": {
+          "mode": "plural",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "What Words Mean",
+          "shortDesc": "Which word matches the picture?",
+          "targetObjective": "An S at the end means more than one.",
+          "stepByStep": [
+            "Listen to the question.",
+            "An S at the end means more than one.",
+            "Tap your answer."
+          ],
+          "kidTip": "An S at the end means more than one.",
+          "audioPrompt": "Which word matches the picture?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-hint",
+      "iconName": "book-open",
+      "iconTone": "cyan",
+      "pedagogyTip": "An S at the end means more than one. Play the same game with things around you.",
+      "trajectoryLevel": "ke-plural",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "newword",
+      "title": "Work Out a New Word",
+      "concept": "Work Out a New Word",
+      "conceptKey": "ke-newword",
+      "requires": [
+        "ke-plural"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 56,
+        "question": {
+          "mode": "newword",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "What Words Mean",
+          "shortDesc": "Kitten is drowsy. Kitten wants to go to bed. What does drowsy mean?",
+          "targetObjective": "The rest of the story gives you a clue.",
+          "stepByStep": [
+            "Listen to the question.",
+            "The rest of the story gives you a clue.",
+            "Tap your answer."
+          ],
+          "kidTip": "The rest of the story gives you a clue.",
+          "audioPrompt": "Kitten is drowsy. Kitten wants to go to bed. What does drowsy mean?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-hint",
+      "iconName": "book-open",
+      "iconTone": "cyan",
+      "pedagogyTip": "The rest of the story gives you a clue. Play the same game with things around you.",
+      "trajectoryLevel": "ke-newword",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "practice-belong",
+      "title": "Practice: What Words Mean",
+      "concept": "What Words Mean",
+      "conceptKey": "ke-belong",
+      "requires": [
+        "ke-belong",
+        "ke-actions",
+        "ke-describe",
+        "ke-opposites",
+        "ke-plural",
+        "ke-newword"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 57,
+        "question": {
+          "practice": true,
+          "modes": [
+            "belong",
+            "actions",
+            "describe",
+            "opposites",
+            "plural",
+            "newword"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "What Words Mean",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Take your time and look at every card.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Take your time and look at every card.",
+            "Tap or move your answer."
+          ],
+          "kidTip": "Take your time and look at every card.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-hint",
+      "iconName": "book-open",
+      "iconTone": "cyan",
+      "pedagogyTip": "Take your time and look at every card. Play the same game with things around you.",
+      "trajectoryLevel": "ke-belong",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "naming",
+      "title": "Naming Words",
+      "concept": "Naming Words",
+      "conceptKey": "ke-naming",
+      "requires": [],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 58,
+        "question": {
+          "mode": "naming",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Make a Sentence",
+          "shortDesc": "Which word names a thing?",
+          "targetObjective": "A naming word is a person, a place or a thing.",
+          "stepByStep": [
+            "Listen to the question.",
+            "A naming word is a person, a place or a thing.",
+            "Tap your answer."
+          ],
+          "kidTip": "A naming word is a person, a place or a thing.",
+          "audioPrompt": "Which word names a thing?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-read-again",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "A naming word is a person, a place or a thing. Play the same game with things around you.",
+      "trajectoryLevel": "ke-naming",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "verbs",
+      "title": "Doing Words",
+      "concept": "Doing Words",
+      "conceptKey": "ke-verbs",
+      "requires": [
+        "ke-naming"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 59,
+        "question": {
+          "mode": "verbs",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Make a Sentence",
+          "shortDesc": "Which word is something you can do?",
+          "targetObjective": "Can you do it? Then it is an action word.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Can you do it? Then it is an action word.",
+            "Tap your answer."
+          ],
+          "kidTip": "Can you do it? Then it is an action word.",
+          "audioPrompt": "Which word is something you can do?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-read-again",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Can you do it? Then it is an action word. Play the same game with things around you.",
+      "trajectoryLevel": "ke-verbs",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "order",
+      "title": "Put the Words in Order",
+      "concept": "Put the Words in Order",
+      "conceptKey": "ke-order",
+      "requires": [
+        "ke-verbs"
+      ],
+      "activity": "kindergarten-english/build",
+      "params": {
+        "level": 60,
+        "question": {
+          "mode": "order",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Make a Sentence",
+          "shortDesc": "Put the words in order. The cat can run.",
+          "targetObjective": "Start with the word that has a big letter.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Start with the word that has a big letter.",
+            "Move each tile to its place."
+          ],
+          "kidTip": "Start with the word that has a big letter.",
+          "audioPrompt": "Put the words in order. The cat can run."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-read-again",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Start with the word that has a big letter. Play the same game with things around you.",
+      "trajectoryLevel": "ke-order",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "capital",
+      "title": "Start with a Big Letter",
+      "concept": "Start with a Big Letter",
+      "conceptKey": "ke-capital",
+      "requires": [
+        "ke-order"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 61,
+        "question": {
+          "mode": "capital",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Make a Sentence",
+          "shortDesc": "Which sentence starts the right way?",
+          "targetObjective": "Look at the first letter of the sentence.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Look at the first letter of the sentence.",
+            "Tap your answer."
+          ],
+          "kidTip": "Look at the first letter of the sentence.",
+          "audioPrompt": "Which sentence starts the right way?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-read-again",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Look at the first letter of the sentence. Play the same game with things around you.",
+      "trajectoryLevel": "ke-capital",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "marks",
+      "title": "Full Stop or Question Mark?",
+      "concept": "Full Stop or Question Mark?",
+      "conceptKey": "ke-marks",
+      "requires": [
+        "ke-capital"
+      ],
+      "activity": "kindergarten-english/build",
+      "params": {
+        "level": 62,
+        "question": {
+          "mode": "marks",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Make a Sentence",
+          "shortDesc": "Where is the cat? Which mark goes at the end?",
+          "targetObjective": "Does it ask you something?",
+          "stepByStep": [
+            "Listen to the question.",
+            "Does it ask you something?",
+            "Move each tile to its place."
+          ],
+          "kidTip": "Does it ask you something?",
+          "audioPrompt": "Where is the cat? Which mark goes at the end?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-read-again",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Does it ask you something? Play the same game with things around you.",
+      "trajectoryLevel": "ke-marks",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "match",
+      "title": "Match the Sentence and Picture",
+      "concept": "Match the Sentence and Picture",
+      "conceptKey": "ke-match",
+      "requires": [
+        "ke-marks"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 63,
+        "question": {
+          "mode": "match",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Make a Sentence",
+          "shortDesc": "Read it. Which picture is it?",
+          "targetObjective": "Read where the thing is.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Read where the thing is.",
+            "Tap your answer."
+          ],
+          "kidTip": "Read where the thing is.",
+          "audioPrompt": "Read it. Which picture is it?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-read-again",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Read where the thing is. Play the same game with things around you.",
+      "trajectoryLevel": "ke-match",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "practice-naming",
+      "title": "Practice: Make a Sentence",
+      "concept": "Make a Sentence",
+      "conceptKey": "ke-naming",
+      "requires": [
+        "ke-naming",
+        "ke-verbs",
+        "ke-order",
+        "ke-capital",
+        "ke-marks",
+        "ke-match"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 64,
+        "question": {
+          "practice": true,
+          "modes": [
+            "naming",
+            "verbs",
+            "order",
+            "capital",
+            "marks",
+            "match"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Make a Sentence",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Take your time and look at every card.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Take your time and look at every card.",
+            "Tap or move your answer."
+          ],
+          "kidTip": "Take your time and look at every card.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-read-again",
+      "iconName": "book-open",
+      "iconTone": "emerald",
+      "pedagogyTip": "Take your time and look at every card. Play the same game with things around you.",
+      "trajectoryLevel": "ke-naming",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "cover",
+      "title": "The Book Cover",
+      "concept": "The Book Cover",
+      "conceptKey": "ke-cover",
+      "requires": [],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 65,
+        "question": {
+          "mode": "cover",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "First Stories",
+          "shortDesc": "Tap the title of the book.",
+          "targetObjective": "Find the title before you open a book.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Find the title before you open a book.",
+            "Tap your answer."
+          ],
+          "kidTip": "Find the title before you open a book.",
+          "audioPrompt": "Tap the title of the book."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-words",
+      "iconName": "book-open",
+      "iconTone": "pink",
+      "pedagogyTip": "Find the title before you open a book. Play the same game with things around you.",
+      "trajectoryLevel": "ke-cover",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "whowhere",
+      "title": "Who and Where",
+      "concept": "Who and Where",
+      "conceptKey": "ke-whowhere",
+      "requires": [
+        "ke-cover"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 66,
+        "question": {
+          "mode": "whowhere",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "First Stories",
+          "shortDesc": "Frog sat by the lake. Frog ate a bug. Where was Frog?",
+          "targetObjective": "Listen for the name and the place.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Listen for the name and the place.",
+            "Tap your answer."
+          ],
+          "kidTip": "Listen for the name and the place.",
+          "audioPrompt": "Frog sat by the lake. Frog ate a bug. Where was Frog?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-words",
+      "iconName": "book-open",
+      "iconTone": "pink",
+      "pedagogyTip": "Listen for the name and the place. Play the same game with things around you.",
+      "trajectoryLevel": "ke-whowhere",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "next",
+      "title": "What Happens Next?",
+      "concept": "What Happens Next?",
+      "conceptKey": "ke-next",
+      "requires": [
+        "ke-whowhere"
+      ],
+      "activity": "kindergarten-english/build",
+      "params": {
+        "level": 67,
+        "question": {
+          "mode": "next",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "First Stories",
+          "shortDesc": "Put the story in order. What comes first?",
+          "targetObjective": "Ask what had to come first.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Ask what had to come first.",
+            "Move each tile to its place."
+          ],
+          "kidTip": "Ask what had to come first.",
+          "audioPrompt": "Put the story in order. What comes first?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-words",
+      "iconName": "book-open",
+      "iconTone": "pink",
+      "pedagogyTip": "Ask what had to come first. Play the same game with things around you.",
+      "trajectoryLevel": "ke-next",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "problem",
+      "title": "Fix the Problem",
+      "concept": "Fix the Problem",
+      "conceptKey": "ke-problem",
+      "requires": [
+        "ke-next"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 68,
+        "question": {
+          "mode": "problem",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "First Stories",
+          "shortDesc": "It is raining. Dog is getting wet. What will help Dog?",
+          "targetObjective": "Ask what would help.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Ask what would help.",
+            "Tap your answer."
+          ],
+          "kidTip": "Ask what would help.",
+          "audioPrompt": "It is raining. Dog is getting wet. What will help Dog?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-words",
+      "iconName": "book-open",
+      "iconTone": "pink",
+      "pedagogyTip": "Ask what would help. Play the same game with things around you.",
+      "trajectoryLevel": "ke-problem",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "feel",
+      "title": "How Do They Feel?",
+      "concept": "How Do They Feel?",
+      "conceptKey": "ke-feel",
+      "requires": [
+        "ke-problem"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 69,
+        "question": {
+          "mode": "feel",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "First Stories",
+          "shortDesc": "Dog lost his best ball. How does Dog feel?",
+          "targetObjective": "Think how you would feel.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Think how you would feel.",
+            "Tap your answer."
+          ],
+          "kidTip": "Think how you would feel.",
+          "audioPrompt": "Dog lost his best ball. How does Dog feel?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-words",
+      "iconName": "book-open",
+      "iconTone": "pink",
+      "pedagogyTip": "Think how you would feel. Play the same game with things around you.",
+      "trajectoryLevel": "ke-feel",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "real",
+      "title": "Real or Make-Believe?",
+      "concept": "Real or Make-Believe?",
+      "conceptKey": "ke-real",
+      "requires": [
+        "ke-feel"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 70,
+        "question": {
+          "mode": "real",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "First Stories",
+          "shortDesc": "Could this happen in real life?",
+          "targetObjective": "Could you see it on your street?",
+          "stepByStep": [
+            "Listen to the question.",
+            "Could you see it on your street?",
+            "Tap your answer."
+          ],
+          "kidTip": "Could you see it on your street?",
+          "audioPrompt": "Could this happen in real life?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-words",
+      "iconName": "book-open",
+      "iconTone": "pink",
+      "pedagogyTip": "Could you see it on your street? Play the same game with things around you.",
+      "trajectoryLevel": "ke-real",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "about",
+      "title": "What Is It Mostly About?",
+      "concept": "What Is It Mostly About?",
+      "conceptKey": "ke-about",
+      "requires": [
+        "ke-real"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 71,
+        "question": {
+          "mode": "about",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "First Stories",
+          "shortDesc": "Bees fly to flowers. Bees make honey. Bees live in a hive. What is it mostly about?",
+          "targetObjective": "Listen for the word that comes again and again.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Listen for the word that comes again and again.",
+            "Tap your answer."
+          ],
+          "kidTip": "Listen for the word that comes again and again.",
+          "audioPrompt": "Bees fly to flowers. Bees make honey. Bees live in a hive. What is it mostly about?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-words",
+      "iconName": "book-open",
+      "iconTone": "pink",
+      "pedagogyTip": "Listen for the word that comes again and again. Play the same game with things around you.",
+      "trajectoryLevel": "ke-about",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "practice-cover",
+      "title": "Practice: First Stories",
+      "concept": "First Stories",
+      "conceptKey": "ke-cover",
+      "requires": [
+        "ke-cover",
+        "ke-whowhere",
+        "ke-next",
+        "ke-problem",
+        "ke-feel",
+        "ke-real",
+        "ke-about"
+      ],
+      "activity": "kindergarten-english/choose",
+      "params": {
+        "level": 72,
+        "question": {
+          "practice": true,
+          "modes": [
+            "cover",
+            "whowhere",
+            "next",
+            "problem",
+            "feel",
+            "real",
+            "about"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "First Stories",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Take your time and look at every card.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Take your time and look at every card.",
+            "Tap or move your answer."
+          ],
+          "kidTip": "Take your time and look at every card.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-words",
+      "iconName": "book-open",
+      "iconTone": "pink",
+      "pedagogyTip": "Take your time and look at every card. Play the same game with things around you.",
+      "trajectoryLevel": "ke-cover",
+      "ageBand": [
+        5,
+        6
+      ]
+    }
+  ]
+}

@@ -1,0 +1,461 @@
+.ke-board {
+  --size: clamp(64px, 12dvh, 108px);
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+.ke-img {
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  max-width: 100%;
+  object-fit: contain;
+}
+.ke-story {
+  margin: 0;
+  padding: 12px 16px;
+  width: 100%;
+  border-radius: 18px;
+  background: #eef0ff;
+  color: #2b2d5b;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.ke-scene {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+  min-height: clamp(104px, 18dvh, 156px);
+  padding: 10px;
+  border-radius: 28px;
+  background: linear-gradient(#c5e7ff, #eefaff 66%, #c4f0d2 67%, #a5e5bd);
+}
+.ke-scene[data-text] {
+  min-height: 0;
+  padding: 14px 10px;
+  background: #fff;
+  border: 2px solid #dfe5f5;
+}
+/* Most letters have no tail, so the pictures sit high in their line. */
+.ke-letter {
+  transform: translateY(8%);
+}
+.ke-sentence,
+.ke-written {
+  display: inline-flex;
+  align-items: center;
+}
+.ke-sentence {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+}
+.ke-mark {
+  color: #5a46d6;
+  font-weight: 900;
+  margin-left: 3px;
+}
+.ke-choices {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+.ke-choices[data-wait] {
+  opacity: 0.45;
+}
+.ke-choices[data-layout='four'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ke-choices[data-layout='stack'] {
+  grid-template-columns: 1fr;
+}
+.ke-choices[data-layout='sentence'] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.ke-choices[data-layout='book'] {
+  max-width: 270px;
+  gap: 8px;
+  padding: 14px 14px 14px 26px;
+  border-radius: 8px 20px 20px 8px;
+  background: linear-gradient(90deg, #4634b4 0 14px, #7463e8 14px);
+}
+.ke-option {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.ke-choice {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: clamp(92px, 15dvh, 128px);
+  padding: 8px 4px;
+  border: 2px solid #dfe5f5;
+  border-bottom-width: 6px;
+  border-radius: 22px;
+  background: #fff;
+}
+.ke-choices[data-layout='sentence'] .ke-choice {
+  min-height: 60px;
+  min-width: 52px;
+  padding: 2px 12px;
+}
+.ke-choices[data-layout='stack'] .ke-choice {
+  min-height: 78px;
+}
+.ke-choices[data-layout='book'] .ke-choice {
+  min-height: 52px;
+  border-radius: 12px;
+}
+.ke-option:not([data-state]) .ke-choice:active:not(:disabled) {
+  transform: translateY(3px);
+}
+.ke-option[data-state='hit'] .ke-choice {
+  border-color: #12805c;
+  background: #e2fdf0;
+}
+.ke-option[data-state='help'] .ke-choice {
+  border-color: #7c5cf0;
+  box-shadow: 0 0 0 4px #7c5cf055;
+}
+.ke-option[data-state='miss'] .ke-choice {
+  animation: ke-shake 0.5s;
+}
+.ke-tick {
+  position: absolute;
+  top: -12px;
+  right: -6px;
+  padding: 4px;
+  width: 30px;
+  height: 30px;
+  border-radius: 99px;
+  color: #fff;
+  background: #12805c;
+}
+.ke-hear {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 99px;
+  color: #5636b8;
+  background: #ebe6ff;
+}
+.ke-sign {
+  width: 58px;
+  height: 58px;
+  color: #c93359;
+}
+.ke-sign[data-yes] {
+  color: #12805c;
+}
+.ke-group {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  --size: clamp(48px, 9dvh, 68px);
+}
+.ke-group > span,
+.ke-many {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.ke-group small {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #34375f;
+}
+.ke-many {
+  --size: clamp(52px, 9dvh, 76px);
+}
+.ke-title {
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: #2b2d5b;
+}
+.ke-writer {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #4d517a;
+}
+
+/* Rows with gaps, and the tiles that fill them. */
+.ke-row,
+.ke-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+.ke-row {
+  padding: 12px 8px;
+  border-radius: 24px;
+  background: #fff;
+  border: 2px solid #dfe5f5;
+}
+.ke-row[data-text] {
+  gap: 6px 14px;
+}
+.ke-row[data-joined] {
+  gap: 0;
+  border-color: #12805c;
+  background: #e2fdf0;
+}
+.ke-cell,
+.ke-gap,
+.ke-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.ke-gap {
+  min-width: 58px;
+  height: 66px;
+  padding: 0 4px;
+  border: 3px dashed #7c5cf0;
+  border-radius: 16px;
+  transition: border-color 0.2s;
+}
+.ke-gap[data-size='word'] {
+  min-width: 74px;
+  height: 54px;
+}
+.ke-gap[data-size='picture'] {
+  --size: clamp(60px, 11dvh, 84px);
+  width: 92px;
+  height: 92px;
+}
+.ke-gap[data-size='mark'] {
+  min-width: 40px;
+  height: 48px;
+}
+.ke-gap[data-full] {
+  border-color: transparent;
+}
+.ke-row[data-joined] .ke-gap {
+  min-width: 0;
+  padding: 0;
+  border-width: 0;
+}
+.ke-row[data-joined] > * {
+  margin: 0 2px;
+}
+.ke-tiles {
+  min-height: 78px;
+  gap: 12px;
+}
+.ke-tile {
+  min-width: 60px;
+  min-height: 68px;
+  padding: 2px 10px;
+  border: 2px solid #cfc6f7;
+  border-bottom-width: 6px;
+  border-radius: 18px;
+  background: #fff;
+  --size: clamp(58px, 10dvh, 80px);
+}
+.ke-used {
+  visibility: hidden;
+}
+.ke-thing {
+  padding: 6px;
+}
+.ke-carry {
+  display: block;
+  --size: clamp(64px, 12dvh, 100px);
+}
+.ke-change {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #5636b8;
+}
+.ke-change [data-old] {
+  opacity: 0.35;
+}
+
+/* Push the sounds together. */
+.ke-push {
+  gap: 22px;
+  transition: gap 0.45s ease-out;
+}
+.ke-push[data-together] {
+  gap: 0;
+}
+.ke-push[data-together] .ke-tile {
+  border-color: transparent;
+  border-radius: 0;
+  padding: 2px 2px;
+  min-width: 0;
+}
+.ke-push .ke-tile {
+  transition: padding 0.45s ease-out;
+}
+.ke-action,
+.ke-replay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 99px;
+  font-weight: 800;
+}
+.ke-action {
+  color: #fff;
+  background: #6843c2;
+  border-bottom: 4px solid #4a2d92;
+}
+.ke-push .ke-action {
+  flex-basis: 70%;
+}
+.ke-replay {
+  color: #5636b8;
+  background: #ebe6ff;
+}
+.ke-action:disabled,
+.ke-replay:disabled {
+  opacity: 0.55;
+}
+
+/* Clap the parts, count the sounds. */
+.ke-beats {
+  display: flex;
+  gap: 10px;
+}
+.ke-beats span {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border: 3px dashed #c3c9e2;
+  border-radius: 14px;
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: #fff;
+}
+.ke-beats span[data-full] {
+  border: 0;
+  background: #6843c2;
+  box-shadow: inset 0 -6px #4a2d92;
+  animation: ke-drop 0.3s ease-out;
+}
+.ke-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.ke-beat {
+  --size: 74px;
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+  border-radius: 99px;
+  border: 3px solid #b9a8f5;
+  border-bottom-width: 9px;
+  background: #fff;
+  color: #5636b8;
+  font-weight: 800;
+}
+.ke-beat svg {
+  width: 54px;
+  height: 54px;
+}
+.ke-beat:active:not(:disabled) {
+  transform: translateY(5px) scale(0.97);
+}
+.ke-side {
+  display: grid;
+  gap: 10px;
+}
+
+/* On, in, under, by. */
+.ke-room {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 150px;
+  aspect-ratio: 5 / 4;
+}
+.ke-big .ke-room {
+  max-width: 270px;
+}
+.ke-base {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ke-spot {
+  --size: 100%;
+  position: absolute;
+  width: 24%;
+  aspect-ratio: 1;
+}
+.ke-place {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 3px dashed #7c5cf0;
+  border-radius: 14px;
+  background: #ffffffb8;
+}
+.ke-place[data-waiting] {
+  background: #e3dbff;
+}
+.ke-hold {
+  color: #7c5cf0;
+}
+.ke-paper .ke-tiles,
+.ke-paper .ke-row {
+  background: none;
+}
+@keyframes ke-shake {
+  20%,
+  60% {
+    transform: translateX(-7px);
+  }
+  40%,
+  80% {
+    transform: translateX(7px);
+  }
+}
+@keyframes ke-drop {
+  from {
+    transform: translateY(-34px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ke-option[data-state='miss'] .ke-choice,
+  .ke-beats span[data-full] {
+    animation: none;
+  }
+  .ke-push,
+  .ke-push .ke-tile {
+    transition: none;
+  }
+}
+@media (max-height: 700px) {
+  .ke-board {
+    gap: 9px;
+  }
+  .ke-hear {
+    width: 44px;
+    height: 44px;
+  }
+}

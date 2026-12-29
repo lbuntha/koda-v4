@@ -1,0 +1,119 @@
+{
+  "id": "kindergarten-english",
+  "name": "Kindergarten English",
+  "version": "0.1.0",
+  "description": "Hear sounds, build and read short words, make sentences and enjoy first stories in ten English units.",
+  "category": "core",
+  "author": "Koda Learning Lab",
+  "iconName": "BookOpen",
+  "tagline": "Hear it, build it, read it!",
+  "thumbnail": "/skills/kindergarten-english/thumbnail.webp",
+  "status": "draft",
+  "audience": {
+    "ages": [
+      5,
+      6
+    ],
+    "category": "language"
+  },
+  "topics": [
+    "letters",
+    "words",
+    "reading"
+  ],
+  "teaches": [
+    "ke-names",
+    "ke-partners",
+    "ke-alike",
+    "ke-abc",
+    "ke-vowels",
+    "ke-wordends",
+    "ke-rhyme",
+    "ke-rhymeodd",
+    "ke-syllables",
+    "ke-compound",
+    "ke-first",
+    "ke-last",
+    "ke-sounds1",
+    "ke-sounds2",
+    "ke-shortai",
+    "ke-shortou",
+    "ke-shorte",
+    "ke-middle",
+    "ke-blend",
+    "ke-segment",
+    "ke-spell",
+    "ke-changefirst",
+    "ke-changeother",
+    "ke-readnew",
+    "ke-reada",
+    "ke-reade",
+    "ke-readi",
+    "ke-reado",
+    "ke-readu",
+    "ke-finish",
+    "ke-sh",
+    "ke-ch",
+    "ke-th",
+    "ke-double",
+    "ke-startblend",
+    "ke-endblend",
+    "ke-longshort",
+    "ke-sight",
+    "ke-insentence",
+    "ke-buildsight",
+    "ke-finishsight",
+    "ke-question",
+    "ke-doit",
+    "ke-belong",
+    "ke-actions",
+    "ke-describe",
+    "ke-opposites",
+    "ke-plural",
+    "ke-newword",
+    "ke-naming",
+    "ke-verbs",
+    "ke-order",
+    "ke-capital",
+    "ke-marks",
+    "ke-match",
+    "ke-cover",
+    "ke-whowhere",
+    "ke-next",
+    "ke-problem",
+    "ke-feel",
+    "ke-real",
+    "ke-about"
+  ],
+  "requires": [],
+  "standard": {
+    "features": [
+      "audio_speech",
+      "sound_chimes",
+      "haptic_feedback",
+      "guide_coach",
+      "learn_together",
+      "premium_lessons"
+    ],
+    "settings": [
+      "speechRate",
+      "coachIdleSeconds",
+      "hapticIntensity",
+      "freeLessons"
+    ]
+  },
+  "features": [
+    {
+      "id": "koda_first",
+      "name": "Koda goes first",
+      "description": "A hand demonstrates the first move. Tap to start your own turn.",
+      "isEnabled": true,
+      "tag": "Support"
+    }
+  ],
+  "settings": {
+    "speechRate": 0.9,
+    "coachIdleSeconds": 8
+  },
+  "settingsSchema": []
+}

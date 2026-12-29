@@ -13,6 +13,8 @@ export interface EarlyRoundViewProps<Q extends RoundQuestion> {
   totalQuestions: number;
   /** The sentence on screen, the same one Koda says. */
   prompt: string;
+  /** What the speaker button says, when that is more than the sentence on screen: a story first. */
+  spoken?: string;
   watching: string;
   compactPrompt?: boolean;
   /** The right move on this question, for the hand. */
@@ -22,7 +24,7 @@ export interface EarlyRoundViewProps<Q extends RoundQuestion> {
 
 /** The standard round bar, praise and finish card around a big, quiet play area. */
 export function EarlyRoundView<Q extends RoundQuestion>({
-  koda, lesson, fallbackTitle, early, totalQuestions, prompt, watching, move, children, compactPrompt,
+  koda, lesson, fallbackTitle, early, totalQuestions, prompt, spoken = prompt, watching, move, children, compactPrompt,
 }: EarlyRoundViewProps<Q>) {
   const { round, demo } = early;
   return (
@@ -44,7 +46,7 @@ export function EarlyRoundView<Q extends RoundQuestion>({
           if (demo) return early.skipDemo();
           early.touch();
           round.useSupport("audio_replay");
-          void early.say(prompt);
+          void early.say(spoken);
         }
         : undefined}
       feedbackView={(view) => (view.tone === "tryAgain" ? <span aria-live="polite" className="sr-only">{prompt}</span> : null)}

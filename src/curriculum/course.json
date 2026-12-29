@@ -4187,6 +4187,258 @@
       "lessons": [
         "kindergarten-science/practice-weather"
       ]
+    },
+    {
+      "id": "u324",
+      "unitNumber": 324,
+      "title": "Unit 324: Kindergarten — Alphabet Detectives",
+      "description": "Letter Names · Big and Small Partners · Look-Alike Letters · A B C Order · Vowels and Not Vowels · Where Does a Word End?",
+      "icon": "kit-letters",
+      "lessons": [
+        "kindergarten-english/names",
+        "kindergarten-english/partners",
+        "kindergarten-english/alike",
+        "kindergarten-english/abc",
+        "kindergarten-english/vowels",
+        "kindergarten-english/wordends"
+      ]
+    },
+    {
+      "id": "u325",
+      "unitNumber": 325,
+      "title": "Unit 325: Practice — Alphabet Detectives",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-letters",
+      "lessons": [
+        "kindergarten-english/practice-names"
+      ]
+    },
+    {
+      "id": "u326",
+      "unitNumber": 326,
+      "title": "Unit 326: Kindergarten — Listen Closely",
+      "description": "Words That Rhyme · Which Does Not Rhyme? · Clap the Parts · Two Words Make One · Same First Sound · Same Last Sound",
+      "icon": "kit-sound",
+      "lessons": [
+        "kindergarten-english/rhyme",
+        "kindergarten-english/rhymeodd",
+        "kindergarten-english/syllables",
+        "kindergarten-english/compound",
+        "kindergarten-english/first",
+        "kindergarten-english/last"
+      ]
+    },
+    {
+      "id": "u327",
+      "unitNumber": 327,
+      "title": "Unit 327: Practice — Listen Closely",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-sound",
+      "lessons": [
+        "kindergarten-english/practice-rhyme"
+      ]
+    },
+    {
+      "id": "u328",
+      "unitNumber": 328,
+      "title": "Unit 328: Kindergarten — Letters Make Sounds",
+      "description": "First Sounds 1 · First Sounds 2 · Short A and I · Short O and U · Short E · Same Middle Sound",
+      "icon": "kit-letters",
+      "lessons": [
+        "kindergarten-english/sounds1",
+        "kindergarten-english/sounds2",
+        "kindergarten-english/shortai",
+        "kindergarten-english/shortou",
+        "kindergarten-english/shorte",
+        "kindergarten-english/middle"
+      ]
+    },
+    {
+      "id": "u329",
+      "unitNumber": 329,
+      "title": "Unit 329: Practice — Letters Make Sounds",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-letters",
+      "lessons": [
+        "kindergarten-english/practice-sounds1"
+      ]
+    },
+    {
+      "id": "u330",
+      "unitNumber": 330,
+      "title": "Unit 330: Kindergarten — Build a Word",
+      "description": "Push the Sounds Together · How Many Sounds? · Build the Word You Hear · Change the First Sound · Change the Middle or the End · Read a New Word",
+      "icon": "kit-words",
+      "lessons": [
+        "kindergarten-english/blend",
+        "kindergarten-english/segment",
+        "kindergarten-english/spell",
+        "kindergarten-english/changefirst",
+        "kindergarten-english/changeother",
+        "kindergarten-english/readnew"
+      ]
+    },
+    {
+      "id": "u331",
+      "unitNumber": 331,
+      "title": "Unit 331: Practice — Build a Word",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-words",
+      "lessons": [
+        "kindergarten-english/practice-blend"
+      ]
+    },
+    {
+      "id": "u332",
+      "unitNumber": 332,
+      "title": "Unit 332: Kindergarten — Read Short Words",
+      "description": "Read Short A Words · Read Short E Words · Read Short I Words · Read Short O Words · Read Short U Words · Finish the Sentence",
+      "icon": "kit-read-again",
+      "lessons": [
+        "kindergarten-english/reada",
+        "kindergarten-english/reade",
+        "kindergarten-english/readi",
+        "kindergarten-english/reado",
+        "kindergarten-english/readu",
+        "kindergarten-english/finish"
+      ]
+    },
+    {
+      "id": "u333",
+      "unitNumber": 333,
+      "title": "Unit 333: Practice — Read Short Words",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-read-again",
+      "lessons": [
+        "kindergarten-english/practice-reada"
+      ]
+    },
+    {
+      "id": "u334",
+      "unitNumber": 334,
+      "title": "Unit 334: Kindergarten — Two Letters, One Sound",
+      "description": "S H Makes One Sound · C H Makes One Sound · T H Makes One Sound · C K, L L and S S · Two Sounds at the Start · Two Sounds at the End · Long or Short Vowel?",
+      "icon": "kit-letters",
+      "lessons": [
+        "kindergarten-english/sh",
+        "kindergarten-english/ch",
+        "kindergarten-english/th",
+        "kindergarten-english/double",
+        "kindergarten-english/startblend",
+        "kindergarten-english/endblend",
+        "kindergarten-english/longshort"
+      ]
+    },
+    {
+      "id": "u335",
+      "unitNumber": 335,
+      "title": "Unit 335: Practice — Two Letters, One Sound",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-letters",
+      "lessons": [
+        "kindergarten-english/practice-sh"
+      ]
+    },
+    {
+      "id": "u336",
+      "unitNumber": 336,
+      "title": "Unit 336: Kindergarten — Useful Little Words",
+      "description": "See It, Say It · Find It in a Sentence · Build a Little Word · Which Little Word Fits? · Read a Question · Do What It Says",
+      "icon": "kit-words",
+      "lessons": [
+        "kindergarten-english/sight",
+        "kindergarten-english/insentence",
+        "kindergarten-english/buildsight",
+        "kindergarten-english/finishsight",
+        "kindergarten-english/question",
+        "kindergarten-english/doit"
+      ]
+    },
+    {
+      "id": "u337",
+      "unitNumber": 337,
+      "title": "Unit 337: Practice — Useful Little Words",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-words",
+      "lessons": [
+        "kindergarten-english/practice-sight"
+      ]
+    },
+    {
+      "id": "u338",
+      "unitNumber": 338,
+      "title": "Unit 338: Kindergarten — What Words Mean",
+      "description": "Words That Belong Together · Action Words · Describing Words · Opposites · One and Many · Work Out a New Word",
+      "icon": "kit-hint",
+      "lessons": [
+        "kindergarten-english/belong",
+        "kindergarten-english/actions",
+        "kindergarten-english/describe",
+        "kindergarten-english/opposites",
+        "kindergarten-english/plural",
+        "kindergarten-english/newword"
+      ]
+    },
+    {
+      "id": "u339",
+      "unitNumber": 339,
+      "title": "Unit 339: Practice — What Words Mean",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-hint",
+      "lessons": [
+        "kindergarten-english/practice-belong"
+      ]
+    },
+    {
+      "id": "u340",
+      "unitNumber": 340,
+      "title": "Unit 340: Kindergarten — Make a Sentence",
+      "description": "Naming Words · Doing Words · Put the Words in Order · Start with a Big Letter · Full Stop or Question Mark? · Match the Sentence and Picture",
+      "icon": "kit-read-again",
+      "lessons": [
+        "kindergarten-english/naming",
+        "kindergarten-english/verbs",
+        "kindergarten-english/order",
+        "kindergarten-english/capital",
+        "kindergarten-english/marks",
+        "kindergarten-english/match"
+      ]
+    },
+    {
+      "id": "u341",
+      "unitNumber": 341,
+      "title": "Unit 341: Practice — Make a Sentence",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-read-again",
+      "lessons": [
+        "kindergarten-english/practice-naming"
+      ]
+    },
+    {
+      "id": "u342",
+      "unitNumber": 342,
+      "title": "Unit 342: Kindergarten — First Stories",
+      "description": "The Book Cover · Who and Where · What Happens Next? · Fix the Problem · How Do They Feel? · Real or Make-Believe? · What Is It Mostly About?",
+      "icon": "kit-words",
+      "lessons": [
+        "kindergarten-english/cover",
+        "kindergarten-english/whowhere",
+        "kindergarten-english/next",
+        "kindergarten-english/problem",
+        "kindergarten-english/feel",
+        "kindergarten-english/real",
+        "kindergarten-english/about"
+      ]
+    },
+    {
+      "id": "u343",
+      "unitNumber": 343,
+      "title": "Unit 343: Practice — First Stories",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-words",
+      "lessons": [
+        "kindergarten-english/practice-cover"
+      ]
     }
   ]
 }
