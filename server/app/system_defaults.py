@@ -55,8 +55,8 @@ DEFAULT_SETTINGS: list[dict] = [
         "description": "Subjects and skill assignments used by the Learn library.",
         "type": "text",
         "value": (
-            '{"subjects":[{"id":"math","name":"Math"},{"id":"thinking","name":"Thinking"}],'
-            '"assignments":{"prek-math":"math","kindergarten-math":"math","counting":"math","addition":"math",'
+            '{"subjects":[{"id":"math","name":"Math"},{"id":"thinking","name":"Thinking"},{"id":"social-studies","name":"Social Studies","icon":"kit-globe","tone":"emerald"}],'
+            '"assignments":{"prek-math":"math","kindergarten-math":"math","kindergarten-community":"social-studies","counting":"math","addition":"math",'
             '"subtraction":"math","observation":"thinking","cube-play":"thinking"}}'
         ),
         "order": 1,

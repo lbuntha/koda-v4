@@ -1,0 +1,108 @@
+{
+  "id": "kindergarten-community",
+  "name": "Kindergarten Social Studies",
+  "version": "0.1.0",
+  "description": "Meet helpers, follow a market map, trade fruit and explore how people live around the world. Eight English units for ages five and six.",
+  "category": "core",
+  "author": "Koda Learning Lab",
+  "iconName": "Globe",
+  "tagline": "Explore our world together!",
+  "thumbnail": "/skills/kindergarten-community/thumbnail.webp",
+  "status": "draft",
+  "audience": {
+    "ages": [
+      5,
+      6
+    ],
+    "category": "social-studies"
+  },
+  "topics": [
+    "places",
+    "family",
+    "school",
+    "culture",
+    "money",
+    "time",
+    "nature"
+  ],
+  "teaches": [
+    "community-helpers",
+    "community-tools",
+    "community-places",
+    "community-town",
+    "community-destination",
+    "community-help",
+    "community-turns",
+    "community-rules",
+    "community-leader",
+    "community-care",
+    "community-vote",
+    "community-fair",
+    "community-position",
+    "community-above",
+    "community-key",
+    "community-route",
+    "community-compass",
+    "community-draw",
+    "community-land",
+    "community-water",
+    "community-nature",
+    "community-terrain",
+    "community-home",
+    "community-needs",
+    "community-enough",
+    "community-goods",
+    "community-roles",
+    "community-trade",
+    "community-save",
+    "community-jobs",
+    "community-days",
+    "community-months",
+    "community-before",
+    "community-home-time",
+    "community-travel-time",
+    "community-timeline",
+    "community-flags",
+    "community-famous",
+    "community-new-year",
+    "community-festivals",
+    "community-culture",
+    "community-people",
+    "community-photo",
+    "community-fact",
+    "community-source",
+    "community-ask",
+    "community-check"
+  ],
+  "requires": [],
+  "standard": {
+    "features": [
+      "audio_speech",
+      "sound_chimes",
+      "haptic_feedback",
+      "guide_coach",
+      "learn_together",
+      "premium_lessons"
+    ],
+    "settings": [
+      "speechRate",
+      "coachIdleSeconds",
+      "hapticIntensity",
+      "freeLessons"
+    ]
+  },
+  "features": [
+    {
+      "id": "koda_first",
+      "name": "Koda goes first",
+      "description": "A hand demonstrates the first move. Tap to start your own turn.",
+      "isEnabled": true,
+      "tag": "Support"
+    }
+  ],
+  "settings": {
+    "speechRate": 0.9,
+    "coachIdleSeconds": 8
+  },
+  "settingsSchema": []
+}

@@ -41,6 +41,9 @@ export interface EarlyRoundOptions<Q extends RoundQuestion> {
   totalQuestions: number;
   /** No demo and no help: the child is on their own. The question is still spoken. */
   practising?: boolean;
+  resumable?: boolean;
+  /** A separate worked example, so showing it never consumes a scored item. */
+  demonstration?(): Q;
   build(index: number, pace?: Pace): Q;
   /** What Koda says for a question: the same sentence that is on screen. */
   sentence(question: Q): string;
@@ -55,6 +58,7 @@ export interface EarlyRound<Q extends RoundQuestion> {
   question: Q;
   demo: DemoStep;
   skipDemo(): void;
+  replayDemo?(): void;
   /** Koda is helping with this question: glow the right one. */
   helping: boolean;
   /** Draw the hand now. */
@@ -73,11 +77,11 @@ export interface EarlyRound<Q extends RoundQuestion> {
 }
 
 export function useEarlyRound<Q extends RoundQuestion>({
-  koda, level, totalQuestions, practising = false, build, sentence, words, onComplete,
+  koda, level, totalQuestions, practising = false, resumable, demonstration, build, sentence, words, onComplete,
 }: EarlyRoundOptions<Q>): EarlyRound<Q> {
   const round = useSkillRound({
     koda, totalQuestions, levelNumber: level, onComplete,
-    nextQuestion: build,
+    nextQuestion: build, resumable,
     // The praise is said by the board, in words the child just worked with.
     answerSound: false,
   });
@@ -89,7 +93,7 @@ export function useEarlyRound<Q extends RoundQuestion>({
   }, [koda]);
 
   const shows = !practising && koda.config.isEnabled("koda_first", true);
-  const [demoQuestion] = useState<Q | null>(() => (shows ? build(1) : null));
+  const [demoQuestion] = useState<Q | null>(() => (shows ? demonstration?.() ?? build(1) : null));
   const [demo, setDemo] = useState<DemoStep>(shows ? "look" : null);
   const question = demo && demoQuestion ? demoQuestion : round.question as Q;
 
@@ -98,6 +102,15 @@ export function useEarlyRound<Q extends RoundQuestion>({
 
   // Koda's turn, once, as the round opens.
   const skipped = useRef(false);
+  const [replay, setReplay] = useState(0);
+  const replayDemo = () => {
+    if (demo || !demoQuestion) return;
+    koda.speech.stop();
+    round.useSupport("walkthrough");
+    skipped.current = false;
+    setDemo("look");
+    setReplay(n => n + 1);
+  };
   useEffect(() => {
     if (!demoQuestion) return undefined;
     let here = true;
@@ -116,7 +129,7 @@ export function useEarlyRound<Q extends RoundQuestion>({
       if (going()) setDemo(null);
     })();
     return () => { here = false; };
-  }, [demoQuestion]);
+  }, [demoQuestion, replay]);
 
   const skipDemo = useCallback(() => {
     skipped.current = true;
@@ -208,7 +221,7 @@ export function useEarlyRound<Q extends RoundQuestion>({
   const step = useCallback(() => { together.tap(0); touch(); }, [together, touch]);
 
   return {
-    round, question, demo, skipDemo, live, say, touch, step, right, wrong, shaking, helping,
+    round, question, demo, skipDemo, replayDemo: demoQuestion ? replayDemo : undefined, live, say, touch, step, right, wrong, shaking, helping,
     showHand: demo === "move" || helping,
   };
 }

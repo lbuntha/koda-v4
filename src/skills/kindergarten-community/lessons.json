@@ -1,0 +1,2400 @@
+{
+  "lessons": [
+    {
+      "id": "helpers",
+      "title": "People Who Help",
+      "concept": "People Who Help",
+      "conceptKey": "community-helpers",
+      "requires": [],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 1,
+        "question": {
+          "mode": "helpers",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Our Community",
+          "shortDesc": "Who bakes bread?",
+          "targetObjective": "Look for the person who does that job.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Look for the person who does that job.",
+            "Tap your answer."
+          ],
+          "kidTip": "Look for the person who does that job.",
+          "audioPrompt": "Who bakes bread?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Look for the person who does that job. Ask your child to show another example.",
+      "trajectoryLevel": "community-helpers",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Tools for the Job",
+      "concept": "Tools for the Job",
+      "conceptKey": "community-tools",
+      "requires": [
+        "community-helpers"
+      ],
+      "activity": "kindergarten-community/match",
+      "params": {
+        "level": 2,
+        "question": {
+          "mode": "tools",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Our Community",
+          "shortDesc": "Give the driver a vehicle for the class.",
+          "targetObjective": "Match each helper with something they use.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Match each helper with something they use.",
+            "Move the picture or tap its match."
+          ],
+          "kidTip": "Match each helper with something they use.",
+          "audioPrompt": "Give the driver a vehicle for the class."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Match each helper with something they use. Ask your child to show another example.",
+      "trajectoryLevel": "community-tools",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "places",
+      "title": "Places We Share",
+      "concept": "Places We Share",
+      "conceptKey": "community-places",
+      "requires": [
+        "community-tools"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 3,
+        "question": {
+          "mode": "places",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Our Community",
+          "shortDesc": "Find the fruit stall.",
+          "targetObjective": "Look at the sign above each door.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Look at the sign above each door.",
+            "Tap your answer."
+          ],
+          "kidTip": "Look at the sign above each door.",
+          "audioPrompt": "Find the fruit stall."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Look at the sign above each door. Ask your child to show another example.",
+      "trajectoryLevel": "community-places",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "town",
+      "title": "City and Countryside",
+      "concept": "City and Countryside",
+      "conceptKey": "community-town",
+      "requires": [
+        "community-places"
+      ],
+      "activity": "kindergarten-community/match",
+      "params": {
+        "level": 4,
+        "question": {
+          "mode": "town",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Our Community",
+          "shortDesc": "Put the tall buildings in the city.",
+          "targetObjective": "Look for tall buildings or open fields.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Look for tall buildings or open fields.",
+            "Move the picture or tap its match."
+          ],
+          "kidTip": "Look for tall buildings or open fields.",
+          "audioPrompt": "Put the tall buildings in the city."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Look for tall buildings or open fields. Ask your child to show another example.",
+      "trajectoryLevel": "community-town",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "destination",
+      "title": "Where Should I Go?",
+      "concept": "Where Should I Go?",
+      "conceptKey": "community-destination",
+      "requires": [
+        "community-town"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 5,
+        "question": {
+          "mode": "destination",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Our Community",
+          "shortDesc": "Where can we buy a mango?",
+          "targetObjective": "Match what you need with the place that has it.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Match what you need with the place that has it.",
+            "Tap your answer."
+          ],
+          "kidTip": "Match what you need with the place that has it.",
+          "audioPrompt": "Where can we buy a mango?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Match what you need with the place that has it. Ask your child to show another example.",
+      "trajectoryLevel": "community-destination",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "help",
+      "title": "Who Can Help Me?",
+      "concept": "Who Can Help Me?",
+      "conceptKey": "community-help",
+      "requires": [
+        "community-destination"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 6,
+        "question": {
+          "mode": "help",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Our Community",
+          "shortDesc": "I feel sick. Who can help me?",
+          "targetObjective": "Think about who does that job.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Think about who does that job.",
+            "Tap your answer."
+          ],
+          "kidTip": "Think about who does that job.",
+          "audioPrompt": "I feel sick. Who can help me?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Think about who does that job. Ask your child to show another example.",
+      "trajectoryLevel": "community-help",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "practice-helpers",
+      "title": "Practice: Our Community",
+      "concept": "Our Community",
+      "conceptKey": "community-helpers",
+      "requires": [
+        "community-helpers",
+        "community-tools",
+        "community-places",
+        "community-town",
+        "community-destination",
+        "community-help"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 7,
+        "question": {
+          "practice": true,
+          "modes": [
+            "helpers",
+            "tools",
+            "places",
+            "town",
+            "destination",
+            "help"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Our Community",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Look at each picture before choosing.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Look at each picture before choosing.",
+            "Tap your answer."
+          ],
+          "kidTip": "Look at each picture before choosing.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Look at each picture before choosing. Ask your child to show another example.",
+      "trajectoryLevel": "community-helpers",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "turns",
+      "title": "Take Turns",
+      "concept": "Take Turns",
+      "conceptKey": "community-turns",
+      "requires": [],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 8,
+        "question": {
+          "mode": "turns",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Rules and Working Together",
+          "shortDesc": "Who still needs a turn?",
+          "targetObjective": "Look at who has had a turn. Who is left?",
+          "stepByStep": [
+            "Listen to the question.",
+            "Look at who has had a turn. Who is left?",
+            "Tap your answer."
+          ],
+          "kidTip": "Look at who has had a turn. Who is left?",
+          "audioPrompt": "Who still needs a turn?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "purple",
+      "pedagogyTip": "Look at who has had a turn. Who is left? Ask your child to show another example.",
+      "trajectoryLevel": "community-turns",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "rules",
+      "title": "Why We Have Rules",
+      "concept": "Why We Have Rules",
+      "conceptKey": "community-rules",
+      "requires": [
+        "community-turns"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 9,
+        "question": {
+          "mode": "rules",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Rules and Working Together",
+          "shortDesc": "What happens if everyone talks at once?",
+          "targetObjective": "Think about what would happen.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Think about what would happen.",
+            "Tap your answer."
+          ],
+          "kidTip": "Think about what would happen.",
+          "audioPrompt": "What happens if everyone talks at once?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "purple",
+      "pedagogyTip": "Think about what would happen. Ask your child to show another example.",
+      "trajectoryLevel": "community-rules",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "leader",
+      "title": "Who Is in Charge Here?",
+      "concept": "Who Is in Charge Here?",
+      "conceptKey": "community-leader",
+      "requires": [
+        "community-rules"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 10,
+        "question": {
+          "mode": "leader",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Rules and Working Together",
+          "shortDesc": "Who is in charge of the bakery?",
+          "targetObjective": "Think about who leads this activity.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Think about who leads this activity.",
+            "Tap your answer."
+          ],
+          "kidTip": "Think about who leads this activity.",
+          "audioPrompt": "Who is in charge of the bakery?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "purple",
+      "pedagogyTip": "Think about who leads this activity. Ask your child to show another example.",
+      "trajectoryLevel": "community-leader",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "care",
+      "title": "Care for Shared Places",
+      "concept": "Care for Shared Places",
+      "conceptKey": "community-care",
+      "requires": [
+        "community-leader"
+      ],
+      "activity": "kindergarten-community/match",
+      "params": {
+        "level": 11,
+        "question": {
+          "mode": "care",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Rules and Working Together",
+          "shortDesc": "Put the storybook back.",
+          "targetObjective": "Return each thing to a place where it belongs.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Return each thing to a place where it belongs.",
+            "Move the picture or tap its match."
+          ],
+          "kidTip": "Return each thing to a place where it belongs.",
+          "audioPrompt": "Put the storybook back."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "purple",
+      "pedagogyTip": "Return each thing to a place where it belongs. Ask your child to show another example.",
+      "trajectoryLevel": "community-care",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "vote",
+      "title": "Vote as a Class",
+      "concept": "Vote as a Class",
+      "conceptKey": "community-vote",
+      "requires": [
+        "community-care"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 12,
+        "question": {
+          "mode": "vote",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Rules and Working Together",
+          "shortDesc": "Which choice got more votes?",
+          "targetObjective": "Count one vote for each picture.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Count one vote for each picture.",
+            "Tap your answer."
+          ],
+          "kidTip": "Count one vote for each picture.",
+          "audioPrompt": "Which choice got more votes?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "purple",
+      "pedagogyTip": "Count one vote for each picture. Ask your child to show another example.",
+      "trajectoryLevel": "community-vote",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "fair",
+      "title": "Work Out a Disagreement",
+      "concept": "Work Out a Disagreement",
+      "conceptKey": "community-fair",
+      "requires": [
+        "community-vote"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 13,
+        "question": {
+          "mode": "fair",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Rules and Working Together",
+          "shortDesc": "How can two friends share one ball?",
+          "targetObjective": "Look for the choice that is good for everyone.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Look for the choice that is good for everyone.",
+            "Tap your answer."
+          ],
+          "kidTip": "Look for the choice that is good for everyone.",
+          "audioPrompt": "How can two friends share one ball?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "purple",
+      "pedagogyTip": "Look for the choice that is good for everyone. Ask your child to show another example.",
+      "trajectoryLevel": "community-fair",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "practice-turns",
+      "title": "Practice: Rules and Working Together",
+      "concept": "Rules and Working Together",
+      "conceptKey": "community-turns",
+      "requires": [
+        "community-turns",
+        "community-rules",
+        "community-leader",
+        "community-care",
+        "community-vote",
+        "community-fair"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 14,
+        "question": {
+          "practice": true,
+          "modes": [
+            "turns",
+            "rules",
+            "leader",
+            "care",
+            "vote",
+            "fair"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Rules and Working Together",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Look at each picture before choosing.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Look at each picture before choosing.",
+            "Tap your answer."
+          ],
+          "kidTip": "Look at each picture before choosing.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "purple",
+      "pedagogyTip": "Look at each picture before choosing. Ask your child to show another example.",
+      "trajectoryLevel": "community-turns",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "position",
+      "title": "Left, Right, Next To and Between",
+      "concept": "Left, Right, Next To and Between",
+      "conceptKey": "community-position",
+      "requires": [],
+      "activity": "kindergarten-community/map",
+      "params": {
+        "level": 15,
+        "question": {
+          "mode": "position",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Maps and Places",
+          "shortDesc": "Tap the friend between the others.",
+          "targetObjective": "Use your left and right hands to check the row.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Use your left and right hands to check the row.",
+            "Tap the places you hear."
+          ],
+          "kidTip": "Use your left and right hands to check the row.",
+          "audioPrompt": "Tap the friend between the others."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "emerald",
+      "pedagogyTip": "Use your left and right hands to check the row. Ask your child to show another example.",
+      "trajectoryLevel": "community-position",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "above",
+      "title": "Seen From Above",
+      "concept": "Seen From Above",
+      "conceptKey": "community-above",
+      "requires": [
+        "community-position"
+      ],
+      "activity": "kindergarten-community/map",
+      "params": {
+        "level": 16,
+        "question": {
+          "mode": "above",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Maps and Places",
+          "shortDesc": "Which view shows this place from above?",
+          "targetObjective": "Look for the shape of the roof or ground.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Look for the shape of the roof or ground.",
+            "Tap the places you hear."
+          ],
+          "kidTip": "Look for the shape of the roof or ground.",
+          "audioPrompt": "Which view shows this place from above?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "emerald",
+      "pedagogyTip": "Look for the shape of the roof or ground. Ask your child to show another example.",
+      "trajectoryLevel": "community-above",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "key",
+      "title": "Read the Map Key",
+      "concept": "Read the Map Key",
+      "conceptKey": "community-key",
+      "requires": [
+        "community-above"
+      ],
+      "activity": "kindergarten-community/map",
+      "params": {
+        "level": 17,
+        "question": {
+          "mode": "key",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Maps and Places",
+          "shortDesc": "Find the bakery on the map.",
+          "targetObjective": "Match the place to its symbol and find that symbol on the map.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Match the place to its symbol and find that symbol on the map.",
+            "Tap the places you hear."
+          ],
+          "kidTip": "Match the place to its symbol and find that symbol on the map.",
+          "audioPrompt": "Find the bakery on the map."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "emerald",
+      "pedagogyTip": "Match the place to its symbol and find that symbol on the map. Ask your child to show another example.",
+      "trajectoryLevel": "community-key",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "route",
+      "title": "Follow a Route",
+      "concept": "Follow a Route",
+      "conceptKey": "community-route",
+      "requires": [
+        "community-key"
+      ],
+      "activity": "kindergarten-community/map",
+      "params": {
+        "level": 18,
+        "question": {
+          "mode": "route",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Maps and Places",
+          "shortDesc": "Follow the road from the school to the bakery.",
+          "targetObjective": "Walk along the road, one square at a time.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Walk along the road, one square at a time.",
+            "Tap each square of the road."
+          ],
+          "kidTip": "Walk along the road, one square at a time.",
+          "audioPrompt": "Follow the road from the school to the bakery."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "emerald",
+      "pedagogyTip": "Walk along the road, one square at a time. Ask your child to show another example.",
+      "trajectoryLevel": "community-route",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "compass",
+      "title": "North, South, East and West",
+      "concept": "North, South, East and West",
+      "conceptKey": "community-compass",
+      "requires": [
+        "community-route"
+      ],
+      "activity": "kindergarten-community/map",
+      "params": {
+        "level": 19,
+        "question": {
+          "mode": "compass",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Maps and Places",
+          "shortDesc": "Go north from the mango.",
+          "targetObjective": "On this map north is up and east is right.",
+          "stepByStep": [
+            "Listen to the question.",
+            "On this map north is up and east is right.",
+            "Tap the places you hear."
+          ],
+          "kidTip": "On this map north is up and east is right.",
+          "audioPrompt": "Go north from the mango."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "emerald",
+      "pedagogyTip": "On this map north is up and east is right. Ask your child to show another example.",
+      "trajectoryLevel": "community-compass",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "draw",
+      "title": "Draw the Way",
+      "concept": "Draw the Way",
+      "conceptKey": "community-draw",
+      "requires": [
+        "community-compass"
+      ],
+      "activity": "kindergarten-community/map",
+      "params": {
+        "level": 20,
+        "question": {
+          "mode": "draw",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Maps and Places",
+          "shortDesc": "Join the tree, school and bakery in order.",
+          "targetObjective": "Tap each stop in order to draw a line.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Tap each stop in order to draw a line.",
+            "Tap the places you hear."
+          ],
+          "kidTip": "Tap each stop in order to draw a line.",
+          "audioPrompt": "Join the tree, school and bakery in order."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "emerald",
+      "pedagogyTip": "Tap each stop in order to draw a line. Ask your child to show another example.",
+      "trajectoryLevel": "community-draw",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "practice-position",
+      "title": "Practice: Maps and Places",
+      "concept": "Maps and Places",
+      "conceptKey": "community-position",
+      "requires": [
+        "community-position",
+        "community-above",
+        "community-key",
+        "community-route",
+        "community-compass",
+        "community-draw"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 21,
+        "question": {
+          "practice": true,
+          "modes": [
+            "position",
+            "above",
+            "key",
+            "route",
+            "compass",
+            "draw"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Maps and Places",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Look at each picture before choosing.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Look at each picture before choosing.",
+            "Tap your answer."
+          ],
+          "kidTip": "Look at each picture before choosing.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "emerald",
+      "pedagogyTip": "Look at each picture before choosing. Ask your child to show another example.",
+      "trajectoryLevel": "community-position",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "land",
+      "title": "Mountain, Hill or Plain?",
+      "concept": "Mountain, Hill or Plain?",
+      "conceptKey": "community-land",
+      "requires": [],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 22,
+        "question": {
+          "mode": "land",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Land and Water",
+          "shortDesc": "Which is a tall mountain?",
+          "targetObjective": "Look for a peak, a rounded slope or flat land.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Look for a peak, a rounded slope or flat land.",
+            "Tap your answer."
+          ],
+          "kidTip": "Look for a peak, a rounded slope or flat land.",
+          "audioPrompt": "Which is a tall mountain?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "pink",
+      "pedagogyTip": "Look for a peak, a rounded slope or flat land. Ask your child to show another example.",
+      "trajectoryLevel": "community-land",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "water",
+      "title": "River, Lake or Sea?",
+      "concept": "River, Lake or Sea?",
+      "conceptKey": "community-water",
+      "requires": [
+        "community-land"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 23,
+        "question": {
+          "mode": "water",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Land and Water",
+          "shortDesc": "Find the river flowing through land.",
+          "targetObjective": "Check how the water meets the land.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Check how the water meets the land.",
+            "Tap your answer."
+          ],
+          "kidTip": "Check how the water meets the land.",
+          "audioPrompt": "Find the river flowing through land."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "pink",
+      "pedagogyTip": "Check how the water meets the land. Ask your child to show another example.",
+      "trajectoryLevel": "community-water",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "nature",
+      "title": "Made by People or Found in Nature?",
+      "concept": "Made by People or Found in Nature?",
+      "conceptKey": "community-nature",
+      "requires": [
+        "community-water"
+      ],
+      "activity": "kindergarten-community/match",
+      "params": {
+        "level": 24,
+        "question": {
+          "mode": "nature",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Land and Water",
+          "shortDesc": "Who made the bus?",
+          "targetObjective": "Decide whether someone built it.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Decide whether someone built it.",
+            "Move the picture or tap its match."
+          ],
+          "kidTip": "Decide whether someone built it.",
+          "audioPrompt": "Who made the bus?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "pink",
+      "pedagogyTip": "Decide whether someone built it. Ask your child to show another example.",
+      "trajectoryLevel": "community-nature",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "terrain",
+      "title": "From Photo to Map",
+      "concept": "From Photo to Map",
+      "conceptKey": "community-terrain",
+      "requires": [
+        "community-nature"
+      ],
+      "activity": "kindergarten-community/match",
+      "params": {
+        "level": 25,
+        "question": {
+          "mode": "terrain",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Land and Water",
+          "shortDesc": "Match the picture to its map.",
+          "targetObjective": "Follow the edge of the water or land from above.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Follow the edge of the water or land from above.",
+            "Move the picture or tap its match."
+          ],
+          "kidTip": "Follow the edge of the water or land from above.",
+          "audioPrompt": "Match the picture to its map."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "pink",
+      "pedagogyTip": "Follow the edge of the water or land from above. Ask your child to show another example.",
+      "trajectoryLevel": "community-terrain",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "home",
+      "title": "Where People Live",
+      "concept": "Where People Live",
+      "conceptKey": "community-home",
+      "requires": [
+        "community-terrain"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 26,
+        "question": {
+          "mode": "home",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Land and Water",
+          "shortDesc": "Which home floats on the lake?",
+          "targetObjective": "Look at the place. Which home fits there?",
+          "stepByStep": [
+            "Listen to the question.",
+            "Look at the place. Which home fits there?",
+            "Tap your answer."
+          ],
+          "kidTip": "Look at the place. Which home fits there?",
+          "audioPrompt": "Which home floats on the lake?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "pink",
+      "pedagogyTip": "Look at the place. Which home fits there? Ask your child to show another example.",
+      "trajectoryLevel": "community-home",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "practice-land",
+      "title": "Practice: Land and Water",
+      "concept": "Land and Water",
+      "conceptKey": "community-land",
+      "requires": [
+        "community-land",
+        "community-water",
+        "community-nature",
+        "community-terrain",
+        "community-home"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 27,
+        "question": {
+          "practice": true,
+          "modes": [
+            "land",
+            "water",
+            "nature",
+            "terrain",
+            "home"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Land and Water",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Look at each picture before choosing.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Look at each picture before choosing.",
+            "Tap your answer."
+          ],
+          "kidTip": "Look at each picture before choosing.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "pink",
+      "pedagogyTip": "Look at each picture before choosing. Ask your child to show another example.",
+      "trajectoryLevel": "community-land",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "needs",
+      "title": "Needs and Wants",
+      "concept": "Needs and Wants",
+      "conceptKey": "community-needs",
+      "requires": [],
+      "activity": "kindergarten-community/match",
+      "params": {
+        "level": 28,
+        "question": {
+          "mode": "needs",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Market Choices",
+          "shortDesc": "Is drinking water a need or a want?",
+          "targetObjective": "Do we need it to live and stay healthy?",
+          "stepByStep": [
+            "Listen to the question.",
+            "Do we need it to live and stay healthy?",
+            "Tap your answer."
+          ],
+          "kidTip": "Do we need it to live and stay healthy?",
+          "audioPrompt": "Is drinking water a need or a want?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "indigo",
+      "pedagogyTip": "Do we need it to live and stay healthy? Ask your child to show another example.",
+      "trajectoryLevel": "community-needs",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "enough",
+      "title": "When There Is Not Enough",
+      "concept": "When There Is Not Enough",
+      "conceptKey": "community-enough",
+      "requires": [
+        "community-needs"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 29,
+        "question": {
+          "mode": "enough",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Market Choices",
+          "shortDesc": "How many more for one each?",
+          "targetObjective": "Match one item to each friend and count the empty places.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Match one item to each friend and count the empty places.",
+            "Tap your answer."
+          ],
+          "kidTip": "Match one item to each friend and count the empty places.",
+          "audioPrompt": "How many more for one each?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "indigo",
+      "pedagogyTip": "Match one item to each friend and count the empty places. Ask your child to show another example.",
+      "trajectoryLevel": "community-enough",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "goods",
+      "title": "Things and Services",
+      "concept": "Things and Services",
+      "conceptKey": "community-goods",
+      "requires": [
+        "community-enough"
+      ],
+      "activity": "kindergarten-community/match",
+      "params": {
+        "level": 30,
+        "question": {
+          "mode": "goods",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Market Choices",
+          "shortDesc": "We buy a loaf of bread.",
+          "targetObjective": "Goods are things and services are work people do for us.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Goods are things and services are work people do for us.",
+            "Move the picture or tap its match."
+          ],
+          "kidTip": "Goods are things and services are work people do for us.",
+          "audioPrompt": "We buy a loaf of bread."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "indigo",
+      "pedagogyTip": "Goods are things and services are work people do for us. Ask your child to show another example.",
+      "trajectoryLevel": "community-goods",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "roles",
+      "title": "Who Makes It? Who Buys It?",
+      "concept": "Who Makes It? Who Buys It?",
+      "conceptKey": "community-roles",
+      "requires": [
+        "community-goods"
+      ],
+      "activity": "kindergarten-community/match",
+      "params": {
+        "level": 31,
+        "question": {
+          "mode": "roles",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Market Choices",
+          "shortDesc": "The baker makes a cake.",
+          "targetObjective": "A maker creates something and a buyer pays for it.",
+          "stepByStep": [
+            "Listen to the question.",
+            "A maker creates something and a buyer pays for it.",
+            "Move the picture or tap its match."
+          ],
+          "kidTip": "A maker creates something and a buyer pays for it.",
+          "audioPrompt": "The baker makes a cake."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "indigo",
+      "pedagogyTip": "A maker creates something and a buyer pays for it. Ask your child to show another example.",
+      "trajectoryLevel": "community-roles",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "trade",
+      "title": "Trade and Money",
+      "concept": "Trade and Money",
+      "conceptKey": "community-trade",
+      "requires": [
+        "community-roles"
+      ],
+      "activity": "kindergarten-community/match",
+      "params": {
+        "level": 32,
+        "question": {
+          "mode": "trade",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Market Choices",
+          "shortDesc": "Trade the mango for a book.",
+          "targetObjective": "Check the object or the exact price before trading.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Check the object or the exact price before trading.",
+            "Move the picture or tap its match."
+          ],
+          "kidTip": "Check the object or the exact price before trading.",
+          "audioPrompt": "Trade the mango for a book."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "indigo",
+      "pedagogyTip": "Check the object or the exact price before trading. Ask your child to show another example.",
+      "trajectoryLevel": "community-trade",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "save",
+      "title": "Spend or Save?",
+      "concept": "Spend or Save?",
+      "conceptKey": "community-save",
+      "requires": [
+        "community-trade"
+      ],
+      "activity": "kindergarten-community/match",
+      "params": {
+        "level": 33,
+        "question": {
+          "mode": "save",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Market Choices",
+          "shortDesc": "Keep a coin for a kite next week.",
+          "targetObjective": "Saving keeps money for later.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Saving keeps money for later.",
+            "Move the picture or tap its match."
+          ],
+          "kidTip": "Saving keeps money for later.",
+          "audioPrompt": "Keep a coin for a kite next week."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "indigo",
+      "pedagogyTip": "Saving keeps money for later. Ask your child to show another example.",
+      "trajectoryLevel": "community-save",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "jobs",
+      "title": "Jobs People Do",
+      "concept": "Jobs People Do",
+      "conceptKey": "community-jobs",
+      "requires": [
+        "community-save"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 34,
+        "question": {
+          "mode": "jobs",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Market Choices",
+          "shortDesc": "Whose job uses an oven?",
+          "targetObjective": "Think about what the worker makes or does.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Think about what the worker makes or does.",
+            "Tap your answer."
+          ],
+          "kidTip": "Think about what the worker makes or does.",
+          "audioPrompt": "Whose job uses an oven?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "indigo",
+      "pedagogyTip": "Think about what the worker makes or does. Ask your child to show another example.",
+      "trajectoryLevel": "community-jobs",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "practice-needs",
+      "title": "Practice: Market Choices",
+      "concept": "Market Choices",
+      "conceptKey": "community-needs",
+      "requires": [
+        "community-needs",
+        "community-enough",
+        "community-goods",
+        "community-roles",
+        "community-trade",
+        "community-save",
+        "community-jobs"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 35,
+        "question": {
+          "practice": true,
+          "modes": [
+            "needs",
+            "enough",
+            "goods",
+            "roles",
+            "trade",
+            "save",
+            "jobs"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Market Choices",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Look at each picture before choosing.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Look at each picture before choosing.",
+            "Tap your answer."
+          ],
+          "kidTip": "Look at each picture before choosing.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "indigo",
+      "pedagogyTip": "Look at each picture before choosing. Ask your child to show another example.",
+      "trajectoryLevel": "community-needs",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "days",
+      "title": "Days of the Week",
+      "concept": "Days of the Week",
+      "conceptKey": "community-days",
+      "requires": [],
+      "activity": "kindergarten-community/order",
+      "params": {
+        "level": 36,
+        "question": {
+          "mode": "days",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Time and Long Ago",
+          "shortDesc": "Start with Monday and put the days in order.",
+          "targetObjective": "Look at the week. Find the next picture.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Look at the week. Find the next picture.",
+            "Tap the days in order."
+          ],
+          "kidTip": "Look at the week. Find the next picture.",
+          "audioPrompt": "Start with Monday and put the days in order."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Look at the week. Find the next picture. Ask your child to show another example.",
+      "trajectoryLevel": "community-days",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "months",
+      "title": "Months of the Year",
+      "concept": "Months of the Year",
+      "conceptKey": "community-months",
+      "requires": [
+        "community-days"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 37,
+        "question": {
+          "mode": "months",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Time and Long Ago",
+          "shortDesc": "Which month comes after January?",
+          "targetObjective": "Look at the year. Find the next picture.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Look at the year. Find the next picture.",
+            "Tap your answer."
+          ],
+          "kidTip": "Look at the year. Find the next picture.",
+          "audioPrompt": "Which month comes after January?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Look at the year. Find the next picture. Ask your child to show another example.",
+      "trajectoryLevel": "community-months",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "before",
+      "title": "Before, After and Next",
+      "concept": "Before, After and Next",
+      "conceptKey": "community-before",
+      "requires": [
+        "community-months"
+      ],
+      "activity": "kindergarten-community/order",
+      "params": {
+        "level": 38,
+        "question": {
+          "mode": "before",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Time and Long Ago",
+          "shortDesc": "Show how an apple gets eaten.",
+          "targetObjective": "Look for what changes at each step.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Look for what changes at each step.",
+            "Tap the pictures in order."
+          ],
+          "kidTip": "Look for what changes at each step.",
+          "audioPrompt": "Show how an apple gets eaten."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Look for what changes at each step. Ask your child to show another example.",
+      "trajectoryLevel": "community-before",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "home-time",
+      "title": "Home and School Then and Now",
+      "concept": "Home and School Then and Now",
+      "conceptKey": "community-home-time",
+      "requires": [
+        "community-before"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 39,
+        "question": {
+          "mode": "homeTime",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Time and Long Ago",
+          "shortDesc": "Which light uses electricity?",
+          "targetObjective": "Think about what people could do before electricity.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Think about what people could do before electricity.",
+            "Tap your answer."
+          ],
+          "kidTip": "Think about what people could do before electricity.",
+          "audioPrompt": "Which light uses electricity?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Think about what people could do before electricity. Ask your child to show another example.",
+      "trajectoryLevel": "community-home-time",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "travel-time",
+      "title": "Travel and Talking Then and Now",
+      "concept": "Travel and Talking Then and Now",
+      "conceptKey": "community-travel-time",
+      "requires": [
+        "community-home-time"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 40,
+        "question": {
+          "mode": "travelTime",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Time and Long Ago",
+          "shortDesc": "Which could send news before phones?",
+          "targetObjective": "Look for the older way and the newer way.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Look for the older way and the newer way.",
+            "Tap your answer."
+          ],
+          "kidTip": "Look for the older way and the newer way.",
+          "audioPrompt": "Which could send news before phones?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Look for the older way and the newer way. Ask your child to show another example.",
+      "trajectoryLevel": "community-travel-time",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "timeline",
+      "title": "Make a Timeline",
+      "concept": "Make a Timeline",
+      "conceptKey": "community-timeline",
+      "requires": [
+        "community-travel-time"
+      ],
+      "activity": "kindergarten-community/order",
+      "params": {
+        "level": 41,
+        "question": {
+          "mode": "timeline",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Time and Long Ago",
+          "shortDesc": "Show our day from morning to night.",
+          "targetObjective": "Start with the earliest event and finish with the latest.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Start with the earliest event and finish with the latest.",
+            "Tap the pictures in order."
+          ],
+          "kidTip": "Start with the earliest event and finish with the latest.",
+          "audioPrompt": "Show our day from morning to night."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Start with the earliest event and finish with the latest. Ask your child to show another example.",
+      "trajectoryLevel": "community-timeline",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "practice-days",
+      "title": "Practice: Time and Long Ago",
+      "concept": "Time and Long Ago",
+      "conceptKey": "community-days",
+      "requires": [
+        "community-days",
+        "community-months",
+        "community-before",
+        "community-home-time",
+        "community-travel-time",
+        "community-timeline"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 42,
+        "question": {
+          "practice": true,
+          "modes": [
+            "days",
+            "months",
+            "before",
+            "homeTime",
+            "travelTime",
+            "timeline"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Time and Long Ago",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Look at each picture before choosing.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Look at each picture before choosing.",
+            "Tap your answer."
+          ],
+          "kidTip": "Look at each picture before choosing.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Look at each picture before choosing. Ask your child to show another example.",
+      "trajectoryLevel": "community-days",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "flags",
+      "title": "Flags and Symbols",
+      "concept": "Flags and Symbols",
+      "conceptKey": "community-flags",
+      "requires": [],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 43,
+        "question": {
+          "mode": "flags",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Our Wide World",
+          "shortDesc": "Which flag shows Angkor Wat?",
+          "targetObjective": "Look at the symbol in the middle of each flag.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Look at the symbol in the middle of each flag.",
+            "Tap your answer."
+          ],
+          "kidTip": "Look at the symbol in the middle of each flag.",
+          "audioPrompt": "Which flag shows Angkor Wat?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "purple",
+      "pedagogyTip": "Look at the symbol in the middle of each flag. Ask your child to show another example.",
+      "trajectoryLevel": "community-flags",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "famous",
+      "title": "Famous Places",
+      "concept": "Famous Places",
+      "conceptKey": "community-famous",
+      "requires": [
+        "community-flags"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 44,
+        "question": {
+          "mode": "famous",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Our Wide World",
+          "shortDesc": "Find Angkor Wat in Cambodia.",
+          "targetObjective": "Compare the shapes of the towers and roofs.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Compare the shapes of the towers and roofs.",
+            "Tap your answer."
+          ],
+          "kidTip": "Compare the shapes of the towers and roofs.",
+          "audioPrompt": "Find Angkor Wat in Cambodia."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "purple",
+      "pedagogyTip": "Compare the shapes of the towers and roofs. Ask your child to show another example.",
+      "trajectoryLevel": "community-famous",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "new-year",
+      "title": "New Year Around the World",
+      "concept": "New Year Around the World",
+      "conceptKey": "community-new-year",
+      "requires": [
+        "community-famous"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 45,
+        "question": {
+          "mode": "newYear",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Our Wide World",
+          "shortDesc": "What can we splash at Khmer New Year?",
+          "targetObjective": "Listen for something a family might do at New Year.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Listen for something a family might do at New Year.",
+            "Tap your answer."
+          ],
+          "kidTip": "Listen for something a family might do at New Year.",
+          "audioPrompt": "What can we splash at Khmer New Year?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "purple",
+      "pedagogyTip": "Listen for something a family might do at New Year. Ask your child to show another example.",
+      "trajectoryLevel": "community-new-year",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "festivals",
+      "title": "Celebrations of Light, Harvest and Family",
+      "concept": "Celebrations of Light, Harvest and Family",
+      "conceptKey": "community-festivals",
+      "requires": [
+        "community-new-year"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 46,
+        "question": {
+          "mode": "festivals",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Our Wide World",
+          "shortDesc": "What shines at a lantern festival?",
+          "targetObjective": "Find an object used in the celebration.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Find an object used in the celebration.",
+            "Tap your answer."
+          ],
+          "kidTip": "Find an object used in the celebration.",
+          "audioPrompt": "What shines at a lantern festival?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "purple",
+      "pedagogyTip": "Find an object used in the celebration. Ask your child to show another example.",
+      "trajectoryLevel": "community-festivals",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "culture",
+      "title": "Foods and Clothes We Share",
+      "concept": "Foods and Clothes We Share",
+      "conceptKey": "community-culture",
+      "requires": [
+        "community-festivals"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 47,
+        "question": {
+          "mode": "culture",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Our Wide World",
+          "shortDesc": "Which can we wear in the sun?",
+          "targetObjective": "Think about what we wear and what we eat.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Think about what we wear and what we eat.",
+            "Tap your answer."
+          ],
+          "kidTip": "Think about what we wear and what we eat.",
+          "audioPrompt": "Which can we wear in the sun?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "purple",
+      "pedagogyTip": "Think about what we wear and what we eat. Ask your child to show another example.",
+      "trajectoryLevel": "community-culture",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "people",
+      "title": "People Who Changed Things",
+      "concept": "People Who Changed Things",
+      "conceptKey": "community-people",
+      "requires": [
+        "community-culture"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 48,
+        "question": {
+          "mode": "people",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Our Wide World",
+          "shortDesc": "Wangari Maathai planted many trees. What can birds make there?",
+          "targetObjective": "Listen to what this person did.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Listen to what this person did.",
+            "Tap your answer."
+          ],
+          "kidTip": "Listen to what this person did.",
+          "audioPrompt": "Wangari Maathai planted many trees. What can birds make there?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "purple",
+      "pedagogyTip": "Listen to what this person did. Ask your child to show another example.",
+      "trajectoryLevel": "community-people",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "practice-flags",
+      "title": "Practice: Our Wide World",
+      "concept": "Our Wide World",
+      "conceptKey": "community-flags",
+      "requires": [
+        "community-flags",
+        "community-famous",
+        "community-new-year",
+        "community-festivals",
+        "community-culture",
+        "community-people"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 49,
+        "question": {
+          "practice": true,
+          "modes": [
+            "flags",
+            "famous",
+            "newYear",
+            "festivals",
+            "culture",
+            "people"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Our Wide World",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Look at each picture before choosing.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Look at each picture before choosing.",
+            "Tap your answer."
+          ],
+          "kidTip": "Look at each picture before choosing.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "purple",
+      "pedagogyTip": "Look at each picture before choosing. Ask your child to show another example.",
+      "trajectoryLevel": "community-flags",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "photo",
+      "title": "What Can a Photo Tell Us?",
+      "concept": "What Can a Photo Tell Us?",
+      "conceptKey": "community-photo",
+      "requires": [],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 50,
+        "question": {
+          "mode": "photo",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "How Do We Know?",
+          "shortDesc": "What is the cat beside?",
+          "targetObjective": "Choose only what you can see in the picture.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Choose only what you can see in the picture.",
+            "Tap your answer."
+          ],
+          "kidTip": "Choose only what you can see in the picture.",
+          "audioPrompt": "What is the cat beside?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "emerald",
+      "pedagogyTip": "Choose only what you can see in the picture. Ask your child to show another example.",
+      "trajectoryLevel": "community-photo",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "fact",
+      "title": "Fact or Opinion?",
+      "concept": "Fact or Opinion?",
+      "conceptKey": "community-fact",
+      "requires": [
+        "community-photo"
+      ],
+      "activity": "kindergarten-community/match",
+      "params": {
+        "level": 51,
+        "question": {
+          "mode": "fact",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "How Do We Know?",
+          "shortDesc": "There are two apples.",
+          "targetObjective": "We can check a fact and we can disagree about a favorite.",
+          "stepByStep": [
+            "Listen to the question.",
+            "We can check a fact and we can disagree about a favorite.",
+            "Move the picture or tap its match."
+          ],
+          "kidTip": "We can check a fact and we can disagree about a favorite.",
+          "audioPrompt": "There are two apples."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "emerald",
+      "pedagogyTip": "We can check a fact and we can disagree about a favorite. Ask your child to show another example.",
+      "trajectoryLevel": "community-fact",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "source",
+      "title": "Which Source Helps?",
+      "concept": "Which Source Helps?",
+      "conceptKey": "community-source",
+      "requires": [
+        "community-fact"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 52,
+        "question": {
+          "mode": "source",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "How Do We Know?",
+          "shortDesc": "Which helps us check the date?",
+          "targetObjective": "Choose the person or tool that has the information.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Choose the person or tool that has the information.",
+            "Tap your answer."
+          ],
+          "kidTip": "Choose the person or tool that has the information.",
+          "audioPrompt": "Which helps us check the date?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "emerald",
+      "pedagogyTip": "Choose the person or tool that has the information. Ask your child to show another example.",
+      "trajectoryLevel": "community-source",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "ask",
+      "title": "Ask a Good Question",
+      "concept": "Ask a Good Question",
+      "conceptKey": "community-ask",
+      "requires": [
+        "community-source"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 53,
+        "question": {
+          "mode": "ask",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "How Do We Know?",
+          "shortDesc": "Ask about the number of birds.",
+          "targetObjective": "Choose a question that would tell you what you need.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Choose a question that would tell you what you need.",
+            "Tap your answer."
+          ],
+          "kidTip": "Choose a question that would tell you what you need.",
+          "audioPrompt": "Ask about the number of birds."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "emerald",
+      "pedagogyTip": "Choose a question that would tell you what you need. Ask your child to show another example.",
+      "trajectoryLevel": "community-ask",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "check",
+      "title": "Check Two Sources",
+      "concept": "Check Two Sources",
+      "conceptKey": "community-check",
+      "requires": [
+        "community-ask"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 54,
+        "question": {
+          "mode": "check",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "How Do We Know?",
+          "shortDesc": "What appears in both pictures?",
+          "targetObjective": "Find something that is in both pictures.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Find something that is in both pictures.",
+            "Tap your answer."
+          ],
+          "kidTip": "Find something that is in both pictures.",
+          "audioPrompt": "What appears in both pictures?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "emerald",
+      "pedagogyTip": "Find something that is in both pictures. Ask your child to show another example.",
+      "trajectoryLevel": "community-check",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "practice-photo",
+      "title": "Practice: How Do We Know?",
+      "concept": "How Do We Know?",
+      "conceptKey": "community-photo",
+      "requires": [
+        "community-photo",
+        "community-fact",
+        "community-source",
+        "community-ask",
+        "community-check"
+      ],
+      "activity": "kindergarten-community/explore",
+      "params": {
+        "level": 55,
+        "question": {
+          "practice": true,
+          "modes": [
+            "photo",
+            "fact",
+            "source",
+            "ask",
+            "check"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "How Do We Know?",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Look at each picture before choosing.",
+          "stepByStep": [
+            "Listen to the question.",
+            "Look at each picture before choosing.",
+            "Tap your answer."
+          ],
+          "kidTip": "Look at each picture before choosing.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "emerald",
+      "pedagogyTip": "Look at each picture before choosing. Ask your child to show another example.",
+      "trajectoryLevel": "community-photo",
+      "ageBand": [
+        5,
+        6
+      ]
+    }
+  ]
+}

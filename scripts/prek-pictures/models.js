@@ -6,6 +6,7 @@
  * A new thing is one entry in `things` here, one in `THINGS`
  * (src/skills/prek-math/internal/questions.ts) and its word in `locales/`.
  */
+import { community } from "./community.js";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { letterModel, wordModels } from "./words.js";
@@ -669,6 +670,13 @@ for (let i = 0; i < 3; i++) {
   display(number(i+1), (i-1)*1.18, i === 1 ? 1.26 : 1.1, 1, 0.5);
 }
 pictures["cover-kindergarten"] = shot(market, 800, 400, new THREE.Box3(new THREE.Vector3(-4, -1.95, 0), new THREE.Vector3(4, 2, 1)), [[0, "#ccefff"], [0.74, "#fffae1"], [0.75, "#c5ed9d"], [1, "#94ddac"]]);
+
+for (const [name, make] of Object.entries(community({ ...brushes, starShape }))) {
+  pictures[name] = name === "cover-community"
+    ? shot(make(), 800, 400, new THREE.Box3(new THREE.Vector3(-4, -2, 0), new THREE.Vector3(4, 2, 1)),
+      [[0, "#9bdefe"], [0.65, "#fff7df"], [0.66, "#cdf796"], [1, "#76ce96"]])
+    : shot(make(), 256, 256);
+}
 
 const holder = document.createElement("pre");
 holder.id = "out";

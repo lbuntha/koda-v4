@@ -3789,6 +3789,205 @@
       "lessons": [
         "kindergarten-math/practice-measure"
       ]
+    },
+    {
+      "id": "u292",
+      "unitNumber": 292,
+      "title": "Unit 292: Kindergarten — Our Community",
+      "description": "People Who Help · Tools for the Job · Places We Share · City and Countryside · Where Should I Go? · Who Can Help Me?",
+      "icon": "kit-globe",
+      "lessons": [
+        "kindergarten-community/helpers",
+        "kindergarten-community/tools",
+        "kindergarten-community/places",
+        "kindergarten-community/town",
+        "kindergarten-community/destination",
+        "kindergarten-community/help"
+      ]
+    },
+    {
+      "id": "u293",
+      "unitNumber": 293,
+      "title": "Unit 293: Practice — Our Community",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-globe",
+      "lessons": [
+        "kindergarten-community/practice-helpers"
+      ]
+    },
+    {
+      "id": "u294",
+      "unitNumber": 294,
+      "title": "Unit 294: Kindergarten — Rules and Working Together",
+      "description": "Take Turns · Why We Have Rules · Who Is in Charge Here? · Care for Shared Places · Vote as a Class · Work Out a Disagreement",
+      "icon": "kit-globe",
+      "lessons": [
+        "kindergarten-community/turns",
+        "kindergarten-community/rules",
+        "kindergarten-community/leader",
+        "kindergarten-community/care",
+        "kindergarten-community/vote",
+        "kindergarten-community/fair"
+      ]
+    },
+    {
+      "id": "u295",
+      "unitNumber": 295,
+      "title": "Unit 295: Practice — Rules and Working Together",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-globe",
+      "lessons": [
+        "kindergarten-community/practice-turns"
+      ]
+    },
+    {
+      "id": "u296",
+      "unitNumber": 296,
+      "title": "Unit 296: Kindergarten — Maps and Places",
+      "description": "Left, Right, Next To and Between · Seen From Above · Read the Map Key · Follow a Route · North, South, East and West · Draw the Way",
+      "icon": "kit-globe",
+      "lessons": [
+        "kindergarten-community/position",
+        "kindergarten-community/above",
+        "kindergarten-community/key",
+        "kindergarten-community/route",
+        "kindergarten-community/compass",
+        "kindergarten-community/draw"
+      ]
+    },
+    {
+      "id": "u297",
+      "unitNumber": 297,
+      "title": "Unit 297: Practice — Maps and Places",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-globe",
+      "lessons": [
+        "kindergarten-community/practice-position"
+      ]
+    },
+    {
+      "id": "u298",
+      "unitNumber": 298,
+      "title": "Unit 298: Kindergarten — Land and Water",
+      "description": "Mountain, Hill or Plain? · River, Lake or Sea? · Made by People or Found in Nature? · From Photo to Map · Where People Live",
+      "icon": "kit-globe",
+      "lessons": [
+        "kindergarten-community/land",
+        "kindergarten-community/water",
+        "kindergarten-community/nature",
+        "kindergarten-community/terrain",
+        "kindergarten-community/home"
+      ]
+    },
+    {
+      "id": "u299",
+      "unitNumber": 299,
+      "title": "Unit 299: Practice — Land and Water",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-globe",
+      "lessons": [
+        "kindergarten-community/practice-land"
+      ]
+    },
+    {
+      "id": "u300",
+      "unitNumber": 300,
+      "title": "Unit 300: Kindergarten — Market Choices",
+      "description": "Needs and Wants · When There Is Not Enough · Things and Services · Who Makes It? Who Buys It? · Trade and Money · Spend or Save? · Jobs People Do",
+      "icon": "kit-globe",
+      "lessons": [
+        "kindergarten-community/needs",
+        "kindergarten-community/enough",
+        "kindergarten-community/goods",
+        "kindergarten-community/roles",
+        "kindergarten-community/trade",
+        "kindergarten-community/save",
+        "kindergarten-community/jobs"
+      ]
+    },
+    {
+      "id": "u301",
+      "unitNumber": 301,
+      "title": "Unit 301: Practice — Market Choices",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-globe",
+      "lessons": [
+        "kindergarten-community/practice-needs"
+      ]
+    },
+    {
+      "id": "u302",
+      "unitNumber": 302,
+      "title": "Unit 302: Kindergarten — Time and Long Ago",
+      "description": "Days of the Week · Months of the Year · Before, After and Next · Home and School Then and Now · Travel and Talking Then and Now · Make a Timeline",
+      "icon": "kit-globe",
+      "lessons": [
+        "kindergarten-community/days",
+        "kindergarten-community/months",
+        "kindergarten-community/before",
+        "kindergarten-community/home-time",
+        "kindergarten-community/travel-time",
+        "kindergarten-community/timeline"
+      ]
+    },
+    {
+      "id": "u303",
+      "unitNumber": 303,
+      "title": "Unit 303: Practice — Time and Long Ago",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-globe",
+      "lessons": [
+        "kindergarten-community/practice-days"
+      ]
+    },
+    {
+      "id": "u304",
+      "unitNumber": 304,
+      "title": "Unit 304: Kindergarten — Our Wide World",
+      "description": "Flags and Symbols · Famous Places · New Year Around the World · Celebrations of Light, Harvest and Family · Foods and Clothes We Share · People Who Changed Things",
+      "icon": "kit-globe",
+      "lessons": [
+        "kindergarten-community/flags",
+        "kindergarten-community/famous",
+        "kindergarten-community/new-year",
+        "kindergarten-community/festivals",
+        "kindergarten-community/culture",
+        "kindergarten-community/people"
+      ]
+    },
+    {
+      "id": "u305",
+      "unitNumber": 305,
+      "title": "Unit 305: Practice — Our Wide World",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-globe",
+      "lessons": [
+        "kindergarten-community/practice-flags"
+      ]
+    },
+    {
+      "id": "u306",
+      "unitNumber": 306,
+      "title": "Unit 306: Kindergarten — How Do We Know?",
+      "description": "What Can a Photo Tell Us? · Fact or Opinion? · Which Source Helps? · Ask a Good Question · Check Two Sources",
+      "icon": "kit-globe",
+      "lessons": [
+        "kindergarten-community/photo",
+        "kindergarten-community/fact",
+        "kindergarten-community/source",
+        "kindergarten-community/ask",
+        "kindergarten-community/check"
+      ]
+    },
+    {
+      "id": "u307",
+      "unitNumber": 307,
+      "title": "Unit 307: Practice — How Do We Know?",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-globe",
+      "lessons": [
+        "kindergarten-community/practice-photo"
+      ]
     }
   ]
 }

@@ -13,9 +13,11 @@ Build four skills through Koda’s existing skill framework. A child starts with
 | Math | 63 of 63 | 10 of 10 | **Built.** On the live site as a draft (v0.3.0) |
 | English Language Arts | 0 of 62 | 0 of 10 | **Next**, after the owner has tried Math |
 | Science | 0 of 47 | 0 of 8 | Planned |
-| Social Studies | 0 of 47 | 0 of 8 | Planned |
+| Social Studies | 47 of 47 | 8 of 8 | **Built and reviewed**, a draft (v0.1.0) |
 
 **Left to do for Math, before publishing:** try it with a child, record the 118 missing voice lines, listen again to the clips made before the rebuild, then publish in the Studio.
+
+**Left to do for Social Studies, before publishing:** try it with a child, record the 498 voice lines, assign it to a subject in Admin, then publish in the Studio.
 
 ## Market Day: one setting for four subjects
 
@@ -148,6 +150,21 @@ Every experiment follows the same three steps: guess, try it, then guess again w
 
 ### Kindergarten Social Studies · kindergarten-community
 
+The [draft skill](../src/skills/kindergarten-community) has 47 lessons and eight five-question practices. Each lesson uses a separate demonstration and three scored examples. Start with **Read the Map Key** and **Follow a Route** in Maps and Places. They are teaching lessons 15 and 16, or levels 17 and 18 with the two earlier practices included.
+
+The [scenarios](../src/skills/kindergarten-community/scenarios.ts) hold 273 examples. Koda shows the first one of each lesson; the child gets three of the others, and different ones next time.
+
+**Changed in the review, 29 December 2026**
+
+- Days and months each have their own picture, with the whole week or year on show, so a child does not have to read.
+- Follow a Route is a walk along a road, one step at a time, with a wrong turn to avoid.
+- Take Turns asks who still needs a turn. Where People Live compares six homes, from a floating home to an apartment.
+- A doctor, a firefighter and a police officer joined the helpers, with a hospital and a fire station.
+- Pictures no longer give the answer away, and a thirsty plant now looks wilted.
+- Khmer New Year and Angkor Wat questions were corrected.
+
+**Voice.** The owner will record all the voices later. The draft Mac voice was taken out, so until then Koda reads the lines with its automatic voice. 498 lines to record are listed in `output/kindergarten-social-studies-voice-lines.csv`.
+
 | Unit | Teaching lessons, in order | What the 3D picture shows |
 |---|---|---|
 | C1 Our community | People who help · their tools ✋ · places we share · city and countryside ✋ · which place do I need? · who can help me? | Each helper’s tool shows its job when it is given to them. |
@@ -176,11 +193,11 @@ Use world-wide examples with Cambodia among them. Show holidays and beliefs as t
 | 1 | Math M1–M5: gaps filled, hands-on lessons, fair answers | Built, live as a draft, 29 December 2026 |
 | 2 | Math M6–M7: put together, take apart | Built, live as a draft, 29 December 2026 |
 | 3 | Math M8–M10: shapes, patterns and graphs, everyday math | Built, live as a draft, 29 December 2026 |
-| – | Kindergarten as its own grade, between Pre-K and Grade 1 | Built, 29 December 2026; not live yet |
+| – | Kindergarten as its own grade, between Pre-K and Grade 1 | Live, 29 December 2026 |
 | 4 | English E1–E5, starting with the Build a word board | Next |
 | 5 | Science S1–S4, starting with the rain test | |
-| 6 | Social Studies C1–C4, starting with the picture map | |
-| 7 | The remaining English, Science and Social Studies units | |
+| 6 | Social Studies C1–C4, starting with the picture map | Built and reviewed, 29 December 2026 |
+| 7 | The remaining English, Science and Social Studies units | Social Studies C5–C8 built and reviewed; English and Science to do |
 
 After every step: the owner tries it with a child, records the voice, and then publishes. Fix what was unclear before starting the next step.
 

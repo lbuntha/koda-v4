@@ -14,6 +14,7 @@ export interface EarlyRoundViewProps<Q extends RoundQuestion> {
   /** The sentence on screen, the same one Koda says. */
   prompt: string;
   watching: string;
+  compactPrompt?: boolean;
   /** The right move on this question, for the hand. */
   move: HandMove;
   children: React.ReactNode;
@@ -21,7 +22,7 @@ export interface EarlyRoundViewProps<Q extends RoundQuestion> {
 
 /** The standard round bar, praise and finish card around a big, quiet play area. */
 export function EarlyRoundView<Q extends RoundQuestion>({
-  koda, lesson, fallbackTitle, early, totalQuestions, prompt, watching, move, children,
+  koda, lesson, fallbackTitle, early, totalQuestions, prompt, watching, move, children, compactPrompt,
 }: EarlyRoundViewProps<Q>) {
   const { round, demo } = early;
   return (
@@ -34,6 +35,7 @@ export function EarlyRoundView<Q extends RoundQuestion>({
       totalQuestions={totalQuestions}
       prompt={demo ? watching : prompt}
       contextTag={null}
+      compactPrompt={compactPrompt}
       iconName="shapes"
       onExit={() => koda.ui.exit()}
       // Always there, so the board does not jump when Koda's turn ends.

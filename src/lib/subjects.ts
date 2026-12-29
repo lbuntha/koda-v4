@@ -15,9 +15,10 @@ export interface Subject {
 }
 export interface SubjectCatalog { subjects: Subject[]; assignments: Record<string, string> }
 export const DEFAULT_SUBJECTS: SubjectCatalog = {
-  subjects: [{ id: "math", name: "Math" }, { id: "thinking", name: "Thinking" }],
+  subjects: [{ id: "math", name: "Math" }, { id: "thinking", name: "Thinking" }, { id: "social-studies", name: "Social Studies", icon: "kit-globe", tone: "emerald" }],
   assignments: {
     "prek-math": "math",
+    "kindergarten-community": "social-studies",
     "kindergarten-math": "math",
     counting: "math",
     addition: "math",
