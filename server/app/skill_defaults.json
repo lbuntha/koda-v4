@@ -29084,7 +29084,7 @@
       {
         "id": "finish-graph",
         "title": "Finish the Graph",
-        "concept": "A graph must match what we counted",
+        "concept": "Each row has the same number as the picture",
         "conceptKey": "g1-finish-graph",
         "requires": [
           "g1-tally-fives"
@@ -29101,15 +29101,15 @@
             "tier": "beginner",
             "difficultyColor": "emerald",
             "category": "Data and Graphs",
-            "shortDesc": "Make a graph match its pictures.",
-            "targetObjective": "Make a graph match its pictures.",
+            "shortDesc": "Count, then fill the empty row.",
+            "targetObjective": "Count, then fill the empty row.",
             "stepByStep": [
               "Look and listen.",
-              "Count one kind. Then look at its row.",
+              "Count one kind in the picture. Its row needs the same number.",
               "Finish, then press Check."
             ],
-            "kidTip": "A graph must match what we counted.",
-            "audioPrompt": "Make a graph match its pictures."
+            "kidTip": "Each row has the same number as the picture.",
+            "audioPrompt": "Count, then fill the empty row."
           }
         },
         "difficulty": "Easy",
@@ -29195,7 +29195,7 @@
             "targetObjective": "Change a graph when a vote moves.",
             "stepByStep": [
               "Look and listen.",
-              "One vote leaves the first picture. Where does it go?",
+              "Which picture loses a vote? Which one gets it?",
               "Finish, then press Check."
             ],
             "kidTip": "A vote moves, and the total stays the same.",

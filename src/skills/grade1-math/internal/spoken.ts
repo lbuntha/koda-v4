@@ -33,6 +33,7 @@ const QUESTIONS: Record<string, Line[]> = {
   "shape-clues": all(["triangle", "square", "circle", "rectangle", "pentagon", "hexagon"], "clue"),
   "bigger-share": all(["bigger-share", "smaller-share"], "ask"),
   "two-rules": all(FINDS.map((f) => f.join("-")), "find"),
+  "finish-graph": all(["finish-graph", "graph-fix"], "ask"),
   "compare-graph": all(["graph-more", "graph-all"], "ask"),
   "two-answers": counted("ask.two-answers", 5, 13),
   "good-question": Array.from({ length: SAID }, (_, i) => ({ key: `survey.${i}.ask` })),

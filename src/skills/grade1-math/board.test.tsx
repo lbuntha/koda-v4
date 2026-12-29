@@ -346,6 +346,16 @@ describe("Grade 1 board: a round", () => {
     h.unmount();
   });
 
+  it("says exactly how many rows of the graph need the child", () => {
+    for (const step of [1, 2, 3] as const) for (let i = 0; i < 40; i++) {
+      const { ask, reply } = fresh("finish-graph", step);
+      if (reply.type !== "graph") throw Error("not a graph");
+      expect(reply.begin.filter((n) => n === 0)).toHaveLength(1);
+      const toFix = reply.begin.filter((n, row) => n !== reply.want[row]).length;
+      expect([ask.key, toFix]).toEqual(step === 1 ? ["ask.finish-graph", 1] : ["ask.graph-fix", 2]);
+    }
+  });
+
   it("gives no example, tip or help in practice", async () => {
     const h = open({ practice: true, modes: ["next-number"], questionsPerRound: 5 });
     expect(button("help")).toBeNull();

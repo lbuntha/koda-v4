@@ -119,7 +119,9 @@ export const MakeGraph: React.FC<ReplyProps<"graph">> = ({ reply: { names }, mad
       {names.map((name, i) => (
         <div key={name} className="flex items-center gap-1.5">
           <Picture name={name} className="size-10 shrink-0 object-contain" />
-          <div className="min-w-0 flex-1 [&_img]:size-6 sm:[&_img]:size-8"><GraphRow row={{ name, count: made.list[i] }} /></div>
+          <div className="min-w-0 flex-1 [&_img]:size-6 sm:[&_img]:size-8">{made.list[i] > 0
+            ? <GraphRow row={{ name, count: made.list[i] }} />
+            : <span className="flex min-h-10 items-center border-l-4 border-slate-500 pl-2" data-bar={0}><span className="h-9 flex-1 rounded-lg border-2 border-dashed border-violet-600 dark:border-violet-400" /></span>}</div>
           <Press name={`less-${i}`} label={tx("takeOut")} onClick={() => move(MOVES.bar(i, -1))} disabled={!live} className={`grid w-12 shrink-0 place-items-center ${QUIET}`}><Minus size={22} strokeWidth={3} aria-hidden="true" /></Press>
           <Press name={`more-${i}`} label={tx("addOne")} onClick={() => move(MOVES.bar(i, 1))} disabled={!live} className={`grid w-12 shrink-0 place-items-center ${QUIET}`}><Plus size={22} strokeWidth={3} aria-hidden="true" /></Press>
         </div>

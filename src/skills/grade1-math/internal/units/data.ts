@@ -37,9 +37,9 @@ export const DATA: Unit = {
   },
   "finish-graph": (tools) => {
     const { names, counts } = three(tools, tools.by(4, 5, 6)), at = tools.pick(0, 2);
-    // Two rows are done; from step 2, one of them is wrong as well.
-    const begin = counts.map((c, i) => (i === at ? 0 : tools.step > 1 && i === (at + 1) % 3 ? Math.max(1, c - 1) : c));
-    return { art: mixed(names, counts, tools), reply: { type: "graph", names, begin, want: counts } };
+    // One row is empty; from step 2, another is wrong as well, and the question says so.
+    const begin = counts.map((c, i) => (i === at ? 0 : tools.step > 1 && i === (at + 1) % 3 ? (c > 1 ? c - 1 : c + 1) : c));
+    return { ...(tools.step > 1 && { ask: { key: "ask.graph-fix" } }), art: mixed(names, counts, tools), reply: { type: "graph", names, begin, want: counts } };
   },
   "compare-graph": (tools) => {
     const { names, counts } = three(tools, tools.by(5, 6, 6)), key = tools.by("ask.graph-more", "ask.graph-more", tools.one(["ask.graph-more", "ask.graph-all"]));
