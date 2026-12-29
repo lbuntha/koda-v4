@@ -55,6 +55,18 @@ export default defineConfig(() => {
             if (id.includes("node_modules/@firebase") || id.includes("node_modules/firebase")) {
               return "firebase";
             }
+            /*
+             * Words and lessons in files of their own.
+             *
+             * They were most of the main file and grow with every grade, which
+             * kept pushing it at the precache limit below. Still imported
+             * statically, so they are there before the first render and saved
+             * for offline like the rest; and changing one lesson no longer
+             * means downloading all of Koda again.
+             */
+            const words = id.match(/\/src\/(?:lib\/i18n|skills\/[^/]+)\/locales\/([\w-]+)\.json$/);
+            if (words) return `words-${words[1]}`;
+            if (/\/src\/(?:skills\/[^/]+\/lessons|curriculum\/course)\.json$/.test(id)) return "lessons";
             return undefined;
           },
         },
@@ -152,7 +164,7 @@ export default defineConfig(() => {
            * than quietly shipping an app that cannot start offline. Offline is
            * the requirement here, not an optimisation: a child on an unstable
            * connection needs the whole app on disk, so the ceiling moves and the
-           * chunk stays precached. Splitting the skills into lazy chunks would
+           * chunk stays precached. Loading skills only when opened would
            * shrink the first load, but it would also mean a lesson that fails to
            * open on a train, which is the worse trade.
            */

@@ -65,7 +65,7 @@ const TUNE = "sunny";
 const MUSIC_VOLUME = 0.35;
 
 const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <h2 className="text-3xl font-black leading-tight tracking-tight text-balance text-ink sm:text-4xl lg:text-5xl lg:leading-[1.15]">{children}</h2>
+  <h2 className="text-3xl font-black leading-tight tracking-tight text-balance text-ink sm:text-4xl lg:text-5xl lg:leading-[1.15] [&:lang(km)]:!leading-[1.5]">{children}</h2>
 );
 
 const SECTION = "mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-16 lg:py-24";
@@ -209,7 +209,7 @@ export const LandingPage: React.FC<{
 
         <div className="relative mx-auto mt-auto w-full max-w-6xl p-3 sm:p-6 beside:my-auto short:py-2">
           <div className="koda-glass-strong mx-auto max-w-md rounded-[2rem] p-5 max-[359px]:p-3 text-center sm:p-7 beside:mx-0 beside:max-w-[42%] beside:text-left lg:beside:max-w-[440px] lg:beside:p-9 short:!p-4">
-            <h1 className="text-[27px] max-[359px]:text-xl font-black leading-tight tracking-tight !text-slate-900 text-balance sm:text-4xl lg:beside:text-5xl short:!text-2xl">
+            <h1 className="text-[27px] max-[359px]:text-xl font-black leading-tight tracking-tight !text-slate-900 text-balance sm:text-4xl lg:beside:text-5xl short:!text-2xl [&:lang(km)]:!leading-[1.5]">
               {t("landing.hero.title")}
             </h1>
             <p className="mt-2 text-base font-semibold text-slate-700 text-balance max-[359px]:hidden lg:text-lg short:mt-1 short:text-sm">{t("landing.hero.subjects")}</p>
@@ -279,7 +279,7 @@ export const LandingPage: React.FC<{
         <div className="bg-[#2c1c6b] text-white">
           <section className={`${SECTION} grid items-center gap-8 sm:grid-cols-[1.6fr_1fr]`}>
             <div>
-              <h2 className="text-3xl font-black leading-tight tracking-tight !text-white sm:text-4xl lg:text-5xl">{t("landing.safe.title")}</h2>
+              <h2 className="text-3xl font-black leading-tight tracking-tight !text-white sm:text-4xl lg:text-5xl [&:lang(km)]:!leading-[1.5]">{t("landing.safe.title")}</h2>
               <p className="mt-2 text-lg text-violet-200">{t("landing.safe.body")}</p>
               <ul className="mt-6 grid gap-3.5 lg:grid-cols-2">
                 {SAFE.map((key) => (
@@ -299,7 +299,7 @@ export const LandingPage: React.FC<{
         </div>
 
         <section className="overflow-hidden bg-[#bde4fb] px-4 pt-14 text-center">
-          <h2 className="text-3xl font-black leading-tight tracking-tight !text-slate-900 sm:text-4xl lg:text-5xl">{t("landing.end")}</h2>
+          <h2 className="text-3xl font-black leading-tight tracking-tight !text-slate-900 sm:text-4xl lg:text-5xl [&:lang(km)]:!leading-[1.5]">{t("landing.end")}</h2>
           <UIButton variant="primary" size="lg" className="mt-5 w-full max-w-xs" onClick={go(onStart)}>
             {t("landing.start")}
             <ArrowRight aria-hidden />
