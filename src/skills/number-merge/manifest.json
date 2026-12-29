@@ -8,6 +8,7 @@
   "iconName": "Layers",
   "tagline": "Merge numbers, make the target.",
   "thumbnail": "number-merge-quest",
+  "game": true,
   "status": "draft",
   "audience": {
     "ages": [5, 11],

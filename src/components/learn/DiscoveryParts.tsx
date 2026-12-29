@@ -1,56 +1,17 @@
 import type { ReactNode } from "react";
 import { Play } from "lucide-react";
-import { LEARNING_GRADES, type LearningGrade } from "../../curriculum";
-import { gradeName } from "../../lib/grades";
-import { useT } from "../../lib/i18n";
+import type { LearningGrade } from "../../curriculum";
+import { tally } from "../../lib/gradeCourse";
 import type { SkillCatalogEntry } from "../../lib/skillCatalog";
-import { playSound } from "../../utils/audio";
-import { UIGradeIcon } from "../ui/UIGradeIcon";
 import { UISkillThumbnail } from "../ui/UISkillThumbnail";
+import { Counts } from "./GradeDiscovery";
 
 /**
- * The pieces of a child's Discovery: choose a grade, carry on, pick a picture.
- * A picture and a name each — no ages, counts or taglines to read past.
- * `young` (up to Grade 2) means bigger pictures and fewer of them.
+ * Pieces shared by Discovery and Write and draw. `young` (up to Grade 2) means
+ * bigger names and fewer things in a row.
  */
 
 export const isYoung = (grade: LearningGrade | null | undefined): boolean => grade != null && grade <= 2;
-
-/** The grades as one row of buttons; the child's own carries a dot. */
-export function GradeRow({ value, own, onChange, children }: { value: LearningGrade | null; own: LearningGrade | null; onChange(grade: LearningGrade | null): void; children?: ReactNode }) {
-  const { t } = useT();
-  return (
-    <div className="flex items-center gap-2">
-      <div role="radiogroup" aria-label={t("learn.chooseGrade")} className="-mx-1 flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none]">
-        {[...LEARNING_GRADES, null].map((grade) => {
-          const on = grade === value;
-          return (
-            <button
-              key={grade ?? "all"}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              ref={on ? (el) => el?.scrollIntoView?.({ block: "nearest", inline: "center" }) : undefined}
-              onClick={() => {
-                if (on) return;
-                playSound("pop");
-                onChange(grade);
-              }}
-              className={`relative min-h-11 shrink-0 rounded-full px-4 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
-                on ? "bg-violet-600 text-white dark:bg-violet-500" : "bg-surface text-body ring-1 ring-line hover:text-violet-700 dark:hover:text-violet-200"
-              }`}
-            >
-              <UIGradeIcon grade={grade} className="-my-1 -ml-1.5 mr-1.5 size-9" />
-              {grade === null ? t("catalog.allGrades") : gradeName(t, grade)}
-              {grade !== null && grade === own && <span aria-hidden className="absolute right-1 top-1 size-2.5 rounded-full bg-emerald-500 ring-2 ring-surface" />}
-            </button>
-          );
-        })}
-      </div>
-      {children}
-    </div>
-  );
-}
 
 export const SkillThumb = ({ skill }: { skill: SkillCatalogEntry }) => (
   <UISkillThumbnail thumbnail={skill.thumbnail} fallbackIconName={skill.iconName} category={skill.category} fill cover />
@@ -84,29 +45,34 @@ export function NextCard({ picture, title, label, onOpen }: { picture: ReactNode
   );
 }
 
-/** Skills as pictures with a name. */
-export function SkillPictures({ skills, young, onOpen }: { skills: readonly SkillCatalogEntry[]; young: boolean; onOpen(skillId: string): void }) {
+/** Skills as pictures with a name and how much is inside. */
+export function SkillPictures({ skills, young, completed, onOpen }: { skills: readonly SkillCatalogEntry[]; young: boolean; completed: Record<number, number>; onOpen(skillId: string): void }) {
   return (
-    <ul className={`grid grid-cols-2 gap-3 sm:gap-4 ${young ? "sm:grid-cols-3 lg:grid-cols-4" : "sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5"}`}>
-      {skills.map((skill) => (
-        <li key={skill.id}>
-          <button
-            type="button"
-            onClick={() => onOpen(skill.id)}
-            className="flex h-full w-full flex-col gap-2 rounded-3xl bg-surface p-2 pb-3 text-left shadow-sm ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 motion-reduce:transition-none"
-          >
-            <span className="relative block aspect-video w-full overflow-hidden rounded-2xl bg-surface-muted">
-              <SkillThumb skill={skill} />
-            </span>
-            <span className={`px-1 font-bold leading-tight text-ink ${young ? "text-base sm:text-lg" : "text-sm sm:text-base"}`}>{skill.name}</span>
-            {skill.completedLessons > 0 && (
-              <span className="mt-auto px-1">
-                <Progress percent={skill.progressPercent} />
+    <div className="@container">
+      <ul className={`grid grid-cols-2 gap-3 @lg:grid-cols-3 @lg:gap-4 @3xl:grid-cols-4 ${young ? "" : "@5xl:grid-cols-5"}`}>
+        {skills.map((skill) => (
+          <li key={skill.id}>
+            <button
+              type="button"
+              onClick={() => onOpen(skill.id)}
+              className="flex h-full w-full flex-col gap-2 rounded-3xl bg-surface p-2 pb-3 text-left shadow-sm ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 motion-reduce:transition-none"
+            >
+              <span className="relative block aspect-video w-full overflow-hidden rounded-2xl bg-surface-muted">
+                <SkillThumb skill={skill} />
               </span>
-            )}
-          </button>
-        </li>
-      ))}
-    </ul>
+              <span className="px-1">
+                <span className={`block font-bold leading-tight text-ink ${young ? "text-base sm:text-lg" : "text-sm sm:text-base"}`}>{skill.name}</span>
+                <Counts of={tally(skill.lessons, completed)} className="mt-0.5 !text-xs !font-medium text-muted" />
+              </span>
+              {skill.completedLessons > 0 && (
+                <span className="mt-auto px-1">
+                  <Progress percent={skill.progressPercent} />
+                </span>
+              )}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

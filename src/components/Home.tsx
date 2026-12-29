@@ -43,7 +43,7 @@ import { readPickFrom, shelfBundles, useTodayContext, useTodayPicks, writePickFr
 import { readLang } from "../library/lang";
 import { StarterPicks } from "./learn/StarterPicks";
 import { MissionPlanCard } from "./learn/MissionPlanCard";
-import { ChildProgressCard, childStrengths, gradeLessons } from "./learn/ChildLearning";
+import { ChildProgressCard, childStrengths, gradeLessons, useLearnerGrade } from "./learn/ChildLearning";
 import { ChildHomeHero } from "./learn/ChildHomeHero";
 import { useSubjects } from "../lib/subjects";
 import { LearningJournal } from "./journal/LearningJournal";
@@ -372,6 +372,7 @@ export const Home: React.FC<HomeProps> = ({
   const learnerAge = session?.learnerBirthYear == null ? null : viewer.age;
   const preferredGrade = useLearningGrade(session?.learnerId);
   const { registrations } = useSkillRegistrations();
+  const learnerGrade = useLearnerGrade();
   /* Subscribed so Today re-reads the plan: a family that upgrades should see
      the lessons it just bought appear here without reloading. The value is
      unused — `premiumLocked` asks `Billing` itself. */
@@ -413,7 +414,9 @@ export const Home: React.FC<HomeProps> = ({
 
   const lessons = getCourseLessons(viewer);
   const byRef = new Map(lessons.map((lesson) => [`${lesson.skillId}/${lesson.id}`, lesson]));
-  const registeredIds = new Set(registered.map((skill) => skill.id));
+  /* The main courses of the child's own grade need no adding, the same as in today's plan. */
+  const gradeSkills = new Set(skills.filter((skill) => learnerGrade !== undefined && skill.grade === learnerGrade).map((skill) => skill.id));
+  const registeredIds = new Set([...registered.map((skill) => skill.id), ...gradeSkills]);
 
   const completedRefs = new Set(
     lessons
@@ -446,6 +449,7 @@ export const Home: React.FC<HomeProps> = ({
          rather than adding a fourth, so Today stays a short list of choices
          instead of growing every time a round is interrupted. */
       preferredSkills,
+      gradeSkills,
       limit: 3,
       completed: completedRefs,
       learnerAge,
@@ -821,15 +825,15 @@ export const Home: React.FC<HomeProps> = ({
       </div>
     );
   }
-  const journalCard = feedLearner ? (
+  /* A learner has Activities in the menu; this card is for the layout without it. */
+  const journalCard = feedLearner && !childLayout ? (
     <button
       type="button"
       onClick={() => {
         playSound("pop");
         setJournalOpen(true);
       }}
-      /* A phone's way in: laptop and tablet have Activities in the menu. */
-      className={`${themeSystem.card("default", "p-4")} mt-4 flex w-full items-center gap-3 text-left transition hover:border-indigo-300 ${childLayout ? "sm:hidden" : ""}`}
+      className={`${themeSystem.card("default", "p-4")} mt-4 flex w-full items-center gap-3 text-left transition hover:border-indigo-300`}
     >
       <UIArtIcon id="kit-report" className="h-11 w-11" />
       <span className="min-w-0 flex-1">

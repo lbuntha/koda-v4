@@ -11,7 +11,6 @@
     "skip": "Skip"
   },
   "companion": {
-    "thanks": "Thanks, Koda!",
     "early": {
       "improvedBy": "You got {count} more right on your first try!",
       "yesterday": "Yesterday you finished {title}!",
@@ -380,7 +379,41 @@
     "fewer": "Show less",
     "keepGoing": "Keep going",
     "startHere": "Start here",
-    "forGrade": "For {grade}"
+    "forGrade": "For {grade}",
+    "lessonCount": {
+      "one": "{count} lesson",
+      "other": "{count} lessons"
+    },
+    "questionCount": {
+      "one": "{count} question",
+      "other": "{count} questions"
+    },
+    "categoryCount": {
+      "one": "{count} category",
+      "other": "{count} categories"
+    },
+    "gameCount": {
+      "one": "{count} game",
+      "other": "{count} games"
+    },
+    "changeGrade": "Change grade",
+    "whichGrade": "Which grade?",
+    "myGrade": "My grade",
+    "moreToDo": "More to do",
+    "games": "Games",
+    "practice": "Practice",
+    "morePractice": "More practice",
+    "finished": "Done",
+    "play": "Play",
+    "extras": "Worksheets and download",
+    "subject": {
+      "math": "Math",
+      "english": "English",
+      "science": "Science",
+      "social-studies": "Social Studies",
+      "art": "Art",
+      "thinking": "Thinking"
+    }
   },
   "discovery": {
     "admin": {
@@ -2352,6 +2385,29 @@
       "title": "Download songs on mobile data",
       "hint": "A song is about 1 to 3 MB and is downloaded once. Off: only on Wi-Fi, when the phone can tell."
     }
+  },
+  "profiles": {
+    "title": "Who’s learning today?",
+    "whose": "Whose profile?",
+    "parents": "Parents",
+    "manage": "Manage profiles",
+    "done": "Done",
+    "add": "Add a child",
+    "edit": "Edit {name}",
+    "back": "Back",
+    "hi": "Hi, {name}!",
+    "pinOpen": "Enter the PIN to open {name}.",
+    "pinManage": "Enter the PIN to manage profiles.",
+    "forgot": "Forgot the PIN?",
+    "forgotHow": "A grown‑up can sign in again, then choose a new PIN in Profile.",
+    "signIn": "Sign in again",
+    "offline": "Can’t connect right now. Try again when the internet is back.",
+    "still": "Still learning, {name}?",
+    "stillThere": "Still there?",
+    "saved": "What you finished is saved.",
+    "keepGoing": "Yes, keep going",
+    "change": "Change profile",
+    "left": "{name} stopped, so Koda came back here."
   },
   "pin": {
     "title": "Family PIN",

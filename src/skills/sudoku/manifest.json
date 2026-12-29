@@ -8,6 +8,7 @@
   "iconName": "Grid3x3",
   "tagline": "Every row, column and box, once.",
   "thumbnail": "sudoku-quest",
+  "game": true,
   "status": "draft",
   "audience": {
     "ages": [5, 16],

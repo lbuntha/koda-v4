@@ -17,13 +17,20 @@ export interface SubjectCatalog { subjects: Subject[]; assignments: Record<strin
 export const DEFAULT_SUBJECTS: SubjectCatalog = {
   subjects: [
     { id: "math", name: "Math" },
-    { id: "thinking", name: "Thinking" },
-    { id: "social-studies", name: "Social Studies", icon: "kit-globe", tone: "emerald" },
-    { id: "science", name: "Science", icon: "kit-hint", tone: "cyan" },
     { id: "english", name: "English", icon: "kit-letters", tone: "indigo" },
+    { id: "science", name: "Science", icon: "kit-hint", tone: "cyan" },
+    { id: "social-studies", name: "Social Studies", icon: "kit-globe", tone: "emerald" },
+    { id: "art", name: "Art", icon: "kit-palette", tone: "pink" },
+    { id: "thinking", name: "Thinking" },
   ],
   assignments: {
     "prek-math": "math",
+    "prek-words": "english",
+    "prek-art": "art",
+    measurement: "math",
+    "market-day": "math",
+    "reverse-math": "math",
+    science: "science",
     "kindergarten-community": "social-studies",
     "kindergarten-science": "science",
     "kindergarten-english": "english",

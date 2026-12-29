@@ -11,6 +11,7 @@ import type { SkillCatalogEntry } from "./skillCatalog";
  * - Only skills whose next lesson the caller says can start. Most lessons are
  *   gated behind earlier ones, and a "Start" that opens a padlock is the worst
  *   possible first tap.
+ * - The main courses of the learner's own grade first, then everything else.
  * - A skill made for this age before one this age is only stretched into.
  * - The most foundational first: the range that ends soonest is the one
  *   written for the youngest end, which is where a beginner belongs.
@@ -19,9 +20,10 @@ import type { SkillCatalogEntry } from "./skillCatalog";
  */
 export function starterSkills(
   skills: SkillCatalogEntry[],
-  options: { age: number | null | undefined; canStart(skill: SkillCatalogEntry): boolean; limit?: number },
+  options: { age: number | null | undefined; canStart(skill: SkillCatalogEntry): boolean; limit?: number; grade?: number },
 ): SkillCatalogEntry[] {
-  const { age, canStart, limit = 3 } = options;
+  const { age, canStart, limit = 3, grade } = options;
+  const gradeFit = (skill: SkillCatalogEntry) => (grade === undefined || skill.grade === undefined ? 1 : skill.grade === grade ? 0 : 2);
   const ageBandOf = (skill: SkillCatalogEntry) => skill.nextLesson?.ageBand ?? skill.ages;
   const ageFit = (skill: SkillCatalogEntry) => {
     if (age == null) return 0;
@@ -33,6 +35,7 @@ export function starterSkills(
     .filter((skill) => skill.status !== "draft" && skill.completedLessons === 0 && canStart(skill))
     .sort(
       (a, b) =>
+        gradeFit(a) - gradeFit(b) ||
         ageFit(a) - ageFit(b) ||
         (age == null ? 0 : (ageBandOf(a)?.[1] ?? 99) - (ageBandOf(b)?.[1] ?? 99)) ||
         (a.nextLesson?.levelNumber ?? 0) - (b.nextLesson?.levelNumber ?? 0) ||

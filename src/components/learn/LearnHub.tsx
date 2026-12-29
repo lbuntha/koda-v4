@@ -27,7 +27,9 @@ import { playSound } from "../../utils/audio";
 import { BookOpen, Lightbulb, PenLine, type LucideIcon } from "lucide-react";
 import { UINavTile, UIPageHeader, UIPageLoader } from "../ui";
 import { ChildPageTitle } from "./ChildLearning";
-import { LearnChips, LearnPickContext, useLearnTiles, type LearnPick } from "./LearnTiles";
+import { GAMES } from "../../lib/gradeCourse";
+import { DiscoveryBack } from "./DiscoveryPlaceHeader";
+import { LearnPickContext, type LearnPick } from "./LearnTiles";
 
 export type LearnCategory = "lessons" | "books" | "trace";
 
@@ -197,7 +199,6 @@ export interface LearnHubProps extends LearnSwitcherProps {
 export const LearnHub: React.FC<LearnHubProps> = ({ value, onChange, immersed, pending = false, childLayout = false, pick = "all", onPick, children }) => {
   const { t } = useT();
   usePreloadWhenIdle();
-  const tiles = useLearnTiles();
   // Everyone gets the tiles when the app can move between places; the switcher is the fallback.
   const learnerTiles = Boolean(onPick);
 
@@ -215,16 +216,17 @@ export const LearnHub: React.FC<LearnHubProps> = ({ value, onChange, immersed, p
           write", and the line that repeated it pushed the shelf down a row. */}
       {!immersed && (learnerTiles || childLayout ? <ChildPageTitle inBar>{t("nav.game")}</ChildPageTitle> : <UIPageHeader title={t("nav.game")} />)}
       {!immersed && (learnerTiles && onPick ? (
-        /* A learner's Learn is the owner's mockup: chips across the top, and on
-           "All" one grid of subject tiles above the shelf. Each tile is a place
-           — a subject's skills, the books, or writing. */
-        <>
-          {/* On "All" the page's own tiles are the menu, so chips would say it twice;
-              inside a place the chips are how to hop to the next one, or back to All. */}
-          {pick !== "all" && (
-            <LearnChips tiles={tiles} value={pick} allLabel={t("learnHub.all")} label={t("learnHub.pick")} onPick={onPick} />
-          )}
-        </>
+        /* Discovery's own pages (the grade, a subject, Games) draw their Back
+           and their title. Reading, writing and each game get their way out here. */
+        pick !== "all" && !pick.startsWith("subject:") && (
+          <DiscoveryBack
+            label={t(pick.startsWith("game:") ? "learnHub.games" : "nav.game")}
+            onClick={() => {
+              playSound("pop");
+              onPick(pick.startsWith("game:") ? `subject:${GAMES}` : "all");
+            }}
+          />
+        )
       ) : (
         <LearnSwitcher value={value} onChange={onChange} childLayout={childLayout} />
       ))}

@@ -618,6 +618,14 @@ export interface SkillManifest {
   thumbnail?: string;
   status: ReleaseStatus;
   audience: Audience;
+  /**
+   * Made for one school year, as its main course (-1 Pre-K, 0 Kindergarten,
+   * 1 Grade 1 …). Discovery shows it first in that grade and in no other, and
+   * today's plan picks from it first. Left out by a skill that spans grades.
+   */
+  grade?: number;
+  /** A game rather than a lesson path: listed under Games, never inside a subject. */
+  game?: boolean;
   /** Concept keys this skill can take a learner through. */
   teaches?: string[];
   /**

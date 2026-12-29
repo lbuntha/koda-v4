@@ -1,14 +1,12 @@
-import React, { createContext, useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { createContext } from "react";
 import { getCourseLessons } from "../../curriculum";
 import { useT } from "../../lib/i18n";
 import { useSubjects } from "../../lib/subjects";
 import { useAudienceViewer } from "../../skills/viewer";
 import type { SvgAssetId } from "../../assets/svg";
 import type { Subject } from "../../lib/subjects";
-import { themeSystem, type SubjectTint } from "../../lib/themeSystem";
-import { playSound } from "../../utils/audio";
-import { UIArtIcon, UIButton } from "../ui";
+import type { SubjectTint } from "../../lib/themeSystem";
+import { UIArtIcon } from "../ui";
 import { useSystem } from "../../lib/sync/useSystem";
 import { arrangeTiles, useDiscovery } from "../../lib/discovery";
 import { isPhoto } from "../../library/photos";
@@ -80,44 +78,6 @@ export function pickOf({ category, subject, game }: { category: LearnCategory; s
   return "all";
 }
 
-/**
- * One row of chips across the top — All, then one per tile — so a learner can
- * jump between places without going back. It scrolls sideways on a phone
- * rather than wrapping, so the content below starts at the same height.
- */
-export const LearnChips: React.FC<{
-  tiles: readonly LearnTile[];
-  value: LearnPick;
-  allLabel: string;
-  label: string;
-  onPick(pick: LearnPick): void;
-}> = ({ tiles, value, allLabel, label, onPick }) => (
-  <div role="group" aria-label={label} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
-    {[{ id: "all" as const, label: allLabel }, ...tiles].map((chip) => {
-      const on = chip.id === value;
-      return (
-        <button
-          key={chip.id}
-          type="button"
-          aria-pressed={on}
-          onClick={() => {
-            if (on) return;
-            playSound("pop");
-            onPick(chip.id);
-          }}
-          className={`min-h-10 shrink-0 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
-            on
-              ? "bg-violet-600 text-white shadow-sm dark:bg-violet-500"
-              : "bg-surface-muted text-body hover:bg-violet-50 hover:text-violet-700 dark:hover:bg-violet-500/10 dark:hover:text-violet-200"
-          }`}
-        >
-          {chip.label}
-        </button>
-      );
-    })}
-  </div>
-);
-
 /** The owner's picture: an uploaded photo fills a rounded square; an Art id draws as art. */
 const customPicture = (key: string, size: string) =>
   isPhoto(key) ? (
@@ -133,42 +93,6 @@ export const tilePicture = (tile: LearnTile, size: string) =>
 
 /** How a page inside Learn opens another place. */
 export const LearnPickContext = createContext<((pick: LearnPick) => void) | null>(null);
-
-/** The places as big picture tiles. A phone shows the first few and keeps the rest behind "More"; larger screens have room for all. */
-export const LearnTileGrid: React.FC<{ tiles: readonly LearnTile[]; young?: boolean; onPick(pick: LearnPick): void }> = ({ tiles, young = false, onPick }) => {
-  const { t } = useT();
-  const [open, setOpen] = useState(false);
-  const first = young ? 4 : 6;
-  const waiting = tiles.length - first;
-  return (
-    <div className="space-y-2">
-      <ul id="learn-places" className={`grid gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] ${young ? "grid-cols-2" : "grid-cols-3"}`}>
-        {tiles.map((tile, i) => (
-          <li key={tile.id} className={i >= first && !open ? "max-sm:hidden" : undefined}>
-            <button
-              type="button"
-              onClick={() => {
-                playSound("pop");
-                onPick(tile.id);
-              }}
-              className={`flex h-full w-full flex-col items-center gap-2 rounded-3xl border px-2 text-center transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 motion-reduce:transition-none ${young ? "py-5" : "py-4"} ${themeSystem.subject.tile(tile.tone)}`}
-            >
-              <span aria-hidden>{tilePicture(tile, young ? "size-20 sm:size-24" : "size-14 sm:size-16")}</span>
-              <span className={`max-w-full font-bold leading-tight ${young ? "text-lg" : "text-sm sm:text-base"}`}>{tile.label}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      {waiting > 0 && (
-        <div className="flex justify-center sm:hidden">
-          <UIButton variant="ghost" size="sm" aria-expanded={open} aria-controls="learn-places" icon={open ? <ChevronUp /> : <ChevronDown />} onClick={() => setOpen(!open)}>
-            {open ? t("learnHub.fewer") : t("learnHub.morePlaces", { n: String(waiting) })}
-          </UIButton>
-        </div>
-      )}
-    </div>
-  );
-};
 
 /**
  * Every tile Discovery could show, in the app's order: each subject, Reading,

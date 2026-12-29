@@ -665,7 +665,7 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
           )}
           {!unlocked && talking && ideaShown.mounted && !pauseSuggestions && !slow.shown.mounted && (
             <IdeaBubble idea={ideaShown.mounted} text={ideaText(ideaShown.mounted)} learner={learner} leaving={ideaShown.leaving}
-              onYes={() => takeIdea(ideaShown.mounted!)} onNotNow={() => notNow(ideaShown.mounted!)} onThanks={() => setIdea(null)}
+              onYes={() => takeIdea(ideaShown.mounted!)} onNotNow={() => notNow(ideaShown.mounted!)} onClose={() => setIdea(null)}
               onPlan={onPlanStep ? () => { setIdea(null); setPanel("plan"); } : undefined} />
           )}
           {news.view}

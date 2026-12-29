@@ -3880,6 +3880,7 @@
     "iconName": "FlaskConical",
     "tagline": "Plan the pours, and sort every bottle.",
     "thumbnail": "bottle-sort-quest",
+    "game": true,
     "status": "published",
     "audience": {
       "ages": [
@@ -5612,6 +5613,7 @@
     "iconName": "Boxes",
     "tagline": "Split the grid. Every box matches its number.",
     "thumbnail": "box-split-quest",
+    "game": true,
     "status": "draft",
     "audience": {
       "ages": [
@@ -7840,6 +7842,7 @@
     "iconName": "Grid3x3",
     "tagline": "Every tile has a reason.",
     "thumbnail": "color-sweeper-quest",
+    "game": true,
     "status": "draft",
     "audience": {
       "ages": [
@@ -11359,6 +11362,7 @@
     "iconName": "Sparkles",
     "tagline": "Count in 3D: real things, math pictures, numbers.",
     "thumbnail": "counting-quest",
+    "game": true,
     "status": "draft",
     "audience": {
       "ages": [
@@ -11797,6 +11801,7 @@
     "iconName": "Grid3x3",
     "tagline": "Every line must be true.",
     "thumbnail": "cross-math-quest",
+    "game": true,
     "status": "draft",
     "audience": {
       "ages": [
@@ -13597,6 +13602,7 @@
     "iconName": "Box",
     "tagline": "Think ahead, twist and match.",
     "thumbnail": "/skills/cube-play/thumbnail.png",
+    "game": true,
     "status": "draft",
     "audience": {
       "ages": [
@@ -18194,6 +18200,7 @@
     "iconName": "CircleDot",
     "tagline": "Join the pairs, fill the board.",
     "thumbnail": "dot-connect-quest",
+    "game": true,
     "status": "draft",
     "audience": {
       "ages": [
@@ -22488,6 +22495,7 @@
     "iconName": "Globe",
     "tagline": "Explore our world together!",
     "thumbnail": "/skills/kindergarten-community/thumbnail.webp",
+    "grade": 0,
     "status": "draft",
     "audience": {
       "ages": [
@@ -25072,6 +25080,7 @@
     "iconName": "BookOpen",
     "tagline": "Hear it, build it, read it!",
     "thumbnail": "/skills/kindergarten-english/thumbnail.webp",
+    "grade": 0,
     "status": "draft",
     "audience": {
       "ages": [
@@ -28409,6 +28418,7 @@
     "iconName": "Shapes",
     "tagline": "Count, compare and make ten!",
     "thumbnail": "/skills/kindergarten-math/thumbnail.webp",
+    "grade": 0,
     "status": "draft",
     "audience": {
       "ages": [
@@ -31803,6 +31813,7 @@
     "iconName": "FlaskConical",
     "tagline": "Guess, try and discover!",
     "thumbnail": "/skills/kindergarten-science/thumbnail.webp",
+    "grade": 0,
     "status": "draft",
     "audience": {
       "ages": [
@@ -41752,6 +41763,7 @@
     "iconName": "Layers",
     "tagline": "Merge numbers, make the target.",
     "thumbnail": "number-merge-quest",
+    "game": true,
     "status": "draft",
     "audience": {
       "ages": [
@@ -45327,6 +45339,7 @@
     "iconName": "Palette",
     "tagline": "Mix, paint and make.",
     "thumbnail": "/skills/prek-art/thumbnail.webp",
+    "grade": -1,
     "status": "draft",
     "audience": {
       "ages": [
@@ -46897,6 +46910,7 @@
     "iconName": "Shapes",
     "tagline": "Look, listen and play.",
     "thumbnail": "/skills/prek-math/thumbnail.webp",
+    "grade": -1,
     "status": "draft",
     "audience": {
       "ages": [
@@ -51198,6 +51212,7 @@
     "iconName": "BookOpen",
     "tagline": "Hear it, find it, read it.",
     "thumbnail": "/skills/prek-words/thumbnail.webp",
+    "grade": -1,
     "status": "draft",
     "audience": {
       "ages": [
@@ -64443,6 +64458,7 @@
     "iconName": "Grid3x3",
     "tagline": "Every row, column and box, once.",
     "thumbnail": "sudoku-quest",
+    "game": true,
     "status": "draft",
     "audience": {
       "ages": [
@@ -66588,6 +66604,7 @@
     "iconName": "Shapes",
     "tagline": "Seven pieces, many shapes",
     "thumbnail": "tangram-quest",
+    "game": true,
     "status": "draft",
     "audience": {
       "ages": [
@@ -67975,6 +67992,7 @@
     "iconName": "Layers",
     "tagline": "Match 3 worth the same!",
     "thumbnail": "tile-match-quest",
+    "game": true,
     "status": "draft",
     "audience": {
       "ages": [

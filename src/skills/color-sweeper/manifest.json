@@ -8,6 +8,7 @@
   "iconName": "Grid3x3",
   "tagline": "Every tile has a reason.",
   "thumbnail": "color-sweeper-quest",
+  "game": true,
   "status": "draft",
   "audience": {
     "ages": [

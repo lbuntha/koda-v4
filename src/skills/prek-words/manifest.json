@@ -8,6 +8,7 @@
   "iconName": "BookOpen",
   "tagline": "Hear it, find it, read it.",
   "thumbnail": "/skills/prek-words/thumbnail.webp",
+  "grade": -1,
   "status": "draft",
   "audience": {
     "ages": [

@@ -8,6 +8,7 @@
   "iconName": "Shapes",
   "tagline": "Count, compare and make ten!",
   "thumbnail": "/skills/kindergarten-math/thumbnail.webp",
+  "grade": 0,
   "status": "draft",
   "audience": {
     "ages": [

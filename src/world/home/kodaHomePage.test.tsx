@@ -217,7 +217,7 @@ describe("Koda's Home", () => {
       day.ctx = { day: "2026-12-16", encouragement: { kind: "improved", band: "early" } };
       arrive();
       expect(companionWordings("early", "improved").some(line => bubble()?.textContent?.includes(line))).toBe(true);
-      fireEvent.click(screen.getByRole("button", { name: "Thanks, Koda!" }));
+      fireEvent.click(screen.getByRole("button", { name: "Close" }));
       act(() => void vi.advanceTimersByTime(400));
       expect(bubble()).toBeNull();
       const saved = JSON.parse(sessionStorage.getItem("koda.suggest.memory.mia")!);

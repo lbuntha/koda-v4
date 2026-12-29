@@ -99,17 +99,17 @@ const KIND_ART: Partial<Record<PlanStepKind, SvgAssetId>> = {
  * for books, writing, colouring and the word puzzle. A finished step keeps its
  * picture and gains a tick on the corner, so the row is still recognisable.
  */
-const StepPicture: React.FC<{ kind: PlanStepKind; label: PlanLessonLabel; done: boolean; glass?: boolean }> = ({ kind, label, done, glass = false }) => {
+const StepPicture: React.FC<{ kind: PlanStepKind; label: PlanLessonLabel; done: boolean; glass?: boolean; big?: boolean }> = ({ kind, label, done, glass = false, big = false }) => {
   const drawn = useHasSkillArtwork(label.thumbnail);
   const art = KIND_ART[kind];
   return (
-    <span aria-hidden className={`relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl ${glass ? "bg-white/70" : "bg-surface-muted"}`}>
+    <span aria-hidden className={`relative grid shrink-0 place-items-center overflow-hidden ${big ? "size-20 rounded-2xl shadow-sm sm:size-28" : "size-12 rounded-xl"} ${glass ? "bg-white/70" : "bg-surface-muted"}`}>
       {art ? (
-        <UIArtIcon id={art} className="size-9" />
+        <UIArtIcon id={art} className={big ? "size-16 sm:size-20" : "size-9"} />
       ) : drawn ? (
         <UISkillThumbnail thumbnail={label.thumbnail} fallbackIconName={label.fallbackIconName} category={label.category} fill cover />
       ) : (
-        <UISkillThumbnail thumbnail={label.thumbnail} fallbackIconName={label.fallbackIconName} category={label.category} size="sm" />
+        <UISkillThumbnail thumbnail={label.thumbnail} fallbackIconName={label.fallbackIconName} category={label.category} size={big ? "lg" : "sm"} />
       )}
       {done && (
         <span className="absolute bottom-0.5 right-0.5 grid size-5 place-items-center rounded-full bg-emerald-500 text-white ring-2 ring-surface">
@@ -203,8 +203,8 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, encour
         <UIProgressBar value={finished} max={total} label={t("todayPlan.title")} />
       )}
 
-      {mission && !allDone && !mission.paused && (
-        <div className={glass ? "px-1 text-violet-950" : "text-ink"} aria-live="polite">
+      {glass && mission && !allDone && !mission.paused && (
+        <div className="px-1 text-violet-950" aria-live="polite">
           <p className="text-xs font-bold">{t(`missions.theme.${mission.theme}`)}</p>
           <p className="font-black">{t(`missions.prompt.${plan.steps[next].kind}`, { title: labelOf(plan.steps[next]).title })}</p>
           {mission.bonus > 0 && <p className="text-sm font-semibold">{t("missions.bonus", { count: mission.bonus })}</p>}
@@ -245,14 +245,18 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, encour
           {finished ? t("todayPlan.continue") : t("todayPlan.start")}
         </GlassButton>
       ) : (
-        <UIButton
-          fullWidth
-          size="lg"
-          icon={<Play className="h-5 w-5" />}
-          onClick={() => onStart(plan.steps[next])}
-        >
-          {finished ? t("todayPlan.continue") : t("todayPlan.start")}
-        </UIButton>
+        /* What the button opens, next to the button: a child who cannot read yet goes by the picture. */
+        <div data-testid="plan-next" className="flex flex-wrap items-center gap-4 rounded-3xl bg-violet-100 p-4 dark:bg-violet-950/60">
+          <StepPicture kind={plan.steps[next].kind} label={labelOf(plan.steps[next])} done={false} big />
+          <div className="min-w-0 flex-1 text-ink" aria-live="polite">
+            {mission && <p className="text-xs font-bold text-violet-800 dark:text-violet-200">{t(`missions.theme.${mission.theme}`)}</p>}
+            <p className="text-lg font-black leading-tight sm:text-xl">{t(`missions.prompt.${plan.steps[next].kind}`, { title: labelOf(plan.steps[next]).title })}</p>
+            {mission && mission.bonus > 0 && <p className="mt-1 text-sm font-semibold">{t("missions.bonus", { count: mission.bonus })}</p>}
+          </div>
+          <UIButton size="lg" className="w-full sm:w-auto" icon={<Play className="h-5 w-5 fill-current" />} onClick={() => onStart(plan.steps[next])}>
+            {finished ? t("todayPlan.continue") : t("todayPlan.start")}
+          </UIButton>
+        </div>
       )}
 
       {savingGoal}

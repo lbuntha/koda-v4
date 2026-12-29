@@ -70,10 +70,9 @@ export const LEARNER_TABS = ["home", "game", "friends"] as const;
  * operator's menu. An operator's renamed row still names it for adults.
  */
 /**
- * Laptop and tablet have room for more: the weekly Leaderboard and the
- * learner's own Activities. A phone's bar keeps the three — CSS drops these tabs
- * below `sm` (see index.css); the phone reaches Activities from its card on
- * Home and the Leaderboard from Friends.
+ * After the three, the learner's own Activities at every size, and the weekly
+ * Leaderboard where there is room: a phone opens that one from Friends, so CSS
+ * drops its tab below `sm` (see index.css).
  */
 export const LEARNER_RAIL = [...LEARNER_TABS, "leaderboard", "activities"] as const;
 

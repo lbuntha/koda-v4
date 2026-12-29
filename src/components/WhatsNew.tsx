@@ -60,24 +60,23 @@ export const WhatsNew: React.FC<WhatsNewProps> = ({ layout = "card", ...source }
         {/* A swipe row, edge to edge on a phone: the next cover peeks in, so there is clearly more. */}
         <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
           {fresh.slice(0, 8).map((item) => (
-            <li key={itemKey(item)} className="w-40 shrink-0 snap-start">
+            <li key={itemKey(item)} className="w-44 shrink-0 snap-start">
               <button
                 type="button"
                 onClick={() => open(item)}
                 aria-label={t(`whatsNew.open.${item.kind}`, { name: name(item) })}
-                className="block w-full overflow-hidden rounded-2xl border-2 border-line bg-surface text-left transition hover:border-indigo-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                className="flex h-full w-full flex-col overflow-hidden rounded-2xl border-2 border-line bg-surface text-left transition hover:border-indigo-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
               >
-                <span aria-hidden="true" className={`relative grid h-28 place-items-center overflow-hidden ${tint[item.kind]}`}>
+                <span aria-hidden="true" className={`relative grid h-28 shrink-0 place-items-center overflow-hidden ${tint[item.kind]}`}>
                   <NewsCover item={item} skill={item.kind === "skill" ? skills.get(item.id) : undefined} />
                   <span className="absolute left-2 top-2 rounded-full bg-pink-500 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white shadow">
                     {t("whatsNew.newTag")}
                   </span>
                 </span>
                 <span className="block p-2.5">
-                  <span className="block truncate text-sm font-bold text-ink">{name(item)}</span>
-                  <span className="block truncate text-xs text-muted">
-                    {t(`whatsNew.kind.${item.kind}`)} · {when(item)}
-                  </span>
+                  {/* The NEW tag already says what this row is, so under the name there is only the day. */}
+                  <span className="line-clamp-2 text-sm font-bold leading-snug text-ink">{name(item)}</span>
+                  <span className="block text-xs text-muted">{when(item)}</span>
                 </span>
               </button>
             </li>

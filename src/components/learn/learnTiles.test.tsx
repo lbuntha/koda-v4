@@ -1,6 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
-import { LearnChips, LearnTileGrid, learnTiles, pickOf } from "./LearnTiles";
+import { describe, expect, it } from "vitest";
+import { learnTiles, pickOf } from "./LearnTiles";
 
 const subjects = [
   { id: "math", name: "Math" },
@@ -33,39 +32,5 @@ describe("the tiles Learn opens on", () => {
     expect(pickOf({ category: "lessons", subject: "math" })).toBe("subject:math");
     expect(pickOf({ category: "books", subject: "math" })).toBe("books");
     expect(pickOf({ category: "trace", subject: null })).toBe("trace");
-  });
-});
-
-describe("chips and tiles", () => {
-  const tiles = learnTiles(subjects, labels);
-
-  it("marks the open chip and picks another", () => {
-    const onPick = vi.fn();
-    render(<LearnChips tiles={tiles} value="subject:math" allLabel="All" label="What to learn" onPick={onPick} />);
-    expect(screen.getByRole("button", { name: "Math" }).getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(screen.getByRole("button", { name: "All" }));
-    expect(onPick).toHaveBeenCalledWith("all");
-  });
-
-  it("opens a place from its picture tile", () => {
-    const onPick = vi.fn();
-    render(<LearnTileGrid tiles={tiles} onPick={onPick} />);
-    const tile = screen.getByRole("button", { name: "Reading" });
-    expect(tile.querySelector("linearGradient")).not.toBeNull();
-    expect(tile.querySelector('path[fill^="url(#"]')).not.toBeNull();
-    fireEvent.click(tile);
-    expect(onPick).toHaveBeenCalledWith("books");
-  });
-
-  it("on a phone shows a young child four places, an older one six, and the rest behind More", () => {
-    const many = Array.from({ length: 8 }, (_, n) => ({ id: `subject:s${n}` as const, label: `Place ${n}`, art: "subject-math" as const, tone: "indigo" as const }));
-    const onPhone = () => screen.getAllByRole("button", { name: /^Place/ }).filter((b) => !b.closest("li")!.classList.contains("max-sm:hidden"));
-    const { rerender } = render(<LearnTileGrid tiles={many} onPick={() => {}} />);
-    expect(onPhone()).toHaveLength(6);
-    rerender(<LearnTileGrid tiles={many} young onPick={() => {}} />);
-    expect(onPhone()).toHaveLength(4);
-    fireEvent.click(screen.getByRole("button", { name: /More \(4\)/ }));
-    expect(onPhone()).toHaveLength(8);
-    expect(screen.getByRole("button", { name: /Show less/ }).getAttribute("aria-expanded")).toBe("true");
   });
 });

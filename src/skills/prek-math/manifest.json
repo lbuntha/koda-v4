@@ -8,6 +8,7 @@
   "iconName": "Shapes",
   "tagline": "Look, listen and play.",
   "thumbnail": "/skills/prek-math/thumbnail.webp",
+  "grade": -1,
   "status": "draft",
   "audience": {
     "ages": [

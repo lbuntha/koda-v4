@@ -8,6 +8,7 @@
   "iconName": "Sparkles",
   "tagline": "Count in 3D: real things, math pictures, numbers.",
   "thumbnail": "counting-quest",
+  "game": true,
   "status": "draft",
   "audience": {
     "ages": [

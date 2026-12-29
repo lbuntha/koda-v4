@@ -8,6 +8,7 @@
   "iconName": "FlaskConical",
   "tagline": "Guess, try and discover!",
   "thumbnail": "/skills/kindergarten-science/thumbnail.webp",
+  "grade": 0,
   "status": "draft",
   "audience": {
     "ages": [

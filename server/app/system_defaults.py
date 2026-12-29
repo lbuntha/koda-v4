@@ -55,11 +55,13 @@ DEFAULT_SETTINGS: list[dict] = [
         "description": "Subjects and skill assignments used by the Learn library.",
         "type": "text",
         "value": (
-            '{"subjects":[{"id":"math","name":"Math"},{"id":"thinking","name":"Thinking"},'
-            '{"id":"social-studies","name":"Social Studies","icon":"kit-globe","tone":"emerald"},'
+            '{"subjects":[{"id":"math","name":"Math"},'
+            '{"id":"english","name":"English","icon":"kit-letters","tone":"indigo"},'
             '{"id":"science","name":"Science","icon":"kit-hint","tone":"cyan"},'
-            '{"id":"english","name":"English","icon":"kit-letters","tone":"indigo"}],'
+            '{"id":"social-studies","name":"Social Studies","icon":"kit-globe","tone":"emerald"},'
+            '{"id":"art","name":"Art","icon":"kit-palette","tone":"pink"},{"id":"thinking","name":"Thinking"}],'
             '"assignments":{"kindergarten-english":"english","kindergarten-science":"science","prek-math":"math","kindergarten-math":"math",'
+            '"prek-words":"english","prek-art":"art","measurement":"math","market-day":"math","reverse-math":"math","science":"science",'
             '"kindergarten-community":"social-studies","counting":"math","addition":"math",'
             '"subtraction":"math","observation":"thinking","cube-play":"thinking"}}'
         ),

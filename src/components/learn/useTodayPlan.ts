@@ -1,3 +1,4 @@
+import { useLearnerGrade } from "./ChildLearning";
 import { companionMoment, type CompanionMoment } from "../../lib/companion";
 import React from "react";
 import { earnPlanDone } from "../../lib/coinEarner";
@@ -53,6 +54,7 @@ export function useTodayPlan({ completedLevels, puzzle }: {
   const { left } = useStudyGate();
   const { skills, viewer } = useSkillCatalog(completedLevels);
   const { registrations } = useSkillRegistrations();
+  const grade = useLearnerGrade();
   useBilling();
   const todayPicks = useTodayPicks();
   /* The plan ticks itself off from the log, and follows the parent's settings and the other devices. */
@@ -69,7 +71,9 @@ export function useTodayPlan({ completedLevels, puzzle }: {
   const byRef = new Map(lessons.map((lesson) => [`${lesson.skillId}/${lesson.id}`, lesson]));
   const byLevel = new Map(lessons.map((lesson) => [lesson.levelNumber, lesson]));
   const skillIds = new Set(skills.map((s) => s.id));
-  const registeredIds = new Set(registrations.map((r) => r.skillId).filter((id) => skillIds.has(id)));
+  /* The main courses of the child's own grade need no adding: they are what this year is for. */
+  const gradeSkills = new Set(skills.filter((s) => grade !== undefined && s.grade === grade).map((s) => s.id));
+  const registeredIds = new Set([...registrations.map((r) => r.skillId).filter((id) => skillIds.has(id)), ...gradeSkills]);
   const startable = (ref: string): boolean => {
     const lesson = byRef.get(ref);
     return Boolean(lesson && registeredIds.has(lesson.skillId) && !premiumLocked({ skillId: lesson.skillId, levelNumber: lesson.levelNumber }));
@@ -100,7 +104,7 @@ export function useTodayPlan({ completedLevels, puzzle }: {
         canStart: startable,
         newRef: interrupted?.ref,
         lessonChoices: () => dailyLessonChoices({
-          learner, viewer, byRef, completedLevels, preferredSkills, startable,
+          learner, viewer, byRef, completedLevels, preferredSkills, gradeSkills, startable,
           history, learnerAge: age,
         }),
         newIsResume: Boolean(interrupted),

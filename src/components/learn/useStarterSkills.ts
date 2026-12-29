@@ -4,6 +4,7 @@ import { premiumLocked } from "../../lib/premiumLessons";
 import { useSkillRegistrations } from "../../lib/skillRegistrationApi";
 import { starterSkills } from "../../lib/starterSkills";
 import type { Viewer } from "../../skills/viewer";
+import { useLearnerGrade } from "./ChildLearning";
 
 /**
  * Where a learner with nothing added yet begins: the skills that suit their
@@ -18,7 +19,9 @@ export function useStarterSkills({ skills, viewer, learnerAge, completedLevels, 
   onStartLesson(levelNumber: number): void;
 }) {
   const { register } = useSkillRegistrations();
+  const grade = useLearnerGrade();
   const picks = starterSkills(skills, {
+    grade,
     age: learnerAge,
     canStart: (skill) =>
       Boolean(skill.nextLesson) &&

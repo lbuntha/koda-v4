@@ -8,6 +8,7 @@
   "iconName": "Palette",
   "tagline": "Mix, paint and make.",
   "thumbnail": "/skills/prek-art/thumbnail.webp",
+  "grade": -1,
   "status": "draft",
   "audience": {
     "ages": [

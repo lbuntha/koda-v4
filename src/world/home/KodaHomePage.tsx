@@ -690,7 +690,7 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
 
             {!unlocked && !pauseSuggestions && ideaShown.mounted && !slowShown.mounted && !open && !choosing && !arranging && (
               <IdeaBubble idea={ideaShown.mounted} text={ideaText(ideaShown.mounted)} learner={learner} leaving={ideaShown.leaving}
-              onYes={() => takeIdea(ideaShown.mounted!)} onNotNow={() => notNow(ideaShown.mounted!)} onThanks={() => setIdea(null)}
+              onYes={() => takeIdea(ideaShown.mounted!)} onNotNow={() => notNow(ideaShown.mounted!)} onClose={() => setIdea(null)}
               onPlan={onPlanStep ? () => { setIdea(null); go("plan"); } : undefined} />
             )}
 

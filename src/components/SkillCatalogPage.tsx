@@ -1,23 +1,29 @@
-import React, { useContext, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, RefreshCw, Search } from "lucide-react";
-import { buildSkillCatalog, filterSkillCatalog, learnOrder } from "../lib/skillCatalog";
+import { filterSkillCatalog, learnOrder } from "../lib/skillCatalog";
 import { useSkillCatalog } from "../lib/useSkillCatalog";
 import { refreshSkillRegistry } from "../lib/skillRegistryApi";
+import { useSkillRegistrations } from "../lib/skillRegistrationApi";
 import { playSound } from "../utils/audio";
 import { themeSystem } from "../lib/themeSystem";
 import { UIBadge, UIButton, UISearchInput } from "./ui";
-import { useSubjects } from "../lib/subjects";
+import { UIGradeIcon } from "./ui/UIGradeIcon";
+import { DEFAULT_SUBJECTS, useSubjects } from "../lib/subjects";
 import { refreshSystem } from "../lib/sync/system";
 import { useT } from "../lib/i18n";
-import { GradeRow, isYoung, NextCard, SkillPictures, SkillThumb } from "./learn/DiscoveryParts";
-import { LearnPickContext, LearnTileGrid, useLearnTiles, type LearnPick } from "./learn/LearnTiles";
-import { browsingLessonGrade, lessonFitsGrade, type LearningGrade } from "../curriculum";
+import { Picture } from "../skills/kit/early/Picture";
+import { isYoung, SkillPictures } from "./learn/DiscoveryParts";
+import { DiscoveryBack } from "./learn/DiscoveryPlaceHeader";
+import { CategoryCards, CategoryLessons, Counts, Doors, GradeChooser, PlaceTitle, SectionTitle, SubjectCards, type Door } from "./learn/GradeDiscovery";
+import { LearnPickContext, learnTiles, tilePicture, useLearnTiles, type LearnTile } from "./learn/LearnTiles";
+import { getCourseUnits, type LearningGrade, type ResolvedLesson } from "../curriculum";
+import { courseCategories, GAMES, gradePlaces, lessonsOf, tally } from "../lib/gradeCourse";
 import { gradeName } from "../lib/grades";
 
 export interface SkillCatalogPageProps {
-  activeLevelNumber: number;
   completedLevels: Record<number, number>;
   onSelectSkill(skillId: string, grade: LearningGrade | null): void;
+  onStartLesson(levelNumber: number): void;
   /** The grade being looked at; null is every grade. */
   grade?: LearningGrade | null;
   /** The grade the child's age suggests. */
@@ -26,48 +32,59 @@ export interface SkillCatalogPageProps {
   preferredGrade?: LearningGrade | null;
   onSaveGrade?(grade: LearningGrade): void;
   onGradeChange(grade: LearningGrade | null): void;
-  /** One subject's skills, or null for Discovery itself. */
+  /** One subject, `GAMES`, or null for Discovery itself. */
   subject: string | null;
+  /** One category of that subject; kept by the app so a finished lesson comes back to it. */
+  category: string | null;
+  onCategory(id: string | null): void;
 }
 
+/** The two games that are places of their own, and playing with a friend. */
+const GAME_PICTURE: Record<string, string> = { "game:word": "letter-small-w", "game:rebus": "key" };
+
+/** A subject the owner's list does not have yet still has a name and a picture. */
+const SHIPPED_TILES = learnTiles(DEFAULT_SUBJECTS.subjects, { reading: "", writing: "" });
+
 /**
- * Discovery: choose a grade, carry on where you left off, or pick a picture.
+ * Discovery: a grade, its subjects, their categories, their lessons.
  *
- * Everything on the page belongs to the chosen grade, which starts as the
- * child's own. Up to Grade 2 the pictures are bigger and there are fewer of
- * them. A skill's ages, lesson count and "Add" are on its own page, one tap in.
+ * Every page is one question with a few big answers. A skill made for the
+ * grade (`grade` in its manifest) is the subject; skills that span grades sit
+ * under it as more practice, and games are all behind one door.
  */
 export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
-  activeLevelNumber,
   completedLevels,
   onSelectSkill,
+  onStartLesson,
   grade = null,
   suggestedGrade = null,
   preferredGrade = null,
   onSaveGrade,
   onGradeChange,
   subject,
+  category,
+  onCategory,
 }) => {
   const { skills, viewer } = useSkillCatalog(completedLevels);
-  const { t } = useT();
+  const { registeredIds, register } = useSkillRegistrations();
+  const { t, language } = useT();
   const own = preferredGrade ?? suggestedGrade;
   const young = isYoung(grade ?? own);
-  const page = young ? 4 : 10;
-  const gradeSkills = useMemo(
-    () => grade === null ? skills : buildSkillCatalog(skills.map((skill) => ({
-      ...skill,
-      lessons: skill.lessons.filter((lesson) => lessonFitsGrade(lesson, grade)),
-    })), completedLevels),
-    [completedLevels, grade, skills],
-  );
   const subjects = useSubjects();
+  const places = useMemo(() => gradePlaces(skills, subjects, grade, completedLevels), [skills, subjects, grade, completedLevels]);
   const pickPlace = useContext(LearnPickContext);
   const tiles = useLearnTiles();
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
-  const [shown, setShown] = useState(page);
+  const [choosing, setChoosing] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState<string | null>(null);
+
+  /* A new page starts at its top. */
+  const top = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    top.current?.scrollIntoView?.({ block: "start" });
+  }, [subject, category, choosing, grade]);
 
   const refresh = async () => {
     setRefreshing(true);
@@ -86,39 +103,59 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
     playSound("pop");
     onSelectSkill(skillId, grade);
   };
+  /** Playing a lesson of the grade's own course adds the course: there is nothing to ask a five-year-old. */
+  const play = (lesson: ResolvedLesson) => {
+    playSound("pop");
+    if (!registeredIds.has(lesson.skillId)) void register(lesson.skillId).catch(() => undefined);
+    onStartLesson(lesson.levelNumber);
+  };
+  const go = (next: () => void) => () => {
+    playSound("pop");
+    next();
+  };
 
-  const grades = (
-    <div className="space-y-2">
-      {viewer.showAllSkills && <UIBadge variant="primary">{t("catalog.adminBadge")}</UIBadge>}
-      <GradeRow
-        value={grade}
-        own={own}
-        onChange={(next) => {
-          onGradeChange(next);
-          setShown(isYoung(next ?? own) ? 4 : 10);
-        }}
-      >
-        {/* A child who cannot spell yet has no use for a search box. */}
-        {!young && subject === null && (
-          <UIButton variant="secondary" size="icon" aria-label={t("catalog.search")} title={t("catalog.search")} aria-expanded={searchOpen} className="!rounded-full"
-            onClick={() => {
-              setSearchOpen(!searchOpen);
-              setQuery("");
-            }}>
-            <Search />
-          </UIButton>
-        )}
-      </GradeRow>
-      {onSaveGrade && grade !== null && grade !== own && (
-        <UIButton variant="ghost" size="sm" onClick={() => onSaveGrade(grade)}>{t("catalog.saveLearningGrade")}</UIButton>
-      )}
-    </div>
+  const tileById = new Map(tiles.map((tile) => [tile.id, tile]));
+  /** The owner's tile, else the shipped one, named in the language on screen unless the owner renamed it. */
+  const tileOf = (id: string): LearnTile => {
+    const shipped = SHIPPED_TILES.find((tile) => tile.id === `subject:${id}`);
+    const tile = tileById.get(`subject:${id}`) ?? shipped ?? { id: `subject:${id}`, label: id, art: "discovery-thinking", tone: "indigo" };
+    return shipped && tile.label === shipped.label && language !== "en" ? { ...tile, label: t(`learnHub.subject.${id}`) } : tile;
+  };
+  const order = tiles.map((tile) => tile.id as string);
+  /** The owner's order, then subjects the owner's list does not have, as Koda ships them. */
+  const place = (id: string) => {
+    const at = order.indexOf(`subject:${id}`);
+    return at >= 0 ? at : order.length + SHIPPED_TILES.findIndex((tile) => tile.id === `subject:${id}`);
+  };
+  /* A subject the owner hid has a name in the catalog and no tile. */
+  const hidden = (id: string) => subjects.subjects.some((s) => s.id === id) && !tileById.has(`subject:${id}`) && skills.some((skill) => subjects.assignments[skill.id] === id);
+  const shownSubjects = places.subjects.filter((s) => !hidden(s.id)).sort((a, b) => place(a.id) - place(b.id));
+
+  const gradeTitle = grade === null ? t("catalog.allGrades") : gradeName(t, grade);
+  const changeGrade = (
+    <UIButton variant="secondary" className="!rounded-full" icon={<UIGradeIcon grade={grade} className="-my-2 -ml-1 !size-9" />} onClick={go(() => setChoosing(true))}>
+      {t("learnHub.changeGrade")}
+    </UIButton>
   );
+
+  if (choosing) {
+    return (
+      <div ref={top} className="scroll-mt-28 space-y-5 pb-24">
+        <DiscoveryBack onClick={go(() => setChoosing(false))} />
+        <PlaceTitle title={t("learnHub.whichGrade")} />
+        <GradeChooser value={grade} own={own} onChange={(next) => {
+          playSound("pop");
+          onGradeChange(next);
+          setChoosing(false);
+        }} />
+      </div>
+    );
+  }
 
   if (!skills.length) {
     return (
       <div className="space-y-5">
-        {grades}
+        <PlaceTitle title={gradeTitle} actions={changeGrade} />
         <div className="min-h-[55vh] flex items-center justify-center px-4 py-10">
           <div className="w-full max-w-lg text-center">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
@@ -151,26 +188,106 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
     );
   }
 
-  const searching = searchOpen && !young && subject === null;
-  const ordered = learnOrder(
-    filterSkillCatalog(gradeSkills, searching ? query : "", "all").filter((skill) => subject === null || subjects.assignments[skill.id] === subject),
-  );
-  // Before Grade 1: what was made for that year comes before the first steps of a school skill.
-  const madeFor = (skill: (typeof ordered)[number]) => skill.lessons.every((lesson) => browsingLessonGrade(lesson) === grade);
-  const found = grade !== null && grade < 1 ? [...ordered.filter(madeFor), ...ordered.filter((skill) => !madeFor(skill))] : ordered;
-  const started = found.filter((skill) => skill.completedLessons > 0 && skill.progressPercent < 100);
-  const resume = started.find((skill) => skill.lessons.some((lesson) => lesson.levelNumber === activeLevelNumber)) ?? started[0];
-  const next = query ? undefined : resume ?? found.find((skill) => skill.completedLessons === 0);
-  const others = found.filter((skill) => skill.id !== next?.id);
-  const places = subject !== null || query || !pickPlace
-    ? []
-    : tiles.filter((tile) => !tile.id.startsWith("subject:") || gradeSkills.some((skill) => tile.id === `subject:${subjects.assignments[skill.id]}`));
+  /* One category: its lessons. */
+  const here = subject === null ? undefined : shownSubjects.find((s) => s.id === subject);
+  const categories = here ? here.course.flatMap((skill) => courseCategories(getCourseUnits(viewer), skill.id)) : [];
+  const chosen = categories.find((c) => c.id === category);
+  if (here && chosen) {
+    return (
+      <div ref={top} className="scroll-mt-28 space-y-4 pb-24">
+        <DiscoveryBack label={tileOf(here.id).label} onClick={go(() => onCategory(null))} />
+        <CategoryLessons category={chosen} subject={here.id} completed={completedLevels} viewer={viewer} onPlay={play} onExtras={() => open(chosen.skillId)} />
+      </div>
+    );
+  }
+
+  const back = pickPlace && <DiscoveryBack label={t("nav.game")} onClick={go(() => pickPlace("all"))} />;
+  const pictures = (list: typeof skills) => <SkillPictures skills={learnOrder(list)} young={young} completed={completedLevels} onOpen={open} />;
+
+  /* Every game, in one place. */
+  const gameTiles = tiles.filter((tile) => tile.id.startsWith("game:"));
+  if (subject === GAMES) {
+    return (
+      <div ref={top} className="scroll-mt-28 space-y-5 pb-24">
+        {back}
+        <PlaceTitle title={t("learnHub.games")} />
+        {pickPlace && <Doors doors={gameTiles.map((tile) => ({
+          id: tile.id,
+          label: tile.label,
+          picture: !tile.customPicture && GAME_PICTURE[tile.id] ? <Picture name={GAME_PICTURE[tile.id]} className="size-14 object-contain" /> : tilePicture(tile, "size-14"),
+          onOpen: go(() => pickPlace(tile.id)),
+        }))} />}
+        {places.games.length > 0 && (
+          <section className="space-y-3">
+            <SectionTitle>{grade === null ? gradeTitle : t("learnHub.forGrade", { grade: gradeTitle })}</SectionTitle>
+            {pictures(places.games)}
+          </section>
+        )}
+      </div>
+    );
+  }
+
+  /* One subject: the grade's own course, then more practice. */
+  if (subject !== null) {
+    const all = here ? tally(lessonsOf([...here.course, ...here.more]), completedLevels) : null;
+    return (
+      <div ref={top} className="scroll-mt-28 space-y-5 pb-24">
+        {back}
+        <PlaceTitle title={tileOf(subject).label}>
+          <span className="block text-sm font-semibold text-muted">{gradeTitle}{categories.length > 0 && <> · {t("learnHub.categoryCount", { count: categories.length })}</>}</span>
+          {all && <Counts of={all} className="text-muted" />}
+        </PlaceTitle>
+        {categories.length > 0 && <CategoryCards categories={categories} completed={completedLevels} onOpen={(id) => go(() => onCategory(id))()} />}
+        {here && here.more.length > 0 && (
+          <section className="space-y-3">
+            {categories.length > 0 && <SectionTitle>{t("learnHub.morePractice")}</SectionTitle>}
+            {pictures(here.more)}
+          </section>
+        )}
+        {!here && (
+          <div className="space-y-3 text-center">
+            <p className="text-muted">{t("catalog.empty.grade")}</p>
+            {changeGrade}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  /* The grade itself. A child who cannot spell yet has no use for a search box. */
+  const mayShow = (id: string) => tileById.has(id as LearnTile["id"]);
+  const visible = [...lessonsOf(shownSubjects.flatMap((s) => [...s.course, ...s.more])), ...lessonsOf(places.rest), ...lessonsOf(places.games)];
+  const searching = searchOpen && !young && query.trim() !== "";
+  const found = searching ? filterSkillCatalog([...places.subjects.flatMap((s) => [...s.course, ...s.more]), ...places.rest, ...places.games], query, "all") : [];
+  const gameCount = gameTiles.length + places.games.length;
+  const doors: Door[] = pickPlace ? [
+    ...(mayShow("books") ? [{ id: "books", label: tileById.get("books")!.label, picture: <Picture name="book" className="size-14 object-contain" />, onOpen: go(() => pickPlace("books")) }] : []),
+    ...(mayShow("trace") ? [{ id: "trace", label: tileById.get("trace")!.label, picture: <Picture name="flower-big" className="size-14 object-contain" />, onOpen: go(() => pickPlace("trace")) }] : []),
+    ...(gameCount ? [{ id: GAMES, label: t("learnHub.games"), note: t("learnHub.gameCount", { count: gameCount }), picture: <Picture name="dice" className="size-14 object-contain" />, onOpen: go(() => pickPlace(`subject:${GAMES}`)) }] : []),
+  ] : [];
 
   return (
     /* `pb-24`: the last row of cards scrolls clear of the floating Ask Koda button. */
-    <div className="space-y-6 pb-24">
-      {grades}
-      {searching && (
+    <div ref={top} className="scroll-mt-28 space-y-6 pb-24">
+      <PlaceTitle title={gradeTitle} actions={<>
+        {!young && (
+          <UIButton variant="secondary" size="icon" aria-label={t("catalog.search")} title={t("catalog.search")} aria-expanded={searchOpen} className="!rounded-full"
+            onClick={() => {
+              setSearchOpen(!searchOpen);
+              setQuery("");
+            }}>
+            <Search />
+          </UIButton>
+        )}
+        {changeGrade}
+      </>}>
+        <Counts of={tally(visible, completedLevels)} className="text-muted" />
+        {viewer.showAllSkills && <UIBadge variant="primary" className="mt-1">{t("catalog.adminBadge")}</UIBadge>}
+      </PlaceTitle>
+      {onSaveGrade && grade !== null && grade !== own && (
+        <UIButton variant="secondary" size="sm" onClick={() => onSaveGrade(grade)}>{t("catalog.saveLearningGrade")}</UIButton>
+      )}
+      {searchOpen && !young && (
         <UISearchInput
           label={t("catalog.search")}
           placeholder={t("catalog.searchPlaceholder")}
@@ -179,21 +296,29 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
           onChange={(event) => setQuery(event.target.value)}
         />
       )}
-      {next && <NextCard picture={<SkillThumb skill={next} />} title={next.name} label={t(resume ? "learnHub.keepGoing" : "learnHub.startHere")} onOpen={() => open(next.id)} />}
-      {pickPlace && places.length > 0 && <LearnTileGrid tiles={places} young={young} onPick={(id: LearnPick) => pickPlace(id)} />}
-      {!found.length && <p className="text-center text-muted">{t(query ? "catalog.noMatch" : "catalog.empty.grade")}</p>}
-      {others.length > 0 && (
+      {searching ? (
         <section className="space-y-3">
-          <h2 className="text-xl font-bold leading-tight text-ink">
-            {query ? t("catalog.searchResults") : grade === null ? t("catalog.forYou") : t("learnHub.forGrade", { grade: gradeName(t, grade) })}
-          </h2>
-          <SkillPictures skills={others.slice(0, shown)} young={young} onOpen={open} />
-          {others.length > shown && (
-            <div className="flex justify-center pt-1">
-              <UIButton variant="secondary" onClick={() => setShown(shown + page)}>{t("catalog.showMore")}</UIButton>
-            </div>
-          )}
+          <SectionTitle>{t("catalog.searchResults")}</SectionTitle>
+          {found.length ? pictures(found) : <p className="text-center text-muted">{t("catalog.noMatch")}</p>}
         </section>
+      ) : (
+        <>
+          {shownSubjects.length > 0
+            ? <SubjectCards subjects={shownSubjects} tileOf={tileOf} completed={completedLevels} onOpen={(id) => go(() => pickPlace?.(`subject:${id}`))()} />
+            : <p className="text-center text-muted">{t("catalog.empty.grade")}</p>}
+          {doors.length > 0 && (
+            <section className="space-y-3">
+              <SectionTitle>{t("learnHub.moreToDo")}</SectionTitle>
+              <Doors doors={doors} />
+            </section>
+          )}
+          {places.rest.length > 0 && (
+            <section className="space-y-3">
+              <SectionTitle>{t("learnHub.morePractice")}</SectionTitle>
+              {pictures(places.rest)}
+            </section>
+          )}
+        </>
       )}
     </div>
   );

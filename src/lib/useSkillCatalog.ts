@@ -53,6 +53,8 @@ export function useSkillCatalog(completedLevels: Record<number, number>) {
         subjectName: subject?.name,
         ages: skill.manifest.audience.ages,
         status: server?.status ?? skill.manifest.status,
+        grade: skill.manifest.grade,
+        game: skill.manifest.game,
         publishedAt: server?.publishedAt,
         modified: server?.modified,
         lessons,

@@ -8,6 +8,7 @@
   "iconName": "CircleDot",
   "tagline": "Join the pairs, fill the board.",
   "thumbnail": "dot-connect-quest",
+  "game": true,
   "status": "draft",
   "audience": {
     "ages": [

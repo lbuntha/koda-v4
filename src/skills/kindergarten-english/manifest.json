@@ -8,6 +8,7 @@
   "iconName": "BookOpen",
   "tagline": "Hear it, build it, read it!",
   "thumbnail": "/skills/kindergarten-english/thumbnail.webp",
+  "grade": 0,
   "status": "draft",
   "audience": {
     "ages": [

@@ -8,6 +8,7 @@
   "iconName": "Globe",
   "tagline": "Explore our world together!",
   "thumbnail": "/skills/kindergarten-community/thumbnail.webp",
+  "grade": 0,
   "status": "draft",
   "audience": {
     "ages": [

@@ -728,6 +728,12 @@ export const SessionAPI = {
     }
   },
 
+  /** A token for another account on this device, to ask about its family without switching to it. */
+  async tokenOf(deviceId: string): Promise<string | null> {
+    const target = SessionAPI.accounts().find((account) => account.deviceId === deviceId);
+    return target ? (await reissue(target))?.accessToken ?? null : null;
+  },
+
   async switchAccount(deviceId: string, pin?: string): Promise<boolean> {
     const target = SessionAPI.accounts().find((account) => account.deviceId === deviceId);
     if (!target) return false;

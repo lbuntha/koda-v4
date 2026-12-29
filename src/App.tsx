@@ -1,4 +1,5 @@
 import { worldStepTarget } from "./world/stepTarget";
+import { GAMES } from "./lib/gradeCourse";
 import type { PlanStep } from "./lib/todayPlan";
 import type { ReadingPlace } from "./lib/libraryDesign";
 import type { StoreDepartment } from "./lib/storeDesign";
@@ -107,6 +108,9 @@ import type { RaceRoomProps } from "./group/race/RaceRoom";
 import { LearnersPage, type ChildTask } from "./components/account/LearnersPage";
 import { DevicesPage } from "./components/account/DevicesPage";
 import { ProfilePage } from "./components/account/ProfilePage";
+import { WhoIsLearning } from "./components/profiles/WhoIsLearning";
+import { StillLearning } from "./components/profiles/StillLearning";
+import { ADULT_IDLE_MS, CHILD_IDLE_MS, ProfileGate, takeProfileTask, useFamilyFaces, useProfileGate, useProfiles, useStoppedLearning } from "./lib/profiles";
 import { NotificationSettingsPage } from "./components/account/NotificationSettingsPage";
 import { Personas } from "./lib/personas";
 import { SettingsPage } from "./components/SettingsPage";
@@ -201,7 +205,13 @@ export default function App() {
   /* Word Guess sits on the same Think shelf as Rebus and opens the same way. */
   const [wordGuessOpen, setWordGuessOpen] = useState(false);
   /** A learner's subject tile in Learn: that subject's skills. Null is the tiles themselves. */
-  const [learnSubject, setLearnSubject] = useState<string | null>(null);
+  const [learnSubject, setSubject] = useState<string | null>(null);
+  /** One category of that subject; it stays while its lessons are played. */
+  const [learnCourseUnit, setLearnCourseUnit] = useState<string | null>(null);
+  const setLearnSubject = (next: string | null) => {
+    setSubject(next);
+    setLearnCourseUnit(null);
+  };
   const [selectedLearnSkillId, setSelectedLearnSkillId] = useState<string | null>(null);
   const [gradeView, setGradeView] = useState<{ learnerId: string; grade: LearningGrade | null }>();
   /** Play together, as a place in Discovery. A game this tab was in (a refresh) ends back there too. */
@@ -594,7 +604,28 @@ export default function App() {
     accountOpen: accountTab, profileOpen: profileSheetOpen, studying,
     finishing: inReadingRoom && readingBusy,
   });
-  useSessionClock(counting);
+  /* "Who's learning today?" is up: nobody is using the app, so no time counts. */
+  const choosing = useProfileGate();
+  useSessionClock(counting && !choosing);
+  useFamilyFaces(session);
+  const sharedDevice = useProfiles().length > 1;
+  const stopped = useStoppedLearning(
+    // Not for staff: a long think in a Studio must not close unsaved work.
+    Boolean(session?.familyId) && !choosing && sharedDevice,
+    session?.learnerId ? CHILD_IDLE_MS : ADULT_IDLE_MS,
+    () => ProfileGate.show(session?.learnerName ?? null),
+  );
+  /* "Manage profiles" asked for one page of the parent's app; open it now they are in. */
+  const insideAs = session && !choosing ? session.deviceId : null;
+  useEffect(() => {
+    if (!insideAs) return;
+    const task = takeProfileTask();
+    if (task?.kind === "child") {
+      setActiveTab("children");
+      setChildTask({ kind: "settings", learnerId: task.learnerId });
+    } else if (task?.kind === "add") setSetupOpen(true);
+    else if (task) setActiveTab("profile");
+  }, [insideAs]);
 
   const learner = session?.learnerId;
   const thinking = learnCategory === "lessons";
@@ -1204,6 +1235,7 @@ export default function App() {
   }
 
   if (!session) return <WelcomeScreen initialEntry={firstEntry()} />;
+  if (choosing) return <WhoIsLearning />;
 
   /*
    * A round takes the whole screen.
@@ -1329,7 +1361,8 @@ export default function App() {
                 setWordGuessOpen(false);
                 setPlayStart({});
                 setPlayTogether(next === "game:together");
-                setLearnSubject(next.startsWith("subject:") ? next.slice("subject:".length) : null);
+                // A game is inside Games, so leaving one comes back there.
+                setLearnSubject(next.startsWith("subject:") ? next.slice("subject:".length) : next.startsWith("game:") ? GAMES : null);
                 if (next === "game:word") setWordGuessOpen(true);
                 if (next === "game:rebus") setRebusOpen(true);
                 const category = next === "books" || next === "trace" ? next : "lessons";
@@ -1468,7 +1501,9 @@ export default function App() {
               ) : (
                 <SkillCatalogPage
                   subject={learnSubject}
-                  activeLevelNumber={activeLevelNumber}
+                  category={learnCourseUnit}
+                  onCategory={setLearnCourseUnit}
+                  onStartLesson={(levelNumber) => void startLesson(levelNumber)}
                   completedLevels={completedGameLevels}
                   grade={browseGrade}
                   suggestedGrade={suggestedGrade}
@@ -1943,6 +1978,13 @@ export default function App() {
     </MainLayout>
     {/* Time running low: once a day, at 80% of the minutes a grown-up set, a 4-second flash over any screen. */}
     <TimeLowAlert />
+    {stopped.asking && (
+      <StillLearning
+        name={session.learnerName}
+        onStay={stopped.stay}
+        onLeave={(ranOut) => ProfileGate.show(ranOut ? session.learnerName ?? null : null)}
+      />
+    )}
     </>
   );
 }

@@ -316,6 +316,8 @@ export interface TodayPick {
 
 export interface RecommendNowOptions {
   preferredSkills?: ReadonlySet<string>;
+  /** The main courses of the learner's own grade: something new comes from these first. */
+  gradeSkills?: ReadonlySet<string>;
   /** How many picks to return. */
   limit?: number;
   learnerAge?: number | null;
@@ -439,6 +441,8 @@ export function recommendNow(catalog: Catalog, options: RecommendNowOptions = {}
     kindOf(lesson) === "review" ? 0 : kindOf(lesson) === "practise" ? 1 : 2;
 
   const started = new Set(catalog.lessons.filter((lesson) => completed.has(lesson.ref)).map((lesson) => lesson.skillId));
+  const doneIn = new Map<string, number>();
+  for (const lesson of catalog.lessons) if (completed.has(lesson.ref)) doneIn.set(lesson.skillId, (doneIn.get(lesson.skillId) ?? 0) + 1);
   const ageFit = (lesson: CatalogLesson) => {
     if (learnerAge == null) return 0;
     if (!lesson.ageBand) return 1;
@@ -455,6 +459,14 @@ export function recommendNow(catalog: Catalog, options: RecommendNowOptions = {}
       if (byRecency !== 0) return byRecency;
     }
     if (rank(a) === 2) {
+      const mine = options.gradeSkills;
+      if (mine) {
+        const byGrade = Number(mine.has(b.skillId)) - Number(mine.has(a.skillId));
+        if (byGrade !== 0) return byGrade;
+        /* Between two of them, the one with less done, so Math does not run a year ahead of Science. */
+        const byDone = mine.has(a.skillId) ? (doneIn.get(a.skillId) ?? 0) - (doneIn.get(b.skillId) ?? 0) : 0;
+        if (byDone !== 0) return byDone;
+      }
       const byStarted = Number(started.has(b.skillId)) - Number(started.has(a.skillId));
       if (byStarted !== 0) return byStarted;
       if (!started.has(a.skillId)) {

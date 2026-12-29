@@ -15,6 +15,9 @@ export interface SkillCatalogEntry {
   subjectName?: string;
   ages?: [number, number];
   status: ReleaseStatus;
+  /** The one school year this is the main course of, and whether it is a game (`SkillManifest`). */
+  grade?: number;
+  game?: boolean;
   publishedAt?: number | null;
   modified?: number;
   /** Every lesson this skill contributes to the course, practice included. */
