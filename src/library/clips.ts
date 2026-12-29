@@ -200,9 +200,10 @@ export const asStandardAudio = (b: Blob): Blob => (STANDARD[b.type] ? new Blob([
 /**
  * Store a recording and return its clip id. `route` is who is asking: Trace
  * creators upload through `/trace/audio` because they need not be library
- * authors, but every clip lands in the same store and plays the same way.
+ * authors, but every clip lands in the same store and plays the same way. `line` is a
+ * sentence a skill says: the server takes off the quiet before it and evens its loudness.
  */
-export async function uploadClip(blob: Blob, route = "library/audio"): Promise<{ id: string; bytes: number }> {
+export async function uploadClip(blob: Blob, route = "library/audio", line = false): Promise<{ id: string; bytes: number }> {
   const buf = new Uint8Array(await blob.arrayBuffer());
   let bin = "";
   for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
@@ -210,7 +211,7 @@ export async function uploadClip(blob: Blob, route = "library/audio"): Promise<{
   const res = await fetch(`${API_BASE}/${route}`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: JSON.stringify({ mime: blob.type || "audio/wav", data: btoa(bin) }),
+    body: JSON.stringify({ mime: blob.type || "audio/wav", data: btoa(bin), ...(line ? { line } : {}) }),
   });
   const body = (await res.json().catch(() => null)) as { id?: string; bytes?: number; error?: { message?: string } } | null;
   if (!res.ok || !body?.id || typeof body.bytes !== "number") throw new Error(body?.error?.message ?? translate("studio.error.recordingUpload"));

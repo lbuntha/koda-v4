@@ -79,7 +79,10 @@ describe('declaredVoiceLines', () => {
     expect(total).toBeGreaterThan(1000);
   });
 
-  it('has nothing for English, which ships recorded', () => {
-    expect(declaredVoiceLines('counting', 'en').lines).toEqual([]);
+  it('gives the English as it is declared', () => {
+    const { lines, untranslated } = declaredVoiceLines('counting', 'en');
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.every((l) => l.text === l.base)).toBe(true);
+    expect(untranslated).toEqual([]);
   });
 });

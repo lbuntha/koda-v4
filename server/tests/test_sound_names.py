@@ -25,7 +25,7 @@ def audio_files(tmp_path, monkeypatch):
     """Recordings land in a temp folder, without FFmpeg."""
     monkeypatch.setattr(settings(), "library_audio_dir", str(tmp_path / "library-audio"))
     monkeypatch.setattr(settings(), "library_audio_bucket", None)
-    monkeypatch.setattr(audio_store, "_encode_m4a", lambda data, _mime: b"test-m4a:" + data)
+    monkeypatch.setattr(audio_store, "_encode_m4a", lambda data, *_: b"test-m4a:" + data)
 
 async def _login(client, db, email, *, platform_role=None):
     await users.create(db, email, passwords.hash_password("123456"), platform_role=platform_role)

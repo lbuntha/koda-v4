@@ -1,4 +1,6 @@
+import { BASE_LANGUAGE } from '../lib/i18n';
 import { localizeLesson } from '../lib/lessonText';
+import { clipUrl } from '../lib/voiceClips';
 import { declaredVoiceLines } from './declared';
 import type { Skill, VoiceLine } from '../skills/types';
 
@@ -94,11 +96,14 @@ const introLines = (
       lesson.params as { play?: { audioPrompt?: unknown } } | undefined
     )?.play;
     const base = typeof play?.audioPrompt === 'string' ? play.audioPrompt : '';
-    if (!base) return [];
+    // Lessons for 4 and 5 open with the question itself, not an intro.
+    if (!base || (lesson.ageBand?.[1] ?? 6) <= 5) return [];
+    if (lang === BASE_LANGUAGE)
+      return [{ text: base, base, label: lesson.title }];
     const local = localizeLesson(skill.manifest.id, lesson, lang);
     const text = (local.params as { play?: { audioPrompt?: unknown } }).play
       ?.audioPrompt;
-    // Not translated yet: the app would say the English, which ships recorded.
+    // Not translated yet: the app would say the English.
     if (
       typeof text !== 'string' ||
       !text.trim() ||
@@ -130,7 +135,10 @@ export function studioLines(
       label: line.label,
       group: line.group ?? row?.group ?? undefined,
       saved: row,
-      status: row ? row.status : 'missing',
+      // English that ships with the app is already heard; it can still be recorded again.
+      status:
+        row?.status ??
+        (lang === BASE_LANGUAGE && clipUrl(key) ? 'approved' : 'missing'),
       changed: Boolean(
         row &&
         row.base &&

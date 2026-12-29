@@ -133,6 +133,21 @@ export function availableLanguages(): LanguageMeta[] {
   );
 }
 
+const written = new Map<string, boolean>();
+/**
+ * The language a skill is really in: `lang`, or English when it has no words of
+ * its own there. A skill that teaches English is in English for everyone, and
+ * so are its recordings.
+ */
+export function skillLanguage(skillId: string, lang: string): string {
+  const has = (code: string) => {
+    const id = `${skillId}:${code}`;
+    if (!written.get(id)) written.set(id, [...(catalogs.get(code)?.keys() ?? [])].some((key) => key.startsWith(`skills.${skillId}.`)));
+    return written.get(id)!;
+  };
+  return lang === BASE_LANGUAGE || has(lang) || !has(BASE_LANGUAGE) ? lang : BASE_LANGUAGE;
+}
+
 /**
  * The best described language for a list of BCP 47 tags, or null.
  *

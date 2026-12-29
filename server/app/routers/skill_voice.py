@@ -39,9 +39,6 @@ CanWrite = Annotated[Principal, Depends(_may_record)]
 
 SKILL = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 LANG = re.compile(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$")
-#: The voice every skill shares. A skill's English ships inside the app; the
-#: shared voice also takes English recordings, for what Koda says app-wide.
-COMMON = "common"
 CLIP_ID = re.compile(r"^[0-9a-f]{64}$")
 GROUP = re.compile(r"^[a-z][a-z0-9-]{0,31}$")
 #: Longer than any line a skill says; short enough to refuse a pasted page.
@@ -49,7 +46,7 @@ TEXT_MAX = 400
 
 
 def _check(skill: str, lang: str) -> None:
-    if not SKILL.fullmatch(skill) or len(skill) > 64 or not LANG.fullmatch(lang) or (lang == "en" and skill != COMMON):
+    if not SKILL.fullmatch(skill) or len(skill) > 64 or not LANG.fullmatch(lang):
         raise AppError(400, "bad_key", "That is not a skill id and a language it can be recorded in.")
 
 

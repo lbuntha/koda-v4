@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, CircleDashed, Headphones } from 'lucide-react';
 
-import { useT } from '../lib/i18n';
+import { skillLanguage, useT } from '../lib/i18n';
 import { themeSystem } from '../lib/themeSystem';
 import type { ApiError } from '../lib/sync';
 import { COMMON_VOICE } from '../lib/voiceClips';
@@ -131,7 +131,11 @@ export function VoiceOverview({
   const rows = useMemo<Row[]>(() => {
     if (!sources || !summary) return [];
     const names = new Map(SKILLS.map((s) => [s.manifest.id, s.manifest.name]));
-    return sources.map((source) => {
+    // A skill that teaches English is listed under English only.
+    const spoken = sources.filter(
+      (s) => skillLanguage(s.manifest.id, lang) === lang,
+    );
+    return spoken.map((source) => {
       const id = source.manifest.id;
       const saved = summary.skills[id];
       const lines = studioLines(

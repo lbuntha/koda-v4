@@ -117,6 +117,13 @@ describe("voiceClips", () => {
     expect(played[1].playbackRate).toBe(2);
   });
 
+  it("plays a recording at its own speed when a skill only nudges the voice", async () => {
+    const { playClip } = await withClips();
+    playClip("three", 0.9);
+    playClip("three", 0.7);
+    expect(played.map((p) => p.playbackRate)).toEqual([1, 0.7]);
+  });
+
   it("stops the previous line before starting the next", async () => {
     const { playClip } = await withClips();
     playClip("three");

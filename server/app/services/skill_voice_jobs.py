@@ -210,7 +210,7 @@ async def _run(db: AsyncIOMotorDatabase, job_id: ObjectId, key: str) -> None:
                 return
             try:
                 wav = await gemini_tts.speak(key, line["text"], lang, job["voice"])
-                clip_id, _ = await audio_store.put(wav, "audio/wav")
+                clip_id, _ = await audio_store.put(wav, "audio/wav", line=True)
                 await voice_repo.put(
                     db,
                     skill=skill,

@@ -20,7 +20,7 @@ from app.settings import settings
 def audio_files(tmp_path, monkeypatch):
     monkeypatch.setattr(settings(), "library_audio_dir", str(tmp_path / "library-audio"))
     monkeypatch.setattr(settings(), "library_audio_bucket", None)
-    monkeypatch.setattr(audio_store, "_encode_m4a", lambda data, _mime: b"test-m4a:" + data)
+    monkeypatch.setattr(audio_store, "_encode_m4a", lambda data, *_: b"test-m4a:" + data)
     monkeypatch.setattr(jobs, "BACKOFF_S", (0.0, 0.0, 0.0, 0.0))
 
 
@@ -214,7 +214,7 @@ async def test_only_an_operator_starts_or_reads_a_run(client, signup_body, gemin
 
 
 async def test_bad_requests_are_refused(client, operator, gemini):
-    assert (await client.post("/skill-voice-jobs", headers=operator, json=_body(lang="en"))).status_code == 400
+    assert (await client.post("/skill-voice-jobs", headers=operator, json=_body(lang="not a language"))).status_code == 400
     assert (await client.post("/skill-voice-jobs", headers=operator, json=_body(lines=[]))).status_code == 422
     assert (await client.post("/skill-voice-jobs", headers=operator, json=_body(voice="bob"))).status_code == 422
     assert (await client.get("/skill-voice-jobs/not-an-id", headers=operator)).status_code == 404
@@ -241,4 +241,4 @@ async def test_the_overview_gets_every_skills_lines_and_newest_run_in_one_read(c
     assert sorted(skills["counting"]["rows"]) == sorted([["មួយ", "draft"], ["ពីរ", "draft"]])
     assert skills["counting"]["job"]["id"] == job["id"] and skills["counting"]["job"]["status"] == "done"
     assert skills["addition"]["rows"] == [["ល្អណាស់!", "draft"]]
-    assert (await client.get("/skill-voice/_summary/en", headers=operator)).status_code == 400
+    assert (await client.get("/skill-voice/_summary/en", headers=operator)).json()["skills"] == {}

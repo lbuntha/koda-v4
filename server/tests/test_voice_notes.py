@@ -14,7 +14,7 @@ WAV = b"RIFF\x24\x00\x00\x00WAVEfmt " + b"\x00" * 28
 def audio_files(tmp_path, monkeypatch):
     monkeypatch.setattr(settings(), "library_audio_dir", str(tmp_path / "library-audio"))
     monkeypatch.setattr(settings(), "library_audio_bucket", None)
-    monkeypatch.setattr(audio_store, "_encode_m4a", lambda data, _mime: b"test-m4a:" + data)
+    monkeypatch.setattr(audio_store, "_encode_m4a", lambda data, *_: b"test-m4a:" + data)
 
 
 async def _family(client, signup_body, email="parent@example.com"):

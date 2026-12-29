@@ -94,10 +94,24 @@ describe("loadSkillVoice", () => {
     expect(playClip("ប៉ះម្ដងមួយៗ។")).toBe(true);
   });
 
-  it("asks for nothing in English, which ships with the app", async () => {
-    const { loadSkillVoice } = await load();
-    expect(await loadSkillVoice("counting", "en")).toEqual({ total: 0, ready: 0 });
-    expect(fetchMock).not.toHaveBeenCalled();
+  it("plays English recorded in Studio", async () => {
+    language = "en";
+    fetchMock.mockResolvedValue(ok({ ...LIST, lines: [{ text: "Find the cat.", clipId: "c".repeat(64), group: null }, { text: "Yes!", clipId: "d".repeat(64), group: "correct" }] }));
+    const { loadSkillVoice, playClip, playReaction } = await load();
+    expect((await loadSkillVoice("prek-words", "en")).ready).toBe(2);
+    expect(playClip("Find the cat.")).toBe(true);
+    expect(playReaction("correct", 1, "prek-words")).toBe(true);
+    expect(played).toEqual(["blob:c", "blob:d"]);
+  });
+
+  it("a skill that teaches English speaks its English recordings to a Khmer child", async () => {
+    fetchMock.mockResolvedValue(ok({ ...LIST, lines: [{ text: "Find the cat.", clipId: "c".repeat(64), group: null }] }));
+    const { loadSkillVoice, playClip } = await load();
+    const { registerMessages } = await import("./i18n");
+    registerMessages("en", { skills: { "prek-words": { find: "Find" } } });
+    await loadSkillVoice("prek-words", "km");
+    expect(String(fetchMock.mock.calls[0][0])).toContain("/skill-voice/prek-words/en");
+    expect(playClip("Find the cat.")).toBe(true);
   });
 
   it("brings and plays the shared voice's English recordings", async () => {
@@ -131,7 +145,7 @@ describe("loadSkillVoice", () => {
     const started = Date.now();
     await whenSkillVoiceReady("counting", "km", 50);
     expect(Date.now() - started).toBeLessThan(1000);
-    // English never waits.
+    // English with nothing recorded on the device never waits.
     await expect(whenSkillVoiceReady("counting", "en")).resolves.toBeUndefined();
   });
 

@@ -136,8 +136,9 @@ const reactionPool = (name: string, skillId?: string): string[] => {
     const common = groups.get(languageGroupKey(lang, name, COMMON_VOICE)) ?? [];
     return [...new Set([...own, ...common])];
   }
-  const own = skillId ? (groups.get(groupKey(name, skillId)) ?? []) : [];
-  const common = groups.get(name) ?? [];
+  // English ships with some skills; what Studio recorded joins it.
+  const own = skillId ? [...(groups.get(groupKey(name, skillId)) ?? []), ...(groups.get(languageGroupKey(lang, name, skillId)) ?? [])] : [];
+  const common = [...(groups.get(name) ?? []), ...(groups.get(languageGroupKey(lang, name, COMMON_VOICE)) ?? [])];
   return [...new Set([...own, ...common])];
 };
 
@@ -532,14 +533,16 @@ export const playReaction = (name: string, rate = 1, skillId?: string): boolean 
  * answer would mean the fallback could not start without an await in front of
  * it, reintroducing the delay this exists to remove.
  *
- * `rate` is applied with `playbackRate`, which shifts timing without shifting
- * pitch, so a skill's `speechRate` setting still does something for a recording.
+ * `rate` is applied with `playbackRate`. A small nudge (skills default to 0.9 or
+ * 0.95) is meant for the device's own voice, which rushes: stretching a real
+ * voice that little only makes it waver, so a recording ignores it. A family
+ * that really slows Koda down is still heard.
  */
 export const playClip = (text: string, rate = 1, onEnd?: () => void): boolean => {
-  // What Studio recorded in the learner's language first; then the shared map,
-  // which is how English and untranslated lines have always played.
+  // What Studio recorded in the learner's language first; then in English, for a
+  // skill that is in English for everyone; then what ships with the app.
   const lang = currentLanguage();
-  const url = languageClipUrl(text, lang) ?? clipUrl(text);
+  const url = languageClipUrl(text, lang) ?? languageClipUrl(text, BASE_LANGUAGE) ?? clipUrl(text);
   if (!url) return false;
-  return play(url, rate, onEnd);
+  return play(url, Math.abs(rate - 1) <= 0.1001 ? 1 : rate, onEnd);
 };

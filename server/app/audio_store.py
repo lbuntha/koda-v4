@@ -51,8 +51,19 @@ TRIM_SILENCE = (
     "areverse"
 )
 
+# One line a skill says. It has no word cues, so the quiet before the voice goes
+# too: a question that waits half a second to start feels broken. Every line is
+# brought to the same loudness, whoever recorded it and however near the
+# microphone they sat, with the low rumble of a room taken out first.
+SPOKEN_LINE = (
+    "highpass=f=80,"
+    "silenceremove=start_periods=1:start_silence=0.05:start_threshold=-40dB:detection=peak,"
+    f"{TRIM_SILENCE},"
+    "loudnorm=I=-16:TP=-1.5:LRA=7"
+)
 
-def _encode_m4a(data: bytes, mime: str) -> bytes:
+
+def _encode_m4a(data: bytes, mime: str, line: bool = False) -> bytes:
     suffix = {
         "audio/wav": ".wav",
         "audio/webm": ".webm",
@@ -69,7 +80,7 @@ def _encode_m4a(data: bytes, mime: str) -> bytes:
                 [
                     "ffmpeg", "-y", "-loglevel", "error", "-i", str(source),
                     "-vn", "-c:a", "aac", "-b:a", BITRATE, "-ac", "1", "-ar", SAMPLE_RATE,
-                    "-af", TRIM_SILENCE,
+                    "-af", SPOKEN_LINE if line else TRIM_SILENCE,
                     str(target),
                 ],
                 check=True,
@@ -97,8 +108,9 @@ def _gcs_bucket():
     return storage.Client().bucket(settings().library_audio_bucket)
 
 
-async def put(data: bytes, mime: str) -> tuple[str, int]:
-    encoded = await asyncio.to_thread(_encode_m4a, data, mime)
+async def put(data: bytes, mime: str, *, line: bool = False) -> tuple[str, int]:
+    """Keep a recording. `line`: a sentence a skill says, cleaned to start at once (see SPOKEN_LINE)."""
+    encoded = await asyncio.to_thread(_encode_m4a, data, mime, line)
     clip_id = hashlib.sha256(encoded).hexdigest()
     bucket_name = settings().library_audio_bucket
     if bucket_name:

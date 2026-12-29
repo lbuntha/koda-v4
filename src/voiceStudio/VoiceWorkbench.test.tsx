@@ -237,7 +237,7 @@ describe('VoiceWorkbench', () => {
     expect(api.savedLines).toHaveBeenCalledWith('common', 'km');
   });
 
-  it('records the shared voice in English, while a skill stays in its own languages', async () => {
+  it('records in Khmer and in English, and a skill that teaches English in English only', async () => {
     const { VoiceWorkbench } = await import('./VoiceWorkbench');
     const { unmount } = render(<VoiceWorkbench skillId="common" />);
     fireEvent.change(await screen.findByLabelText('Language'), {
@@ -248,9 +248,32 @@ describe('VoiceWorkbench', () => {
     unmount();
     render(<VoiceWorkbench skillId="counting" />);
     await waitFor(() =>
-      expect(api.savedLines).toHaveBeenLastCalledWith('counting', 'km'),
+      expect(api.savedLines).toHaveBeenLastCalledWith('counting', 'en'),
     );
-    expect(screen.queryByRole('option', { name: 'English' })).toBeNull();
+    expect(screen.getByRole('option', { name: /Khmer/ })).toBeTruthy();
+    cleanup();
+    localStorage.setItem('koda_voice_studio_v1', JSON.stringify({ lang: 'km' }));
+    (await import('./prefs')).resetVoicePrefs();
+    render(<VoiceWorkbench skillId="prek-words" />);
+    await waitFor(() =>
+      expect(api.savedLines).toHaveBeenLastCalledWith('prek-words', 'en'),
+    );
+    expect(screen.queryByRole('option', { name: /Khmer/ })).toBeNull();
+  });
+
+  it('keeps a voice actor for each language', async () => {
+    const { VoiceWorkbench } = await import('./VoiceWorkbench');
+    render(<VoiceWorkbench skillId="counting" />);
+    const pick = (label: string, value: string) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    await screen.findByLabelText('Voice actor');
+    pick('Voice actor', 'zara');
+    pick('Language', 'en');
+    pick('Voice actor', 'milo');
+    pick('Language', 'km');
+    expect(screen.getByLabelText('Voice actor')).toHaveProperty('value', 'zara');
+    pick('Language', 'en');
+    expect(screen.getByLabelText('Voice actor')).toHaveProperty('value', 'milo');
   });
 
   it('makes every missing line in one request to the server, then watches it fill in', async () => {

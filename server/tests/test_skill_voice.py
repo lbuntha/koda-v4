@@ -14,7 +14,7 @@ WAV = b"RIFF\x24\x00\x00\x00WAVEfmt " + b"\x00" * 28
 def audio_files(tmp_path, monkeypatch):
     monkeypatch.setattr(settings(), "library_audio_dir", str(tmp_path / "library-audio"))
     monkeypatch.setattr(settings(), "library_audio_bucket", None)
-    monkeypatch.setattr(audio_store, "_encode_m4a", lambda data, _mime: b"test-m4a:" + data)
+    monkeypatch.setattr(audio_store, "_encode_m4a", lambda data, *_: b"test-m4a:" + data)
 
 
 @pytest.fixture
@@ -101,7 +101,6 @@ async def test_a_family_cannot_record(client, operator, family):
 
 
 @pytest.mark.parametrize("path,body", [
-    ("/skill-voice/counting/en", None),
     ("/skill-voice/Bad Skill/km", None),
     ("/skill-voice/counting/km", {"text": "   "}),
     ("/skill-voice/counting/km", {"group": "Not A Group!"}),
@@ -113,12 +112,13 @@ async def test_bad_input_is_refused(client, operator, path, body):
     assert response.status_code in (400, 422)
 
 
-async def test_only_the_shared_voice_takes_english(client, operator):
+@pytest.mark.parametrize("skill", ["common", "prek-words"])
+async def test_english_is_recorded_like_any_language(client, operator, skill):
     clip = await _clip(client, operator)
     line = {"text": "Left", "base": "Left", "clipId": clip, "status": "approved"}
-    saved = await client.put("/skill-voice/common/en", headers=operator, json=line)
+    saved = await client.put(f"/skill-voice/{skill}/en", headers=operator, json=line)
     assert saved.status_code == 200
-    listed = await client.get("/skill-voice/common/en", headers=operator)
+    listed = await client.get(f"/skill-voice/{skill}/en", headers=operator)
     assert [line["text"] for line in listed.json()["lines"]] == ["Left"]
 
 

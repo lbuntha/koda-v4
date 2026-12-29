@@ -7544,7 +7544,7 @@
     "common": "Common (all skills)",
     "intro": "See where every skill's voice stands in one language. Open a skill to make its missing lines in one click, then review them one at a time. Children hear only approved lines, and keep them for offline.",
     "language": "Language",
-    "geminiVoice": "Gemini voice",
+    "actor": "Voice actor",
     "autoApprove": "Approve new recordings right away",
     "makeAllMissing": "Make {count} missing with Gemini",
     "approveAll": "Approve {count} drafts",

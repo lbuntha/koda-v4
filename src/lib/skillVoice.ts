@@ -1,14 +1,14 @@
 import { API_BASE } from "./sync";
 import { accessToken } from "./sync/session";
-import { BASE_LANGUAGE } from "./i18n";
-import { COMMON_VOICE, registerLanguageVoice, type LanguageLine } from "./voiceClips";
+import { BASE_LANGUAGE, skillLanguage } from "./i18n";
+import { registerLanguageVoice, type LanguageLine } from "./voiceClips";
 import { clipUrl } from "../library/clips";
 
 /**
- * A skill's voice in another language, brought onto the device.
+ * A skill's voice, brought onto the device.
  *
- * English ships inside the app. Khmer (and any later language) is recorded in
- * Studio and served by `/skill-voice/{skill}/{lang}` — a list of approved lines,
+ * Some skills ship their English inside the app. Everything else, in Khmer,
+ * English or any later language, is recorded in Studio and served by `/skill-voice/{skill}/{lang}` — a list of approved lines,
  * each naming a clip in the Library's audio store. This fetches that list,
  * keeps a copy for the next visit, pulls every clip through the Library's
  * clip cache (Cache Storage, deadlines, retries), and registers what arrived.
@@ -83,13 +83,12 @@ const loading = new Map<string, Promise<SkillVoiceResult>>();
 const firstPass = new Map<string, Promise<void>>();
 
 /**
- * Bring one skill's voice in `lang` onto the device and register it.
- *
- * A skill's English is a no-op (it ships with the app); the shared voice has
- * English lines recorded in Studio too. Concurrent calls share one load.
+ * Bring one skill's voice in `lang` onto the device and register it. A skill
+ * with no words in `lang` brings its English. Concurrent calls share one load.
  */
-export function loadSkillVoice(skillId: string, lang: string): Promise<SkillVoiceResult> {
-  if (!lang || (lang === BASE_LANGUAGE && skillId !== COMMON_VOICE)) return Promise.resolve({ total: 0, ready: 0 });
+export function loadSkillVoice(skillId: string, learner: string): Promise<SkillVoiceResult> {
+  if (!learner) return Promise.resolve({ total: 0, ready: 0 });
+  const lang = skillLanguage(skillId, learner);
   const id = `${skillId}:${lang}`;
   const inflight = loading.get(id);
   if (inflight) return inflight;
@@ -137,6 +136,15 @@ async function register(skillId: string, lang: string, list: VoiceList): Promise
 }
 
 /**
+ * Whether a round should wait for its clips. English waits only for recordings
+ * this device already holds: many skills ship theirs, and most have none yet.
+ */
+export const waitsForVoice = (skillId: string, learner: string): boolean => {
+  const lang = skillLanguage(skillId, learner);
+  return lang !== BASE_LANGUAGE || Boolean(remembered(skillId, lang)?.lines.length);
+};
+
+/**
  * Wait — briefly — until the skill can speak `lang` from this device.
  *
  * A round says its intro the moment it opens, so a lesson opened before the
@@ -145,8 +153,10 @@ async function register(skillId: string, lang: string, list: VoiceList): Promise
  * connection, where opening the lesson matters more than its first sentence.
  */
 export function whenSkillVoiceReady(skillId: string, lang: string, capMs = 1_500): Promise<void> {
-  if (!lang || lang === BASE_LANGUAGE) return Promise.resolve();
+  if (!lang) return Promise.resolve();
+  const waits = waitsForVoice(skillId, lang);
   void loadSkillVoice(skillId, lang);
-  const ready = firstPass.get(`${skillId}:${lang}`) ?? Promise.resolve();
+  if (!waits) return Promise.resolve();
+  const ready = firstPass.get(`${skillId}:${skillLanguage(skillId, lang)}`) ?? Promise.resolve();
   return Promise.race([ready, new Promise<void>((resolve) => setTimeout(resolve, capMs))]);
 }

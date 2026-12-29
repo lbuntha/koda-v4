@@ -35,6 +35,7 @@ import {
 } from './lines';
 import { useVoiceJob, VoiceJobPanel } from './VoiceJobPanel';
 import {
+  actorFor,
   usePlayer,
   useVoicePrefs,
   voiceLanguageFor,
@@ -52,7 +53,7 @@ import {
 } from './api';
 
 /**
- * Voice Studio: a skill's voice in another language, line by line.
+ * Voice Studio: a skill's voice in one language, line by line.
  *
  * Pick a skill and a language. Every line the skill says is listed beside its
  * English — lesson intros, the skill's own lines, and anything this device
@@ -73,8 +74,9 @@ export function VoiceWorkbench({ skillId, art = false }: { skillId: string; art?
   const { t } = useT();
   const languages = voiceLanguages(skillId);
   const [prefs] = useVoicePrefs();
-  const { voice, autoApprove, upToGrade } = prefs;
+  const { autoApprove, upToGrade } = prefs;
   const lang = voiceLanguageFor(prefs.lang, skillId);
+  const voice = actorFor(prefs, lang);
   const [skill, setSkill] = useState<VoiceSource | null>(null);
   const [rows, setRows] = useState<SavedLine[] | null>(null);
   const [heard, setHeard] = useState<string[]>([]);
@@ -545,6 +547,7 @@ function LineRow(props: {
   const { t } = useT();
   const { line, busy, recording, playing } = props;
   const fileInput = useRef<HTMLInputElement>(null);
+  const sameWords = props.lang === BASE_LANGUAGE;
   const hasEnglish = Boolean(line.base && englishClipUrl(line.base));
   const icon =
     'inline-flex h-10 items-center gap-1.5 rounded-xl border-2 border-line bg-surface px-3 text-sm font-bold text-ink transition hover:bg-surface-muted disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed';
@@ -587,8 +590,11 @@ function LineRow(props: {
         )}
       </div>
 
-      <div className="grid gap-2 md:grid-cols-2 md:gap-4">
+      <div
+        className={`grid gap-2 md:gap-4 ${sameWords ? '' : 'md:grid-cols-2'}`}
+      >
         <div
+          hidden={sameWords && !hasEnglish}
           className="flex items-start gap-2 rounded-xl bg-surface-muted px-3 py-2 text-sm text-ink"
           lang={BASE_LANGUAGE}
         >

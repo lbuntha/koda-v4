@@ -72,7 +72,7 @@ export async function removeLine(
 
 /** Keep a recording (any browser format) and return its clip id. */
 export async function uploadRecording(blob: Blob): Promise<string> {
-  return (await uploadClip(asStandardAudio(blob))).id;
+  return (await uploadClip(asStandardAudio(blob), undefined, true)).id;
 }
 
 /** Gemini voices Studio offers — the Library's four characters. */

@@ -2,6 +2,7 @@ import { useT } from '../lib/i18n';
 import { UISelect, UIToggle } from '../components/ui';
 import { GEMINI_VOICES, type GeminiVoice } from './api';
 import {
+  actorFor,
   GRADE_CAPS,
   useVoicePrefs,
   voiceLanguageFor,
@@ -47,6 +48,7 @@ export function VoiceSettings({
   const { t } = useT();
   const [prefs, setPrefs] = useVoicePrefs();
   const languages = voiceLanguages(skillId);
+  const lang = voiceLanguageFor(prefs.lang, skillId);
 
   return (
     <div className="space-y-3">
@@ -55,7 +57,7 @@ export function VoiceSettings({
       >
         <Field label={t('voiceStudio.language')}>
           <UISelect
-            value={voiceLanguageFor(prefs.lang, skillId)}
+            value={lang}
             onChange={(e) => setPrefs({ lang: e.target.value })}
           >
             {languages.map((l) => (
@@ -80,11 +82,16 @@ export function VoiceSettings({
           </UISelect>
         </Field>
         {!compact && (
-          <Field label={t('voiceStudio.geminiVoice')}>
+          <Field label={t('voiceStudio.actor')}>
             <UISelect
-              value={prefs.voice}
+              value={actorFor(prefs, lang)}
               onChange={(e) =>
-                setPrefs({ voice: e.target.value as GeminiVoice })
+                setPrefs({
+                  actors: {
+                    ...prefs.actors,
+                    [lang]: e.target.value as GeminiVoice,
+                  },
+                })
               }
             >
               {GEMINI_VOICES.map((v) => (

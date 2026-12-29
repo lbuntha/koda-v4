@@ -11,7 +11,7 @@ import {
 } from "../../utils/audio";
 import { claimVoice, playClip, stopVoice, voiceFloorHeld } from "../../lib/voiceClips";
 import { noteHeardLine } from "../../lib/heardLines";
-import { BASE_LANGUAGE, currentLanguage } from "../../lib/i18n";
+import { BASE_LANGUAGE, currentLanguage, skillLanguage } from "../../lib/i18n";
 import { triggerHaptic, triggerTapPopHaptic, type HapticType } from "../../utils/haptics";
 import type {
   KodaSDK,
@@ -260,7 +260,7 @@ export function createKodaSDK(
 
         // No recording in the learner's language: noted, so Voice Studio can
         // offer this exact sentence to record (see `lib/heardLines.ts`).
-        const lang = currentLanguage();
+        const lang = skillLanguage(skillId, currentLanguage());
         if (lang !== BASE_LANGUAGE) noteHeardLine(skillId, lang, text);
 
         const turn = claimVoice();

@@ -1,4 +1,5 @@
 import {
+  BASE_LANGUAGE,
   catalogMessages,
   translate,
   type CatalogMessage,
@@ -124,6 +125,14 @@ export function declaredVoiceLines(
   skillId: string,
   lang: string,
 ): DeclaredResult {
+  if (lang === BASE_LANGUAGE)
+    return {
+      lines: declaredEnglish(skillId).map((line) => ({
+        ...line,
+        base: line.text,
+      })),
+      untranslated: [],
+    };
   const { exact, patterns } = catalogIndex(skillId);
   const lines: VoiceLine[] = [];
   const untranslated: string[] = [];

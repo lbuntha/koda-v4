@@ -111,6 +111,8 @@ class DraftWrite(Model):
 class AudioWrite(Model):
     mime: str
     data: str  # base64
+    #: A line a skill says, from Voice Studio: starts at once, same loudness as the rest.
+    line: bool = False
 
 
 class AudioSaved(Model):
@@ -570,7 +572,7 @@ async def store_audio(body: AudioWrite, max_bytes: int = MAX_AUDIO_BYTES) -> Aud
     if len(data) > max_bytes:
         raise AppError(413, "audio_too_large", f"A recording may be at most {max_bytes // (1024 * 1024)} MB.")
     try:
-        clip_id, stored_bytes = await audio_store.put(data, body.mime.split(";")[0].strip())
+        clip_id, stored_bytes = await audio_store.put(data, body.mime.split(";")[0].strip(), line=body.line)
     except ValueError as exc:
         raise AppError(415, "invalid_audio", str(exc)) from exc
     return AudioSaved(id=clip_id, bytes=stored_bytes)

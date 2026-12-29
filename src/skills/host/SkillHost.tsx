@@ -5,7 +5,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { getSkill, loadSkill, resolveActivity, skillLoadFailed, useLoadedSkill } from "../registry";
 import { UIButton, UIPageLoader } from "../../components/ui";
 import { translate, useT } from "../../lib/i18n";
-import { whenSkillVoiceReady } from "../../lib/skillVoice";
+import { waitsForVoice, whenSkillVoiceReady } from "../../lib/skillVoice";
 import { COMMON_VOICE } from "../../lib/voiceClips";
 import { createKodaSDK, type KodaHost, type RoundObserver } from "../sdk/createKodaSDK";
 import type { ActivityLesson, LearnerSnapshot, SkillResult } from "../types";
@@ -170,7 +170,7 @@ export const SkillHost: React.FC<SkillHostProps> = ({
   // The skill's voice in the learner's language (Khmer is recorded in Studio and
   // kept on the device). The round says its intro the moment it opens, so it
   // waits — at most a moment — for the clips this device already holds. English
-  // ships with the app and never waits; with no network and nothing saved the
+  // with nothing recorded on the device never waits; with no network and nothing saved the
   // skill speaks exactly as it did before.
   const voiceKey = `${ownerId}:${language}`;
   const [voiceReady, setVoiceReady] = useState<string | null>(null);
@@ -184,7 +184,8 @@ export const SkillHost: React.FC<SkillHostProps> = ({
       live = false;
     };
   }, [ownerId, language, voiceKey]);
-  const waitingForVoice = Boolean(ownerId) && language !== "en" && voiceReady !== voiceKey;
+  const hasClips = useMemo(() => Boolean(ownerId) && waitsForVoice(ownerId, language), [ownerId, language]);
+  const waitingForVoice = hasClips && voiceReady !== voiceKey;
 
   /**
    * The host's callbacks, read through a ref.

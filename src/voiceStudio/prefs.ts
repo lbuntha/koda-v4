@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
-import { availableLanguages, BASE_LANGUAGE } from '../lib/i18n';
-import { COMMON_VOICE } from '../lib/voiceClips';
+import { availableLanguages, BASE_LANGUAGE, skillLanguage } from '../lib/i18n';
 import { GEMINI_VOICES, type GeminiVoice } from './api';
 
 /**
@@ -17,19 +16,24 @@ export const DEFAULT_GRADE_CAP = 3;
 
 export interface VoicePrefs {
   lang: string;
-  voice: GeminiVoice;
+  /** Who speaks each language. */
+  actors: Record<string, GeminiVoice>;
   autoApprove: boolean;
   upToGrade: number;
 }
 
-/** A skill's English ships in the app; only the shared voice also takes English recordings. */
+/** Khmer and any later language, then English. A skill that teaches English has only English. */
 export const voiceLanguages = (skillId?: string) => {
-  const all = availableLanguages();
-  const others = all.filter((l) => l.code !== BASE_LANGUAGE);
-  return skillId === COMMON_VOICE
-    ? [...others, ...all.filter((l) => l.code === BASE_LANGUAGE)]
-    : others;
+  const all = availableLanguages().filter(
+    (l) => !skillId || skillLanguage(skillId, l.code) === l.code,
+  );
+  const english = (l: { code: string }) => l.code === BASE_LANGUAGE;
+  return [...all.filter((l) => !english(l)), ...all.filter(english)];
 };
+
+/** The voice actor chosen for a language. */
+export const actorFor = (prefs: VoicePrefs, lang: string): GeminiVoice =>
+  prefs.actors[lang] ?? GEMINI_VOICES[0];
 
 /** The chosen language, or the first one this voice can be recorded in. */
 export const voiceLanguageFor = (lang: string, skillId?: string): string => {
@@ -40,17 +44,23 @@ export const voiceLanguageFor = (lang: string, skillId?: string): string => {
 };
 
 function read(): VoicePrefs {
-  let raw: Partial<VoicePrefs> = {};
+  let raw: Partial<VoicePrefs> & { voice?: string } = {};
   try {
-    raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<VoicePrefs>;
+    raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') as typeof raw;
   } catch {
     /* defaults */
   }
   return {
-    lang: voiceLanguageFor(raw.lang ?? 'km', COMMON_VOICE),
-    voice: GEMINI_VOICES.includes(raw.voice as GeminiVoice)
-      ? (raw.voice as GeminiVoice)
-      : 'lila',
+    lang: voiceLanguageFor(raw.lang ?? 'km'),
+    // `voice` was one actor for every language.
+    actors: Object.fromEntries(
+      availableLanguages().flatMap(({ code }) => {
+        const actor = raw.actors?.[code] ?? raw.voice;
+        return GEMINI_VOICES.includes(actor as GeminiVoice)
+          ? [[code, actor as GeminiVoice]]
+          : [];
+      }),
+    ),
     autoApprove: Boolean(raw.autoApprove),
     upToGrade: GRADE_CAPS.includes(raw.upToGrade as (typeof GRADE_CAPS)[number])
       ? (raw.upToGrade as number)

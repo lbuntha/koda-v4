@@ -368,7 +368,7 @@ async def test_a_creator_records_an_item_aloud_without_being_a_library_author(cl
 
     monkeypatch.setattr(settings(), "library_audio_dir", str(tmp_path / "library-audio"))
     monkeypatch.setattr(settings(), "library_audio_bucket", None)
-    monkeypatch.setattr(audio_store, "_encode_m4a", lambda data, _mime: b"test-m4a:" + data)
+    monkeypatch.setattr(audio_store, "_encode_m4a", lambda data, *_: b"test-m4a:" + data)
     ann = await _creator(client, db, "ann@example.com")
     wav = base64.b64encode(b"RIFF" + b"\x00" * 40 + b"sound").decode()
 

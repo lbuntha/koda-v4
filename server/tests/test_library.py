@@ -33,7 +33,7 @@ def library_audio_files(tmp_path, monkeypatch):
     """Integration tests exercise file mapping without depending on FFmpeg."""
     monkeypatch.setattr(settings(), "library_audio_dir", str(tmp_path / "library-audio"))
     monkeypatch.setattr(settings(), "library_audio_bucket", None)
-    monkeypatch.setattr(audio_store, "_encode_m4a", lambda data, _mime: b"test-m4a:" + data)
+    monkeypatch.setattr(audio_store, "_encode_m4a", lambda data, *_: b"test-m4a:" + data)
 
 
 def q(p, qid):
