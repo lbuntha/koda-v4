@@ -40,6 +40,8 @@ PUBLIC = {
     # What the landing page may promise a new family: a number of months and a
     # last day, read before anybody has an account.
     ("GET", "/v1/free-offer"),
+    # The ids of the skills open to children, so the landing page names no other.
+    ("GET", "/v1/published-skills"),
     # Rebus Rush group rooms are joined by friends who may have no Koda account,
     # so these answer without a bearer token. They are not open: every call
     # after `join` must carry the seat's own token (`X-Player-Token`, stored as a

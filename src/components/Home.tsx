@@ -14,7 +14,8 @@ import {
   resumeLesson,
   satisfiedConcepts,
 } from "../curriculum";
-import type { SkillCatalogEntry } from "../lib/skillCatalog";
+import { isMainFor, type SkillCatalogEntry } from "../lib/skillCatalog";
+import { fromTheirStart, prioritySkills } from "../lib/mainSkills";
 import { buildCatalog } from "../skills/catalog";
 import { premiumLocked } from "../lib/premiumLessons";
 import { useBilling } from "../lib/useBilling";
@@ -41,7 +42,9 @@ import { SvgAsset } from "../assets/svg";
 import { useT } from "../lib/i18n";
 import { readPickFrom, shelfBundles, useTodayContext, useTodayPicks, writePickFrom } from "./learn/useToday";
 import { readLang } from "../library/lang";
+import { InterestPicker } from "./learn/InterestPicker";
 import { StarterPicks } from "./learn/StarterPicks";
+import { useInterests } from "../lib/interests";
 import { MissionPlanCard } from "./learn/MissionPlanCard";
 import { ChildProgressCard, childStrengths, gradeLessons, useLearnerGrade } from "./learn/ChildLearning";
 import { ChildHomeHero } from "./learn/ChildHomeHero";
@@ -347,10 +350,8 @@ export const Home: React.FC<HomeProps> = ({
   /* Before any early return: hooks run in the same order on every render. */
   const { plan, done: planDone, learner: planLearner, startable, encouragement } = useTodayPlan({ completedLevels, puzzle: Boolean(onOpenWordGuess) });
   const settings = ChildSettingsAPI.current();
-  const preferredSkills = new Set(
-    Object.keys(subjectCatalog.assignments).filter((id) => settings.priorities?.includes(subjectCatalog.assignments[id])),
-  );
   const session = useSession();
+  const interests = useInterests(session?.learnerId ?? "");
   const { can } = usePermissions();
   // Keep the entrance timing when opening the coach temporarily hides the mascot.
   const [kodaWalksIn] = React.useState(() => childLayout && Boolean(mascot));
@@ -369,6 +370,7 @@ export const Home: React.FC<HomeProps> = ({
   /** For the first-day greeting; a learner without a name is greeted without one. */
   const learnerName = session?.learnerName ?? session?.displayName ?? null;
   const { skills, viewer } = useSkillCatalog(completedLevels);
+  const preferredSkills = prioritySkills(settings.priorities, skills, subjectCatalog);
   const learnerAge = session?.learnerBirthYear == null ? null : viewer.age;
   const preferredGrade = useLearningGrade(session?.learnerId);
   const { registrations } = useSkillRegistrations();
@@ -415,7 +417,7 @@ export const Home: React.FC<HomeProps> = ({
   const lessons = getCourseLessons(viewer);
   const byRef = new Map(lessons.map((lesson) => [`${lesson.skillId}/${lesson.id}`, lesson]));
   /* The main courses of the child's own grade need no adding, the same as in today's plan. */
-  const gradeSkills = new Set(skills.filter((skill) => learnerGrade !== undefined && skill.grade === learnerGrade).map((skill) => skill.id));
+  const gradeSkills = new Set(skills.filter((skill) => isMainFor(skill, learnerGrade)).map((skill) => skill.id));
   const registeredIds = new Set([...registered.map((skill) => skill.id), ...gradeSkills]);
 
   const completedRefs = new Set(
@@ -431,7 +433,7 @@ export const Home: React.FC<HomeProps> = ({
    * map shows four open — or the reverse, which is worse.
    */
   const satisfied = satisfiedConcepts(completedLevels, viewer);
-  const catalog = buildCatalog(viewer);
+  const catalog = fromTheirStart(buildCatalog(viewer), { viewer, completedLevels, grade: learnerGrade, gradeSkills });
   const today: TodayPick[] = recommendNow(
     {
       ...catalog,
@@ -1054,6 +1056,10 @@ export const Home: React.FC<HomeProps> = ({
             )}
 
             {/* Popular with their age and what friends finished: after their own work, never above it. */}
+            {/* Asked once a lesson is behind them, and gone as soon as it is answered. */}
+            {childLayout && session?.learnerId && interests === null && totalMastered > 0 && (
+              <InterestPicker learner={session.learnerId} young={(learnerAge ?? 6) <= 7} />
+            )}
             {childLayout && studyFeed("")}
 
             {journalCard}

@@ -17,6 +17,8 @@ export interface SkillCatalogEntry {
   status: ReleaseStatus;
   /** The one school year this is the main course of, and whether it is a game (`SkillManifest`). */
   grade?: number;
+  /** The grades it is a main subject of, for a skill that spans several. */
+  mainGrades?: number[];
   game?: boolean;
   publishedAt?: number | null;
   modified?: number;
@@ -39,6 +41,10 @@ export interface SkillCatalogEntry {
   progressPercent: number;
   nextLesson: ResolvedLesson;
 }
+
+/** Whether a skill is one of the main subjects of a grade. */
+export const isMainFor = (skill: Pick<SkillCatalogEntry, "grade" | "mainGrades">, grade: number | null | undefined): boolean =>
+  grade != null && (skill.grade === grade || Boolean(skill.mainGrades?.includes(grade)));
 
 export type SkillCatalogSource = Omit<
   SkillCatalogEntry,

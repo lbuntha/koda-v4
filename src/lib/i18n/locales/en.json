@@ -289,7 +289,7 @@
     "international": "International",
     "bilingual": "Bilingual",
     "other": "Other",
-    "interests": "What do you like? Pick up to 5 for future stories and activities.",
+    "interests": "What do you like? Pick up to 5.",
     "editInterests": "My interests",
     "skip": "Maybe later",
     "left": "{count} min left",
@@ -7062,6 +7062,17 @@
       "older": "7 to 12",
       "privacy": "A nickname is fine. No ads, and we never sell your family's information."
     },
+    "plan": {
+      "title": "Koda recommends for {name}",
+      "body": "Tap one to put it first.",
+      "lessons": "{count} lessons",
+      "starts": "First: {title}",
+      "first": "First",
+      "grade": "Made for their grade",
+      "level": "Starts at their level",
+      "steps": "One step at a time",
+      "lasts": "Short daily reviews"
+    },
     "pin": {
       "title": "Choose a parent PIN",
       "body": "4 numbers. They keep your page safe while {name} plays.",
@@ -7091,52 +7102,139 @@
     "childCode": "I have a child code",
     "city": "Koda City",
     "hero": {
-      "title": "Watch your child grow with Koda",
-      "free": "No card needed",
-      "grades": "After-school learning, one clear path",
-      "subjects": "Step by step from Pre-K, grade after grade, your child reads, thinks, creates and explores with Koda. Guided by international curriculums."
+      "title": "After school, ready for the world",
+      "subjects": "Math, English, Khmer and science. A little every day.",
+      "free": "No card needed"
     },
-    "see": {
-      "title": "See inside Koda City",
-      "library": "Read books in the library",
-      "house": "Earn coins by learning, build a house"
+    "learn": {
+      "title": "A clear path for every grade",
+      "body": "Choose a grade. See what they learn.",
+      "lessons": "{count} lessons",
+      "every": "For all ages",
+      "reading": "Reading",
+      "writing": "Writing",
+      "drawing": "Drawing",
+      "games": "Thinking games",
+      "basis": "Guided by international curriculums. Built step by step.",
+      "name": {
+        "math": "Math",
+        "english": "English",
+        "science": "Science",
+        "social": "Social Studies",
+        "art": "Art",
+        "addition": "Addition",
+        "subtraction": "Subtraction",
+        "multiplication": "Multiplication",
+        "division": "Division",
+        "fractions": "Fractions",
+        "measurement": "Measurement",
+        "money": "Money",
+        "solving": "Problem solving"
+      },
+      "topics": {
+        "preK": {
+          "math": "Counting, shapes, sorting",
+          "english": "Letters, sounds, first words",
+          "art": "Colours, lines, patterns"
+        },
+        "k": {
+          "math": "Teen numbers, making ten, graphs",
+          "english": "Letter sounds, short words, stories",
+          "science": "Materials, living things, weather",
+          "social": "Community, maps, long ago"
+        },
+        "g1": {
+          "addition": "Counting on, ten frames",
+          "subtraction": "Taking away, comparing",
+          "science": "Living things, senses, sound",
+          "measurement": "Length, weight, capacity",
+          "money": "Riel notes, paying"
+        },
+        "g2": {
+          "multiplication": "Equal groups, arrays",
+          "subtraction": "Hundreds, tens and ones",
+          "addition": "Number lines, expanded form",
+          "science": "Solids, liquids, gases, plants",
+          "measurement": "Centimetres, metres, grams",
+          "money": "Prices and receipts"
+        },
+        "g3": {
+          "multiplication": "Times tables, square numbers",
+          "division": "Sharing, remainders",
+          "money": "Change, budgets",
+          "fractions": "Equal parts, parts of a group"
+        },
+        "g4": {
+          "fractions": "Equal fractions, comparing",
+          "division": "Remainders, dividing by place",
+          "multiplication": "Two-digit multiplication",
+          "solving": "Working backwards"
+        },
+        "g5": {
+          "fractions": "Adding and subtracting fractions",
+          "division": "Long division",
+          "solving": "Multi-step stories"
+        },
+        "g6": {
+          "fractions": "Multiplying and dividing fractions",
+          "solving": "Decimals, first equations",
+          "division": "Factors, primes, averages"
+        }
+      }
+    },
+    "how": {
+      "title": "How Koda works",
+      "grade": "Choose their grade",
+      "gradeBody": "Koda builds the plan.",
+      "daily": "Learn every day",
+      "dailyBody": "New lessons and short reviews.",
+      "progress": "See their progress",
+      "progressBody": "Know where to help."
     },
     "report": {
-      "title": "You see how it goes",
-      "body": "A short report every week.",
       "reading": "Reading",
       "math": "Math",
       "writing": "Writing",
       "example": "Example report"
     },
-    "worries": {
-      "title": "You are your child's first teacher",
-      "body": "Koda is here to help, a little every day.",
-      "khmer": {
-        "q": "My child speaks English, not Khmer.",
-        "a": "Step-by-step Khmer reading and writing, made for kids who grew up with English."
+    "why": {
+      "title": "Why families choose Koda",
+      "think": {
+        "title": "Learn by thinking",
+        "body": "Koda guides. Your child solves."
       },
-      "fees": {
-        "q": "Tutors and extra classes cost too much.",
-        "a": "Daily practice at home, at any time that suits you."
+      "level": {
+        "title": "At their level",
+        "body": "A short check finds the start."
       },
-      "records": {
-        "q": "I don't know what my child studied.",
-        "a": "A simple report shows what they practised, what they know, and where to help."
+      "languages": {
+        "title": "English and Khmer",
+        "body": "Read and write in both."
       },
-      "motivate": {
-        "q": "My child won't sit down to study.",
-        "a": "Lessons feel like games — stars, books and tracing — so kids want to come back."
+      "progress": {
+        "title": "Clear progress",
+        "body": "A short report for parents."
       },
-      "ai": {
-        "q": "AI will do my child's thinking.",
-        "a": "No AI gives answers here. Koda shows how, then your child thinks and tries."
+      "enjoy": {
+        "title": "Made to enjoy",
+        "body": "Stories, art and a 3D city."
       },
-      "safe": {
-        "q": "Is my child's information safe?",
-        "a": "No ads, and we never sell it. Sharing with friends is off until you turn it on."
+      "offline": {
+        "title": "Works offline",
+        "body": "Keep learning without internet."
       }
     },
+    "safe": {
+      "title": "Safe and secure",
+      "body": "Parents stay in control.",
+      "ads": "No ads",
+      "data": "We never sell your data",
+      "pin": "A PIN for parents",
+      "time": "You set the study time",
+      "sharing": "Sharing is off by default",
+      "email": "Children need no email"
+    },
+    "end": "Start learning today",
     "tour": {
       "home": "I'm building my dream house!",
       "library": "Let's read together!",

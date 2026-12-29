@@ -1,4 +1,3 @@
-import { readInterests } from "../../lib/interests";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { FirstMeeting } from "./FirstMeeting";
@@ -39,14 +38,10 @@ it("greets the child, lets them pick a buddy, and opens the first lesson", () =>
   render(<FirstMeeting {...props} />);
   expect(screen.getByText("Hi, Mia!")).toBeTruthy();
   expect(screen.getByText("waving")).toBeTruthy();
-  press("Let's go!");
-  expect(screen.getByRole("heading", { name: "Who comes with you?" })).toBeTruthy();
+  expect(screen.getByText("Who comes with you?", { selector: "p" })).toBeTruthy();
   fireEvent.click(screen.getByLabelText("Fox"));
   expect(saveCompanion).not.toHaveBeenCalled();
   press("Let's go!");
-  press("Animals");
-  press("Done");
-  expect(readInterests("mia")).toEqual(["animals"]);
   expect(saveCompanion).toHaveBeenCalledWith("mia", "fox", "completed");
   expect(start).toHaveBeenCalledWith({ id: "counting" });
 });
@@ -62,9 +57,6 @@ it("skips without starting a lesson", () => {
 it("starts no lesson outside study hours", () => {
   render(<FirstMeeting {...props} canStudy={false} />);
   press("Let's go!");
-  press("Let's go!");
-  press("Maybe later");
-  expect(readInterests("mia")).toBeNull();
   expect(saveCompanion).toHaveBeenCalledWith("mia", "bear", "completed");
   expect(start).not.toHaveBeenCalled();
 });
@@ -73,9 +65,7 @@ it("asks an older child a few questions, then opens the lesson it found", async 
   learning.grade = 2;
   render(<FirstMeeting {...props} />);
   press("Let's go!");
-  press("Let's go!");
   expect(saveCompanion).not.toHaveBeenCalled();
-  press("Maybe later");
   press("check addition");
   expect(saveCompanion).toHaveBeenCalledWith("mia", "bear", "completed");
   expect(register).toHaveBeenCalledWith("addition");

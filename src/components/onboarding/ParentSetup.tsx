@@ -2,7 +2,8 @@
  * Parent setup: from a new account to a child playing.
  *
  *   1  Who is learning?   name and grade; the grade picks the lessons
- *   2  A parent PIN       once, on big keys (skippable; not asked when the family has one)
+ *   2  Koda recommends    the main subjects of that grade; one may be put first
+ *   3  A parent PIN       once, on big keys (skippable; not asked when the family has one)
  *   ✓  It's their turn    hand this device over, or connect the child's own with a code
  *
  * Goals, time limits and study hours start at sensible values and live in the
@@ -31,6 +32,8 @@ import { formatDate, useT } from "../../lib/i18n";
 import { playSound } from "../../utils/audio";
 import { PinPad } from "../PinPad";
 import { UIButton, UIGradeIcon, UIQrCode } from "../ui";
+import { RecommendedPlan } from "./RecommendedPlan";
+import { SetupScreen as Screen } from "./SetupScreen";
 import { CityStage } from "./CityStage";
 
 interface CreatedChild {
@@ -43,7 +46,7 @@ interface JoinCode {
   expiresAt: string;
 }
 
-type Step = "child" | "pin" | "ready" | "code";
+type Step = "child" | "plan" | "pin" | "ready" | "code";
 
 /** Grade → age, by the rule the Studio uses: Grade 1 is six, Kindergarten five, Pre-K four. */
 const ageForGrade = (grade: number) => grade + 5;
@@ -72,6 +75,7 @@ export const ParentSetup: React.FC<{ onClose(): void; onOpenPlan?: () => void }>
   const [allGrades, setAllGrades] = useState(false);
   const [child, setChild] = useState<CreatedChild | null>(null);
   const [code, setCode] = useState<JoinCode | null>(null);
+  const [hasPin, setHasPin] = useState(false);
   const [pin, setPin] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -123,12 +127,13 @@ export const ParentSetup: React.FC<{ onClose(): void; onOpenPlan?: () => void }>
       if (isLearningGrade(grade)) saveLearningGrade(created.id, grade);
       setChild({ id: created.id, name: created.displayName });
       familyChanged();
-      const [hasPin] = await Promise.all([
+      const [pinSet] = await Promise.all([
         FamilyPin.isSet().catch(() => false),
         Billing.refresh().catch(() => undefined),
       ]);
       playSound("pop");
-      setStep(hasPin ? "ready" : "pin");
+      setHasPin(pinSet);
+      setStep(isLearningGrade(grade) ? "plan" : pinSet ? "ready" : "pin");
     });
   };
 
@@ -322,6 +327,17 @@ export const ParentSetup: React.FC<{ onClose(): void; onOpenPlan?: () => void }>
           </Screen>
         )}
 
+        {step === "plan" && child && isLearningGrade(grade) && (
+          <RecommendedPlan
+            child={child}
+            grade={grade}
+            onContinue={(first) => {
+              if (first) ChildSettingsAPI.set(child.id, { priorities: [first] });
+              setStep(hasPin ? "ready" : "pin");
+            }}
+          />
+        )}
+
         {step === "pin" && child && (
           <Screen
             title={t("setup.pin.title")}
@@ -351,26 +367,6 @@ export const ParentSetup: React.FC<{ onClose(): void; onOpenPlan?: () => void }>
 
 const cornerButton =
   "grid h-11 w-11 cursor-pointer place-items-center rounded-full text-muted transition hover:bg-surface-muted hover:text-ink";
-
-/**
- * One step: a title, a sentence, the content, and the
- * buttons pinned to the bottom of a phone where a thumb is.
- */
-const Screen: React.FC<{
-  title: string;
-  body?: string;
-  action?: React.ReactNode;
-  children?: React.ReactNode;
-}> = ({ title, body, action, children }) => (
-  <div className="flex flex-1 flex-col">
-    <div className="pt-2 sm:pt-6 squat:pt-0 short:pt-0">
-      <h1 className="text-2xl font-black leading-tight text-ink sm:text-3xl">{title}</h1>
-      {body && <p className="mt-2 text-base text-muted">{body}</p>}
-    </div>
-    {children && <div className="mt-6 squat:mt-4 short:mt-3">{children}</div>}
-    {action && <div className="sticky bottom-0 mt-auto flex flex-col gap-2 bg-canvas pb-1 pt-4 sm:mt-8 short:mt-2 short:flex-row-reverse short:pt-2">{action}</div>}
-  </div>
-);
 
 /** Their own device: the code as a QR, as text, and as a message to send. */
 const CodeScreen: React.FC<{ code: JoinCode; name: string; action: React.ReactNode }> = ({ code, name, action }) => {

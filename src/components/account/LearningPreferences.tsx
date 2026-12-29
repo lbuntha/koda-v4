@@ -1,5 +1,6 @@
 import { CURRICULA, GOALS, SHIFTS, type ChildSettings } from "../../lib/childSettings";
 import { useSubjects } from "../../lib/subjects";
+import { getSkill } from "../../skills/registry";
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
 import { MultiChoice } from "./SettingControls";
@@ -13,17 +14,19 @@ export function LearningPreferences({
 }) {
   const { t } = useT();
   const { subjects } = useSubjects();
-  const priorities = (value.priorities ?? []).filter((id) => subjects.some((subject) => subject.id === id));
+  /* A skill put first when the child was added stands beside the subjects, so it can be taken off. */
+  const nameOf = (id: string) => subjects.find((subject) => subject.id === id)?.name ?? getSkill(id)?.manifest.name;
+  const priorities = (value.priorities ?? []).filter((id) => nameOf(id));
   return (
     <div className={themeSystem.card("default") + " space-y-4 p-4"}>
       <h3 className="koda-admin-card-title text-ink">{t("routine.goals")}</h3>
       <MultiChoice
         label={t("routine.subjects")}
-        options={subjects.map((subject) => subject.id)}
+        options={[...new Set([...subjects.map((subject) => subject.id), ...priorities])]}
         selected={priorities}
         limit={3}
         onChange={(priorities) => onChange({ priorities })}
-        render={(id) => subjects.find((subject) => subject.id === id)?.name}
+        render={nameOf}
       />
       <MultiChoice
         label={t("routine.practice")}

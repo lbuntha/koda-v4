@@ -48,6 +48,12 @@ export const DEFAULT_SUBJECTS: SubjectCatalog = {
   },
 };
 
+/** The owner's subjects, then the ones Koda ships that their saved list does not have yet. */
+export const knownSubjects = (catalog: SubjectCatalog): Subject[] => [
+  ...catalog.subjects,
+  ...DEFAULT_SUBJECTS.subjects.filter((own) => !catalog.subjects.some((subject) => subject.id === own.id)),
+];
+
 export function validateSubjects(catalog: SubjectCatalog): string | null {
   if (!Array.isArray(catalog.subjects) || catalog.subjects.length > 100) return "Use up to 100 subjects.";
   const ids = new Set<string>();

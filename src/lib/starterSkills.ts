@@ -1,4 +1,4 @@
-import type { SkillCatalogEntry } from "./skillCatalog";
+import { isMainFor, type SkillCatalogEntry } from "./skillCatalog";
 
 /**
  * What a learner with nothing yet should start with.
@@ -11,7 +11,8 @@ import type { SkillCatalogEntry } from "./skillCatalog";
  * - Only skills whose next lesson the caller says can start. Most lessons are
  *   gated behind earlier ones, and a "Start" that opens a padlock is the worst
  *   possible first tap.
- * - The main courses of the learner's own grade first, then everything else.
+ * - The main courses of the learner's own grade first, in `order` (what their
+ *   parent was shown), then everything else.
  * - A skill made for this age before one this age is only stretched into.
  * - The most foundational first: the range that ends soonest is the one
  *   written for the youngest end, which is where a beginner belongs.
@@ -20,10 +21,11 @@ import type { SkillCatalogEntry } from "./skillCatalog";
  */
 export function starterSkills(
   skills: SkillCatalogEntry[],
-  options: { age: number | null | undefined; canStart(skill: SkillCatalogEntry): boolean; limit?: number; grade?: number },
+  options: { age: number | null | undefined; canStart(skill: SkillCatalogEntry): boolean; limit?: number; grade?: number; order?: readonly string[] },
 ): SkillCatalogEntry[] {
-  const { age, canStart, limit = 3, grade } = options;
-  const gradeFit = (skill: SkillCatalogEntry) => (grade === undefined || skill.grade === undefined ? 1 : skill.grade === grade ? 0 : 2);
+  const { age, canStart, limit = 3, grade, order = [] } = options;
+  const gradeFit = (skill: SkillCatalogEntry) => (isMainFor(skill, grade) ? 0 : grade === undefined || skill.grade === undefined ? 1 : 2);
+  const place = (skill: SkillCatalogEntry) => (order.includes(skill.id) ? order.indexOf(skill.id) : order.length);
   const ageBandOf = (skill: SkillCatalogEntry) => skill.nextLesson?.ageBand ?? skill.ages;
   const ageFit = (skill: SkillCatalogEntry) => {
     if (age == null) return 0;
@@ -36,6 +38,7 @@ export function starterSkills(
     .sort(
       (a, b) =>
         gradeFit(a) - gradeFit(b) ||
+        place(a) - place(b) ||
         ageFit(a) - ageFit(b) ||
         (age == null ? 0 : (ageBandOf(a)?.[1] ?? 99) - (ageBandOf(b)?.[1] ?? 99)) ||
         (a.nextLesson?.levelNumber ?? 0) - (b.nextLesson?.levelNumber ?? 0) ||

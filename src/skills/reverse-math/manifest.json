@@ -9,6 +9,7 @@
   "tagline": "Start at the end and work back.",
   "thumbnail": "reverse-math-quest",
   "status": "draft",
+  "mainGrades": [5, 6],
   "audience": {
     "ages": [6, 12],
     "category": "operations"

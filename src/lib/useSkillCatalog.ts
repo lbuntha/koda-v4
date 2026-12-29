@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { getCourseUnits, type ResolvedLesson } from "../curriculum";
 import { getSkill } from "../skills/registry";
-import { useAudienceViewer } from "../skills/viewer";
+import { useAudienceViewer, type Viewer } from "../skills/viewer";
 import { buildSkillCatalog, type SkillCatalogSource } from "./skillCatalog";
 import { SkillRegistryAPI, useSkillRegistryVersion } from "./skillRegistryApi";
 import { skillTitle, useInstalledSkills } from "./skillStore";
@@ -13,9 +13,13 @@ import { subjectForSkill, useSubjects } from "./subjects";
  * Visibility comes from the course gate (publication and enabled state).
  * Cards receive summary metadata and progress only; activity components are
  * not mounted until a learner starts a lesson.
+ *
+ * `as` asks for somebody else: a parent looking at what their child would get.
+ * Keep it the same object between renders.
  */
-export function useSkillCatalog(completedLevels: Record<number, number>) {
-  const viewer = useAudienceViewer();
+export function useSkillCatalog(completedLevels: Record<number, number>, as?: Viewer) {
+  const own = useAudienceViewer();
+  const viewer = as ?? own;
   const installed = useInstalledSkills();
   const registryVersion = useSkillRegistryVersion();
   const subjects = useSubjects();
@@ -54,6 +58,7 @@ export function useSkillCatalog(completedLevels: Record<number, number>) {
         ages: skill.manifest.audience.ages,
         status: server?.status ?? skill.manifest.status,
         grade: skill.manifest.grade,
+        mainGrades: skill.manifest.mainGrades,
         game: skill.manifest.game,
         publishedAt: server?.publishedAt,
         modified: server?.modified,

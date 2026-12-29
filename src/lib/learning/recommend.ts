@@ -463,7 +463,10 @@ export function recommendNow(catalog: Catalog, options: RecommendNowOptions = {}
       if (mine) {
         const byGrade = Number(mine.has(b.skillId)) - Number(mine.has(a.skillId));
         if (byGrade !== 0) return byGrade;
-        /* Between two of them, the one with less done, so Math does not run a year ahead of Science. */
+        /* What a grown-up put first leads, then */
+        const chosen = Number(options.preferredSkills?.has(b.skillId) ?? false) - Number(options.preferredSkills?.has(a.skillId) ?? false);
+        if (chosen !== 0 && mine.has(a.skillId)) return chosen;
+        /* between two of them, the one with less done, so Math does not run a year ahead of Science. */
         const byDone = mine.has(a.skillId) ? (doneIn.get(a.skillId) ?? 0) - (doneIn.get(b.skillId) ?? 0) : 0;
         if (byDone !== 0) return byDone;
       }

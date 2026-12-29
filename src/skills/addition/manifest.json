@@ -9,6 +9,7 @@
   "tagline": "Put groups together, then learn the shortcuts.",
   "thumbnail": "addition-quest",
   "status": "published",
+  "mainGrades": [1, 2],
   "audience": {
     "ages": [
       5,

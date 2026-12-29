@@ -32,6 +32,14 @@ vi.mock("../../utils/audio", () => ({ playSound: vi.fn() }));
 
 vi.mock("../../lib/learningGrade", () => ({ saveLearningGrade: vi.fn() }));
 vi.mock("./CityStage", () => ({ CityStage: () => null }));
+vi.mock("./RecommendedPlan", () => ({
+  RecommendedPlan: ({ onContinue }: { onContinue(first: string | null): void }) => (
+    <>
+      <button onClick={() => onContinue(null)}>as it is</button>
+      <button onClick={() => onContinue("science")}>science first</button>
+    </>
+  ),
+}));
 
 const { ParentSetup } = await import("./ParentSetup");
 
@@ -44,11 +52,12 @@ beforeEach(() => {
   plan = { planId: "family", planName: "Family", learnerLimit: 3, learnersUsed: 0 };
 });
 
-const addDaraInGrade1 = async () => {
+const addDaraInGrade1 = async (plan = "as it is") => {
   request.mockResolvedValueOnce({ id: "l1", displayName: "Dara" });
   fireEvent.change(screen.getByLabelText("Child's name"), { target: { value: "Dara" } });
   fireEvent.click(screen.getByRole("button", { name: "Grade 1" }));
   fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+  fireEvent.click(await screen.findByRole("button", { name: plan }));
   await screen.findByText("Choose a parent PIN");
 };
 
@@ -69,6 +78,12 @@ describe("ParentSetup", () => {
     expect(JSON.parse(localStorage.getItem("childSettingsl1")!).schoolGrade).toBe(1);
     expect((await import("../../lib/learningGrade")).saveLearningGrade).toHaveBeenCalledWith("l1", 1);
     expect(localStorage.getItem("koda.parentSetup.seen.u1")).toBe("1");
+  });
+
+  it("keeps the subject a parent put first, beside the grade", async () => {
+    render(<ParentSetup onClose={vi.fn()} />);
+    await addDaraInGrade1("science first");
+    expect(JSON.parse(localStorage.getItem("childSettingsl1")!)).toMatchObject({ schoolGrade: 1, priorities: ["science"] });
   });
 
   it("opens the older grades on asking", () => {
@@ -114,6 +129,7 @@ describe("ParentSetup", () => {
     fireEvent.change(screen.getByLabelText("Child's name"), { target: { value: "Mia" } });
     fireEvent.click(screen.getByRole("button", { name: "Pre-K" }));
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    fireEvent.click(await screen.findByRole("button", { name: "as it is" }));
     expect(await screen.findByText("It's Mia's turn!")).toBeTruthy();
   });
 

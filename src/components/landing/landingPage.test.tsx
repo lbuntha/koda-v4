@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 /**
@@ -14,6 +14,12 @@ vi.mock("../../lib/freeOffer", async (original) => ({
   useOpenOffer: () => openNow.offer,
 }));
 
+const published = vi.hoisted(() => ({ ids: null as null | string[] }));
+vi.mock("./curriculum", async (original) => ({
+  ...(await original<typeof import("./curriculum")>()),
+  publishedSkills: async () => published.ids,
+}));
+
 const { LandingPage } = await import("./LandingPage");
 
 const open = () => {
@@ -23,14 +29,28 @@ const open = () => {
 };
 
 describe("LandingPage", () => {
-  it("says what Koda is and answers the parent worries", () => {
+  it("says what Koda is and what keeps a child safe", () => {
     open();
-    expect(screen.getByRole("heading", { level: 1, name: "Watch your child grow with Koda" })).toBeTruthy();
-    expect(screen.getByText("My child speaks English, not Khmer.")).toBeTruthy();
-    expect(screen.getByText("I don't know what my child studied.")).toBeTruthy();
-    expect(screen.getByText(/No AI gives answers here/)).toBeTruthy();
-    expect(screen.getByText(/we never sell it/)).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "After school, ready for the world" })).toBeTruthy();
+    expect(screen.getByText("Works offline")).toBeTruthy();
+    expect(screen.getByText("No ads")).toBeTruthy();
     expect(screen.getByText("Example report")).toBeTruthy();
+  });
+
+  it("shows what each grade learns", () => {
+    open();
+    expect(screen.getByRole("heading", { name: "Social Studies" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Grade 6" }));
+    expect(screen.queryByRole("heading", { name: "Social Studies" })).toBeNull();
+    expect(screen.getByText("Multiplying and dividing fractions")).toBeTruthy();
+  });
+
+  it("names only the subjects children can open", async () => {
+    published.ids = ["kindergarten-math"];
+    open();
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Social Studies" })).toBeNull());
+    expect(screen.getByRole("heading", { name: "Math" })).toBeTruthy();
+    published.ids = null;
   });
 
   it("promises free time only while the owner's offer is on", () => {

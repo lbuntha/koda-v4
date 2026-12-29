@@ -31,8 +31,17 @@ export interface LevelCheck {
   first: number;
 }
 
-export function levelCheckFor(grade: LearningGrade, viewer: Viewer): LevelCheck | null {
-  for (const skillId of MATH_OF_GRADE[grade] ?? []) {
+/** The skills a few right and wrong answers can place a child in. */
+const CHECKED = new Set(Object.values(MATH_OF_GRADE).flat());
+
+/** The math a grade leads with, for anything that lists its main subjects. */
+export const leadMath = (grade: number): readonly string[] => MATH_OF_GRADE[grade as LearningGrade] ?? [];
+
+/** `chosen` is the skill a parent put first: asked about when it can be, and no check at all when it cannot. */
+export function levelCheckFor(grade: LearningGrade, viewer: Viewer, chosen?: string): LevelCheck | null {
+  if (chosen && !CHECKED.has(chosen)) return null;
+  const math = MATH_OF_GRADE[grade] ?? [];
+  for (const skillId of chosen && math.length ? [chosen, ...math] : math) {
     const lessons = getSkillLessons(skillId, viewer).filter(
       (lesson) => !isPracticeLesson(lesson) && (browsingLessonGrade(lesson) ?? grade) <= grade && !premiumLocked(lesson),
     );

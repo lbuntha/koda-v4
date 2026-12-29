@@ -10,6 +10,8 @@ import { PracticeProgressAPI } from "../../lib/practiceProgress";
 import { useSkillRegistrations } from "../../lib/skillRegistrationApi";
 import { usePermissions, useSession } from "../../lib/sync";
 import { useSkillCatalog } from "../../lib/useSkillCatalog";
+import { isMainFor } from "../../lib/skillCatalog";
+import { prioritySkills } from "../../lib/mainSkills";
 import { useSubjects } from "../../lib/subjects";
 import { TodaySkips } from "../../lib/todaySkips";
 import { TodayPlanStore, healPlan, markStepsDone, planEventsSince, planFor, stepDone, stepKey, storedPlanFor, type PlanStep, type TodayPlan } from "../../lib/todayPlan";
@@ -72,7 +74,7 @@ export function useTodayPlan({ completedLevels, puzzle }: {
   const byLevel = new Map(lessons.map((lesson) => [lesson.levelNumber, lesson]));
   const skillIds = new Set(skills.map((s) => s.id));
   /* The main courses of the child's own grade need no adding: they are what this year is for. */
-  const gradeSkills = new Set(skills.filter((s) => grade !== undefined && s.grade === grade).map((s) => s.id));
+  const gradeSkills = new Set(skills.filter((s) => isMainFor(s, grade)).map((s) => s.id));
   const registeredIds = new Set([...registrations.map((r) => r.skillId).filter((id) => skillIds.has(id)), ...gradeSkills]);
   const startable = (ref: string): boolean => {
     const lesson = byRef.get(ref);
@@ -83,9 +85,7 @@ export function useTodayPlan({ completedLevels, puzzle }: {
   const interrupted = PracticeProgressAPI.all()
     .map((saved) => byLevel.get(saved.levelNumber))
     .find((lesson) => lesson !== undefined && startable(lesson.ref));
-  const preferredSkills = new Set(
-    Object.keys(subjectCatalog.assignments).filter((id) => settings.priorities?.includes(subjectCatalog.assignments[id])),
-  );
+  const preferredSkills = prioritySkills(settings.priorities, skills, subjectCatalog);
   const read = todayPicks.read ? { bookId: todayPicks.read.book.id, title: todayPicks.read.book.title } : null;
   const write = todayPicks.write ? { collectionId: todayPicks.write.collection.id, title: todayPicks.write.collection.title } : null;
   const color = todayPicks.color ? { collectionId: todayPicks.color.collection.id, title: todayPicks.color.collection.title } : null;
@@ -104,7 +104,7 @@ export function useTodayPlan({ completedLevels, puzzle }: {
         canStart: startable,
         newRef: interrupted?.ref,
         lessonChoices: () => dailyLessonChoices({
-          learner, viewer, byRef, completedLevels, preferredSkills, gradeSkills, startable,
+          learner, viewer, byRef, completedLevels, preferredSkills, gradeSkills, grade, startable,
           history, learnerAge: age,
         }),
         newIsResume: Boolean(interrupted),

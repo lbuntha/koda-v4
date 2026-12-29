@@ -9,6 +9,7 @@
   "tagline": "Look closely, ask why, and find out what is true.",
   "thumbnail": "science-quest",
   "status": "draft",
+  "mainGrades": [1, 2],
   "audience": {
     "ages": [
       6,

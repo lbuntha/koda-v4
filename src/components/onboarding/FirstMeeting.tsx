@@ -14,8 +14,6 @@ import { useSkillCatalog } from "../../lib/useSkillCatalog";
 import { playSound } from "../../utils/audio";
 import { KodaStanding } from "../KodaStanding";
 import { KodaVoiceAvatar } from "../KodaVoiceAvatar";
-import { InterestPicker, readInterest } from "../learn/InterestPicker";
-import { useInterests } from "../../lib/interests";
 import { PlacementCheck } from "../learn/PlacementCheck";
 import { useStarterSkills } from "../learn/useStarterSkills";
 import { UIButton } from "../ui";
@@ -32,9 +30,9 @@ interface Props {
 const NOTHING_DONE: Record<number, number> = {};
 
 /**
- * A child's introduction, in Koda City: Koda says hello, the child picks
- * who comes along, and the first lesson opens. One line and one big button at
- * a time; no tour, the first lesson shows how Koda works.
+ * A child's introduction, in Koda City: one screen says hello and lets the
+ * child pick who comes along, then the first lesson opens. No tour, the first
+ * lesson shows how Koda works; what the child likes is asked after it, on Home.
  *
  * From Grade 2 the buddy asks a few questions in between, so the first lesson
  * is neither too easy nor too hard. A younger child starts at the beginning.
@@ -48,17 +46,16 @@ export function FirstMeeting({ learner, name, canStudy, onStartLesson }: Props) 
   const choices = avatarGroups(available, country).flatMap((group) => group.avatars);
   const [picked, choose] = useState<typeof current>();
   const choice = picked && available.includes(picked) ? picked : current;
-  const interests = useInterests(learner);
-  const [page, show] = useState<"hello" | "choose" | "interests" | "check">("hello");
+  const [checking, setChecking] = useState(false);
   const { skills, viewer } = useSkillCatalog(NOTHING_DONE);
-  const { picks: [first], start } = useStarterSkills({
+  const { picks: [first], start, chosen } = useStarterSkills({
     skills, viewer, learnerAge: viewer.age, completedLevels: NOTHING_DONE, onStartLesson,
   });
 
   const grade = useLearningGrade(learner) ?? learningGradeForAge(viewer.age);
-  const check = levelCheckFor(grade, viewer);
+  const check = levelCheckFor(grade, viewer, chosen);
 
-  if (page === "check" && check) return (
+  if (checking && check) return (
     <PlacementCheck
       {...check}
       picture={<KodaVoiceAvatar avatar={choice} state="waving" size="clamp(8rem, 26dvh, 14rem)" />}
@@ -72,27 +69,12 @@ export function FirstMeeting({ learner, name, canStudy, onStartLesson }: Props) 
 
   const next = () => {
     playSound("pop");
-    if (page === "hello") return show("choose");
-    if (page === "choose" && interests === null) {
-      readInterest(t("routine.interests"), language);
-      return show("interests");
-    }
-    if (canStudy && check) return show("check");
+    if (canStudy && check) return setChecking(true);
     saveCompanion(learner, choice, "completed");
     // Refused or offline: Home is open behind this, with the same lessons to start.
     if (canStudy && first) void start(first).catch(() => undefined);
   };
-  if (page === "interests") return (
-    <div role="dialog" aria-modal="true" aria-label={t("routine.editInterests")} className="fixed inset-0 z-[60] overflow-y-auto bg-[#bde4fb]">
-      <CityStage empty className="!fixed" />
-      <div className="relative mx-auto flex min-h-full max-w-xl flex-col items-center justify-center gap-2 px-3 py-6">
-        <KodaVoiceAvatar avatar={choice} state="waving" size="clamp(5rem, 18dvh, 11rem)" />
-        <InterestPicker learner={learner} young={viewer.age <= 7} onContinue={next} />
-      </div>
-    </div>
-  );
-  const heading = page === "choose" ? t("meeting.choose")
-    : name?.trim() ? t("meeting.named", { name: name.trim() }) : t("meeting.hello");
+  const heading = name?.trim() ? t("meeting.named", { name: name.trim() }) : t("meeting.hello");
 
   return (
     <div role="dialog" aria-modal="true" aria-label={heading} className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-[#bde4fb]">
@@ -109,18 +91,17 @@ export function FirstMeeting({ learner, name, canStudy, onStartLesson }: Props) 
         <div className="koda-glass-strong mt-3 rounded-3xl px-6 py-4 text-center squat:mt-1 squat:py-2.5 short:col-start-1 short:mt-0 short:py-2" aria-live="polite">
           <h1 className="text-2xl font-black leading-tight !text-slate-900 sm:text-3xl">{heading}</h1>
           <p className="mt-1 text-lg font-bold text-slate-700">
-            {page === "hello" ? t("meeting.welcome") : avatarName(choice, language)}
+            {t("meeting.choose")}
           </p>
         </div>
 
         <div className="grid min-h-40 flex-1 place-items-end pb-2 squat:min-h-32 short:col-start-1 short:min-h-0 short:place-items-center">
-          <KodaVoiceAvatar avatar={choice} state={page === "hello" ? "waving" : "celebrating"} size="clamp(8.5rem, 34dvh, 22rem)" />
+          <KodaVoiceAvatar avatar={choice} state={picked ? "celebrating" : "waving"} size="clamp(8.5rem, 34dvh, 22rem)" />
         </div>
 
-        <div className={`w-full max-w-lg short:col-start-2 short:row-span-2 short:row-start-1 short:mt-10 short:self-center ${page === "choose" ? "koda-glass-strong rounded-[2rem] p-3 sm:p-4" : ""}`}>
-          {page === "choose" && (
-            <fieldset className="mb-3 grid max-h-[11.5rem] grid-cols-4 gap-2 overflow-y-auto p-1 squat:max-h-[9.5rem] sm:max-h-[16.5rem] sm:grid-cols-6 short:max-h-[9rem]">
-              <legend className="sr-only">{heading}</legend>
+        <div className={`w-full max-w-lg short:col-start-2 short:row-span-2 short:row-start-1 short:mt-10 short:self-center koda-glass-strong rounded-[2rem] p-3 sm:p-4`}>
+          <fieldset className="mb-3 grid max-h-[11.5rem] grid-cols-4 gap-2 overflow-y-auto p-1 squat:max-h-[9.5rem] sm:max-h-[16.5rem] sm:grid-cols-6 short:max-h-[9rem]">
+              <legend className="sr-only">{t("meeting.choose")}</legend>
               {choices.map((avatar) => (
                 <label key={avatar} className="cursor-pointer">
                   <input
@@ -140,7 +121,6 @@ export function FirstMeeting({ learner, name, canStudy, onStartLesson }: Props) 
                 </label>
               ))}
             </fieldset>
-          )}
           <UIButton variant="primary" size="lg" className="min-h-16 w-full !text-xl" onClick={next}>
             {t("meeting.go")}
           </UIButton>

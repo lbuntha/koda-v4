@@ -9,6 +9,7 @@
   "tagline": "Equal groups, arrays, and facts you can work out.",
   "thumbnail": "multiplication-quest",
   "status": "published",
+  "mainGrades": [3, 4],
   "audience": {
     "ages": [
       6,

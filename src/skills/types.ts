@@ -624,6 +624,12 @@ export interface SkillManifest {
    * today's plan picks from it first. Left out by a skill that spans grades.
    */
   grade?: number;
+  /**
+   * The grades a skill that spans several is a main subject of, e.g. [3, 4].
+   * Those children get it in "Koda recommends" and in today's plan without
+   * adding it, from the first lesson of their own grade.
+   */
+  mainGrades?: number[];
   /** A game rather than a lesson path: listed under Games, never inside a subject. */
   game?: boolean;
   /** Concept keys this skill can take a learner through. */

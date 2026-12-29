@@ -3,6 +3,7 @@ import { challengeDirection, selectChallenge, teachingRound } from "./challenge"
 import type { LearningEvent } from "../lib/learning/events";
 import { recommendNow } from "../lib/learning/recommend";
 import type { DailyLessonChoices } from "../lib/todayPlan";
+import { fromTheirStart } from "../lib/mainSkills";
 import { buildCatalog } from "../skills/catalog";
 import type { Viewer } from "../skills/viewer";
 
@@ -14,6 +15,7 @@ interface DailyLessonInput {
   completedLevels: Record<number, number>;
   preferredSkills: ReadonlySet<string>;
   gradeSkills?: ReadonlySet<string>;
+  grade?: number;
   startable(ref: string): boolean;
   history: readonly LearningEvent[];
 }
@@ -21,13 +23,13 @@ interface DailyLessonInput {
 /** Keep each subject's course order. Performance can change which subject
  * leads today, and supply a familiar warm-up if no spaced review is due. */
 export function dailyLessonChoices(input: DailyLessonInput): DailyLessonChoices {
-  const { learner, viewer, learnerAge, byRef, completedLevels, preferredSkills, gradeSkills, startable, history } = input;
+  const { learner, viewer, learnerAge, byRef, completedLevels, preferredSkills, gradeSkills, grade, startable, history } = input;
   const completed = new Set<string>();
   for (const lesson of byRef.values()) {
     if (completedLevels[lesson.levelNumber] > 0) completed.add(lesson.ref);
   }
   const satisfied = satisfiedConcepts(completedLevels, viewer);
-  const catalog = buildCatalog(viewer);
+  const catalog = fromTheirStart(buildCatalog(viewer), { viewer, completedLevels, grade, gradeSkills });
   const picks = recommendNow(
     { ...catalog, lessons: catalog.lessons.filter(l => startable(l.ref)) },
     {

@@ -1,5 +1,8 @@
 import { isUnlocked } from "../../curriculum";
-import type { SkillCatalogEntry } from "../../lib/skillCatalog";
+import { ChildSettingsAPI } from "../../lib/childSettings";
+import { firstLesson, mainSkills, prioritySkills } from "../../lib/mainSkills";
+import { isMainFor, type SkillCatalogEntry } from "../../lib/skillCatalog";
+import { useSubjects } from "../../lib/subjects";
 import { premiumLocked } from "../../lib/premiumLessons";
 import { useSkillRegistrations } from "../../lib/skillRegistrationApi";
 import { starterSkills } from "../../lib/starterSkills";
@@ -20,8 +23,15 @@ export function useStarterSkills({ skills, viewer, learnerAge, completedLevels, 
 }) {
   const { register } = useSkillRegistrations();
   const grade = useLearnerGrade();
-  const picks = starterSkills(skills, {
+  const subjects = useSubjects();
+  const preferred = prioritySkills(ChildSettingsAPI.current().priorities, skills, subjects);
+  const mains = mainSkills(skills, grade, subjects);
+  const chosen = mains.find((skill) => preferred.has(skill.id))?.id;
+  const order = [...mains].sort((a, b) => Number(preferred.has(b.id)) - Number(preferred.has(a.id))).map((skill) => skill.id);
+  const started = skills.map((skill) => (isMainFor(skill, grade) && skill.completedLessons === 0 ? { ...skill, nextLesson: firstLesson(skill, grade!) } : skill));
+  const picks = starterSkills(started, {
     grade,
+    order,
     age: learnerAge,
     canStart: (skill) =>
       Boolean(skill.nextLesson) &&
@@ -32,5 +42,5 @@ export function useStarterSkills({ skills, viewer, learnerAge, completedLevels, 
     await register(skill.id);
     onStartLesson(skill.nextLesson.levelNumber);
   };
-  return { picks, start };
+  return { picks, start, chosen };
 }
