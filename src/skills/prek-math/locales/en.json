@@ -32,7 +32,26 @@
     "apple-core": "apple core",
     "flower-small": "little flower",
     "flower-middle": "growing flower",
-    "flower-big": "tall flower"
+    "flower-big": "tall flower",
+    "rabbit": "rabbit",
+    "elephant": "elephant",
+    "rock": "rock",
+    "balloon": "balloon",
+    "door": "door",
+    "ladder": "ladder",
+    "sofa": "sofa",
+    "bucket": "bucket",
+    "bowl": "bowl",
+    "orange": "orange",
+    "dice": "dice",
+    "can": "can",
+    "drum": "drum",
+    "party-hat": "party hat",
+    "ice-cream": "ice cream",
+    "penny": "penny",
+    "nickel": "nickel",
+    "dime": "dime",
+    "quarter": "quarter"
   },
   "count": {
     "1": "one",
@@ -44,7 +63,17 @@
     "7": "seven",
     "8": "eight",
     "9": "nine",
-    "10": "ten"
+    "10": "ten",
+    "11": "eleven",
+    "12": "twelve",
+    "13": "thirteen",
+    "14": "fourteen",
+    "15": "fifteen",
+    "16": "sixteen",
+    "17": "seventeen",
+    "18": "eighteen",
+    "19": "nineteen",
+    "20": "twenty"
   },
   "howMany": "How many {things}?",
   "hearNumber": "Find number {n}.",
@@ -157,7 +186,11 @@
     "table-under": "Find the {thing} under the table.",
     "table-next": "Find the {thing} next to the table.",
     "box-in": "Find the {thing} in the box.",
-    "box-next": "Find the {thing} next to the box."
+    "box-next": "Find the {thing} next to the box.",
+    "cloud-above": "Find the {thing} above the cloud.",
+    "cloud-below": "Find the {thing} below the cloud.",
+    "gift-front": "Find the {thing} in front of the gift.",
+    "gift-behind": "Find the {thing} behind the gift."
   },
   "sort": {
     "title": "Put It in Its Box",
@@ -170,7 +203,9 @@
     "up": "Put them in order, small to big.",
     "down": "Put them in order, big to small.",
     "box": "{name} box",
-    "yes": "Yes! All done!"
+    "yes": "Yes! All done!",
+    "numbers": "Put the numbers in order.",
+    "flat": "Flat or solid?"
   },
   "place": {
     "title": "Put It There",
@@ -199,5 +234,82 @@
     "draw": "Draw {n} {things} on the plate.",
     "ring": "Circle it.",
     "sort": "Colour the circles. How many?"
-  }
+  },
+  "nextNumber": "What number comes next?",
+  "numberRow": "Numbers in a row",
+  "ordinal": {
+    "1": "Who is first?",
+    "2": "Who is second?",
+    "3": "Who is third?",
+    "4": "Who is fourth?",
+    "5": "Who is fifth?"
+  },
+  "inLine": "Friends in a line",
+  "biggerNumber": "Which number is bigger?",
+  "smallerNumber": "Which number is smaller?",
+  "howManyDots": "How many dots?",
+  "dots": "Dots",
+  "oneEach": "One {thing} for each friend. Which plate?",
+  "friends": "Friends",
+  "side": {
+    "left": "Tap the one on the left.",
+    "middle": "Tap the one in the middle.",
+    "right": "Tap the one on the right.",
+    "leftName": "{thing}, left",
+    "middleName": "{thing}, middle",
+    "rightName": "{thing}, right"
+  },
+  "corners": {
+    "0": "Find the shape with no corners.",
+    "3": "Find the shape with three corners.",
+    "4": "Find the shape with four corners."
+  },
+  "sides": {
+    "3": "Find the shape with three sides.",
+    "4": "Find the shape with four sides."
+  },
+  "solids": {
+    "sphere": "ball shape",
+    "cube": "box shape",
+    "cylinder": "can shape",
+    "cone": "cone"
+  },
+  "findSolid": "Find the {solid}.",
+  "sameSolid": "Which one has the same shape?",
+  "flatness": {
+    "flat": "Flat",
+    "solid": "Solid"
+  },
+  "width": {
+    "big": "Find the wide {thing}.",
+    "small": "Find the narrow {thing}.",
+    "bigName": "wide {thing}",
+    "smallName": "narrow {thing}"
+  },
+  "holds": {
+    "big": "Which {thing} holds more?",
+    "small": "Which {thing} holds less?",
+    "bigName": "big {thing}",
+    "smallName": "small {thing}"
+  },
+  "heavier": "Which one is heavier?",
+  "lighter": "Which one is lighter?",
+  "seesaw": "Seesaw",
+  "inAll": "How many {things} in all?",
+  "areLeft": "How many {things} are left?",
+  "picture": "Picture",
+  "tales": {
+    "birds-come": "More birds come. How many birds now?",
+    "cats-come": "More cats come. How many cats now?",
+    "balloons-go": "Some balloons fly away. How many are left?",
+    "apples-go": "We eat some apples. How many are left?"
+  },
+  "find": "Find the {thing}.",
+  "notes": {
+    "100": "one hundred riel",
+    "500": "five hundred riel",
+    "1000": "one thousand riel"
+  },
+  "howManyCents": "How many cents?",
+  "pennies": "Pennies"
 }

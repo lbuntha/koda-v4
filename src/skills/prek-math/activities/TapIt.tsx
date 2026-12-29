@@ -28,6 +28,8 @@ export const TapIt: React.FC<ActivityProps<EarlyParams>> = ({ params, level, kod
   // Koda shows one tap; the rest of an "every" question is the child's own idea to copy.
   const isFound = (id: string) => found.includes(id) || (demo === "done" && rights[0].id === id);
   const next = rights.find((c) => !isFound(c.id)) ?? rights[0];
+  // Three small pictures fit side by side; under a wide picture that saves a scroll.
+  const oneLine = question.inOrder || (question.choices.length === 3 && Boolean(question.model && isWide(question.model.art)));
   const allFound = rights.every((c) => isFound(c.id));
 
   return (
@@ -40,10 +42,10 @@ export const TapIt: React.FC<ActivityProps<EarlyParams>> = ({ params, level, kod
             {isWide(question.model.art) ? <WideArt art={question.model.art} answer={allFound ? rights[0].art : undefined} /> : <AnyArt art={question.model.art} size="78%" />}
           </div>
         )}
-        <div className={`grid grid-cols-2 justify-center gap-4 ${question.model ? "" : "[--card:clamp(8rem,24dvh,11rem)]"}`}>
+        <div className={oneLine ? "grid w-full max-w-md grid-cols-3 gap-3 [--card:100%]" : `grid grid-cols-2 justify-center gap-4 ${question.model ? "" : "[--card:clamp(8rem,24dvh,11rem)]"}`}>
           {question.choices.map((choice, i) => {
             const done = isFound(choice.id);
-            const last = question.choices.length === 3 && i === 2;
+            const last = !oneLine && question.choices.length === 3 && i === 2;
             return (
               <motion.button key={`${question.id}-${choice.id}`} type="button" data-early={choice.id} aria-label={wordsOf(choice.label)} aria-pressed={done} disabled={!live || done}
                 onClick={() => {
@@ -60,7 +62,7 @@ export const TapIt: React.FC<ActivityProps<EarlyParams>> = ({ params, level, kod
                 whileTap={{ scale: 0.95 }}
                 animate={shaking === choice.id && motionOK ? { rotate: [0, -8, 8, -6, 6, 0] } : { rotate: 0, scale: done ? 1.06 : 1 }}
                 transition={shaking === choice.id ? { duration: 0.5 } : SPRING.settle}
-                className={`grid touch-manipulation select-none place-items-center overflow-hidden border-4 bg-surface focus:outline-none focus-visible:ring-4 focus-visible:ring-violet-600 ${question.model ? CARD : "aspect-square w-[var(--card)] rounded-[2rem]"} ${last ? "col-span-2 justify-self-center" : ""} ${done ? "border-emerald-500" : "border-line"} ${helping && choice.id === next.id ? TOGETHER_RING : ""}`}>
+                className={`grid touch-manipulation select-none place-items-center overflow-hidden border-4 bg-surface focus:outline-none focus-visible:ring-4 focus-visible:ring-violet-600 ${question.model && !oneLine ? CARD : "aspect-square w-[var(--card)] rounded-[2rem]"} ${last ? "col-span-2 justify-self-center" : ""} ${done ? "border-emerald-500" : "border-line"} ${helping && choice.id === next.id ? TOGETHER_RING : ""}`}>
                 <AnyArt art={choice.art} size="78%" />
               </motion.button>
             );

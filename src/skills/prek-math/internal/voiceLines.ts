@@ -1,8 +1,10 @@
 import { translate } from "../../../lib/i18n";
 import type { VoiceLine } from "../../types";
-import { COMPARED, KINDS, EVERY_THINGS, PAINTS, PLATE_FOODS, SEEK_THINGS, SETS, SHAPES, SIZES, SPOTS, TIMES, THINGS } from "./questions";
+import { COINS, COMPARED, FAR_SPOTS, FRIENDS, NOTES, SKY_THINGS, SOLIDS, KINDS, EVERY_THINGS, PAINTS, PLATE_FOODS, SEEK_THINGS, SETS, SHAPES, SIZES, SPOTS, TIMES, THINGS } from "./questions";
+import { TALES } from "./moreTaps";
 
-const ONE_TO_TEN = Array.from({ length: 10 }, (_, i) => i + 1);
+const numbers = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+const ONE_TO_TEN = numbers(1, 10);
 
 /**
  * Every sentence Koda can say here, for the owner to record. Whole sentences,
@@ -33,6 +35,14 @@ export function preKVoiceLines(lang: string): VoiceLine[] {
       ...ONE_TO_TEN.slice(0, 5).flatMap((n) => PLATE_FOODS.map((id) => say("give", { n: say(`count.${n}`), things: say(n === 1 ? `things.${id}` : `many.${id}`) }))),
       say("nextOne"), ...Object.keys(KINDS).map((k) => say(`kind.${k}`)), say("story.first"), say("story.last"), say("sort.kinds"), say("sort.day"),
       ...["egg", ...TIMES.day, ...TIMES.night].map((id) => say(`things.${id}`)),
+      // Part 2.
+      say("nextNumber"), say("sort.numbers"), ...FRIENDS.map((_, i) => say(`ordinal.${i + 1}`)), say("biggerNumber"), say("smallerNumber"), say("howManyDots"),
+      ...numbers(11, 20).map((n) => say("hearNumber", { n: say(`count.${n}`) })), ...PLATE_FOODS.map((id) => say("oneEach", thing(id))),
+      ...FAR_SPOTS.cloud.flatMap((spot) => SKY_THINGS.map((id) => say(`where.${spot}`, thing(id)))), ...FAR_SPOTS.gift.flatMap((spot) => SEEK_THINGS.map((id) => say(`where.${spot}`, thing(id)))),
+      ...["left", "middle", "right"].map((s) => say(`side.${s}`)), ...[0, 3, 4].map((n) => say(`corners.${n}`)), ...[3, 4].map((n) => say(`sides.${n}`)),
+      ...Object.keys(SOLIDS).map((s) => say("findSolid", { solid: say(`solids.${s}`) })), say("sameSolid"), say("sort.flat"), say("flatness.flat"), say("flatness.solid"),
+      say("heavier"), say("lighter"), ...PLATE_FOODS.flatMap((id) => [say("inAll", { things: say(`many.${id}`) }), say("areLeft", { things: say(`many.${id}`) })]), ...TALES.map((t) => say(`tales.${t.id}`)),
+      ...NOTES.map((n) => say("find", { thing: say(`notes.${n}`) })), ...COINS.map((id) => say("find", thing(id))), say("howManyCents"),
     ];
   };
   const base = lines("en");

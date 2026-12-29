@@ -3117,6 +3117,146 @@
       "lessons": [
         "prek-math/practice-everything"
       ]
+    },
+    {
+      "id": "u238",
+      "unitNumber": 238,
+      "title": "Unit 238: Pre-K — More Numbers",
+      "description": "What comes next, first and second, bigger and smaller, and numbers to 20.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/what-number-next",
+        "prek-math/numbers-in-order",
+        "prek-math/first-second-third",
+        "prek-math/bigger-number",
+        "prek-math/dots-to-ten",
+        "prek-math/count-to-twenty",
+        "prek-math/numbers-to-twenty",
+        "prek-math/one-for-each"
+      ]
+    },
+    {
+      "id": "u239",
+      "unitNumber": 239,
+      "title": "Unit 239: Practice — More Numbers",
+      "description": "By yourself, without help.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/practice-more-numbers"
+      ]
+    },
+    {
+      "id": "u240",
+      "unitNumber": 240,
+      "title": "Unit 240: Pre-K — More Places",
+      "description": "Above and below, in front and behind, left and right.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/above-below",
+        "prek-math/front-behind",
+        "prek-math/left-middle-right"
+      ]
+    },
+    {
+      "id": "u241",
+      "unitNumber": 241,
+      "title": "Unit 241: Practice — More Places",
+      "description": "By yourself, without help.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/practice-more-places"
+      ]
+    },
+    {
+      "id": "u242",
+      "unitNumber": 242,
+      "title": "Unit 242: Pre-K — More Shapes",
+      "description": "Sides and corners, and shapes you can hold.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/sides-corners",
+        "prek-math/solid-shapes",
+        "prek-math/flat-or-solid",
+        "prek-math/solid-things"
+      ]
+    },
+    {
+      "id": "u243",
+      "unitNumber": 243,
+      "title": "Unit 243: Practice — More Shapes",
+      "description": "By yourself, without help.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/practice-more-shapes"
+      ]
+    },
+    {
+      "id": "u244",
+      "unitNumber": 244,
+      "title": "Unit 244: Pre-K — More to Compare",
+      "description": "Wide and narrow, heavy and light, holds more and holds less.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/wide-narrow",
+        "prek-math/heavy-light",
+        "prek-math/holds-more"
+      ]
+    },
+    {
+      "id": "u245",
+      "unitNumber": 245,
+      "title": "Unit 245: Practice — More to Compare",
+      "description": "By yourself, without help.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/practice-more-sizes"
+      ]
+    },
+    {
+      "id": "u246",
+      "unitNumber": 246,
+      "title": "Unit 246: Pre-K — Together and Away",
+      "description": "Put groups together, take some away, up to 10.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/together-to-five",
+        "prek-math/together-to-ten",
+        "prek-math/take-away-five",
+        "prek-math/take-away-ten",
+        "prek-math/number-stories"
+      ]
+    },
+    {
+      "id": "u247",
+      "unitNumber": 247,
+      "title": "Unit 247: Practice — Together and Away",
+      "description": "By yourself, without help.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/practice-together-away"
+      ]
+    },
+    {
+      "id": "u248",
+      "unitNumber": 248,
+      "title": "Unit 248: Pre-K — Money",
+      "description": "Riel notes and US coins.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/riel-notes",
+        "prek-math/us-coins",
+        "prek-math/count-cents"
+      ]
+    },
+    {
+      "id": "u249",
+      "unitNumber": 249,
+      "title": "Unit 249: Practice — Money",
+      "description": "By yourself, without help.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-math/practice-little-shop"
+      ]
     }
   ]
 }

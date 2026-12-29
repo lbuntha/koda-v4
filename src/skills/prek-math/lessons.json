@@ -2397,6 +2397,1692 @@
         4,
         5
       ]
+    },
+    {
+      "id": "what-number-next",
+      "title": "What Number Comes Next?",
+      "concept": "Counting On",
+      "conceptKey": "number-next",
+      "requires": [
+        "name-numbers-10"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 48,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "next-number",
+          "numbers": [
+            1,
+            10
+          ],
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "More numbers",
+          "shortDesc": "Find the number that comes next.",
+          "targetObjective": "Find the number that comes next.",
+          "stepByStep": [
+            "Read the numbers aloud.",
+            "Say the next one.",
+            "Tap it."
+          ],
+          "kidTip": "Say them aloud: one, two, three...",
+          "audioPrompt": "What number comes next?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-more-numbers",
+      "iconName": "shapes",
+      "iconTone": "emerald",
+      "pedagogyTip": "Count the stairs together. Stop, and let your child say the next number.",
+      "standards": [
+        "CCSS.K.CC.A.2",
+        "ELOF.P-MATH.2"
+      ],
+      "trajectoryLevel": "number-next",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "numbers-in-order",
+      "title": "Numbers in Order",
+      "concept": "One More Each Time",
+      "conceptKey": "number-order",
+      "requires": [
+        "number-next"
+      ],
+      "activity": "prek-math/sort",
+      "params": {
+        "level": 49,
+        "question": {
+          "countRange": [
+            3,
+            3
+          ],
+          "mode": "numbers",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "sort",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "More numbers",
+          "shortDesc": "Put three numbers in order.",
+          "targetObjective": "Put three numbers in order.",
+          "stepByStep": [
+            "Look at the picture.",
+            "Think where it goes.",
+            "Drag it there."
+          ],
+          "kidTip": "Count the cubes. Find that number.",
+          "audioPrompt": "Put the numbers in order."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-more-numbers",
+      "iconName": "shapes",
+      "iconTone": "emerald",
+      "pedagogyTip": "Build stairs with blocks: 1, 2, 3. Each step is one block taller.",
+      "standards": [
+        "CCSS.K.CC.A.2",
+        "ELOF.P-MATH.2"
+      ],
+      "trajectoryLevel": "number-order",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "first-second-third",
+      "title": "First, Second, Third",
+      "concept": "Places in a Line",
+      "conceptKey": "ordinal",
+      "requires": [
+        "number-next"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 50,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "ordinal",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "More numbers",
+          "shortDesc": "Say who is first, second and third.",
+          "targetObjective": "Say who is first, second and third.",
+          "stepByStep": [
+            "Start at the door.",
+            "Count along the line.",
+            "Tap the right friend."
+          ],
+          "kidTip": "Start at the door and count.",
+          "audioPrompt": "Who is first? Who is second?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-more-numbers",
+      "iconName": "shapes",
+      "iconTone": "emerald",
+      "pedagogyTip": "When you wait in a line, ask \"Who is first? Who is next?\"",
+      "standards": [
+        "CCSS.K.CC.A.2",
+        "ELOF.P-MATH.2"
+      ],
+      "trajectoryLevel": "ordinal",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "bigger-number",
+      "title": "Bigger or Smaller Number",
+      "concept": "Compare Two Numbers",
+      "conceptKey": "compare-numbers",
+      "requires": [
+        "number-next"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 51,
+        "question": {
+          "countRange": [
+            2,
+            2
+          ],
+          "mode": "bigger",
+          "numbers": [
+            1,
+            10
+          ],
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "More numbers",
+          "shortDesc": "Find the bigger number, or the smaller one.",
+          "targetObjective": "Find the bigger number, or the smaller one.",
+          "stepByStep": [
+            "Look at the two numbers.",
+            "Look at the dots.",
+            "Tap the right number."
+          ],
+          "kidTip": "Which one has more dots?",
+          "audioPrompt": "Which number is bigger?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-more-numbers",
+      "iconName": "shapes",
+      "iconTone": "emerald",
+      "pedagogyTip": "Each pick a card with a number. Who has the bigger one?",
+      "standards": [
+        "CCSS.K.CC.A.2",
+        "ELOF.P-MATH.2"
+      ],
+      "trajectoryLevel": "compare-numbers",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "dots-to-ten",
+      "title": "Dots to 10",
+      "concept": "A Tray of Ten",
+      "conceptKey": "ten-frame",
+      "requires": [
+        "number-next"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 52,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "trays",
+          "numbers": [
+            4,
+            10
+          ],
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "More numbers",
+          "shortDesc": "Count the dots in the tray.",
+          "targetObjective": "Count the dots in the tray.",
+          "stepByStep": [
+            "Look at the picture.",
+            "Count them one by one.",
+            "Tap the number."
+          ],
+          "kidTip": "A full row is five.",
+          "audioPrompt": "How many dots?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-more-numbers",
+      "iconName": "shapes",
+      "iconTone": "emerald",
+      "pedagogyTip": "Five on the top row, then count on: six, seven, eight.",
+      "standards": [
+        "CCSS.K.CC.A.2",
+        "ELOF.P-MATH.2"
+      ],
+      "trajectoryLevel": "ten-frame",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "count-to-twenty",
+      "title": "Count to 20",
+      "concept": "Ten and Some More",
+      "conceptKey": "count-to-20",
+      "requires": [
+        "number-next"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 53,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "trays",
+          "numbers": [
+            11,
+            20
+          ],
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "More numbers",
+          "shortDesc": "See 11 to 20 as ten and some more.",
+          "targetObjective": "See 11 to 20 as ten and some more.",
+          "stepByStep": [
+            "Look at the picture.",
+            "Count them one by one.",
+            "Tap the number."
+          ],
+          "kidTip": "A full tray is ten. Count on from ten.",
+          "audioPrompt": "How many dots?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-more-numbers",
+      "iconName": "shapes",
+      "iconTone": "emerald",
+      "pedagogyTip": "Fill an egg box with ten stones, then add more: ten, eleven, twelve.",
+      "standards": [
+        "CCSS.K.CC.A.2",
+        "ELOF.P-MATH.2"
+      ],
+      "trajectoryLevel": "count-to-20",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "numbers-to-twenty",
+      "title": "Hear Numbers to 20",
+      "concept": "Names of 11 to 20",
+      "conceptKey": "name-numbers-20",
+      "requires": [
+        "number-next"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 54,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "hear-number",
+          "numbers": [
+            11,
+            20
+          ],
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "More numbers",
+          "shortDesc": "Hear a number and find it.",
+          "targetObjective": "Hear a number and find it.",
+          "stepByStep": [
+            "Look at the pictures.",
+            "Listen to Koda.",
+            "Tap the right one."
+          ],
+          "kidTip": "Listen to the end of the word.",
+          "audioPrompt": "Find the number you hear."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-more-numbers",
+      "iconName": "shapes",
+      "iconTone": "emerald",
+      "pedagogyTip": "Read house numbers and bus numbers together.",
+      "standards": [
+        "CCSS.K.CC.A.2",
+        "ELOF.P-MATH.2"
+      ],
+      "trajectoryLevel": "name-numbers-20",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "one-for-each",
+      "title": "One for Each Friend",
+      "concept": "Is There Enough?",
+      "conceptKey": "enough",
+      "requires": [
+        "number-next"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 55,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "enough",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "More numbers",
+          "shortDesc": "Find the plate with one for each friend.",
+          "targetObjective": "Find the plate with one for each friend.",
+          "stepByStep": [
+            "Count the friends.",
+            "Look at the plates.",
+            "Tap the plate with enough."
+          ],
+          "kidTip": "Give one to each friend. Is any left over?",
+          "audioPrompt": "Which plate has one for each friend?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-more-numbers",
+      "iconName": "shapes",
+      "iconTone": "emerald",
+      "pedagogyTip": "Ask your child to bring one spoon for each person.",
+      "standards": [
+        "CCSS.K.CC.A.2",
+        "ELOF.P-MATH.2"
+      ],
+      "trajectoryLevel": "enough",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "practice-more-numbers",
+      "title": "Practice: More Numbers",
+      "concept": "Practice Without Help",
+      "conceptKey": "number-next",
+      "requires": [
+        "number-next"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 56,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "practice": true,
+          "modes": [
+            "next-number",
+            "bigger",
+            "trays",
+            "ordinal",
+            "enough"
+          ],
+          "numbers": [
+            1,
+            10
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "More numbers",
+          "shortDesc": "Use what you know about numbers.",
+          "targetObjective": "Use what you know about numbers.",
+          "stepByStep": [
+            "Listen to Koda.",
+            "Look well.",
+            "Do it by yourself."
+          ],
+          "kidTip": "Listen well, then count.",
+          "audioPrompt": "Now you try by yourself."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-more-numbers",
+      "iconName": "shapes",
+      "iconTone": "emerald",
+      "pedagogyTip": "Little and often is best. Two or three minutes is enough.",
+      "standards": [
+        "CCSS.K.CC.A.2",
+        "ELOF.P-MATH.2"
+      ],
+      "trajectoryLevel": "number-next",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "above-below",
+      "title": "Above and Below",
+      "concept": "Higher and Lower",
+      "conceptKey": "above-below",
+      "requires": [
+        "where-mixed"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 57,
+        "question": {
+          "countRange": [
+            2,
+            2
+          ],
+          "mode": "where-cloud",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "More places",
+          "shortDesc": "Find what is above, and what is below.",
+          "targetObjective": "Find what is above, and what is below.",
+          "stepByStep": [
+            "Look at the pictures.",
+            "Listen to Koda.",
+            "Tap the right one."
+          ],
+          "kidTip": "Look up. Look down.",
+          "audioPrompt": "Is it above the cloud, or below?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-more-places",
+      "iconName": "shapes",
+      "iconTone": "cyan",
+      "pedagogyTip": "Point up at a bird and say \"It is above the trees.\"",
+      "standards": [
+        "CCSS.K.G.A.1",
+        "ELOF.P-MATH.10"
+      ],
+      "trajectoryLevel": "above-below",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "front-behind",
+      "title": "In Front and Behind",
+      "concept": "What Is Hiding?",
+      "conceptKey": "front-behind",
+      "requires": [
+        "above-below"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 58,
+        "question": {
+          "countRange": [
+            2,
+            2
+          ],
+          "mode": "where-gift",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "More places",
+          "shortDesc": "Find what is in front, and what is behind.",
+          "targetObjective": "Find what is in front, and what is behind.",
+          "stepByStep": [
+            "Look at the pictures.",
+            "Listen to Koda.",
+            "Tap the right one."
+          ],
+          "kidTip": "Behind means it hides at the back.",
+          "audioPrompt": "Is it in front, or behind?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-more-places",
+      "iconName": "shapes",
+      "iconTone": "cyan",
+      "pedagogyTip": "Play hide and seek: \"I am behind the door!\"",
+      "standards": [
+        "CCSS.K.G.A.1",
+        "ELOF.P-MATH.10"
+      ],
+      "trajectoryLevel": "front-behind",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "left-middle-right",
+      "title": "Left, Middle, Right",
+      "concept": "Left and Right Hand",
+      "conceptKey": "left-right",
+      "requires": [
+        "above-below"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 59,
+        "question": {
+          "countRange": [
+            3,
+            3
+          ],
+          "mode": "left-right",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "More places",
+          "shortDesc": "Find left, middle and right.",
+          "targetObjective": "Find left, middle and right.",
+          "stepByStep": [
+            "Look at the three pictures.",
+            "Listen: left, middle or right?",
+            "Tap the right one."
+          ],
+          "kidTip": "Hold up your left hand.",
+          "audioPrompt": "Tap left, middle or right."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-more-places",
+      "iconName": "shapes",
+      "iconTone": "cyan",
+      "pedagogyTip": "Left and right take years. Use it every day: \"left shoe, right shoe.\"",
+      "standards": [
+        "CCSS.K.G.A.1",
+        "ELOF.P-MATH.10"
+      ],
+      "trajectoryLevel": "left-right",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "practice-more-places",
+      "title": "Practice: More Places",
+      "concept": "Practice Without Help",
+      "conceptKey": "above-below",
+      "requires": [
+        "above-below"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 60,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "practice": true,
+          "modes": [
+            "where-cloud",
+            "where-gift",
+            "left-right",
+            "where"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "More places",
+          "shortDesc": "Find things by where they are.",
+          "targetObjective": "Find things by where they are.",
+          "stepByStep": [
+            "Listen to Koda.",
+            "Look well.",
+            "Do it by yourself."
+          ],
+          "kidTip": "Listen for the place word.",
+          "audioPrompt": "Now you try by yourself."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-more-places",
+      "iconName": "shapes",
+      "iconTone": "cyan",
+      "pedagogyTip": "Hide a toy and give clues: above, behind, next to.",
+      "standards": [
+        "CCSS.K.G.A.1",
+        "ELOF.P-MATH.10"
+      ],
+      "trajectoryLevel": "above-below",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "sides-corners",
+      "title": "Sides and Corners",
+      "concept": "Count Them",
+      "conceptKey": "sides-corners",
+      "requires": [
+        "name-shapes"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 61,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "corners",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "More shapes",
+          "shortDesc": "Count the sides and corners of a shape.",
+          "targetObjective": "Count the sides and corners of a shape.",
+          "stepByStep": [
+            "Look at each shape.",
+            "Count its corners.",
+            "Tap the right shape."
+          ],
+          "kidTip": "A corner is a pointy part.",
+          "audioPrompt": "Which shape has three corners?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-solid-shapes",
+      "iconName": "shapes",
+      "iconTone": "pink",
+      "pedagogyTip": "Run a finger round a book and count the corners together.",
+      "standards": [
+        "CCSS.K.G.A.3",
+        "ELOF.P-MATH.9"
+      ],
+      "trajectoryLevel": "sides-corners",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "solid-shapes",
+      "title": "Ball, Box, Can and Cone",
+      "concept": "Shapes You Can Hold",
+      "conceptKey": "solid-names",
+      "requires": [
+        "sides-corners"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 62,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "solid",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "More shapes",
+          "shortDesc": "Find shapes you can hold.",
+          "targetObjective": "Find shapes you can hold.",
+          "stepByStep": [
+            "Look at the pictures.",
+            "Listen to Koda.",
+            "Tap the right one."
+          ],
+          "kidTip": "Which one can roll?",
+          "audioPrompt": "Find the shape you hear."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-solid-shapes",
+      "iconName": "shapes",
+      "iconTone": "pink",
+      "pedagogyTip": "School names come later: sphere, cube, cylinder and cone.",
+      "standards": [
+        "CCSS.K.G.A.3",
+        "ELOF.P-MATH.9"
+      ],
+      "trajectoryLevel": "solid-names",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "flat-or-solid",
+      "title": "Flat or Solid?",
+      "concept": "Paper or a Thing You Hold",
+      "conceptKey": "flat-solid",
+      "requires": [
+        "sides-corners"
+      ],
+      "activity": "prek-math/sort",
+      "params": {
+        "level": 63,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "flat",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "sort",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "More shapes",
+          "shortDesc": "Sort flat shapes and solid shapes.",
+          "targetObjective": "Sort flat shapes and solid shapes.",
+          "stepByStep": [
+            "Look at the picture.",
+            "Think where it goes.",
+            "Drag it there."
+          ],
+          "kidTip": "Flat like paper. Solid like a ball.",
+          "audioPrompt": "Is it flat, or solid?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-solid-shapes",
+      "iconName": "shapes",
+      "iconTone": "pink",
+      "pedagogyTip": "Draw a circle, then hold a ball. One is flat, one is solid.",
+      "standards": [
+        "CCSS.K.G.A.3",
+        "ELOF.P-MATH.9"
+      ],
+      "trajectoryLevel": "flat-solid",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "solid-things",
+      "title": "Shapes Around Us",
+      "concept": "Same Shape, Real Thing",
+      "conceptKey": "solids-in-things",
+      "requires": [
+        "sides-corners"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 64,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "solid-thing",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "More shapes",
+          "shortDesc": "Find a real thing with the same shape.",
+          "targetObjective": "Find a real thing with the same shape.",
+          "stepByStep": [
+            "Look at the big shape.",
+            "Look at the things.",
+            "Tap the one with the same shape."
+          ],
+          "kidTip": "Look at the shape, not the colour.",
+          "audioPrompt": "Which one has the same shape?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-solid-shapes",
+      "iconName": "shapes",
+      "iconTone": "pink",
+      "pedagogyTip": "Go on a shape hunt: cans in the kitchen, a cone at the ice cream shop.",
+      "standards": [
+        "CCSS.K.G.A.3",
+        "ELOF.P-MATH.9"
+      ],
+      "trajectoryLevel": "solids-in-things",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "practice-more-shapes",
+      "title": "Practice: More Shapes",
+      "concept": "Practice Without Help",
+      "conceptKey": "sides-corners",
+      "requires": [
+        "sides-corners"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 65,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "practice": true,
+          "modes": [
+            "corners",
+            "solid",
+            "solid-thing",
+            "shape"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "More shapes",
+          "shortDesc": "Use what you know about shapes.",
+          "targetObjective": "Use what you know about shapes.",
+          "stepByStep": [
+            "Listen to Koda.",
+            "Look well.",
+            "Do it by yourself."
+          ],
+          "kidTip": "Look at the shape well.",
+          "audioPrompt": "Now you try by yourself."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-solid-shapes",
+      "iconName": "shapes",
+      "iconTone": "pink",
+      "pedagogyTip": "Name one shape at each meal: a round plate, a square tile.",
+      "standards": [
+        "CCSS.K.G.A.3",
+        "ELOF.P-MATH.9"
+      ],
+      "trajectoryLevel": "sides-corners",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "wide-narrow",
+      "title": "Wide and Narrow",
+      "concept": "How Far Across?",
+      "conceptKey": "compare-width",
+      "requires": [
+        "compare-size"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 66,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "width",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "More to compare",
+          "shortDesc": "Find the wide one or the narrow one.",
+          "targetObjective": "Find the wide one or the narrow one.",
+          "stepByStep": [
+            "Look at the pictures.",
+            "Listen to Koda.",
+            "Tap the right one."
+          ],
+          "kidTip": "Open your arms wide.",
+          "audioPrompt": "Which one is wide? Which one is narrow?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-more-sizes",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Compare a wide road and a narrow path when you walk.",
+      "standards": [
+        "CCSS.K.MD.A.2",
+        "ELOF.P-MATH.8"
+      ],
+      "trajectoryLevel": "compare-width",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "heavy-light",
+      "title": "Heavy and Light",
+      "concept": "The Seesaw Shows It",
+      "conceptKey": "compare-weight",
+      "requires": [
+        "compare-width"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 67,
+        "question": {
+          "countRange": [
+            2,
+            2
+          ],
+          "mode": "heavy",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "More to compare",
+          "shortDesc": "Use a seesaw to see what is heavier.",
+          "targetObjective": "Use a seesaw to see what is heavier.",
+          "stepByStep": [
+            "Look at the seesaw.",
+            "The heavy side goes down.",
+            "Tap the right one."
+          ],
+          "kidTip": "The heavy one goes down.",
+          "audioPrompt": "Which one is heavier?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-more-sizes",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Hold a full bottle and an empty one. Which hand goes down?",
+      "standards": [
+        "CCSS.K.MD.A.2",
+        "ELOF.P-MATH.8"
+      ],
+      "trajectoryLevel": "compare-weight",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "holds-more",
+      "title": "Holds More, Holds Less",
+      "concept": "How Much Goes In?",
+      "conceptKey": "compare-capacity",
+      "requires": [
+        "compare-width"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 68,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "holds",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "More to compare",
+          "shortDesc": "Find which one holds more.",
+          "targetObjective": "Find which one holds more.",
+          "stepByStep": [
+            "Look at the pictures.",
+            "Listen to Koda.",
+            "Tap the right one."
+          ],
+          "kidTip": "Think of pouring water in.",
+          "audioPrompt": "Which one holds more?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-more-sizes",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "At bath time, fill a big cup from a small one. How many times?",
+      "standards": [
+        "CCSS.K.MD.A.2",
+        "ELOF.P-MATH.8"
+      ],
+      "trajectoryLevel": "compare-capacity",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "practice-more-sizes",
+      "title": "Practice: More to Compare",
+      "concept": "Practice Without Help",
+      "conceptKey": "compare-width",
+      "requires": [
+        "compare-width"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 69,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "practice": true,
+          "modes": [
+            "width",
+            "heavy",
+            "holds",
+            "length",
+            "height"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "More to compare",
+          "shortDesc": "Compare two things in many ways.",
+          "targetObjective": "Compare two things in many ways.",
+          "stepByStep": [
+            "Listen to Koda.",
+            "Look well.",
+            "Do it by yourself."
+          ],
+          "kidTip": "Listen: what do we compare?",
+          "audioPrompt": "Now you try by yourself."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-more-sizes",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Ask \"How do you know?\" It matters more than the answer.",
+      "standards": [
+        "CCSS.K.MD.A.2",
+        "ELOF.P-MATH.8"
+      ],
+      "trajectoryLevel": "compare-width",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "together-to-five",
+      "title": "Put Together to 5",
+      "concept": "How Many in All?",
+      "conceptKey": "add-to-5",
+      "requires": [
+        "count-to-10"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 70,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "together",
+          "numbers": [
+            2,
+            5
+          ],
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Together and away",
+          "shortDesc": "Put two groups together and count them all.",
+          "targetObjective": "Put two groups together and count them all.",
+          "stepByStep": [
+            "Count the first group.",
+            "Keep counting the second group.",
+            "Tap the number."
+          ],
+          "kidTip": "Do not stop. Count them all.",
+          "audioPrompt": "How many in all?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Put two apples and one apple on a plate. Count them all.",
+      "standards": [
+        "CCSS.K.OA.A.1",
+        "ELOF.P-MATH.6"
+      ],
+      "trajectoryLevel": "add-to-5",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "together-to-ten",
+      "title": "Put Together to 10",
+      "concept": "Bigger Groups",
+      "conceptKey": "add-to-10",
+      "requires": [
+        "add-to-5"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 71,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "together",
+          "numbers": [
+            6,
+            10
+          ],
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Together and away",
+          "shortDesc": "Put bigger groups together and count them all.",
+          "targetObjective": "Put bigger groups together and count them all.",
+          "stepByStep": [
+            "Count the first group.",
+            "Keep counting the second group.",
+            "Tap the number."
+          ],
+          "kidTip": "Touch each one as you count.",
+          "audioPrompt": "How many in all?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Count fingers on two hands: three here, four there. How many in all?",
+      "standards": [
+        "CCSS.K.OA.A.1",
+        "ELOF.P-MATH.6"
+      ],
+      "trajectoryLevel": "add-to-10",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "take-away-five",
+      "title": "Take Away to 5",
+      "concept": "How Many Are Left?",
+      "conceptKey": "subtract-to-5",
+      "requires": [
+        "add-to-5"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 72,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "take-away",
+          "numbers": [
+            2,
+            5
+          ],
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Together and away",
+          "shortDesc": "Some go away. Count what is left.",
+          "targetObjective": "Some go away. Count what is left.",
+          "stepByStep": [
+            "Look at the pale ones. They go away.",
+            "Count the others.",
+            "Tap the number."
+          ],
+          "kidTip": "Do not count the pale ones.",
+          "audioPrompt": "How many are left?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Eat one piece of fruit from the plate. How many are left?",
+      "standards": [
+        "CCSS.K.OA.A.1",
+        "ELOF.P-MATH.6"
+      ],
+      "trajectoryLevel": "subtract-to-5",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "take-away-ten",
+      "title": "Take Away to 10",
+      "concept": "Bigger Groups",
+      "conceptKey": "subtract-to-10",
+      "requires": [
+        "add-to-5"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 73,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "take-away",
+          "numbers": [
+            6,
+            10
+          ],
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Together and away",
+          "shortDesc": "Some go away from a bigger group.",
+          "targetObjective": "Some go away from a bigger group.",
+          "stepByStep": [
+            "Look at the pale ones. They go away.",
+            "Count the others.",
+            "Tap the number."
+          ],
+          "kidTip": "Count only the bright ones.",
+          "audioPrompt": "How many are left?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Hold up ten fingers. Fold some down. How many are up?",
+      "standards": [
+        "CCSS.K.OA.A.1",
+        "ELOF.P-MATH.6"
+      ],
+      "trajectoryLevel": "subtract-to-10",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "number-stories",
+      "title": "Little Number Stories",
+      "concept": "More Come, Some Go",
+      "conceptKey": "number-stories",
+      "requires": [
+        "add-to-5"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 74,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "tale",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Together and away",
+          "shortDesc": "Listen to a story and find how many now.",
+          "targetObjective": "Listen to a story and find how many now.",
+          "stepByStep": [
+            "Listen to the story.",
+            "Look at who comes or goes.",
+            "Tap how many now."
+          ],
+          "kidTip": "Do more come, or do some go?",
+          "audioPrompt": "How many now?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Tell a story about lunch: \"Two on your plate. Mum gives one more.\"",
+      "standards": [
+        "CCSS.K.OA.A.1",
+        "ELOF.P-MATH.6"
+      ],
+      "trajectoryLevel": "number-stories",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "practice-together-away",
+      "title": "Practice: Together and Away",
+      "concept": "Practice Without Help",
+      "conceptKey": "add-to-5",
+      "requires": [
+        "add-to-5"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 75,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "practice": true,
+          "modes": [
+            "together",
+            "take-away",
+            "tale",
+            "how-many"
+          ],
+          "numbers": [
+            2,
+            8
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Together and away",
+          "shortDesc": "Put together and take away by yourself.",
+          "targetObjective": "Put together and take away by yourself.",
+          "stepByStep": [
+            "Listen to Koda.",
+            "Look well.",
+            "Do it by yourself."
+          ],
+          "kidTip": "Listen: in all, or left?",
+          "audioPrompt": "Now you try by yourself."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Use real fruit or stones whenever a question is hard.",
+      "standards": [
+        "CCSS.K.OA.A.1",
+        "ELOF.P-MATH.6"
+      ],
+      "trajectoryLevel": "add-to-5",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "riel-notes",
+      "title": "Riel Notes",
+      "concept": "100, 500 and 1,000",
+      "conceptKey": "riel-notes",
+      "requires": [
+        "name-numbers-10"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 76,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "note",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Money",
+          "shortDesc": "Find the riel note you hear.",
+          "targetObjective": "Find the riel note you hear.",
+          "stepByStep": [
+            "Look at the pictures.",
+            "Listen to Koda.",
+            "Tap the right one."
+          ],
+          "kidTip": "Look at the number on the note.",
+          "audioPrompt": "Find the riel note."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-money",
+      "iconName": "shapes",
+      "iconTone": "emerald",
+      "pedagogyTip": "Let your child hand over the note at the shop.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "riel-notes",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "us-coins",
+      "title": "US Coins",
+      "concept": "Penny, Nickel, Dime, Quarter",
+      "conceptKey": "us-coins",
+      "requires": [
+        "riel-notes"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 77,
+        "question": {
+          "countRange": [
+            2,
+            4
+          ],
+          "mode": "coin",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Money",
+          "shortDesc": "Find the US coin you hear.",
+          "targetObjective": "Find the US coin you hear.",
+          "stepByStep": [
+            "Look at the pictures.",
+            "Listen to Koda.",
+            "Tap the right one."
+          ],
+          "kidTip": "Look at the number on the coin.",
+          "audioPrompt": "Find the coin you hear."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-money",
+      "iconName": "shapes",
+      "iconTone": "emerald",
+      "pedagogyTip": "A penny is 1 cent, a nickel 5, a dime 10 and a quarter 25.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "us-coins",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "count-cents",
+      "title": "Count the Cents",
+      "concept": "One Cent Each",
+      "conceptKey": "count-cents",
+      "requires": [
+        "riel-notes"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 78,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "mode": "cents",
+          "numbers": [
+            2,
+            10
+          ],
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Money",
+          "shortDesc": "Count one-cent coins.",
+          "targetObjective": "Count one-cent coins.",
+          "stepByStep": [
+            "Look at the picture.",
+            "Count them one by one.",
+            "Tap the number."
+          ],
+          "kidTip": "Each coin is one cent.",
+          "audioPrompt": "How many cents?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-money",
+      "iconName": "shapes",
+      "iconTone": "emerald",
+      "pedagogyTip": "Play shop with small coins: \"This costs four cents.\"",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "count-cents",
+      "ageBand": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "practice-little-shop",
+      "title": "Practice: Money",
+      "concept": "Practice Without Help",
+      "conceptKey": "riel-notes",
+      "requires": [
+        "riel-notes"
+      ],
+      "activity": "prek-math/tap",
+      "params": {
+        "level": 79,
+        "question": {
+          "countRange": [
+            2,
+            3
+          ],
+          "practice": true,
+          "modes": [
+            "note",
+            "cents",
+            "coin",
+            "together"
+          ],
+          "numbers": [
+            2,
+            6
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tap",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Money",
+          "shortDesc": "Use what you know about money.",
+          "targetObjective": "Use what you know about money.",
+          "stepByStep": [
+            "Listen to Koda.",
+            "Look well.",
+            "Do it by yourself."
+          ],
+          "kidTip": "Look at the number.",
+          "audioPrompt": "Now you try by yourself."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-money",
+      "iconName": "shapes",
+      "iconTone": "emerald",
+      "pedagogyTip": "Sort your small notes together: all the 100s, all the 500s.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "riel-notes",
+      "ageBand": [
+        4,
+        5
+      ]
     }
   ]
 }

@@ -4,6 +4,7 @@ import { describeActivitySmoke, describeSkillContract, describeSkillLocales, ren
 import { createFlights, createMixer, growing, placeAt } from "../kit/early";
 import { skill } from ".";
 import { KINDS, STORIES, TIMES, giveQuestion, ALIKE, COMPARED, PAINTS, PLATE_FOODS, SETS, SHAPES, SIZES, THINGS, placeQuestion, sortQuestion, tapQuestion, type Art, type EarlySetup } from "./internal/questions";
+import { MORE_TAPS } from "./internal/moreTaps";
 import { words } from "./internal/say";
 
 describeSkillContract(skill);
@@ -11,7 +12,7 @@ describeActivitySmoke(skill);
 describeSkillLocales("prek-math", { complete: ["km"], source: { dir: "src/skills/prek-math", helper: "tPre" } });
 
 const rounds = [1, 2, 3] as const;
-const taps = ["same", "different", "every", "same-colour", "colour", "shape", "alike", "where-table", "where", "size", "length", "height", "more", "same-number", "how-many", "hear-number", "show-number", "one-more", "pattern-colour", "pattern-shape", "pattern-size", "pattern-long", "kind", "story"];
+const taps = ["same", "different", "every", "same-colour", "colour", "shape", "alike", "where-table", "where", "size", "length", "height", "more", "same-number", "how-many", "hear-number", "show-number", "one-more", "pattern-colour", "pattern-shape", "pattern-size", "pattern-long", "kind", "story", ...Object.keys(MORE_TAPS)];
 const many = (times: number, run: (mix: ReturnType<typeof createMixer>) => void) => { for (let i = 0; i < times; i += 1) run(createMixer()); };
 const look = (art: Art) => JSON.stringify(art);
 
@@ -55,7 +56,7 @@ describe("mixed-up questions", () => {
       expect(q.choices.some((c) => !c.right && c.art.kind === "tile" && c.art.shape === model.shape)).toBe(false);
     });
   });
-  it.each(["shape", "three-shapes", "colour", "pairs", "size", "order", "kinds", "day"])("sort %s: every box gets something", (mode) => {
+  it.each(["shape", "three-shapes", "colour", "pairs", "size", "order", "kinds", "day", "numbers", "flat"])("sort %s: every box gets something", (mode) => {
     many(60, (mix) => { for (const n of rounds) {
       const q = sortQuestion({ mode }, n, 0, mix);
       expect(new Set(q.bins.map((b) => b.id)).size).toBe(q.bins.length);
@@ -71,7 +72,7 @@ describe("mixed-up questions", () => {
       for (const q of [a, b, c]) { expect(q.things).toContain(q.target); expect(q.start).not.toBe(q.place); }
     } });
   });
-  it.each(["size", "length", "height"])("%s: the right one is really the biggest or smallest, and both are asked", (mode) => {
+  it.each(["size", "length", "height", "width", "holds"])("%s: the right one is really the biggest or smallest, and both are asked", (mode) => {
     const asked = new Set<string>();
     many(60, (mix) => { for (const pace of [-1, 0, 1] as const) for (const n of rounds) {
       const q = tapQuestion({ mode }, n, pace, mix);
@@ -123,6 +124,38 @@ describe("mixed-up questions", () => {
       expect(new Set(all).size).toBeGreaterThan(1);
     } });
     expect(lengths.size).toBe(2);
+  });
+  it("part 2: the answer is really the answer", () => {
+    many(150, (mix) => { for (const n of rounds) {
+      const ask = (mode: string, numbers?: [number, number]) => { const q = tapQuestion({ mode, numbers }, n, 0, mix); return { q, model: q.model?.art, right: q.choices.find((c) => c.right)!.art }; };
+      for (const numbers of [[2, 5], [6, 10]] as [number, number][]) for (const mode of ["together", "take-away", "tale"]) {
+        const { model, right } = ask(mode, numbers);
+        if (model?.kind !== "sum" || right.kind !== "number") throw new Error(mode);
+        expect(right.n).toBe(model.start + model.change);
+        expect(Math.min(model.start, Math.abs(model.change), right.n)).toBeGreaterThanOrEqual(1);
+        expect(Math.max(model.start, right.n)).toBeLessThanOrEqual(mode === "tale" ? 5 : numbers[1]);
+      }
+      const next = ask("next-number", [1, 10]);
+      if (next.model?.kind !== "row" || next.right.kind !== "number") throw new Error("row");
+      expect(next.model.items.map((a) => a.kind === "number" && a.n)).toEqual([3, 2, 1].map((d) => (next.right as { n: number }).n - d));
+      expect(next.right.n).toBeLessThanOrEqual(10);
+      const line = ask("ordinal");
+      if (line.model?.kind !== "friends" || line.right.kind !== "thing") throw new Error("friends");
+      expect(line.model.items.indexOf(line.right.thing) + 1).toBe(Number(line.q.line.key.split(".")[1]));
+      const each = ask("enough");
+      if (each.model?.kind !== "friends" || each.right.kind !== "plate") throw new Error("plate");
+      expect(each.right.count).toBe(each.model.items.length);
+      const two = ask("bigger", [1, 10]);
+      const other = two.q.choices.find((c) => !c.right)!.art;
+      if (two.right.kind !== "dots" || other.kind !== "dots") throw new Error("dots");
+      expect(two.right.n > other.n).toBe(two.q.line.key === "biggerNumber");
+      const see = ask("heavy");
+      if (see.model?.kind !== "seesaw" || see.right.kind !== "thing") throw new Error("seesaw");
+      expect(see.right.thing).toBe(see.q.line.key === "heavier" ? see.model.down : see.model.up);
+      const side = ask("left-right").q;
+      expect(side.choices.map((c) => c.label.key)).toEqual(["side.leftName", "side.middleName", "side.rightName"]);
+      expect(side.choices.find((c) => c.right)!.label.key).toBe(`${side.line.key}Name`);
+    } });
   });
   it("in order: one of each size, small to big or big to small", () => {
     many(40, (mix) => {

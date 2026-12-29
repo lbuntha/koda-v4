@@ -442,7 +442,131 @@ function shot(object, width, height, frame, sky) {
   return out.toDataURL("image/webp", 0.9);
 }
 
+/* ---------- part 2: more numbers, places, shapes, sizes and money ---------- */
+
+/** Wide things stand on one floor; only the width changes. */
+const wide = {
+  door(n) {
+    const w = n * 0.82;
+    const g = group(box(w + 0.24, 2.9, 0.2, 0.05, soft("#c98a4b"), [0, 0, 0]), box(w, 2.7, 0.12, 0.04, mat("#2f9be8"), [0, 0, 0.1]), ball(0.11, "#ffffff", [w / 2 - 0.24, -0.05, 0.26]),
+      [0.62, -0.68].map((y) => box(w * 0.66, 0.92, 0.06, 0.03, mat("#1f7cc4"), [-0.06, y, 0.16])));
+    return g;
+  },
+  ladder(n) {
+    const w = n * 0.8, wood = soft("#dca066");
+    return group([-1, 1].map((s) => box(0.2, 3.3, 0.2, 0.07, wood, [(s * w) / 2, 0, 0])), [-1.2, -0.6, 0, 0.6, 1.2].map((y) => rod(0.09, w, soft("#b87c43"), [0, y, 0], [0, 0, Math.PI / 2])));
+  },
+  sofa(n) {
+    const w = n - 0.55, c = soft("#8458dd"), many = Math.max(1, Math.round(w));
+    const g = group(box(w + 0.1, 1.5, 0.5, 0.22, c, [0, 0.35, -0.4]), box(w, 0.6, 1.1, 0.16, c, [0, -0.45, 0.1]), [-1, 1].map((s) => box(0.34, 1.05, 1.2, 0.16, soft("#6d43c4"), [s * (w / 2 + 0.08), -0.2, 0.1])),
+      Array.from({ length: many }, (_, i) => box((w - 0.3) / many - 0.05, 0.28, 0.95, 0.12, soft("#a98aec"), [((i + 0.5) / many - 0.5) * (w - 0.3), -0.08, 0.2])), [-1, 1].map((s) => rod(0.07, 0.3, soft("#9c6636"), [s * (w / 2 - 0.1), -0.85, 0.5])));
+    g.rotation.x = 0.2;
+    return g;
+  },
+};
+/** Ball, box, can and cone shapes, turned a little so they are clearly not flat. */
+const SOLIDS = {
+  sphere: (m) => group(ball(1.05, m)),
+  cube: (m) => { const g = group(box(1.6, 1.6, 1.6, 0.07, m)); g.rotation.set(0.42, -0.62, 0); return g; },
+  cylinder: (m) => { const g = group(rod(0.8, 1.85, m)); g.rotation.set(0.5, 0, 0); return g; },
+  cone: (m) => { const g = group(mesh(new THREE.ConeGeometry(0.95, 2, 72), m)); g.rotation.set(0.32, 0, 0); return g; },
+};
+/** A shape printed on a sheet of paper: as flat as a picture can show. */
+const paper = (shape, colour) => {
+  const g = group(box(2.5, 2.5, 0.03, 0.01, soft("#ffffff")), mesh(new THREE.ShapeGeometry(outline(THREE.Shape, shape, 0.78), 64), new THREE.MeshBasicMaterial({ color: colour }), [0, 0, 0.03]));
+  g.rotation.set(-0.5, 0.35, 0.1);
+  return g;
+};
+const numerals = (text, m) => [...text].flatMap((c, i) => digit(Number(c), m, (i - (text.length - 1) / 2) * 1.45));
+const small = (parts, k, at) => { const g = group(parts); g.scale.setScalar(k); g.position.set(...at); return g; };
+const more = {
+  rabbit: () => pet("#e9dfd6", "#ffffff",
+    [-1, 1].map((s) => [ball(0.24, soft("#e9dfd6"), [s * 0.32, 1.5, 0.05], [0.85, 2.6, 0.6], [0, 0, -s * 0.12]), ball(0.13, soft("#f6a5bd"), [s * 0.32, 1.48, 0.17], [0.8, 3.2, 0.5], [0, 0, -s * 0.12])]),
+    [ball(0.18, soft("#ffffff"), [-0.12, 0.22, 0.8], [1, 0.8, 0.7]), ball(0.18, soft("#ffffff"), [0.12, 0.22, 0.8], [1, 0.8, 0.7]), ball(0.075, "#f0668f", [0, 0.32, 0.92], [1.3, 0.8, 0.8]), smile(0.19, 0.93)]),
+  cloud: () => group([[0, 0, 0.75], [-0.9, -0.15, 0.55], [0.9, -0.12, 0.6], [-0.45, 0.35, 0.6], [0.5, 0.32, 0.55], [-1.4, -0.3, 0.35], [1.45, -0.28, 0.36]].map(([x, y, r]) => ball(r, soft("#eef4fd"), [x, y, 0], [1, 0.85, 0.7]))),
+  elephant() {
+    const skin = soft("#8f9bb8"), dark = soft("#7683a3");
+    const trunk = new THREE.CatmullRomCurve3([[-1.15, 0.35, 0.5], [-1.62, 0, 0.62], [-1.72, -0.6, 0.62], [-1.5, -0.95, 0.62], [-1.85, -1.05, 0.66]].map((a) => new THREE.Vector3(...a)));
+    const g = group(ball(1.15, skin, [0.35, 0.1, 0], [1.15, 0.95, 0.85]), ball(0.72, skin, [-0.85, 0.55, 0.2]), ball(0.62, dark, [-0.3, 0.6, 0.62], [0.85, 1.05, 0.2], [0, 0.35, 0]), mesh(new THREE.TubeGeometry(trunk, 60, 0.2, 24), skin), ball(0.2, skin, [-1.85, -1.05, 0.66]),
+      [[-0.45, 0.4], [1.1, 0.4], [-0.2, -0.45], [1.3, -0.45]].map(([x, z]) => rod(0.3, 1, z > 0 ? skin : dark, [x, -1, z])), eye(-1.2, 0.72, 0.78, 0.09), rod(0.05, 0.7, dark, [1.75, 0, 0], [0, 0, 0.35]));
+    g.rotation.set(0.1, 0.15, 0);
+    return g;
+  },
+  rock() {
+    const geo = new THREE.IcosahedronGeometry(1.15, 1); const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i += 1) { const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)]; const k = 1 + 0.12 * Math.sin(x * 4.1 + y * 3) * Math.cos(z * 3.7 + y); p.setXYZ(i, x * k * 1.2, y * k * 0.85, z * k); }
+    geo.computeVertexNormals();
+    return group(mesh(geo, mat("#8a94a6", { roughness: 0.9, clearcoat: 0, flatShading: true })));
+  },
+  balloon: () => group(ball(1, mat("#f0569f", { roughness: 0.15, clearcoat: 1 }), [0, 0.4, 0], [0.9, 1.08, 0.9]), mesh(new THREE.ConeGeometry(0.15, 0.2, 24), "#d63f86", [0, -0.72, 0]),
+    mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, -0.8], [0.12, -1.15], [-0.1, -1.5], [0.05, -1.9]].map(([x, y]) => new THREE.Vector3(x, y, 0))), 40, 0.03, 10), soft("#5b6475"))),
+  bucket() {
+    const c = mat("#ee2f4d", { roughness: 0.3, clearcoat: 0.7 });
+    const g = group(lathe([[0, -1], [0.7, -1], [0.74, -0.95], [0.98, 0.85], [1.04, 0.9], [1, 0.96], [0.92, 0.88], [0.68, -0.86], [0, -0.88]], c), mesh(new THREE.TorusGeometry(1, 0.05, 16, 60, Math.PI), soft("#5b6475"), [0, 0.85, 0], [1, 0.75, 1]));
+    g.rotation.set(0.38, 0, 0);
+    return g;
+  },
+  bowl() {
+    const g = group(lathe([[0, -0.6], [0.45, -0.62], [0.5, -0.5], [0.95, -0.1], [1.25, 0.5], [1.22, 0.56], [1.16, 0.5], [0.86, -0.04], [0.4, -0.4], [0, -0.44]], mat("#25b06b", { roughness: 0.2, clearcoat: 0.8 })));
+    g.rotation.set(0.45, 0, 0);
+    return g;
+  },
+  orange: () => tiltBack(group(ball(1.05, mat("#ff8a1f", { roughness: 0.55 })), rod(0.06, 0.14, soft("#4d7a2a"), [0, 1.06, 0]), leaf([0.34, 1.12, 0], [0.4, 0, 0.3], 1.2)), 0.3),
+  dice() {
+    const dot = (x, y, z) => ball(0.15, DARK, [x, y, z], [Math.abs(x) > 0.8 ? 0.2 : 1, Math.abs(y) > 0.8 ? 0.2 : 1, Math.abs(z) > 0.8 ? 0.2 : 1]);
+    const g = group(box(1.7, 1.7, 1.7, 0.2, mat("#ffffff", { roughness: 0.25 })), [[-0.42, 0.42], [0.42, -0.42], [0, 0]].map(([x, y]) => dot(x, y, 0.85)), [[-0.4, -0.4], [0.4, 0.4]].map(([x, z]) => dot(x, 0.85, z)), dot(0.85, 0, 0));
+    g.rotation.set(0.42, -0.6, 0);
+    return g;
+  },
+  can() {
+    const steel = mat("#cfd6e2", { roughness: 0.2, metalness: 0.5 });
+    const g = group(rod(0.8, 1.7, mat("#ee2f4d", { roughness: 0.25 })), rod(0.82, 0.12, steel, [0, 0.88, 0]), rod(0.82, 0.12, steel, [0, -0.88, 0]), rod(0.81, 0.5, "#ffffff", [0, 0, 0]), rod(0.22, 0.03, soft("#98a3b5"), [0, 0.95, 0.2]));
+    g.rotation.x = 0.5;
+    return g;
+  },
+  drum() {
+    const g = group(rod(1.05, 1.15, mat("#1f95ea")), rod(1.1, 0.16, "#ffffff", [0, 0.56, 0]), rod(1.1, 0.16, "#ffffff", [0, -0.56, 0]), rod(0.98, 0.05, soft("#fff4e0"), [0, 0.65, 0]), [-1, 1].map((s) => [rod(0.05, 1.5, soft("#c48a4e"), [s * 0.4, 1, 0.1], [0, 0, s * 1.1]), ball(0.13, soft("#c48a4e"), [-s * 0.27, 0.72, 0.1])]));
+    g.rotation.x = 0.5;
+    return g;
+  },
+  "party-hat"() {
+    const g = group(mesh(new THREE.ConeGeometry(0.9, 2, 72), mat("#8458dd")), ball(0.24, soft("#f0569f"), [0, 1.05, 0]), [[0.1, -0.5, 0.68], [-0.4, -0.75, 0.68], [0.55, -0.75, 0.55], [-0.12, 0.1, 0.4], [0.25, 0.3, 0.22]].map(([x, y, z]) => ball(0.12, "#ffffff", [x, y, z], [1, 1, 0.4])), mesh(new THREE.TorusGeometry(0.9, 0.08, 16, 64), "#ffffff", [0, -1, 0], [1, 1, 1], [Math.PI / 2, 0, 0]));
+    g.rotation.x = 0.28;
+    return g;
+  },
+  "ice-cream"() {
+    return tiltBack(group(mesh(new THREE.ConeGeometry(0.68, 1.8, 64), soft("#d99a55"), [0, -0.6, 0], [1, 1, 1], [Math.PI, 0, 0]), ball(0.74, soft("#f7a8c6"), [0, 0.55, 0]), mesh(new THREE.TorusGeometry(0.64, 0.12, 20, 48), soft("#f7a8c6"), [0, 0.3, 0], [1, 1, 1], [Math.PI / 2, 0, 0]), ball(0.15, "#dc2430", [0, 1.36, 0])));
+  },
+};
+/** The left end is down; the page turns it round for the other side. */
+const seesaw = () => {
+  const g = group(mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.9, 3), soft("#1f95ea"), [0, -0.5, 0], [1, 1, 1], [Math.PI / 2, Math.PI, 0]), box(7.6, 0.2, 1.1, 0.09, soft("#eab676"), [0, 0.12, 0], [0, 0, 0.16]), [-1, 1].map((s) => box(0.14, 0.42, 0.9, 0.06, soft("#c48a4e"), [s * 2.05, 0.4 + s * 0.33, 0], [0, 0, 0.16])));
+  g.rotation.x = 0.22;
+  return g;
+};
+/** A tray of ten places, and the counter that goes in one. */
+const tray = () => { const g = group(box(5.3, 2.3, 0.2, 0.12, soft("#eab676")), Array.from({ length: 10 }, (_, i) => box(0.92, 0.96, 0.1, 0.1, soft("#fff6e8"), [(i % 5) - 2, i < 5 ? 0.52 : -0.52, 0.08]))); return g; };
+const counter = () => tiltBack(group(rod(0.9, 0.3, mat("#ee2f4d", { roughness: 0.25 }), [0, 0, 0], [Math.PI / 2, 0, 0]), rod(0.62, 0.34, mat("#ff6f86"), [0, 0, 0], [Math.PI / 2, 0, 0])));
+/** Cubes on top of each other: as many as the number. */
+const stack = (n) => { const g = group(Array.from({ length: n }, (_, i) => box(0.9, 0.86, 0.9, 0.09, mat(PAINTS[Object.keys(PAINTS)[i % 5]]), [0, i * 0.9, 0], [0, 0.5, 0]))); g.rotation.x = 0.12; return g; };
+/** Play money: a size, a colour and a number. Not a picture of a real note. */
+const note = (text, colour) => { const white = mat("#ffffff"); const g = group(box(3.9, 1.85, 0.08, 0.04, soft(colour)), box(3.5, 1.45, 0.1, 0.04, soft("#ffffff")), box(3.36, 1.31, 0.12, 0.04, soft(colour)), small(numerals(text, white), text.length > 3 ? 0.42 : 0.5, [0, 0, 0.14])); g.rotation.set(0.1, -0.12, 0.04); return g; };
+const coin = (text, colour, r) => { const metal = mat(colour, { roughness: 0.3, metalness: 0.35 }); const g = group(rod(r, 0.18, metal, [0, 0, 0], [Math.PI / 2, 0, 0]), mesh(new THREE.TorusGeometry(r * 0.94, 0.06, 16, 80), metal, [0, 0, 0.09]), small(numerals(text, mat(DARK)), text.length > 1 ? 0.34 : 0.42, [0, 0, 0.12])); g.rotation.set(0.14, -0.2, 0); return g; };
+
 const pictures = {};
+for (const [id, make] of Object.entries(more)) pictures[id] = shot(make(), 224, 224);
+const wideFrame = new THREE.Box3(new THREE.Vector3(-1.95, -1.95, -1), new THREE.Vector3(1.95, 1.95, 1));
+for (const [id, make] of Object.entries(wide)) for (const [size, n] of Object.entries(SIZES)) pictures[`${id}-${size}`] = shot(make(n), 256, 256, wideFrame);
+for (const [id, make] of Object.entries(SOLIDS)) for (const [paint, colour] of Object.entries(PAINTS)) pictures[`${id}-${paint}`] = shot(make(mat(colour, { roughness: 0.3, clearcoat: 0.7 })), 192, 192);
+["circle", "square", "triangle", "rectangle"].forEach((shape, i) => { pictures[`paper-${shape}`] = shot(paper(shape, Object.values(PAINTS)[i]), 192, 192); });
+for (let n = 11; n <= 20; n += 1) { const g = group(numerals(String(n), mat(Object.values(PAINTS)[(n - 1) % 5], { roughness: 0.3, clearcoat: 0.7 }))); g.rotation.set(0.1, -0.18, 0); pictures[`number-${n}`] = shot(g, 192, 192); }
+const stackFrame = new THREE.Box3(new THREE.Vector3(-0.75, -0.55, -1), new THREE.Vector3(0.75, 4.2, 1));
+for (let n = 1; n <= 5; n += 1) pictures[`stack-${n}`] = shot(stack(n), 96, 304, stackFrame);
+pictures.tray = shot(tray(), 480, 210);
+pictures.counter = shot(counter(), 96, 96);
+pictures.seesaw = shot(seesaw(), 560, 180);
+for (const [text, colour] of [["100", "#8458dd"], ["500", "#e0375a"], ["1000", "#2467d6"]]) pictures[`note-${text}`] = shot(note(text, colour), 288, 160);
+for (const [id, text, colour, r] of [["penny", "1", "#d0794a", 1.05], ["nickel", "5", "#c3cad6", 1.18], ["dime", "10", "#c3cad6", 1], ["quarter", "25", "#c3cad6", 1.35]]) pictures[id] = shot(coin(text, colour, r), 192, 192, new THREE.Box3(new THREE.Vector3(-1.4, -1.4, -1), new THREE.Vector3(1.4, 1.4, 1)));
 for (const [id, make] of Object.entries(things)) pictures[id] = shot(make(), 256, 256);
 for (const [id, make] of Object.entries(alike)) pictures[id] = shot(make(), 224, 224);
 for (const paint of Object.keys(PAINTS)) pictures[`bin-${paint}`] = shot(sorter("circle", paint), 380, 436);

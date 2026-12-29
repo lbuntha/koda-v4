@@ -1,156 +1,30 @@
-import type { Interest } from "../../../lib/interests";
 import { createMixer, growing, type Mixer } from "../../kit/early";
-import { modeAt, preferInterests, type Pace, type RoundQuestion } from "../../kit";
+import { modeAt, type Pace, type RoundQuestion } from "../../kit";
+import {
+  ALIKE, COMPARED, EVERY_THINGS, KINDS, BOX_THINGS, PAINTS, PLATE_FOODS, PUT_THINGS, SHAPES, SIZES, SPOTS, STORIES, THINGS, TIMES,
+  askNumber, closer, compare, digit, except, givenAs, nextId, pickThing, plate, range, solid, thing, thingLine, tile, upTo, where,
+  type Art, type EarlySetup, type Kind, type Line, type Paint, type Pic, type PlateFood, type Shape, type Size, type Solid, type TapDraft, type Tapped, type TapQuestion, type Thing,
+} from "./base";
+import { MORE_LEAST, MORE_MOST, MORE_TAPS } from "./moreTaps";
+
+export * from "./base";
 
 /*
  * Every Pre-K Math question, made fresh each time: which thing, how many
  * choices, in what order and in which place. Nothing here draws or speaks.
  */
 
-interface ThingInfo {
-  id: string;
-  kind: "animal" | "food" | "toy" | "nature";
-  interests: readonly Interest[];
-  /** Small enough to go in the toy box. */
-  fits?: boolean;
-}
-
-/** Things a child of 3 knows by name. A new one needs a model in `scripts/prek-pictures` and a word in `locales/`. */
-export const THINGS = [
-  { id: "ball", kind: "toy", interests: ["shapes"], fits: true },
-  { id: "cup", kind: "toy", interests: ["family"], fits: true },
-  { id: "car", kind: "toy", interests: ["places"], fits: true },
-  { id: "hat", kind: "toy", interests: ["family"], fits: true },
-  { id: "book", kind: "toy", interests: ["drawing"], fits: true },
-  { id: "apple", kind: "food", interests: ["food"], fits: true },
-  { id: "mango", kind: "food", interests: ["food"], fits: true },
-  { id: "dog", kind: "animal", interests: ["animals"] },
-  { id: "cat", kind: "animal", interests: ["animals"] },
-  { id: "fish", kind: "animal", interests: ["animals"] },
-  { id: "bird", kind: "animal", interests: ["animals"] },
-  { id: "flower", kind: "nature", interests: ["nature"] },
-] as const satisfies readonly ThingInfo[];
-export type Thing = (typeof THINGS)[number]["id"];
-
-const info: readonly (ThingInfo & { id: Thing })[] = THINGS;
-export const BOX_THINGS: readonly Thing[] = info.filter((t) => t.fits).map((t) => t.id);
-
-export const SHAPES = ["circle", "square", "triangle", "rectangle"] as const;
-export type Shape = (typeof SHAPES)[number];
-/** The colours the tiles are painted in `scripts/prek-pictures`. */
-export const PAINTS = ["red", "blue", "green", "purple", "orange"] as const;
-export type Paint = (typeof PAINTS)[number];
-
-/** Everyday things that look like a shape. */
-export const ALIKE = { circle: "plate", square: "gift", triangle: "pizza", rectangle: "door" } as const satisfies Record<Shape, string>;
-
-/** Few enough things that every sentence can be recorded by hand. */
-export const EVERY_THINGS = ["dog", "cat", "apple", "ball", "car", "flower"] as const satisfies readonly Thing[];
-export const PUT_THINGS = ["ball", "cup", "book", "apple"] as const satisfies readonly Thing[];
-export const SEEK_THINGS = ["cat", "ball"] as const satisfies readonly Thing[];
-
-/** Compare: the same thing in three sizes. `middle` is for closer, harder pairs. */
-export const SIZES = ["small", "middle", "big"] as const;
-export type Size = (typeof SIZES)[number];
-/** What is compared, and the things that show it. Long and tall things have a picture for each size. */
-export const COMPARED = {
-  size: ["dog", "cat", "ball", "car", "hat", "fish"],
-  length: ["pencil", "snake", "carrot"],
-  height: ["tree", "tower", "flower"],
-} as const;
-export type Compared = keyof typeof COMPARED;
-export type SizedThing = (typeof COMPARED)[Compared][number];
-export const PLATE_FOODS = ["apple", "mango", "egg"] as const;
-export type PlateFood = (typeof PLATE_FOODS)[number];
-
-/** What happens to one thing, first to last. */
-export const STORIES = [["egg", "egg-cracked", "chick"], ["apple", "apple-bitten", "apple-core"], ["flower-small", "flower-middle", "flower-big"]] as const;
-/** What we see or do by day, and at night. */
-export const TIMES = { day: ["sun", "bag", "kite"], night: ["moon", "star", "bed"] } as const;
-/** Groups a small child would never argue with: no fish (is it food?) and no cup. */
-export const KINDS = { animal: ["dog", "cat", "bird"], food: ["apple", "mango", "egg"], toy: ["ball", "car", "kite"] } as const;
-export type Kind = keyof typeof KINDS;
-/** Every single picture that has a name in `things`. */
-export type Pic = Thing | PlateFood | (typeof STORIES)[number][number] | (typeof TIMES)[keyof typeof TIMES][number] | (typeof KINDS)[Kind][number];
-
-/** One picture on screen. */
-export type Art =
-  | { kind: "thing"; thing: Pic }
-  | { kind: "number"; n: number }
-  /** Food in lines of five, to count. */
-  | { kind: "group"; food: PlateFood; count: number }
-  /** A pattern, with an empty place at the end. */
-  | { kind: "row"; items: Art[] }
-  | { kind: "tile"; shape: Shape; paint: Paint }
-  | { kind: "alike"; shape: Shape }
-  | { kind: "scene"; spot: Spot; thing: Thing }
-  | { kind: "sized"; by: Compared; thing: SizedThing; size: Size }
-  /** `turn` moves the food round the plate, so only the number can match. */
-  | { kind: "plate"; food: PlateFood; count: number; turn: number };
-
-/** A sentence from `locales/`; `words` are keys too, so each language uses its own. */
-export interface Line { key: string; words?: Record<string, string> }
-
-export interface EarlySetup {
-  /** Fewest and most pictures (or pieces) on screen. */
-  countRange?: [number, number];
-  mode?: string;
-  /** A practice lesson mixes several. */
-  modes?: string[];
-  practice?: boolean;
-  /** Smallest and largest number a counting question may use. */
-  numbers?: [number, number];
-}
-
-const range = (setup: EarlySetup, least = 2): [number, number] => {
-  const [a, b] = setup.countRange ?? [least, 4];
-  const low = Math.min(4, Math.max(least, Math.round(a)));
-  return [low, Math.min(4, Math.max(low, Math.round(b)))];
-};
-
-let made = 0;
-const nextId = (kind: string) => `${kind}-${(made += 1)}`;
-
-const pickThing = (mix: Mixer, key: string, from: readonly Thing[]): Thing => {
-  const liked = preferInterests(info.filter((t) => from.includes(t.id)), (t) => t.interests, { random: mix.random, skillId: "prek-math" });
-  return mix.pick(key, liked.map((t) => t.id));
-};
-const except = <T>(all: readonly T[], one: T): T[] => all.filter((x) => x !== one);
-const thingLine = (key: string, thing: Thing): Line => ({ key, words: { thing: `things.${thing}` } });
-
-/** What a choice is, for the learning log: the label and its words, so "big dog" is not "small dog". */
-const givenAs = (label: Line): string => [label.key, ...Object.values(label.words ?? {})].join(" ");
-/** True once a round is under way or going well: time for closer pairs. */
-const closer = (index: number, pace: Pace) => pace > 0 || (pace === 0 && index > 2);
-
 /* ---------- tap ---------- */
 
-export interface Choice { id: string; label: Line; given: string; art: Art; right: boolean }
-export interface TapQuestion extends RoundQuestion {
-  line: Line;
-  /** The picture to match, above the choices. */
-  model?: { label: Line; art: Art };
-  choices: Choice[];
-}
-
-type TapDraft = Pick<TapQuestion, "line" | "model"> & { right: Tapped[]; others: Tapped[] };
-type Tapped = Pick<Choice, "label" | "art">;
-
-const thing = (id: Pic): Tapped => ({ label: { key: `things.${id}` }, art: { kind: "thing", thing: id } });
-const tile = (shape: Shape, paint: Paint): Tapped => ({ label: { key: "tile", words: { colour: `colours.${paint}`, shape: `shapeNames.${shape}` } }, art: { kind: "tile", shape, paint } });
-
-const digit = (n: number): Tapped => ({ label: { key: `count.${n}` }, art: { kind: "number", n } });
-const upTo = (lo: number, hi: number) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
-/** A number to ask about: the small ones first, all of them as the round goes on. */
-const askNumber = (mix: Mixer, [lo, hi]: [number, number], index: number, pace: Pace) => mix.pick("ask-number", upTo(lo, growing([Math.min(hi, lo + 2), hi], index, pace)));
+const ALL_THINGS: readonly Thing[] = THINGS.map((t) => t.id);
 
 /** Every way of asking "tap the right one". `count` is how many pictures there will be. */
 const TAPS = {
   /** The one that matches the big picture. */
   same(mix, count, pace) {
-    const target = pickThing(mix, "same", info.map((t) => t.id));
-    const kind = info.find((t) => t.id === target)!.kind;
-    const others = mix.shuffle(info.filter((t) => t.id !== target));
+    const target = pickThing(mix, "same", ALL_THINGS);
+    const kind = THINGS.find((t) => t.id === target)!.kind;
+    const others = mix.shuffle(THINGS.filter((t) => t.id !== target));
     const alike = others.filter((t) => t.kind === kind);
     const unlike = others.filter((t) => t.kind !== kind);
     // Easier: things of another kind. Harder: a cat among dogs and birds.
@@ -158,15 +32,15 @@ const TAPS = {
   },
   /** All the same but one. */
   different(mix, count) {
-    const odd = pickThing(mix, "different", info.map((t) => t.id));
-    const rest = mix.pick("rest", except(info.map((t) => t.id), odd));
+    const odd = pickThing(mix, "different", ALL_THINGS);
+    const rest = mix.pick("rest", except(ALL_THINGS, odd));
     return { line: { key: "different" }, right: [thing(odd)], others: Array.from({ length: count - 1 }, () => thing(rest)) };
   },
   /** Every dog, not only the first one. */
   every(mix, count) {
     const target = pickThing(mix, "every", EVERY_THINGS);
     const many = count > 3 ? 2 + Math.floor(mix.random() * 2) : 2;
-    return { line: thingLine("every", target), right: Array.from({ length: many }, () => thing(target)), others: mix.shuffle(except(info.map((t) => t.id), target)).slice(0, count - many).map(thing) };
+    return { line: thingLine("every", target), right: Array.from({ length: many }, () => thing(target)), others: mix.shuffle(except(ALL_THINGS, target)).slice(0, count - many).map(thing) };
   },
   /** The same colour on another shape. */
   "same-colour"(mix, count) {
@@ -257,18 +131,13 @@ const TAPS = {
   },
   "where-table": (mix, count) => where(mix, count, ["table-on", "table-under", "table-next"]),
   where: (mix, count) => where(mix, count, SPOTS),
+  ...MORE_TAPS,
 } satisfies Record<string, (mix: Mixer, count: number, pace: Pace, index: number, numbers: [number, number]) => TapDraft>;
 export type TapMode = keyof typeof TAPS;
 /** `different` needs two the same before one can be different; `every` needs something to leave out. */
-const LEAST: Partial<Record<TapMode, number>> = { different: 3, every: 3, story: 3 };
+const LEAST: Partial<Record<TapMode, number>> = { different: 3, every: 3, story: 3, ...MORE_LEAST };
 /** Kinds of question with fewer pictures to choose from. */
-const MOST: Partial<Record<TapMode, number>> = { "where-table": 3, size: 3, length: 3, height: 3, more: 2, "how-many": 3, "one-more": 3, "pattern-size": 2, story: 3 };
-
-export const SPOTS = ["table-on", "table-under", "table-next", "box-in", "box-next"] as const;
-export type Spot = (typeof SPOTS)[number];
-
-const plate = (food: PlateFood, count: number, turn: number): Tapped =>
-  ({ label: { key: "plate", words: { count: `numbers.${count}`, things: `many.${food}` } }, art: { kind: "plate", food, count, turn } });
+const MOST: Partial<Record<TapMode, number>> = { "where-table": 3, size: 3, length: 3, height: 3, more: 2, "how-many": 3, "one-more": 3, "pattern-size": 2, story: 3, ...MORE_MOST };
 
 const colourTiles = (mix: Mixer) => { const shape = mix.pick("pattern-of", SHAPES); return mix.shuffle(PAINTS).map((p) => tile(shape, p)); };
 const shapeTiles = (mix: Mixer) => { const paint = mix.pick("pattern-in", PAINTS); return mix.shuffle(SHAPES).map((s) => tile(s, paint)); };
@@ -288,40 +157,22 @@ function pattern(mix: Mixer, count: number, from: Tapped[], beat: string): TapDr
   };
 }
 
-/** One big among small ones, or one small among big ones. */
-function compare(by: Compared, mix: Mixer, count: number, near: boolean): TapDraft {
-  const thing = mix.pick<SizedThing>(by, COMPARED[by]);
-  const ask = mix.pick(`${by}-ask`, ["big", "small"] as const);
-  const other = ask === "big" ? "small" : "big";
-  const one = (word: "big" | "small", size: Size): Tapped => ({ label: { key: `${by}.${word}Name`, words: { thing: `things.${thing}` } }, art: { kind: "sized", by, thing, size } });
-  return {
-    line: { key: `${by}.${ask}`, words: { thing: `things.${thing}` } },
-    right: [one(ask, ask)], others: Array.from({ length: count - 1 }, () => one(other, near ? "middle" : other)),
-  };
-}
-
-function where(mix: Mixer, count: number, spots: readonly Spot[]): TapDraft {
-  const subject = mix.pick("seek", SEEK_THINGS, 1);
-  const spot = mix.pick("spot", spots);
-  const one = (s: Spot): Tapped => ({ label: { key: `where.${s}`, words: { thing: `things.${subject}` } }, art: { kind: "scene", spot: s, thing: subject } });
-  return { line: one(spot).label, right: [one(spot)], others: mix.shuffle(except(spots, spot)).slice(0, count - 1).map(one) };
-}
-
 export function tapQuestion(setup: EarlySetup, index: number, pace: Pace = 0, mix: Mixer = mixers.tap): TapQuestion {
   const asked = modeAt(setup, index, "same");
   const mode: TapMode = asked in TAPS ? asked as TapMode : "same";
   const count = Math.min(MOST[mode] ?? 4, growing(range(setup, LEAST[mode]), index, pace));
-  const { line, model, right, others }: TapDraft = TAPS[mode](mix, count, pace, index, setup.numbers ?? [1, 5]);
-  const choices = mix.shuffle([...right.map((c) => ({ ...c, right: true })), ...others.map((c) => ({ ...c, right: false }))])
+  const { line, model, inOrder, right, others }: TapDraft = TAPS[mode](mix, count, pace, index, setup.numbers ?? [1, 5]);
+  const all = [...right.map((c) => ({ ...c, right: true })), ...others.map((c) => ({ ...c, right: false }))];
+  const choices = (inOrder ? mix.shuffle(all).sort((a, b) => inOrder.indexOf(a.label.key) - inOrder.indexOf(b.label.key)) : mix.shuffle(all))
     .map((c, i) => ({ ...c, given: givenAs(c.label), id: `choice-${i}` }));
-  return { id: nextId(mode), taskKind: `tap_${mode}`, expected: right.map((c) => givenAs(c.label)).join(","), itemCount: choices.length, line, model, choices };
+  return { id: nextId(mode), taskKind: `tap_${mode}`, expected: right.map((c) => givenAs(c.label)).join(","), itemCount: choices.length, line, model, inOrder: Boolean(inOrder), choices };
 }
 
 /* ---------- sort ---------- */
 
 /** `landed`: how big it is once in its box, when that is not the usual small copy. */
 export interface Piece { art: Art; label: Line; bin: string; size: number; landed?: number }
-export interface Bin { id: string; label: Line; look: { kind: "hole"; shape: Shape } | { kind: "colour"; paint: Paint } | { kind: "thing"; thing: Thing } | { kind: "box"; size: "big" | "small"; paint: Paint } | { kind: "pair"; things: readonly [Pic, Pic] } | { kind: "sky"; time: keyof typeof TIMES } | { kind: "shadow"; thing: Thing; px: number } }
+export interface Bin { id: string; label: Line; look: { kind: "hole"; shape: Shape } | { kind: "colour"; paint: Paint } | { kind: "thing"; thing: Thing } | { kind: "box"; size: "big" | "small"; paint: Paint } | { kind: "pair"; things: readonly [Art, Art] } | { kind: "stack"; n: number } | { kind: "sky"; time: keyof typeof TIMES } | { kind: "shadow"; thing: Thing; px: number } }
 export interface SortQuestion extends RoundQuestion { line: Line; bins: Bin[]; pieces: Piece[] }
 
 const someSize = (mix: Mixer) => 88 + Math.floor(mix.random() * 4) * 12;
@@ -340,7 +191,7 @@ const SORTS = {
     };
   },
   pairs(mix) {
-    const [a, b] = [pickThing(mix, "pairs", info.map((t) => t.id)), pickThing(mix, "pairs", info.map((t) => t.id))];
+    const [a, b] = [pickThing(mix, "pairs", ALL_THINGS), pickThing(mix, "pairs", ALL_THINGS)];
     return {
       line: { key: "sort.pairs" },
       bins: mix.shuffle([a, b]).map((id) => ({ id, label: { key: `things.${id}` }, look: { kind: "thing", thing: id } })),
@@ -351,7 +202,7 @@ const SORTS = {
     const kinds = mix.shuffle(["animal", "food"] as const);
     return {
       line: { key: "sort.kinds" },
-      bins: kinds.map((kind) => ({ id: kind, label: { key: `kinds.${kind}` }, look: { kind: "pair", things: [KINDS[kind][0], KINDS[kind][1]] } })),
+      bins: kinds.map((kind) => ({ id: kind, label: { key: `kinds.${kind}` }, look: { kind: "pair", things: [thing(KINDS[kind][0]).art, thing(KINDS[kind][1]).art] } })),
       piece: (bin) => pictured(bin, mix.pick<Pic>(`sort-${bin}`, KINDS[bin as Kind], 2)),
     };
   },
@@ -383,6 +234,25 @@ const SORTS = {
       line: { key: up ? "sort.up" : "sort.down" },
       bins: (up ? SIZES : [...SIZES].reverse()).map((size) => ({ id: size, label: { key: `sizes.${size}` }, look: { kind: "shadow", thing, px: px[size] } })),
       piece: (bin) => ({ bin, size: px[bin as Size], landed: px[bin as Size], label: { key: `sizes.${bin}` }, art: { kind: "thing", thing } }),
+    };
+  },
+  /** Three numbers in a row, each over a stack of that many cubes. */
+  numbers(mix) {
+    const first = mix.pick("numbers", [1, 2, 3]);
+    return {
+      once: true,
+      line: { key: "sort.numbers" },
+      bins: [0, 1, 2].map((i) => ({ id: String(first + i), label: { key: `count.${first + i}` }, look: { kind: "stack", n: first + i } })),
+      piece: (bin) => ({ bin, size: 100, landed: 46, label: { key: `count.${bin}` }, art: { kind: "number", n: Number(bin) } }),
+    };
+  },
+  /** A shape on paper, or one you can hold. */
+  flat(mix) {
+    const paper = (shape: Shape): Art => ({ kind: "picture", name: `paper-${shape}` });
+    return {
+      line: { key: "sort.flat" },
+      bins: mix.shuffle(["flat", "solid"] as const).map((id) => ({ id, label: { key: `flatness.${id}` }, look: { kind: "pair", things: id === "flat" ? [paper("circle"), paper("square")] : [solid("sphere", "purple"), solid("cube", "purple")] } })),
+      piece: (bin) => ({ bin, size: 104, label: { key: `flatness.${bin}` }, art: bin === "flat" ? paper(mix.pick("flat", SHAPES)) : solid(mix.pick<Solid>("solid", ["sphere", "cube", "cylinder", "cone"]), mix.pick("solid-paint", PAINTS)) }),
     };
   },
 } satisfies Record<string, (mix: Mixer) => SortDraft>;

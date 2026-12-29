@@ -17,18 +17,18 @@ The owner asked (2026-12-29) for Koda to cover every topic in IXL's Pre-K math a
 | Circle, square, triangle, rectangle; shapes in real things | Colours and shapes |
 | Long and short, tall and short | Compare |
 
-**To build: Math for Little Ones, part 2 (23 lessons + 6 practices)**
+**Built 2026-12-29: Math for Little Ones, part 2 (26 lessons + 6 practices, lessons 48 to 79)**
 
 | Unit | Lessons |
 |---|---|
-| More numbers | what number comes next; numbers in order; first, second, third; bigger or smaller number; numbers and counting 11 to 20; is there one for everyone? |
+| More numbers | what number comes next; numbers in order; first, second, third; bigger or smaller number; dots to 10; count to 20; hear numbers to 20; one for each friend |
 | More places | above and below; in front and behind; left, middle and right |
 | More shapes | count the sides and corners; ball, box, can and cone; flat or solid; solid shapes in real things |
 | More sizes | wide and narrow; heavy and light (a seesaw shows it); holds more, holds less |
 | Put together, take away | together to 5; together to 10; take away to 5; take away to 10; little number stories |
-| Money | know the notes and coins; which one is that? (riel, and US coins for children who use dollars) |
+| Money | riel notes; US coins; count one-cent coins |
 
-Sums with + and = stay in Addition and Subtraction, which a child of 5 can already open.
+The sum (2 + 1 = 3) shows only after the child has the answer. Written sums stay in Addition and Subtraction.
 
 ## Language (English only for now)
 

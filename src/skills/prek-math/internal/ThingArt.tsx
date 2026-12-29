@@ -1,5 +1,7 @@
 import React from "react";
-import { ALIKE, type Art, type Bin, type Paint, type Pic, type Shape, type Spot, type Thing } from "./questions";
+import { motion } from "motion/react";
+import { SPRING } from "../../kit";
+import { ALIKE, type Art, type Bin, type Paint, type Pic, type Shape, type Spot } from "./questions";
 
 /*
  * 3D models rendered once to small pictures (`scripts/prek-pictures`), so a
@@ -30,6 +32,9 @@ export const FurnitureArt: React.FC<{ name: "table" | "shelf" | "plate"; classNa
 /** The box a sorted piece goes into: a hole of its shape, its colour, or the thing itself. */
 export const BinArt: React.FC<{ look: Bin["look"] }> = ({ look }) => {
   if (look.kind === "box") return <Img name={`bin-${look.paint}`} className={`absolute inset-x-0 bottom-0 mx-auto ${look.size === "big" ? "w-full" : "w-[58%]"}`} />;
+  if (look.kind === "stack") return (
+    <span className="absolute inset-0 rounded-3xl border-4 border-line bg-surface"><Img name={`stack-${look.n}`} className="absolute inset-x-0 bottom-[4%] mx-auto h-[66%]" /></span>
+  );
   if (look.kind === "shadow") return (
     <span className="absolute inset-0 grid place-items-center rounded-3xl border-4 border-line bg-surface">
       <Img name={look.thing} className="opacity-20 brightness-0 dark:invert" style={{ width: look.px, height: look.px }} />
@@ -37,7 +42,7 @@ export const BinArt: React.FC<{ look: Bin["look"] }> = ({ look }) => {
   );
   if (look.kind === "pair") return (
     <span className="absolute inset-0 rounded-3xl border-4 border-line bg-surface">
-      <span className="absolute inset-x-1 top-[8%] flex h-[50%] justify-center">{look.things.map((id) => <Img key={id} name={id} className="w-1/2 object-contain" />)}</span>
+      <span className="absolute inset-x-1 top-[8%] flex h-[50%] justify-center">{look.things.map((art, i) => <span key={i} className="h-full w-1/2"><AnyArt art={art} size="100%" /></span>)}</span>
     </span>
   );
   if (look.kind === "sky") return (
@@ -53,25 +58,31 @@ export const BinArt: React.FC<{ look: Bin["look"] }> = ({ look }) => {
 };
 
 /** Where the thing is in each little scene, in percent of a square. */
-const SCENES: Record<Spot, { set: "table" | "box"; left: number; bottom: number }> = {
+const SCENES: Record<Spot, { set: "table" | "box" | "cloud" | "gift"; left: number; bottom: number; hidden?: boolean }> = {
   "table-on": { set: "table", left: 20, bottom: 42.5 },
   "table-under": { set: "table", left: 20, bottom: 8 },
   "table-next": { set: "table", left: 69, bottom: 8 },
   "box-in": { set: "box", left: 17, bottom: 14 },
   "box-next": { set: "box", left: 67, bottom: 8 },
+  "cloud-above": { set: "cloud", left: 34, bottom: 65 },
+  "cloud-below": { set: "cloud", left: 34, bottom: 3 },
+  "gift-front": { set: "gift", left: 46, bottom: 4 },
+  "gift-behind": { set: "gift", left: 32, bottom: 55, hidden: true },
 };
 /** Its size: big enough to name, small enough to fit under the table. */
 const IN_SCENE = 31;
 
-const SceneArt: React.FC<{ spot: Spot; thing: Thing }> = ({ spot, thing }) => {
-  const { set, left, bottom } = SCENES[spot];
+const SceneArt: React.FC<{ spot: Spot; thing: Pic }> = ({ spot, thing }) => {
+  const { set, left, bottom, hidden } = SCENES[spot];
   const inside = { left: `${left}%`, bottom: `${bottom}%`, width: `${IN_SCENE}%`, height: `${IN_SCENE}%` };
   const box = { left: "2%", bottom: "8%", width: "63%", height: "34%" };
   return (
-    <span className="relative block h-full w-full -translate-y-[9%]" data-scene={spot}>
+    <span className={`relative block h-full w-full ${set === "table" || set === "box" ? "-translate-y-[9%]" : ""}`} data-scene={spot}>
       {set === "table"
         ? <Img name="table" className="absolute" style={{ left: "2%", bottom: "6%", width: "67%" }} />
-        : <Img name="box-back" className="absolute" style={box} />}
+        : set === "box" ? <Img name="box-back" className="absolute" style={box} />
+          : set === "cloud" ? <Img name="cloud" className="absolute" style={{ left: "17%", bottom: "16%", width: "66%" }} /> : null}
+      {set === "gift" && <Img name="gift" className="absolute" style={{ left: "19%", bottom: "10%", width: "62%", zIndex: hidden ? 1 : 0 }} />}
       <Img name={thing} className="absolute object-contain object-bottom" style={inside} />
       {set === "box" && <Img name="box-front" className="absolute" style={{ ...box, zIndex: 1 }} />}
     </span>
@@ -87,7 +98,7 @@ export const ShapeArt: React.FC<{ shape: Shape; paint: Paint; size: number | str
 const SCALE = { small: "42%", middle: "68%", big: "100%" } as const;
 const SizedArt: React.FC<{ art: Extract<Art, { kind: "sized" }>; size: number | string }> = ({ art, size }) => (
   <span className="grid place-items-center" style={{ width: size, height: size }} data-size={art.size}>
-    {art.by === "size"
+    {art.by === "size" || art.by === "holds"
       ? <Img name={art.thing} className="object-contain" style={{ width: SCALE[art.size], height: SCALE[art.size] }} />
       : <Img name={`${art.thing}-${art.size}`} className="h-full w-full object-contain" />}
   </span>
@@ -106,7 +117,44 @@ const PlateArt: React.FC<{ art: Extract<Art, { kind: "plate" }> }> = ({ art: { f
 );
 
 /** Pictures that need the whole width of the board. */
-export const isWide = (art: Art): boolean => art.kind === "group" || art.kind === "row";
+const WIDE: ReadonlySet<Art["kind"]> = new Set(["group", "row", "trays", "friends", "seesaw", "sum"]);
+export const isWide = (art: Art): boolean => WIDE.has(art.kind);
+
+/** Ten places, some with a counter in them. */
+const Tray: React.FC<{ n: number; className?: string }> = ({ n, className = "" }) => (
+  <span className={`relative block aspect-[480/210] ${className}`} data-count={n}>
+    <Img name="tray" className="absolute inset-0 h-full w-full" />
+    <span className="absolute inset-x-[4.5%] inset-y-[8%] grid grid-cols-5 grid-rows-2">
+      {Array.from({ length: n }, (_, i) => <span key={i} className="grid min-h-0 place-items-center"><Img name="counter" className="w-[64%]" /></span>)}
+    </span>
+  </span>
+);
+
+/** One group of a sum, in lines of up to three. The ones that go fade where they stood, so they can still be counted. */
+const Some: React.FC<{ name: Pic; count: number; from?: number; gone?: number; size: number }> = ({ name, count, from = 0, gone = 0, size }) => (
+  <span className="flex flex-wrap content-center justify-center gap-1" data-count={count}>
+    {Array.from({ length: count }, (_, i) => (
+      <motion.span key={i} initial={from ? { x: from, opacity: 0 } : false} animate={i >= count - gone ? { opacity: 0.22, y: -6, scale: 0.9 } : { x: 0, opacity: 1 }} transition={{ ...SPRING.settle, delay: 0.5 + i * 0.12 }}>
+        <ThingArt id={name} size={size} />
+      </motion.span>
+    ))}
+  </span>
+);
+
+const SumArt: React.FC<{ art: Extract<Art, { kind: "sum" }>; done: boolean }> = ({ art: { thing, start, change }, done }) => {
+  const most = Math.max(start, change);
+  const size = most > 6 ? 34 : most > 3 ? 40 : 50;
+  return (
+    <span className="block w-full">
+      <span className="flex min-h-24 items-stretch justify-center gap-2">
+        <span className="flex flex-1 justify-center rounded-2xl bg-surface p-1.5"><Some name={thing} count={start} gone={Math.max(0, -change)} size={size} /></span>
+        {change > 0 && <span className="flex flex-1 justify-center rounded-2xl bg-surface p-1.5"><Some name={thing} count={change} from={60} size={size} /></span>}
+      </span>
+      {/* How grown-ups write it, once the child has worked it out. */}
+      <span className="mt-1 block h-8 text-center text-2xl font-black text-ink">{done ? `${start} ${change > 0 ? "+" : "−"} ${Math.abs(change)} = ${start + change}` : ""}</span>
+    </span>
+  );
+};
 
 /** Things to count in lines of five, or a pattern whose last place fills with the answer. */
 export const WideArt: React.FC<{ art: Art; answer?: Art }> = ({ art, answer }) => {
@@ -115,6 +163,26 @@ export const WideArt: React.FC<{ art: Art; answer?: Art }> = ({ art, answer }) =
       {Array.from({ length: art.count }, (_, i) => <span key={i} className="grid w-1/5 place-items-center"><Img name={art.food} className="w-[82%]" /></span>)}
     </span>
   );
+  if (art.kind === "trays") return (
+    <span className="flex w-full flex-col items-center gap-1.5">
+      <Tray n={Math.min(10, art.n)} className={art.n > 10 ? "w-[72%]" : "w-[82%]"} />
+      {art.n > 10 && <Tray n={art.n - 10} className="w-[72%]" />}
+    </span>
+  );
+  if (art.kind === "friends") return (
+    <span className="flex w-full items-end justify-center gap-1">
+      {art.door && <Img name="door" className="w-[17%] self-end" />}
+      {art.items.map((id) => <Img key={id} name={id} className={`min-w-0 ${art.door ? "w-[15%]" : "w-[21%]"}`} />)}
+    </span>
+  );
+  if (art.kind === "seesaw") return (
+    <span className="relative block aspect-[560/300] w-full">
+      <Img name="seesaw" className="absolute inset-x-0 bottom-0 w-full" />
+      <Img name={art.down} className="absolute bottom-[24%] left-[2%] h-[46%] w-[28%] object-contain object-bottom" />
+      <Img name={art.up} className="absolute bottom-[54%] right-[3%] h-[42%] w-[24%] object-contain object-bottom" />
+    </span>
+  );
+  if (art.kind === "sum") return <SumArt art={art} done={Boolean(answer)} />;
   if (art.kind !== "row") return null;
   return (
     <span className="flex w-full items-center justify-center gap-1">
@@ -130,6 +198,10 @@ export const AnyArt: React.FC<{ art: Art; size: number | string }> = ({ art, siz
   if (art.kind === "thing") return <ThingArt id={art.thing} size={size} />;
   if (art.kind === "alike") return <Img name={ALIKE[art.shape]} className="block object-contain" style={{ width: size, height: size }} />;
   if (art.kind === "sized") return <SizedArt art={art} size={size} />;
+  if (art.kind === "picture") return <Img name={art.name} className="block object-contain" style={{ width: size, height: size }} />;
+  if (art.kind === "dots") return (
+    <span className="flex flex-col items-center justify-center gap-[6%]" style={{ width: size, height: size }}><Img name={`number-${art.n}`} className="h-[50%] min-h-0" /><Tray n={art.n} className="w-full" /></span>
+  );
   if (art.kind === "number") return <Img name={`number-${art.n}`} className="block object-contain" style={{ width: size, height: size }} />;
   if (isWide(art)) return <WideArt art={art} />;
   if (art.kind === "plate") return <PlateArt art={art} />;
