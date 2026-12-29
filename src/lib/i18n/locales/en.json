@@ -7636,6 +7636,7 @@
       },
       "open": "Open",
       "allSkills": "All skills",
+      "englishOnly": "English only",
       "totalMissing": "Lines with no voice",
       "totalDrafts": "Drafts to review",
       "totalApproved": "Approved",

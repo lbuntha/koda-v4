@@ -35,6 +35,7 @@ import { POLL_MS } from './VoiceJobPanel';
 interface Row {
   id: string;
   name: string;
+  englishOnly?: boolean;
   lines: number;
   missing: number;
   draft: number;
@@ -131,12 +132,20 @@ export function VoiceOverview({
   const rows = useMemo<Row[]>(() => {
     if (!sources || !summary) return [];
     const names = new Map(SKILLS.map((s) => [s.manifest.id, s.manifest.name]));
-    // A skill that teaches English is listed under English only.
-    const spoken = sources.filter(
-      (s) => skillLanguage(s.manifest.id, lang) === lang,
-    );
-    return spoken.map((source) => {
+    return sources.map((source) => {
       const id = source.manifest.id;
+      // A skill that teaches English has nothing to record in another language.
+      if (skillLanguage(id, lang) !== lang)
+        return {
+          id,
+          name: names.get(id) ?? id,
+          englishOnly: true,
+          lines: 0,
+          missing: 0,
+          draft: 0,
+          approved: 0,
+          job: null,
+        };
       const saved = summary.skills[id];
       const lines = studioLines(
         source,
@@ -179,6 +188,11 @@ export function VoiceOverview({
           className="cursor-pointer text-left font-bold text-ink hover:text-indigo-600 dark:hover:text-indigo-300"
         >
           {r.name}
+          {r.englishOnly && (
+            <span className="block text-xs font-normal text-muted">
+              {t('voiceStudio.overview.englishOnly')}
+            </span>
+          )}
         </button>
       ),
     },
@@ -188,7 +202,7 @@ export function VoiceOverview({
       numeric: true,
       align: 'right',
       sortValue: (r) => r.lines,
-      render: (r) => r.lines,
+      render: (r) => r.lines || '—',
     },
     {
       key: 'missing',
@@ -224,7 +238,7 @@ export function VoiceOverview({
       key: 'done',
       header: t('voiceStudio.overview.done'),
       sortValue: (r) => (r.lines ? r.approved / r.lines : 1),
-      render: (r) => (
+      render: (r) => r.englishOnly ? '—' : (
         <div className="min-w-28">
           <UIProgressBar
             value={r.approved}
