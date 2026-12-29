@@ -378,7 +378,7 @@
   display: flex;
   justify-content: center;
   align-items: end;
-  --size: clamp(51px, 9dvh, 89px);
+  --size: clamp(58px, 11dvh, 104px);
 }
 .ks-cargo,
 .ks-cover,
@@ -389,10 +389,12 @@
   justify-content: center;
 }
 .ks-cargo {
-  bottom: 25%;
-  --size: clamp(32px, 6dvh, 50px);
+  z-index: 1;
+  bottom: calc(clamp(58px, 11dvh, 104px) * 0.44);
+  --size: clamp(28px, 5dvh, 46px);
 }
 .ks-cover {
+  z-index: 2;
   bottom: 44%;
   --size: clamp(85px, 15dvh, 137px);
   transform: scaleY(0.43);

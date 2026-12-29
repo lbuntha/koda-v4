@@ -15,7 +15,7 @@ Updated 29 December 2026. 157 of 219 teaching lessons and 26 of 36 practices are
 | Math | 63 of 63 | 10 of 10 | **Built.** On the live site as a draft (v0.3.0) |
 | Social Studies | 47 of 47 | 8 of 8 | **Built and reviewed.** Draft (v0.1.0), pushed for release in 4ad7b50a |
 | English Language Arts | 0 of 62 | 0 of 10 | **Next**, starting with Build a word |
-| Science | 47 of 47 | 8 of 8 | **Built locally.** Draft (v0.1.0) |
+| Science | 47 of 47 | 8 of 8 | **Built and reviewed.** Draft (v0.1.0) |
 
 Kindergarten is its own grade on the live site, between Pre-K and Grade 1.
 
@@ -210,9 +210,9 @@ Use world-wide examples with Cambodia among them. Show holidays and beliefs as t
 | 3 | Math M8–M10: shapes, patterns and graphs, everyday math | Built, live as a draft, 29 December 2026 |
 | – | Kindergarten as its own grade, between Pre-K and Grade 1 | Live, 29 December 2026 |
 | 4 | English E1–E5, starting with the Build a word board | Next |
-| 5 | Science S1–S4, starting with the rain test | Built locally |
+| 5 | Science S1–S4, starting with the rain test | Built and reviewed |
 | 6 | Social Studies C1–C4, starting with the picture map | Built and reviewed, 29 December 2026 |
-| 7 | The remaining English, Science and Social Studies units | Social Studies C5–C8 built and reviewed. Science S5–S8 built locally. English to do. |
+| 7 | The remaining English, Science and Social Studies units | Social Studies C5–C8 built and reviewed. Science S5–S8 built and reviewed. English to do. |
 
 After every step: the owner tries it with a child and then publishes. All the voices are recorded together later; new lessons use the device's default voice until then. Fix what was unclear before starting the next step.
 

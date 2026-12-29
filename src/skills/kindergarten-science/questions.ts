@@ -47,8 +47,6 @@ export interface Params extends Settings {
   question?: Settings;
 }
 const names: Record<string, string> = {
-  'paper-square': 'Paper',
-  'paper-rectangle': 'Paper',
   'tree-small': 'Small tree',
   'tree-middle': 'Tree',
   'tree-big': 'Tall tree',

@@ -84,7 +84,7 @@ line,status
 "Rain umbrella",to record
 "Net",to record
 "Plastic sheet",to record
-"Vinyl cover",to record
+"Rubber sheet",to record
 "Plastic cover",to record
 "Thin towel",to record
 "Paper towel",to record
@@ -135,16 +135,16 @@ line,status
 "The ice stayed frozen.",to record
 "What happens to ice left in a warm bowl?",to record
 "Make a guess. What happens to ice left in a warm bowl?",to record
-"What happens to a bowl of ice kept below freezing?",to record
-"Make a guess. What happens to a bowl of ice kept below freezing?",to record
+"What happens to a bowl of ice kept very cold?",to record
+"Make a guess. What happens to a bowl of ice kept very cold?",to record
 "What happens to ice in warm water?",to record
 "Make a guess. What happens to ice in warm water?",to record
-"What happens to a cup of ice kept below freezing?",to record
-"Make a guess. What happens to a cup of ice kept below freezing?",to record
+"What happens to a cup of ice kept very cold?",to record
+"Make a guess. What happens to a cup of ice kept very cold?",to record
 "What happens to ice left on a warm plate?",to record
 "Make a guess. What happens to ice left on a warm plate?",to record
-"What happens to a plate of ice kept below freezing?",to record
-"Make a guess. What happens to a plate of ice kept below freezing?",to record
+"What happens to a plate of ice kept very cold?",to record
+"Make a guess. What happens to a plate of ice kept very cold?",to record
 "Which toy went faster in the same time?",to record
 "Car",to record
 "Which toy went slower in the same time?",to record
@@ -295,26 +295,26 @@ line,status
 "It stayed still.",to record
 "What happens to a bell when it rings?",to record
 "Make a guess. What happens to a bell when it rings?",to record
-"What happens to a silent bell at rest?",to record
-"Make a guess. What happens to a silent bell at rest?",to record
+"What does a bell do when nobody rings it?",to record
+"Make a guess. What does a bell do when nobody rings it?",to record
 "What happens to a bell when you tap it?",to record
 "Make a guess. What happens to a bell when you tap it?",to record
-"What does a silent speaker at rest do?",to record
-"Make a guess. What does a silent speaker at rest do?",to record
-"What does a speaker cone do as it plays?",to record
-"Make a guess. What does a speaker cone do as it plays?",to record
+"What does a speaker do when the music is off?",to record
+"Make a guess. What does a speaker do when the music is off?",to record
+"What does a speaker do when music plays?",to record
+"Make a guess. What does a speaker do when music plays?",to record
 "What does the drum skin do when you beat it?",to record
 "Make a guess. What does the drum skin do when you beat it?",to record
 "Which signal can a nearby friend behind a tree hear?",to record
 "Tall tree",to record
 "Ring a bell",to record
 "Flash a light",to record
-"A friend across the lake can see but cannot hear you.",to record
+"A friend across the lake can see you but cannot hear you.",to record
 "Send a signal through a closed wooden door.",to record
-"A friend can see you through a soundproof window.",to record
+"A friend can see you through the window but cannot hear you.",to record
 "Which signal can a friend hear with eyes closed?",to record
 "Bed",to record
-"Which signal can a friend see over loud drums?",to record
+"The drums are very loud. Which signal can a friend see?",to record
 "Drum",to record
 "Which signal can reach a friend looking away?",to record
 "Which signal can a friend see from a faraway school?",to record
@@ -347,17 +347,17 @@ line,status
 "Now the plant has light and water.",to record
 "The plant still needs water.",to record
 "Sunlight",to record
-"What does a watered seedling in a dark box need?",to record
-"Make a guess. What does a watered seedling in a dark box need?",to record
+"This little plant has water but sits in a dark box. What does it need?",to record
+"Make a guess. This little plant has water but sits in a dark box. What does it need?",to record
 "The plant still needs sunlight.",to record
 "What does a tree in dry soil need after weeks without rain?",to record
 "Make a guess. What does a tree in dry soil need after weeks without rain?",to record
-"What does a watered flower in a dark room need?",to record
-"Make a guess. What does a watered flower in a dark room need?",to record
-"What does a seedling with light but dry soil need?",to record
-"Make a guess. What does a seedling with light but dry soil need?",to record
-"What does a watered tree kept in darkness need?",to record
-"Make a guess. What does a watered tree kept in darkness need?",to record
+"This flower has water but the room is dark. What does it need?",to record
+"Make a guess. This flower has water but the room is dark. What does it need?",to record
+"This little plant has light but its soil is dry. What does it need?",to record
+"Make a guess. This little plant has light but its soil is dry. What does it need?",to record
+"This tree has water but it is always dark. What does it need?",to record
+"Make a guess. This tree has water but it is always dark. What does it need?",to record
 "What does a sunny garden need after weeks without rain?",to record
 "Make a guess. What does a sunny garden need after weeks without rain?",to record
 "Which part takes up water from soil?",to record
@@ -365,7 +365,7 @@ line,status
 "Stem",to record
 "Which part connects the roots to a flower?",to record
 "Which part is broad and catches sunlight?",to record
-"Which part anchors the plant?",to record
+"Which part holds the plant in the soil?",to record
 "Flower",to record
 "Which part carries water from roots to leaves?",to record
 "Where might a bee find nectar?",to record
@@ -443,13 +443,13 @@ line,status
 "Which animal can build a nest high in a tree?",to record
 "What can ants dig in the soil?",to record
 "Tunnels",to record
-"Which animal can dig a burrow for its kits?",to record
+"Which animal can dig a home under the ground?",to record
 "What might a bird add to a tree for its eggs?",to record
 "Which can trickle down a hill as a liquid?",to record
 "Which hard piece could be a pebble?",to record
 "Where can a garden seed put down roots?",to record
 "What fills a river after rain?",to record
-"What makes a hard cliff?",to record
+"What is a hard cliff made of?",to record
 "What can a gardener dig into?",to record
 "Which can you pour into a glass to drink?",to record
 "How fast does water drain through loose sand?",to record
@@ -470,8 +470,8 @@ line,status
 "Make a guess. How fast does water drain through tightly packed clay soil?",to record
 "How fast does water drain through loose sandy soil?",to record
 "Make a guess. How fast does water drain through loose sandy soil?",to record
-"How fast does water drain past a solid clay layer?",to record
-"Make a guess. How fast does water drain past a solid clay layer?",to record
+"How fast does water drain when hard clay is underneath?",to record
+"Make a guess. How fast does water drain when hard clay is underneath?",to record
 "Where does wood for a chair come from?",to record
 "What could we cut to make a wooden table?",to record
 "Log",to record
@@ -523,14 +523,14 @@ line,status
 "Which weather gives a clear bright day?",to record
 "Which weather fills puddles with falling drops?",to record
 "Which sky shows only clouds?",to record
-"Record a rainy morning.",to record
-"Record a sunny afternoon.",to record
-"Record a cloudy morning.",to record
-"Record a snowy day.",to record
-"Record a storm with lightning.",to record
-"Record a sunny morning.",to record
-"Record a rainy afternoon.",to record
-"Record a cloudy afternoon.",to record
+"Put it on the chart: a rainy morning.",to record
+"Put it on the chart: a sunny afternoon.",to record
+"Put it on the chart: a cloudy morning.",to record
+"Put it on the chart: a snowy day.",to record
+"Put it on the chart: a storm with lightning.",to record
+"Put it on the chart: a sunny morning.",to record
+"Put it on the chart: a rainy afternoon.",to record
+"Put it on the chart: a cloudy afternoon.",to record
 "What can keep rain off your head?",to record
 "Umbrella",to record
 "Fan",to record
@@ -558,7 +558,7 @@ line,status
 "What lights Earth during the day?",to record
 "Star",to record
 "Which can we see at night and sometimes by day?",to record
-"Which sky lets us see many distant stars?",to record
+"Which sky lets us see lots of stars?",to record
 "Clear night",to record
 "Bright day",to record
 "When can sunlight make a tree shadow?",to record
@@ -568,14 +568,14 @@ line,status
 "Which light in the sky gives us daytime?",to record
 "Which sky comes after sunset and dusk?",to record
 "Which day has more daylight?",to record
-"8 light spaces",to record
-"4 light spaces",to record
+"8 blocks of light",to record
+"4 blocks of light",to record
 "Which day has less daylight?",to record
-"3 light spaces",to record
-"7 light spaces",to record
-"6 light spaces",to record
-"5 light spaces",to record
-"9 light spaces",to record
+"3 blocks of light",to record
+"7 blocks of light",to record
+"6 blocks of light",to record
+"5 blocks of light",to record
+"9 blocks of light",to record
 "Where should the roof go to shade the animal?",to record
 "Make a guess. Where should the roof go to shade the animal?",to record
 "The roof blocked the sun.",to record

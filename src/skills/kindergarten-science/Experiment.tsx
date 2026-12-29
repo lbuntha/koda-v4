@@ -69,7 +69,7 @@ function LightBench({ scene, choice, moveLamp }: TrialProps) {
   return (
     <div className="ks-light">
       <span style={{ left: distance + '%' }}>
-        <Art name="lamp" />
+        <Art name="lamp-on" />
       </span>
       {lamp && moveLamp && (
         <input
@@ -107,7 +107,7 @@ function LightBench({ scene, choice, moveLamp }: TrialProps) {
 
 export function Trial({ scene, choice, marks = [], moveLamp }: TrialProps) {
   const { mode, subject, answer } = scene;
-  const [item, extra] = pictures(subject);
+  const [item, extra, warmth] = pictures(subject);
   const result = first(answer);
   const used = choice ? first(choice) : '';
   const run = !!choice;
@@ -167,6 +167,7 @@ export function Trial({ scene, choice, marks = [], moveLamp }: TrialProps) {
       return (
         <div className="ks-row">
           <Art name={extra} />
+          {warmth && <Art name={warmth} />}
           <span className={run && result === '@puddle' ? 'ks-melt' : 'ks-cube'}>
             <Art name="ice" />
             <i />
@@ -238,7 +239,7 @@ export function Trial({ scene, choice, marks = [], moveLamp }: TrialProps) {
         <div className="ks-row">
           {object}
           {run && (
-            <span className={used === 'lamp' ? 'ks-flash' : 'ks-vibrate'}>
+            <span className={used === 'lamp-on' ? 'ks-flash' : 'ks-vibrate'}>
               <Art name={used} />
             </span>
           )}
