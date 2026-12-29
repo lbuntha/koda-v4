@@ -70,8 +70,8 @@ describe("Kindergarten Math", () => {
       const activity = skill.activities[lesson.activity.split("/")[1]];
       const h = renderActivity(activity, { params: lesson.params });
       const drawn = [...document.querySelectorAll("[data-picture]")].map((e) => e.getAttribute("data-picture")!);
-      // Cut shapes are drawn in code, not kept as picture files.
-      expect(drawn.length > 0 || ["compose", "halves"].includes(lesson.id), lesson.id).toBe(true);
+      // Cut shapes are drawn in code, not kept as picture files; their practice may open on one.
+      expect(drawn.length > 0 || ["compose", "halves", "practice-sides"].includes(lesson.id), lesson.id).toBe(true);
       for (const name of drawn) expect(PICTURES.has(name), name).toBe(true);
       h.unmount();
     }
