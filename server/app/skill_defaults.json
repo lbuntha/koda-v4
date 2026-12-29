@@ -28457,6 +28457,2587 @@
     ]
   },
   {
+    "id": "kindergarten-science",
+    "name": "Kindergarten Science",
+    "version": "0.1.0",
+    "description": "Test rain covers, race toys, move magnets and explore plants, animals and the sky in eight English science units.",
+    "category": "core",
+    "author": "Koda Learning Lab",
+    "iconName": "FlaskConical",
+    "tagline": "Guess, try and discover!",
+    "thumbnail": "/skills/kindergarten-science/thumbnail.webp",
+    "status": "draft",
+    "audience": {
+      "ages": [
+        5,
+        6
+      ],
+      "category": "science"
+    },
+    "topics": [
+      "nature",
+      "animals",
+      "measurement",
+      "places"
+    ],
+    "teaches": [
+      "ks-texture",
+      "ks-material",
+      "ks-bend",
+      "ks-absorb",
+      "ks-cover",
+      "ks-describe",
+      "ks-temperature",
+      "ks-state",
+      "ks-melt",
+      "ks-speed",
+      "ks-float",
+      "ks-push",
+      "ks-force",
+      "ks-road",
+      "ks-magnetic",
+      "ks-poles",
+      "ks-track",
+      "ks-glow",
+      "ks-shadow",
+      "ks-lamp",
+      "ks-through",
+      "ks-vibrate",
+      "ks-signal",
+      "ks-living",
+      "ks-animals",
+      "ks-plants",
+      "ks-parts",
+      "ks-bodies",
+      "ks-babies",
+      "ks-senses",
+      "ks-habitat",
+      "ks-biomes",
+      "ks-dry",
+      "ks-shelter",
+      "ks-builders",
+      "ks-earth",
+      "ks-drainage",
+      "ks-resources",
+      "ks-conserve",
+      "ks-reuse",
+      "ks-weather",
+      "ks-chart",
+      "ks-wear",
+      "ks-safe",
+      "ks-sky",
+      "ks-daylight",
+      "ks-shade"
+    ],
+    "requires": [],
+    "features": [
+      {
+        "id": "audio_speech",
+        "name": "Spoken voice",
+        "description": "Reads each question aloud, speaks along as the child works, and speaks every hint. Turn off for a silent lesson.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "sound_chimes",
+        "name": "Sound chimes",
+        "description": "Short sounds for taps, right answers and a finished round.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "haptic_feedback",
+        "name": "Haptic vibration",
+        "description": "A small vibration with taps and answers, on phones that support it.",
+        "isEnabled": true,
+        "tag": "Haptic"
+      },
+      {
+        "id": "guide_coach",
+        "name": "Smart guide",
+        "description": "Lets the Smart guide speak up on its own when a child stalls or drops the technique. Off, it waits to be asked: the Hint button opens the same guide.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "learn_together",
+        "name": "Learn together",
+        "description": "After a second wrong answer, Koda offers to work the question through with the child, one step at a time. Sooner for a child it has helped before. Never in practice rounds.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is \"Free lessons\" on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
+      },
+      {
+        "id": "koda_first",
+        "name": "Koda goes first",
+        "description": "A hand demonstrates the first move. Tap to start your own turn.",
+        "isEnabled": true,
+        "tag": "Support"
+      }
+    ],
+    "settings": {
+      "speechRate": 0.9,
+      "coachIdleSeconds": 8,
+      "hapticIntensity": "crisp",
+      "freeLessons": 5
+    },
+    "settingsSchema": [
+      {
+        "key": "speechRate",
+        "label": "Speech rate",
+        "help": "How fast Koda speaks questions, counting and hints.",
+        "type": "number",
+        "min": 0.5,
+        "max": 2,
+        "step": 0.05,
+        "unit": "x"
+      },
+      {
+        "key": "coachIdleSeconds",
+        "label": "Idle time before a hint",
+        "help": "Seconds with no taps before the one hint appears. Only used by \"Once, after idle\".",
+        "type": "number",
+        "min": 3,
+        "max": 120,
+        "step": 1,
+        "unit": "s"
+      },
+      {
+        "key": "hapticIntensity",
+        "label": "Haptic intensity",
+        "help": "Strength of the vibration on each tap.",
+        "type": "choice",
+        "options": [
+          {
+            "value": "subtle",
+            "label": "Subtle"
+          },
+          {
+            "value": "crisp",
+            "label": "Crisp"
+          },
+          {
+            "value": "strong",
+            "label": "Strong"
+          }
+        ]
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while \"Charge for later lessons\" is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
+      }
+    ],
+    "lessons": [
+      {
+        "id": "texture",
+        "title": "Rough or Smooth?",
+        "concept": "Rough or Smooth?",
+        "conceptKey": "ks-texture",
+        "requires": [],
+        "activity": "kindergarten-science/explore",
+        "params": {
+          "level": 1,
+          "question": {
+            "mode": "texture",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Investigate Materials",
+            "shortDesc": "Which surface feels rough?",
+            "targetObjective": "Look closely for bumps and tiny grains.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Look closely for bumps and tiny grains.",
+              "Tap your answer."
+            ],
+            "kidTip": "Look closely for bumps and tiny grains.",
+            "audioPrompt": "Which surface feels rough?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look closely for bumps and tiny grains. Ask your child to show another example.",
+        "trajectoryLevel": "ks-texture",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "material",
+        "title": "What Is It Made Of?",
+        "concept": "What Is It Made Of?",
+        "conceptKey": "ks-material",
+        "requires": [
+          "ks-texture"
+        ],
+        "activity": "kindergarten-science/match",
+        "params": {
+          "level": 2,
+          "question": {
+            "mode": "material",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Investigate Materials",
+            "shortDesc": "Book pages. Which material matches this object?",
+            "targetObjective": "Look at the material, even when its shape changes.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Look at the material, even when its shape changes.",
+              "Tap your answer."
+            ],
+            "kidTip": "Look at the material, even when its shape changes.",
+            "audioPrompt": "Book pages. Which material matches this object?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look at the material, even when its shape changes. Ask your child to show another example.",
+        "trajectoryLevel": "ks-material",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "bend",
+        "title": "Bend or Stay Stiff?",
+        "concept": "Bend or Stay Stiff?",
+        "conceptKey": "ks-bend",
+        "requires": [
+          "ks-material"
+        ],
+        "activity": "kindergarten-science/experiment",
+        "params": {
+          "level": 3,
+          "question": {
+            "mode": "bend",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Investigate Materials",
+            "shortDesc": "Paper. Will it bend easily in your hands?",
+            "targetObjective": "Try a gentle bend with the same force.",
+            "stepByStep": [
+              "Make a guess.",
+              "Tap the flask and watch what happens.",
+              "Predict what happens in the new example."
+            ],
+            "kidTip": "Try a gentle bend with the same force.",
+            "audioPrompt": "Paper. Will it bend easily in your hands?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Try a gentle bend with the same force. Ask your child to show another example.",
+        "trajectoryLevel": "ks-bend",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "absorb",
+        "title": "Does It Soak Up Water?",
+        "concept": "Does It Soak Up Water?",
+        "conceptKey": "ks-absorb",
+        "requires": [
+          "ks-bend"
+        ],
+        "activity": "kindergarten-science/experiment",
+        "params": {
+          "level": 4,
+          "question": {
+            "mode": "absorb",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Investigate Materials",
+            "shortDesc": "Sponge. Will it soak up a drop of water?",
+            "targetObjective": "Watch whether a drop sinks in or stays on top.",
+            "stepByStep": [
+              "Make a guess.",
+              "Tap the flask and watch what happens.",
+              "Predict what happens in the new example."
+            ],
+            "kidTip": "Watch whether a drop sinks in or stays on top.",
+            "audioPrompt": "Sponge. Will it soak up a drop of water?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Watch whether a drop sinks in or stays on top. Ask your child to show another example.",
+        "trajectoryLevel": "ks-absorb",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "cover",
+        "title": "Keep the Basket Dry",
+        "concept": "Keep the Basket Dry",
+        "conceptKey": "ks-cover",
+        "requires": [
+          "ks-absorb"
+        ],
+        "activity": "kindergarten-science/experiment",
+        "params": {
+          "level": 5,
+          "question": {
+            "mode": "cover",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Investigate Materials",
+            "shortDesc": "Which cover will keep the basket dry in heavy rain?",
+            "targetObjective": "Look for drops that get through a cover in heavy rain.",
+            "stepByStep": [
+              "Make a guess.",
+              "Tap the flask and watch what happens.",
+              "Predict what happens in the new example."
+            ],
+            "kidTip": "Look for drops that get through a cover in heavy rain.",
+            "audioPrompt": "Which cover will keep the basket dry in heavy rain?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look for drops that get through a cover in heavy rain. Ask your child to show another example.",
+        "trajectoryLevel": "ks-cover",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "describe",
+        "title": "Describe an Object",
+        "concept": "Describe an Object",
+        "conceptKey": "ks-describe",
+        "requires": [
+          "ks-cover"
+        ],
+        "activity": "kindergarten-science/explore",
+        "params": {
+          "level": 6,
+          "question": {
+            "mode": "describe",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Investigate Materials",
+            "shortDesc": "Which object is round and rolls?",
+            "targetObjective": "Listen for both clues before picking an object.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Listen for both clues before picking an object.",
+              "Tap your answer."
+            ],
+            "kidTip": "Listen for both clues before picking an object.",
+            "audioPrompt": "Which object is round and rolls?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Listen for both clues before picking an object. Ask your child to show another example.",
+        "trajectoryLevel": "ks-describe",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "practice-texture",
+        "title": "Practice: Investigate Materials",
+        "concept": "Investigate Materials",
+        "conceptKey": "ks-texture",
+        "requires": [
+          "ks-texture",
+          "ks-material",
+          "ks-bend",
+          "ks-absorb",
+          "ks-cover",
+          "ks-describe"
+        ],
+        "activity": "kindergarten-science/explore",
+        "params": {
+          "level": 7,
+          "question": {
+            "practice": true,
+            "modes": [
+              "texture",
+              "material",
+              "bend",
+              "absorb",
+              "cover",
+              "describe"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Investigate Materials",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Look at each picture before choosing.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Look at each picture before choosing.",
+              "Tap your answer."
+            ],
+            "kidTip": "Look at each picture before choosing.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look at each picture before choosing. Ask your child to show another example.",
+        "trajectoryLevel": "ks-texture",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "temperature",
+        "title": "Hot or Cold?",
+        "concept": "Hot or Cold?",
+        "conceptKey": "ks-temperature",
+        "requires": [],
+        "activity": "kindergarten-science/explore",
+        "params": {
+          "level": 8,
+          "question": {
+            "mode": "temperature",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Compare and Change",
+            "shortDesc": "Is this hot or cold?",
+            "targetObjective": "Think about where the object has been.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Think about where the object has been.",
+              "Tap your answer."
+            ],
+            "kidTip": "Think about where the object has been.",
+            "audioPrompt": "Is this hot or cold?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Think about where the object has been. Ask your child to show another example.",
+        "trajectoryLevel": "ks-temperature",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "state",
+        "title": "Solid or Liquid?",
+        "concept": "Solid or Liquid?",
+        "conceptKey": "ks-state",
+        "requires": [
+          "ks-temperature"
+        ],
+        "activity": "kindergarten-science/match",
+        "params": {
+          "level": 9,
+          "question": {
+            "mode": "state",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Compare and Change",
+            "shortDesc": "Ice. Is this a solid or a liquid?",
+            "targetObjective": "A liquid flows and takes the shape of its container.",
+            "stepByStep": [
+              "Listen to the question.",
+              "A liquid flows and takes the shape of its container.",
+              "Tap your answer."
+            ],
+            "kidTip": "A liquid flows and takes the shape of its container.",
+            "audioPrompt": "Ice. Is this a solid or a liquid?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "A liquid flows and takes the shape of its container. Ask your child to show another example.",
+        "trajectoryLevel": "ks-state",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "melt",
+        "title": "Ice Melts",
+        "concept": "Ice Melts",
+        "conceptKey": "ks-melt",
+        "requires": [
+          "ks-state"
+        ],
+        "activity": "kindergarten-science/experiment",
+        "params": {
+          "level": 10,
+          "question": {
+            "mode": "melt",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Compare and Change",
+            "shortDesc": "What happens to ice left in warm sunshine?",
+            "targetObjective": "Watch the ice get smaller as liquid water appears.",
+            "stepByStep": [
+              "Make a guess.",
+              "Tap the flask and watch what happens.",
+              "Predict what happens in the new example."
+            ],
+            "kidTip": "Watch the ice get smaller as liquid water appears.",
+            "audioPrompt": "What happens to ice left in warm sunshine?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Watch the ice get smaller as liquid water appears. Ask your child to show another example.",
+        "trajectoryLevel": "ks-melt",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "speed",
+        "title": "Fast and Slow",
+        "concept": "Fast and Slow",
+        "conceptKey": "ks-speed",
+        "requires": [
+          "ks-melt"
+        ],
+        "activity": "kindergarten-science/explore",
+        "params": {
+          "level": 11,
+          "question": {
+            "mode": "speed",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Compare and Change",
+            "shortDesc": "Which toy went faster in the same time?",
+            "targetObjective": "Compare how far each toy went in the same time.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Compare how far each toy went in the same time.",
+              "Tap your answer."
+            ],
+            "kidTip": "Compare how far each toy went in the same time.",
+            "audioPrompt": "Which toy went faster in the same time?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Compare how far each toy went in the same time. Ask your child to show another example.",
+        "trajectoryLevel": "ks-speed",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "float",
+        "title": "Float or Sink?",
+        "concept": "Float or Sink?",
+        "conceptKey": "ks-float",
+        "requires": [
+          "ks-speed"
+        ],
+        "activity": "kindergarten-science/experiment",
+        "params": {
+          "level": 12,
+          "question": {
+            "mode": "float",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Compare and Change",
+            "shortDesc": "Boat. What happens when we put it in water?",
+            "targetObjective": "Watch where the object rests in the water.",
+            "stepByStep": [
+              "Make a guess.",
+              "Tap the flask and watch what happens.",
+              "Predict what happens in the new example."
+            ],
+            "kidTip": "Watch where the object rests in the water.",
+            "audioPrompt": "Boat. What happens when we put it in water?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Watch where the object rests in the water. Ask your child to show another example.",
+        "trajectoryLevel": "ks-float",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "practice-temperature",
+        "title": "Practice: Compare and Change",
+        "concept": "Compare and Change",
+        "conceptKey": "ks-temperature",
+        "requires": [
+          "ks-temperature",
+          "ks-state",
+          "ks-melt",
+          "ks-speed",
+          "ks-float"
+        ],
+        "activity": "kindergarten-science/explore",
+        "params": {
+          "level": 13,
+          "question": {
+            "practice": true,
+            "modes": [
+              "temperature",
+              "state",
+              "melt",
+              "speed",
+              "float"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Compare and Change",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Look at each picture before choosing.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Look at each picture before choosing.",
+              "Tap your answer."
+            ],
+            "kidTip": "Look at each picture before choosing.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Look at each picture before choosing. Ask your child to show another example.",
+        "trajectoryLevel": "ks-temperature",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "push",
+        "title": "Push or Pull?",
+        "concept": "Push or Pull?",
+        "conceptKey": "ks-push",
+        "requires": [],
+        "activity": "kindergarten-science/match",
+        "params": {
+          "level": 14,
+          "question": {
+            "mode": "push",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Push, Pull and Magnets",
+            "shortDesc": "You move a ball away with your hands. Push or pull?",
+            "targetObjective": "A push sends something away and a pull brings it closer.",
+            "stepByStep": [
+              "Listen to the question.",
+              "A push sends something away and a pull brings it closer.",
+              "Tap your answer."
+            ],
+            "kidTip": "A push sends something away and a pull brings it closer.",
+            "audioPrompt": "You move a ball away with your hands. Push or pull?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "A push sends something away and a pull brings it closer. Ask your child to show another example.",
+        "trajectoryLevel": "ks-push",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "force",
+        "title": "Big Push, Small Push",
+        "concept": "Big Push, Small Push",
+        "conceptKey": "ks-force",
+        "requires": [
+          "ks-push"
+        ],
+        "activity": "kindergarten-science/experiment",
+        "params": {
+          "level": 15,
+          "question": {
+            "mode": "force",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Push, Pull and Magnets",
+            "shortDesc": "Which push sends the toy farther?",
+            "targetObjective": "Compare two pushes on the same toy.",
+            "stepByStep": [
+              "Make a guess.",
+              "Tap the flask and watch what happens.",
+              "Predict what happens in the new example."
+            ],
+            "kidTip": "Compare two pushes on the same toy.",
+            "audioPrompt": "Which push sends the toy farther?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Compare two pushes on the same toy. Ask your child to show another example.",
+        "trajectoryLevel": "ks-force",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "road",
+        "title": "Rough Road, Smooth Road",
+        "concept": "Rough Road, Smooth Road",
+        "conceptKey": "ks-road",
+        "requires": [
+          "ks-force"
+        ],
+        "activity": "kindergarten-science/experiment",
+        "params": {
+          "level": 16,
+          "question": {
+            "mode": "road",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Push, Pull and Magnets",
+            "shortDesc": "Which track lets the toy roll farther?",
+            "targetObjective": "Keep the push the same and change the road.",
+            "stepByStep": [
+              "Make a guess.",
+              "Tap the flask and watch what happens.",
+              "Predict what happens in the new example."
+            ],
+            "kidTip": "Keep the push the same and change the road.",
+            "audioPrompt": "Which track lets the toy roll farther?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Keep the push the same and change the road. Ask your child to show another example.",
+        "trajectoryLevel": "ks-road",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "magnetic",
+        "title": "What Can a Magnet Pull?",
+        "concept": "What Can a Magnet Pull?",
+        "conceptKey": "ks-magnetic",
+        "requires": [
+          "ks-road"
+        ],
+        "activity": "kindergarten-science/experiment",
+        "params": {
+          "level": 17,
+          "question": {
+            "mode": "magnetic",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Push, Pull and Magnets",
+            "shortDesc": "Steel screw. Will a magnet pull this?",
+            "targetObjective": "Look for iron or ordinary steel.",
+            "stepByStep": [
+              "Make a guess.",
+              "Tap the flask and watch what happens.",
+              "Predict what happens in the new example."
+            ],
+            "kidTip": "Look for iron or ordinary steel.",
+            "audioPrompt": "Steel screw. Will a magnet pull this?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Look for iron or ordinary steel. Ask your child to show another example.",
+        "trajectoryLevel": "ks-magnetic",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "poles",
+        "title": "Magnets That Push Apart",
+        "concept": "Magnets That Push Apart",
+        "conceptKey": "ks-poles",
+        "requires": [
+          "ks-magnetic"
+        ],
+        "activity": "kindergarten-science/experiment",
+        "params": {
+          "level": 18,
+          "question": {
+            "mode": "poles",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Push, Pull and Magnets",
+            "shortDesc": "What will these magnets do?",
+            "targetObjective": "Compare the two ends facing each other.",
+            "stepByStep": [
+              "Make a guess.",
+              "Tap the flask and watch what happens.",
+              "Predict what happens in the new example."
+            ],
+            "kidTip": "Compare the two ends facing each other.",
+            "audioPrompt": "What will these magnets do?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Compare the two ends facing each other. Ask your child to show another example.",
+        "trajectoryLevel": "ks-poles",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "track",
+        "title": "Build a Car Track",
+        "concept": "Build a Car Track",
+        "conceptKey": "ks-track",
+        "requires": [
+          "ks-poles"
+        ],
+        "activity": "kindergarten-science/match",
+        "params": {
+          "level": 19,
+          "question": {
+            "mode": "track",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Push, Pull and Magnets",
+            "shortDesc": "Fit the missing road so the toy can reach the flag.",
+            "targetObjective": "Find a road piece that joins both ends.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Find a road piece that joins both ends.",
+              "Tap your answer."
+            ],
+            "kidTip": "Find a road piece that joins both ends.",
+            "audioPrompt": "Fit the missing road so the toy can reach the flag."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Find a road piece that joins both ends. Ask your child to show another example.",
+        "trajectoryLevel": "ks-track",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "practice-push",
+        "title": "Practice: Push, Pull and Magnets",
+        "concept": "Push, Pull and Magnets",
+        "conceptKey": "ks-push",
+        "requires": [
+          "ks-push",
+          "ks-force",
+          "ks-road",
+          "ks-magnetic",
+          "ks-poles",
+          "ks-track"
+        ],
+        "activity": "kindergarten-science/explore",
+        "params": {
+          "level": 20,
+          "question": {
+            "practice": true,
+            "modes": [
+              "push",
+              "force",
+              "road",
+              "magnetic",
+              "poles",
+              "track"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Push, Pull and Magnets",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Look at each picture before choosing.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Look at each picture before choosing.",
+              "Tap your answer."
+            ],
+            "kidTip": "Look at each picture before choosing.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Look at each picture before choosing. Ask your child to show another example.",
+        "trajectoryLevel": "ks-push",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "glow",
+        "title": "What Gives Light?",
+        "concept": "What Gives Light?",
+        "conceptKey": "ks-glow",
+        "requires": [],
+        "activity": "kindergarten-science/explore",
+        "params": {
+          "level": 21,
+          "question": {
+            "mode": "glow",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Light and Sound",
+            "shortDesc": "Which makes its own light?",
+            "targetObjective": "Think about what could shine in a dark room.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Think about what could shine in a dark room.",
+              "Tap your answer."
+            ],
+            "kidTip": "Think about what could shine in a dark room.",
+            "audioPrompt": "Which makes its own light?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "pink",
+        "pedagogyTip": "Think about what could shine in a dark room. Ask your child to show another example.",
+        "trajectoryLevel": "ks-glow",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "shadow",
+        "title": "Make a Shadow",
+        "concept": "Make a Shadow",
+        "conceptKey": "ks-shadow",
+        "requires": [
+          "ks-glow"
+        ],
+        "activity": "kindergarten-science/experiment",
+        "params": {
+          "level": 22,
+          "question": {
+            "mode": "shadow",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Light and Sound",
+            "shortDesc": "Which makes a dark shadow?",
+            "targetObjective": "Block light from the lamp to make a dark shadow.",
+            "stepByStep": [
+              "Make a guess.",
+              "Tap the flask and watch what happens.",
+              "Predict what happens in the new example."
+            ],
+            "kidTip": "Block light from the lamp to make a dark shadow.",
+            "audioPrompt": "Which makes a dark shadow?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "pink",
+        "pedagogyTip": "Block light from the lamp to make a dark shadow. Ask your child to show another example.",
+        "trajectoryLevel": "ks-shadow",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "lamp",
+        "title": "Move the Lamp",
+        "concept": "Move the Lamp",
+        "conceptKey": "ks-lamp",
+        "requires": [
+          "ks-shadow"
+        ],
+        "activity": "kindergarten-science/experiment",
+        "params": {
+          "level": 23,
+          "question": {
+            "mode": "lamp",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Light and Sound",
+            "shortDesc": "Move the lamp to make a bigger shadow.",
+            "targetObjective": "Watch the shadow on the screen as the lamp moves.",
+            "stepByStep": [
+              "Make a guess.",
+              "Tap the flask and watch what happens.",
+              "Predict what happens in the new example."
+            ],
+            "kidTip": "Watch the shadow on the screen as the lamp moves.",
+            "audioPrompt": "Move the lamp to make a bigger shadow."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "pink",
+        "pedagogyTip": "Watch the shadow on the screen as the lamp moves. Ask your child to show another example.",
+        "trajectoryLevel": "ks-lamp",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "through",
+        "title": "What Lets Light Through?",
+        "concept": "What Lets Light Through?",
+        "conceptKey": "ks-through",
+        "requires": [
+          "ks-lamp"
+        ],
+        "activity": "kindergarten-science/experiment",
+        "params": {
+          "level": 24,
+          "question": {
+            "mode": "through",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Light and Sound",
+            "shortDesc": "Clear glass. Can you see a toy car clearly through this?",
+            "targetObjective": "See if the toy is clear behind the material.",
+            "stepByStep": [
+              "Make a guess.",
+              "Tap the flask and watch what happens.",
+              "Predict what happens in the new example."
+            ],
+            "kidTip": "See if the toy is clear behind the material.",
+            "audioPrompt": "Clear glass. Can you see a toy car clearly through this?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "pink",
+        "pedagogyTip": "See if the toy is clear behind the material. Ask your child to show another example.",
+        "trajectoryLevel": "ks-through",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "vibrate",
+        "title": "Sounds Make Things Shake",
+        "concept": "Sounds Make Things Shake",
+        "conceptKey": "ks-vibrate",
+        "requires": [
+          "ks-through"
+        ],
+        "activity": "kindergarten-science/experiment",
+        "params": {
+          "level": 25,
+          "question": {
+            "mode": "vibrate",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Light and Sound",
+            "shortDesc": "What does the drum skin do when you tap it?",
+            "targetObjective": "Look for tiny movements when something makes sound.",
+            "stepByStep": [
+              "Make a guess.",
+              "Tap the flask and watch what happens.",
+              "Predict what happens in the new example."
+            ],
+            "kidTip": "Look for tiny movements when something makes sound.",
+            "audioPrompt": "What does the drum skin do when you tap it?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "pink",
+        "pedagogyTip": "Look for tiny movements when something makes sound. Ask your child to show another example.",
+        "trajectoryLevel": "ks-vibrate",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "signal",
+        "title": "Send a Signal",
+        "concept": "Send a Signal",
+        "conceptKey": "ks-signal",
+        "requires": [
+          "ks-vibrate"
+        ],
+        "activity": "kindergarten-science/match",
+        "params": {
+          "level": 26,
+          "question": {
+            "mode": "signal",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Light and Sound",
+            "shortDesc": "Which signal can a nearby friend behind a tree hear?",
+            "targetObjective": "Think about whether your friend can see or hear you.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Think about whether your friend can see or hear you.",
+              "Tap your answer."
+            ],
+            "kidTip": "Think about whether your friend can see or hear you.",
+            "audioPrompt": "Which signal can a nearby friend behind a tree hear?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "pink",
+        "pedagogyTip": "Think about whether your friend can see or hear you. Ask your child to show another example.",
+        "trajectoryLevel": "ks-signal",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "practice-glow",
+        "title": "Practice: Light and Sound",
+        "concept": "Light and Sound",
+        "conceptKey": "ks-glow",
+        "requires": [
+          "ks-glow",
+          "ks-shadow",
+          "ks-lamp",
+          "ks-through",
+          "ks-vibrate",
+          "ks-signal"
+        ],
+        "activity": "kindergarten-science/explore",
+        "params": {
+          "level": 27,
+          "question": {
+            "practice": true,
+            "modes": [
+              "glow",
+              "shadow",
+              "lamp",
+              "through",
+              "vibrate",
+              "signal"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Light and Sound",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Look at each picture before choosing.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Look at each picture before choosing.",
+              "Tap your answer."
+            ],
+            "kidTip": "Look at each picture before choosing.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "pink",
+        "pedagogyTip": "Look at each picture before choosing. Ask your child to show another example.",
+        "trajectoryLevel": "ks-glow",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "living",
+        "title": "Living or Not?",
+        "concept": "Living or Not?",
+        "conceptKey": "ks-living",
+        "requires": [],
+        "activity": "kindergarten-science/match",
+        "params": {
+          "level": 28,
+          "question": {
+            "mode": "living",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Plants and Animals",
+            "shortDesc": "Is this alive?",
+            "targetObjective": "Living things grow and need resources.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Living things grow and need resources.",
+              "Tap your answer."
+            ],
+            "kidTip": "Living things grow and need resources.",
+            "audioPrompt": "Is this alive?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "indigo",
+        "pedagogyTip": "Living things grow and need resources. Ask your child to show another example.",
+        "trajectoryLevel": "ks-living",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "animals",
+        "title": "What Animals Need",
+        "concept": "What Animals Need",
+        "conceptKey": "ks-animals",
+        "requires": [
+          "ks-living"
+        ],
+        "activity": "kindergarten-science/explore",
+        "params": {
+          "level": 29,
+          "question": {
+            "mode": "animals",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Plants and Animals",
+            "shortDesc": "What can a thirsty dog drink?",
+            "targetObjective": "Look for food, water or shelter that suits this animal.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Look for food, water or shelter that suits this animal.",
+              "Tap your answer."
+            ],
+            "kidTip": "Look for food, water or shelter that suits this animal.",
+            "audioPrompt": "What can a thirsty dog drink?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "indigo",
+        "pedagogyTip": "Look for food, water or shelter that suits this animal. Ask your child to show another example.",
+        "trajectoryLevel": "ks-animals",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "plants",
+        "title": "What Plants Need",
+        "concept": "What Plants Need",
+        "conceptKey": "ks-plants",
+        "requires": [
+          "ks-animals"
+        ],
+        "activity": "kindergarten-science/experiment",
+        "params": {
+          "level": 30,
+          "question": {
+            "mode": "plants",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Plants and Animals",
+            "shortDesc": "What does a thirsty flower need?",
+            "targetObjective": "Find out what is missing before helping the plant.",
+            "stepByStep": [
+              "Make a guess.",
+              "Tap the flask and watch what happens.",
+              "Predict what happens in the new example."
+            ],
+            "kidTip": "Find out what is missing before helping the plant.",
+            "audioPrompt": "What does a thirsty flower need?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "indigo",
+        "pedagogyTip": "Find out what is missing before helping the plant. Ask your child to show another example.",
+        "trajectoryLevel": "ks-plants",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "parts",
+        "title": "Parts of a Plant",
+        "concept": "Parts of a Plant",
+        "conceptKey": "ks-parts",
+        "requires": [
+          "ks-plants"
+        ],
+        "activity": "kindergarten-science/match",
+        "params": {
+          "level": 31,
+          "question": {
+            "mode": "parts",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Plants and Animals",
+            "shortDesc": "Which part takes up water from soil?",
+            "targetObjective": "Think about the job each plant part does.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Think about the job each plant part does.",
+              "Tap your answer."
+            ],
+            "kidTip": "Think about the job each plant part does.",
+            "audioPrompt": "Which part takes up water from soil?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "indigo",
+        "pedagogyTip": "Think about the job each plant part does. Ask your child to show another example.",
+        "trajectoryLevel": "ks-parts",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "bodies",
+        "title": "How Animals Use Their Bodies",
+        "concept": "How Animals Use Their Bodies",
+        "conceptKey": "ks-bodies",
+        "requires": [
+          "ks-parts"
+        ],
+        "activity": "kindergarten-science/explore",
+        "params": {
+          "level": 32,
+          "question": {
+            "mode": "bodies",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Plants and Animals",
+            "shortDesc": "What does a bird spread to fly?",
+            "targetObjective": "Match a body part to what it helps the animal do.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Match a body part to what it helps the animal do.",
+              "Tap your answer."
+            ],
+            "kidTip": "Match a body part to what it helps the animal do.",
+            "audioPrompt": "What does a bird spread to fly?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "indigo",
+        "pedagogyTip": "Match a body part to what it helps the animal do. Ask your child to show another example.",
+        "trajectoryLevel": "ks-bodies",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "babies",
+        "title": "Babies and Parents",
+        "concept": "Babies and Parents",
+        "conceptKey": "ks-babies",
+        "requires": [
+          "ks-bodies"
+        ],
+        "activity": "kindergarten-science/match",
+        "params": {
+          "level": 33,
+          "question": {
+            "mode": "babies",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Plants and Animals",
+            "shortDesc": "Which animal will this baby grow into?",
+            "targetObjective": "Some young animals change shape as they grow.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Some young animals change shape as they grow.",
+              "Tap your answer."
+            ],
+            "kidTip": "Some young animals change shape as they grow.",
+            "audioPrompt": "Which animal will this baby grow into?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "indigo",
+        "pedagogyTip": "Some young animals change shape as they grow. Ask your child to show another example.",
+        "trajectoryLevel": "ks-babies",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "senses",
+        "title": "Five Senses",
+        "concept": "Five Senses",
+        "conceptKey": "ks-senses",
+        "requires": [
+          "ks-babies"
+        ],
+        "activity": "kindergarten-science/explore",
+        "params": {
+          "level": 34,
+          "question": {
+            "mode": "senses",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Plants and Animals",
+            "shortDesc": "What helps you hear a drum?",
+            "targetObjective": "Choose the part that helps you notice the clue.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Choose the part that helps you notice the clue.",
+              "Tap your answer."
+            ],
+            "kidTip": "Choose the part that helps you notice the clue.",
+            "audioPrompt": "What helps you hear a drum?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "indigo",
+        "pedagogyTip": "Choose the part that helps you notice the clue. Ask your child to show another example.",
+        "trajectoryLevel": "ks-senses",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "practice-living",
+        "title": "Practice: Plants and Animals",
+        "concept": "Plants and Animals",
+        "conceptKey": "ks-living",
+        "requires": [
+          "ks-living",
+          "ks-animals",
+          "ks-plants",
+          "ks-parts",
+          "ks-bodies",
+          "ks-babies",
+          "ks-senses"
+        ],
+        "activity": "kindergarten-science/explore",
+        "params": {
+          "level": 35,
+          "question": {
+            "practice": true,
+            "modes": [
+              "living",
+              "animals",
+              "plants",
+              "parts",
+              "bodies",
+              "babies",
+              "senses"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Plants and Animals",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Look at each picture before choosing.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Look at each picture before choosing.",
+              "Tap your answer."
+            ],
+            "kidTip": "Look at each picture before choosing.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "indigo",
+        "pedagogyTip": "Look at each picture before choosing. Ask your child to show another example.",
+        "trajectoryLevel": "ks-living",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "habitat",
+        "title": "Hot, Cold or Wet Homes",
+        "concept": "Hot, Cold or Wet Homes",
+        "conceptKey": "ks-habitat",
+        "requires": [],
+        "activity": "kindergarten-science/match",
+        "params": {
+          "level": 36,
+          "question": {
+            "mode": "habitat",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Homes in Nature",
+            "shortDesc": "Which home suits it best?",
+            "targetObjective": "Think about the temperature and water in each home.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Think about the temperature and water in each home.",
+              "Tap your answer."
+            ],
+            "kidTip": "Think about the temperature and water in each home.",
+            "audioPrompt": "Which home suits it best?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Think about the temperature and water in each home. Ask your child to show another example.",
+        "trajectoryLevel": "ks-habitat",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "biomes",
+        "title": "Forest or Sea?",
+        "concept": "Forest or Sea?",
+        "conceptKey": "ks-biomes",
+        "requires": [
+          "ks-habitat"
+        ],
+        "activity": "kindergarten-science/match",
+        "params": {
+          "level": 37,
+          "question": {
+            "mode": "biomes",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Homes in Nature",
+            "shortDesc": "Where does this animal live?",
+            "targetObjective": "Look for trees on land or water in the ocean.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Look for trees on land or water in the ocean.",
+              "Tap your answer."
+            ],
+            "kidTip": "Look for trees on land or water in the ocean.",
+            "audioPrompt": "Where does this animal live?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look for trees on land or water in the ocean. Ask your child to show another example.",
+        "trajectoryLevel": "ks-biomes",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "dry",
+        "title": "Plants in Dry and Wet Places",
+        "concept": "Plants in Dry and Wet Places",
+        "conceptKey": "ks-dry",
+        "requires": [
+          "ks-biomes"
+        ],
+        "activity": "kindergarten-science/match",
+        "params": {
+          "level": 38,
+          "question": {
+            "mode": "dry",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Homes in Nature",
+            "shortDesc": "Where does this cactus grow best?",
+            "targetObjective": "Think about how much water each plant needs.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Think about how much water each plant needs.",
+              "Tap your answer."
+            ],
+            "kidTip": "Think about how much water each plant needs.",
+            "audioPrompt": "Where does this cactus grow best?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Think about how much water each plant needs. Ask your child to show another example.",
+        "trajectoryLevel": "ks-dry",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "shelter",
+        "title": "Find Food and Shelter",
+        "concept": "Find Food and Shelter",
+        "conceptKey": "ks-shelter",
+        "requires": [
+          "ks-dry"
+        ],
+        "activity": "kindergarten-science/match",
+        "params": {
+          "level": 39,
+          "question": {
+            "mode": "shelter",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Homes in Nature",
+            "shortDesc": "Find a place for the bird to lay eggs.",
+            "targetObjective": "Listen for whether the animal needs food or a place to hide.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Listen for whether the animal needs food or a place to hide.",
+              "Tap your answer."
+            ],
+            "kidTip": "Listen for whether the animal needs food or a place to hide.",
+            "audioPrompt": "Find a place for the bird to lay eggs."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Listen for whether the animal needs food or a place to hide. Ask your child to show another example.",
+        "trajectoryLevel": "ks-shelter",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "builders",
+        "title": "Animals Change Their Homes",
+        "concept": "Animals Change Their Homes",
+        "conceptKey": "ks-builders",
+        "requires": [
+          "ks-shelter"
+        ],
+        "activity": "kindergarten-science/explore",
+        "params": {
+          "level": 40,
+          "question": {
+            "mode": "builders",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Homes in Nature",
+            "shortDesc": "What can a bird build with twigs?",
+            "targetObjective": "Look for something the animal could build or dig.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Look for something the animal could build or dig.",
+              "Tap your answer."
+            ],
+            "kidTip": "Look for something the animal could build or dig.",
+            "audioPrompt": "What can a bird build with twigs?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look for something the animal could build or dig. Ask your child to show another example.",
+        "trajectoryLevel": "ks-builders",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "practice-habitat",
+        "title": "Practice: Homes in Nature",
+        "concept": "Homes in Nature",
+        "conceptKey": "ks-habitat",
+        "requires": [
+          "ks-habitat",
+          "ks-biomes",
+          "ks-dry",
+          "ks-shelter",
+          "ks-builders"
+        ],
+        "activity": "kindergarten-science/explore",
+        "params": {
+          "level": 41,
+          "question": {
+            "practice": true,
+            "modes": [
+              "habitat",
+              "biomes",
+              "dry",
+              "shelter",
+              "builders"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Homes in Nature",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Look at each picture before choosing.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Look at each picture before choosing.",
+              "Tap your answer."
+            ],
+            "kidTip": "Look at each picture before choosing.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look at each picture before choosing. Ask your child to show another example.",
+        "trajectoryLevel": "ks-habitat",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "earth",
+        "title": "Water, Rock and Soil",
+        "concept": "Water, Rock and Soil",
+        "conceptKey": "ks-earth",
+        "requires": [],
+        "activity": "kindergarten-science/explore",
+        "params": {
+          "level": 42,
+          "question": {
+            "mode": "earth",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Our Earth",
+            "shortDesc": "Which can trickle down a hill as a liquid?",
+            "targetObjective": "Think about what flows, what is hard and what you can dig.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Think about what flows, what is hard and what you can dig.",
+              "Tap your answer."
+            ],
+            "kidTip": "Think about what flows, what is hard and what you can dig.",
+            "audioPrompt": "Which can trickle down a hill as a liquid?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Think about what flows, what is hard and what you can dig. Ask your child to show another example.",
+        "trajectoryLevel": "ks-earth",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "drainage",
+        "title": "Kinds of Soil",
+        "concept": "Kinds of Soil",
+        "conceptKey": "ks-drainage",
+        "requires": [
+          "ks-earth"
+        ],
+        "activity": "kindergarten-science/experiment",
+        "params": {
+          "level": 43,
+          "question": {
+            "mode": "drainage",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Our Earth",
+            "shortDesc": "How fast does water drain through loose sand?",
+            "targetObjective": "Watch how fast water drains through sand and clay.",
+            "stepByStep": [
+              "Make a guess.",
+              "Tap the flask and watch what happens.",
+              "Predict what happens in the new example."
+            ],
+            "kidTip": "Watch how fast water drains through sand and clay.",
+            "audioPrompt": "How fast does water drain through loose sand?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Watch how fast water drains through sand and clay. Ask your child to show another example.",
+        "trajectoryLevel": "ks-drainage",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "resources",
+        "title": "Things We Use from Nature",
+        "concept": "Things We Use from Nature",
+        "conceptKey": "ks-resources",
+        "requires": [
+          "ks-drainage"
+        ],
+        "activity": "kindergarten-science/explore",
+        "params": {
+          "level": 44,
+          "question": {
+            "mode": "resources",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Our Earth",
+            "shortDesc": "Where does wood for a chair come from?",
+            "targetObjective": "Match a material from nature to what we make with it.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Match a material from nature to what we make with it.",
+              "Tap your answer."
+            ],
+            "kidTip": "Match a material from nature to what we make with it.",
+            "audioPrompt": "Where does wood for a chair come from?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Match a material from nature to what we make with it. Ask your child to show another example.",
+        "trajectoryLevel": "ks-resources",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "conserve",
+        "title": "Save Water",
+        "concept": "Save Water",
+        "conceptKey": "ks-conserve",
+        "requires": [
+          "ks-resources"
+        ],
+        "activity": "kindergarten-science/match",
+        "params": {
+          "level": 45,
+          "question": {
+            "mode": "conserve",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Our Earth",
+            "shortDesc": "What should the tap do while you brush?",
+            "targetObjective": "Run the tap only when you need the water.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Run the tap only when you need the water.",
+              "Tap your answer."
+            ],
+            "kidTip": "Run the tap only when you need the water.",
+            "audioPrompt": "What should the tap do while you brush?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Run the tap only when you need the water. Ask your child to show another example.",
+        "trajectoryLevel": "ks-conserve",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "reuse",
+        "title": "Reduce, Reuse, Recycle",
+        "concept": "Reduce, Reuse, Recycle",
+        "conceptKey": "ks-reuse",
+        "requires": [
+          "ks-conserve"
+        ],
+        "activity": "kindergarten-science/match",
+        "params": {
+          "level": 46,
+          "question": {
+            "mode": "reuse",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Our Earth",
+            "shortDesc": "Which can we reuse to carry groceries?",
+            "targetObjective": "Look for ways to use something again or make less waste.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Look for ways to use something again or make less waste.",
+              "Tap your answer."
+            ],
+            "kidTip": "Look for ways to use something again or make less waste.",
+            "audioPrompt": "Which can we reuse to carry groceries?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Look for ways to use something again or make less waste. Ask your child to show another example.",
+        "trajectoryLevel": "ks-reuse",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "practice-earth",
+        "title": "Practice: Our Earth",
+        "concept": "Our Earth",
+        "conceptKey": "ks-earth",
+        "requires": [
+          "ks-earth",
+          "ks-drainage",
+          "ks-resources",
+          "ks-conserve",
+          "ks-reuse"
+        ],
+        "activity": "kindergarten-science/explore",
+        "params": {
+          "level": 47,
+          "question": {
+            "practice": true,
+            "modes": [
+              "earth",
+              "drainage",
+              "resources",
+              "conserve",
+              "reuse"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Our Earth",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Look at each picture before choosing.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Look at each picture before choosing.",
+              "Tap your answer."
+            ],
+            "kidTip": "Look at each picture before choosing.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Look at each picture before choosing. Ask your child to show another example.",
+        "trajectoryLevel": "ks-earth",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "weather",
+        "title": "What Is the Weather?",
+        "concept": "What Is the Weather?",
+        "conceptKey": "ks-weather",
+        "requires": [],
+        "activity": "kindergarten-science/explore",
+        "params": {
+          "level": 48,
+          "question": {
+            "mode": "weather",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Weather and Sky",
+            "shortDesc": "Which weather brings drops of water?",
+            "targetObjective": "Listen for the clues about the sky.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Listen for the clues about the sky.",
+              "Tap your answer."
+            ],
+            "kidTip": "Listen for the clues about the sky.",
+            "audioPrompt": "Which weather brings drops of water?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Listen for the clues about the sky. Ask your child to show another example.",
+        "trajectoryLevel": "ks-weather",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "chart",
+        "title": "Keep a Weather Chart",
+        "concept": "Keep a Weather Chart",
+        "conceptKey": "ks-chart",
+        "requires": [
+          "ks-weather"
+        ],
+        "activity": "kindergarten-science/match",
+        "params": {
+          "level": 49,
+          "question": {
+            "mode": "chart",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Weather and Sky",
+            "shortDesc": "Record a rainy morning.",
+            "targetObjective": "Add a picture for each weather report.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Add a picture for each weather report.",
+              "Tap your answer."
+            ],
+            "kidTip": "Add a picture for each weather report.",
+            "audioPrompt": "Record a rainy morning."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Add a picture for each weather report. Ask your child to show another example.",
+        "trajectoryLevel": "ks-chart",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "wear",
+        "title": "What Should I Wear?",
+        "concept": "What Should I Wear?",
+        "conceptKey": "ks-wear",
+        "requires": [
+          "ks-chart"
+        ],
+        "activity": "kindergarten-science/explore",
+        "params": {
+          "level": 50,
+          "question": {
+            "mode": "wear",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Weather and Sky",
+            "shortDesc": "What can keep rain off your head?",
+            "targetObjective": "Match the weather and the part of your body to protect.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Match the weather and the part of your body to protect.",
+              "Tap your answer."
+            ],
+            "kidTip": "Match the weather and the part of your body to protect.",
+            "audioPrompt": "What can keep rain off your head?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Match the weather and the part of your body to protect. Ask your child to show another example.",
+        "trajectoryLevel": "ks-wear",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "safe",
+        "title": "Rain and Storm Safety",
+        "concept": "Rain and Storm Safety",
+        "conceptKey": "ks-safe",
+        "requires": [
+          "ks-wear"
+        ],
+        "activity": "kindergarten-science/explore",
+        "params": {
+          "level": 51,
+          "question": {
+            "mode": "safe",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Weather and Sky",
+            "shortDesc": "Thunder starts outside. Where should we go?",
+            "targetObjective": "When thunder sounds, go inside a sturdy building.",
+            "stepByStep": [
+              "Listen to the question.",
+              "When thunder sounds, go inside a sturdy building.",
+              "Tap your answer."
+            ],
+            "kidTip": "When thunder sounds, go inside a sturdy building.",
+            "audioPrompt": "Thunder starts outside. Where should we go?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "When thunder sounds, go inside a sturdy building. Ask your child to show another example.",
+        "trajectoryLevel": "ks-safe",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "sky",
+        "title": "Day Sky, Night Sky",
+        "concept": "Day Sky, Night Sky",
+        "conceptKey": "ks-sky",
+        "requires": [
+          "ks-safe"
+        ],
+        "activity": "kindergarten-science/explore",
+        "params": {
+          "level": 52,
+          "question": {
+            "mode": "sky",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Weather and Sky",
+            "shortDesc": "What lights Earth during the day?",
+            "targetObjective": "Think about when the Sun is above the horizon.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Think about when the Sun is above the horizon.",
+              "Tap your answer."
+            ],
+            "kidTip": "Think about when the Sun is above the horizon.",
+            "audioPrompt": "What lights Earth during the day?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Think about when the Sun is above the horizon. Ask your child to show another example.",
+        "trajectoryLevel": "ks-sky",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "daylight",
+        "title": "Longer and Shorter Days",
+        "concept": "Longer and Shorter Days",
+        "conceptKey": "ks-daylight",
+        "requires": [
+          "ks-sky"
+        ],
+        "activity": "kindergarten-science/explore",
+        "params": {
+          "level": 53,
+          "question": {
+            "mode": "daylight",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Weather and Sky",
+            "shortDesc": "Which day has more daylight?",
+            "targetObjective": "Compare the bright parts of two equal time strips.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Compare the bright parts of two equal time strips.",
+              "Tap your answer."
+            ],
+            "kidTip": "Compare the bright parts of two equal time strips.",
+            "audioPrompt": "Which day has more daylight?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Compare the bright parts of two equal time strips. Ask your child to show another example.",
+        "trajectoryLevel": "ks-daylight",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "shade",
+        "title": "Build Some Shade",
+        "concept": "Build Some Shade",
+        "conceptKey": "ks-shade",
+        "requires": [
+          "ks-daylight"
+        ],
+        "activity": "kindergarten-science/experiment",
+        "params": {
+          "level": 54,
+          "question": {
+            "mode": "shade",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Weather and Sky",
+            "shortDesc": "Where should the roof go to shade the animal?",
+            "targetObjective": "Put a roof between the Sun and the animal.",
+            "stepByStep": [
+              "Make a guess.",
+              "Tap the flask and watch what happens.",
+              "Predict what happens in the new example."
+            ],
+            "kidTip": "Put a roof between the Sun and the animal.",
+            "audioPrompt": "Where should the roof go to shade the animal?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Put a roof between the Sun and the animal. Ask your child to show another example.",
+        "trajectoryLevel": "ks-shade",
+        "ageBand": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "practice-weather",
+        "title": "Practice: Weather and Sky",
+        "concept": "Weather and Sky",
+        "conceptKey": "ks-weather",
+        "requires": [
+          "ks-weather",
+          "ks-chart",
+          "ks-wear",
+          "ks-safe",
+          "ks-sky",
+          "ks-daylight",
+          "ks-shade"
+        ],
+        "activity": "kindergarten-science/explore",
+        "params": {
+          "level": 55,
+          "question": {
+            "practice": true,
+            "modes": [
+              "weather",
+              "chart",
+              "wear",
+              "safe",
+              "sky",
+              "daylight",
+              "shade"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tap",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Weather and Sky",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Look at each picture before choosing.",
+            "stepByStep": [
+              "Listen to the question.",
+              "Look at each picture before choosing.",
+              "Tap your answer."
+            ],
+            "kidTip": "Look at each picture before choosing.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Look at each picture before choosing. Ask your child to show another example.",
+        "trajectoryLevel": "ks-weather",
+        "ageBand": [
+          5,
+          6
+        ]
+      }
+    ]
+  },
+  {
     "id": "market-day",
     "name": "Market Day",
     "version": "0.1.0",

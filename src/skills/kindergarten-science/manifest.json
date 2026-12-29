@@ -1,0 +1,105 @@
+{
+  "id": "kindergarten-science",
+  "name": "Kindergarten Science",
+  "version": "0.1.0",
+  "description": "Test rain covers, race toys, move magnets and explore plants, animals and the sky in eight English science units.",
+  "category": "core",
+  "author": "Koda Learning Lab",
+  "iconName": "FlaskConical",
+  "tagline": "Guess, try and discover!",
+  "thumbnail": "/skills/kindergarten-science/thumbnail.webp",
+  "status": "draft",
+  "audience": {
+    "ages": [
+      5,
+      6
+    ],
+    "category": "science"
+  },
+  "topics": [
+    "nature",
+    "animals",
+    "measurement",
+    "places"
+  ],
+  "teaches": [
+    "ks-texture",
+    "ks-material",
+    "ks-bend",
+    "ks-absorb",
+    "ks-cover",
+    "ks-describe",
+    "ks-temperature",
+    "ks-state",
+    "ks-melt",
+    "ks-speed",
+    "ks-float",
+    "ks-push",
+    "ks-force",
+    "ks-road",
+    "ks-magnetic",
+    "ks-poles",
+    "ks-track",
+    "ks-glow",
+    "ks-shadow",
+    "ks-lamp",
+    "ks-through",
+    "ks-vibrate",
+    "ks-signal",
+    "ks-living",
+    "ks-animals",
+    "ks-plants",
+    "ks-parts",
+    "ks-bodies",
+    "ks-babies",
+    "ks-senses",
+    "ks-habitat",
+    "ks-biomes",
+    "ks-dry",
+    "ks-shelter",
+    "ks-builders",
+    "ks-earth",
+    "ks-drainage",
+    "ks-resources",
+    "ks-conserve",
+    "ks-reuse",
+    "ks-weather",
+    "ks-chart",
+    "ks-wear",
+    "ks-safe",
+    "ks-sky",
+    "ks-daylight",
+    "ks-shade"
+  ],
+  "requires": [],
+  "standard": {
+    "features": [
+      "audio_speech",
+      "sound_chimes",
+      "haptic_feedback",
+      "guide_coach",
+      "learn_together",
+      "premium_lessons"
+    ],
+    "settings": [
+      "speechRate",
+      "coachIdleSeconds",
+      "hapticIntensity",
+      "freeLessons"
+    ]
+  },
+  "features": [
+    {
+      "id": "koda_first",
+      "name": "Koda goes first",
+      "description": "A hand demonstrates the first move. Tap to start your own turn.",
+      "isEnabled": true,
+      "tag": "Support"
+    }
+  ],
+  "settings": {
+    "speechRate": 0.9,
+    "coachIdleSeconds": 8
+  },
+  "settingsSchema": []
+}

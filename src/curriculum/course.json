@@ -3988,6 +3988,205 @@
       "lessons": [
         "kindergarten-community/practice-photo"
       ]
+    },
+    {
+      "id": "u308",
+      "unitNumber": 308,
+      "title": "Unit 308: Kindergarten — Investigate Materials",
+      "description": "Rough or Smooth? · What Is It Made Of? · Bend or Stay Stiff? · Does It Soak Up Water? · Keep the Basket Dry · Describe an Object",
+      "icon": "kit-hint",
+      "lessons": [
+        "kindergarten-science/texture",
+        "kindergarten-science/material",
+        "kindergarten-science/bend",
+        "kindergarten-science/absorb",
+        "kindergarten-science/cover",
+        "kindergarten-science/describe"
+      ]
+    },
+    {
+      "id": "u309",
+      "unitNumber": 309,
+      "title": "Unit 309: Practice — Investigate Materials",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-hint",
+      "lessons": [
+        "kindergarten-science/practice-texture"
+      ]
+    },
+    {
+      "id": "u310",
+      "unitNumber": 310,
+      "title": "Unit 310: Kindergarten — Compare and Change",
+      "description": "Hot or Cold? · Solid or Liquid? · Ice Melts · Fast and Slow · Float or Sink?",
+      "icon": "kit-hint",
+      "lessons": [
+        "kindergarten-science/temperature",
+        "kindergarten-science/state",
+        "kindergarten-science/melt",
+        "kindergarten-science/speed",
+        "kindergarten-science/float"
+      ]
+    },
+    {
+      "id": "u311",
+      "unitNumber": 311,
+      "title": "Unit 311: Practice — Compare and Change",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-hint",
+      "lessons": [
+        "kindergarten-science/practice-temperature"
+      ]
+    },
+    {
+      "id": "u312",
+      "unitNumber": 312,
+      "title": "Unit 312: Kindergarten — Push, Pull and Magnets",
+      "description": "Push or Pull? · Big Push, Small Push · Rough Road, Smooth Road · What Can a Magnet Pull? · Magnets That Push Apart · Build a Car Track",
+      "icon": "kit-hint",
+      "lessons": [
+        "kindergarten-science/push",
+        "kindergarten-science/force",
+        "kindergarten-science/road",
+        "kindergarten-science/magnetic",
+        "kindergarten-science/poles",
+        "kindergarten-science/track"
+      ]
+    },
+    {
+      "id": "u313",
+      "unitNumber": 313,
+      "title": "Unit 313: Practice — Push, Pull and Magnets",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-hint",
+      "lessons": [
+        "kindergarten-science/practice-push"
+      ]
+    },
+    {
+      "id": "u314",
+      "unitNumber": 314,
+      "title": "Unit 314: Kindergarten — Light and Sound",
+      "description": "What Gives Light? · Make a Shadow · Move the Lamp · What Lets Light Through? · Sounds Make Things Shake · Send a Signal",
+      "icon": "kit-hint",
+      "lessons": [
+        "kindergarten-science/glow",
+        "kindergarten-science/shadow",
+        "kindergarten-science/lamp",
+        "kindergarten-science/through",
+        "kindergarten-science/vibrate",
+        "kindergarten-science/signal"
+      ]
+    },
+    {
+      "id": "u315",
+      "unitNumber": 315,
+      "title": "Unit 315: Practice — Light and Sound",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-hint",
+      "lessons": [
+        "kindergarten-science/practice-glow"
+      ]
+    },
+    {
+      "id": "u316",
+      "unitNumber": 316,
+      "title": "Unit 316: Kindergarten — Plants and Animals",
+      "description": "Living or Not? · What Animals Need · What Plants Need · Parts of a Plant · How Animals Use Their Bodies · Babies and Parents · Five Senses",
+      "icon": "kit-hint",
+      "lessons": [
+        "kindergarten-science/living",
+        "kindergarten-science/animals",
+        "kindergarten-science/plants",
+        "kindergarten-science/parts",
+        "kindergarten-science/bodies",
+        "kindergarten-science/babies",
+        "kindergarten-science/senses"
+      ]
+    },
+    {
+      "id": "u317",
+      "unitNumber": 317,
+      "title": "Unit 317: Practice — Plants and Animals",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-hint",
+      "lessons": [
+        "kindergarten-science/practice-living"
+      ]
+    },
+    {
+      "id": "u318",
+      "unitNumber": 318,
+      "title": "Unit 318: Kindergarten — Homes in Nature",
+      "description": "Hot, Cold or Wet Homes · Forest or Sea? · Plants in Dry and Wet Places · Find Food and Shelter · Animals Change Their Homes",
+      "icon": "kit-hint",
+      "lessons": [
+        "kindergarten-science/habitat",
+        "kindergarten-science/biomes",
+        "kindergarten-science/dry",
+        "kindergarten-science/shelter",
+        "kindergarten-science/builders"
+      ]
+    },
+    {
+      "id": "u319",
+      "unitNumber": 319,
+      "title": "Unit 319: Practice — Homes in Nature",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-hint",
+      "lessons": [
+        "kindergarten-science/practice-habitat"
+      ]
+    },
+    {
+      "id": "u320",
+      "unitNumber": 320,
+      "title": "Unit 320: Kindergarten — Our Earth",
+      "description": "Water, Rock and Soil · Kinds of Soil · Things We Use from Nature · Save Water · Reduce, Reuse, Recycle",
+      "icon": "kit-hint",
+      "lessons": [
+        "kindergarten-science/earth",
+        "kindergarten-science/drainage",
+        "kindergarten-science/resources",
+        "kindergarten-science/conserve",
+        "kindergarten-science/reuse"
+      ]
+    },
+    {
+      "id": "u321",
+      "unitNumber": 321,
+      "title": "Unit 321: Practice — Our Earth",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-hint",
+      "lessons": [
+        "kindergarten-science/practice-earth"
+      ]
+    },
+    {
+      "id": "u322",
+      "unitNumber": 322,
+      "title": "Unit 322: Kindergarten — Weather and Sky",
+      "description": "What Is the Weather? · Keep a Weather Chart · What Should I Wear? · Rain and Storm Safety · Day Sky, Night Sky · Longer and Shorter Days · Build Some Shade",
+      "icon": "kit-hint",
+      "lessons": [
+        "kindergarten-science/weather",
+        "kindergarten-science/chart",
+        "kindergarten-science/wear",
+        "kindergarten-science/safe",
+        "kindergarten-science/sky",
+        "kindergarten-science/daylight",
+        "kindergarten-science/shade"
+      ]
+    },
+    {
+      "id": "u323",
+      "unitNumber": 323,
+      "title": "Unit 323: Practice — Weather and Sky",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-hint",
+      "lessons": [
+        "kindergarten-science/practice-weather"
+      ]
     }
   ]
 }

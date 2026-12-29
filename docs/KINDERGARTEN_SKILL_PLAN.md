@@ -8,14 +8,14 @@ Build four skills through Koda’s existing skill framework. A child starts with
 
 ## Where we are
 
-Updated 29 December 2026. 110 of 219 teaching lessons and 18 of 36 practices are built.
+Updated 29 December 2026. 157 of 219 teaching lessons and 26 of 36 practices are built.
 
 | Subject | Teaching lessons | Practices | Status |
 |---|---|---|---|
 | Math | 63 of 63 | 10 of 10 | **Built.** On the live site as a draft (v0.3.0) |
 | Social Studies | 47 of 47 | 8 of 8 | **Built and reviewed.** Draft (v0.1.0), pushed for release in 4ad7b50a |
 | English Language Arts | 0 of 62 | 0 of 10 | **Next**, starting with Build a word |
-| Science | 0 of 47 | 0 of 8 | After English, starting with the rain test |
+| Science | 47 of 47 | 8 of 8 | **Built locally.** Draft (v0.1.0) |
 
 Kindergarten is its own grade on the live site, between Pre-K and Grade 1.
 
@@ -146,6 +146,10 @@ Use English for speech, prompts, hints and teaching text. Keep Koda’s interfac
 
 ### Kindergarten Science · kindergarten-science
 
+The [Science draft](../src/skills/kindergarten-science) has 359 examples. Each lesson has a demonstration and three scored questions. The 16 experiment lessons pair each scored question with a different, unscored trial. Each unit ends with a five-question practice. Start with **Keep the Basket Dry** at level 5.
+
+Science uses Koda’s default English voice. The [recording list](../src/skills/kindergarten-science/recording-lines.csv) identifies 582 new lines and two shared with Math. No audio was generated. The storm lesson follows [National Weather Service guidance](https://www.weather.gov/safety/lightning-tips). Before publishing, check the spoken instructions and pictures with a child on a phone and run the automated checks off the Mac.
+
 | Unit | Teaching lessons, in order | What the 3D picture shows |
 |---|---|---|
 | S1 ★ Investigate materials | Feel it: rough or smooth · what is it made of? ✋ · bend or stay stiff ✋ · soak up or stay dry? ✋ · choose the best cover ✋ · describe an object | Rain falls on three covers and the basket underneath gets wet or stays dry. |
@@ -206,9 +210,9 @@ Use world-wide examples with Cambodia among them. Show holidays and beliefs as t
 | 3 | Math M8–M10: shapes, patterns and graphs, everyday math | Built, live as a draft, 29 December 2026 |
 | – | Kindergarten as its own grade, between Pre-K and Grade 1 | Live, 29 December 2026 |
 | 4 | English E1–E5, starting with the Build a word board | Next |
-| 5 | Science S1–S4, starting with the rain test | |
+| 5 | Science S1–S4, starting with the rain test | Built locally |
 | 6 | Social Studies C1–C4, starting with the picture map | Built and reviewed, 29 December 2026 |
-| 7 | The remaining English, Science and Social Studies units | Social Studies C5–C8 built and reviewed; English and Science to do |
+| 7 | The remaining English, Science and Social Studies units | Social Studies C5–C8 built and reviewed. Science S5–S8 built locally. English to do. |
 
 After every step: the owner tries it with a child and then publishes. All the voices are recorded together later; new lessons use the device's default voice until then. Fix what was unclear before starting the next step.
 

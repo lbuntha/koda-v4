@@ -44,6 +44,9 @@ export interface EarlyRoundOptions<Q extends RoundQuestion> {
   resumable?: boolean;
   /** A separate worked example, so showing it never consumes a scored item. */
   demonstration?(): Q;
+  /** Keep the coach out of an unscored investigation before the question. */
+  exploring?(question: Q): boolean;
+  landingMs?: number;
   build(index: number, pace?: Pace): Q;
   /** What Koda says for a question: the same sentence that is on screen. */
   sentence(question: Q): string;
@@ -77,7 +80,7 @@ export interface EarlyRound<Q extends RoundQuestion> {
 }
 
 export function useEarlyRound<Q extends RoundQuestion>({
-  koda, level, totalQuestions, practising = false, resumable, demonstration, build, sentence, words, onComplete,
+  koda, level, totalQuestions, practising = false, resumable, demonstration, exploring, landingMs = LAND_MS, build, sentence, words, onComplete,
 }: EarlyRoundOptions<Q>): EarlyRound<Q> {
   const round = useSkillRound({
     koda, totalQuestions, levelNumber: level, onComplete,
@@ -160,7 +163,7 @@ export function useEarlyRound<Q extends RoundQuestion>({
   const helping = live && together.glowing === 0;
 
   const canHelp = !practising && koda.config.isEnabled("learn_together", true);
-  const canPrompt = !practising && koda.config.isEnabled("guide_coach", true);
+  const canPrompt = !practising && !exploring?.(asked) && koda.config.isEnabled("guide_coach", true);
 
   // Nothing for a while: say it again; still nothing: show the move.
   const [touched, setTouched] = useState(0);
@@ -214,8 +217,8 @@ export function useEarlyRound<Q extends RoundQuestion>({
     landed.current = window.setTimeout(() => {
       setLanding(false);
       submit.current({ correct: true, given, title });
-    }, LAND_MS);
-  }, [live, koda, say]);
+    }, landingMs);
+  }, [live, koda, say, landingMs]);
 
   /** One part of a question is right and there is more to do: the help has done its job. */
   const step = useCallback(() => { together.tap(0); touch(); }, [together, touch]);

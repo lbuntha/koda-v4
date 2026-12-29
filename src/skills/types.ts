@@ -523,6 +523,7 @@ export interface Lesson {
  * grade system. The nine roadmap stages map onto these.
  */
 export type LearningCategory =
+  | "science"
   | "social-studies"
   | "number-sense" // counting, subitizing, comparing, conservation
   | "patterns" // sorting, sequencing, rules
