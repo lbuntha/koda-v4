@@ -8,7 +8,7 @@ import course from '../../curriculum/course.json';
 import { skill } from '.';
 import { examples } from './scenarios';
 import { prepare, questions, type Params } from './questions';
-import voice from './voice.json';
+import script from './lines.json';
 import audio from './audio/manifest.json';
 import { clipUrl, clipUrlsFor } from '../../lib/voiceClips';
 
@@ -29,7 +29,7 @@ const tap = (text: string) => {
 describe('Kindergarten Social Studies', () => {
   it("registers every recorded line for Koda's offline downloader, and records nothing it no longer says", () => {
     const urls = new Set(clipUrlsFor(skill.manifest.id));
-    const lines = new Set(voice.prompts);
+    const lines = new Set(script);
     for (const line of Object.keys(audio)) {
       expect(lines.has(line), line).toBe(true);
       expect(urls.has(clipUrl(line)!), line).toBe(true);
@@ -88,7 +88,7 @@ describe('Kindergarten Social Studies', () => {
   it('keeps every illustrated choice, spoken cue and answer aligned after shuffling', () => {
     let seed = 42;
     const mixer = createMixer(() => (seed = (seed * 16807) % 2147483647) / 2147483647);
-    const lines = new Set(voice.prompts);
+    const lines = new Set(script);
     for (const [mode, scenes] of Object.entries(examples)) {
       const locations = new Set<number>();
       for (const scene of scenes) {

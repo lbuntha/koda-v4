@@ -5,6 +5,7 @@ import { Community, worksheet } from './Board';
 import manifest from './manifest.json';
 import lessons from './lessons.json';
 import voice from './voice.json';
+import lines from './lines.json';
 import audio from './audio/manifest.json';
 
 const info = describeSkill(manifest, lessons);
@@ -25,7 +26,8 @@ const activity = (id: string, name: string, mode: string) => ({
 
 export const skill: Skill = {
   ...info,
-  voiceLines: () => voice.prompts.map((text) => ({ text, base: text })),
+  // English in every language, so its lines are kept apart from `voice.json`, which is matched to Khmer.
+  voiceLines: () => lines.map((text) => ({ text, base: text })),
   activities: {
     explore: activity('explore', 'Picture questions', 'helpers'),
     match: activity('match', 'Move and match', 'tools'),
