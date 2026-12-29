@@ -48,3 +48,19 @@ letters Trace teaches (`LetterWord`), all in one colour, so a letter is known by
 
 Writing letters stays in Trace. The English course "Letters and sounds" is for older beginners.
 Every picture is a clear 3D render, as in math.
+
+## Art (English and Khmer)
+
+**Built 2026-12-29: Art for Little Ones, `prek-art` (24 lessons + 5 practices)**
+
+| Unit | Lessons |
+|---|---|
+| Colours | mix two colours, light and dark, which paint for this thing, warm and cool, paint it the same |
+| Lines | straight, wavy, zigzag, round, finish the line |
+| Shapes make pictures | house, fish, car, cat, flower |
+| Patterns and prints | print a pattern, longer prints, butterfly, kite and beetle (both sides the same) |
+| My own picture | any colours, funny face, dress Rabbit, make a place, draw it. Nothing here is wrong |
+
+The boards (trace, build, paint, make, stick, draw) live in `src/skills/kit/early/art`, for any skill to use:
+a skill gives its questions and its words (`prek-art/activities/boards.tsx` shows how). They are drawn in code,
+so a new picture is a few lines in `shapes.ts` and nothing to download. Yellow is there only as paint.

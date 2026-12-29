@@ -1,0 +1,170 @@
+{
+  "watch": "Watch me.",
+  "yourTurn": "Your turn!",
+  "undo": "Take it back",
+  "done": "Done",
+  "ready": "Do you like it? Tap Done.",
+  "made": "Wow! You made that!",
+  "find": "Find {paint}.",
+  "paintFor": "Which paint is for the {thing}?",
+  "trip": "Help the {who} go to the {where}.",
+  "finishLine": "Finish the line.",
+  "mix": {
+    "purple": "Red and blue make what?",
+    "orange": "Red and yellow make what?",
+    "green": "Blue and yellow make what?",
+    "pink": "Red and white make what?"
+  },
+  "feels": {
+    "warm": "Warm",
+    "cool": "Cool"
+  },
+  "tap": {
+    "title": "Tap the Right Paint",
+    "yes": "Yes! That is the one!"
+  },
+  "sort": {
+    "title": "Warm and Cool",
+    "warm": "Warm like the sun, or cool like ice?",
+    "box": "{name} box",
+    "yes": "Yes! All done!"
+  },
+  "trace": {
+    "title": "Trace the Line",
+    "yes": "You did it! What a good line!"
+  },
+  "build": {
+    "title": "Make a Picture",
+    "yes": "Look! The picture is ready!",
+    "house": "Make a house.",
+    "fish": "Make a fish.",
+    "car": "Make a car.",
+    "cat": "Make a cat.",
+    "flower": "Make a flower.",
+    "boat": "Make a boat."
+  },
+  "paint": {
+    "title": "Paint",
+    "yes": "Beautiful! Just right!",
+    "match": "Paint it the same.",
+    "print": "What colour comes next?",
+    "free": "Paint it any colours you like.",
+    "butterfly": "Make both sides of the butterfly the same.",
+    "kite": "Make both sides of the kite the same.",
+    "beetle": "Make both sides of the beetle the same."
+  },
+  "model": "The picture to copy",
+  "part": "Part {n}",
+  "make": {
+    "title": "Make It",
+    "face": "Make a funny face. Choose the eyes.",
+    "dress": "Dress Rabbit for a party. Choose a hat."
+  },
+  "choose": {
+    "eyes": "Choose the eyes.",
+    "nose": "Now choose the nose.",
+    "mouth": "Now choose the mouth.",
+    "hair": "What goes on top?",
+    "hat": "Choose a hat.",
+    "hand": "What does Rabbit hold?",
+    "friend": "What does Rabbit bring?"
+  },
+  "scene": {
+    "title": "Make a Place",
+    "sea": "Make a sea. What is in it?",
+    "farm": "Make a farm. Who lives there?",
+    "sky": "Make a sky. What flies there?"
+  },
+  "draw": {
+    "title": "Draw",
+    "sun": "Draw the sun.",
+    "house": "Draw a house.",
+    "fish": "Draw a fish.",
+    "flower": "Draw a flower.",
+    "family": "Draw your family.",
+    "anything": "Draw anything you like."
+  },
+  "paper": {
+    "ring": "Circle it.",
+    "trace": "Trace the line.",
+    "colour": "Colour the picture.",
+    "any": "Any colours."
+  },
+  "paints": {
+    "red": "red",
+    "blue": "blue",
+    "yellow": "yellow",
+    "green": "green",
+    "orange": "orange",
+    "purple": "purple",
+    "pink": "pink",
+    "white": "white",
+    "black": "black",
+    "light-blue": "light blue",
+    "dark-blue": "dark blue",
+    "light-green": "light green",
+    "dark-green": "dark green",
+    "light-purple": "light purple",
+    "dark-purple": "dark purple"
+  },
+  "shapes": {
+    "circle": "circle",
+    "square": "square",
+    "triangle": "triangle",
+    "rectangle": "rectangle",
+    "oval": "oval",
+    "half": "half circle",
+    "star": "star",
+    "heart": "heart"
+  },
+  "things": {
+    "apple": "apple",
+    "car": "car",
+    "frog": "frog",
+    "van": "van",
+    "bird": "bird",
+    "book": "book",
+    "orange": "orange",
+    "carrot": "carrot",
+    "hat": "hat",
+    "umbrella": "umbrella",
+    "bee": "bee",
+    "flower": "flower",
+    "rabbit": "rabbit",
+    "nest": "nest",
+    "hen": "hen",
+    "egg": "egg",
+    "cat": "cat",
+    "milk": "milk",
+    "bug": "bug",
+    "house": "house",
+    "fish": "fish",
+    "boat": "boat",
+    "ball": "ball",
+    "pizza": "pizza",
+    "carrot-middle": "carrot",
+    "nut": "nut",
+    "mango": "mango",
+    "star": "star",
+    "banana": "banana",
+    "snake-middle": "snake",
+    "log": "log",
+    "cloud": "cloud",
+    "party-hat": "party hat",
+    "octopus": "octopus",
+    "bowl": "bowl",
+    "balloon": "balloon",
+    "ice-cream": "ice cream",
+    "kite": "kite",
+    "flower-big": "tall flower",
+    "drum": "drum",
+    "gift": "gift",
+    "cake": "cake",
+    "duck": "duck",
+    "chick": "chick",
+    "sun": "sun",
+    "pig": "pig",
+    "goat": "goat",
+    "tree-middle": "tree"
+  }
+}

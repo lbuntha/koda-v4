@@ -20,12 +20,12 @@ try {
   const found = stdout?.match(/<pre id="out">([^<]*)<\/pre>/)?.[1];
   if (!found) throw new Error(`Nothing was drawn.\n${stderr?.slice(-1500)}`);
   mkdirSync(OUT, { recursive: true });
-  for (const id of ["prek-math", "prek-words"]) mkdirSync(join(COVER, id), { recursive: true });
+  for (const id of ["prek-math", "prek-words", "prek-art"]) mkdirSync(join(COVER, id), { recursive: true });
   const { pictures, widths } = JSON.parse(found);
   writeFileSync("src/skills/kit/early/letters.json", `${JSON.stringify(widths)}\n`);
   for (const [name, url] of Object.entries(pictures)) {
     const bytes = Buffer.from(url.split(",")[1], "base64");
-    const shared = { cover: "prek-math/thumbnail.webp", "pre-k": "prek-math/pre-k.webp", "cover-words": "prek-words/thumbnail.webp" }[name];
+    const shared = { cover: "prek-math/thumbnail.webp", "pre-k": "prek-math/pre-k.webp", "cover-words": "prek-words/thumbnail.webp", "cover-art": "prek-art/thumbnail.webp" }[name];
     writeFileSync(shared ? join(COVER, shared) : join(OUT, `prek-${name}.webp`), bytes);
     console.log(name, `${(bytes.length / 1024).toFixed(1)} KB`);
   }

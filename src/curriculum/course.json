@@ -3417,6 +3417,125 @@
       "lessons": [
         "prek-words/practice-first-reading"
       ]
+    },
+    {
+      "id": "u262",
+      "unitNumber": 262,
+      "title": "Unit 262: Pre-K — Colours",
+      "description": "Mix paints, light and dark, warm and cool.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-art/mix-colours",
+        "prek-art/light-and-dark",
+        "prek-art/which-paint",
+        "prek-art/warm-and-cool",
+        "prek-art/paint-the-same"
+      ]
+    },
+    {
+      "id": "u263",
+      "unitNumber": 263,
+      "title": "Unit 263: Practice — Colours",
+      "description": "By yourself, without help.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-art/practice-colours"
+      ]
+    },
+    {
+      "id": "u264",
+      "unitNumber": 264,
+      "title": "Unit 264: Pre-K — Lines",
+      "description": "Straight, wavy, zigzag and round.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-art/straight-lines",
+        "prek-art/wavy-lines",
+        "prek-art/zigzag-lines",
+        "prek-art/round-lines",
+        "prek-art/finish-the-line"
+      ]
+    },
+    {
+      "id": "u265",
+      "unitNumber": 265,
+      "title": "Unit 265: Practice — Lines",
+      "description": "By yourself, without help.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-art/practice-lines"
+      ]
+    },
+    {
+      "id": "u266",
+      "unitNumber": 266,
+      "title": "Unit 266: Pre-K — Shapes Make Pictures",
+      "description": "Build a house, a fish, a car, a cat and a flower.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-art/build-house",
+        "prek-art/build-fish",
+        "prek-art/build-car",
+        "prek-art/build-cat",
+        "prek-art/build-flower"
+      ]
+    },
+    {
+      "id": "u267",
+      "unitNumber": 267,
+      "title": "Unit 267: Practice — Shapes Make Pictures",
+      "description": "By yourself, without help.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-art/practice-shape-pictures"
+      ]
+    },
+    {
+      "id": "u268",
+      "unitNumber": 268,
+      "title": "Unit 268: Pre-K — Patterns and Prints",
+      "description": "Go on with a pattern, and make both sides the same.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-art/print-a-pattern",
+        "prek-art/longer-prints",
+        "prek-art/butterfly-sides",
+        "prek-art/kite-and-beetle"
+      ]
+    },
+    {
+      "id": "u269",
+      "unitNumber": 269,
+      "title": "Unit 269: Practice — Patterns and Prints",
+      "description": "By yourself, without help.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-art/practice-patterns"
+      ]
+    },
+    {
+      "id": "u270",
+      "unitNumber": 270,
+      "title": "Unit 270: Pre-K — My Own Picture",
+      "description": "Paint, make a face, dress Rabbit, make a place and draw.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-art/paint-any-colours",
+        "prek-art/funny-face",
+        "prek-art/dress-rabbit",
+        "prek-art/make-a-place",
+        "prek-art/draw-it"
+      ]
+    },
+    {
+      "id": "u271",
+      "unitNumber": 271,
+      "title": "Unit 271: Practice — My Own Picture",
+      "description": "By yourself, without help.",
+      "icon": "kit-target",
+      "lessons": [
+        "prek-art/practice-making"
+      ]
     }
   ]
 }

@@ -1,6 +1,6 @@
 /** Shared parts for children of 3 to 5: Koda shows first, big pictures, tap or drag, gentle help. */
 export { createMixer, growing, type Mixer } from "./mixer";
-export { EarlyStage, type HandMove } from "./EarlyStage";
+export { EarlyStage, HAND_MS, type HandMove } from "./EarlyStage";
 export { Landed, createFlights } from "./flight";
 export { DragPiece, placeAt, type DragPieceProps } from "./DragPiece";
 export { useEarlyRound, type EarlyRound, type EarlyRoundOptions, type DemoStep } from "./useEarlyRound";

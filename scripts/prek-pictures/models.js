@@ -627,6 +627,16 @@ const cast = wordModels(brushes);
 stand(cast.read(), 0, -0.92, 1, 0.64); stand(cast.fox(), -2.75, -0.45, 1, 0.86); stand(cast.frog(), 2.7, -0.6, 1, 0.8); stand(things.apple(), -1.45, -1.25, 1, 0.42); stand(things.ball(), 1.4, -1.25, 1, 0.38); stand(cast.bee(), 3.1, 1.2, 1, 0.42);
 pictures["cover-words"] = shot(shelfOf, 800, 400, new THREE.Box3(new THREE.Vector3(-4, -1.95, 0), new THREE.Vector3(4, 2, 1)), [[0, "#e6e0ff"], [0.74, "#f5f1ff"], [0.75, "#b9ecc8"], [1, "#93dcaa"]]);
 
+// Art for Little Ones: a rabbit with a pencil, pots of paint and a rainbow.
+const studio = new THREE.Group();
+const show = (o, x, y, z, s) => { const g = new THREE.Group(); g.add(o); g.position.set(x, y, z); g.scale.setScalar(s); studio.add(g); };
+const pot = (c) => group(rod(0.6, 0.9, mat("#ffffff", { roughness: 0.2 }), [0, -0.1, 0]), rod(0.52, 0.12, mat(c, { roughness: 0.15, clearcoat: 1 }), [0, 0.36, 0]), rod(0.62, 0.34, mat(c), [0, -0.1, 0]), ball(0.16, mat(c, { roughness: 0.15 }), [0.5, 0.2, 0.32], [0.7, 1.7, 0.5]));
+["#ef4453", "#ff8f3d", "#ffd23f", "#2fbf71", "#2f8fe8", "#8b5cf6"].forEach((c, i) => show(mesh(new THREE.TorusGeometry(2.95 - i * 0.22, 0.125, 20, 90, Math.PI), mat(c)), 0, -0.95, -1.5, 1));
+show(more.rabbit(), 0, -0.5, 0.8, 0.95);
+["#ef4453", "#ffd23f", "#2f8fe8"].forEach((c, i) => { const o = pot(c); o.rotation.x = 0.55; show(o, [-2.75, -1.65, 1.75][i], -1.15, 1.4, 0.72); });
+{ const o = pot("#8b5cf6"); o.rotation.x = 0.55; show(o, 2.85, -1.15, 1.4, 0.72); }
+pictures["cover-art"] = shot(studio, 800, 400, new THREE.Box3(new THREE.Vector3(-4, -1.8, 0), new THREE.Vector3(4, 2.2, 1)), [[0, "#cfeaff"], [0.74, "#eef8ff"], [0.75, "#ffd9ea"], [1, "#fbb9d6"]]);
+
 const holder = document.createElement("pre");
 holder.id = "out";
 holder.textContent = JSON.stringify({ pictures, widths });

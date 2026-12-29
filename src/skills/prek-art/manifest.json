@@ -1,0 +1,84 @@
+{
+  "id": "prek-art",
+  "name": "Art for Little Ones",
+  "version": "0.1.0",
+  "description": "Art for children before Grade 1: mixing colours, tracing lines, making pictures from shapes, patterns, and pictures of their own where nothing is wrong. Koda shows every move first, and says every question aloud.",
+  "category": "core",
+  "author": "Koda Learning Lab",
+  "iconName": "Palette",
+  "tagline": "Mix, paint and make.",
+  "thumbnail": "/skills/prek-art/thumbnail.webp",
+  "status": "draft",
+  "audience": {
+    "ages": [
+      4,
+      5
+    ],
+    "category": "number-sense"
+  },
+  "topics": [
+    "shapes",
+    "colours",
+    "patterns",
+    "drawing"
+  ],
+  "teaches": [
+    "mix-colours",
+    "light-dark",
+    "paint-for",
+    "warm-cool",
+    "paint-match",
+    "line-straight",
+    "line-wavy",
+    "line-zigzag",
+    "line-round",
+    "line-finish",
+    "build-house",
+    "build-fish",
+    "build-car",
+    "build-cat",
+    "build-flower",
+    "print-two",
+    "print-three",
+    "fold-butterfly",
+    "fold-more",
+    "paint-free",
+    "make-face",
+    "make-dress",
+    "make-scene",
+    "draw-free"
+  ],
+  "requires": [],
+  "standard": {
+    "features": [
+      "audio_speech",
+      "sound_chimes",
+      "haptic_feedback",
+      "guide_coach",
+      "learn_together",
+      "adaptive_questions",
+      "follow_interests",
+      "premium_lessons"
+    ],
+    "settings": [
+      "speechRate",
+      "coachIdleSeconds",
+      "hapticIntensity",
+      "freeLessons"
+    ]
+  },
+  "features": [
+    {
+      "id": "koda_first",
+      "name": "Koda goes first",
+      "description": "Before the first question, a hand shows how to tap or drag, then says it is the child's turn. A tap skips it.",
+      "isEnabled": true,
+      "tag": "Support"
+    }
+  ],
+  "settings": {
+    "speechRate": 0.9,
+    "coachIdleSeconds": 8
+  },
+  "settingsSchema": []
+}

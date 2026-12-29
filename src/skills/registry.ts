@@ -18,6 +18,7 @@ const SKILL_IDS = [
   "science", "reverse-math", "market-day", "tile-match", "tangram", "counting-adventure", "cube-play",
   "prek-math",
   "prek-words",
+  "prek-art",
 ] as const;
 
 /*
