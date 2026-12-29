@@ -1,6 +1,6 @@
 # Teaching Grade 1 in Koda
 
-[Curriculum map](../GRADE_1_SKILL_PLAN.md) · [First Math unit](math-step-1.md)
+[Curriculum map](../GRADE_1_SKILL_PLAN.md) · [First Math unit](math-step-1.md) · [Code and design](build-guide.md) · [Other subject pilots](subject-pilots.md)
 
 **Design question for each lesson** — What can the child do tomorrow with a new example, after the demonstration and highlights have disappeared?
 
@@ -76,7 +76,7 @@ Use new forms on return visits. Keep practice scores separate when the tracker h
 
 ## Four end-of-year demonstrations
 
-Use these as variants of the final unit practices or optional family activities. They add no required lessons. Each stands alone.
+Use these as transfer activities after the relevant unit or optional family activities. They add no required lessons. Each stands alone.
 
 | Subject | What the child makes | Evidence a reviewer can see | Change for the next visit |
 |---|---|---|---|

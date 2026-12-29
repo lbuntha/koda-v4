@@ -1,62 +1,33 @@
-# Grade 1 Math · Step 1 · Pack the Seedlings
+# Math Builders · Grade 1 · M1 · Counting to 120
 
-[Grade 1 plan](../GRADE_1_SKILL_PLAN.md) · [IXL Grade 1 Math](https://www.ixl.com/math/grade-1/) · [Counting lesson definitions](../../src/skills/counting/lessons.json)
+[Grade 1 plan](../GRADE_1_SKILL_PLAN.md) · [Implementation guide](build-guide.md) · [M2 · Pack the Seedlings](math-step-2.md)
 
-**Planning only · M1 · ages 6–7.** Start with lesson 2 as a prototype. It tests whether children understand that one full tray stands for ten individual plants. A child who can tap the correct numeral may still need help building that quantity.
+**First build** — Prototype M1.03 and M1.04 together. Can the child enter the number after 29 and later count backward across 40 without an answer bank? Start within 20 for a beginner. M2 and facts within ten can start before the longer count sequence is secure.
 
-## Reuse audit
+## Reuse decision
 
-| Existing item | What is in the repository | Decision for M1 |
-|---|---|---|
-| `counting/teen-numbers` | Ten-frame activity for 11–19 | Optional warm-up when a child counts every item. Keep the existing age placement. |
-| `counting/count-by-10s-up-to-100` | Hops of ten on a number line | Reuse for M2. A successful hop does not establish understanding of a digit’s value. |
-| `counting/make-a-ten` | Base-ten activity, 11–35, five questions, bundling ones, concept `unitiser-ten` | Inspect the exchange for lesson 5. Try a Grade 1 configuration before adding any board. Preserve existing rounds. |
-| `counting/make-a-hundred` | Bundles tens for targets 105–245, ages 7–8 | Leave in its current grade. Show exactly 100 as ten full trays in M1. |
+Read [Counting](../../src/skills/counting/lessons.json) and the [Kindergarten path board](../../src/skills/kindergarten-math/boards/trails.tsx). Existing row and scatter modes work with small sets. The missing-number mode uses steps 2, 5 or 10. Test step 1 and free entry before reusing it. Check both existing hop modes for M1.07–08. Reuse the representation if it fits. Keep their existing ranges, scores and saved progress unchanged.
 
-The current 11–35 range covers the example 34. It misses zero ones at 40, reversed pairs like 24 and 42, and the boundary at 100. Verify that existing controls support adding full tens, undo, tap selection, a hidden running total and reading a model in reverse. Extend only the missing interactions.
+## Authoring sheet
 
-## Six lessons and one practice
+Each group after the demonstration represents three separate prompts. A start number means the child enters the adjacent number in the indicated direction unless a different instruction is given. Prepare alternate items within the same range for retries. Scaffold difficult crossings with a smaller decade. Do not make children count 120 tiny pictures.
 
-Each teaching row has one demonstration and two sets of three playable examples, in order of difficulty. The last column adds three examples for a later visit. Show the new representation once before asking for transfer. Keep the action being scored the same. Use a fresh value for any modeled retry. If a child needs more time, generate another set within the current range before increasing the numbers.
+| ID | Demonstration | First visit | Next visit | Later transfer | Response and boundary |
+|---|---|---|---|---|---|
+| m01-01 | Touch six leaves once each. | 5, 8, 10 | 11, 13, 15 | 12, 16, 19 in rows | Enter the count after a rearrangement. Preserve the set and avoid overlaps. |
+| m01-02 | Hear twelve and place 12. | 7, 10, 14 | 15, 18, 20 | 21, 32, 40 | Build the numeral from digits. Hide the written target. If speech fails, switch to a pictured quantity and leave listening pending. |
+| m01-03 | 8, 9, then 10 | Start 6, 9, 12 | 18, 19, 29 | 39, 59, 89 | Enter the next number. Include crossings without showing the destination. |
+| m01-04 | 11, 10, then 9 | Start 8, 10, 13 | 17, 20, 30 | 40, 60, 90 | Enter the previous number. Never start at zero. |
+| m01-05 | Replace 15 on a chart. | Hide 6, 11, 19 | 27, 40, 51 | 69, 80, 93 | Enter a missing cell on a 1–100 chart. Show a window with row headers on phones. |
+| m01-06 | 98, 99, then 100 | Forward from 99, 100, 101 | Forward from 108, 109, 119 | Back from 111, 101, 100 | Allow three digits. The largest result is 120. |
+| m01-07 | Count three pairs. | 2, 4, 5 pairs | 2, 3, 4 groups of five | 6 pairs, 5 fives, 7 pairs | Build equal hops from zero and give the endpoint. Make the stride explicit. |
+| m01-08 | Three hops of ten from zero | 2, 4, 5 hops | 6, 7, 8 hops | 9, 10, 11 hops | Show marks at equal intervals and accept only tens hops. Check the destination. |
+| m01-practice | None | 01, 02, 03, 04, 05 | 06, 07, 08, 01, 02 | 03, 04, 05, 06, 07 | Five unseen prompts per play. Validate each with its own rule. |
 
-| Lesson | Koda shows | Child does | First visit / next visit | Later review |
-|---|---|---|---|---|
-| 1 · Make a full ten | Fill the last slot with 9 already in the tray. | Supply exactly the missing plants. | Start with 8, 7, 5 / 6, 4, 2 | Start with 1, 3, 0 in a new layout. |
-| 2 · Pack tens and ones | Pack 13 with one tray and three singles. | Build a spoken and printed target using full trays and fewer than ten singles. | 14, 17, 12 / 21, 34, 42 | 25, 31, 43 with bundles. |
-| 3 · What does each digit mean? | In 16, the 1 means ten plants. | Select the quantity represented by a marked digit. | Tens in 14, ones in 15, tens in 18 / tens in 24, ones in 42, tens in 37 | Ones in 28, tens in 41, ones in 32. |
-| 4 · No loose ones | Close two trays to make 20. Leave the singles area empty. | Build the number or select the matching numeral. | 10, 30, 40 / 60, 80, 90 | 50, 70, 20 as stick bundles. |
-| 5 · Trade ten ones | Turn 12 loose plants into one tray and two singles. | Swap ten at a time until fewer than ten are loose. Keep the total unchanged. | 11, 15, 18 / 22, 27, 35 loose plants | 13, 24, 32 loose sticks. |
-| 6 · Read a model to 100 | Read one tray and six singles as 16. | Choose a numeral for an unlabelled model. Switch to bundles of sticks after the tray examples. | 19, 32, 48 / 70, 99, 100 | 54, 80, 97 as bundles. |
-| Practice · Open the nursery | No demonstration or answer hints. | Mix five distinct objectives and rotate the omitted one next time. | Fill from 3, pack 26, value of 6 in 62, make 50, trade 24, read 81. Reserve another set with 1, 31, tens in 46, 70, 19 and 94. | Revisit the omitted objective first. Keep each response tied to its own goal. |
+## One screen to build first
 
-## Prototype interaction
+Show a frog beside 28, 29 and a single blank with a rightward arrow. Speak “What number comes next?” A learner enters 3, then 0. Each key updates the blank. Only Check commits. Backspace and clearing are free. On success the frog reaches 30. With 20, invite the child to count on from 28 using taps. With 28, replay the direction. Do not classify the cause from a single wrong response.
 
-1. **Show 13.** A hand adds one full tray and three plants. One tray briefly opens into two rows of five. The child can skip or replay.
-2. **Ask for 14 on the first visit and 34 on the next.** Show the numeral and speak the target. Supply an empty work surface and two reusable controls, one full tray and one seedling. The workspace has room for other totals. No fitted silhouettes, prefilled quantities, live total or automatic stop at the target.
-3. **Let the child decide.** Tap or drag to add. Tap a placed piece to return it. Keep undo and check available. Let a child inspect a tray without changing the count. Avoid shrinking individual plants to tiny touch targets for larger numbers.
-4. **Check the model.** For 14, accept one tray and four loose plants. For 34, accept three trays and four loose plants. Two trays and fourteen singles have the right value. Acknowledge that and ask for a trade. Four trays and three singles show a place-value reversal. Reopen one tray and count its contents before offering a fresh target.
-5. **Transfer.** Ask the child to build the spoken target with sticks and bundles. In lesson 6, reverse the task and offer spoken numeral choices of equal prominence. Track model reading separately from building. A child needing a demonstration gets another independent opportunity.
+**Acceptance** — Check a zero inside 101, a correct three-digit answer of 120, an empty answer, a reversed direction, repeated Check, a held key, an assist and a fresh retry. Use the same layout for possible one-, two- and three-digit answers. Show no answer-specific highlight, length mask, automatic stop or prefilled solution. Offer a touch keypad even when a hardware keyboard exists. Use the [input sketch](input-preview.html) to review before coding.
 
-## Default voice inventory for the prototype
-
-| Moment | English line |
-|---|---|
-| Model | “Ten little plants fill one tray.” |
-| Model | “One tray and three more make thirteen.” |
-| Target | “Pack fourteen plants.” / “Pack thirty-four plants.” |
-| Tray and single controls | “Add ten.” / “Add one.” |
-| Undo and check | “Undo.” / “Check my plants.” |
-| Correct total with extra singles | “You have enough. Trade ten loose plants for a tray.” |
-| Reversed digits | “Open a tray. How many plants are inside?” |
-| Transfer | “Make twenty-five with sticks.” / “How many sticks are there?” |
-| Reflection | “Three tens and four ones make thirty-four.” |
-
-At implementation, expand every variable target, choice and feedback line into the Studio list. Reuse exact existing lines. Use the default voice until recordings are available.
-
-## Review before building M2
-
-- Can a child start from the spoken prompt and use tap alone?
-- Does 40 work without adding a loose plant? Can the child tell 24 from 42?
-- Can a child undo an exchange without losing plants? Does resume preserve the same target and board?
-- Do ten trays fit on a phone without shrinking the controls? Are all choices equally readable?
-- Does independent evidence survive retries, interrupted speech and assisted play? Does the next play draw new examples?
+**Default voice list for this slice** — “Watch me.” / “Your turn.” / “What number comes next?” / “What number comes just before?” / “Count one step forward.” / “Count one step back.” / “Try a new one.” Include spoken digit labels, Undo, Clear, Check and the generated model narration when exporting the final line inventory. Do not generate audio.

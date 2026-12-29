@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Grade 1 · Make an answer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f7fc;
+      color: #1b2851;
+      font:
+        600 16px/1.4 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 620px;
+      margin: auto;
+      padding: 16px;
+    }
+    small {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #515b80;
+    }
+    h1 {
+      font-size: clamp(22px, 5vw, 30px);
+      line-height: 1.2;
+      margin: 14px 0;
+    }
+    nav,
+    .row,
+    footer {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    nav {
+      margin: 12px 0;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      background: white;
+      border: 2px solid #d7dded;
+      border-radius: 16px;
+      min-height: 48px;
+      min-width: 48px;
+      padding: 7px 12px;
+      box-shadow: 0 3px #d7dded;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    button:focus-visible {
+      outline: 4px solid #255eb8;
+      outline-offset: 3px;
+    }
+    button:active {
+      transform: translateY(2px);
+    }
+    button[aria-pressed='true'],
+    .primary {
+      background: #5e40bc;
+      color: white;
+      border-color: #5e40bc;
+      box-shadow: 0 3px #412991;
+    }
+    button:disabled {
+      opacity: 0.48;
+      cursor: default;
+    }
+    nav button {
+      flex: 1;
+      padding: 5px;
+      font-size: 14px;
+    }
+    article {
+      background: white;
+      border-radius: 26px;
+      padding: 16px;
+      box-shadow: 0 8px 30px #2631510e;
+    }
+    .scene {
+      background: linear-gradient(#d9f3ff, #dcf8ea);
+      padding: 16px 8px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    img {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+      vertical-align: middle;
+    }
+    output,
+    .tile {
+      display: inline-grid;
+      place-items: center;
+      min-height: 54px;
+      min-width: 54px;
+      background: white;
+      border-radius: 12px;
+      font-size: 26px;
+      padding: 3px;
+    }
+    output {
+      border: 2px dashed #6954bf;
+      min-width: 84px;
+    }
+    .keys,
+    .map {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: auto;
+      max-width: 300px;
+    }
+    .keys button {
+      font-size: 21px;
+    }
+    .keys button:nth-child(10) {
+      grid-column: 2;
+    }
+    .map button {
+      padding: 0;
+      position: relative;
+      min-height: 66px;
+    }
+    .map img {
+      width: 45px;
+      height: 45px;
+    }
+    .map .used {
+      border: 3px solid #5534af;
+      background: #eee9ff;
+    }
+    .map .here {
+      background: #b5edda;
+      border: 3px solid #16614f;
+    }
+    .map sup {
+      position: absolute;
+      left: 5px;
+      top: 1px;
+    }
+    #msg {
+      min-height: 26px;
+      margin: 14px 0;
+      color: #44319a;
+      text-align: center;
+    }
+    footer button {
+      flex: 1;
+    }
+    .track {
+      margin: 12px 3px;
+      background: #fff;
+      border-radius: 16px;
+      text-align: left;
+      padding: 6px;
+    }
+    .cart {
+      display: block;
+      width: 20%;
+      text-align: center;
+      background: #ded8ff;
+      font-size: 24px;
+      border-radius: 10px;
+      transition: transform 1s ease-out;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cart {
+        transition: none;
+      }
+    }
+    aside {
+      font-size: 13px;
+      text-align: center;
+      color: #596585;
+      margin: 14px;
+    }
+    nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  </style>
+  <main>
+    <small>Koda · Grade 1 / Interaction study</small>
+    <nav aria-label="Subject"></nav>
+    <article>
+      <small id="unit"></small>
+      <h1></h1>
+      <div id="board"></div>
+      <p id="msg" role="status"></p>
+      <footer>
+        <button id="undo">Undo</button><button id="clear">Reset</button
+        ><button id="check" class="primary">Check</button>
+      </footer>
+    </article>
+    <aside>Design preview only · Silent · No progress saved</aside>
+  </main>
+  <script>
+    const el = (s) => document.querySelector(s),
+      board = el('#board'),
+      msg = el('#msg'),
+      check = el('#check');
+    const img = (name, alt) =>
+      '<img src="../../src/skills/kit/early/pictures/prek-' +
+      name +
+      '.webp" alt="' +
+      alt +
+      '">';
+    const tabs = ['Math Builders', 'English Builders', 'Science Explorers', 'World Explorers'];
+    let tab = 0,
+      phase = 0,
+      values = [],
+      win = false,
+      variant = 0;
+    function start(n = tab) {
+      tab = n;
+      values = [];
+      phase = 0;
+      win = false;
+      msg.textContent = '';
+      draw();
+    }
+    function button(value, label = value, attrs = '') {
+      return (
+        '<button data-pick="' + value + '" ' + attrs + '>' + label + '</button>'
+      );
+    }
+    function draw() {
+      el('nav')
+        .querySelectorAll('button')
+        .forEach((b, i) => b.setAttribute('aria-pressed', i === tab));
+      el('#unit').textContent = [
+        'M1 · Number path',
+        'E2 · Short a',
+        'S3 · Same cart, same road',
+        'C1 · Garden map',
+      ][tab];
+      const heading = el('h1');
+      const answer = values.join('');
+      const out =
+        '<output aria-label="Your answer">' + (answer || '…') + '</output>';
+      check.textContent = win ? 'Again' : 'Check';
+      if (tab === 0) {
+        heading.textContent = variant
+          ? 'What comes just before 40?'
+          : 'What comes after 29?';
+        board.innerHTML =
+          '<div class="scene">' +
+          img('frog', 'Frog') +
+          '<div class="row">' +
+          (variant
+            ? out + '<span class="tile">40</span><span class="tile">41</span>'
+            : '<span class="tile">28</span><span class="tile">29</span>' +
+              out) +
+          '</div></div><div class="keys">' +
+          [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((x) => button(x)).join('') +
+          '</div>';
+      } else if (tab === 1) {
+        heading.textContent =
+          'It rhymes with cat. You wear it on your head. Build the word.';
+        board.innerHTML =
+          '<div class="scene">' +
+          out +
+          '</div><div class="row">' +
+          (variant ? 'mathsi' : 'tasimh')
+            .split('')
+            .map((x) => button(x))
+            .join('') +
+          '</div>';
+      } else if (tab === 2) {
+        heading.textContent =
+          phase === 1
+            ? 'Watch where each cart stops.'
+            : phase === 0
+              ? 'Which push will send the cart farther?'
+              : 'Try again. Which push will send it a shorter way?';
+        let forces =
+          (phase === 2) !== Boolean(variant)
+            ? ['Strong', 'Gentle']
+            : ['Gentle', 'Strong'];
+        board.innerHTML =
+          '<div class="scene">' +
+          forces
+            .map(
+              (name, i) =>
+                button(
+                  name,
+                  name + ' push',
+                  'aria-pressed="' + values.includes(name) + '"',
+                ) +
+                '<div class="track"><span class="cart" data-force="' +
+                name +
+                '">' +
+                (i ? 'B' : 'A') +
+                '</span></div>',
+            )
+            .join('') +
+          '</div>';
+        if (phase === 1 || win)
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              if (tab === 2 && (phase === 1 || win))
+                document
+                  .querySelectorAll('.cart')
+                  .forEach(
+                    (c) =>
+                      (c.style.transform =
+                        'translateX(' +
+                        (c.dataset.force === 'Gentle' ? 105 : 355) +
+                        '%)'),
+                  );
+            }),
+          );
+        if (!win) check.textContent = ['Try it', 'Next', 'Check'][phase];
+      } else {
+        heading.textContent = 'Walk to the gate. Go around the tree.';
+        const path = [variant ? 6 : 0, ...values.map(Number)];
+        board.innerHTML =
+          '<div class="scene"><div class="map">' +
+          Array.from({ length: 9 }, (_, i) =>
+            button(
+              i,
+              '<sup>' +
+                (path.includes(i) ? path.indexOf(i) + 1 : '') +
+                '</sup>' +
+                (i === 4
+                  ? img('tree-small', 'Tree')
+                  : i === (variant ? 2 : 8)
+                    ? img('gate', 'Gate')
+                    : i === path.at(-1)
+                      ? img('frog', 'Here')
+                      : path.includes(i)
+                        ? '●'
+                        : '·'),
+              'aria-label="Row ' +
+                (Math.floor(i / 3) + 1) +
+                ' column ' +
+                ((i % 3) + 1) +
+                (i === 4
+                  ? ', tree'
+                  : i === (variant ? 2 : 8)
+                    ? ', gate'
+                    : i === path.at(-1)
+                      ? ', here'
+                      : '') +
+                '" class="' +
+                (i === path.at(-1) ? 'here' : path.includes(i) ? 'used' : '') +
+                '"',
+            ),
+          ).join('') +
+          '</div></div>';
+      }
+      check.disabled = !win && !values.length && phase !== 1;
+      el('#undo').disabled = win || !values.length || phase === 1;
+      board
+        .querySelectorAll('button')
+        .forEach((b) => (b.disabled = win || phase === 1));
+    }
+    function pick(v) {
+      if (win || phase === 1) return;
+      msg.textContent = '';
+      if (tab === 3) {
+        const prev = Number(values.at(-1) ?? (variant ? 6 : 0)),
+          next = Number(v);
+        if (
+          next === 4 ||
+          Math.abs((prev % 3) - (next % 3)) +
+            Math.abs(Math.floor(prev / 3) - Math.floor(next / 3)) !==
+            1
+        ) {
+          msg.textContent =
+            'Take one step up, down, left or right on an open square.';
+          return;
+        }
+      } else if (tab === 2) values = [];
+      else if (values.length >= (tab === 0 ? 3 : 6)) {
+        msg.textContent = 'Use Undo to change your answer.';
+        return;
+      }
+      values.push(v);
+      draw();
+      const same = board.querySelector('[data-pick="' + v + '"]');
+      if (same) same.focus({ preventScroll: true });
+    }
+    el('nav').innerHTML = tabs.map((t, i) => button(i, t)).join('');
+    el('nav').onclick = (e) => {
+      let b = e.target.closest('button');
+      if (b) {
+        variant = 0;
+        start(+b.dataset.pick);
+      }
+    };
+    board.onclick = (e) => {
+      let b = e.target.closest('button');
+      if (b) pick(b.dataset.pick);
+    };
+    el('#undo').onclick = () => {
+      values.pop();
+      msg.textContent = '';
+      draw();
+    };
+    el('#clear').onclick = () => start();
+    check.onclick = () => {
+      if (win) {
+        variant = 1 - variant;
+        start();
+        return;
+      }
+      if (tab === 2 && phase < 2) {
+        phase++;
+        msg.textContent =
+          phase === 1
+            ? 'Your guess was ' +
+              values[0].toLowerCase() +
+              '. Compare the two distances.'
+            : '';
+        if (phase === 2) values = [];
+        draw();
+        return;
+      }
+      win = [
+        Number(values.join('')) === (variant ? 39 : 30),
+        values.join('') === 'hat',
+        values[0] === 'Gentle',
+        Number(values.at(-1)) === (variant ? 2 : 8),
+      ][tab];
+      msg.textContent = win
+        ? [
+            'That completes the number path.',
+            'Hat rhymes with cat.',
+            'The gentle push moved it a shorter way.',
+            'You reached the gate!',
+          ][tab]
+        : [
+            'Count one step in the direction asked.',
+            'Say the sounds slowly. Try another letter.',
+            'Think about the two stopping places.',
+            'Keep going until you reach the gate.',
+          ][tab];
+      draw();
+    };
+    document.addEventListener('keydown', (e) => {
+      if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (
+        (tab === 0 && /^[0-9]$/.test(e.key)) ||
+        (tab === 1 && /^[tasimh]$/i.test(e.key))
+      )
+        pick(e.key.toLowerCase());
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        el('#undo').click();
+      }
+    });
+    start();
+  </script>
+</html>
