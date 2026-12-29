@@ -8,16 +8,27 @@ Build four skills through Koda’s existing skill framework. A child starts with
 
 ## Where we are
 
+Updated 29 December 2026. 110 of 219 teaching lessons and 18 of 36 practices are built.
+
 | Subject | Teaching lessons | Practices | Status |
 |---|---|---|---|
 | Math | 63 of 63 | 10 of 10 | **Built.** On the live site as a draft (v0.3.0) |
-| English Language Arts | 0 of 62 | 0 of 10 | **Next**, after the owner has tried Math |
-| Science | 0 of 47 | 0 of 8 | Planned |
-| Social Studies | 47 of 47 | 8 of 8 | **Built and reviewed**, a draft (v0.1.0) |
+| Social Studies | 47 of 47 | 8 of 8 | **Built and reviewed.** Draft (v0.1.0), pushed for release in 4ad7b50a |
+| English Language Arts | 0 of 62 | 0 of 10 | **Next**, starting with Build a word |
+| Science | 0 of 47 | 0 of 8 | After English, starting with the rain test |
 
-**Left to do for Math, before publishing:** try it with a child, record the 118 missing voice lines, listen again to the clips made before the rebuild, then publish in the Studio.
+Kindergarten is its own grade on the live site, between Pre-K and Grade 1.
 
-**Left to do for Social Studies, before publishing:** try it with a child, record the 498 voice lines, assign it to a subject in Admin, then publish in the Studio.
+**Left to do before publishing Math and Social Studies**
+
+| Who | Task |
+|---|---|
+| Owner | Try each subject with a child and note what was unclear |
+| Owner | In Admin → Subjects on the live site, put Kindergarten Math under Math, and Kindergarten Social Studies under Social Studies (add that subject if it is missing) |
+| Owner | Check the Vann Molyvann question (Social Studies, Lesson 48). The Khmer New Year question is confirmed |
+| Owner | Record all the voices later: 118 lines for Math and 498 for Social Studies. Until then Koda uses the default voice of the device |
+| Claude | Fix what the child found unclear |
+| Owner | Publish in the Studio |
 
 ## Market Day: one setting for four subjects
 
@@ -199,7 +210,7 @@ Use world-wide examples with Cambodia among them. Show holidays and beliefs as t
 | 6 | Social Studies C1–C4, starting with the picture map | Built and reviewed, 29 December 2026 |
 | 7 | The remaining English, Science and Social Studies units | Social Studies C5–C8 built and reviewed; English and Science to do |
 
-After every step: the owner tries it with a child, records the voice, and then publishes. Fix what was unclear before starting the next step.
+After every step: the owner tries it with a child and then publishes. All the voices are recorded together later; new lessons use the device's default voice until then. Fix what was unclear before starting the next step.
 
 **Shared hands-on boards.** Build each one once and reuse it.
 
