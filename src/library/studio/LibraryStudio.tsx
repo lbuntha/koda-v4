@@ -36,6 +36,7 @@ import { playBookRecording, say, stop } from "../voice";
 import { tutorHeaders } from "../../lib/tutorApi";
 import { aiDefault } from "../../lib/aiDefaults";
 import { isAgeRange, type AgeRange } from "../../lib/ages";
+import { gradeName } from "../../lib/grades";
 import { UIAgePicker, UITopicPicker, UIBadge, UIButton, UICard, UIFlashMessage, UIInput, UISelect, UIStepper, UITabs, UITextarea, type UITabItem } from "../../components/ui";
 import { themeSystem } from "../../lib/themeSystem";
 import "../khmerFont";
@@ -569,7 +570,7 @@ function SourceStep({ input, categories, isNew, source, onSource, onInput, onNex
           {/* One level per school grade; picking one sets the book's ages to that grade's. */}
           <UISelect aria-label={t("studio.field.ageBand")} value={input.band} onChange={(e) => { const b = e.target.value as Band; onInput({ ...input, band: b, ages: BANDS[b].ages, questionCounts: { ...BANDS[b] } }); }}>
             {LEVELS.map((b) => (
-              <option key={b} value={b}>{t("studio.levelGrade", { band: b, grade: BANDS[b].grade, from: BANDS[b].ages[0], to: BANDS[b].ages[1] })}</option>
+              <option key={b} value={b}>{t("studio.levelGrade", { band: b, grade: gradeName(t, BANDS[b].grade), from: BANDS[b].ages[0], to: BANDS[b].ages[1] })}</option>
             ))}
           </UISelect>
         </div>

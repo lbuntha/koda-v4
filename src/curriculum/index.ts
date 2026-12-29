@@ -389,6 +389,12 @@ export function lessonFitsGrade(lesson: Pick<Lesson, "curricula" | "ageBand">, g
   return grade === 0 && lessonGrade(lesson) === undefined && (lesson.ageBand?.[0] ?? 99) <= 5;
 }
 
+/** First and last grade a skill's lessons belong to; undefined when none says. */
+export function gradeSpan(lessons: readonly Pick<Lesson, "curricula" | "ageBand">[]): [number, number] | undefined {
+  const grades = lessons.map(browsingLessonGrade).filter((g): g is LearningGrade => g !== undefined);
+  return grades.length ? [Math.min(...grades), Math.max(...grades)] : undefined;
+}
+
 /** The grades a list of lessons covers, lowest first — empty unless two or more. */
 export function lessonGrades(lessons: Pick<Lesson, "curricula">[]): number[] {
   const grades = [

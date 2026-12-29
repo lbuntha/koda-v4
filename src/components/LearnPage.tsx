@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { ArrowLeft, BookOpen, CheckCircle2, ChevronRight, Circle, CircleDot, Compass, Printer, Repeat } from "lucide-react";
-import { gradeName } from "../lib/gradeName";
+import { gradeName } from "../lib/grades";
 import { outcomeSummary } from "../lib/learnOutcomes";
 import {
   type CourseUnit,
@@ -9,6 +9,7 @@ import {
   getSkillLessons,
   isPracticeLesson,
   blockedFrom,
+  gradeSpan,
   lessonGrade,
   lessonGrades,
   LEARNING_GRADES,
@@ -38,6 +39,8 @@ import { offlineMessage, useOfflineDownload } from "../lib/offlineSkill";
 import {
   UIBadge,
   UIButton,
+  UIGradeBadge,
+  UIGradeIcon,
   UISkillCard,
   UISkillPath,
   UITabs,
@@ -272,6 +275,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
    * how far am I?"), and the answer to that is the path the sections below
    * actually lay out. Practice keeps its own counter on its own heading.
    */
+  const span = gradeSpan(taught);
   const taughtDone = taught.filter((lesson) => starsFor(lesson) > 0).length;
   /*
    * A finished path offers practice before it offers a replay.
@@ -482,7 +486,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
       {grade !== undefined && grades.length > 1 && (
         <UITabs
           label={t("learn.chooseGrade")}
-          items={grades.map((g) => ({ id: String(g), label: gradeName(t, g) }))}
+          items={grades.map((g) => ({ id: String(g), label: gradeName(t, g), icon: <UIGradeIcon grade={g} className="-my-1 size-7" /> }))}
           value={String(grade)}
           onChange={(id) => pickGrade(Number(id))}
         />
@@ -515,6 +519,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
         badges={
           <>
             <UIBadge variant="primary">{art.label}</UIBadge>
+            {span && <UIBadge variant="neutral"><UIGradeBadge grades={span} /></UIBadge>}
             <UIBadge variant="neutral">
               {t("skillCard.agesBadge", { from: skill.manifest.audience.ages[0], to: skill.manifest.audience.ages[1] })}
             </UIBadge>

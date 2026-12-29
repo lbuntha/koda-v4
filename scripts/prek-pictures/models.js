@@ -612,7 +612,18 @@ pictures.cover = shot(cover, 800, 400, new THREE.Box3(new THREE.Vector3(-4, -1.9
 // The Pre-K button on Discovery.
 const button = new THREE.Group();
 for (const [o, x, y, z, k] of [[tile("circle", "orange"), -0.62, -0.55, 0, 0.62], [tile("square", "blue"), 0.66, -0.55, 0, 0.6], [tile("triangle", "green"), 0, 0.62, 0.3, 0.72]]) { const g = new THREE.Group(); g.add(o); g.position.set(x, y, z); g.scale.setScalar(k); button.add(g); }
-pictures["pre-k"] = shot(button, 128, 128);
+pictures["grade-0"] = shot(button, 128, 128);
+// Every grade its own picture (`UIGradeIcon`): a school bag for Kindergarten, then a tile with the number.
+pictures["grade-k"] = shot(day.bag(), 128, 128);
+["red", "blue", "green", "purple", "orange"].forEach((_, i, all) => { for (let n = i + 1; n <= 12; n += all.length) {
+  const face = group(numerals(String(n), soft("#ffffff")));
+  face.scale.setScalar(n > 9 ? 0.5 : 0.62);
+  face.position.z = 0.42;
+  pictures[`grade-${n}`] = shot(group(box(2.5, 2.5, 0.6, 0.3, mat(PAINTS[all[i]])), face), 128, 128);
+} });
+const every = new THREE.Group();
+["red", "blue", "green", "purple"].forEach((c, i) => every.add(box(1.15, 1.15, 0.5, 0.2, mat(PAINTS[c]), [(i % 2) * 1.35 - 0.68, 0.68 - Math.floor(i / 2) * 1.35, 0])));
+pictures["grade-all"] = shot(every, 128, 128);
 
 // The five colour words, each written in its own colour.
 for (const [word, colour] of Object.entries(PAINTS)) for (const c of new Set(word)) {

@@ -1,4 +1,4 @@
-import { gradeName } from "../../lib/gradeName";
+import { gradeName } from "../../lib/grades";
 import { suggestedLearningGrade, type LearningGrade } from "../../curriculum";
 import { readLearningGrade, saveLearningGrade } from "../../lib/learningGrade";
 import { LearningGradeField } from "../learn/LearningGradeField";

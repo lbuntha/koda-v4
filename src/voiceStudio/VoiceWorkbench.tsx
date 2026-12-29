@@ -23,7 +23,8 @@ import { useRecorder } from '../library/studio/recorder';
 import { loadSkill } from '../skills/registry';
 import { COMMON_VOICE } from '../lib/voiceClips';
 import { commonVoiceLines } from '../voice/common/lines';
-import { UISearchInput } from '../components/ui';
+import { gradeName } from '../lib/grades';
+import { UIGradeIcon, UISearchInput } from '../components/ui';
 import { declaredVoiceLines } from './declared';
 import {
   countLines,
@@ -312,7 +313,7 @@ export function VoiceWorkbench({ skillId, art = false }: { skillId: string; art?
               grades: gradeCapLabel(t, upToGrade),
             })}
             {olderOnly > 0 &&
-              ` ${t('voiceStudio.olderHidden', { count: olderOnly, grade: upToGrade + 1 })}`}
+              ` ${t('voiceStudio.olderHidden', { count: olderOnly, grade: gradeName(t, upToGrade + 1) })}`}
           </p>
           <div className="flex flex-wrap gap-2">
             <button
@@ -575,8 +576,9 @@ function LineRow(props: {
         <span className={`${BADGE} bg-surface-muted text-muted`}>
           {t(`voiceStudio.source.${line.source}`)}
         </span>
-        <span className={`${BADGE} ${GRADE_TONE}`}>
-          {t('voiceStudio.fromGrade', { grade: line.grade })}
+        <span className={`${BADGE} ${GRADE_TONE} inline-flex items-center gap-1`}>
+          <UIGradeIcon grade={line.grade} className="size-4" />
+          {t('voiceStudio.fromGrade', { grade: gradeName(t, line.grade) })}
         </span>
         {line.group && (
           <span className={`${BADGE} ${GROUP_TONE}`}>

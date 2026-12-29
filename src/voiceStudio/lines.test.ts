@@ -209,14 +209,14 @@ describe('grades', () => {
     ],
   };
 
-  it('turns an age into a grade: six is Grade 1, kept within 1–12', () => {
+  it('turns an age into a grade: six is Grade 1, younger is Pre-K, kept within 0–12', () => {
     expect([
       gradeOfAge(4),
       gradeOfAge(6),
       gradeOfAge(9),
       gradeOfAge(10),
       gradeOfAge(20),
-    ]).toEqual([1, 1, 4, 5, 12]);
+    ]).toEqual([0, 1, 4, 5, 12]);
   });
 
   it("gives a line the youngest lesson it is in, and anything else the skill's youngest", () => {

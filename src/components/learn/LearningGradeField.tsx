@@ -1,5 +1,5 @@
 import { isLearningGrade, LEARNING_GRADES, type LearningGrade } from "../../curriculum";
-import { gradeName } from "../../lib/gradeName";
+import { gradeName } from "../../lib/grades";
 import { useT } from "../../lib/i18n";
 import { UISelect } from "../ui";
 

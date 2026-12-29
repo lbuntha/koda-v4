@@ -19,7 +19,8 @@ import { BASE_LANGUAGE, useT } from '../lib/i18n';
 import { themeSystem } from '../lib/themeSystem';
 import { clipUrl as englishClipUrl } from '../lib/voiceClips';
 import { clipUrl as savedClipUrl } from '../library/clips';
-import { UIProgressBar } from '../components/ui';
+import { gradeName } from '../lib/grades';
+import { UIGradeIcon, UIProgressBar } from '../components/ui';
 import { BADGE, GRADE_TONE, GROUP_TONE, STATUS_TONE } from './badges';
 import type { StudioLine } from './lines';
 
@@ -261,8 +262,9 @@ export function VoiceReview(props: Props) {
             <span className={`${BADGE} ${STATUS_TONE[line.status]}`}>
               {t(`voiceStudio.status.${line.status}`)}
             </span>
-            <span className={`${BADGE} ${GRADE_TONE}`}>
-              {t('voiceStudio.fromGrade', { grade: line.grade })}
+            <span className={`${BADGE} ${GRADE_TONE} inline-flex items-center gap-1`}>
+          <UIGradeIcon grade={line.grade} className="size-4" />
+              {t('voiceStudio.fromGrade', { grade: gradeName(t, line.grade) })}
             </span>
             {line.group && (
               <span className={`${BADGE} ${GROUP_TONE}`}>

@@ -46,6 +46,7 @@ export * from "./UIProgressBar";
 export * from "./UIRewardProgress";
 export * from "./UIStepper";
 export * from "./UIAgePicker";
+export * from "./UIGradeIcon";
 export * from "./UITopicPicker";
 export * from "./UIBurst";
 export * from "./UICountdown";

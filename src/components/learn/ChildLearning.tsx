@@ -7,7 +7,7 @@ import { UIArtIcon } from "../ui";
 import type { TalentRow } from "../../lib/learning/talent";
 import { TalentInsights } from "./TalentInsights";
 import { lessonFitsGrade, learningGradeForAge, suggestedLearningGrade, type LearningGrade } from "../../curriculum";
-import { gradeName } from "../../lib/gradeName";
+import { gradeName } from "../../lib/grades";
 import { useLearningGrade } from "../../lib/learningGrade";
 import { useSession } from "../../lib/sync/useSession";
 import type { Lesson } from "../../skills/types";

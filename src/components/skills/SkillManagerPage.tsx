@@ -36,7 +36,7 @@ import { setViewer, useViewer, type Viewer } from "../../skills/viewer";
 import type { Lesson, SettingField, SkillInfo } from "../../skills/types";
 import { themeSystem } from "../../lib/themeSystem";
 import { LessonContentAPI, editsAsLessonJson } from "../../lib/lessonContent";
-import { isPracticeLesson, practiceTitle } from "../../curriculum";
+import { gradeSpan, isPracticeLesson, practiceTitle } from "../../curriculum";
 import {
   lessonIcons,
   UIBadge,
@@ -50,6 +50,7 @@ import {
   UIStatTile,
   UITabs,
   type UITabItem,
+  UIGradeBadge,
 } from "../ui";
 import { LearningLogPanel } from "./LearningLogPanel";
 import { PracticeLogPanel } from "./PracticeLogPanel";
@@ -93,6 +94,11 @@ const STATUS_TONE: Record<string, "success" | "warning" | "neutral"> = {
  * left behind on blur is clamped to the field's own range — a skill that
  * declares 0 to 100 must never be handed 400 by a settings form.
  */
+function LessonGrade({ lesson }: { lesson: Lesson }) {
+  const grades = gradeSpan([lesson]);
+  return grades ? <UIGradeBadge grades={grades} className="mr-2 font-sans" /> : null;
+}
+
 export const NumberSetting: React.FC<{
   field: Extract<SettingField, { type: "number" }>;
   value: unknown;
@@ -823,6 +829,7 @@ const LessonRows: React.FC<{
               <span className="hidden sm:flex items-center gap-2 shrink-0">
                 {lesson.ageBand && (
                   <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                    <LessonGrade lesson={lesson} />
                     {translate("admin.skillManagerPage.agesValueValue2", { value: lesson.ageBand[0], value2: lesson.ageBand[1] })}
                   </span>
                 )}

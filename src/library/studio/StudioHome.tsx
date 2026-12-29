@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BookPlus, Pencil, RefreshCw, Trash2, X } from "lucide-react";
-import { UIBadge, UIButton, UIDataTable, UIDialog, UIFlashMessage, UIPageHeader, UIPagination, UISpinner, UITabs, type UIDataTableColumn, UISearchInput } from "../../components/ui";
+import { gradeName } from "../../lib/grades";
+import { UIBadge, UIButton, UIDataTable, UIDialog, UIFlashMessage, UIGradeIcon, UIPageHeader, UIPagination, UISpinner, UITabs, type UIDataTableColumn, UISearchInput } from "../../components/ui";
 import { themeSystem } from "../../lib/themeSystem";
 import { deleteBook, fetchStudioBooks, type BookSummary, type StudioMeta, type StudioPage, type StudioQuery, type StudioStatus } from "../api";
 import { BANDS, type Band } from "../data/passage";
@@ -50,7 +51,7 @@ const languageName = (code: string) => {
 const bandLabel = (b: string) => {
   const band = BANDS[b as Band];
   return band
-    ? translate("studio.levelGrade", { band: b, grade: band.grade, from: band.ages[0], to: band.ages[1] })
+    ? translate("studio.levelGrade", { band: b, grade: gradeName(translate, band.grade), from: band.ages[0], to: band.ages[1] })
     : translate("library.level", { level: b });
 };
 
@@ -240,6 +241,7 @@ export function StudioHome({ meta, onOpen, onNew, opening = null, refreshKey = 0
               {b.title}
             </button>
             <span className="block truncate text-xs text-muted">
+              {BANDS[b.band as Band] && <UIGradeIcon grade={BANDS[b.band as Band].grade} className="mr-1 size-5 align-middle" />}
               {[languageName(b.language), bandLabel(b.band), b.category].filter(Boolean).join(" · ")}
             </span>
           </span>

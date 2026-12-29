@@ -25,11 +25,12 @@ import { isLearningGrade } from "../../curriculum";
 import { saveLearningGrade } from "../../lib/learningGrade";
 import { CHILD_SETTINGS_DEFAULTS, ChildSettingsAPI } from "../../lib/childSettings";
 import { GRADE_CHIPS } from "../../lib/ages";
+import { gradeName } from "../../lib/grades";
 import { themeSystem } from "../../lib/themeSystem";
 import { formatDate, useT } from "../../lib/i18n";
 import { playSound } from "../../utils/audio";
 import { PinPad } from "../PinPad";
-import { UIButton, UIQrCode } from "../ui";
+import { UIButton, UIGradeIcon, UIQrCode } from "../ui";
 import { CityStage } from "./CityStage";
 
 interface CreatedChild {
@@ -292,25 +293,26 @@ export const ParentSetup: React.FC<{ onClose(): void; onOpenPlan?: () => void }>
                     key={chip.grade}
                     type="button"
                     aria-pressed={grade === chip.grade}
-                    aria-label={chip.grade === 0 ? t("ages.preK") : t("ages.grade", { grade: chip.grade })}
+                    aria-label={gradeName(t, chip.grade)}
                     onClick={() => {
                       setGrade(chip.grade);
                       playSound("pop");
                     }}
-                    className={`h-14 cursor-pointer rounded-2xl border-2 font-black transition ${chip.grade === 0 ? "text-sm" : "text-xl"} ${
+                    className={`flex h-20 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-2xl border-2 text-xs font-bold transition ${
                       grade === chip.grade
                         ? "border-violet-600 bg-violet-600 text-white shadow-sm"
                         : "border-line bg-surface text-ink hover:border-violet-300"
                     }`}
                   >
-                    {chip.grade === 0 ? t("ages.preK") : chip.grade}
+                    <UIGradeIcon grade={chip.grade} className="size-11" />
+                    {gradeName(t, chip.grade)}
                   </button>
                 ))}
                 {!allGrades && (
                   <button
                     type="button"
                     onClick={() => setAllGrades(true)}
-                    className="h-14 cursor-pointer rounded-2xl text-sm font-bold text-violet-700 hover:bg-surface-muted dark:text-violet-300"
+                    className="h-20 cursor-pointer rounded-2xl text-sm font-bold text-violet-700 hover:bg-surface-muted dark:text-violet-300"
                   >
                     {t("setup.child.older")}
                   </button>

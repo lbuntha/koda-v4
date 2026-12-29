@@ -128,6 +128,7 @@ export default defineConfig(() => {
             'assets/koda*-portrait-*.webp',
             // The Pre-K questions are pictures: without them there is no lesson.
             'assets/prek-*.webp',
+            'grades/*.webp',
             'skills/prek-math/*.webp',
             'skills/prek-words/*.webp',
             'skills/prek-art/*.webp',

@@ -27,6 +27,7 @@ import { themeSystem } from "../lib/themeSystem";
 import { useStreak } from "../lib/streak";
 import type { UserProgress } from "../types";
 import { playSound } from "../utils/audio";
+import { gradeName } from "../lib/grades";
 import { UIButton, UILessonCard, UIRewardProgress, UISkillCard, UISubjectLessonCard, UIArtIcon } from "./ui";
 import { WelcomeBack, welcomeBackLine } from "./WelcomeBack";
 import { useAbsence } from "../lib/absence";
@@ -866,7 +867,7 @@ export const Home: React.FC<HomeProps> = ({
             <TodayGoal userProgress={userProgress} />
             {canTryNext && (
               <UIButton variant="secondary" onClick={() => onBrowseSkills(nextGrade)}>
-                {t("catalog.tryGrade", { grade: nextGrade })}
+                {t("catalog.tryGrade", { grade: gradeName(t, nextGrade) })}
               </UIButton>
             )}
           </>

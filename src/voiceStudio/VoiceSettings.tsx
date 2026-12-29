@@ -1,4 +1,5 @@
 import { useT } from '../lib/i18n';
+import { gradesName } from '../lib/grades';
 import { UISelect, UIToggle } from '../components/ui';
 import { GEMINI_VOICES, type GeminiVoice } from './api';
 import {
@@ -15,9 +16,7 @@ export const gradeCapLabel = (
 ) =>
   grade >= 12
     ? t('voiceStudio.gradeAll')
-    : grade === 1
-      ? t('voiceStudio.gradeOne')
-      : t('voiceStudio.gradeUpTo', { grade });
+    : gradesName(t, 0, grade);
 
 function Field({
   label,

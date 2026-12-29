@@ -12,7 +12,7 @@ import { useT } from "../lib/i18n";
 import { GradeRow, isYoung, NextCard, SkillPictures, SkillThumb } from "./learn/DiscoveryParts";
 import { LearnPickContext, LearnTileGrid, useLearnTiles, type LearnPick } from "./learn/LearnTiles";
 import { browsingLessonGrade, lessonFitsGrade, type LearningGrade } from "../curriculum";
-import { gradeName } from "../lib/gradeName";
+import { gradeName } from "../lib/grades";
 
 export interface SkillCatalogPageProps {
   activeLevelNumber: number;

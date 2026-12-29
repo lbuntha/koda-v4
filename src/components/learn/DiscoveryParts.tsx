@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { Play } from "lucide-react";
 import { LEARNING_GRADES, type LearningGrade } from "../../curriculum";
-import { gradeName } from "../../lib/gradeName";
+import { gradeName } from "../../lib/grades";
 import { useT } from "../../lib/i18n";
 import type { SkillCatalogEntry } from "../../lib/skillCatalog";
 import { playSound } from "../../utils/audio";
+import { UIGradeIcon } from "../ui/UIGradeIcon";
 import { UISkillThumbnail } from "../ui/UISkillThumbnail";
 
 /**
@@ -39,7 +40,7 @@ export function GradeRow({ value, own, onChange, children }: { value: LearningGr
                 on ? "bg-violet-600 text-white dark:bg-violet-500" : "bg-surface text-body ring-1 ring-line hover:text-violet-700 dark:hover:text-violet-200"
               }`}
             >
-              {grade === 0 && <img src="/skills/prek-math/pre-k.webp" alt="" width={36} height={36} className="-my-1 -ml-1.5 mr-1.5 inline-block size-9 object-contain" />}
+              <UIGradeIcon grade={grade} className="-my-1 -ml-1.5 mr-1.5 size-9" />
               {grade === null ? t("catalog.allGrades") : gradeName(t, grade)}
               {grade !== null && grade === own && <span aria-hidden className="absolute right-1 top-1 size-2.5 rounded-full bg-emerald-500 ring-2 ring-surface" />}
             </button>

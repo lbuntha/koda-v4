@@ -8,7 +8,7 @@ import {
 import { AccountMenu } from "./AccountMenu";
 import { learnerItems, navDefaults, useNavItems } from "./navRecord";
 import type { TabId } from "./navTabs";
-import { gradeName } from "../lib/gradeName";
+import { gradeName } from "../lib/grades";
 import { hasMessage, useT } from "../lib/i18n";
 import { useLearnerGrade } from "./learn/ChildLearning";
 

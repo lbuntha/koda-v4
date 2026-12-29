@@ -5,11 +5,13 @@ import { skillLanguage, useT } from '../lib/i18n';
 import { themeSystem } from '../lib/themeSystem';
 import type { ApiError } from '../lib/sync';
 import { COMMON_VOICE } from '../lib/voiceClips';
+import { gradeSpan } from '../curriculum';
 import { heardLines } from '../lib/heardLines';
 import { SKILLS, loadSkill } from '../skills/registry';
 import { commonVoiceLines } from '../voice/common/lines';
 import {
   UIDataTable,
+  UIGradeBadge,
   UIProgressBar,
   UIStatGrid,
   UIStatTile,
@@ -36,6 +38,8 @@ interface Row {
   id: string;
   name: string;
   englishOnly?: boolean;
+  /** First and last grade it teaches; none for the common voices. */
+  grades?: [number, number];
   lines: number;
   missing: number;
   draft: number;
@@ -139,6 +143,7 @@ export function VoiceOverview({
         return {
           id,
           name: names.get(id) ?? id,
+          grades: gradeSpan(source.lessons),
           englishOnly: true,
           lines: 0,
           missing: 0,
@@ -158,6 +163,7 @@ export function VoiceOverview({
         id,
         name:
           id === COMMON_VOICE ? t('voiceStudio.common') : (names.get(id) ?? id),
+        grades: gradeSpan(source.lessons),
         lines: counts.all,
         missing: counts.missing,
         draft: counts.draft,
@@ -195,6 +201,13 @@ export function VoiceOverview({
           )}
         </button>
       ),
+    },
+    {
+      key: 'grade',
+      header: t('ages.label'),
+      nowrap: true,
+      sortValue: (r) => (r.grades ? r.grades[0] * 100 + r.grades[1] : -1),
+      render: (r) => (r.grades ? <UIGradeBadge grades={r.grades} /> : '—'),
     },
     {
       key: 'lines',

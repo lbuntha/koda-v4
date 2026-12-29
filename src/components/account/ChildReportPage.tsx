@@ -1,4 +1,4 @@
-import { gradeName } from "../../lib/gradeName";
+import { gradeName } from "../../lib/grades";
 import React, { useEffect, useMemo, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 

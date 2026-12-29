@@ -13,6 +13,8 @@ import { playSound } from "../../utils/audio";
 export interface UITabItem<T extends string> {
   id: T;
   label: string;
+  /** A small picture before the label. */
+  icon?: React.ReactNode;
   /** A small figure beside the label — lesson count, features on, entries logged. */
   count?: number | string;
 }
@@ -89,6 +91,7 @@ export function UITabs<T extends string>({
             onClick={() => select(item.id)}
             className={`${themeSystem.button(selected ? "primary" : "secondary", "sm")} transition-none active:translate-y-0 active:border-b-4`}
           >
+            {item.icon}
             {item.label}
             {item.count !== undefined && (
               <span className={`font-mono text-[11px] ${selected ? "opacity-80" : "opacity-60"}`}>

@@ -44,7 +44,7 @@ export interface StudioLine {
   status: LineStatus;
   /** Recorded against English that has since changed. */
   changed: boolean;
-  /** The youngest grade that hears this line (1–12). */
+  /** The youngest grade that hears this line (0 is Pre-K, to 12). */
   grade: number;
 }
 
@@ -52,9 +52,9 @@ export interface StudioLine {
 export const lineKey = (text: string): string =>
   text.trim().replace(/\s+/g, ' ');
 
-/** Grade from age: a six-year-old is in Grade 1. */
+/** Grade from age: a six-year-old is in Grade 1, anyone younger in Pre-K (0). */
 export const gradeOfAge = (age: number): number =>
-  Math.min(12, Math.max(1, Math.round(age) - 5));
+  Math.min(12, Math.max(0, Math.round(age) - 5));
 
 /**
  * Which grade first hears each English line. A line found in a lesson takes the
