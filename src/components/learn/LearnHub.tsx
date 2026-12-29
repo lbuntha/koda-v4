@@ -47,19 +47,22 @@ export const LEARN_CATEGORIES: readonly { id: LearnCategory; icon: LucideIcon }[
  */
 const loadLibrary = () => import("../../library/LibraryPage");
 const loadTrace = () => import("../../trace/TracePage");
+/* Discovery draws the 3D pictures, which are far too many for the app's first file. */
+const loadCatalog = () => import("../SkillCatalogPage");
 
 export const LibraryPage = lazy(() => loadLibrary().then((m) => ({ default: m.LibraryPage })));
+export const SkillCatalogPage = lazy(() => loadCatalog().then((m) => ({ default: m.SkillCatalogPage })));
 export const TracePage = lazy(() => loadTrace().then((m) => ({ default: m.TracePage })));
 
-const PRELOAD: Record<LearnCategory, (() => Promise<unknown>) | null> = {
-  lessons: null,
+const PRELOAD: Record<LearnCategory, () => Promise<unknown>> = {
+  lessons: loadCatalog,
   books: loadLibrary,
   trace: loadTrace,
 };
 
 /** Fetch a category's code ahead of the tap. Failures are ignored: the tap retries. */
 export const preloadCategory = (id: LearnCategory): void => {
-  void PRELOAD[id]?.().catch(() => undefined);
+  void PRELOAD[id]().catch(() => undefined);
 };
 
 const STORAGE_KEY = "koda.learnCategory";
@@ -88,20 +91,18 @@ export const useLearnCategory = (): [LearnCategory, (next: LearnCategory) => voi
   return [category, choose];
 };
 
-/** Warm the other categories once the page has settled. */
-const usePreloadWhenIdle = () => {
+/** Fetch these categories' code once the page has settled. */
+export const usePreloadWhenIdle = (...ids: LearnCategory[]) => {
+  const key = ids.join();
   useEffect(() => {
-    const run = () => {
-      preloadCategory("books");
-      preloadCategory("trace");
-    };
+    const run = () => key.split(",").filter(isCategory).forEach(preloadCategory);
     if (typeof window.requestIdleCallback === "function") {
       const id = window.requestIdleCallback(run, { timeout: 3000 });
       return () => window.cancelIdleCallback(id);
     }
     const id = window.setTimeout(run, 1200);
     return () => window.clearTimeout(id);
-  }, []);
+  }, [key]);
 };
 
 export interface LearnSwitcherProps {
@@ -198,7 +199,7 @@ export interface LearnHubProps extends LearnSwitcherProps {
 
 export const LearnHub: React.FC<LearnHubProps> = ({ value, onChange, immersed, pending = false, childLayout = false, pick = "all", onPick, children }) => {
   const { t } = useT();
-  usePreloadWhenIdle();
+  usePreloadWhenIdle("books", "trace");
   // Everyone gets the tiles when the app can move between places; the switcher is the fallback.
   const learnerTiles = Boolean(onPick);
 

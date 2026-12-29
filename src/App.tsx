@@ -38,8 +38,7 @@ import { ApiError, accessToken, request } from "./lib/sync";
 import { bestStars } from "./lib/sync/kinds";
 import { refreshDeploymentRules } from "./lib/deploymentRules";
 import { LearnPage } from "./components/LearnPage";
-import { LearnHub, LibraryPage, TracePage, useLearnCategory } from "./components/learn/LearnHub";
-import { SkillCatalogPage } from "./components/SkillCatalogPage";
+import { LearnHub, LibraryPage, SkillCatalogPage, TracePage, useLearnCategory, usePreloadWhenIdle } from "./components/learn/LearnHub";
 import { AppNav } from "./components/AppNav";
 import { SidebarNav } from "./components/SidebarNav";
 import { MainLayout } from "./components/layout/MainLayout";
@@ -239,6 +238,8 @@ export default function App() {
   const [learnTarget, setLearnTarget] = useState<{ bookId?: string; collectionId?: string } | null>(null);
   const [switchingCategory, startCategorySwitch] = useTransition();
   const session = useSession();
+  /* Discovery is its own file: fetched while Home is on screen, so its first tap does not wait. */
+  usePreloadWhenIdle(...(session ? (["lessons"] as const) : []));
   /* Koda's room as a child's Home: Admin switch, a phone that draws 3D, and not plain view on this device. */
   const homeView = useHomeView(session?.learnerId, session?.role === "child" || session?.role === "student");
   const worldPlaces = useWorldPlaces();

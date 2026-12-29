@@ -284,13 +284,13 @@
           "difficultyColor": "emerald",
           "category": "Alphabet Detectives",
           "shortDesc": "Try a mix on your own.",
-          "targetObjective": "Take your time and look at every card.",
+          "targetObjective": "Take your time and look at every choice.",
           "stepByStep": [
             "Listen to the question.",
-            "Take your time and look at every card.",
+            "Take your time and look at every choice.",
             "Tap or move your answer."
           ],
-          "kidTip": "Take your time and look at every card.",
+          "kidTip": "Take your time and look at every choice.",
           "audioPrompt": "Try a mix on your own."
         }
       },
@@ -298,7 +298,7 @@
       "icon": "kit-letters",
       "iconName": "book-open",
       "iconTone": "indigo",
-      "pedagogyTip": "Take your time and look at every card. Play the same game with things around you.",
+      "pedagogyTip": "Take your time and look at every choice. Play the same game with things around you.",
       "trajectoryLevel": "ke-names",
       "ageBand": [
         5,
@@ -589,13 +589,13 @@
           "difficultyColor": "emerald",
           "category": "Listen Closely",
           "shortDesc": "Try a mix on your own.",
-          "targetObjective": "Take your time and look at every card.",
+          "targetObjective": "Take your time and look at every choice.",
           "stepByStep": [
             "Listen to the question.",
-            "Take your time and look at every card.",
+            "Take your time and look at every choice.",
             "Tap or move your answer."
           ],
-          "kidTip": "Take your time and look at every card.",
+          "kidTip": "Take your time and look at every choice.",
           "audioPrompt": "Try a mix on your own."
         }
       },
@@ -603,7 +603,7 @@
       "icon": "kit-sound",
       "iconName": "book-open",
       "iconTone": "purple",
-      "pedagogyTip": "Take your time and look at every card. Play the same game with things around you.",
+      "pedagogyTip": "Take your time and look at every choice. Play the same game with things around you.",
       "trajectoryLevel": "ke-rhyme",
       "ageBand": [
         5,
@@ -894,13 +894,13 @@
           "difficultyColor": "emerald",
           "category": "Letters Make Sounds",
           "shortDesc": "Try a mix on your own.",
-          "targetObjective": "Take your time and look at every card.",
+          "targetObjective": "Take your time and look at every choice.",
           "stepByStep": [
             "Listen to the question.",
-            "Take your time and look at every card.",
+            "Take your time and look at every choice.",
             "Tap or move your answer."
           ],
-          "kidTip": "Take your time and look at every card.",
+          "kidTip": "Take your time and look at every choice.",
           "audioPrompt": "Try a mix on your own."
         }
       },
@@ -908,7 +908,7 @@
       "icon": "kit-letters",
       "iconName": "book-open",
       "iconTone": "cyan",
-      "pedagogyTip": "Take your time and look at every card. Play the same game with things around you.",
+      "pedagogyTip": "Take your time and look at every choice. Play the same game with things around you.",
       "trajectoryLevel": "ke-sounds1",
       "ageBand": [
         5,
@@ -1199,13 +1199,13 @@
           "difficultyColor": "emerald",
           "category": "Build a Word",
           "shortDesc": "Try a mix on your own.",
-          "targetObjective": "Take your time and look at every card.",
+          "targetObjective": "Take your time and look at every choice.",
           "stepByStep": [
             "Listen to the question.",
-            "Take your time and look at every card.",
+            "Take your time and look at every choice.",
             "Tap or move your answer."
           ],
-          "kidTip": "Take your time and look at every card.",
+          "kidTip": "Take your time and look at every choice.",
           "audioPrompt": "Try a mix on your own."
         }
       },
@@ -1213,7 +1213,7 @@
       "icon": "kit-words",
       "iconName": "book-open",
       "iconTone": "emerald",
-      "pedagogyTip": "Take your time and look at every card. Play the same game with things around you.",
+      "pedagogyTip": "Take your time and look at every choice. Play the same game with things around you.",
       "trajectoryLevel": "ke-blend",
       "ageBand": [
         5,
@@ -1504,13 +1504,13 @@
           "difficultyColor": "emerald",
           "category": "Read Short Words",
           "shortDesc": "Try a mix on your own.",
-          "targetObjective": "Take your time and look at every card.",
+          "targetObjective": "Take your time and look at every choice.",
           "stepByStep": [
             "Listen to the question.",
-            "Take your time and look at every card.",
+            "Take your time and look at every choice.",
             "Tap or move your answer."
           ],
-          "kidTip": "Take your time and look at every card.",
+          "kidTip": "Take your time and look at every choice.",
           "audioPrompt": "Try a mix on your own."
         }
       },
@@ -1518,7 +1518,7 @@
       "icon": "kit-read-again",
       "iconName": "book-open",
       "iconTone": "pink",
-      "pedagogyTip": "Take your time and look at every card. Play the same game with things around you.",
+      "pedagogyTip": "Take your time and look at every choice. Play the same game with things around you.",
       "trajectoryLevel": "ke-reada",
       "ageBand": [
         5,
@@ -1853,13 +1853,13 @@
           "difficultyColor": "emerald",
           "category": "Two Letters, One Sound",
           "shortDesc": "Try a mix on your own.",
-          "targetObjective": "Take your time and look at every card.",
+          "targetObjective": "Take your time and look at every choice.",
           "stepByStep": [
             "Listen to the question.",
-            "Take your time and look at every card.",
+            "Take your time and look at every choice.",
             "Tap or move your answer."
           ],
-          "kidTip": "Take your time and look at every card.",
+          "kidTip": "Take your time and look at every choice.",
           "audioPrompt": "Try a mix on your own."
         }
       },
@@ -1867,7 +1867,7 @@
       "icon": "kit-letters",
       "iconName": "book-open",
       "iconTone": "indigo",
-      "pedagogyTip": "Take your time and look at every card. Play the same game with things around you.",
+      "pedagogyTip": "Take your time and look at every choice. Play the same game with things around you.",
       "trajectoryLevel": "ke-sh",
       "ageBand": [
         5,
@@ -2158,13 +2158,13 @@
           "difficultyColor": "emerald",
           "category": "Useful Little Words",
           "shortDesc": "Try a mix on your own.",
-          "targetObjective": "Take your time and look at every card.",
+          "targetObjective": "Take your time and look at every choice.",
           "stepByStep": [
             "Listen to the question.",
-            "Take your time and look at every card.",
+            "Take your time and look at every choice.",
             "Tap or move your answer."
           ],
-          "kidTip": "Take your time and look at every card.",
+          "kidTip": "Take your time and look at every choice.",
           "audioPrompt": "Try a mix on your own."
         }
       },
@@ -2172,7 +2172,7 @@
       "icon": "kit-words",
       "iconName": "book-open",
       "iconTone": "purple",
-      "pedagogyTip": "Take your time and look at every card. Play the same game with things around you.",
+      "pedagogyTip": "Take your time and look at every choice. Play the same game with things around you.",
       "trajectoryLevel": "ke-sight",
       "ageBand": [
         5,
@@ -2463,13 +2463,13 @@
           "difficultyColor": "emerald",
           "category": "What Words Mean",
           "shortDesc": "Try a mix on your own.",
-          "targetObjective": "Take your time and look at every card.",
+          "targetObjective": "Take your time and look at every choice.",
           "stepByStep": [
             "Listen to the question.",
-            "Take your time and look at every card.",
+            "Take your time and look at every choice.",
             "Tap or move your answer."
           ],
-          "kidTip": "Take your time and look at every card.",
+          "kidTip": "Take your time and look at every choice.",
           "audioPrompt": "Try a mix on your own."
         }
       },
@@ -2477,7 +2477,7 @@
       "icon": "kit-hint",
       "iconName": "book-open",
       "iconTone": "cyan",
-      "pedagogyTip": "Take your time and look at every card. Play the same game with things around you.",
+      "pedagogyTip": "Take your time and look at every choice. Play the same game with things around you.",
       "trajectoryLevel": "ke-belong",
       "ageBand": [
         5,
@@ -2768,13 +2768,13 @@
           "difficultyColor": "emerald",
           "category": "Make a Sentence",
           "shortDesc": "Try a mix on your own.",
-          "targetObjective": "Take your time and look at every card.",
+          "targetObjective": "Take your time and look at every choice.",
           "stepByStep": [
             "Listen to the question.",
-            "Take your time and look at every card.",
+            "Take your time and look at every choice.",
             "Tap or move your answer."
           ],
-          "kidTip": "Take your time and look at every card.",
+          "kidTip": "Take your time and look at every choice.",
           "audioPrompt": "Try a mix on your own."
         }
       },
@@ -2782,7 +2782,7 @@
       "icon": "kit-read-again",
       "iconName": "book-open",
       "iconTone": "emerald",
-      "pedagogyTip": "Take your time and look at every card. Play the same game with things around you.",
+      "pedagogyTip": "Take your time and look at every choice. Play the same game with things around you.",
       "trajectoryLevel": "ke-naming",
       "ageBand": [
         5,
@@ -3117,13 +3117,13 @@
           "difficultyColor": "emerald",
           "category": "First Stories",
           "shortDesc": "Try a mix on your own.",
-          "targetObjective": "Take your time and look at every card.",
+          "targetObjective": "Take your time and look at every choice.",
           "stepByStep": [
             "Listen to the question.",
-            "Take your time and look at every card.",
+            "Take your time and look at every choice.",
             "Tap or move your answer."
           ],
-          "kidTip": "Take your time and look at every card.",
+          "kidTip": "Take your time and look at every choice.",
           "audioPrompt": "Try a mix on your own."
         }
       },
@@ -3131,7 +3131,7 @@
       "icon": "kit-words",
       "iconName": "book-open",
       "iconTone": "pink",
-      "pedagogyTip": "Take your time and look at every card. Play the same game with things around you.",
+      "pedagogyTip": "Take your time and look at every choice. Play the same game with things around you.",
       "trajectoryLevel": "ke-cover",
       "ageBand": [
         5,
