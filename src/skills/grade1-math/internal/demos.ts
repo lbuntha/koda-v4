@@ -1,5 +1,5 @@
 import { createMixer } from "../../kit/early";
-import { choose, finish, inPlace, order, picture, text, type, wide, words, type Art, type Cut, type Draft, type Paint, type Question, type ShapeName, type Token } from "./question";
+import { choose, finish, inPlace, order, picture, text, type, wide, words, type Art, type Cut, type Draft, type Paint, type Question, type ShapeName } from "./question";
 
 /*
  * The one example Koda works in each lesson, with numbers of its own: a child is never asked it.
@@ -12,8 +12,8 @@ const frames = (first: number, then = 0): Art => ({ is: "frames", first, then })
 const shape = (name: ShapeName, paint: Paint = "blue", turn = 0): Art => ({ is: "shapes", shapes: [{ shape: name, paint, ...(turn ? { turn } : {}) }] });
 const pieces = (a: ShapeName, b: ShapeName): Art => ({ is: "shapes", shapes: [{ shape: a, paint: "red" }, { shape: b, paint: "blue" }] });
 const parts = (cut: Cut, shaded = 0, whole: "circle" | "square" | "rectangle" = "square"): Art => ({ is: "parts", shape: whole, cut, paint: "purple", ...(shaded ? { shaded } : {}) });
-const A: Token = { shape: "circle", paint: "red" }, B: Token = { shape: "square", paint: "blue" }, C: Token = { shape: "triangle", paint: "green" };
-const pattern = (...tokens: (Token | null)[]): Art => ({ is: "pattern", tokens });
+const [A, B, C] = ["apple", "egg", "leaf"];
+const pattern = (...places: (string | null)[]): Art => ({ is: "pattern", places });
 const clock = (minutes: number): Art => ({ is: "clock", minutes });
 const notes = (...list: number[]): Art => ({ is: "notes", notes: list });
 const riel = (n: string) => words("riel", { n });
@@ -138,7 +138,7 @@ export const DEMOS: Record<string, Draft> = {
   "name-share": { art: parts("half-v", 1, "circle"), reply: choose(words("share.half"), words("share.fourth"), words("share.whole")) },
   "bigger-share": { reply: choose(parts("half-v", 1), parts("thirds", 1), parts("strips", 1)) },
 
-  "repeating-part": { art: pattern(A, B, A, B, A, B), reply: choose(pattern(A, B), pattern(A, A, B), pattern(A, B, B)) },
+  "repeating-part": { art: pattern(A, B, A, B, A, B), reply: wide(choose(pattern(A, B), pattern(A, A, B), pattern(A, B, B))) },
   "what-comes-next": { art: pattern(A, B, A, B, A, null), reply: choose(pattern(B), pattern(A), pattern(C)) },
   "mend-pattern": { art: pattern(A, B, A, null, A, B), reply: choose(pattern(B), pattern(A), pattern(C)) },
   "growing-numbers": { art: text("+ 2"), reply: type(8, "2, 4, 6, □") },

@@ -1,4 +1,5 @@
-import { choose, order, picture, text, type, words, type Art, type Cut, type Paint, type Reply, type ShapeName, type Token, type Unit } from "../question";
+import { BEATS, openAt, PATTERN_SETS, playBeat, type PatternPlace } from "../../../kit/early";
+import { choose, order, picture, text, type, words, type Art, type Cut, type Paint, type Reply, type ShapeName, type Token, type Tools, type Unit, wide } from "../question";
 
 const PAINTS: Paint[] = ["red", "blue", "green", "purple"];
 const shape = (name: ShapeName, paint: Paint = "blue", turn = 0): Art => ({ is: "shapes", shapes: [{ shape: name, paint, ...(turn ? { turn } : {}) }] });
@@ -102,35 +103,28 @@ export const SHARES: Unit = {
 
 const token = (s: ShapeName, paint: Paint): Token => ({ shape: s, paint });
 const TOKENS = (["circle", "triangle", "square"] as ShapeName[]).flatMap((s) => PAINTS.map((p) => token(s, p)));
-/** Letters of a repeating part, easiest first. */
-const REPEATS = [["AB"], ["AAB", "ABB"], ["ABC", "AABB"]];
-const spell = (letters: string, from: Token[]) => [...letters].map((c) => from["ABC".indexOf(c)]);
-const pattern = (tokens: (Token | null)[]): Art => ({ is: "pattern", tokens });
-/** Three tokens that differ in both shape and colour, so nothing is told apart by one alone. */
-const three = (some: <T>(items: readonly T[], n: number) => T[]) => {
-  const shapes = some(["circle", "triangle", "square"] as ShapeName[], 3), paints = some(PAINTS, 3);
-  return shapes.map((s, i) => token(s, paints[i]));
-};
+const pattern = (places: PatternPlace[]): Art => ({ is: "pattern", places });
+const three = ({ one, some }: Pick<Tools, "one" | "some">): string[] => some(one(PATTERN_SETS), 3);
 /** Every combination the child is asked to find, so each has its own sentence. */
 export const FINDS: [Paint, ShapeName][] = [["red", "triangle"], ["blue", "circle"], ["green", "square"], ["red", "circle"], ["blue", "square"], ["green", "triangle"]];
 
 /** Patterns, and sorting by two rules. */
 export const PATTERNS: Unit = {
   "repeating-part": ({ one, some, by }) => {
-    const unit = one(by(...(REPEATS as [string[], string[], string[]]))), from = three(some);
+    const unit = one<string>(by<readonly string[]>(...BEATS)), from = three({ one, some });
     const wrong = { AB: ["AAB", "ABB"], AAB: ["AB", "ABB"], ABB: ["AB", "AAB"], ABC: ["AB", "ABB"], AABB: ["AB", "AAB"] }[unit]!;
-    const times = unit.length > 3 ? 2 : unit.length > 2 ? 3 : 4;
-    return { art: pattern(spell(unit.repeat(times), from)), reply: choose(pattern(spell(unit, from)), ...wrong.map((w) => pattern(spell(w, from)))) };
+    const times = unit.length > 3 ? 2 : 3;
+    return { art: pattern(playBeat(unit.repeat(times), from)), reply: wide(choose(pattern(playBeat(unit, from)), ...wrong.map((w) => pattern(playBeat(w, from))))) };
   },
   "what-comes-next": ({ one, some, by, pick }) => {
-    const unit = one(by(...(REPEATS as [string[], string[], string[]]))), from = three(some), long = unit.repeat(4), at = unit.length * 2 + pick(0, unit.length - 1);
+    const unit = one<string>(by<readonly string[]>(...BEATS)), from = three({ one, some }), long = unit.repeat(4), at = unit.length * 2 + pick(0, unit.length - 1);
     const next = "ABC".indexOf(long[at]);
-    return { art: pattern([...spell(long.slice(0, at), from), null]), reply: choose(pattern([from[next]]), ...from.filter((_, i) => i !== next).map((t) => pattern([t]))) };
+    return { art: pattern([...playBeat(long.slice(0, at), from), null]), reply: choose(pattern([from[next]]), ...from.filter((_, i) => i !== next).map((t) => pattern([t]))) };
   },
   "mend-pattern": ({ one, some, by, pick }) => {
-    const unit = one(by(...(REPEATS as [string[], string[], string[]]))), from = three(some), long = unit.repeat(3).slice(0, 9), at = pick(1, long.length - 2);
+    const unit = one<string>(by<readonly string[]>(...BEATS)), from = three({ one, some }), long = unit.repeat(3).slice(0, 9), at = pick(1, long.length - 2);
     const lost = "ABC".indexOf(long[at]);
-    return { art: pattern(spell(long, from).map((t, i) => (i === at ? null : t))), reply: choose(pattern([from[lost]]), ...from.filter((_, i) => i !== lost).map((t) => pattern([t]))) };
+    return { art: pattern(openAt(playBeat(long, from), at)), reply: choose(pattern([from[lost]]), ...from.filter((_, i) => i !== lost).map((t) => pattern([t]))) };
   },
   "growing-numbers": ({ one, pick, by }) => {
     const d = by(one([1, 2]), one([2, 5, 10]), one([3, -1, -2, -10])), from = d < 0 ? (d === -10 ? pick(5, 9) * 10 : pick(8, 18)) : d === 10 || d === 5 ? pick(0, 4) * d : pick(1, 6);

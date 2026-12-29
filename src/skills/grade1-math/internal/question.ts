@@ -1,5 +1,5 @@
 import type { RoundQuestion } from "../../kit";
-import { nextId, type Mixer } from "../../kit/early";
+import { nextId, type Mixer, type PatternPlace } from "../../kit/early";
 
 /*
  * What every Grade 1 question outside Tens and Ones is made of: a line, a picture above, and a
@@ -52,7 +52,7 @@ export type Art =
   | { is: "shapes"; shapes: Token[] }
   | { is: "tower"; solids: string[] }
   | { is: "parts"; shape: "circle" | "square" | "rectangle"; cut: Cut; paint: Paint; shaded?: number }
-  | { is: "pattern"; tokens: (Token | null)[] }
+  | { is: "pattern"; places: PatternPlace[] }
   | { is: "venn"; paint: Paint; shape: ShapeName }
   | { is: "tally"; count: number }
   | { is: "graph"; rows: Row[] }

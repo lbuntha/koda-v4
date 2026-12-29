@@ -1,5 +1,6 @@
 import React from "react";
 import { ArrowRight } from "lucide-react";
+import { PatternRow } from "../../../kit/early/PatternRow";
 import { Picture } from "../../../kit/early/Picture";
 import type { Art, Line, Row } from "../../internal/question";
 import { model } from "../../internal/tens";
@@ -52,14 +53,6 @@ const Frames: React.FC<{ first: number; then: number }> = ({ first, then }) => (
       </span>
     ))}
   </div>
-);
-
-export const Tokens: React.FC<{ art: Extract<Art, { is: "pattern" }>; small?: boolean }> = ({ art: { tokens }, small }) => (
-  <span className="flex flex-wrap justify-center gap-1">
-    {tokens.map((t, i) => t
-      ? <Shape key={i} token={t} className={small ? "size-8" : "size-10"} />
-      : <span key={i} className={`grid ${small ? "size-8" : "size-10"} place-items-center rounded-lg border-2 border-dashed border-violet-600 text-xl font-extrabold text-ink`}>?</span>)}
-  </span>
 );
 
 const Venn: React.FC<{ art: Extract<Art, { is: "venn" }> }> = ({ art: { paint, shape } }) => (
@@ -127,7 +120,7 @@ export const ArtView: React.FC<{ art: Art; small?: boolean }> = ({ art, small })
     case "shapes": return <span className="flex items-center justify-center">{art.shapes.map((t, i) => <Shape key={i} token={t} className={small ? (art.shapes.length > 1 ? "size-12" : "size-16") : "size-32"} />)}</span>;
     case "tower": return <span className="flex flex-col-reverse items-center">{art.solids.map((name, i) => <Picture key={i} name={name} className="-mt-2 size-12 object-contain" />)}</span>;
     case "parts": return <PartsArt art={art} className={small ? "size-20" : "size-36"} />;
-    case "pattern": return <Tokens art={art} small={small} />;
+    case "pattern": return <PatternRow places={art.places} size={!small ? "board" : art.places.length > 1 ? "card" : "single"} />;
     case "venn": return <Venn art={art} />;
     case "tally": return <TallyArt count={art.count} />;
     case "graph": return (
