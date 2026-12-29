@@ -155,9 +155,9 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
   const ordered = learnOrder(
     filterSkillCatalog(gradeSkills, searching ? query : "", "all").filter((skill) => subject === null || subjects.assignments[skill.id] === subject),
   );
-  // Pre-K: what was made for the smallest children, before the first steps of a school skill.
-  const madeFor = (skill: (typeof ordered)[number]) => skill.lessons.every((lesson) => browsingLessonGrade(lesson) === 0);
-  const found = grade === 0 ? [...ordered.filter(madeFor), ...ordered.filter((skill) => !madeFor(skill))] : ordered;
+  // Before Grade 1: what was made for that year comes before the first steps of a school skill.
+  const madeFor = (skill: (typeof ordered)[number]) => skill.lessons.every((lesson) => browsingLessonGrade(lesson) === grade);
+  const found = grade !== null && grade < 1 ? [...ordered.filter(madeFor), ...ordered.filter((skill) => !madeFor(skill))] : ordered;
   const started = found.filter((skill) => skill.completedLessons > 0 && skill.progressPercent < 100);
   const resume = started.find((skill) => skill.lessons.some((lesson) => lesson.levelNumber === activeLevelNumber)) ?? started[0];
   const next = query ? undefined : resume ?? found.find((skill) => skill.completedLessons === 0);

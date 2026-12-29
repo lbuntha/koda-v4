@@ -19,9 +19,12 @@ describe("age ranges", () => {
   });
 
   it("maps grades onto ages: Grade 1 is six", () => {
-    expect(GRADE_CHIPS[0].ages).toEqual([4, 5]);
-    expect(GRADE_CHIPS[1].ages).toEqual([6, 6]);
-    expect(GRADE_CHIPS[12].ages).toEqual([17, 18]);
+    const ages = Object.fromEntries(GRADE_CHIPS.map((chip) => [chip.grade, chip.ages]));
+    expect(ages[-1]).toEqual([4, 4]);
+    expect(ages[0]).toEqual([5, 5]);
+    expect(ages[1]).toEqual([6, 6]);
+    expect(ages[12]).toEqual([17, 18]);
+    expect(gradesOf([5, 6])).toEqual([0, 1]);
     expect(gradesOf([6, 8])).toEqual([1, 3]);
   });
 });
@@ -33,7 +36,8 @@ describe("tapping grade chips", () => {
 
   it("grows the run to reach a grade outside it", () => {
     expect(toggleGrade([7, 7], 4)).toEqual([7, 9]);
-    expect(toggleGrade([7, 9], 0)).toEqual([4, 9]);
+    expect(toggleGrade([7, 9], 0)).toEqual([5, 9]);
+    expect(toggleGrade([7, 9], -1)).toEqual([4, 9]);
   });
 
   it("shrinks from either end, but never to nothing", () => {

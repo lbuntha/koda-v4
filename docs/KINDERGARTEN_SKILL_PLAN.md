@@ -6,6 +6,17 @@
 
 Build four skills through Koda’s existing skill framework. A child starts with a familiar picture, hears a question, makes something happen, then tries the idea in a new setting. Each subject should work independently. A child who can count but is still learning English should be able to enjoy math.
 
+## Where we are
+
+| Subject | Teaching lessons | Practices | Status |
+|---|---|---|---|
+| Math | 63 of 63 | 10 of 10 | **Built.** On the live site as a draft (v0.3.0) |
+| English Language Arts | 0 of 62 | 0 of 10 | **Next**, after the owner has tried Math |
+| Science | 0 of 47 | 0 of 8 | Planned |
+| Social Studies | 0 of 47 | 0 of 8 | Planned |
+
+**Left to do for Math, before publishing:** try it with a child, record the 118 missing voice lines, listen again to the clips made before the rebuild, then publish in the Studio.
+
 ## Market Day: one setting for four subjects
 
 The first unit of each subject shares the same market, so a child recognizes the place. The build order is [below](#build-order). Each lesson still launches directly from its subject, saves through Koda’s existing tracker and works without completing any other subject.
@@ -82,7 +93,7 @@ The local lesson files for [Math](../src/skills/prek-math/lessons.json), [Words]
 
 Offer short optional refreshers for returning learners. Do not require Pre-K completion. Reuse the Pre-K art tools throughout the four subjects. Keep handwriting in Trace and longer stories in Books.
 
-**Grade placement is the first design decision.** Koda currently maps grade 0 to Pre-K through age 5 and Grade 1 to age 6 in [ages.ts](../src/lib/ages.ts) and [grades.ts](../src/lib/grades.ts). Pilot with ages 5–6 and a Kindergarten collection of four regular skill cards. Keep existing numeric grades and learner history intact. Check the age picker, recommendations, discovery filters and reports at ages 4, 5, 6 and 7. A separate grade picker option would require an explicit change to the current age mapping.
+**Kindergarten is its own grade.** Pre-K is age 4 (stored as -1), Kindergarten is age 5 (stored as 0) and Grade 1 is age 6. Names, pictures and numbers live in [grades.ts](../src/lib/grades.ts). Content still stores ages, so give a Kindergarten lesson ages 5–6. Grade 1 shows those lessons too, as a warm-up. A child saved as Pre-K before this change stays in Pre-K.
 
 ## Lesson map
 
@@ -162,9 +173,10 @@ Use world-wide examples with Cambodia among them. Show holidays and beliefs as t
 
 | Step | Work | Status |
 |---|---|---|
-| 1 | Math M1–M5: gaps filled, hands-on lessons, fair answers | Built as a draft, 29 December 2026 |
-| 2 | Math M6–M7: put together, take apart | Built as a draft, 29 December 2026 |
-| 3 | Math M8–M10: shapes, patterns and graphs, everyday math | Built as a draft, 29 December 2026 |
+| 1 | Math M1–M5: gaps filled, hands-on lessons, fair answers | Built, live as a draft, 29 December 2026 |
+| 2 | Math M6–M7: put together, take apart | Built, live as a draft, 29 December 2026 |
+| 3 | Math M8–M10: shapes, patterns and graphs, everyday math | Built, live as a draft, 29 December 2026 |
+| – | Kindergarten as its own grade, between Pre-K and Grade 1 | Built, 29 December 2026; not live yet |
 | 4 | English E1–E5, starting with the Build a word board | Next |
 | 5 | Science S1–S4, starting with the rain test | |
 | 6 | Social Studies C1–C4, starting with the picture map | |
@@ -183,8 +195,6 @@ After every step: the owner tries it with a child, records the voice, and then p
 | Sound and letter tiles | English E4 | English E2, E6, E7 |
 | Try it and see | Science S1 | Science S2–S8 |
 | Picture map | Social Studies C3 | Social Studies C4 |
-
-**Still to decide: the grade label.** Koda has no Kindergarten grade. These lessons are for ages 5–6, and the Studio shows them as “Grade 1”. Decide whether to add Kindergarten between Pre-K and Grade 1 before publishing.
 
 ### Engineering and content checks
 

@@ -1,13 +1,22 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { isLearningGrade, type LearningGrade } from "../curriculum";
+import { PRE_K } from "./grades";
 import { SyncEngine } from "./sync/engine";
 import { nudgeKey, storageKeyFor } from "./sync/kinds";
+
+/**
+ * Which numbers a saved grade uses. Before Kindergarten was a grade, 0 meant
+ * Pre-K and nothing was marked, so an unmarked 0 is still that child's Pre-K.
+ */
+const SCALE = 2;
+const savedGrade = (body: { grade?: unknown; scale?: unknown } | null): unknown =>
+  body?.grade === 0 && body.scale !== SCALE ? PRE_K : body?.grade;
 
 export function readLearningGrade(learnerId: string | null | undefined): LearningGrade | null {
   if (!learnerId) return null;
   try {
     const key = storageKeyFor("learningGrade", learnerId)!;
-    const grade: unknown = JSON.parse(localStorage.getItem(key) ?? "{}")?.grade;
+    const grade = savedGrade(JSON.parse(localStorage.getItem(key) ?? "{}"));
     return isLearningGrade(grade) ? grade : null;
   } catch {
     return null;
@@ -16,7 +25,7 @@ export function readLearningGrade(learnerId: string | null | undefined): Learnin
 
 export function saveLearningGrade(learnerId: string, grade: LearningGrade | null): void {
   const key = storageKeyFor("learningGrade", learnerId)!;
-  const body = { grade };
+  const body = { grade, scale: SCALE };
   try {
     localStorage.setItem(key, JSON.stringify(body));
   } catch {

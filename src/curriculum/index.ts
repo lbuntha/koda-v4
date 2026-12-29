@@ -1,4 +1,5 @@
 import { getSkill, visibleTo } from "../skills/registry";
+import { KINDERGARTEN, PRE_K } from "../lib/grades";
 import { ageFromBirthYear, getViewer } from "../skills/viewer";
 import { lessonInRegion } from "../skills/region";
 import type { Viewer } from "../skills/viewer";
@@ -359,8 +360,8 @@ export function lessonGrade(lesson: Pick<Lesson, "curricula">): number | undefin
   return tag ? Number(tag[1]) : undefined;
 }
 
-/** 0 is Pre-K, the year or two before Grade 1. */
-export const LEARNING_GRADES = [0, 1, 2, 3, 4, 5, 6] as const;
+/** -1 is Pre-K and 0 is Kindergarten, the two years before Grade 1 (`lib/grades.ts`). */
+export const LEARNING_GRADES = [-1, 0, 1, 2, 3, 4, 5, 6] as const;
 export type LearningGrade = (typeof LEARNING_GRADES)[number];
 
 export function isLearningGrade(value: unknown): value is LearningGrade {
@@ -368,7 +369,7 @@ export function isLearningGrade(value: unknown): value is LearningGrade {
 }
 
 export function learningGradeForAge(age: number): LearningGrade {
-  return LEARNING_GRADES[Math.min(6, Math.max(0, Math.floor(age) - 5))];
+  return Math.min(6, Math.max(PRE_K, Math.floor(age) - 5)) as LearningGrade;
 }
 
 export function suggestedLearningGrade(birthYear: number | null | undefined, year = new Date().getFullYear()): LearningGrade | null {
@@ -377,24 +378,31 @@ export function suggestedLearningGrade(birthYear: number | null | undefined, yea
 
 /**
  * The one grade a lesson belongs to. Published lessons without a curriculum tag
- * use the start of their existing age band; only a lesson that ends before
- * Grade 1 begins is a Pre-K lesson.
+ * use their existing age band: one that ends by 5 is a Pre-K lesson, one that
+ * starts before Grade 1 and ends by 6 is a Kindergarten lesson, and any other
+ * belongs to the grade it starts in, never below Grade 1.
  */
 export function browsingLessonGrade(lesson: Pick<Lesson, "curricula" | "ageBand">): LearningGrade | undefined {
   const tagged = lessonGrade(lesson);
   if (tagged !== undefined) return isLearningGrade(tagged) ? tagged : undefined;
   if (!lesson.ageBand) return undefined;
-  return lesson.ageBand[1] <= 5 ? 0 : learningGradeForAge(Math.max(6, lesson.ageBand[0]));
+  const [from, to] = lesson.ageBand;
+  if (from <= 5 && to <= 6) return to <= 5 ? PRE_K : KINDERGARTEN;
+  return learningGradeForAge(Math.max(6, from));
 }
 
 /**
  * Whether a lesson is offered in a grade. The same as belonging to it, except
- * that Pre-K also takes the lessons a 5-year-old can begin: the first counting
- * lessons are for ages 4 to 6, so they are in both.
+ * the years before Grade 1 also take the lessons a child of that age can begin,
+ * and Grade 1 keeps the Kindergarten ones as a warm-up: the first counting
+ * lessons are for ages 4 to 6, so they are in all three.
  */
 export function lessonFitsGrade(lesson: Pick<Lesson, "curricula" | "ageBand">, grade: number): boolean {
-  if (browsingLessonGrade(lesson) === grade) return true;
-  return grade === 0 && lessonGrade(lesson) === undefined && (lesson.ageBand?.[0] ?? 99) <= 5;
+  const own = browsingLessonGrade(lesson);
+  if (own === grade) return true;
+  if (own === undefined || own === PRE_K || lessonGrade(lesson) !== undefined || !lesson.ageBand) return false;
+  if (grade === 1) return own === KINDERGARTEN;
+  return grade <= KINDERGARTEN && lesson.ageBand[0] <= grade + 5;
 }
 
 /** First and last grade a skill's lessons belong to; undefined when none says. */

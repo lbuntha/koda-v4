@@ -45,8 +45,8 @@ interface JoinCode {
 
 type Step = "child" | "pin" | "ready" | "code";
 
-/** Grade → age, by the rule the Studio uses: Grade 1 is six, Pre-K is five. */
-const ageForGrade = (grade: number) => (grade === 0 ? 5 : grade + 5);
+/** Grade → age, by the rule the Studio uses: Grade 1 is six, Kindergarten five, Pre-K four. */
+const ageForGrade = (grade: number) => grade + 5;
 
 /** Most of Koda's children are in these; the older grades open on asking. */
 const FIRST_GRADES_TO = 6;
@@ -119,7 +119,7 @@ export const ParentSetup: React.FC<{ onClose(): void; onOpenPlan?: () => void }>
         token: await accessToken(),
         body: { displayName: name.trim(), birthYear: new Date().getFullYear() - ageForGrade(grade) },
       });
-      ChildSettingsAPI.set(created.id, { ...CHILD_SETTINGS_DEFAULTS, schoolGrade: grade });
+      ChildSettingsAPI.set(created.id, { ...CHILD_SETTINGS_DEFAULTS, ...(grade >= 1 ? { schoolGrade: grade } : {}) });
       if (isLearningGrade(grade)) saveLearningGrade(created.id, grade);
       setChild({ id: created.id, name: created.displayName });
       familyChanged();

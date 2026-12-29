@@ -284,7 +284,7 @@ function extraSettings(raw: Partial<ChildSettings> | null) {
     };
   }
   const { schoolGrade, schoolShift, curriculum, priorities, goals } = raw;
-  if (schoolGrade !== undefined && Number.isInteger(schoolGrade) && schoolGrade >= 0 && schoolGrade <= 12) extra.schoolGrade = schoolGrade;
+  if (schoolGrade !== undefined && Number.isInteger(schoolGrade) && schoolGrade >= 1 && schoolGrade <= 12) extra.schoolGrade = schoolGrade;
   if (schoolShift && SHIFTS.includes(schoolShift)) extra.schoolShift = schoolShift;
   if (curriculum && CURRICULA.includes(curriculum)) extra.curriculum = curriculum;
   if (Array.isArray(priorities) && priorities.length) extra.priorities = [...new Set(priorities.filter(id => typeof id === "string" && id.length <= 80))].slice(0,3);

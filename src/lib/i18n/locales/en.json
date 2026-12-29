@@ -431,6 +431,7 @@
   "ages": {
     "label": "Who it's for",
     "preK": "Pre-K",
+    "kindergarten": "Kindergarten",
     "grade": "Grade {grade}",
     "summary": "{grades} · ages {from}–{to}",
     "summaryOne": "{grades} · age {from}",

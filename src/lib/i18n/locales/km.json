@@ -429,6 +429,7 @@
   "ages": {
     "label": "សម្រាប់អ្នកណា",
     "preK": "មត្តេយ្យ",
+    "kindergarten": "មត្តេយ្យកម្រិតខ្ពស់",
     "grade": "ថ្នាក់ទី {grade}",
     "summary": "{grades} · អាយុ {from}–{to} ឆ្នាំ",
     "summaryOne": "{grades} · អាយុ {from} ឆ្នាំ",

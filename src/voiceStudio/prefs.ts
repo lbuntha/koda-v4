@@ -11,7 +11,7 @@ import { GEMINI_VOICES, type GeminiVoice } from './api';
 
 const KEY = 'koda_voice_studio_v1';
 /** "Make voice for": up to this grade. 12 is every grade. */
-export const GRADE_CAPS = [0, 1, 2, 3, 4, 5, 6, 12] as const;
+export const GRADE_CAPS = [-1, 0, 1, 2, 3, 4, 5, 6, 12] as const;
 export const DEFAULT_GRADE_CAP = 3;
 
 export interface VoicePrefs {

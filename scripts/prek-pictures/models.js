@@ -609,10 +609,14 @@ put(tile("circle", "orange"), -3.3, 1.35, 0, 0.42); put(tile("square", "purple")
 pictures.cover = shot(cover, 800, 400, new THREE.Box3(new THREE.Vector3(-4, -1.95, 0), new THREE.Vector3(4, 2, 1)),
   [[0, "#cfeafe"], [0.74, "#eaf6ff"], [0.75, "#b9ecc8"], [1, "#93dcaa"]]);
 
-// The Pre-K button on Discovery.
-const button = new THREE.Group();
-for (const [o, x, y, z, k] of [[tile("circle", "orange"), -0.62, -0.55, 0, 0.62], [tile("square", "blue"), 0.66, -0.55, 0, 0.6], [tile("triangle", "green"), 0, 0.62, 0.3, 0.72]]) { const g = new THREE.Group(); g.add(o); g.position.set(x, y, z); g.scale.setScalar(k); button.add(g); }
-pictures["grade-0"] = shot(button, 128, 128);
+// Pre-K: a ring stacker, a toy every small child knows.
+const stacker = group(
+  rod(1.2, 0.3, mat(PAINTS.blue, { roughness: 0.25 }), [0, -1.3, 0], [0, 0, 0], 1.05), rod(0.2, 2.3, soft("#f6ead8"), [0, -0.1, 0]),
+  [["purple", 0.86], ["green", 0.7], ["orange", 0.54]].map(([paint, r], i) => mesh(new THREE.TorusGeometry(r, 0.34, 32, 96), mat(PAINTS[paint], { roughness: 0.25, clearcoat: 0.8 }), [0, -0.84 + i * 0.6, 0], [1, 1, 0.95], [Math.PI / 2, 0, 0])),
+  ball(0.46, mat(PAINTS.red, { roughness: 0.2, clearcoat: 0.9 }), [0, 1.12, 0]),
+);
+stacker.rotation.set(0.36, 0, -0.1);
+pictures["grade-pre-k"] = shot(stacker, 128, 128);
 // Every grade its own picture (`UIGradeIcon`): a school bag for Kindergarten, then a tile with the number.
 pictures["grade-k"] = shot(day.bag(), 128, 128);
 ["red", "blue", "green", "purple", "orange"].forEach((_, i, all) => { for (let n = i + 1; n <= 12; n += all.length) {

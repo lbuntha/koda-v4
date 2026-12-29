@@ -12,6 +12,8 @@
  * Cambodia starts Grade 1 at six, so a grade is its age less five.
  */
 
+import { PRE_K } from "./grades";
+
 export type AgeRange = readonly [number, number];
 
 /** The youngest and oldest learner Koda is made for: pre-school to Grade 12. */
@@ -40,22 +42,23 @@ export const fitsAge = (range: AgeRange | null | undefined, age: number | null |
 
 /** One chip in the grade picker, and the ages it stands for. */
 export interface GradeChip {
-  /** 0 is pre-school; 1–12 are grades. */
+  /** -1 is Pre-K, 0 is Kindergarten; 1–12 are grades. */
   grade: number;
   ages: AgeRange;
 }
 
-export const GRADE_CHIPS: readonly GradeChip[] = Array.from({ length: 13 }, (_, grade) => ({
-  grade,
-  ages: grade === 0 ? [AGE_MIN, 5] : grade === 12 ? [17, AGE_MAX] : [grade + 5, grade + 5],
-}));
+export const GRADE_CHIPS: readonly GradeChip[] = Array.from({ length: 14 }, (_, i) => {
+  const grade = i + PRE_K;
+  return { grade, ages: grade === 12 ? [17, AGE_MAX] : [grade + 5, grade + 5] };
+});
+const chipOf = (grade: number): GradeChip => GRADE_CHIPS[grade - PRE_K];
 
 const overlaps = (a: AgeRange, b: AgeRange) => a[0] <= b[1] && b[0] <= a[1];
 
 /** The chips a range touches, as a first and last grade. */
 export const gradesOf = (range: AgeRange): [number, number] => {
   const touched = GRADE_CHIPS.filter((chip) => overlaps(chip.ages, range));
-  return [touched[0]?.grade ?? 0, touched[touched.length - 1]?.grade ?? 12];
+  return [touched[0]?.grade ?? PRE_K, touched[touched.length - 1]?.grade ?? 12];
 };
 
 export const chipSelected = (range: AgeRange | null | undefined, chip: GradeChip): boolean =>
@@ -71,13 +74,13 @@ export const chipSelected = (range: AgeRange | null | undefined, chip: GradeChip
  * - a grade in the middle → just that grade, to start again.
  */
 export const toggleGrade = (range: AgeRange | null | undefined, grade: number): AgeRange => {
-  const chip = GRADE_CHIPS[grade];
+  const chip = chipOf(grade);
   if (!isAgeRange(range)) return chip.ages;
   const [first, last] = gradesOf(range);
   if (grade < first) return [chip.ages[0], range[1]];
   if (grade > last) return [range[0], chip.ages[1]];
   if (first === last) return range;
-  if (grade === first) return [GRADE_CHIPS[first + 1].ages[0], range[1]];
-  if (grade === last) return [range[0], GRADE_CHIPS[last - 1].ages[1]];
+  if (grade === first) return [chipOf(first + 1).ages[0], range[1]];
+  if (grade === last) return [range[0], chipOf(last - 1).ages[1]];
   return chip.ages;
 };

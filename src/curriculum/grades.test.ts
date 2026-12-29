@@ -7,6 +7,7 @@ import {
   browsingLessonGrade,
   suggestedLearningGrade,
   gradeForAge,
+  gradeSpan,
   isUnlocked,
   lessonFitsGrade,
   lessonGrade,
@@ -16,6 +17,7 @@ import {
   pathPosition,
   skillGrade,
 } from "./index";
+import { KINDERGARTEN, PRE_K } from "../lib/grades";
 import type { Viewer } from "../skills/viewer";
 
 /**
@@ -47,17 +49,32 @@ describe("grades", () => {
 
   it("uses the curriculum tag before falling back to the start of an age band", () => {
     expect(browsingLessonGrade({ curricula: { KH: "G6" }, ageBand: [5, 6] })).toBe(6);
-    expect(browsingLessonGrade({ ageBand: [5, 6] })).toBe(1);
+    expect(browsingLessonGrade({ ageBand: [5, 7] })).toBe(1);
     expect(browsingLessonGrade({})).toBeUndefined();
   });
 
-  it("Pre-K has its own lessons and the ones a 5-year-old can begin; Grade 1 loses nothing", () => {
-    expect(suggestedLearningGrade(2021, 2026)).toBe(0);
-    expect(browsingLessonGrade({ ageBand: [4, 5] })).toBe(0);
-    expect(lessonFitsGrade({ ageBand: [4, 5] }, 1)).toBe(false);
-    for (const grade of [0, 1]) expect(lessonFitsGrade({ ageBand: [5, 6] }, grade)).toBe(true);
-    expect(lessonFitsGrade({ ageBand: [6, 7] }, 0)).toBe(false);
-    expect(lessonFitsGrade({ curricula: { KH: "G1" }, ageBand: [5, 6] }, 0)).toBe(false);
+  it("suggests Pre-K at 4 and under, Kindergarten at 5", () => {
+    expect(suggestedLearningGrade(2023, 2026)).toBe(PRE_K);
+    expect(suggestedLearningGrade(2022, 2026)).toBe(PRE_K);
+    expect(suggestedLearningGrade(2021, 2026)).toBe(KINDERGARTEN);
+  });
+
+  it("gives Pre-K, Kindergarten and Grade 1 the lessons their children can begin; Grade 1 loses nothing", () => {
+    const fits = (ageBand: [number, number]) => [PRE_K, KINDERGARTEN, 1, 2].filter((grade) => lessonFitsGrade({ ageBand }, grade));
+    expect(browsingLessonGrade({ ageBand: [4, 5] })).toBe(PRE_K);
+    expect(browsingLessonGrade({ ageBand: [5, 6] })).toBe(KINDERGARTEN);
+    expect(fits([4, 5])).toEqual([PRE_K]);
+    expect(fits([4, 6])).toEqual([PRE_K, KINDERGARTEN, 1]);
+    expect(fits([5, 6])).toEqual([KINDERGARTEN, 1]);
+    expect(fits([5, 7])).toEqual([KINDERGARTEN, 1]);
+    expect(fits([6, 7])).toEqual([1]);
+    expect(lessonFitsGrade({ curricula: { KH: "G1" }, ageBand: [5, 6] }, KINDERGARTEN)).toBe(false);
+  });
+
+  it("shows Kindergarten Math as Kindergarten and Pre-K skills as Pre-K", () => {
+    const span = (id: string) => gradeSpan(getSkillLessons(id, { ...viewer, isDeveloper: true }));
+    expect(span("kindergarten-math")).toEqual([KINDERGARTEN, KINDERGARTEN]);
+    expect(span("prek-math")).toEqual([PRE_K, PRE_K]);
   });
 
   it("only treats a skill as graded when it covers two grades or more", () => {

@@ -21,7 +21,7 @@ export function LearningGradeField({
       <UISelect
         value={grade ?? ""}
         onChange={(event) => {
-          // "" is "no choice"; as a number it would be 0, which is Pre-K.
+          // "" is "no choice"; as a number it would be 0, which is Kindergarten.
           const next = event.target.value === "" ? null : Number(event.target.value);
           onChange(isLearningGrade(next) ? next : null);
         }}

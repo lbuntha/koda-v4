@@ -206,7 +206,7 @@ export function VoiceOverview({
       key: 'grade',
       header: t('ages.label'),
       nowrap: true,
-      sortValue: (r) => (r.grades ? r.grades[0] * 100 + r.grades[1] : -1),
+      sortValue: (r) => (r.grades ? r.grades[0] * 100 + r.grades[1] : -1000),
       render: (r) => (r.grades ? <UIGradeBadge grades={r.grades} /> : '—'),
     },
     {
