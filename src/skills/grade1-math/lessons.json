@@ -22,7 +22,7 @@
           "targetObjective": "Count the things and type how many.",
           "stepByStep": [
             "Look and listen.",
-            "Touch each one as you count.",
+            "Count each one, just once.",
             "Finish, then press Check."
           ],
           "kidTip": "The last number tells how many.",
@@ -67,7 +67,7 @@
           "targetObjective": "Listen to a number, then type it.",
           "stepByStep": [
             "Look and listen.",
-            "How many tens do you hear? Type the tens first.",
+            "How many tens do you hear? Write the tens first.",
             "Finish, then press Check."
           ],
           "kidTip": "You heard it and wrote it.",
@@ -91,7 +91,7 @@
     {
       "id": "next-number",
       "title": "What Comes Next?",
-      "concept": "After 9 comes a new ten",
+      "concept": "The next number is one more",
       "conceptKey": "g1-next-number",
       "requires": [
         "g1-hear-number"
@@ -115,7 +115,7 @@
             "Say the numbers aloud, then say one more.",
             "Finish, then press Check."
           ],
-          "kidTip": "After 9 comes a new ten.",
+          "kidTip": "The next number is one more.",
           "audioPrompt": "Count on and find the next number."
         }
       },
@@ -226,7 +226,7 @@
     {
       "id": "past-hundred",
       "title": "Past One Hundred",
-      "concept": "After 100, count 101, 102, 103",
+      "concept": "You can keep counting past 100",
       "conceptKey": "g1-past-hundred",
       "requires": [
         "g1-hundred-chart"
@@ -250,7 +250,7 @@
             "Is it going up or down? Say the numbers aloud.",
             "Finish, then press Check."
           ],
-          "kidTip": "After 100, count 101, 102, 103.",
+          "kidTip": "You can keep counting past 100.",
           "audioPrompt": "Count on and back around 100."
         }
       },
@@ -978,7 +978,7 @@
     {
       "id": "signs",
       "title": "Less, Equal or More",
-      "concept": "The open side faces the bigger number",
+      "concept": "The sign tells how the two numbers compare",
       "conceptKey": "g1-signs",
       "requires": [
         "g1-ones-decide"
@@ -995,15 +995,15 @@
           "tier": "beginner",
           "difficultyColor": "emerald",
           "category": "Compare and Order",
-          "shortDesc": "Choose the sign that fits: <, = or >.",
-          "targetObjective": "Choose the sign that fits: <, = or >.",
+          "shortDesc": "Choose the sign that fits.",
+          "targetObjective": "Choose the sign that fits.",
           "stepByStep": [
             "Look and listen.",
-            "Find the bigger number. The open side faces it.",
+            "Is one number bigger? The open side faces it.",
             "Tap your answer."
           ],
-          "kidTip": "The open side faces the bigger number.",
-          "audioPrompt": "Choose the sign that fits: <, = or >."
+          "kidTip": "The sign tells how the two numbers compare.",
+          "audioPrompt": "Choose the sign that fits."
         }
       },
       "difficulty": "Easy",
@@ -1214,7 +1214,7 @@
     {
       "id": "read-plus",
       "title": "Write It with Plus",
-      "concept": "The + sign joins two groups",
+      "concept": "The plus sign joins two groups",
       "conceptKey": "g1-read-plus",
       "requires": [
         "g1-join-groups"
@@ -1238,7 +1238,7 @@
             "Count the first group, then the second group.",
             "Tap your answer."
           ],
-          "kidTip": "The + sign joins two groups.",
+          "kidTip": "The plus sign joins two groups.",
           "audioPrompt": "Match a picture to its plus sentence."
         }
       },
@@ -1634,7 +1634,7 @@
     {
       "id": "read-minus",
       "title": "Write It with Minus",
-      "concept": "The − sign takes some away",
+      "concept": "The minus sign takes some away",
       "conceptKey": "g1-read-minus",
       "requires": [
         "g1-hidden-part"
@@ -1658,7 +1658,7 @@
             "Count them all first. Then count the crossed-out ones.",
             "Tap your answer."
           ],
-          "kidTip": "The − sign takes some away.",
+          "kidTip": "The minus sign takes some away.",
           "audioPrompt": "Match a picture to its minus sentence."
         }
       },
@@ -3558,7 +3558,7 @@
     {
       "id": "add-tens",
       "title": "Add Tens",
-      "concept": "2 and 2, or 20 and 20: it works the same way",
+      "concept": "Tens add just like small numbers",
       "conceptKey": "g1-add-tens",
       "requires": [
         "g1-ten-more"
@@ -3582,7 +3582,7 @@
             "Add the tens like small numbers. Then say tens.",
             "Finish, then press Check."
           ],
-          "kidTip": "2 and 2, or 20 and 20: it works the same way.",
+          "kidTip": "Tens add just like small numbers.",
           "audioPrompt": "Add full tens."
         }
       },
@@ -4464,7 +4464,7 @@
           "targetObjective": "Match a number clock and a hand clock.",
           "stepByStep": [
             "Look and listen.",
-            "Read the hour first. Is it :00 or :30?",
+            "Read the hour first. Is it on the hour, or half past?",
             "Tap your answer."
           ],
           "kidTip": "Two clocks, the same time.",
@@ -5347,7 +5347,7 @@
           "targetObjective": "Match a solid to its flat face.",
           "stepByStep": [
             "Look and listen.",
-            "If you press it in sand, what shape is left?",
+            "If you push it into sand, what shape is left?",
             "Tap your answer."
           ],
           "kidTip": "Solids have flat faces.",
@@ -6569,7 +6569,7 @@
           "targetObjective": "Make one number in two ways.",
           "stepByStep": [
             "Look and listen.",
-            "Choose one card. What must go with it?",
+            "Choose one. What must go with it?",
             "Finish, then press Check."
           ],
           "kidTip": "One question can have two right answers.",

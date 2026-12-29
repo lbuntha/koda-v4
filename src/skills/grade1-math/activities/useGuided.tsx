@@ -1,19 +1,20 @@
-import React, { useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { LifeBuoy } from "lucide-react";
 import type { ActivityLesson, KodaSDK, SkillResult } from "../../types";
 import { playChrome, type Pace, type RoundQuestion } from "../../kit";
 import { EarlyRoundView, useEarlyRound, type EarlyRound } from "../../kit/early";
+import { aloud } from "../internal/aloud";
 import { tx } from "../internal/i18n";
 
 interface Table<W> {
   id: string;
   /** What the child has made so far. */
   work: W;
-  /** The words under the question: a tip after a miss. */
-  tip: string | null;
+  /** The words under the question: a tip after a miss, or how to do it. */
+  note: { text: string; how?: boolean } | null;
+  /** The second half of a question has a line of its own. */
+  line: string | null;
   solved: boolean;
-  /** Help has explained this question. */
-  explained: boolean;
 }
 
 export interface GuidedOptions<Q extends RoundQuestion, W> {
@@ -34,13 +35,14 @@ export interface GuidedOptions<Q extends RoundQuestion, W> {
   how(question: Q): string;
 }
 
-export interface Guided<Q extends RoundQuestion, W> extends Pick<GuidedOptions<Q, W>, "koda" | "total" | "practising" | "how"> {
+export interface Guided<Q extends RoundQuestion, W> extends Pick<GuidedOptions<Q, W>, "koda" | "total" | "practising"> {
   early: EarlyRound<Q>;
   question: Q;
   work: W;
   live: boolean;
   solved: boolean;
-  tip: string | null;
+  /** The words under the question. */
+  note: string | null;
   /** Koda is explaining: a board may draw what the words are about, never the answer. */
   explaining: boolean;
   /** Change the work as it is now, however fast the taps come. `null` cannot be done, and says why if there is a tip. */
@@ -60,85 +62,91 @@ export interface Guided<Q extends RoundQuestion, W> extends Pick<GuidedOptions<Q
  * Koda shows one worked example. A miss, a long wait or the Help button brings a short
  * explanation, and Help again plays the example again. Nothing points at the answer: the hand is
  * only ever seen in Koda's own example. Practice has none of this.
+ *
+ * What is on screen is what is said: the voice reads the words under the question when there are
+ * some, and the question when there are none.
  */
 export function useGuided<Q extends RoundQuestion, W>({
   koda, level, total, practising, onComplete, build, demonstration, start, example, say, how,
 }: GuidedOptions<Q, W>): Guided<Q, W> {
-  /** What Koda says for the question open now, when that is a tip or its second half. */
-  const line = useRef<{ id: string; text: string } | null>(null);
+  const voiced = useMemo(() => ({ ...koda, speech: { ...koda.speech, say: (text: string, opts?: { rate?: number }) => koda.speech.say(aloud(text), opts) } }), [koda]);
   const [table, setTable] = useState<Table<W> | null>(null);
   /** The newest table, ahead of the screen when two taps land together. */
   const newest = useRef<Table<W> | null>(null);
-
-  const early = useEarlyRound<Q>({
-    koda, level, totalQuestions: total, practising, onComplete, resumable: practising, landingMs: 1100, build, demonstration,
-    sentence: (q) => (line.current?.id === q.id ? line.current.text : say(q)),
-    words: { watch: tx("watch"), yourTurn: tx("yourTurn") },
-  });
-  const { question, demo, round, live, helping } = early;
-  const now = table?.id === question.id ? table : { id: question.id, work: start(question), tip: null, solved: false, explained: false };
-  const latest = () => (newest.current?.id === question.id ? newest.current : now);
-  const put = (change: Partial<Table<W>>) => {
-    newest.current = { ...latest(), ...change };
+  const latest = (q: Q): Table<W> => (newest.current?.id === q.id ? newest.current : { id: q.id, work: start(q), note: null, line: null, solved: false });
+  const change = (q: Q, to: Partial<Table<W>>) => {
+    newest.current = { ...latest(q), ...to };
     setTable(newest.current);
   };
-  const speak = (text: string) => {
-    line.current = { id: question.id, text };
+
+  const early = useEarlyRound<Q>({
+    koda: voiced, level, totalQuestions: total, practising, onComplete, resumable: practising, landingMs: 1100, reactions: true, build, demonstration,
+    sentence: (q) => { const { note, line } = latest(q); return note?.text ?? line ?? say(q); },
+    explain: (q) => {
+      const { note } = latest(q);
+      if (note) return note.text;
+      change(q, { note: { text: how(q), how: true } });
+      return how(q);
+    },
+    words: { watch: tx("watch"), yourTurn: tx("yourTurn") },
+  });
+  const { question, demo, round, live } = early;
+  const now = table?.id === question.id ? table : latest(question);
+  const put = (to: Partial<Table<W>>) => change(question, to);
+  const tell = (text: string, isHow?: boolean) => {
+    put({ note: { text, how: isHow } });
     void early.say(text);
   };
 
   return {
-    koda, total, practising, how, early, question, live,
+    koda: voiced, total, practising, early, question, live,
     work: demo ? example(question, demo === "done") : now.work,
     solved: demo === "done" || now.solved,
-    tip: demo ? null : now.tip,
-    explaining: !demo && (helping || now.explained),
-    move(change, tip) {
+    note: demo ? null : now.note?.text ?? null,
+    explaining: !demo && Boolean(now.note?.how),
+    move(make, tip) {
       if (!live) return;
       early.touch();
-      const next = change(latest().work);
+      const { work, note } = latest(question), next = make(work);
       if (!next) {
         playChrome(koda, "error");
-        if (tip) { put({ tip }); speak(tip); }
+        if (tip) tell(tip);
         return;
       }
       playChrome(koda, "pop");
       koda.haptics.tap();
-      put({ work: next, tip: null });
+      // A tip has done its job once the board changes; an explanation stays.
+      put({ work: next, note: note?.how ? note : null });
     },
     turn(work, text) {
       playChrome(koda, "success");
       early.step();
-      put({ work, tip: null });
-      speak(text);
+      put({ work, note: null, line: text });
+      void early.say(text);
     },
     right(given, praise) {
-      put({ solved: true, tip: null });
+      put({ solved: true, note: null });
       early.right(given, praise);
     },
     wrong(name, given, tip) {
-      if (!practising) {
-        line.current = { id: question.id, text: tip };
-        put({ tip });
-      }
+      // Said when the shake ends.
+      if (!practising) put({ note: { text: tip } });
       early.wrong(name, given);
     },
     remind(tip) {
       playChrome(koda, "pop");
-      put({ tip });
-      speak(tip);
+      tell(tip);
     },
     help() {
       if (!live) return;
       early.touch();
-      if (now.explained && early.replayDemo) {
-        put({ explained: false, tip: null });
+      if (now.note?.how && early.replayDemo) {
+        put({ note: null });
         early.replayDemo();
         return;
       }
       round.useSupport("hint", 1);
-      put({ explained: true, tip: null });
-      speak(how(question));
+      tell(how(question), true);
     },
   };
 }
@@ -157,7 +165,7 @@ interface GuidedViewProps<Q extends RoundQuestion, W> {
 
 /** The round's bar and cards, the Help button, and a board. */
 export function GuidedView<Q extends RoundQuestion, W>({ guided, lesson, prompt, spoken, tap, compact, children }: GuidedViewProps<Q, W>) {
-  const { early, koda, total, practising, live, tip, explaining, question, how, help } = guided;
+  const { early, koda, total, practising, live, note, help } = guided;
   return (
     <EarlyRoundView koda={koda} lesson={lesson} fallbackTitle="Math Builders" totalQuestions={total} compactPrompt={compact}
       early={{ ...early, showHand: early.demo === "move" }} prompt={prompt} spoken={spoken} watching={prompt} move={{ from: tap }}>
@@ -165,7 +173,7 @@ export function GuidedView<Q extends RoundQuestion, W>({ guided, lesson, prompt,
         {/* Its room is always kept, so nothing jumps when a tip comes. */}
         <div className="mx-auto flex min-h-14 w-full max-w-md items-center gap-2">
           <p aria-live="polite" className="min-w-0 flex-1 text-balance text-base font-semibold text-violet-800 dark:text-violet-200">
-            {tip ?? (explaining ? how(question) : "")}
+            {note}
           </p>
           {!practising && (
             <button type="button" data-early="help" onClick={help} disabled={!live}

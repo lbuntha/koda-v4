@@ -23,6 +23,7 @@ registerSkillVoice(
 export const skill: Skill = {
   ...info,
   voiceLines,
+  opensWithQuestion: true,
   activities: {
     board: { id: "board", name: "Math board", defaultParams: { mode: "recount", questionsPerRound: 3 }, component: Board, worksheet: boardSheet },
     tens: { id: "tens", name: "Tens and ones", defaultParams: { mode: "pack", questionsPerRound: 3 }, component: Tens, worksheet: tensSheet },

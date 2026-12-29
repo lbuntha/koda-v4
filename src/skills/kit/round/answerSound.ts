@@ -32,14 +32,14 @@ import { playReaction } from "../../../lib/voiceClips";
  * child and their next question — worse than saying nothing. Record them with
  * `npm run voice:record`; see `docs/VOICE.md`.
  */
-export const playAnswerSound = (koda: KodaSDK, correct: boolean): boolean => {
+export const playAnswerSound = (koda: KodaSDK, correct: boolean, onEnd?: () => void): boolean => {
   if (!koda.speech.isEnabled()) return false;
   if (!koda.config.isEnabled("audio_speech", true)) return false;
   // Scoped to this skill: a reaction is written for one subject and does not
   // travel. See `registerSkillVoice`.
   // In another language only that language's own recorded praise plays (Studio
   // records it); with none, silence — never English praise in a Khmer round.
-  return playReaction(correct ? "correct" : "incorrect", 1, koda.skillId);
+  return playReaction(correct ? "correct" : "incorrect", 1, koda.skillId, onEnd);
 };
 
 /**

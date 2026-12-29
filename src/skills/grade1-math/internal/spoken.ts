@@ -1,4 +1,6 @@
 import type { VoiceLine } from "../../types";
+import { aloud } from "./aloud";
+import lessons from "../lessons.json";
 import { translate } from "../../../lib/i18n";
 import { voiceLines as tensLines } from "./lines";
 import type { Line } from "./question";
@@ -39,6 +41,12 @@ const QUESTIONS: Record<string, Line[]> = {
   ...Object.fromEntries(Object.entries(TALES).map(([mode, steps]) => [mode, steps.flatMap((step) => step.map(([a, b], telling) => ({ key: `tale.${mode}.${telling}`, vars: { a, b } })))])),
 };
 
+/** The lesson that asks this kind of question, by name. */
+function lessonOf(mode: string, lang: string): string | undefined {
+  const lesson = lessons.lessons.find((l) => "mode" in l.params.question && l.params.question.mode === mode);
+  return lesson && (lang === "en" ? lesson.title : translate(`skills.grade1-math.lessons.${lesson.id}.title`, undefined, lang));
+}
+
 /** Every sentence Koda says in Grade 1 Math, for the owner to record in either language. */
 export function voiceLines(lang: string): VoiceLine[] {
   const say = ({ key, vars }: Line): VoiceLine => ({
@@ -46,13 +54,14 @@ export function voiceLines(lang: string): VoiceLine[] {
     base: translate(`skills.grade1-math.${key}`, vars, "en"),
   });
   const lines = [
-    ...tensLines(lang),
+    ...tensLines(lang, lessonOf),
     say({ key: "tip.same-way" }),
     ...Object.keys(MAKERS).flatMap((mode) => [
       ...(QUESTIONS[mode] ?? [{ key: `ask.${mode}` }]),
       ...["teach", "how", "tip", "praise"].map((part) => ({ key: `${part}.${mode}` })),
-    ].map(say)),
+    ].map((line) => ({ ...say(line), label: lessonOf(mode, lang) }))),
   ];
+  const said = lines.map(({ text, base, label }) => ({ label, text: aloud(text, lang), base: aloud(base ?? text, "en") }));
   // The same sentence twice needs one recording.
-  return [...new Map(lines.map((line) => [line.text, line])).values()];
+  return [...new Map(said.map((line) => [line.text, line])).values()];
 }

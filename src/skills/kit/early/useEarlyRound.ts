@@ -3,7 +3,7 @@ import type { KodaSDK, SkillResult } from "../../types";
 import type { Pace } from "../round/pace";
 import { useSkillRound, type RoundController, type RoundQuestion } from "../round/useSkillRound";
 import { useTogether } from "../round/useTogether";
-import { playChrome } from "../round/answerSound";
+import { playAnswerSound, playChrome } from "../round/answerSound";
 import { HAND_MS } from "./EarlyStage";
 
 /**
@@ -23,8 +23,8 @@ import { HAND_MS } from "./EarlyStage";
 /** Where Koda's own turn has got to. `null` once it is the child's. */
 export type DemoStep = "look" | "move" | "done" | null;
 
-/** Longest wait for a spoken line, so a silent voice never holds a child up. */
-const VOICE_CAP_MS = 6000;
+/** Longest wait for a spoken line, so a silent voice never holds a child up. A long line gets longer. */
+const voiceCap = (text: string) => Math.max(6000, text.length * 130);
 const LOOK_MS = 700;
 const MOVE_MS = HAND_MS + 100;
 const DONE_MS = 1300;
@@ -32,6 +32,13 @@ const DONE_MS = 1300;
 const SHAKE_MS = 700;
 /** Time to see the picture land before the praise card covers it. */
 const LAND_MS = 750;
+
+/** Longest wait for a recorded "Nice work!" or "Try again" before the next line. */
+const REACTION_CAP_MS = 2500;
+
+/** The celebration already gives a line this long; a longer one holds it back by the rest. */
+const PRAISE_ROOM_MS = 2200;
+const speakingMs = (text: string) => text.length * 70;
 
 const wait = (ms: number) => new Promise<void>((done) => window.setTimeout(done, ms));
 
@@ -47,9 +54,13 @@ export interface EarlyRoundOptions<Q extends RoundQuestion> {
   /** Keep the coach out of an unscored investigation before the question. */
   exploring?(question: Q): boolean;
   landingMs?: number;
+  /** Answer with the recorded right and wrong voices first, then the round's own line. */
+  reactions?: boolean;
   build(index: number, pace?: Pace): Q;
   /** What Koda says for a question: the same sentence that is on screen. */
   sentence(question: Q): string;
+  /** What Koda says when it helps, after a miss or a long wait. Without it, the sentence again. */
+  explain?(question: Q): string;
   /** "Watch me." and "Your turn!", in the child's language. */
   words: { watch: string; yourTurn: string };
   onComplete?(result: SkillResult): void;
@@ -80,7 +91,7 @@ export interface EarlyRound<Q extends RoundQuestion> {
 }
 
 export function useEarlyRound<Q extends RoundQuestion>({
-  koda, level, totalQuestions, practising = false, resumable, demonstration, exploring, landingMs = LAND_MS, build, sentence, words, onComplete,
+  koda, level, totalQuestions, practising = false, resumable, demonstration, exploring, landingMs = LAND_MS, reactions = false, build, sentence, explain = sentence, words, onComplete,
 }: EarlyRoundOptions<Q>): EarlyRound<Q> {
   const round = useSkillRound({
     koda, totalQuestions, levelNumber: level, onComplete,
@@ -92,8 +103,20 @@ export function useEarlyRound<Q extends RoundQuestion>({
   const say = useCallback((text: string): Promise<void> => {
     if (!text || !koda.config.isEnabled("audio_speech", true)) return Promise.resolve();
     const spoken = koda.speech.say(text, { rate: koda.config.get("speechRate", 1.0) }).catch(() => {});
-    return Promise.race([spoken, wait(VOICE_CAP_MS)]);
+    return Promise.race([spoken, wait(voiceCap(text))]);
   }, [koda]);
+
+  /** Moves on with everything the child does, so a line that waited is dropped when it is too late. */
+  const moment = useRef(0);
+  /** The recorded reaction, then `next` if the child has not gone on. */
+  const react = useCallback((correct: boolean, next: () => void): Promise<void> => {
+    const now = (moment.current += 1);
+    let over = () => {};
+    const heard = new Promise<void>((done) => { over = done; });
+    // None recorded, or not wanted: the round's own line at once.
+    if (!reactions || !playAnswerSound(koda, correct, () => over())) { next(); return Promise.resolve(); }
+    return Promise.race([heard, wait(REACTION_CAP_MS)]).then(() => { if (moment.current === now) next(); });
+  }, [koda, reactions]);
 
   const shows = !practising && koda.config.isEnabled("koda_first", true);
   const [demoQuestion] = useState<Q | null>(() => (shows ? demonstration?.() ?? build(1) : null));
@@ -103,6 +126,9 @@ export function useEarlyRound<Q extends RoundQuestion>({
   const latest = useRef({ sentence, words, say });
   latest.current = { sentence, words, say };
 
+  /** The question said last, so that each is said once. */
+  const saidFor = useRef<string | null>(null);
+
   // Koda's turn, once, as the round opens.
   const skipped = useRef(false);
   const [replay, setReplay] = useState(0);
@@ -111,6 +137,8 @@ export function useEarlyRound<Q extends RoundQuestion>({
     koda.speech.stop();
     round.useSupport("walkthrough");
     skipped.current = false;
+    // The child comes back to their own question, so it is said again.
+    saidFor.current = null;
     setDemo("look");
     setReplay(n => n + 1);
   };
@@ -145,17 +173,17 @@ export function useEarlyRound<Q extends RoundQuestion>({
   const asked = round.question as Q;
 
   // Each new question is said once, when it is the child's turn.
-  const saidFor = useRef<string | null>(null);
   useEffect(() => {
     if (demo || round.score || saidFor.current === asked.id) return;
     saidFor.current = asked.id;
+    moment.current += 1;
     void latest.current.say(latest.current.sentence(asked));
   }, [demo, asked, round.score]);
 
   const together = useTogether({
     questionId: asked.id,
     order: [0],
-    sayStart: () => say(sentence(asked)),
+    sayStart: () => say(explain(asked)),
     sayStep: () => undefined,
     useSupport: round.useSupport,
   });
@@ -167,7 +195,7 @@ export function useEarlyRound<Q extends RoundQuestion>({
 
   // Nothing for a while: say it again; still nothing: show the move.
   const [touched, setTouched] = useState(0);
-  const touch = useCallback(() => setTouched((n) => n + 1), []);
+  const touch = useCallback(() => { moment.current += 1; setTouched((n) => n + 1); }, []);
   const idleMs = koda.config.get("coachIdleSeconds", 8) * 1000;
   const help = useRef(together.start);
   help.current = together.start;
@@ -181,13 +209,18 @@ export function useEarlyRound<Q extends RoundQuestion>({
     };
   }, [live, canPrompt, canHelp, helping, idleMs, touched, asked]);
 
+  /** What a miss is followed by: Koda's help, or in practice the question again. */
+  const afterMiss = useRef(() => {});
+  afterMiss.current = () => (canHelp ? help.current() : void latest.current.say(latest.current.sentence(asked)));
+
   const [shaking, setShaking] = useState<string | null>(null);
   const wrong = useCallback((name: string, given: string) => {
     if (!live) return;
     setShaking(name);
     playChrome(koda, "pop");
+    if (reactions) react(false, () => afterMiss.current());
     round.submit({ correct: false, given, title: "" });
-  }, [live, koda, round]);
+  }, [live, koda, round, reactions, react]);
 
   // The shake is the whole verdict. When it ends, the question opens again.
   const advance = useRef(round.advance);
@@ -198,27 +231,35 @@ export function useEarlyRound<Q extends RoundQuestion>({
     const id = window.setTimeout(() => {
       setShaking(null);
       advance.current();
-      if (canHelp) help.current();
-      else void latest.current.say(latest.current.sentence(asked));
+      if (!reactions) afterMiss.current();
     }, SHAKE_MS);
     return () => window.clearTimeout(id);
-  }, [missed, canHelp, asked]);
+  }, [missed, reactions]);
 
   const submit = useRef(round.submit);
   submit.current = round.submit;
   const landed = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(landed.current), []);
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => { here.current = false; moment.current += 1; window.clearTimeout(landed.current); };
+  }, []);
   const right = useCallback((given: string, title: string) => {
     if (!live) return;
     playChrome(koda, "success");
     koda.haptics.success();
-    void say(title);
+    const reacted = react(true, () => void say(title));
     setLanding(true);
-    landed.current = window.setTimeout(() => {
+    const land = () => {
       setLanding(false);
       submit.current({ correct: true, given, title });
-    }, landingMs);
-  }, [live, koda, say, landingMs]);
+    };
+    if (!reactions || !koda.speech.isEnabled()) { landed.current = window.setTimeout(land, landingMs); return; }
+    // The next question waits until the praise has been heard.
+    void Promise.all([reacted, wait(landingMs)]).then(() => {
+      if (here.current) landed.current = window.setTimeout(land, Math.max(0, speakingMs(title) - PRAISE_ROOM_MS));
+    });
+  }, [live, koda, say, react, reactions, landingMs]);
 
   /** One part of a question is right and there is more to do: the help has done its job. */
   const step = useCallback(() => { together.tap(0); touch(); }, [together, touch]);

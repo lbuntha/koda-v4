@@ -680,6 +680,8 @@ export interface Skill {
    * without anyone playing every lesson first. Optional.
    */
   voiceLines?: (lang: string) => VoiceLine[];
+  /** Its rounds begin with the question: a lesson's `audioPrompt` is only printed, never said. */
+  opensWithQuestion?: boolean;
 }
 
 /** One line a skill says, as Voice Studio records it. */
@@ -690,6 +692,8 @@ export interface VoiceLine {
   base: string;
   /** A reaction ("correct", "incorrect") rather than a sentence. */
   group?: string;
+  /** The lesson it is said in, for the person recording it. */
+  label?: string;
 }
 
 /**
@@ -700,4 +704,4 @@ export interface VoiceLine {
  * single activity. The full `Skill` is loaded when a round or a worksheet
  * asks for it — see `loadSkill` in the registry.
  */
-export type SkillInfo = Omit<Skill, "activities" | "assets" | "voiceLines">;
+export type SkillInfo = Omit<Skill, "activities" | "assets" | "voiceLines" | "opensWithQuestion">;

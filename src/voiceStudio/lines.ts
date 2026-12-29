@@ -10,6 +10,7 @@ export type VoiceSource = {
   manifest: { id: string };
   lessons: Skill['lessons'];
   voiceLines?: Skill['voiceLines'];
+  opensWithQuestion?: boolean;
 };
 
 /**
@@ -149,7 +150,9 @@ export function studioLines(
       grade: grades.of(line.base),
     });
   };
-  for (const line of introLines(skill, lang)) add(line, 'intro');
+  // An intro nobody hears is not offered: a recording of it would never play.
+  if (!skill.opensWithQuestion)
+    for (const line of introLines(skill, lang)) add(line, 'intro');
   for (const line of skill.voiceLines?.(lang) ?? []) add(line, 'skill');
   // What the skill declares it says (voice.json), matched to its own catalog.
   for (const line of declaredVoiceLines(skill.manifest.id, lang).lines)

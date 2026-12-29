@@ -6,7 +6,8 @@ import { PreferencesAPI } from "../../lib/preferences";
 import course from "../../curriculum/course.json";
 import { skill } from ".";
 import en from "./locales/en.json";
-import { askFor, voiceLines } from "./internal/lines";
+import { askFor } from "./internal/lines";
+import { voiceLines } from "./internal/spoken";
 import {
   addOne, addTen, demoBoard, demoQuestion, judge, MODES, model, nextTap, onesOf, openTen, packTen, questionAbout, rubOut, setupOf, startOf,
   takeOne, takeTen, tensOf, tensQuestion, typeDigit, valueOf, type Mode, type Params, type TensQuestion, type Work,

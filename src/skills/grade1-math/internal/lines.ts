@@ -15,14 +15,14 @@ export const howTo = (mode: Mode): string => tx(`how.${mode}`);
 export const tipFor = (tip: Tip): string => tx(`tip.${tip}`);
 
 /** Every sentence Koda says here, for the owner to record in either language. */
-export function voiceLines(lang: string): VoiceLine[] {
+export function voiceLines(lang: string, lessonOf: (mode: string, lang: string) => string | undefined): VoiceLine[] {
   const pair = (key: string, vars?: Record<string, number>): VoiceLine => ({
     text: translate(`skills.grade1-math.${key}`, vars, lang),
     base: translate(`skills.grade1-math.${key}`, vars, "en"),
   });
   const lines = [
     ...["watch", "yourTurn", "ask.fill", "ask.digit", "ask.trade", "ask.read", "ask.split", "ask.again"].map((key) => pair(key)),
-    ...MODES.flatMap((mode) => [pair(`teach.${mode}`), pair(`praise.${mode}`), pair(`how.${mode}`)]),
+    ...MODES.flatMap((mode) => [pair(`teach.${mode}`), pair(`praise.${mode}`), pair(`how.${mode}`)].map((line) => ({ ...line, label: lessonOf(mode, lang) }))),
     ...TIPS.map((tip) => pair(`tip.${tip}`)),
     ...MAKE_NUMBERS.map((n) => pair("ask.make", { n })),
   ];

@@ -499,7 +499,7 @@ const { lastPlayed } = registry;
  * chance repeats about as often as a coin lands twice — often enough that a
  * child notices, which is exactly what having variants was meant to avoid.
  */
-export const playReaction = (name: string, rate = 1, skillId?: string): boolean => {
+export const playReaction = (name: string, rate = 1, skillId?: string, onEnd?: () => void): boolean => {
   // Praise is the most interrupting thing a skill says, and the least missed:
   // it lands on every answer, and a child mid-conversation with Koda has not
   // asked for it.
@@ -522,7 +522,7 @@ export const playReaction = (name: string, rate = 1, skillId?: string): boolean 
   const url = choices[Math.floor(Math.random() * choices.length)];
   lastPlayed.set(groupName, url);
 
-  return play(url, rate);
+  return play(url, rate, onEnd);
 };
 
 /**

@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMixer } from "../kit/early";
 import { renderActivity } from "../kit/testing";
 import { PreferencesAPI } from "../../lib/preferences";
+import * as voiceClips from "../../lib/voiceClips";
+import { studioLines } from "../../voiceStudio/lines";
 import { skill } from ".";
 import { ArtView, said } from "./boards/art";
 import { exampleOf, judge, MOVES, ready, sameWay, startOf, waysToPay, type Made } from "./internal/answers";
@@ -11,6 +13,7 @@ import { demoOf, DEMOS } from "./internal/demos";
 import { boardOf, setupOf, signature, type Art, type Params, type Question, type Reply } from "./internal/question";
 import { answerOf, boardSheet } from "./internal/sheet";
 import { voiceLines } from "./internal/spoken";
+import { aloud } from "./internal/aloud";
 import { MAKERS } from "./internal/units";
 import { ReplyBoard } from "./replies";
 import { PIECES } from "./boards/art/shapes";
@@ -184,12 +187,12 @@ describe("Grade 1 board: words", () => {
       for (const { text } of lines) expect(text).not.toMatch(/skills\.|\{/);
       const missing = new Set<string>();
       each(45, (q) => {
-        const line = said(q.spoken ?? q.ask);
+        const line = aloud(said(q.spoken ?? q.ask));
         if (!listed.has(line)) missing.add(`${q.mode}: ${line}`);
         expect(answerOf(q.reply), q.mode).not.toBe("");
         expect(boardSheet.printed!(q)!.text).not.toMatch(/skills\.|\{/);
       });
-      for (const mode of MODES) if (!listed.has(said(demoOf(mode).ask))) missing.add(mode);
+      for (const mode of MODES) if (!listed.has(aloud(said(demoOf(mode).ask)))) missing.add(mode);
       expect([...missing]).toEqual([]);
     }
   });
@@ -271,6 +274,60 @@ describe("Grade 1 board: a round", () => {
     h.unmount();
   });
 
+  const speech = (h: ReturnType<typeof open>) => h.koda.calls.filter((c) => c.name === "speech.say").map((c) => c.args[0]);
+
+  it("answers in the shared voice first, then says what is on screen", async () => {
+    const played = vi.spyOn(voiceClips, "playReaction").mockImplementation((_name, _rate, _skill, onEnd) => { window.setTimeout(() => onEnd?.(), 1000); return true; });
+    const h = open({ mode: "next-number" });
+    fireEvent.click(screen.getByRole("button", { name: teach("next-number") }));
+    await later(50);
+    expect(speech(h).at(-1)).toBe(words.ask["next-number"]);
+    const want = next();
+    tap("key-1");
+    tap("check");
+    expect(played.mock.calls.at(-1)?.slice(0, 1)).toEqual(["incorrect"]);
+    await later(900);
+    // Not over the top of the shared voice.
+    expect(speech(h).at(-1)).toBe(words.ask["next-number"]);
+    await later(200);
+    expect(speech(h).at(-1)).toBe(words.tip["next-number"]);
+    tap("key-back");
+    // The tip has gone from the screen, and Koda does not say it again.
+    const before = speech(h).length;
+    await later(8100);
+    expect(speech(h).length).toBe(before);
+    for (const d of String(want)) tap(`key-${d}`);
+    tap("check");
+    expect(played.mock.calls.at(-1)?.slice(0, 1)).toEqual(["correct"]);
+    await later(1050);
+    expect(speech(h).at(-1)).toBe(words.praise["next-number"]);
+    played.mockRestore();
+    h.unmount();
+  });
+
+  it("explains out loud exactly what it writes, and asks again after the example", async () => {
+    const h = open({ mode: "ten-first" });
+    fireEvent.click(screen.getByRole("button", { name: teach("ten-first") }));
+    await later(16500);
+    expect(screen.getByText(words.how["ten-first"])).toBeTruthy();
+    expect(speech(h).at(-1)).toBe(words.how["ten-first"]);
+    tap("help");
+    await later(100);
+    fireEvent.click(screen.getByRole("button", { name: teach("ten-first") }));
+    await later(50);
+    expect(speech(h).at(-1)).toBe(words.ask["ten-first"]);
+    h.unmount();
+  });
+
+  it("reads signs as words, and offers Studio only what Koda says", () => {
+    expect(aloud("That is 5 + □ = 7.", "en")).toBe("That is 5 plus what equals 7.");
+    expect(aloud("គឺ 3 + 1។", "km")).toBe("គឺ 3 បូក 1។");
+    for (const line of voiceLines("en")) expect(line.text).not.toMatch(/[+−=□<>]/);
+    const offered = studioLines(skill, "en", [], []);
+    expect(offered.map((l) => l.text).sort()).toEqual([...new Set(voiceLines("en").map((l) => l.text))].sort());
+    expect(offered.find((l) => l.text === words.teach["next-number"])?.label).toBe("What Comes Next?");
+  });
+
   it("asks for a second way, and says so when it is the same one", async () => {
     const h = open({ mode: "two-answers" });
     fireEvent.click(screen.getByRole("button", { name: teach("two-answers") }));
@@ -284,7 +341,7 @@ describe("Grade 1 board: a round", () => {
     expect(answers(h)).toHaveLength(0);
     tap("paid-1"); tap("paid-0");
     put(2);
-    await later(1600);
+    await later(3700);
     expect(answers(h)).toMatchObject([{ correct: true }]);
     h.unmount();
   });

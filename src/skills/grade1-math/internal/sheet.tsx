@@ -31,10 +31,15 @@ export function answerOf(reply: Reply): string {
 
 const Blank: React.FC<{ className?: string }> = ({ className = "h-20 w-56" }) => <span className={`inline-block rounded-xl border-2 border-slate-500 ${className}`} />;
 
+/** A sentence about the screen, which means nothing on paper. */
+const ON_SCREEN = /\b(tap|type|drag|card|press|touch)\b|ចុច|អូស|វាយ/i;
+const onPaper = (text: string) => text.split(/(?<=[.?!។])\s+/).filter((sentence) => !ON_SCREEN.test(sentence));
+
 /** The same questions with a pencil. */
 export const boardSheet: WorksheetSource<Params> = {
   build: (params, index) => questionFor(params, index),
   prompt: (q: Question) => said(q.ask),
+  method: (q: Question) => onPaper(tx(`how.${q.mode}`)),
   // A number to hear needs somebody to read it out: it is printed only with the answers.
   printed: (q: Question) => ({ text: `${said(q.ask)} ${tx(q.spoken ? "paper.hear" : `paper.${q.reply.type}`)}`, answer: answerOf(q.reply) }),
   figure: ({ art, reply }: Question) => {
