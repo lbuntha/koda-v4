@@ -26,8 +26,10 @@ export default defineConfig(() => {
        * wasteful: the default budget was written for unit tests and these are
        * closer to integration. A flaky suite is worse than a slow one — it
        * teaches everybody to re-run rather than to read the failure.
+       *
+       * GitHub's shared machines run some of them four times slower still.
        */
-      testTimeout: 20_000,
+      testTimeout: process.env.CI ? 60_000 : 20_000,
       /*
        * Leave headroom on an 8-core laptop that is also running the dev server,
        * Docker and a browser. With every core taken, workers sometimes failed to

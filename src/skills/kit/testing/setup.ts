@@ -1,5 +1,5 @@
 import { afterEach } from "vitest";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 
 /**
  * Unmount whatever a test rendered, after every test.
@@ -45,3 +45,7 @@ if (typeof window !== "undefined" && !window.matchMedia) {
 if (typeof HTMLMediaElement !== "undefined") {
   HTMLMediaElement.prototype.pause = () => {};
 }
+
+/* `findBy…` and `waitFor` give up after 1 s by default. A page part that loads later
+   can take longer than that on a busy machine; a thing that never comes still fails. */
+configure({ asyncUtilTimeout: 5000 });

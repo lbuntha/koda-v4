@@ -249,6 +249,12 @@ export function satisfiedConcepts(
   startingPoint: number | null = currentStartingPoint(viewer),
 ): Set<string> {
   const keys = new Set<string>();
+  // Read once a skill: it comes from storage, and the course has over a thousand lessons.
+  const starts = new Map<string, number | null>();
+  const startOf = (skillId: string): number | null => {
+    if (!starts.has(skillId)) starts.set(skillId, placementFor(skillId));
+    return starts.get(skillId)!;
+  };
   for (const lesson of getCourseLessons(viewer)) {
     if (!lesson.conceptKey) continue;
     // Either the learner finished it, or a grown-up placed them past it. The
@@ -257,7 +263,7 @@ export function satisfiedConcepts(
     // it, which would leave a placed learner with nothing open at all.
     const done = (completed[lesson.levelNumber] ?? 0) > 0;
     // The skill's own placement check ("Where do I start?") counts the same way.
-    const skillStart = placementFor(lesson.skillId);
+    const skillStart = startOf(lesson.skillId);
     const placedPast = (startingPoint !== null && lesson.levelNumber <= startingPoint)
       || (skillStart !== null && lesson.levelNumber < skillStart);
     if (done || placedPast) keys.add(lesson.conceptKey);
@@ -288,6 +294,8 @@ export function isUnlocked(
   completed: Record<number, number>,
   viewer?: Viewer,
   startingPoint: number | null = currentStartingPoint(viewer),
+  /** Already worked out by a caller that asks about many lessons at once. */
+  concepts?: Set<string>,
 ): boolean {
   if ((completed[lesson.levelNumber] ?? 0) > 0) return true;
   // Placed past it: open, but still unplayed. It shows as available rather than
@@ -300,7 +308,7 @@ export function isUnlocked(
   const gates = gatingKeys(lesson, viewer);
   if (!gates.length) return true;
 
-  const satisfied = satisfiedConcepts(completed, viewer, startingPoint);
+  const satisfied = concepts ?? satisfiedConcepts(completed, viewer, startingPoint);
   return gates.every((key) => satisfied.has(key));
 }
 
@@ -478,10 +486,10 @@ export function unlockedBy(
   viewer?: Viewer,
   startingPoint: number | null = currentStartingPoint(viewer),
 ): ResolvedLesson | undefined {
-  if (isUnlocked(lesson, completed, viewer, startingPoint)) return undefined;
+  const satisfied = satisfiedConcepts(completed, viewer, startingPoint);
+  if (isUnlocked(lesson, completed, viewer, startingPoint, satisfied)) return undefined;
 
   const course = getCourseLessons(viewer);
-  const satisfied = satisfiedConcepts(completed, viewer, startingPoint);
 
   const search = (allowPractice: boolean): ResolvedLesson | undefined => {
     // Keys rather than lessons: a concept taught in three places is one question
@@ -499,7 +507,7 @@ export function unlockedBy(
           (l) => l.conceptKey === key && (allowPractice || !isPracticeLesson(l)),
         );
 
-        const open = teachers.find((l) => isUnlocked(l, completed, viewer, startingPoint));
+        const open = teachers.find((l) => isUnlocked(l, completed, viewer, startingPoint, satisfied));
         if (open) return open;
 
         for (const teacher of teachers) {
