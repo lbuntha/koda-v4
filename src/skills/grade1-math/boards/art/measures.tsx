@@ -3,12 +3,14 @@ import { Picture } from "../../../kit/early/Picture";
 import type { Art } from "../../internal/question";
 import { tx } from "../../internal/i18n";
 import { FILL } from "./shapes";
+import { Block, INK, Note, Pencil, Ribbon, Scale, Twine } from "./objects";
+
+export { Note };
 
 type Of<K extends Art["is"]> = Extract<Art, { is: K }>;
 const span = (n: number) => Array.from({ length: n }, (_, i) => i);
 const LETTERS = ["A", "B"] as const;
 const LETTER_PAINT = [FILL.red, FILL.blue];
-const INK = "#1e1b4b";
 
 /** A number line; `marks` are ringed, and `hops` jump from the first number. */
 export const LineArt: React.FC<{ art: Of<"line"> }> = ({ art: { from, to, marks, by = 1, hops = 0 } }) => {
@@ -48,20 +50,16 @@ export const ChartArt: React.FC<{ hide: number }> = ({ hide }) => {
 };
 
 /** Ribbons from the same edge, or not. */
-export const BarsArt: React.FC<{ art: Of<"bars"> }> = ({ art: { bars } }) => (
-  <svg viewBox={`0 0 104 ${bars.length * 20 + 4}`} className={bars.length > 1 ? "w-60" : "w-full"} aria-hidden="true">
-    {bars.length > 1 && <path d={`M4 0V${bars.length * 20 + 4}`} stroke="#64748b" strokeWidth={1.5} strokeDasharray="3 3" />}
-    {bars.map(({ length, paint, from = 0 }, i) => <rect key={i} x={4 + from * 10} y={4 + i * 20} width={length * 10} height={14} rx={4} fill={FILL[paint]} data-length={length} />)}
+export const BarsArt: React.FC<{ art: Of<"bars"> }> = ({ art: { bars } }) => {
+  // One alone is on a small card, so it is drawn thicker.
+  const height = bars.length > 1 ? 14 : 26, row = height + 6;
+  return (
+  <svg viewBox={`0 0 104 ${bars.length * row + 4}`} className={bars.length > 1 ? "w-60" : "w-full"} aria-hidden="true">
+    {bars.length > 1 && <path d={`M4 0V${bars.length * row + 4}`} stroke="#64748b" strokeWidth={1.5} strokeDasharray="3 3" />}
+    {bars.map(({ length, paint, from = 0 }, i) => <Ribbon key={i} x={4 + from * 10} y={4 + i * row} width={length * 10} height={height} colour={FILL[paint]} />)}
   </svg>
 );
-
-const Pencil: React.FC<{ width: number }> = ({ width }) => (
-  <g>
-    <rect x={0} y={0} width={5} height={12} rx={2} fill="#fb7185" />
-    <rect x={5} y={0} width={width - 15} height={12} fill={FILL.purple} />
-    <path d={`M${width - 10} 0L${width} 6L${width - 10} 12z`} fill="#fde3cf" /><path d={`M${width - 3.5} 4L${width} 6L${width - 3.5} 8z`} fill={INK} />
-  </g>
-);
+};
 const UNIT = 20;
 /** The pencil, and blocks laid along it: end to end, or with a fault. */
 export const UnitsArt: React.FC<{ art: Of<"units"> }> = ({ art: { length, fault } }) => {
@@ -71,7 +69,7 @@ export const UnitsArt: React.FC<{ art: Of<"units"> }> = ({ art: { length, fault 
   return (
     <svg viewBox={`-3 -3 ${Math.max(length, 6) * UNIT + 6} 46`} className="mx-auto max-h-28 w-full" role="img" aria-label={tx("blocks")}>
       <Pencil width={length * UNIT} />
-      {span(count).map((i) => <rect key={i} x={i * step + 0.8} y={18 + (fault === "overlap" ? (i % 2) * 3 : 0)} width={UNIT - 1.6} height={18} rx={3} fill={FILL.blue} fillOpacity={0.85} stroke="#0c4a6e" strokeWidth={1.4} data-block="" />)}
+      {span(count).map((i) => <Block key={i} x={i * step + 0.8} y={18 + (fault === "overlap" ? (i % 2) * 5 : 0)} size={UNIT - 1.6} />)}
     </svg>
   );
 };
@@ -80,8 +78,10 @@ export const RulerArt: React.FC<{ length: number }> = ({ length }) => {
   return (
     <svg viewBox={`-10 -4 ${end * cm + 20} 62`} className="w-full" role="img" aria-label={tx("ruler")}>
       <Pencil width={length * cm} />
+      <rect x={-7} y={20} width={end * cm + 16} height={35} rx={4} fill="#0f172a" opacity={0.16} />
       <rect x={-8} y={18} width={end * cm + 16} height={34} rx={4} fill="#e0f2fe" stroke="#0369a1" strokeWidth={1.5} />
-      {span(end + 1).map((n) => <g key={n}><path d={`M${n * cm} 18v11`} stroke={INK} strokeWidth={1.6} /><text x={n * cm} y={45} textAnchor="middle" fontSize={12} fontWeight={700} fill={INK}>{n}</text></g>)}
+      <rect x={-7} y={46} width={end * cm + 14} height={5} rx={2.5} fill="#7dd3fc" />
+      {span(end + 1).map((n) => <g key={n}><path d={`M${n * cm} 18v11`} stroke={INK} strokeWidth={1.6} /><text x={n * cm} y={42} textAnchor="middle" fontSize={12} fontWeight={700} fill={INK}>{n}</text></g>)}
     </svg>
   );
 };
@@ -93,8 +93,8 @@ export const StringArt: React.FC<{ art: Of<"string"> }> = ({ art: { string, ribb
       <div key={i} className="flex items-center gap-2">
         <span className="text-xl font-extrabold text-ink">{LETTERS[i]}</span>
         <svg viewBox="0 0 90 26" className="flex-1" aria-hidden="true">
-          <rect x={2} y={2} width={length * 10} height={10} rx={3} fill={LETTER_PAINT[i]} data-length={length} />
-          <path d={`M3 19H${string * 10}`} stroke="#64748b" strokeWidth={3} strokeDasharray="4 1.5" strokeLinecap="round" />
+          <Ribbon x={2} y={2} width={length * 10} height={10} colour={LETTER_PAINT[i]} />
+          <Twine x={2} y={17} width={string * 10} />
         </svg>
       </div>
     ))}
@@ -105,16 +105,11 @@ export const LetterArt: React.FC<{ at: 0 | 1 }> = ({ at }) => <span className="t
 export const BalanceArt: React.FC<{ art: Of<"balance"> }> = ({ art: { left, right, down } }) => {
   const tilt = down === "left" ? -9 : 9, dip = down === "left" ? 14 : -14;
   const pan = (name: string, x: number, y: number) => (
-    <div className="absolute flex w-24 -translate-x-1/2 -translate-y-full flex-col items-center" style={{ left: x, top: y }}>
-      <Picture name={name} className="h-16 w-16 object-contain" />
-      <span className="h-3 w-24 rounded-b-full bg-violet-700" />
-    </div>
+    <div className="absolute -translate-x-1/2 -translate-y-full" style={{ left: x, top: y }}><Picture name={name} className="size-16 object-contain" /></div>
   );
   return (
     <div className="relative mx-auto h-44 w-72" role="img" aria-label={tx("balance")}>
-      <svg viewBox="0 0 288 176" className="absolute inset-0" aria-hidden="true">
-        <path d="M144 100L112 168H176z" fill="#94a3b8" /><g transform={`rotate(${tilt} 144 100)`}><rect x={40} y={95} width={208} height={10} rx={5} fill="#64748b" /></g><circle cx={144} cy={100} r={9} fill={INK} />
-      </svg>
+      <Scale tilt={tilt} dip={dip} />
       {pan(left, 48, 98 + dip)}{pan(right, 240, 98 - dip)}
     </div>
   );
@@ -162,13 +157,6 @@ export const CalendarArt: React.FC<{ art: Of<"calendar"> }> = ({ art: { first, m
   </div>
 );
 
-const NOTE: Record<number, string> = { 100: "#0f766e", 500: "#be185d", 1000: "#6d28d9", 2000: "#0369a1", 5000: "#15803d" };
-/** Play money: the number is what matters. */
-export const Note: React.FC<{ value: number }> = ({ value }) => (
-  <span className="flex h-12 w-24 items-center justify-center rounded-lg border-2 border-white/70 text-lg font-extrabold tabular-nums text-white shadow outline outline-2" style={{ background: NOTE[value], outlineColor: NOTE[value] }} data-note={value}>
-    {value.toLocaleString("en-US")}<span className="ml-1 text-2xl leading-none">៛</span>
-  </span>
-);
 const Price: React.FC<{ value: number }> = ({ value }) => <span className="rounded-full bg-rose-700 px-2 text-base font-bold tabular-nums text-white">{value.toLocaleString("en-US")} <span className="text-xl leading-none">៛</span></span>;
 export const ShopArt: React.FC<{ art: Of<"shop"> }> = ({ art: { have, items } }) => (
   <div className="flex flex-wrap items-center justify-center gap-4">
