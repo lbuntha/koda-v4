@@ -4,8 +4,7 @@ import { useT } from "../../lib/i18n";
 import { UIButton } from "../ui";
 
 /**
- * The top of a place inside Discovery — Math, Rebus Rush, Word Guess, a
- * language course — so every place reads the same under the chips: its name,
+ * The top of a place inside Discovery — Math, Rebus Rush, Word Guess — so every place reads the same under the chips: its name,
  * one line about it, and on the right anything the place itself offers
  * (How to play). The chips are the way between places, so a place's first
  * screen has no Back of its own; a deeper screen passes `onBack`, and every

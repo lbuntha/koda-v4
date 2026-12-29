@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { TRACE_SKILL_ID } from "../../trace/learning";
-import { KHMER_PATH_SKILL_ID, pathSkillId } from "../../khmerPath/learning";
 import { WORD_GUESS_SKILL_ID } from "../../puzzles/learning";
 import { REBUS_SKILL_ID } from "../../rebus/learning";
 import { placeOfRound, talentRows, TALENT_MIN_ANSWERS } from "./talent";
@@ -19,14 +18,11 @@ const day = (lessons: ReturnType<typeof lesson>[], quiz?: { answered: number; co
 
 describe("talent", () => {
   it("files each round under its Discovery place", () => {
-    expect(placeOfRound("counting", "x", assignments)).toBe("subject:math");
-    expect(placeOfRound(TRACE_SKILL_ID, "km-a3-ka", assignments)).toBe("trace");
-    expect(placeOfRound(KHMER_PATH_SKILL_ID, "khmer-path:ka", assignments)).toBe("course:km");
-    expect(placeOfRound(KHMER_PATH_SKILL_ID, "path-en:b", assignments)).toBe("course:en");
-    expect(placeOfRound(pathSkillId("en"), "path-en:b", assignments)).toBe("course:en");
-    expect(placeOfRound(WORD_GUESS_SKILL_ID, "w", assignments)).toBe("game:word");
-    expect(placeOfRound(REBUS_SKILL_ID, "rebus:science", assignments)).toBe("game:rebus");
-    expect(placeOfRound("unfiled", "x", assignments)).toBeNull();
+    expect(placeOfRound("counting", assignments)).toBe("subject:math");
+    expect(placeOfRound(TRACE_SKILL_ID, assignments)).toBe("trace");
+    expect(placeOfRound(WORD_GUESS_SKILL_ID, assignments)).toBe("game:word");
+    expect(placeOfRound(REBUS_SKILL_ID, assignments)).toBe("game:rebus");
+    expect(placeOfRound("unfiled", assignments)).toBeNull();
   });
 
   it("adds up rounds and book quizzes, in the places' order, and marks a % sure only after enough answers", () => {

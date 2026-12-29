@@ -217,7 +217,7 @@ export const LearnHub: React.FC<LearnHubProps> = ({ value, onChange, immersed, p
       {!immersed && (learnerTiles && onPick ? (
         /* A learner's Learn is the owner's mockup: chips across the top, and on
            "All" one grid of subject tiles above the shelf. Each tile is a place
-           — a subject's skills, the books, writing, a language course. */
+           — a subject's skills, the books, or writing. */
         <>
           {/* On "All" the page's own tiles are the menu, so chips would say it twice;
               inside a place the chips are how to hop to the next one, or back to All. */}

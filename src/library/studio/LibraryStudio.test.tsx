@@ -130,7 +130,7 @@ describe("Library Studio", () => {
     expect(backup && localStorage.getItem(backup)).toBe(recovery);
   });
 
-  it("has no sound names: they are recorded in the Language Studio now", async () => {
+  it("has no sound names: they are recorded in the Sound Names editor now", async () => {
     render(<LibraryStudio />);
     await screen.findByText(/No books yet/);
     expect(screen.queryByRole("button", { name: "Tools" })).toBeNull();

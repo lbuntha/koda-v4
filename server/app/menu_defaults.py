@@ -75,9 +75,7 @@ DEFAULT_MENU: list[dict] = [
     # SC14: Music Studio, the songs children hear while they learn. Same gate as City Studio.
     {"itemId": "music-studio", "label": "Music Studio", "icon": "art:kit-sound",
      "requires": "content:write", "order": 44},
-    # The Language Studio: language courses, their units and stops, checked
-    # item by item. Editors (`content:write`) check; only the owner publishes.
-    {"itemId": "khmer-path-studio", "label": "Language Studio", "icon": "art:menu-library-studio",
+    {"itemId": "sound-names", "label": "Sound Names", "icon": "art:menu-library-studio",
      "requires": "content:write", "order": 44},
     {"itemId": "users", "label": "Users", "icon": "art:menu-users", "badge": "Manage",
      "requires": "user:manage", "order": 45},
@@ -142,7 +140,7 @@ LEGACY_ICONS: dict[str, str] = {
     "puzzle-studio": "pen",
     "city-studio": "pen",
     "music-studio": "pen",
-    "khmer-path-studio": "pen",
+    "sound-names": "pen",
     "trace-studio": "pencil",
     "users": "users",
     "roles": "shield",

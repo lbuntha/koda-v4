@@ -1,7 +1,7 @@
 /**
  * Sound names: each course's pieces named aloud (Khmer's ក, ជើងម, ស្រៈអែ …;
- * another course's letters), recorded or made by AI in the Language Studio.
- * Children hear them while spelling a Library book and on the language path.
+ * another course's letters), recorded or made by AI in the Sound Names editor.
+ * Children hear them while spelling a Library book.
  *
  * Per course, the list (piece → clip id, and another course's spoken names) is
  * small and kept in localStorage; a refresh has a deadline and a failure keeps
@@ -108,7 +108,7 @@ export const SoundNames = {
     return p;
   },
 
-  /** Record (or, with null, forget) a piece's clip, and/or set its spoken name. Language Studio editors; the server checks. */
+  /** Record (or, with null, forget) a piece's clip, and/or set its spoken name. Sound Names editors; the server checks. */
   async save(course: string, unit: string, changes: { clip?: string | null; name?: string | null }): Promise<void> {
     const body = await request<CourseSoundNames>(`/sound-names/${encodeURIComponent(course)}`, {
       method: "PUT",

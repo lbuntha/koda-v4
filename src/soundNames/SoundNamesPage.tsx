@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Mic, Play, Sparkles, Square, Trash2, Upload } from "lucide-react";
-import { geminiClip } from "../khmerPath/studio/ClipControls";
-import type { LetterClass } from "../khmerPath/studio/studioApi";
+import { geminiClip } from "./geminiClip";
+type LetterClass = { id: string; name: Record<string, string> };
 import { translate, useT } from "../lib/i18n";
 import { fetchSpellingUnitsInUse } from "../library/api";
 import { useShelf } from "../library/bookStore";

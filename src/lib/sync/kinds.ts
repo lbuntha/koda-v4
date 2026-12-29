@@ -31,7 +31,6 @@ export type DocKind =
   | "childSettings"
   | "conceptBaseline"
   | "traceProgress"
-  | "khmerPath"
   | "rebusPlay"
   | "reviewProgress"
   | "cityGrowth"
@@ -289,16 +288,6 @@ export const SYNC_KINDS: Record<DocKind, KindSpec> = {
     scope: "learner",
     shape: "whole",
     notify: nudge("koda_trace_progress_v2"),
-  },
-  /*
-   * Khmer Path: when each child first did each step of each letter. Stamps are
-   * only kept, never moved, so the server merges two devices' copies.
-   */
-  khmerPath: {
-    storageKey: "koda_khmer_path_v1",
-    scope: "learner",
-    shape: "whole",
-    notify: nudge("koda_khmer_path_v1"),
   },
   /*
    * Rebus Rush: the puzzles this child has met (oldest first) and how each one

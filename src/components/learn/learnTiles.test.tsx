@@ -6,41 +6,38 @@ const subjects = [
   { id: "math", name: "Math" },
   { id: "science", name: "Science", icon: "subject-thinking", tone: "pink" },
 ];
-const courses = [{ id: "km", label: "Khmer" }, { id: "en", label: "English" }];
 const labels = { reading: "Reading", writing: "Writing & Drawing" };
 
 describe("the tiles Learn opens on", () => {
-  it("lists subjects, then Reading, Writing & Drawing, then each language course", () => {
-    expect(learnTiles(subjects, courses, labels).map((tile) => tile.id)).toEqual([
-      "subject:math", "books", "trace", "subject:science", "course:km", "course:en",
+  it("lists subjects, then Reading, Writing & Drawing", () => {
+    expect(learnTiles(subjects, labels).map((tile) => tile.id)).toEqual([
+      "subject:math", "books", "trace", "subject:science",
     ]);
   });
 
-  it("puts games after the courses", () => {
+  it("puts games after the subjects", () => {
     const game = { id: "game:word" as const, label: "Word Guess", art: "kit-words" as const, tone: "pink" as const };
-    expect(learnTiles(subjects, courses, labels, [game]).map((tile) => tile.id).at(-1)).toBe("game:word");
+    expect(learnTiles(subjects, labels, [game]).map((tile) => tile.id).at(-1)).toBe("game:word");
   });
 
   it("uses a subject's own picture and colour, and defaults for the rest", () => {
-    const [math, books, trace, science, khmer] = learnTiles(subjects, courses, labels);
+    const [math, books, trace, science] = learnTiles(subjects, labels);
     expect([math.art, math.tone]).toEqual(["discovery-math", "indigo"]);
     expect([science.art, science.tone]).toEqual(["subject-thinking", "pink"]);
     expect(books.art).toBe("discovery-reading");
     expect(trace.art).toBe("discovery-writing");
-    expect(khmer.art).toBe("discovery-language");
   });
 
   it("reads which tile is open from where Learn is", () => {
-    expect(pickOf({ category: "lessons", subject: null, course: null })).toBe("all");
-    expect(pickOf({ category: "lessons", subject: "math", course: null })).toBe("subject:math");
-    expect(pickOf({ category: "lessons", subject: null, course: "km" })).toBe("course:km");
-    expect(pickOf({ category: "books", subject: "math", course: null })).toBe("books");
-    expect(pickOf({ category: "trace", subject: null, course: null })).toBe("trace");
+    expect(pickOf({ category: "lessons", subject: null })).toBe("all");
+    expect(pickOf({ category: "lessons", subject: "math" })).toBe("subject:math");
+    expect(pickOf({ category: "books", subject: "math" })).toBe("books");
+    expect(pickOf({ category: "trace", subject: null })).toBe("trace");
   });
 });
 
 describe("chips and tiles", () => {
-  const tiles = learnTiles(subjects, courses, labels);
+  const tiles = learnTiles(subjects, labels);
 
   it("marks the open chip and picks another", () => {
     const onPick = vi.fn();

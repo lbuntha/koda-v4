@@ -9,7 +9,6 @@ from app.deps import AUTHENTICATED, CurrentPrincipal, Db
 from app.errors import Forbidden, NotFound
 from app.models.common import Model
 from app.repos import learners as learners_repo
-from app.repos import paths as paths_repo
 from app.repos import skill_registrations as registrations_repo
 from app.repos import skills as skills_repo
 
@@ -47,17 +46,7 @@ def _out(row: dict) -> SkillRegistration:
     )
 
 
-#: A language course registers like a skill, under its own id: `course:km`, `course:en`.
-COURSE_PREFIX = "course:"
-
-
 async def _eligible_skill(skill_id: str, db: Db, p: CurrentPrincipal) -> dict:
-    if skill_id.startswith(COURSE_PREFIX):
-        # A live course (its units open by the learner's age, on the device).
-        course = await paths_repo.get_course(db, skill_id[len(COURSE_PREFIX) :])
-        if not course or not course.get("published"):
-            raise NotFound("That course is not available.", "course_unavailable")
-        return course
     skill = await skills_repo.get(db, skill_id)
     if not skill or skill.get("status") != "published" or not skill.get("isEnabled", True):
         raise NotFound("That skill is not available.", "skill_unavailable")
@@ -82,7 +71,7 @@ async def _eligible_skill(skill_id: str, db: Db, p: CurrentPrincipal) -> dict:
 async def list_registrations(db: Db, p: CurrentPrincipal) -> SkillRegistrationList:
     owner_type, owner_id = _owner(p)
     rows = await registrations_repo.list_for_owner(db, owner_type, owner_id)
-    return SkillRegistrationList(registrations=[_out(row) for row in rows])
+    return SkillRegistrationList(registrations=[_out(row) for row in rows if not row["skillId"].startswith("course:")])
 
 
 @router.post("/{skill_id}", status_code=status.HTTP_201_CREATED)

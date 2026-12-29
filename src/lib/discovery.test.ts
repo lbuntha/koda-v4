@@ -10,6 +10,11 @@ const tiles = [
 const ids = (list: { id: string }[]) => list.map((tile) => tile.id);
 
 describe("the Discovery page an owner arranged", () => {
+  it("drops retired language tiles while keeping the saved order of other tiles", () => {
+    const saved = JSON.stringify({ items: [{ id: "trace" }, { id: "course:km" }, { id: "books" }] });
+    expect(ids(parseDiscovery(saved).items)).toEqual(["trace", "books"]);
+  });
+
   it("keeps the app's order when nothing is saved", () => {
     expect(ids(arrangeTiles(tiles, { items: [] }, "en"))).toEqual(ids(tiles));
   });

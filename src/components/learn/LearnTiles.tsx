@@ -1,12 +1,9 @@
-import React, { createContext, useState, useSyncExternalStore } from "react";
+import React, { createContext, useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { getCourseLessons } from "../../curriculum";
 import { useT } from "../../lib/i18n";
 import { useSubjects } from "../../lib/subjects";
 import { useAudienceViewer } from "../../skills/viewer";
-import { ReadContent } from "../../khmerPath/readContent";
-import { KHMER_COURSE } from "../../khmerPath/course";
-import { languageName } from "../../khmerPath/languages";
 import type { SvgAssetId } from "../../assets/svg";
 import type { Subject } from "../../lib/subjects";
 import { themeSystem, type SubjectTint } from "../../lib/themeSystem";
@@ -21,9 +18,9 @@ import type { LearnCategory } from "./LearnHub";
 
 /**
  * Where a learner's Learn page can go: a subject's skills, the books, writing
- * and drawing, or a language course. `all` is the page of tiles itself.
+ * and drawing. `all` is the page of tiles itself.
  */
-export type LearnPick = "all" | "books" | "trace" | "game:word" | "game:rebus" | "game:together" | `subject:${string}` | `course:${string}`;
+export type LearnPick = "all" | "books" | "trace" | "game:word" | "game:rebus" | "game:together" | `subject:${string}`;
 
 export interface LearnTile {
   id: Exclude<LearnPick, "all">;
@@ -50,12 +47,11 @@ const DISCOVERY_SUBJECT_ART = new Map<string, SvgAssetId>([
 /**
  * The tiles in order: the three things school is built on first — Math,
  * Reading, Writing & Drawing — then the other subjects as the Subjects page
- * orders them, then language courses, then games. Skills nobody filed are
+ * orders them, then games. Skills nobody filed are
  * not a tile; Discovery lists them as "More skills" under the recommendations.
  */
 export function learnTiles(
   subjects: readonly Pick<Subject, "id" | "name" | "icon" | "tone">[],
-  courses: readonly { id: string; label: string }[],
   labels: { reading: string; writing: string },
   games: readonly LearnTile[] = [],
 ): LearnTile[] {
@@ -72,16 +68,14 @@ export function learnTiles(
     { id: "books", label: labels.reading, art: "discovery-reading", tone: "cyan" },
     { id: "trace", label: labels.writing, art: "discovery-writing", tone: "pink" },
     ...others.map((subject) => tile(subject, subjects.indexOf(subject))),
-    ...courses.map((course): LearnTile => ({ id: `course:${course.id}`, label: course.label, art: "discovery-language", tone: "purple" })),
     ...games,
   ];
 }
 
 /** Which tile is open, from the three things App keeps about Learn. */
-export function pickOf({ category, subject, course, game }: { category: LearnCategory; subject: string | null; course: string | null; game?: "word" | "rebus" | "together" | null }): LearnPick {
+export function pickOf({ category, subject, game }: { category: LearnCategory; subject: string | null; game?: "word" | "rebus" | "together" | null }): LearnPick {
   if (category === "books" || category === "trace") return category;
   if (game) return `game:${game}`;
-  if (course) return `course:${course}`;
   if (subject) return `subject:${subject}`;
   return "all";
 }
@@ -178,26 +172,20 @@ export const LearnTileGrid: React.FC<{ tiles: readonly LearnTile[]; young?: bool
 
 /**
  * Every tile Discovery could show, in the app's order: each subject, Reading,
- * Writing & Drawing, each published course and each game. `visibleOnly` keeps what this learner can open — a subject
+ * Writing & Drawing, each game. `visibleOnly` keeps what this learner can open — a subject
  * holding a skill they can see, a game that is switched on — which is what
  * the page draws; the admin list wants them all.
  */
 export function useTileSources({ visibleOnly }: { visibleOnly: boolean }): LearnTile[] {
-  const { t, language } = useT();
+  const { t } = useT();
   const catalog = useSubjects();
   const viewer = useAudienceViewer();
   const system = useSystem();
-  useSyncExternalStore(ReadContent.subscribe, ReadContent.version);
   const seen = new Set(getCourseLessons(viewer).map((lesson) => lesson.skillId));
   // Skills with no subject are not a tile: they are listed as "More skills" under the recommendations.
   const subjects = visibleOnly
     ? catalog.subjects.filter((subject) => [...seen].some((skillId) => catalog.assignments[skillId] === subject.id))
     : catalog.subjects;
-  const live = ReadContent.courses();
-  const courses = (live.length ? live : [KHMER_COURSE]).map((course) => ({
-    id: course.id,
-    label: course.title[language] || course.title.en || languageName(course.language),
-  }));
   const games: LearnTile[] = [
     {
       id: "game:word",
@@ -213,7 +201,7 @@ export function useTileSources({ visibleOnly }: { visibleOnly: boolean }): Learn
       ? [{ id: "game:together", label: t("together.title"), art: "menu-friends", tone: "emerald" } satisfies LearnTile]
       : []),
   ];
-  return learnTiles(subjects, courses, { reading: t("learnHub.reading"), writing: t("learnHub.writing") }, games);
+  return learnTiles(subjects, { reading: t("learnHub.reading"), writing: t("learnHub.writing") }, games);
 }
 
 /** A learner's tiles: the ones they can open, in the owner's order, with the owner's names and pictures. */

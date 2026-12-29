@@ -2,8 +2,8 @@
 
 A row is one piece of one course: its recording (a clip id) and, for courses
 other than Khmer, the name the AI voice reads (Khmer pieces carry their
-classroom names in the app). Recorded in the Language Studio; children hear
-them while spelling (Library books) and on the language path.
+classroom names in the app). Recorded in the Sound Names editor; children hear
+them while spelling (Library books).
 """
 
 from __future__ import annotations

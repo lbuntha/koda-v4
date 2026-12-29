@@ -1,20 +1,15 @@
-"""Sound names: each course's pieces named aloud, recorded or made by AI in the Language Studio."""
+"""Sound names: each course's pieces named aloud, recorded or made by AI in the Sound Names editor."""
 
 import base64
-import json
-from pathlib import Path
 
 import pytest
 
 from app import audio_store
-from app.repos import paths as paths_repo
 from app.repos import sound_names as repo
 from app.repos import users
 from app.security import passwords
 from app.settings import settings
 
-APP = Path(__file__).resolve().parents[1] / "app"
-COURSES = json.loads((APP / "path_seed.json").read_text())
 WAV = b"RIFF" + b"\x00" * 40 + b"sound"
 FOOT = "្ម"  # ◌្ម, said "ជើងម"
 
@@ -39,7 +34,6 @@ async def _clip(client, headers) -> str:
 
 
 async def test_a_khmer_piece_name_is_kept_by_course_and_read_by_every_learner(client, db, signup_body):
-    await paths_repo.ensure_courses(db, COURSES["courses"])
     dev = await _login(client, db, "dev@example.com", platform_role="developer")
     clip = await _clip(client, dev)
     put = await client.put("/sound-names/km", json={"unit": FOOT, "clip": clip}, headers=dev)
@@ -56,7 +50,6 @@ async def test_a_khmer_piece_name_is_kept_by_course_and_read_by_every_learner(cl
 
 
 async def test_a_khmer_piece_must_be_one_spelling_unit_and_its_recording_must_exist(client, db):
-    await paths_repo.ensure_courses(db, COURSES["courses"])
     dev = await _login(client, db, "dev@example.com", platform_role="developer")
     clip = await _clip(client, dev)
     for bad in ("mango", "ខ្មែរ", ""):
@@ -65,7 +58,6 @@ async def test_a_khmer_piece_must_be_one_spelling_unit_and_its_recording_must_ex
 
 
 async def test_another_course_keeps_its_own_pieces_and_the_name_its_voice_reads(client, db):
-    await paths_repo.ensure_courses(db, COURSES["courses"])
     dev = await _login(client, db, "dev@example.com", platform_role="developer")
     clip = await _clip(client, dev)
 
@@ -95,7 +87,6 @@ async def test_the_library_recordings_move_in_once_and_the_library_route_is_gone
 
 
 async def test_a_khmer_piece_can_carry_how_it_sounds_for_the_ai_voice(client, db):
-    await paths_repo.ensure_courses(db, COURSES["courses"])
     dev = await _login(client, db, "dev@example.com", platform_role="developer")
     r = await client.put("/sound-names/km", json={"unit": "ក", "name": "kaw"}, headers=dev)
     assert r.status_code == 200, r.text

@@ -144,7 +144,7 @@ export function ReportKnowledge({ report, trace, learnerName, lessonOf }: {
   const tiles = useAllPlaces();
   const { assignments } = useSubjects();
   const places = useMemo(
-    () => new Map(knowledgeByPlace(report, tiles.map((tile) => tile.id), (skillId) => placeOfRound(skillId, "", assignments)).map((place) => [place.id, place])),
+    () => new Map(knowledgeByPlace(report, tiles.map((tile) => tile.id), (skillId) => placeOfRound(skillId, assignments)).map((place) => [place.id, place])),
     [report, tiles, assignments],
   );
   const { reading } = report;

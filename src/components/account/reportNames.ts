@@ -1,4 +1,3 @@
-import { KHMER_PATH_CONCEPT_NAMES } from "../../khmerPath/learning";
 import { withLessonEdits } from "../../lib/lessonContent";
 import { LIBRARY_CONCEPT_NAMES } from "../../library/session";
 import { SKILLS } from "../../skills/registry";
@@ -34,7 +33,7 @@ export const conceptNames = (): Map<string, ConceptName> => {
     }
   }
   // Books, writing and languages are modules, not skills, so their concepts are named here.
-  for (const [key, name] of Object.entries({ ...LIBRARY_CONCEPT_NAMES, ...TRACE_CONCEPT_NAMES, ...KHMER_PATH_CONCEPT_NAMES })) {
+  for (const [key, name] of Object.entries({ ...LIBRARY_CONCEPT_NAMES, ...TRACE_CONCEPT_NAMES, "khmer-letters": { lesson: "Knowing the Khmer letters", skill: "Learn Khmer" } })) {
     if (!names.has(key)) names.set(key, name);
   }
   return names;

@@ -3,7 +3,7 @@ import type { JournalDay } from "./journal";
 
 /**
  * "Talent & Insights": how often a child gets it right first try, per
- * Discovery place (Math, Reading, Writing & Drawing, a language course…).
+ * Discovery place (Math, Reading, Writing & Drawing).
  *
  * The places are the Discovery tiles, so the admin's order, names and hidden
  * rows apply here too, and a new subject (Programming) becomes a new corner.
@@ -17,17 +17,13 @@ export const TALENT_MIN_CORNERS = 3;
 
 // Literal ids, not imports: those modules pull their whole feature in. talent.test.ts checks they match.
 const TRACE = "koda-trace";
-const LANGUAGE_PATH = "koda-khmer-path";
-const LANGUAGE_PATHS = "koda-path-";
 const WORD_GUESS = "koda-word-guess";
 const REBUS = "koda-rebus";
 
 /** The Discovery place (a tile id) a finished round counts toward, or null for none. */
-export function placeOfRound(skillId: string, lessonId: string, assignments: Record<string, string>): string | null {
+export function placeOfRound(skillId: string, assignments: Record<string, string>): string | null {
   if (skillId === LIBRARY_SKILL_ID) return "books";
   if (skillId === TRACE) return "trace";
-  if (skillId === LANGUAGE_PATH) return `course:${/^path-([^:]+):/.exec(lessonId)?.[1] ?? "km"}`;
-  if (skillId.startsWith(LANGUAGE_PATHS)) return `course:${skillId.slice(LANGUAGE_PATHS.length)}`;
   if (skillId === WORD_GUESS) return "game:word";
   if (skillId === REBUS) return "game:rebus";
   const subject = assignments[skillId];
@@ -59,7 +55,7 @@ export function talentRows(days: readonly JournalDay[], places: readonly TalentP
     totals.set(place, total);
   };
   for (const day of days) {
-    for (const lesson of day.lessons) add(placeOfRound(lesson.skillId, lesson.lessonId, assignments), lesson.answered, lesson.correctFirstTry);
+    for (const lesson of day.lessons) add(placeOfRound(lesson.skillId, assignments), lesson.answered, lesson.correctFirstTry);
     for (const book of day.books) if (book.quiz) add("books", book.quiz.answered, book.quiz.correctFirstTry);
   }
   return places.flatMap((place) => {

@@ -8,13 +8,13 @@ import { SUBJECT_TONES, type SubjectTone } from "./subjects";
  *
  * One setting for the deployment (`learning.discovery`), edited on Admin →
  * Discovery. It lists only what the owner placed: a tile it does not name — a
- * subject, course or game added later — follows in the app's own order, so
+ * subject or game added later — follows in the app's own order, so
  * something new is never lost for want of being placed.
  */
 export const DISCOVERY_SETTING = "learning.discovery";
 
 export interface DiscoveryItem {
-  /** The tile's id: `books`, `trace`, `subject:…`, `course:…`, `game:…`. */
+  /** The tile's id: `books`, `trace`, `subject:…`, `game:…`. */
   id: string;
   hidden?: boolean;
   /** A name per language; a language with none keeps the app's wording. */
@@ -30,7 +30,7 @@ export interface DiscoveryLayout {
 
 export const EMPTY_LAYOUT: DiscoveryLayout = { items: [] };
 
-const TILE_ID = /^(books|trace|(subject|course|game):[A-Za-z0-9_.-]{1,64})$/;
+const TILE_ID = /^(books|trace|(subject|game):[A-Za-z0-9_.-]{1,64})$/;
 const PICTURE = /^([a-z0-9-]{1,80}|photo-[A-Za-z0-9_.-]{1,200})$/;
 
 /** What a stored value says, keeping each item that is well formed and dropping the rest. */

@@ -93,8 +93,6 @@ import { ResetPasswordScreen, resetTokenFromUrl } from "./components/account/Res
 import { VerifyEmailScreen, verificationTokenFromUrl } from "./components/account/VerifyEmailScreen";
 import { clearRoomFromUrl, roomCodeFromUrl } from "./rebus/group/roomLink";
 import { pickOf } from "./components/learn/LearnTiles";
-import { LastCourse } from "./khmerPath/lastCourse";
-import { isPathSkill, KHMER_PATH_SKILL_ID, LANGUAGE_PATH_PREFIX } from "./khmerPath/learning";
 import { clearRaceFromUrl, raceCodeFromUrl } from "./group/race/raceLink";
 import { RacePage } from "./group/race/RacePage";
 import { childMayPlayWithOthers, myAgePlay, rebusTogether, skillCanRace } from "./group/raceable";
@@ -172,9 +170,8 @@ import {
   RebusPage,
   RebusStudio,
   PuzzleStudio,
-  KhmerPathStudio,
+  SoundNamesPage,
   WordGuessPage,
-  KhmerPathPage,
   RolesPage,
   SkillManagerPage,
   SubjectsPage,
@@ -204,8 +201,6 @@ export default function App() {
   const [rebusOpen, setRebusOpen] = useState(false);
   /* Word Guess sits on the same Think shelf as Rebus and opens the same way. */
   const [wordGuessOpen, setWordGuessOpen] = useState(false);
-  /** The language course whose path is open ("km" …), or none. */
-  const [khmerPathOpen, setKhmerPathOpen] = useState<string | null>(null);
   /** A learner's subject tile in Learn: that subject's skills. Null is the tiles themselves. */
   const [learnSubject, setLearnSubject] = useState<string | null>(null);
   const [selectedLearnSkillId, setSelectedLearnSkillId] = useState<string | null>(null);
@@ -216,10 +211,6 @@ export default function App() {
   const [playStart, setPlayStart] = useState<{ friend?: string; skill?: string }>({});
   /** Rebus opened from Play together, straight at a room or one-phone turns; leaving it returns there. */
   const [rebusStart, setRebusStart] = useState<"group-host" | "turns" | null>(null);
-  /* A letter on the Khmer Path is being written: the phone gets its whole screen, as in Trace. */
-  const [khmerWriting, setKhmerWriting] = useState(false);
-  /** A letter is open in a language course: Discovery steps its title and chips aside. */
-  const [khmerDeep, setKhmerDeep] = useState(false);
   const [rebusDeep, setRebusDeep] = useState(false);
   // An invitation link to a Rebus Rush room: a guest sees the join screen before sign-in, a signed-in player is taken to it.
   const [roomCode, setRoomCode] = useState<string | null>(roomCodeFromUrl);
@@ -535,7 +526,7 @@ export default function App() {
     if (activeTab === "library-studio" && !canEditArt) setActiveTab("home");
     if (activeTab === "rebus-studio" && !canEditArt) setActiveTab("home");
     if (activeTab === "puzzle-studio" && !canEditArt) setActiveTab("home");
-    if (activeTab === "khmer-path-studio" && !canEditArt) setActiveTab("home");
+    if (activeTab === "sound-names" && !canEditArt) setActiveTab("home");
     if (activeTab === "translations" && !canRunContent) setActiveTab("home");
     if (activeTab === "subjects" && !canRunContent) setActiveTab("home");
     if (activeTab === "trace-studio" && !canTrace) setActiveTab("home");
@@ -596,7 +587,7 @@ export default function App() {
   const inReadingRoom = Boolean(session?.learnerId && activeTab === "reading-room");
   const inMall = Boolean(session?.learnerId && activeTab === "shop-room");
   const studying = inRound || race !== null || (activeTab === "game" && (
-    (learnCategory === "lessons" && (wordGuessOpen || Boolean(khmerPathOpen) || (rebusOpen && rebusDeep))) ||
+    (learnCategory === "lessons" && (wordGuessOpen || (rebusOpen && rebusDeep))) ||
     (learnCategory === "books" && libraryBookOpen) ||
     (learnCategory === "trace" && traceDeep)
   ));
@@ -612,7 +603,6 @@ export default function App() {
   const musicScene = sceneOf({
     tab: activeTab, closed: !learner || appClosed, room: homeView.room, inRound,
     game: thinking && (race !== null || wordGuessOpen || (rebusOpen && rebusDeep)),
-    course: thinking && Boolean(khmerPathOpen),
     book: learnCategory === "books" && libraryBookOpen,
     drawing: learnCategory === "trace" && traceDeep,
   });
@@ -784,7 +774,6 @@ export default function App() {
   const openSkill = (skillId: string) => {
     setRebusOpen(false);
     setWordGuessOpen(false);
-    setKhmerPathOpen(null);
     setSelectedLearnSkillGrade(null);
     setSelectedLearnSkillId(skillId);
     setInRound(false);
@@ -800,7 +789,6 @@ export default function App() {
   const openRebus = () => {
     setInRound(false);
     setLearnCategory("lessons");
-    setKhmerPathOpen(null);
     setRebusOpen(true);
     setActiveTab("game");
   };
@@ -878,7 +866,6 @@ export default function App() {
     setInRound(false);
     setRebusOpen(false);
     setWordGuessOpen(false);
-    setKhmerPathOpen(null);
     setLearnSubject(null);
     if (target.kind === "book") {
       setLearnCategory("books");
@@ -891,11 +878,7 @@ export default function App() {
     if (skillId === "koda-word-guess") setWordGuessOpen(true);
     else if (skillId === "koda-rebus") setRebusOpen(true);
     else if (skillId === "koda-trace") setLearnCategory("trace");
-    else if (isPathSkill(skillId)) {
-      const course = skillId === KHMER_PATH_SKILL_ID ? "km" : skillId.slice(LANGUAGE_PATH_PREFIX.length);
-      LastCourse.set(course);
-      setKhmerPathOpen(course);
-    } else {
+    else {
       const lesson = getCourseLessons(viewer).find((l) => l.skillId === skillId && l.id === lessonId);
       if (lesson) {
         void startLesson(lesson.levelNumber);
@@ -1009,7 +992,6 @@ export default function App() {
   const openPlayTogether = (start: { friend?: string; skill?: string } = {}) => {
     setInRound(false);
     setLearnCategory("lessons");
-    setKhmerPathOpen(null);
     setSelectedLearnSkillId(null);
     setLearnSubject(null);
     setRebusOpen(false);
@@ -1065,7 +1047,6 @@ export default function App() {
     if (target.kind === "puzzle") {
       setLearnCategory("lessons");
       setRebusOpen(false);
-      setKhmerPathOpen(null);
       setPlayTogether(false);
       setWordGuessOpen(true);
     } else {
@@ -1238,14 +1219,13 @@ export default function App() {
   const inLesson = activeTab === "game" && inRound;
   const inBooks = activeTab === "game" && !inRound && learnCategory === "books";
   const tracePlayingHere = activeTab === "game" && !inRound && learnCategory === "trace" && tracePlaying;
-  const khmerWritingHere = activeTab === "game" && !inRound && learnCategory === "lessons" && Boolean(khmerPathOpen) && khmerWriting;
   // Every learner — a child on a family device or a student with their own sign-in.
   const childLayout = session.role === "child" || session.role === "student";
   const kodaOnHome = childLayout && activeTab === "home";
   const meetingOpen = firstMeeting && kodaOnHome && !appClosed && !ageOpen && !setupOpen &&
     !profileSheetOpen && !roomCode && !raceArrival && systemAllows("ui.kodaMascot");
   const showKoda = !appClosed && systemAllows("ui.kodaMascot") && !inLesson && race === null && !(activeTab === "game" && wordGuessOpen) && !tracePlayingHere
-    && !khmerWritingHere && Boolean(session.learnerId);
+    && Boolean(session.learnerId);
   const kodaLauncher = showKoda ? (
     <KodaFab
       childLayout={childLayout}
@@ -1266,7 +1246,7 @@ export default function App() {
       // Only a running round wants the full width; the picker is a normal page.
       contained={!inLesson}
       hideMobileChrome={inBooks && libraryReaderOpen}
-      hideMobileTabBar={(inBooks && libraryBookOpen && !learnClosed) || (tracePlayingHere && !learnClosed) || khmerWritingHere || (activeTab === "game" && !inRound && learnCategory === "lessons" && ((rebusOpen && rebusDeep) || wordGuessOpen || race !== null) && !outsideHours && !dayDone)}
+      hideMobileTabBar={(inBooks && libraryBookOpen && !learnClosed) || (tracePlayingHere && !learnClosed) || (activeTab === "game" && !inRound && learnCategory === "lessons" && ((rebusOpen && rebusDeep) || wordGuessOpen || race !== null) && !outsideHours && !dayDone)}
       /* Two shells, each hiding itself at the width that is not its own — the
          rail from `rail:` up, the toolbar and tab bar below it. A round stands
          both of them down: what a rail shows a five-year-old counting crowns is
@@ -1343,7 +1323,7 @@ export default function App() {
               childLayout={childLayout}
               value={learnCategory}
               onChange={(next) => startCategorySwitch(() => setLearnCategory(next))}
-              pick={pickOf({ category: learnCategory, subject: learnSubject, course: khmerPathOpen, game: playTogether ? "together" : wordGuessOpen ? "word" : rebusOpen ? "rebus" : null })}
+              pick={pickOf({ category: learnCategory, subject: learnSubject, game: playTogether ? "together" : wordGuessOpen ? "word" : rebusOpen ? "rebus" : null })}
               onPick={(next) => {
                 setSelectedLearnSkillId(null);
                 setRebusOpen(false);
@@ -1354,11 +1334,6 @@ export default function App() {
                 setLearnSubject(next.startsWith("subject:") ? next.slice("subject:".length) : null);
                 if (next === "game:word") setWordGuessOpen(true);
                 if (next === "game:rebus") setRebusOpen(true);
-                if (next.startsWith("course:")) {
-                  const course = next.slice("course:".length);
-                  LastCourse.set(course);
-                  setKhmerPathOpen(course);
-                } else setKhmerPathOpen(null);
                 const category = next === "books" || next === "trace" ? next : "lessons";
                 if (category !== learnCategory) startCategorySwitch(() => setLearnCategory(category));
               }}
@@ -1367,10 +1342,10 @@ export default function App() {
                 learnCategory === "lessons"
                   ? race !== null && !outsideHours && !dayDone
                     ? true
-                    : (rebusOpen || wordGuessOpen || khmerPathOpen || playTogether) && !outsideHours && !dayDone
+                    : (rebusOpen || wordGuessOpen || playTogether) && !outsideHours && !dayDone
                     ? /* Like Math: Discovery's title and chips stay over a place's first screen,
                          and step aside only inside a round or a letter. Word Guess opens on its word: it is all round. */
-                      rebusOpen ? rebusDeep : khmerPathOpen ? khmerDeep : wordGuessOpen
+                      rebusOpen ? rebusDeep : wordGuessOpen
                     : Boolean(selectedLearnSkillId) && !outsideHours && !dayDone
                   : learnCategory === "books"
                     ? libraryBookOpen && !learnClosed
@@ -1429,16 +1404,6 @@ export default function App() {
                     setRoomCode(code);
                     setRebusOpen(true);
                   }}
-                />
-              ) : khmerPathOpen ? (
-                <KhmerPathPage
-                  key={khmerPathOpen}
-                  courseId={khmerPathOpen}
-                  isAuthor={canTrace}
-                  onPlayingChange={setKhmerWriting}
-                  onDeepChange={setKhmerDeep}
-                  embedded
-                  onExit={() => setKhmerPathOpen(null)}
                 />
               ) : wordGuessOpen ? (
                 <WordGuessPage
@@ -1563,7 +1528,6 @@ export default function App() {
                 setInRound(false);
                 setLearnCategory("lessons");
                 setRebusOpen(false);
-                setKhmerPathOpen(null);
                 setWordGuessOpen(true);
                 setActiveTab("game");
               }}
@@ -1572,7 +1536,6 @@ export default function App() {
                 setSelectedLearnSkillId(null);
                 setRebusOpen(false);
                 setWordGuessOpen(false);
-                setKhmerPathOpen(null);
                 setLearnSubject(subjectId);
                 setLearnCategory("lessons");
                 setActiveTab("game");
@@ -1629,10 +1592,10 @@ export default function App() {
             </Deferred>
           )}
 
-          {/* TAB: KHMER PATH STUDIO — check the path's reading content item by item; the owner publishes (content:write) */}
-          {activeTab === "khmer-path-studio" && canEditArt && (
-            <Deferred label="Loading Language Studio">
-              <KhmerPathStudio />
+          {/* TAB: SOUND NAMES (content:write) */}
+          {activeTab === "sound-names" && canEditArt && (
+            <Deferred label="Loading Sound Names">
+              <SoundNamesPage course={{ id: "km", language: "km" }} backLabel={translate("nav.home")} onClose={() => setActiveTab("home")} />
             </Deferred>
           )}
 
@@ -1736,7 +1699,6 @@ export default function App() {
                   setSelectedLearnSkillId(null);
                   setRebusOpen(false);
                   setWordGuessOpen(false);
-                  setKhmerPathOpen(null);
                   setPlayTogether(opens.kind === "games");
                   setLearnSubject(opens.kind === "subject" ? opens.subject : null);
                   if (opens.kind === "skill") {

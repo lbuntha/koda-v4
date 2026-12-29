@@ -9,7 +9,7 @@ import type { Track } from "./tracks";
 const track = (id: string, mood: Track["mood"] = "calm"): Track => ({ id, name: { en: id }, mood, file: id.repeat(64).slice(0, 64), seconds: 60, bytes: 10 });
 
 describe("where music plays", () => {
-  const at = (now: Partial<WhereNow>): WhereNow => ({ tab: "home", closed: false, room: false, inRound: false, game: false, course: false, book: false, drawing: false, ...now });
+  const at = (now: Partial<WhereNow>): WhereNow => ({ tab: "home", closed: false, room: false, inRound: false, game: false, book: false, drawing: false, ...now });
   it("knows the place, and stays quiet on menus and once Koda is closed for the day", () => {
     expect(sceneOf(at({ tab: "koda-city" }))).toBe("city");
     expect(sceneOf(at({ room: true }))).toBe("home");

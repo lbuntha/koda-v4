@@ -128,7 +128,7 @@ export const addDays = (day: string, n: number): string => {
 /* Games where a wrong try is how you play, not a slip to fix later; and the
    Khmer Path, which reviews in its own check stops and has no lesson to reopen. */
 const NOT_REVIEWED = new Set(["koda-word-guess", "koda-khmer-path"]);
-/** Every language course's path (koda-path-en …) is practised on its own path, not in review. */
+/** Historical language lessons cannot be replayed in review. */
 const notReviewed = (skillId: string) => NOT_REVIEWED.has(skillId) || skillId.startsWith("koda-path-");
 
 /**

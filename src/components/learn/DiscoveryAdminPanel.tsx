@@ -2,7 +2,7 @@
  * Admin → Discovery: the tiles a learner sees on Discovery, as one list.
  *
  * Every place Discovery can show — each subject, Reading, Writing & Drawing,
- * each language course, each game — in the order it will appear, with a way
+ * each game — in the order it will appear, with a way
  * to move, hide, rename (per language) and re-picture each one. Like the
  * Rebus Rush tab, it loads the live value before it lets anyone edit and
  * refuses to save after a failed load, so a dropped connection cannot

@@ -5,8 +5,8 @@ from pydantic import Field, field_validator, model_validator
 
 from app.models.common import Model
 
-# A tile id as the app names it: the two shelves, or a subject, course or game.
-TILE_ID = r"^(books|trace|(subject|course|game):[A-Za-z0-9_.-]{1,64})$"
+# A tile id as the app names it: the two shelves, or a subject or game.
+TILE_ID = r"^(books|trace|(subject|game):[A-Za-z0-9_.-]{1,64})$"
 # An Art library id, or a photo uploaded through the shared image store.
 PICTURE = r"^([a-z0-9-]{1,80}|photo-[A-Za-z0-9_.-]{1,200})$"
 

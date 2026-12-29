@@ -188,12 +188,6 @@ function anyDeviceVoice(lang: string): SpeechSynthesisVoice | null {
   }
 }
 
-/** Whether this device can read a language course's text aloud without a recording. */
-export function canSpeakAny(lang: string): boolean {
-  if (lang === "en" || lang === "km") return canSpeak(lang);
-  return isVoiceEnabled() && anyDeviceVoice(lang) !== null;
-}
-
 /**
  * Say `text` in any course's language: its recording first; English and Khmer
  * as `say` does; another language only with this device's voice for it, never

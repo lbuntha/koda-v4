@@ -1,21 +1,23 @@
-"""Sound names, by course: GET for every learner (a device keeps a copy), PUT for Language Studio editors."""
+"""Sound names, by course: GET for every learner (a device keeps a copy), PUT for content editors."""
 
 from __future__ import annotations
 
 import re
 import unicodedata
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from app import audio_store
-from app.deps import AUTHENTICATED, Db
+from app.deps import AUTHENTICATED, Db, require
 from app.errors import AppError, NotFound
 from app.khmer_spelling import spelling_units
+from app.models.auth import Principal
 from app.models.common import Model
-from app.repos import paths as paths_repo
 from app.repos import sound_names as repo
-from app.routers.khmer_path import CanEdit, CanRead
+
+CanRead = Annotated[Principal, Depends(require("settings:read"))]
+CanEdit = Annotated[Principal, Depends(require("content:write"))]
 
 router = APIRouter(prefix="/sound-names", tags=["sound-names"], dependencies=[AUTHENTICATED])
 
@@ -50,7 +52,7 @@ def _is_piece(unit: str) -> bool:
 
 
 async def _course(db: Any, course: str) -> None:
-    if await paths_repo.get_course(db, course) is None:
+    if course not in {"km", "en"} and not await db.sound_names.find_one({"course": course}):
         raise NotFound("No such course.", "course_not_found")
 
 

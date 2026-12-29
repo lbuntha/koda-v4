@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const geminiClip = vi.hoisted(() => vi.fn(async (_text: string, _lang: string, _sound?: unknown) => "a".repeat(64)));
 const fetchSpellingUnitsInUse = vi.hoisted(() => vi.fn(async () => [] as string[]));
 const request = vi.hoisted(() => vi.fn(async (_path: string, _opts?: unknown): Promise<unknown> => ({ voices: {}, names: {} })));
-vi.mock("../khmerPath/studio/ClipControls", () => ({ geminiClip }));
+vi.mock("./geminiClip", () => ({ geminiClip }));
 vi.mock("../library/api", () => ({ fetchSpellingUnitsInUse }));
 vi.mock("../library/bookStore", () => ({ useShelf: () => [] }));
 vi.mock("../library/voice", () => ({ say: vi.fn(async () => true), sayAny: vi.fn(async () => true), stop: vi.fn() }));
@@ -40,10 +40,10 @@ afterEach(() => {
   request.mockImplementation(async () => ({ voices: {}, names: {} }));
 });
 
-describe("Khmer sound names, in the Language Studio", () => {
+describe("Khmer sound names, in the Sound Names editor", () => {
   it("shows the whole Khmer chart and saves an uploaded recording for the course", async () => {
     request.mockImplementation(async (_p, opts) => ((opts as { method?: string })?.method === "PUT" ? { voices: { [FOOT]: "c".repeat(64) }, names: {} } : { voices: {}, names: {} }));
-    render(<SoundNamesPage course={{ id: "km", language: "km" }} backLabel="Language Studio" onClose={() => {}} />);
+    render(<SoundNamesPage course={{ id: "km", language: "km" }} backLabel="Sound Names" onClose={() => {}} />);
     expect(screen.getByRole("heading", { name: "Khmer sound names" })).toBeTruthy();
     expect(document.querySelectorAll("[data-unit]").length).toBeGreaterThan(100);
 
@@ -55,7 +55,7 @@ describe("Khmer sound names, in the Language Studio", () => {
   });
 
   it("asks the AI voice for a piece's classroom name, in Khmer", async () => {
-    render(<SoundNamesPage course={{ id: "km", language: "km" }} backLabel="Language Studio" onClose={() => {}} />);
+    render(<SoundNamesPage course={{ id: "km", language: "km" }} backLabel="Sound Names" onClose={() => {}} />);
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: `Make ${unitName("ក")} with AI` })); });
     expect(geminiClip).toHaveBeenCalledWith(unitName("ក"), "km", { piece: "ក", written: false });
     expect(request).toHaveBeenCalledWith("/sound-names/km", expect.objectContaining({ body: { unit: "ក", clip: "a".repeat(64) } }));
@@ -66,7 +66,7 @@ describe("Khmer sound names, in the Language Studio", () => {
       const body = (opts as { body?: { name?: string; clip?: string } })?.body;
       return { voices: body?.clip ? { ក: body.clip } : {}, names: { ក: "kaw" } };
     });
-    render(<SoundNamesPage course={{ id: "km", language: "km" }} backLabel="Language Studio" onClose={() => {}} />);
+    render(<SoundNamesPage course={{ id: "km", language: "km" }} backLabel="Sound Names" onClose={() => {}} />);
     const box = screen.getByRole("textbox", { name: "How ក sounds" });
     fireEvent.change(box, { target: { value: " kaw " } });
     await act(async () => { fireEvent.blur(box); });
@@ -90,7 +90,7 @@ describe("Khmer sound names, in the Language Studio", () => {
 
 describe("another course's sound names", () => {
   it("lists the course's own letters once, by its kinds of letter, the rest last", () => {
-    render(<SoundNamesPage course={{ id: "en", language: "en" }} pieces={EN_PIECES} classes={EN_CLASSES} backLabel="Language Studio" onClose={() => {}} />);
+    render(<SoundNamesPage course={{ id: "en", language: "en" }} pieces={EN_PIECES} classes={EN_CLASSES} backLabel="Sound Names" onClose={() => {}} />);
     expect(screen.getByRole("heading", { name: "Sound names" })).toBeTruthy();
     const units = (name: string) => [...within(screen.getByRole("region", { name })).getByRole("list").querySelectorAll("[data-unit]")].map((li) => li.getAttribute("data-unit"));
     expect(units("Consonants")).toEqual(["s", "t"]);
@@ -104,7 +104,7 @@ describe("another course's sound names", () => {
       const body = (opts as { body?: { name?: string; clip?: string } })?.body;
       return { voices: body?.clip ? { s: body.clip } : {}, names: { s: "sss" } };
     });
-    render(<SoundNamesPage course={{ id: "en", language: "en" }} pieces={EN_PIECES} classes={EN_CLASSES} backLabel="Language Studio" onClose={() => {}} />);
+    render(<SoundNamesPage course={{ id: "en", language: "en" }} pieces={EN_PIECES} classes={EN_CLASSES} backLabel="Sound Names" onClose={() => {}} />);
     const box = screen.getByRole("textbox", { name: "What is said for s" });
     fireEvent.change(box, { target: { value: " sss " } });
     await act(async () => { fireEvent.blur(box); });
@@ -118,14 +118,14 @@ describe("another course's sound names", () => {
     SoundNames.reset("en", { voices: { t: "d".repeat(64) } });
     request.mockImplementation(async () => ({ voices: { t: "d".repeat(64) }, names: {} }));
     geminiClip.mockResolvedValueOnce("e".repeat(64)).mockRejectedValueOnce(new Error("quota"));
-    render(<SoundNamesPage course={{ id: "en", language: "en" }} pieces={EN_PIECES} classes={EN_CLASSES} backLabel="Language Studio" onClose={() => {}} />);
+    render(<SoundNamesPage course={{ id: "en", language: "en" }} pieces={EN_PIECES} classes={EN_CLASSES} backLabel="Sound Names" onClose={() => {}} />);
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Make all missing with AI (3)" })); });
     expect(geminiClip.mock.calls.map((c) => c[0])).toEqual(["s", "a"]);
     expect(screen.getByRole("alert").textContent).toContain("quota");
   });
 
   it("says when the course has no letters yet", () => {
-    render(<SoundNamesPage course={{ id: "en", language: "en" }} backLabel="Language Studio" onClose={() => {}} />);
+    render(<SoundNamesPage course={{ id: "en", language: "en" }} backLabel="Sound Names" onClose={() => {}} />);
     expect(screen.getByText(/no letters yet/)).toBeTruthy();
   });
 });

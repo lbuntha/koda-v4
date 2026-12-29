@@ -56,7 +56,6 @@ export interface WhereNow {
   room: boolean;
   inRound: boolean;
   game: boolean;
-  course: boolean;
   book: boolean;
   drawing: boolean;
 }
@@ -70,7 +69,7 @@ export function sceneOf(now: WhereNow): MusicScene | null {
   if (now.tab === "koda-home" || (now.tab === "home" && now.room)) return "home";
   if (now.tab !== "game") return null;
   if (now.game) return "games";
-  if (now.inRound || now.course) return "lesson";
+  if (now.inRound) return "lesson";
   if (now.book) return "reading";
   return now.drawing ? "drawing" : null;
 }

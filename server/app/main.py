@@ -26,12 +26,10 @@ from app.repos import art as art_repo
 from app.repos import city_cards as city_cards_repo
 from app.repos import daily_puzzles as daily_puzzles_repo
 from app.repos import defaults as defaults_repo
-from app.repos import khmer_path as khmer_path_repo
 from app.repos import learners as learners_repo
 from app.repos import library as library_repo
 from app.repos import menu as menu_repo
 from app.repos import music as music_repo
-from app.repos import paths as paths_repo
 from app.repos import personas as personas_repo
 from app.repos import plans as plans_repo
 from app.repos import platform_roles as platform_roles_repo
@@ -60,7 +58,6 @@ from app.routers import (
     group_rooms,
     health,
     house_visits,
-    khmer_path,
     koda_usage,
     leaderboard,
     learners,
@@ -69,7 +66,6 @@ from app.routers import (
     music,
     notifications,
     online_presence,
-    paths,
     payway_checkout,
     payway_credentials,
     personas,
@@ -180,9 +176,6 @@ async def _prepare(db) -> None:
         log.info("removed the legacy Pathway badge from Dashboard")
     if await menu_repo.replace_legacy_label(db, "home", "Dashboard", "Home"):
         log.info("renamed the legacy Dashboard menu item to Home")
-    # The Khmer Path Studio builds a course for any language now.
-    if await menu_repo.replace_legacy_label(db, "khmer-path-studio", "Khmer Path Studio", "Language Studio"):
-        log.info("renamed the Khmer Path Studio menu item to Language Studio")
     if await menu_repo.replace_legacy_label(db, "game", "Learn", "Discovery"):
         log.info("renamed the Learn menu item to Discovery")
     if await menu_repo.replace_legacy_label(db, "koda", "Ask Koda", "Teaching Library"):
@@ -280,41 +273,11 @@ async def _prepare(db) -> None:
     if rebus_new:
         log.info("seeded %s Rebus Rush puzzles", rebus_new)
 
-    # The starter daily-puzzle words, published once so the daily puzzle works
-    # on day one. Create-if-absent: the Puzzle Studio's edits survive a restart.
-    # The Khmer Path's first reading content, as unchecked drafts: a Khmer reader
-    # checks each item and the owner publishes. Create-if-absent: edits survive.
-    # Language paths (docs/LANGUAGE_PATH_PLAN.md): the first Khmer Path store is
-    # copied into the Khmer course once, then the courses, units and stops are
-    # seeded create-if-absent.
-    adopted = await paths_repo.adopt_khmer_path_stops(db)
-    if adopted:
-        log.info("moved %s Khmer Path stops into the Khmer course", adopted)
-    # Every stop in the item shape all courses share; the consonants get their symbol and kind as content.
-    moved = await paths_repo.migrate_items(db)
-    filled = await paths_repo.fill_letters(db, "km", json.loads((Path(__file__).parent / "khmer_path_seed.json").read_text()))
-    if moved or filled:
-        log.info("moved %s path stops to the shared item shape, filled letters on %s", moved, filled)
-    # Khmer sound names left the Library for the Language Studio (2026-12-02): bring old recordings over once.
     if sound_moved := await sound_names_repo.move_library_voices(db):
         log.info("moved %s Khmer sound names from the Library", sound_moved)
-    seeded_by = await rebus_repo.first_admin_id(db) or rebus_repo.SYSTEM
-    course_seed = json.loads((Path(__file__).parent / "path_seed.json").read_text())
-    await paths_repo.ensure_courses(db, course_seed["courses"])
-    path_seed = json.loads((Path(__file__).parent / "khmer_path_seed.json").read_text())
-    path_new = await khmer_path_repo.ensure_seed(db, path_seed, seeded_by)
-    # A seed that grew (the Grade 1 book's lessons) reaches drafts and units nobody has edited yet.
-    path_refreshed = await paths_repo.refresh_untouched_stops(db, "km", path_seed)
-    for course_id, units in course_seed["units"].items():
-        await paths_repo.ensure_units(db, course_id, units, seeded_by)
-        path_refreshed += await paths_repo.refresh_untouched_units(db, course_id, units)
-    # Other courses' starter stops (the English test course), create-if-absent: Studio edits survive.
-    for course_id, stops in course_seed.get("stops", {}).items():
-        path_new += await paths_repo.ensure_stops(db, course_id, stops, seeded_by)
-        path_refreshed += await paths_repo.refresh_untouched_stops(db, course_id, stops)
-    if path_new or path_refreshed:
-        log.info("seeded %s Khmer Path stops, refreshed %s untouched stops and units", path_new, path_refreshed)
 
+    # The starter daily-puzzle words, published once so the daily puzzle works
+    # on day one. Create-if-absent: the Puzzle Studio's edits survive a restart.
     starter = json.loads((Path(__file__).parent / "daily_puzzle_seed.json").read_text())
     daily_new = await daily_puzzles_repo.ensure_seed(db, starter)
     if daily_new:
@@ -446,8 +409,6 @@ def create_app() -> FastAPI:
         leaderboard.router,
         study_feed.router,
         teaching.router,
-        khmer_path.router,
-        paths.router,
         library.router,
         menu.router,
         music.router,

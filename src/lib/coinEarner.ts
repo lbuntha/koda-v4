@@ -12,7 +12,7 @@ import { wholePlanDone } from "./todayPlan";
  * The one place learning pays coins.
  *
  * Every activity already reports a finished round through `LessonTracker`
- * (`lesson_completed`: skills, Trace, Khmer Path, Word Guess, Rebus, the
+ * (`lesson_completed`: skills, Trace, Word Guess, Rebus, the
  * Library's own lessons) and a finished book through the reader
  * (`reading_finished`). This listens to the learning log, so no activity has
  * its own coin code: the rule, the daily cap and the once-only bonuses are
