@@ -4443,7 +4443,34 @@
     {
       "id": "u344",
       "unitNumber": 344,
-      "title": "Unit 344: Grade 1 — Tens and Ones",
+      "title": "Unit 344: Grade 1 — Counting to 120",
+      "description": "Count Them Up · Hear and Write · What Comes Next? · Count Back · Fix the Chart · Past One Hundred · Count by Twos and Fives · Hop by Tens",
+      "icon": "counting-count-scatter",
+      "lessons": [
+        "grade1-math/recount",
+        "grade1-math/hear-number",
+        "grade1-math/next-number",
+        "grade1-math/number-before",
+        "grade1-math/hundred-chart",
+        "grade1-math/past-hundred",
+        "grade1-math/equal-groups",
+        "grade1-math/hops-of-ten"
+      ]
+    },
+    {
+      "id": "u345",
+      "unitNumber": 345,
+      "title": "Unit 345: Practice — Counting to 120",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "counting-count-scatter",
+      "lessons": [
+        "grade1-math/practice-counting"
+      ]
+    },
+    {
+      "id": "u346",
+      "unitNumber": 346,
+      "title": "Unit 346: Grade 1 — Tens and Ones",
       "description": "Make a Full Ten · Tens and Ones · What Is Each Digit Worth? · No Loose Ones · Trade Ten Ones · Read the Number · Split the Number · Two Ways to Make It",
       "icon": "counting-ten-rod",
       "lessons": [
@@ -4458,13 +4485,429 @@
       ]
     },
     {
-      "id": "u345",
-      "unitNumber": 345,
-      "title": "Unit 345: Practice — Tens and Ones",
+      "id": "u347",
+      "unitNumber": 347,
+      "title": "Unit 347: Practice — Tens and Ones",
       "description": "A mix from every lesson in the unit.",
       "icon": "counting-ten-rod",
       "lessons": [
         "grade1-math/practice-tens"
+      ]
+    },
+    {
+      "id": "u348",
+      "unitNumber": 348,
+      "title": "Unit 348: Grade 1 — Compare and Order",
+      "description": "Make Them Match · Look at the Tens · Same Tens? Look at the Ones · Less, Equal or More · Small to Big · First, Second, Third",
+      "icon": "counting-compare",
+      "lessons": [
+        "grade1-math/match-groups",
+        "grade1-math/tens-decide",
+        "grade1-math/ones-decide",
+        "grade1-math/signs",
+        "grade1-math/order-three",
+        "grade1-math/place-in-line"
+      ]
+    },
+    {
+      "id": "u349",
+      "unitNumber": 349,
+      "title": "Unit 349: Practice — Compare and Order",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "counting-compare",
+      "lessons": [
+        "grade1-math/practice-comparing"
+      ]
+    },
+    {
+      "id": "u350",
+      "unitNumber": 350,
+      "title": "Unit 350: Grade 1 — Add Within Ten",
+      "description": "Put Groups Together · Write It with Plus · Add Zero, Add One · Start from the Bigger Number · Turn It Around · Partners of Ten · A Plus Story",
+      "icon": "prek-math-put-together",
+      "lessons": [
+        "grade1-math/join-groups",
+        "grade1-math/read-plus",
+        "grade1-math/zero-one",
+        "grade1-math/count-on",
+        "grade1-math/turn-around",
+        "grade1-math/partners-of-ten",
+        "grade1-math/join-story"
+      ]
+    },
+    {
+      "id": "u351",
+      "unitNumber": 351,
+      "title": "Unit 351: Practice — Add Within Ten",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "prek-math-put-together",
+      "lessons": [
+        "grade1-math/practice-adding"
+      ]
+    },
+    {
+      "id": "u352",
+      "unitNumber": 352,
+      "title": "Unit 352: Grade 1 — Subtract Within Ten",
+      "description": "Take Some Away · What Is Hiding? · Write It with Minus · Take None, Take All · Hop Back · How Far Apart? · Plus Helps Minus",
+      "icon": "number-merge-difference",
+      "lessons": [
+        "grade1-math/take-away",
+        "grade1-math/hidden-part",
+        "grade1-math/read-minus",
+        "grade1-math/take-none-all",
+        "grade1-math/count-back",
+        "grade1-math/count-up",
+        "grade1-math/fact-family"
+      ]
+    },
+    {
+      "id": "u353",
+      "unitNumber": 353,
+      "title": "Unit 353: Practice — Subtract Within Ten",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "number-merge-difference",
+      "lessons": [
+        "grade1-math/practice-taking"
+      ]
+    },
+    {
+      "id": "u354",
+      "unitNumber": 354,
+      "title": "Unit 354: Grade 1 — Add Within Twenty",
+      "description": "Count On Past Ten · Doubles · Almost a Double · Split to Fill Ten · Make Ten First · Three Numbers · The Easy Way · Which Sum Fits?",
+      "icon": "number-merge-bonds",
+      "lessons": [
+        "grade1-math/past-ten",
+        "grade1-math/doubles",
+        "grade1-math/near-doubles",
+        "grade1-math/split-to-fill",
+        "grade1-math/ten-first",
+        "grade1-math/three-numbers",
+        "grade1-math/same-sum",
+        "grade1-math/sum-story"
+      ]
+    },
+    {
+      "id": "u355",
+      "unitNumber": 355,
+      "title": "Unit 355: Practice — Add Within Twenty",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "number-merge-bonds",
+      "lessons": [
+        "grade1-math/practice-teens-add"
+      ]
+    },
+    {
+      "id": "u356",
+      "unitNumber": 356,
+      "title": "Unit 356: Grade 1 — Subtract Within Twenty",
+      "description": "Hop Back Past Ten · Take Away Ten · Split What You Take · Stop at Ten · Close Numbers · Doubles Help · Think Plus · Check with Plus",
+      "icon": "counting-hops",
+      "lessons": [
+        "grade1-math/back-past-ten",
+        "grade1-math/take-ten",
+        "grade1-math/split-the-take",
+        "grade1-math/down-to-ten",
+        "grade1-math/close-numbers",
+        "grade1-math/use-doubles",
+        "grade1-math/think-plus",
+        "grade1-math/check-it"
+      ]
+    },
+    {
+      "id": "u357",
+      "unitNumber": 357,
+      "title": "Unit 357: Practice — Subtract Within Twenty",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "counting-hops",
+      "lessons": [
+        "grade1-math/practice-teens-take"
+      ]
+    },
+    {
+      "id": "u358",
+      "unitNumber": 358,
+      "title": "Unit 358: Grade 1 — Missing Numbers",
+      "description": "Make Both Sides Equal · True or False? · The Missing Part · What Went Away? · The Starting Number · Repair It",
+      "icon": "counting-missing",
+      "lessons": [
+        "grade1-math/both-sides",
+        "grade1-math/true-false",
+        "grade1-math/missing-part",
+        "grade1-math/what-went",
+        "grade1-math/what-first",
+        "grade1-math/repair-it"
+      ]
+    },
+    {
+      "id": "u359",
+      "unitNumber": 359,
+      "title": "Unit 359: Practice — Missing Numbers",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "counting-missing",
+      "lessons": [
+        "grade1-math/practice-equality"
+      ]
+    },
+    {
+      "id": "u360",
+      "unitNumber": 360,
+      "title": "Unit 360: Grade 1 — Story Problems",
+      "description": "How Many Now? · How Many Came? · How Many at First? · The Other Part · How Many More? · Who Has More? · Who Has Fewer? · Write the Story",
+      "icon": "measurement-story",
+      "lessons": [
+        "grade1-math/how-many-now",
+        "grade1-math/how-many-came",
+        "grade1-math/how-many-first",
+        "grade1-math/other-part",
+        "grade1-math/how-many-more",
+        "grade1-math/the-bigger",
+        "grade1-math/the-smaller",
+        "grade1-math/story-equation"
+      ]
+    },
+    {
+      "id": "u361",
+      "unitNumber": 361,
+      "title": "Unit 361: Practice — Story Problems",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "measurement-story",
+      "lessons": [
+        "grade1-math/practice-stories"
+      ]
+    },
+    {
+      "id": "u362",
+      "unitNumber": 362,
+      "title": "Unit 362: Grade 1 — Two-Digit Numbers",
+      "description": "Ten More, Ten Less · Add Tens · Take Away Tens · Add the Ones · Add Tens to a Number · Tens and Ones Together · A New Ten · Bigger Stories",
+      "icon": "number-merge-bundle",
+      "lessons": [
+        "grade1-math/ten-more",
+        "grade1-math/add-tens",
+        "grade1-math/take-tens",
+        "grade1-math/add-ones",
+        "grade1-math/add-more-tens",
+        "grade1-math/add-both",
+        "grade1-math/cross-ten",
+        "grade1-math/big-story"
+      ]
+    },
+    {
+      "id": "u363",
+      "unitNumber": 363,
+      "title": "Unit 363: Practice — Two-Digit Numbers",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "number-merge-bundle",
+      "lessons": [
+        "grade1-math/practice-two-digit"
+      ]
+    },
+    {
+      "id": "u364",
+      "unitNumber": 364,
+      "title": "Unit 364: Grade 1 — Measure and Compare",
+      "description": "Start at the Same Line · Short to Long · Compare with String · Measure with Blocks · No Gaps, No Overlaps · Read a Ruler · Heavy and Light · Which Holds More?",
+      "icon": "measurement-ruler",
+      "lessons": [
+        "grade1-math/line-up-ends",
+        "grade1-math/order-lengths",
+        "grade1-math/with-string",
+        "grade1-math/count-blocks",
+        "grade1-math/fair-blocks",
+        "grade1-math/read-ruler",
+        "grade1-math/heavier-lighter",
+        "grade1-math/holds-more"
+      ]
+    },
+    {
+      "id": "u365",
+      "unitNumber": 365,
+      "title": "Unit 365: Practice — Measure and Compare",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "measurement-ruler",
+      "lessons": [
+        "grade1-math/practice-measuring"
+      ]
+    },
+    {
+      "id": "u366",
+      "unitNumber": 366,
+      "title": "Unit 366: Grade 1 — Time and Calendar",
+      "description": "What Time Is It? · Half Past · Two Kinds of Clocks · My Day · One Hour Later · Find the Date · Rainy or Dry?",
+      "icon": "prek-math-my-day",
+      "lessons": [
+        "grade1-math/read-hour",
+        "grade1-math/set-half-past",
+        "grade1-math/match-clocks",
+        "grade1-math/day-order",
+        "grade1-math/hour-later",
+        "grade1-math/calendar-week",
+        "grade1-math/seasons"
+      ]
+    },
+    {
+      "id": "u367",
+      "unitNumber": 367,
+      "title": "Unit 367: Practice — Time and Calendar",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "prek-math-my-day",
+      "lessons": [
+        "grade1-math/practice-time"
+      ]
+    },
+    {
+      "id": "u368",
+      "unitNumber": 368,
+      "title": "Unit 368: Grade 1 — Money and Choices",
+      "description": "Know the Notes · Worth More · Count the Notes · Pay the Price · Pay Two Ways · Is It Enough? · Save Up",
+      "icon": "market-day-wallet",
+      "lessons": [
+        "grade1-math/know-notes",
+        "grade1-math/worth-more",
+        "grade1-math/count-notes",
+        "grade1-math/pay-exactly",
+        "grade1-math/pay-two-ways",
+        "grade1-math/enough-money",
+        "grade1-math/save-up"
+      ]
+    },
+    {
+      "id": "u369",
+      "unitNumber": 369,
+      "title": "Unit 369: Practice — Money and Choices",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "market-day-wallet",
+      "lessons": [
+        "grade1-math/practice-money"
+      ]
+    },
+    {
+      "id": "u370",
+      "unitNumber": 370,
+      "title": "Unit 370: Grade 1 — Shapes and Solids",
+      "description": "Three Sides or Four? · Sides and Corners · Turned Around · Build a Shape · Name the Solids · Find the Face · Copy the Tower · Shape Riddles",
+      "icon": "prek-math-solid-shapes",
+      "lessons": [
+        "grade1-math/sort-shapes",
+        "grade1-math/count-sides",
+        "grade1-math/turned-shapes",
+        "grade1-math/join-shapes",
+        "grade1-math/name-solids",
+        "grade1-math/flat-faces",
+        "grade1-math/build-tower",
+        "grade1-math/shape-clues"
+      ]
+    },
+    {
+      "id": "u371",
+      "unitNumber": 371,
+      "title": "Unit 371: Practice — Shapes and Solids",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "prek-math-solid-shapes",
+      "lessons": [
+        "grade1-math/practice-geometry"
+      ]
+    },
+    {
+      "id": "u372",
+      "unitNumber": 372,
+      "title": "Unit 372: Grade 1 — Equal Shares",
+      "description": "Is It Fair? · Cut in Half · Cut into Fourths · Another Way to Cut · Name the Share · More Parts, Smaller Parts",
+      "icon": "number-merge-fraction",
+      "lessons": [
+        "grade1-math/equal-shares",
+        "grade1-math/make-halves",
+        "grade1-math/make-fourths",
+        "grade1-math/another-way",
+        "grade1-math/name-share",
+        "grade1-math/bigger-share"
+      ]
+    },
+    {
+      "id": "u373",
+      "unitNumber": 373,
+      "title": "Unit 373: Practice — Equal Shares",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "number-merge-fraction",
+      "lessons": [
+        "grade1-math/practice-shares"
+      ]
+    },
+    {
+      "id": "u374",
+      "unitNumber": 374,
+      "title": "Unit 374: Grade 1 — Patterns and Logic",
+      "description": "The Part That Repeats · Keep It Going · Mend the Pattern · Follow the Rule · Two Rules at Once · In the Middle",
+      "icon": "prek-math-patterns",
+      "lessons": [
+        "grade1-math/repeating-part",
+        "grade1-math/what-comes-next",
+        "grade1-math/mend-pattern",
+        "grade1-math/growing-numbers",
+        "grade1-math/two-rules",
+        "grade1-math/both-rules"
+      ]
+    },
+    {
+      "id": "u375",
+      "unitNumber": 375,
+      "title": "Unit 375: Practice — Patterns and Logic",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "prek-math-patterns",
+      "lessons": [
+        "grade1-math/practice-patterns"
+      ]
+    },
+    {
+      "id": "u376",
+      "unitNumber": 376,
+      "title": "Unit 376: Grade 1 — Data and Graphs",
+      "description": "Ask a Good Question · One Vote Each · Tally Marks · Finish the Graph · Read the Graph · Someone Changes a Vote",
+      "icon": "counting-count-row",
+      "lessons": [
+        "grade1-math/good-question",
+        "grade1-math/count-votes",
+        "grade1-math/tally-fives",
+        "grade1-math/finish-graph",
+        "grade1-math/compare-graph",
+        "grade1-math/vote-moves"
+      ]
+    },
+    {
+      "id": "u377",
+      "unitNumber": 377,
+      "title": "Unit 377: Practice — Data and Graphs",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "counting-count-row",
+      "lessons": [
+        "grade1-math/practice-data"
+      ]
+    },
+    {
+      "id": "u378",
+      "unitNumber": 378,
+      "title": "Unit 378: Grade 1 — Thinking Missions",
+      "description": "Find the Mistake · Two Right Answers · Is It True? · What Helps? · What Must We Know? · Plan a Class Stall",
+      "icon": "kit-target",
+      "lessons": [
+        "grade1-math/find-mistake",
+        "grade1-math/two-answers",
+        "grade1-math/test-claim",
+        "grade1-math/useful-fact",
+        "grade1-math/missing-clue",
+        "grade1-math/plan-stall"
+      ]
+    },
+    {
+      "id": "u379",
+      "unitNumber": 379,
+      "title": "Unit 379: Practice — Thinking Missions",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade1-math/practice-reasoning"
       ]
     }
   ]

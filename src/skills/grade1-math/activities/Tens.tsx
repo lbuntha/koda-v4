@@ -1,8 +1,6 @@
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback } from "react";
 import type { ActivityProps } from "../../types";
-import { LifeBuoy } from "lucide-react";
-import { isPractice, playChrome, type Pace } from "../../kit";
-import { EarlyRoundView, useEarlyRound } from "../../kit/early";
+import { isPractice, type Pace } from "../../kit";
 import { useT } from "../../../lib/i18n";
 import { ChoiceBoard } from "../boards/ChoiceBoard";
 import { choiceName } from "../boards/models";
@@ -13,147 +11,63 @@ import { tx } from "../internal/i18n";
 import { askFor, howTo, tipFor } from "../internal/lines";
 import {
   demoBoard, demoQuestion, inWords, judge, nextTap, setupOf, startOf, tensQuestion,
-  type Mode, type Params, type TensQuestion, type Tip, type Work,
+  type Mode, type Params, type TensQuestion, type Work,
 } from "../internal/tens";
+import { GuidedView, useGuided } from "./useGuided";
 
 const boardOf = (mode: Mode): React.FC<BoardProps> =>
   mode === "split" ? SplitBoard : mode === "digit" || mode === "read" ? ChoiceBoard : PackBoard;
 
-interface Table { id: string; work: Work; past: Work[]; tip: Tip | null; solved: boolean; /** Help has explained this question. */ explained: boolean }
-const fresh = (q: TensQuestion): Table => ({ id: q.id, work: startOf(q), past: [], tip: null, solved: false, explained: false });
+/** The board, and every board before it on this question. */
+interface Steps { now: Work; past: Work[] }
+const only = (now: Work): Steps => ({ now, past: [] });
 
-/**
- * Tens and ones, made by hand and read back.
- *
- * Koda shows one worked example. A miss, a long wait or the Help button brings a short
- * explanation, and Help again plays the example again. Nothing points at the answer: the hand is
- * only ever seen in Koda's own example. Practice has none of this.
- */
+/** Tens and ones, made by hand and read back. */
 export const Tens: React.FC<ActivityProps<Params>> = ({ params, level, koda, onComplete, lesson }) => {
   useT();
   const setup = setupOf(params);
-  const practising = isPractice(setup) || Boolean(lesson?.practice);
-  const total = setup.questionsPerRound ?? 3;
-  /** What Koda says for the question open now: its tip or its second half, when there is one. */
-  const line = useRef<{ id: string; text: string } | null>(null);
-  const [table, setTable] = useState<Table | null>(null);
-  /** The newest board, ahead of the screen when two taps land together. */
-  const newest = useRef<Table | null>(null);
-
-  const early = useEarlyRound<TensQuestion>({
-    koda, level, totalQuestions: total, practising, onComplete, resumable: practising, landingMs: 1100,
+  const guided = useGuided<TensQuestion, Steps>({
+    koda, level, onComplete, total: setup.questionsPerRound ?? 3, practising: isPractice(setup) || Boolean(lesson?.practice),
     build: useCallback((index: number, pace?: Pace) => tensQuestion(params, index, pace), [params]),
     demonstration: () => demoQuestion(setup.mode ?? "pack"),
-    sentence: (q) => (line.current?.id === q.id ? line.current.text : askFor(q)),
-    words: { watch: tx("watch"), yourTurn: tx("yourTurn") },
+    start: (q) => only(startOf(q)),
+    example: (q, finished) => only(demoBoard(q, finished)),
+    say: askFor,
+    how: (q) => howTo(q.mode),
   });
-  const { question, demo, round, live, helping } = early;
-  const now = table?.id === question.id ? table : fresh(question);
-  const work = demo ? demoBoard(question, demo === "done") : now.work;
+  const { question, live, early, solved, explaining } = guided;
+  const { mode } = question;
+  const work = guided.work.now;
 
-  const latest = () => (newest.current?.id === question.id ? newest.current : now);
-  const put = (change: Partial<Table>) => {
-    newest.current = { ...latest(), ...change };
-    setTable(newest.current);
-  };
-  const speak = (tip: Tip) => {
-    line.current = { id: question.id, text: tipFor(tip) };
-    put({ tip });
-  };
-
-  const move: BoardProps["move"] = (change, tip) => {
-    if (!live) return;
-    early.touch();
-    const before = latest();
-    const next = change(before.work);
-    if (!next) {
-      playChrome(koda, "error");
-      if (tip) { speak(tip); void early.say(tipFor(tip)); }
-      return;
-    }
-    playChrome(koda, "pop");
-    koda.haptics.tap();
-    line.current = next.first ? { id: question.id, text: tx("ask.again") } : null;
-    put({ work: next, past: [...before.past, before.work], tip: null });
-  };
-
-  const done = (given: string) => {
-    put({ solved: true, tip: null });
-    early.right(given, tx(`praise.${question.mode}`));
-  };
+  const done = (given: string) => guided.right(given, tx(`praise.${mode}`));
+  const move: BoardProps["move"] = (change, tip) => guided.move(({ now, past }) => {
+    const next = change(now);
+    return next && { now: next, past: [...past, now] };
+  }, tip && tipFor(tip));
   const check = () => {
     if (!live) return;
     early.touch();
     const verdict = judge(question, work);
-    const given = question.mode === "split" ? work.parts.join(" + ") : inWords(work.tens.length, work.loose.length);
-    if (verdict.is === "right") return done(given);
-    if (verdict.is === "half") {
-      playChrome(koda, "success");
-      early.step();
-      line.current = { id: question.id, text: tx("ask.again") };
-      put({ work: { ...work, first: [work.tens.length, work.loose.length] }, past: [], tip: null });
-      void early.say(tx("ask.again"));
-      return;
-    }
-    if (verdict.is === "almost") {
-      // The amount is right, so it is not a mistake: say what is left to do.
-      playChrome(koda, "pop");
-      speak(verdict.tip);
-      void early.say(tipFor(verdict.tip));
-      return;
-    }
-    if (!practising) speak(verdict.tip);
-    early.wrong("check", given);
+    const given = mode === "split" ? work.parts.join(" + ") : inWords(work.tens.length, work.loose.length);
+    if (verdict.is === "right") done(given);
+    else if (verdict.is === "half") guided.turn(only({ ...work, first: [work.tens.length, work.loose.length] }), tx("ask.again"));
+    else if (verdict.is === "almost") guided.remind(tipFor(verdict.tip));
+    else guided.wrong("check", given, tipFor(verdict.tip));
   };
   const choose = (index: number) => {
     const choice = question.choices?.[index];
     if (!live || !choice) return;
     early.touch();
-    if (choice.right) return done(choiceName(choice));
-    if (!practising) speak(question.mode === "digit" ? "digit" : "read");
-    early.wrong(`choice-${index}`, choiceName(choice));
+    if (choice.right) done(choiceName(choice));
+    else guided.wrong(`choice-${index}`, choiceName(choice), tipFor(mode === "digit" ? "digit" : "read"));
   };
 
-  /** Help explains, and never answers: first how to do it, then the example again, with its own number. */
-  const help = () => {
-    if (!live) return;
-    early.touch();
-    if (now.explained && early.replayDemo) {
-      put({ explained: false, tip: null });
-      return early.replayDemo();
-    }
-    round.useSupport("hint", 1);
-    line.current = { id: question.id, text: howTo(question.mode) };
-    put({ explained: true, tip: null });
-    void early.say(howTo(question.mode));
-  };
-  const explaining = !demo && (helping || now.explained);
-  const tip = demo ? "" : now.tip ? tipFor(now.tip) : explaining ? howTo(question.mode) : "";
-  const tap = nextTap(question, demo === "done" ? demoBoard(question, false) : work);
-  const Board = boardOf(question.mode);
+  const Board = boardOf(mode);
   return (
-    <EarlyRoundView compactPrompt koda={koda} lesson={lesson} fallbackTitle="Math Builders" totalQuestions={total}
-      early={{ ...early, showHand: demo === "move" }}
-      prompt={work.first && !demo ? tx("ask.again") : askFor(question)} watching={askFor(question)} move={{ from: tap }}>
-      <div className="flex flex-col gap-2 py-1">
-        {/* Its room is always kept, so nothing jumps when a tip comes. */}
-        <div className="mx-auto flex min-h-14 w-full max-w-md items-center gap-2">
-          <p aria-live="polite" className="min-w-0 flex-1 text-balance text-base font-semibold text-violet-800 dark:text-violet-200">{tip}</p>
-          {!practising && (
-            <button type="button" data-early="help" onClick={help} disabled={!live}
-              className="flex min-h-12 shrink-0 touch-manipulation items-center gap-2 rounded-full bg-violet-700 px-4 text-base font-bold text-white focus:outline-none focus-visible:ring-4 focus-visible:ring-violet-400 disabled:opacity-40">
-              <LifeBuoy size={20} aria-hidden="true" />{tx("help")}
-            </button>
-          )}
-        </div>
-        <Board question={question} work={work} live={live} explaining={explaining} shaking={early.shaking}
-          solved={demo === "done" || now.solved} move={move} check={check} choose={choose}
-          undo={now.past.length ? () => {
-            early.touch();
-            playChrome(koda, "pop");
-            put({ work: now.past[now.past.length - 1], past: now.past.slice(0, -1), tip: null });
-          } : undefined} />
-      </div>
-    </EarlyRoundView>
+    <GuidedView guided={guided} lesson={lesson} compact prompt={work.first && !early.demo ? tx("ask.again") : askFor(question)}
+      tap={nextTap(question, early.demo ? demoBoard(question, false) : work)}>
+      <Board question={question} work={work} live={live} explaining={explaining} shaking={early.shaking} solved={solved} move={move} check={check} choose={choose}
+        undo={guided.work.past.length ? () => guided.move(({ past }) => ({ now: past[past.length - 1], past: past.slice(0, -1) })) : undefined} />
+    </GuidedView>
   );
 };

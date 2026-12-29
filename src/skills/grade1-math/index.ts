@@ -5,8 +5,10 @@ import manifest from "./manifest.json";
 import lessons from "./lessons.json";
 import audio from "./audio/manifest.json";
 import voice from "./voice.json";
+import { Board } from "./activities/Board";
 import { Tens } from "./activities/Tens";
-import { voiceLines } from "./internal/lines";
+import { boardSheet } from "./internal/sheet";
+import { voiceLines } from "./internal/spoken";
 import { tensSheet } from "./internal/worksheets";
 
 const info = describeSkill(manifest, lessons);
@@ -22,6 +24,7 @@ export const skill: Skill = {
   ...info,
   voiceLines,
   activities: {
+    board: { id: "board", name: "Math board", defaultParams: { mode: "recount", questionsPerRound: 3 }, component: Board, worksheet: boardSheet },
     tens: { id: "tens", name: "Tens and ones", defaultParams: { mode: "pack", questionsPerRound: 3 }, component: Tens, worksheet: tensSheet },
   },
 };

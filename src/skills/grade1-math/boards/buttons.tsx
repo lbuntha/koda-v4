@@ -8,6 +8,8 @@ interface PressProps {
   /** Its `data-early` name, so the hand can find it. */
   name: string;
   label?: string;
+  /** For a button that stays on. */
+  pressed?: boolean;
   onClick(): void;
   disabled?: boolean;
   shaking?: string | null;
@@ -16,11 +18,11 @@ interface PressProps {
 }
 
 /** A big button that gives under the finger and shakes when it was wrong. */
-export const Press: React.FC<PressProps> = ({ name, label, onClick, disabled, shaking, className = "", children }) => {
+export const Press: React.FC<PressProps> = ({ name, label, pressed, onClick, disabled, shaking, className = "", children }) => {
   const motionOK = useMotionOK();
   const shakes = shaking === name && motionOK;
   return (
-    <motion.button type="button" data-early={name} aria-label={label} onClick={onClick} disabled={disabled}
+    <motion.button type="button" data-early={name} aria-label={label} aria-pressed={pressed} onClick={onClick} disabled={disabled}
       whileTap={{ scale: 0.94 }} animate={shakes ? { rotate: [0, -4, 4, -3, 3, 0] } : { rotate: 0 }} transition={shakes ? { duration: 0.5 } : SPRING.settle}
       className={`min-h-12 touch-manipulation rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-violet-600 ${className}`}>
       {children}
