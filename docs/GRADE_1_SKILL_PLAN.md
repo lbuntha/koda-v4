@@ -2,7 +2,7 @@
 
 **English first · ages 6–7 · proposed curriculum · 29 December 2026**
 
-[First build · Pack the Seedlings](grade1/math-step-1.md) · [Kindergarten plan](KINDERGARTEN_SKILL_PLAN.md) · [Earlier Grades 1–3 work](superpowers/plans/2026-12-08-grade-1-3-skills.md)
+[Teaching guide · entry, feedback and review](grade1/teaching-guide.md) · [First build · Pack the Seedlings](grade1/math-step-1.md) · [Kindergarten plan](KINDERGARTEN_SKILL_PLAN.md) · [Earlier Grades 1–3 work](superpowers/plans/2026-12-08-grade-1-3-skills.md)
 
 A child who packed seven mangoes in Kindergarten can now pack **34 seedlings**, explain what the 3 means, and work out what happens when another tray arrives. Across subjects, the next step is to use a clue, make a decision and show why it works. Let children show their thinking by moving objects, selecting evidence or building a model. Speaking into a microphone and reading directions are never required.
 
@@ -20,13 +20,26 @@ These are proposed teaching objectives. Some already have a home in Koda. Count 
 
 Six teaching lessons and one practice make a unit. The six titles in each row give the teaching order. ✋ marks a child moving, building, testing or marking something. The last column gives an example of independent work with fresh content. Each subject opens on its own. Use the first demonstration as a warm-up and offer Kindergarten help on demand.
 
+## How to teach the year
+
+The unit numbers organize the catalog. The build order is for developers. Use the following sequence for children, with subjects moving independently. These four stages describe increasing independence. A child can listen to a later reading text with an adult while still learning letter sounds.
+
+| Stage | Math | English | Science | Social Studies | Evidence to revisit later |
+|---|---|---|---|---|---|
+| 1 · Show it | M1–M3. Begin with a ten, teen numbers and facts within ten. | E1–E3 plus a short shared story and a label from the first session. | S1–S2. Change one thing. | C1–C2. Read a key and travel. | Build a different number, decode a new word, predict a change or navigate a new map. |
+| 2 · Connect it | M4–M6. Connect stories to number sentences. | E4–E6 plus brief E7 reading and E11 sentence work. | S3–S4. Use observations. | C3–C4. Follow a service or product. | Identify the missing part, read a fresh sentence or pick the observation that supports an idea. |
+| 3 · Use it elsewhere | M7–M9. Trade, measure and tell time. | E7–E9. Move from listening to independent evidence. | S5–S6. Explain how a feature helps. | C5–C6. Make choices and order events. | Solve the same structure with unfamiliar objects, a new text or a different date. |
+| 4 · Make and explain | M10–M12. Plan a stall, partition and graph. | E10–E12. Revise a short piece for a reader. | S7–S8. Use patterns to improve a design. | C7–C8. Compare accounts. | Share an independent product and point to a reason. |
+
+Bring later ideas forward in small, unscored encounters. A tally of class votes, a half-hour on a daily clock or a sentence dictated to an adult can appear before its formal unit. Keep the current scored goal clear. See the [teaching guide](grade1/teaching-guide.md) for a first-week example, return visits and responses to common mistakes.
+
 ## A school garden for four subjects
 
 The class is opening a garden beside the school. The child can visit any station first. Each station has its own goal and uses the same familiar objects from a different angle.
 
 | Station | Demonstration | Child’s turn | What changes on replay |
 |---|---|---|---|
-| M1 · Nursery | Fill a ten-place tray. Close it and see the ten plants through its lid. | Pack 34 using full trays and loose seedlings. | Include an empty ones place, then ask for the number from a model. |
+| M1 · Nursery | Fill a ten-place tray. Close it and see the ten plants through its lid. | Pack 14, then try 34 when ready. | Include an empty ones place, then ask for the number from a model. |
 | E1 · Tool shed | Hear “pot” and slide a plain counter for each sound. | Change the last sound of “pot” to make “pop.” | Move the change to the beginning or middle. Reveal the illustration after the response. |
 | S1 · Clean-up bench | Compare two same-size pads with equal spills. | Predict which material will soak up more, press it down, observe the water left, then predict with fresh samples. | Vary just the material. Use measured results for the specific samples shown. |
 | C1 · Garden gate | Use a key to find the tap and walk to a bed. | Get from the shed to the gate without crossing a closed path. | Relocate the landmarks, change the key and accept every valid route. |
@@ -65,14 +78,14 @@ For each objective record **reuse**, **adapt** or **new**, the existing lesson I
 
 ### Math
 
-Start with a quantity, connect it to a drawing, then offer the numeral or equation alone. Allow a child to reopen the model for help. Keep arithmetic within 20 until M7. Counting and place value extend further.
+First check whether the child can make ten and count on from ten. Offer a short hands-on bridge within ten when needed. Keep M1 and M2 models within 20 at first, then extend to 50 and 100. Introduce 100 as ten full tens in M1. In M2 count across 100 on a number path after the child can cross smaller tens. Start with a quantity, connect it to a drawing, then offer the numeral or equation alone. Allow a child to reopen the model for help. Keep arithmetic within 20 until M7. Counting and place value extend further.
 
 | Unit · IXL | Six teaching lessons in order | Independent challenge |
 |---|---|---|
-| M1 Trays of ten · A, AA | Make a full ten ✋ · Pack tens and ones ✋ · What does each digit mean? · No loose ones · Trade ten ones ✋ · Read a model to 100 | Show 40 with trays. Then distinguish 24 from 42. |
+| M1 Trays of ten · A, AA | Make a full ten ✋ · Pack tens and ones ✋ · What does each digit mean? · No loose ones · Trade ten ones ✋ · Read a model to 100 | Show 20, then build 40. Extend to 24 versus 42. |
 | M2 Number paths · A–D, BB | Cross a new ten ✋ · Count from 98 to 120 · Fill a gap on a line ✋ · Count by twos, fives and tens · Compare with <, > or = · Order three numbers ✋ | Place 79, 80 and 87 on a partly marked line. |
 | M3 Facts to ten · E–M | Join two groups ✋ · Count on from the larger · Split ten ✋ · Take away on a path ✋ · Count up to find a difference · Match a fact family | Use the same three numbers to build a related subtraction. |
-| M4 Stories and equality · H, L, N–O, Y–Z | Act out a joining story ✋ · Find what left · How many more? ✋ · Find a missing part · Balance two expressions ✋ · Fix a false equation | Complete 6 + 2 = 5 + □ and show the equal totals. |
+| M4 Stories and equality · H, L, N–O, Y–Z | Act out a joining story ✋ · How many went away? · How many more? ✋ · Find a missing part · Balance two expressions ✋ · Fix a false equation | Complete 6 + 2 = 5 + □ and show the equal totals. |
 | M5 Add within twenty · P–R | Count on across ten ✋ · Use doubles · Use a near double · Move some to make ten ✋ · Add three small groups · Match a story to a sum | Split 5 to solve 8 + 5, then solve a fresh sum. |
 | M6 Subtract within twenty · S–X | Step back through ten ✋ · Count up from the smaller · Undo an addition · Find the starting amount ✋ · Compare two rows ✋ · Choose the operation | Solve a story where “more” describes the larger known amount. |
 | M7 Tens in action · CC–DD | Ten more and ten less ✋ · Add whole tens · Take away whole tens · Add ones without a trade · Add two two-digit numbers without a trade ✋ · Cross a ten with objects ✋ | Add 4 to 28 and trade the ten loose ones. No column algorithm. |
@@ -99,7 +112,9 @@ Use listening, decoding and meaning as separate goals. Say the directions, then 
 | E9 Read for information · Z–BB, GG, JJ–KK | Use a heading · Match a caption ✋ · Read a labeled diagram · Find the main idea · Choose a supporting detail · Why did the author write this? | Use an unfamiliar fact page to answer and point to evidence. |
 | E10 Word meanings · LL–SS | Group precise names and descriptions ✋ · Find similar and opposite words · Order words by strength ✋ · One word with two meanings · Use clues around a word · Find a word alphabetically | Choose the meaning of “bat” supported by a sentence. |
 | E11 Build sentences · TT–ZZ, AAA–BBB | Complete a thought ✋ · Name one or many · Replace a noun with a pronoun · Match the subject and verb ✋ · Change yesterday to today · Add an article, description and place | Rebuild “The small frogs jump in the pond” after changing frogs to frog. |
-| E12 Write and revise · TT, CCC–EEE | Start with a capital and end with a mark · Fix names, days, months and I ✋ · Join ideas with and, but or because · Make contractions ✋ · Order three sentences ✋ · Write a garden note | Compose a note from tiles. Accept different grammatical messages that fit the scene. |
+| E12 Write and revise · TT, CCC–EEE | Start with a capital and end with a mark · Fix names, days, months and I ✋ · Join ideas with and, but or because · Make contractions ✋ · Order three sentences ✋ · Plan, write and revise a garden note | Ask a reader to follow the note, then clarify one detail. Accept multiple valid messages. |
+
+**Read and write from the beginning.** Pair every English visit with connected language. First listen, retell and draw. As soon as the spellings are known, read a line and write a label, then a sentence from dictation. Move from a shared retelling to three kinds of original writing in E8–E12. Tell two events in order, explain a fact, and give an opinion with a reason. Allow pencil and paper or movable letters. Save free composition for human feedback. E7 and E12 consolidate earlier work.
 
 Use a teacher-reviewed pronunciation and spelling list. A digraph can represent one sound. A blend keeps separate sounds. Teach common exceptions explicitly. An adult can model an isolated sound if the default voice cannot produce it reliably. Offer an alternative task and leave the sound objective unscored until playback is verified. Never infer fluency from tapping speed.
 
@@ -115,8 +130,10 @@ Move from naming to testing and using evidence. In each experiment ask for a **g
 | S4 Plants and their young · I–J | Find evidence of life · Trace water from roots ✋ · Test a light change ✋ · Match seedlings to adult plants · Compare desert and pond plants · Order a flowering plant’s life ✋ | Predict how two matching seedlings will differ after several days. |
 | S5 Animals and survival · H, J | Choose a useful sense · Match body parts to jobs · Find family similarities · How parents protect young · Order a life cycle ✋ · Match habitat clues | Match a new animal to a home using two features. |
 | S6 Living together · J–M | Compare animal and plant needs · Follow a food chain ✋ · Observe how a nest changes a tree · Compare soils after watering ✋ · Trace a product to a resource ✋ · Reduce class waste | Point an arrow from food to the animal that eats it. |
-| S7 Earth and sky · L, N–O | Sort rocks by visible properties ✋ · Compare bodies of water · Record rain and other precipitation ✋ · Read local weather patterns and storm reports · Order sky observations ✋ · Compare daylight across months | Use dated observations from one location to choose the longer day. |
-| S8 Design and improve · F–G, N, P | Name the goal and constraint · Join track sections ✋ · Test a new ramp height ✋ · Move shade as sunlight changes ✋ · Compare padding on a model ✋ · Improve and retest one design ✋ | Make one change, repeat the same test and choose which design met the goal. |
+| S7 Earth and sky · L, N–O | Sort rocks by visible properties ✋ · Compare bodies of water · Record rain and other precipitation ✋ · Read local weather patterns and storm reports · Predict the next sky observation ✋ · Compare daylight across months | Predict the next shadow direction from same-place observations. Compare daylight using dated sunrise and sunset records. |
+| S8 Design and improve · F–G, N, P | Name the goal and constraint · Join track sections ✋ · Test a new ramp height ✋ · Move shade as sunlight changes ✋ · Model a protective shell ✋ · Improve and retest one design ✋ | Use a turtle shell as inspiration for a cover. Repeat the same model test after changing one feature. |
+
+For S7, use repeated observations at matching times over several days for sky predictions. Distinguish a predictable daily pattern from a weather forecast. For S8, connect the job of a natural structure to a design feature. Test the model and discuss where the comparison breaks down. These extensions draw on [Grade 1 sky patterns](https://www.nextgenscience.org/topic-arrangement/1space-systems-patterns-and-cycles) and [design inspired by living things](https://www.nextgenscience.org/pe/1-ls1-1-molecules-organisms-structures-and-processes).
 
 Check every illustrated state against the intended observation. A wilted plant visibly droops. A cloudy day can still be bright. Show the Moon in daylight as well as at night. Verify material results for the samples used. Keep tests involving heat, impact or storms on screen. Review local weather guidance before writing safety prompts.
 
@@ -140,7 +157,7 @@ Before story production, select named people with a local reviewer. Keep a sourc
 ## How a Grade 1 lesson should feel
 
 1. **Watch once.** A short English instruction and a skippable demonstration show one move. A replay button repeats it. Use the default voice and list each line for later Studio recording. Make no recordings during planning.
-2. **Try independently.** Draw three fresh examples from at least six playable examples per lesson, plus a separate demonstration. Vary the structure, position and context. For experiments reserve three different trials and three scored predictions. Rotate the next play before repeating a set.
+2. **Try independently.** Draw three fresh examples from at least six playable examples per lesson, plus a separate demonstration. Provide a third set of three for delayed review of scored concepts, using new examples or validated variations. Vary the structure, position and context. For experiments reserve three different trials and three scored predictions. Rotate the next play before repeating a set.
 3. **Show why.** Include one transfer question among the three. The child can build a model, select a clue or correct a mistake. Keep prompts short. Let children hear all reasonable options without naming the correct one.
 4. **Help after a miss.** Give one relevant clue, then demonstrate if needed. Try another example. Track first attempts and assisted work separately. Never penalize missing sound, an interrupted drag or an unloaded picture.
 5. **Mix and revisit.** End each unit with five independent questions across five different objectives. Rotate the sixth into the next practice. Allow instruction replay, save progress and offer targeted review afterward. Show a parent one observed action and one next step.
@@ -163,7 +180,7 @@ Animate a meaningful change only. Preserve the scale, viewpoint and starting sta
 
 | Step | Scope | Ready to move on when |
 |---|---|---|
-| 1 | [Map existing Math and prototype M1](grade1/math-step-1.md) | A child makes 34, handles zero ones and recognizes an unfamiliar model. |
+| 1 | [Map existing Math and prototype M1](grade1/math-step-1.md) | A child builds a teen number, advances to 34, handles zero ones and recognizes an unfamiliar model. |
 | 2 | M2–M7 | New stories distinguish operation choice from recall. Existing progress still opens correctly. |
 | 3 | M8–M12 | Clocks, scale marks, riel notes, equal areas and graph totals have been checked. |
 | 4 | E1–E6 | Sound playback and spelling patterns have been reviewed. A child reads a fresh word without picture help. |
