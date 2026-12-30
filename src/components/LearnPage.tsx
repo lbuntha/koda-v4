@@ -1,9 +1,7 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { ArrowLeft, BookOpen, CheckCircle2, ChevronRight, Circle, CircleDot, Compass, Printer, Repeat } from "lucide-react";
+import { ArrowLeft, BookOpen, Printer, Repeat } from "lucide-react";
 import { gradeName } from "../lib/grades";
-import { outcomeSummary } from "../lib/learnOutcomes";
 import {
-  type CourseUnit,
   type ResolvedLesson,
   getCourseUnits,
   getSkillLessons,
@@ -44,14 +42,13 @@ import {
   UISkillCard,
   UISkillPath,
   UITabs,
+  UIUnitPicture,
   UIUnitSection,
-  skillArtFor,
   type UISkillPathItem,
   UIArtIcon,
 } from "./ui";
 import { useT } from "../lib/i18n";
-import type { SvgAssetId } from "../assets/svg";
-
+import { useIsWide } from "../lib/useBreakpoint";
 
 export interface LearnPageProps {
   skillId: string;
@@ -74,46 +71,25 @@ export interface LearnPageProps {
  */
 const unitTitle = (title: string): string => title.replace(/^Unit\s*\d+\s*[:.\-\u2013]\s*/i, "").replace(/^(Pre-K|Kindergarten|Grade \d+) — /, "");
 
-/**
- * A lesson's icon on the path. An id from the Art library ("kit-timer",
- * "sudoku-scan-box") is drawn as that art; anything else — the emoji older
- * lessons carry — is shown as it is.
- */
-const ART_ID = /^[a-z0-9]+(-[a-z0-9]+)+$/;
-const lessonIcon = (icon?: string): React.ReactNode =>
-  icon && ART_ID.test(icon) ? <UIArtIcon id={icon as SvgAssetId} className="h-6 w-6" /> : icon;
+/** What every unit of a skill begins with ("Sudoku — Pairs"): on the skill's own page the name is enough once. */
+const sharedPrefix = (titles: string[]): string => {
+  const prefix = titles[0]?.match(/^.+?( — |: )/)?.[0] ?? "";
+  return titles.length > 1 && titles.every((title) => title.startsWith(prefix)) ? prefix : "";
+};
 
-/** The icon-and-two-lines heading that opens each section of the path. */
-const SectionIntro: React.FC<{
-  icon: React.ReactNode;
-  /** Background and text utilities for the icon tile. */
-  tint: string;
+/** A unit as this page lays it out: what it teaches, then its own practice. */
+interface PathUnit {
+  id: string;
   title: string;
-  blurb: string;
-}> = ({ icon, tint, title, blurb }) => (
-  <div className="flex items-start gap-3">
-    <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${tint}`}>
-      {icon}
-    </div>
-    <div>
-      <h2 className="text-xl font-black text-ink">{title}</h2>
-      <p className="mt-0.5 text-sm text-muted">{blurb}</p>
-    </div>
-  </div>
-);
+  description?: string;
+  icons: (string | undefined)[];
+  lessons: ResolvedLesson[];
+  practice: ResolvedLesson[];
+}
 
-/** One labelled group in the "What you'll learn" panel. */
-const OutcomeGroup: React.FC<{ label: string; children: React.ReactNode }> = ({
-  label,
-  children,
-}) => (
-  <div>
-    <h3 className="font-mono text-[10px] font-black uppercase tracking-widest text-muted">
-      {label}
-    </h3>
-    <div className="mt-2">{children}</div>
-  </div>
-);
+/** The group that holds practice belonging to no single unit. */
+const PRACTICE = "practice";
+const LESSONS_PANEL = "unit-lessons";
 
 export const LearnPage: React.FC<LearnPageProps> = ({
   skillId,
@@ -137,10 +113,11 @@ export const LearnPage: React.FC<LearnPageProps> = ({
   const [registering, setRegistering] = useState(false);
   const [printing, setPrinting] = useState(false);
   const [registrationError, setRegistrationError] = useState<string | null>(null);
-  /* Only the units a learner has opened or closed themselves. Everything else
-     follows the page's default, so finishing a lesson moves the open unit along
-     with the learner instead of leaving the old one pinned open. */
-  const [unitToggles, setUnitToggles] = useState<Record<string, boolean>>({});
+  /* The unit a learner opened themselves, or null for all closed. Until they
+     touch one the page follows them, so finishing a lesson moves the open unit
+     along instead of leaving the old one pinned open. */
+  const [pickedUnit, setPickedUnit] = useState<string | null | undefined>(undefined);
+  const wide = useIsWide();
   const { progress: offline, prepare } = useOfflineDownload();
   const skill = getSkill(skillId);
   const allLessons = useMemo(() => getSkillLessons(skillId, viewer), [skillId, viewer]);
@@ -162,7 +139,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
   );
   const pickGrade = (value: number) => {
     setBrowsedGrade(value);
-    setUnitToggles({});
+    setPickedUnit(undefined);
   };
   // The games behind these lessons — which may belong to another skill — so Print can build a sheet.
   useLoadedSkills(lessons.map((lesson) => (lesson.activity ?? "").split("/")[0]).filter(Boolean));
@@ -186,35 +163,36 @@ export const LearnPage: React.FC<LearnPageProps> = ({
   );
 
   /*
-   * Teaching and practice are two different offers, so they are two sections.
-   *
-   * A practice lesson is not the next step after the one above it — it is the
-   * whole engine again with the hints, the voice and the explanations removed,
-   * for a child who already has the technique. Left in the one column it read
-   * as four more units at the end of the path, which invites a learner to grind
-   * through them in order, and buries the thing a returning child is actually
-   * looking for at the bottom of eighteen units of scrolling.
-   *
-   * Split per lesson rather than per unit: today every practice unit is wholly
-   * practice, and a unit that later mixes the two still lands on the right side
-   * instead of being classified by its majority.
-   *
-   * The practice half is flattened. The course files it under four units purely
-   * because the course is one flat list and units are the only container it
-   * has — but "Unit 18: Practice — Counting and Frames" is not a stage anybody
-   * works through, and numbering them implies an order that does not exist.
-   * They are one set covering every technique, so they are shown as one.
+   * Practice sits with the unit it practises, where the course files one after
+   * each unit (Pre-K, Kindergarten and Grade 1 do). Where it covers several
+   * units at once it stays one group at the end: numbering "Practice — Counting
+   * and Frames" as a stage would claim an order that does not exist.
    */
-  const { teaching, practice } = useMemo(() => {
-    const teaching: CourseUnit[] = [];
-    const practice: ResolvedLesson[] = [];
+  const { path, practice } = useMemo(() => {
+    // Over the whole skill, so a grade with one unit in it loses the prefix too.
+    const prefix = sharedPrefix(
+      getCourseUnits(viewer).filter((unit) => unit.lessons.some((lesson) => lesson.skillId === skillId && !isPracticeLesson(lesson))).map((unit) => unitTitle(unit.title)),
+    );
+    const path: PathUnit[] = [];
+    const sets: { after: number; lessons: ResolvedLesson[] }[] = [];
     for (const unit of units) {
       const taught = unit.lessons.filter((lesson) => !isPracticeLesson(lesson));
-      if (taught.length) teaching.push({ ...unit, lessons: taught });
-      practice.push(...unit.lessons.filter(isPracticeLesson));
+      const rounds = unit.lessons.filter(isPracticeLesson);
+      if (taught.length) {
+        path.push({
+          id: unit.id, title: unitTitle(unit.title).slice(prefix.length),
+          // Some are only the lessons' names in a row, which are listed right under it.
+          description: unit.description?.includes(" · ") ? undefined : unit.description,
+          icons: [unit.icon, ...taught.map((lesson) => lesson.icon)], lessons: taught, practice: [],
+        });
+      }
+      if (rounds.length) sets.push({ after: path.length - 1, lessons: rounds });
     }
-    return { teaching, practice };
-  }, [units]);
+    if (sets.length === path.length && sets.every((set, i) => set.after === i)) {
+      sets.forEach((set, i) => { path[i].practice = set.lessons; });
+    }
+    return { path, practice: sets.flatMap((set) => set.lessons) };
+  }, [units, viewer, skillId]);
 
   /* "Where do I start?": offered to a child new to this skill, once. Read as a
      hook so Continue moves the moment a start is chosen. */
@@ -244,8 +222,6 @@ export const LearnPage: React.FC<LearnPageProps> = ({
   const done = lessons.filter((lesson) => starsFor(lesson) > 0).length;
   const finished = done === lessons.length;
   const practiceDone = practice.filter((lesson) => starsFor(lesson) > 0).length;
-  const premiumLessons = lessons.filter(isPremiumLesson);
-  const freeLessons = lessons.length - premiumLessons.length;
   const premiumIncluded = plan.has(PREMIUM_FEATURE);
 
   /*
@@ -266,7 +242,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
      *teaching* lesson — the fallback used to be the last lesson in the list,
      which is practice, so a learner who finished the path was handed practice
      by the one control on the page that is not asking them to choose. */
-  const taught = teaching.flatMap((unit) => unit.lessons);
+  const taught = path.flatMap((unit) => unit.lessons);
   /*
    * What the hero card counts: the teaching path, not the whole course entry.
    *
@@ -315,63 +291,41 @@ export const LearnPage: React.FC<LearnPageProps> = ({
   const resume =
     next ?? blockedBy ?? openPractice ?? taught[taught.length - 1] ?? lessons[lessons.length - 1];
   const category = skill.manifest.audience.category;
-  const art = skillArtFor(category);
-  /* A learner who has not added the skill has no "now" of their own, so the
-     panel previews the path from its first lesson. */
-  const outcomes = outcomeSummary(
-    taught,
-    (lesson) => starsFor(lesson) > 0,
-    registered ? next : taught[0],
-  );
-
   const start = (levelNumber: number) => {
     if (!registered) return;
     playSound("pop");
     onStartLesson(levelNumber);
   };
 
-  /*
-   * One unit as a headed path. Shared by both sections so the stones, the
-   * locking and the star badges cannot drift apart between them — the only
-   * difference is the wording above them.
-   */
-  const pathFor = (group: ResolvedLesson[], opts: { practice?: boolean } = {}) => {
-    /*
-     * The one stone that owes an explanation: the first locked lesson of this
-     * path. Every stone behind it is locked by the one in front, which the
-     * order already says — repeating "unlocks after…" under all thirty is a
-     * wall of text over a wall.
-     */
-    const firstLocked = registered
-      ? group.find((lesson) => !isUnlocked(lesson, completedLevels, viewer))
-      : undefined;
+  const lockedNow = (lesson: ResolvedLesson) => !registered || !isUnlocked(lesson, completedLevels, viewer);
 
-    const items: UISkillPathItem[] = group.map((lesson) => {
+  /** One unit's lessons, then its practice. */
+  const pathFor = (group: ResolvedLesson[], rounds: ResolvedLesson[]) => {
+    const all = [...group, ...rounds];
+    /* What opens the first closed lesson, when it is not simply the one above
+       it: a lesson in another unit or another skill, which the order on screen
+       does not say. Under every other closed lesson the order says it already. */
+    const firstLocked = registered ? all.findIndex(lockedNow) : -1;
+    const opens = firstLocked < 0 ? undefined : unlockedBy(all[firstLocked], completedLevels, viewer);
+    const items: UISkillPathItem[] = all.map((lesson, i) => {
       const stars = starsFor(lesson);
-      const locked = !registered || !isUnlocked(lesson, completedLevels, viewer);
+      const round = i >= group.length;
       /* Asked after the prerequisite lock, and drawn instead of it. A lesson a
          child has not earned yet is not something to sell them — "keep going"
-         is the honest answer, and it is the one the grey padlock gives. */
+         is the honest answer, and it is the one a closed lesson gives. */
       const premium = isPremiumLesson(lesson);
-      const subscriptionLocked = !locked && premium && !premiumIncluded;
-      /* Walked to something the learner can open today — for this path's first
-         stone that is often a lesson in another skill, which is exactly the
-         fact a padlock here was hiding. */
-      const opens =
-        lesson.ref === firstLocked?.ref
-          ? unlockedBy(lesson, completedLevels, viewer)
-          : undefined;
-
+      const reason = i === firstLocked && opens && opens.ref !== all[i - 1]?.ref ? t("learn.unlocksAfter", { lesson: opens.title }) : undefined;
       return {
         id: lesson.ref,
-        title: opts.practice ? practiceTitle(lesson.title) : lesson.title,
-        icon: lessonIcon(lesson.icon),
+        /* Under a unit's lessons "Practice" has to be said; in the group called Practice it has been. */
+        title: round && !group.length ? practiceTitle(lesson.title) : lesson.title,
+        mark: round ? <Repeat className="size-5" strokeWidth={2.5} aria-hidden="true" /> : undefined,
         stars,
         tier: premium ? "premium" : "free",
-        note: opens ? t("learn.unlocksAfter", { lesson: opens.title }) : undefined,
-        state: locked
+        note: reason ?? (round && group.length ? t("learn.practiceNote") : undefined),
+        state: lockedNow(lesson)
           ? "locked"
-          : subscriptionLocked
+          : premium && !premiumIncluded
             ? "premium"
             : lesson.ref === next?.ref
               ? "current"
@@ -380,65 +334,52 @@ export const LearnPage: React.FC<LearnPageProps> = ({
                 : "available",
       };
     });
-
     return (
       <UISkillPath
         items={items}
-        startLabel={done ? t("skillCard.continue") : t("learn.start")}
         onSelect={(ref) => {
-          const lesson = group.find((l) => l.ref === ref);
+          const lesson = all.find((l) => l.ref === ref);
           if (lesson) start(lesson.levelNumber);
         }}
       />
     );
   };
 
+  /* Practice of its own closes the list, as one more thing to open. */
+  const loose = path.some((unit) => unit.practice.length) ? [] : practice;
+  const entries: PathUnit[] = [
+    ...path,
+    ...(loose.length ? [{ id: PRACTICE, title: t("learn.practice"), description: t("learn.practiceBlurb"), icons: ["kit-repeat"], lessons: [], practice: loose }] : []),
+  ];
   /*
    * Which unit opens by itself: the one holding the lesson Continue goes to,
-   * else the first with anything left in it. A finished skill opens none — the
-   * whole path is a record by then, and the button above still has somewhere
-   * to go.
+   * else the first with anything left in it. A finished skill opens none on a
+   * phone: the whole path is a record by then.
    */
-  const defaultOpenUnit =
-    teaching.find((unit) => unit.lessons.some((lesson) => lesson.ref === next?.ref))?.id ??
-    teaching.find((unit) => unit.lessons.some((lesson) => starsFor(lesson) === 0))?.id;
-  const isOpen = (id: string, byDefault: boolean) => unitToggles[id] ?? byDefault;
-  const toggleUnit = (id: string, open: boolean) =>
-    setUnitToggles((toggles) => ({ ...toggles, [id]: !open }));
-  const practiceOpen = isOpen("practice", !next && Boolean(openPractice));
+  const holds = (unit: PathUnit, test: (lesson: ResolvedLesson) => boolean) => unit.lessons.some(test) || unit.practice.some(test);
+  const ownUnit =
+    entries.find((unit) => holds(unit, (lesson) => lesson.ref === next?.ref)) ??
+    entries.find((unit) => holds(unit, (lesson) => starsFor(lesson) === 0));
+  const openUnit = entries.find((unit) => unit.id === (pickedUnit === undefined ? ownUnit?.id : pickedUnit));
+  /* Beside the list there is always a unit to show. */
+  const shown = openUnit ?? ownUnit ?? entries[0];
 
-  const unitPath = (unit: CourseUnit, index: number) => {
-    const unitDone = unit.lessons.filter((lesson) => starsFor(lesson) > 0).length;
-    const open = isOpen(unit.id, unit.id === defaultOpenUnit);
-    /*
-     * Numbered within this skill, not the course.
-     *
-     * `unitNumber` is the unit's place in the whole course, which files every
-     * skill one after another — so Addition opened on "Unit 5" and Fractions
-     * on "Unit 91", numbers that only mean something to whoever wrote
-     * `course.json`. A learner on this page is counting this skill's units.
-     */
-    const number = index + 1;
-
+  const unitRow = (unit: PathUnit) => {
+    const counted = unit.lessons.length ? unit.lessons : unit.practice;
+    const open = unit.id === (wide ? shown.id : openUnit?.id);
     return (
       <UIUnitSection
         key={unit.id}
         id={unit.id}
-        marker={number}
-        eyebrow={t("learn.unit", { number })}
-        title={unitTitle(unit.title)}
-        /* Counted over this skill's lessons only — a unit may also hold lessons
-           from skills the learner has not registered, and those are not this
-           page's to report on. */
-        done={unitDone}
-        total={unit.lessons.length}
-        locked={unit.lessons.every(
-          (lesson) => !registered || !isUnlocked(lesson, completedLevels, viewer),
-        )}
+        picture={<UIUnitPicture unitId={unit.id} icons={unit.icons} />}
+        title={unit.title}
+        done={counted.filter((lesson) => starsFor(lesson) > 0).length}
+        total={counted.length}
         open={open}
-        onToggle={() => toggleUnit(unit.id, open)}
+        controls={wide ? LESSONS_PANEL : undefined}
+        onToggle={() => setPickedUnit(open && !wide ? null : unit.id)}
       >
-        {pathFor(unit.lessons)}
+        {wide ? undefined : pathFor(unit.lessons, unit.practice)}
       </UIUnitSection>
     );
   };
@@ -519,20 +460,15 @@ export const LearnPage: React.FC<LearnPageProps> = ({
         registering={registering}
         badges={
           <>
-            <UIBadge variant="primary">{art.label}</UIBadge>
-            {span && <UIBadge variant="neutral"><UIGradeBadge grades={span} /></UIBadge>}
-            <UIBadge variant="neutral">
-              {t("skillCard.agesBadge", { from: skill.manifest.audience.ages[0], to: skill.manifest.audience.ages[1] })}
-            </UIBadge>
+            {span && <><UIGradeBadge grades={span} /><span aria-hidden="true" className="hidden sm:inline">·</span></>}
+            <span>{t("skillCard.agesBadge", { from: skill.manifest.audience.ages[0], to: skill.manifest.audience.ages[1] })}</span>
             {server?.status === "draft" && <UIBadge variant="warning">{t("learn.draftPreview")}</UIBadge>}
           </>
         }
-        meta={t("learn.meta", { author: skill.manifest.author, version: skill.manifest.version, count: taught.length })}
         footnote={
           registered ? (
-            next ? (
-              tNodes("learn.upNext", { lesson: <span className="font-bold text-ink">{next.title}</span> })
-            ) : blockedBy ? (
+            /* With a next lesson the button names it, and nothing more needs saying. */
+            next ? undefined : blockedBy ? (
               /* The wall, and the way through it. Named rather than described:
                  "finish the prerequisites" is not something a seven-year-old
                  can act on, and the lesson that opens this one is. */
@@ -568,32 +504,33 @@ export const LearnPage: React.FC<LearnPageProps> = ({
                      lesson the child had already finished. */
                   !next && openPractice
                   ? t("learn.startPractice")
-                  : done
-                    ? t("skillCard.continue")
-                    : t("learn.startLearning")
+                  : t(done ? "learn.continueLesson" : "learn.startLesson", { lesson: resume.title })
         }
         onOpen={() => start(resume.levelNumber)}
         onRegister={() => void add()}
+        actions={
+          <>
+            {/* Racing friends is a way to play these lessons, not a lesson: beside the main button, never instead of it. */}
+            {onPlayTogether && registered && (
+              <UIButton variant="secondary" size="lg" className="min-h-14 w-full sm:w-auto" icon={<UIArtIcon id="kit-trophy" className="size-6" />} onClick={onPlayTogether}>
+                {t("race.playTogether")}
+              </UIButton>
+            )}
+            {offerPlacement && !blockedBy && (
+              <button
+                type="button"
+                onClick={() => setPlacing(true)}
+                className="min-h-11 w-full rounded-lg text-base font-bold text-indigo-700 underline underline-offset-4 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-400 dark:text-indigo-300 sm:w-auto"
+              >
+                {t("placement.notSure")}
+              </button>
+            )}
+          </>
+        }
       />
 
       {registrationError && <p className={themeSystem.flash("error")}>{registrationError}</p>}
 
-      {offerPlacement && !blockedBy && (
-        <button
-          type="button"
-          onClick={() => setPlacing(true)}
-          className={themeSystem.card("interactive", "flex min-h-11 w-full items-center gap-3 px-4 py-3 text-left")}
-        >
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-violet-50 dark:bg-violet-950/50">
-            <Compass aria-hidden="true" className="h-6 w-6 text-violet-700 dark:text-violet-300" />
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-base font-black text-ink">{t("placement.cardTitle")}</span>
-            <span className="text-sm text-muted">{t("placement.cardText")}</span>
-          </span>
-          <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0 text-muted" />
-        </button>
-      )}
       {placing && (
         <PlacementCheck
           skillId={skillId}
@@ -606,25 +543,6 @@ export const LearnPage: React.FC<LearnPageProps> = ({
         />
       )}
 
-      {/* Racing friends is a way to play these lessons, not a lesson: one
-          row under the card, never in the way of Continue. */}
-      {onPlayTogether && registered && (
-        <button
-          type="button"
-          onClick={onPlayTogether}
-          className={themeSystem.card("interactive", "flex min-h-11 w-full items-center gap-3 px-4 py-3 text-left")}
-        >
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-indigo-50 dark:bg-indigo-950/50">
-            <UIArtIcon id="kit-trophy" className="h-6 w-6" />
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-base font-black text-ink">{t("race.playTogether")}</span>
-            <span className="text-sm text-muted">{t("race.playTogetherText")}</span>
-          </span>
-          <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0 text-muted" />
-        </button>
-      )}
-
       {offlineMessage(offline) && (
         <p
           aria-live="polite"
@@ -634,111 +552,34 @@ export const LearnPage: React.FC<LearnPageProps> = ({
         </p>
       )}
 
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_280px] gap-5 items-start">
-        <section className={`${themeSystem.card("default")} p-5 sm:p-6`}>
-          <SectionIntro
-            icon={<UIArtIcon id="kit-flag" className="h-6 w-6" />}
-            tint="bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600"
-            title={t("learn.path")}
-            blurb={t("learn.pathBlurb")}
-          />
-
-          <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-slate-50/80 p-3 dark:bg-slate-950/40">
-            <UIBadge variant="success">{t("learn.free", { count: freeLessons })}</UIBadge>
-            {premiumLessons.length > 0 && (
-              <UIBadge variant="primary">{t("learn.premium", { count: premiumLessons.length })}</UIBadge>
-            )}
-            <span className="text-xs text-muted sm:ml-auto">
-              <span className="font-bold text-ink">{t("learn.plan", { plan: plan.planName })}</span>
-              {" · "}
-              {premiumLessons.length > 0
-                ? premiumIncluded
-                  ? t("learn.premiumIncluded")
-                  : t("learn.premiumUpgrade")
-                : t("learn.allAvailable")}
-            </span>
-          </div>
-
-          <div className="mt-4 space-y-3">{teaching.map(unitPath)}</div>
-
-          {practice.length > 0 && (
-            /* Its own heading behind a rule, inside the same card: practice is a
-               second way into this skill, not a second skill. The rule is what
-               stops the path reading as if it simply carries on. */
-            <div className="mt-8 pt-6 border-t border-line">
-              <SectionIntro
-                icon={<UIArtIcon id="kit-repeat" className="h-6 w-6" />}
-                tint="bg-violet-50 dark:bg-violet-950/50 text-violet-600"
-                title={t("learn.practice")}
-                blurb={t("learn.practiceBlurb")}
-              />
-
-              <UIUnitSection
-                className="mt-4"
-                id="practice"
-                marker={<Repeat />}
-                eyebrow={t("learn.practice")}
-                title={t("learn.allTechniques")}
-                done={practiceDone}
-                total={practice.length}
-                open={practiceOpen}
-                onToggle={() => toggleUnit("practice", practiceOpen)}
-              >
-                {pathFor(practice, { practice: true })}
-              </UIUnitSection>
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h2 className="text-2xl font-extrabold text-ink lg:text-3xl">{t("learn.path")}</h2>
+          {!premiumIncluded && lessons.some(isPremiumLesson)
+            ? <p className="text-base font-semibold text-body">{t("learn.premiumUpgrade")}</p>
+            : lessons.some(lockedNow) && <p className="text-base font-semibold text-body">{t("learn.pathBlurb")}</p>}
+        </div>
+        <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-5">
+          <div className="flex flex-col gap-2.5">{entries.map(unitRow)}</div>
+          {wide && (
+            <div id={LESSONS_PANEL} className="sticky top-4 space-y-4 rounded-4xl border-2 border-line bg-surface p-5">
+              <div className="flex items-center gap-4 px-2">
+                <UIUnitPicture unitId={shown.id} icons={shown.icons} className="size-20" />
+                <div className="min-w-0">
+                  <h3 className="text-2xl font-extrabold leading-tight text-ink">{shown.title}</h3>
+                  {shown.description && <p className="mt-1 text-base font-semibold text-body">{shown.description}</p>}
+                </div>
+              </div>
+              {pathFor(shown.lessons, shown.practice)}
             </div>
           )}
-        </section>
+        </div>
+      </section>
 
-        <aside className={`${themeSystem.card("default")} p-5`}>
-          <h2 className="font-mono font-black text-sm text-ink">{t("learn.whatYoullLearn")}</h2>
-          <p className="mt-2 text-sm text-muted leading-relaxed">{skill.manifest.description}</p>
-
-          {outcomes.allLearned ? (
-            <p className="mt-4 flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2.5 text-sm font-bold text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
-              {t("learn.allLearned", { count: outcomes.total })}
-            </p>
-          ) : (
-            <div className="mt-4 space-y-4">
-              {outcomes.now && (
-                <OutcomeGroup label={outcomes.starting ? t("learn.startWith") : t("learn.learningNow")}>
-                  <p className="flex items-start gap-2 rounded-xl bg-indigo-50 px-3 py-2.5 text-sm font-bold leading-snug text-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-200">
-                    <CircleDot className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
-                    {outcomes.now.concept}
-                  </p>
-                </OutcomeGroup>
-              )}
-
-              {outcomes.learned.length > 0 && (
-                <OutcomeGroup label={t("learn.learnedOf", { done: outcomes.learnedCount, total: outcomes.total })}>
-                  <ul className="space-y-2">
-                    {outcomes.learned.map((lesson) => (
-                      <li key={lesson.ref} className="flex items-start gap-2 text-xs text-muted">
-                        <CheckCircle2 className="mt-px h-4 w-4 shrink-0 text-emerald-500" />
-                        <span>{lesson.concept}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </OutcomeGroup>
-              )}
-
-              {outcomes.comingUp.length > 0 && (
-                <OutcomeGroup label={t("learn.comingUp")}>
-                  <ul className="space-y-2">
-                    {outcomes.comingUp.map((lesson) => (
-                      <li key={lesson.ref} className="flex items-start gap-2 text-xs text-muted">
-                        <Circle className="mt-px h-4 w-4 shrink-0 text-slate-300 dark:text-slate-600" />
-                        <span>{lesson.concept}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </OutcomeGroup>
-              )}
-            </div>
-          )}
-        </aside>
-      </div>
+      <section className="border-t-2 border-line pt-5">
+        <h2 className="text-lg font-extrabold text-ink">{t("learn.forParents")}</h2>
+        <p className="mt-1 max-w-[68ch] text-base leading-relaxed text-body">{skill.manifest.description}</p>
+      </section>
     </div>
   );
 };

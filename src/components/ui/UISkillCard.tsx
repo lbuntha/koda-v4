@@ -11,7 +11,7 @@ import { useT } from "../../lib/i18n";
  *
  *   sm  a row in a list of subjects — art, name, progress, chevron
  *   md  a poster in a grid — 16:9 art above name, tagline, progress, action
- *   lg  a banner introducing one skill — art beside everything, big action
+ *   lg  the top of one skill's page — the whole picture beside its name and one big action
  *
  * The same three words the button scale uses, and for the same reason: a skill
  * appears on four surfaces in this app and each one had built its own. Home had
@@ -38,14 +38,12 @@ export interface UISkillCardProps {
   status?: "draft" | "published";
   registered?: boolean;
   registering?: boolean;
-  /** `lg`: the small line above the title, e.g. "Continue learning". */
-  eyebrow?: string;
-  /** `lg`: extra badges beside the category — an age band, a draft marker. */
+  /** `lg`: the line above the title: whose grade it is, the ages, a draft marker. */
   badges?: React.ReactNode;
-  /** `lg`: a mono line under the tagline — author, version, counts. */
-  meta?: React.ReactNode;
-  /** `lg`: a line under the progress bar, e.g. "Up next: Dice Dots". */
+  /** `lg`: a line above the button, for a path that is finished or not open yet. */
   footnote?: React.ReactNode;
+  /** `lg`: quieter ways in, after the main button. */
+  actions?: React.ReactNode;
   /** `sm`: how many lessons are open to this learner right now. */
   readyCount?: number;
   /** Overrides the label the card would pick from its own progress. */
@@ -79,10 +77,9 @@ export const UISkillCard: React.FC<UISkillCardProps> = ({
   status = "published",
   registered = true,
   registering = false,
-  eyebrow,
   badges,
-  meta,
   footnote,
+  actions,
   readyCount = 0,
   actionLabel,
   onOpen,
@@ -177,69 +174,47 @@ export const UISkillCard: React.FC<UISkillCardProps> = ({
   }
 
   /*
-   * A banner: a violet gradient across the whole card with the words in white
-   * and the artwork filling the right half, fading into the colour —
-   * the same calm colour for every subject, so the banner reads as Koda rather
-   * than as whichever skill happens to be in it.
+   * The top of a skill's page: the whole picture, the name, and one button that
+   * says what it opens. Nothing is laid over the picture, and progress appears
+   * only once there is some — an empty bar told a new child nothing.
    */
   if (size === "lg") {
     return (
       <section
-        className={`relative isolate grid overflow-hidden rounded-3xl ${themeSystem.heroGradient} text-white md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] ${className}`}
+        className={`grid overflow-hidden rounded-4xl border-2 border-line bg-surface md:min-h-88 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] ${className}`}
         aria-label={title}
       >
-        {/* The artwork runs to the card's edges and fades into the violet, as the
-            Library's "pick up where you left off" card does; on a phone it is a
-            band across the top fading downwards. */}
-        {hasArtwork ? (
-          <span aria-hidden="true" className="relative order-first block aspect-[16/9] [mask-image:linear-gradient(to_bottom,black_60%,transparent)] md:order-last md:aspect-auto md:min-h-64 md:[mask-image:linear-gradient(to_right,transparent,black_35%)]">
+        <span aria-hidden="true" className={`relative order-first block md:order-last ${hasArtwork ? "aspect-[2/1] md:aspect-auto" : "h-36 md:h-auto"}`}>
+          <span className="absolute inset-0">
             <UISkillThumbnail thumbnail={thumbnail} fallbackIconName={fallbackIconName} category={category} size="lg" fill cover />
           </span>
-        ) : (
-          /* A glyph floats whole on the colour; stretched across half a banner it is one symbol saying very little. */
-          <span aria-hidden="true" className="order-first flex h-32 items-center justify-center pt-5 md:order-last md:h-auto md:min-h-64 md:pt-0">
-            <span className="block h-24 w-24 overflow-hidden rounded-3xl shadow-lg ring-4 ring-white/50 md:h-32 md:w-32">
-              <UISkillThumbnail thumbnail={thumbnail} fallbackIconName={fallbackIconName} category={category} size="lg" fill />
-            </span>
-          </span>
-        )}
-        <div className="relative z-10 flex min-w-0 flex-col justify-center gap-3 p-5 pt-1 sm:p-6 sm:pt-1 md:p-8">
-          {eyebrow && <span className="text-xs font-extrabold uppercase tracking-widest text-white/90">{eyebrow}</span>}
-          {(subjectName || badges) && (
-            <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-              {subjectName && <span className="rounded-full bg-white/25 px-2.5 py-0.5 text-xs font-bold text-white">{subjectName}</span>}
-              {badges}
-            </div>
-          )}
-          <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">{title}</h2>
-          {tagline && <p className="line-clamp-2 max-w-lg text-base font-medium text-white sm:text-lg">{tagline}</p>}
-          {meta && <p className="font-mono text-xs font-bold text-white/90">{meta}</p>}
-          <div className="flex max-w-sm flex-col gap-1.5">
+        </span>
+        <div className="flex min-w-0 flex-col justify-center gap-3 p-5 sm:p-8 lg:p-10">
+          {badges && <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-base font-bold text-body">{badges}</div>}
+          <h1 className="text-4xl font-extrabold leading-[1.05] tracking-tight text-ink lg:text-5xl">{title}</h1>
+          {tagline && <p className="line-clamp-2 text-lg font-semibold text-body lg:text-xl">{tagline}</p>}
+          {completedLessons > 0 && (
             <UIProgressBar
-              onColor
+              className="w-full max-w-md"
               size="lg"
               value={percent}
               max={100}
               label={t("skillCard.progress", { title })}
-              caption={
-                completedLessons
-                  ? t("skillCard.lessonsComplete", { done: completedLessons, total: lessonCount })
-                  : t("skillCard.readyToBegin")
-              }
+              caption={t("skillCard.lessonsComplete", { done: completedLessons, total: lessonCount })}
             />
-            {footnote && <span className="text-xs text-white/90">{footnote}</span>}
-          </div>
-          <div className="mt-1">
-            {/* White on the violet, medium, and the full width of a phone — as the Library's and Trace's banners. */}
+          )}
+          {footnote && <p className="text-base font-semibold text-body">{footnote}</p>}
+          <div className="mt-1 flex flex-wrap items-center gap-3">
             <UIButton
-              variant="light"
-              className="w-full sm:w-auto"
+              size="lg"
+              className="h-auto min-h-14 w-full whitespace-normal text-left sm:w-auto"
               icon={<Play className="fill-current" aria-hidden="true" />}
               onClick={act}
               disabled={registering}
             >
               {registering ? t("skillCard.adding") : label}
             </UIButton>
+            {actions}
           </div>
         </div>
       </section>

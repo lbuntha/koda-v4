@@ -9,12 +9,17 @@ import { useSyncExternalStore } from "react";
  */
 export const RAIL_QUERY = "(min-width: 45rem)";
 
-const subscribe = (onChange: () => void): (() => void) => {
+/** `lg:`, Tailwind's own: room for two columns beside the rail. */
+const WIDE_QUERY = "(min-width: 64rem)";
+
+const subscribeTo = (query: string) => (onChange: () => void): (() => void) => {
   if (typeof window === "undefined" || !window.matchMedia) return () => {};
-  const list = window.matchMedia(RAIL_QUERY);
+  const list = window.matchMedia(query);
   list.addEventListener("change", onChange);
   return () => list.removeEventListener("change", onChange);
 };
+const subscribe = subscribeTo(RAIL_QUERY);
+const subscribeWide = subscribeTo(WIDE_QUERY);
 
 // Read straight from `matchMedia`, so the *first* render already knows the
 // width. An effect-based hook would render the phone layout for a frame on a
@@ -35,3 +40,9 @@ const isCompactNow = (): boolean =>
  */
 export const useIsCompact = (): boolean =>
   useSyncExternalStore(subscribe, isCompactNow, () => false);
+
+const isWideNow = (): boolean =>
+  typeof window !== "undefined" && Boolean(window.matchMedia) && window.matchMedia(WIDE_QUERY).matches;
+
+/** Whether there is room for two columns (`lg:`), for a page whose parts move rather than restyle. */
+export const useIsWide = (): boolean => useSyncExternalStore(subscribeWide, isWideNow, () => false);

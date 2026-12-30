@@ -782,7 +782,6 @@
     "done": "រួចរាល់",
     "draft": "សេចក្ដីព្រាង",
     "ready": "ត្រៀម {count}",
-    "readyToBegin": "រួចរាល់ដើម្បីចាប់ផ្ដើម",
     "lessonsComplete": "បានបញ្ចប់ {done} នៃ {total} មេរៀន",
     "xOfY": "{done} នៃ {total}",
     "lessons": "{count} មេរៀន",
@@ -795,8 +794,6 @@
     "allSkills": "ជំនាញទាំងអស់",
     "printWorksheet": "បោះពុម្ពសន្លឹកលំហាត់",
     "draftPreview": "មើលសេចក្ដីព្រាង",
-    "meta": "ដោយ {author} · v{version} · {count} មេរៀន",
-    "upNext": "បន្ទាប់៖ {lesson}",
     "lockedUntil": "ជាប់សោរហូតដល់ {lesson} បានបញ្ចប់។",
     "lockedUntilOther": "ចាក់សោរហូតដល់ {lesson} ចប់ (ក្នុងជំនាញផ្សេង)។",
     "completePracticeOpen": "មេរៀនចប់ទាំងអស់ហើយ! អាចហាត់ខាងក្រោមបានគ្រប់ពេល។",
@@ -805,38 +802,24 @@
     "registerFailed": "មិនអាចបន្ថែមជំនាញនេះបានទេ។ សាកម្ដងទៀត។",
     "reviewLesson": "រំលឹកមេរៀន",
     "first": "ជាមុនសិន៖ {lesson}",
-    "start": "ចាប់ផ្ដើម",
     "startPractice": "ចាប់ផ្ដើមហាត់",
-    "startLearning": "ចាប់ផ្ដើមរៀន",
     "path": "ផ្លូវរៀន",
-    "pathBlurb": "បញ្ចប់មេរៀន ដើម្បីបើកមេរៀនថ្មី។",
-    "free": "ឥតគិតថ្លៃ {count}",
-    "premium": "ពិសេស {count}",
-    "plan": "គម្រោង {plan}",
-    "premiumIncluded": "រួមបញ្ចូលមេរៀនពិសេស",
+    "pathBlurb": "បញ្ចប់មេរៀនមួយ ដើម្បីបើកមេរៀនបន្ទាប់។",
     "premiumUpgrade": "មេរៀនពិសេសត្រូវការដំឡើងគម្រោង",
-    "allAvailable": "មេរៀនទាំងអស់អាចប្រើបាន",
     "practice": "ហាត់",
     "practiceBlurb": "គ្មានជំនួយ។ លេងជុំណាក៏បាន តាមលំដាប់ណាក៏បាន។",
-    "allTechniques": "បច្ចេកទេសទាំងអស់",
-    "unit": "ជំពូកទី {number}",
     "chooseGrade": "ជ្រើសថ្នាក់",
     "unlocksAfter": "ដោះសោក្រោយ {lesson}",
-    "whatYoullLearn": "អ្វីដែលអ្នកនឹងរៀន",
-    "allLearned": "បានរៀនទាំង {count}",
-    "startWith": "ចាប់ផ្ដើមជាមួយ",
-    "learningNow": "កំពុងរៀន",
-    "learnedOf": "បានរៀន · {done} នៃ {total}",
-    "comingUp": "នឹងមកដល់"
+    "startLesson": "ចាប់ផ្ដើម៖ {lesson}",
+    "continueLesson": "បន្ត៖ {lesson}",
+    "practiceNote": "ធ្វើដោយខ្លួនឯង គ្មានជំនួយ",
+    "forParents": "សម្រាប់មាតាបិតា"
   },
   "path": {
     "label": "ផ្លូវមេរៀន",
-    "free": "ឥតគិតថ្លៃ",
     "premium": "ពិសេស",
     "locked": "ជាប់សោ",
-    "lockedNote": "ជាប់សោ៖ {note}",
-    "subscriptionRequired": "ត្រូវការការជាវ",
-    "onPlan": "ក្នុងគម្រោង"
+    "subscriptionRequired": "ត្រូវការការជាវ"
   },
   "offline": {
     "preparing": "កំពុងរក្សាទុកសម្រាប់ប្រើក្រៅបណ្ដាញ… {done} នៃ {total}",
@@ -8828,8 +8811,6 @@
     }
   },
   "placement": {
-    "cardTitle": "ទើបមកថ្មី? ស្វែងរកកន្លែងចាប់ផ្ដើម",
-    "cardText": "សំណួរខ្លីៗពីរបី រួច Koda ជ្រើសមេរៀនដំបូងឱ្យ។",
     "title": "ស្វែងរកកន្លែងចាប់ផ្ដើម",
     "progress": "ផ្នែកទី {n} នៃ {total}",
     "close": "បិទ",
@@ -8840,7 +8821,8 @@
     "resultEyebrow": "កន្លែងចាប់ផ្ដើមរបស់អ្នក",
     "resultFirst": "នេះជាកន្លែងល្អបំផុតដើម្បីចាប់ផ្ដើម។",
     "resultLater": "អ្នកចេះមេរៀនមុននេះហើយ។ មេរៀនទាំងនោះនៅតែបើក បើចង់រៀន។",
-    "startHere": "ចាប់ផ្ដើមនៅទីនេះ"
+    "startHere": "ចាប់ផ្ដើមនៅទីនេះ",
+    "notSure": "មិនប្រាកដ? រកកន្លែងចាប់ផ្ដើម"
   },
   "music": {
     "title": "ចម្រៀងពេលរៀន",

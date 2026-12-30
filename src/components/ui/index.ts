@@ -27,6 +27,7 @@ export * from "./UISidebar";
 export * from "./UISkillPath";
 export * from "./UISkillThumbnail";
 export * from "./UIQrCode";
+export * from "./UIUnitPicture";
 export * from "./UIUnitSection";
 export * from "./UISkillCard";
 export * from "./UISubjectLessonCard";

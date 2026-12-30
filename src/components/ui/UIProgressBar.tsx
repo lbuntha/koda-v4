@@ -48,7 +48,7 @@ export const UIProgressBar: React.FC<UIProgressBarProps> = ({
 
   const bar = (
     <span
-      className={`block w-full overflow-hidden rounded-full ${HEIGHT[size]} ${onColor ? "bg-white/30" : "bg-surface-muted"}`}
+      className={`block w-full overflow-hidden rounded-full ${HEIGHT[size]} ${onColor ? "bg-white/30" : "bg-indigo-100 dark:bg-slate-700"}`}
       {...(label
         ? { role: "progressbar", "aria-label": label, "aria-valuenow": shown, "aria-valuemin": 0, "aria-valuemax": max }
         : { "aria-hidden": true })}

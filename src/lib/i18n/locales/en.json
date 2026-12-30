@@ -807,7 +807,6 @@
     "done": "Done",
     "draft": "Draft",
     "ready": "{count} ready",
-    "readyToBegin": "Ready to start",
     "lessonsComplete": "{done} of {total} lessons complete",
     "xOfY": "{done} of {total}",
     "lessons": {
@@ -823,11 +822,6 @@
     "allSkills": "All skills",
     "printWorksheet": "Print worksheet",
     "draftPreview": "Draft preview",
-    "meta": {
-      "one": "by {author} · v{version} · {count} lesson",
-      "other": "by {author} · v{version} · {count} lessons"
-    },
-    "upNext": "Up next: {lesson}",
     "lockedUntil": "Locked until {lesson} is done.",
     "lockedUntilOther": "Locked until {lesson} is done (in another skill).",
     "completePracticeOpen": "All lessons done! Practice is open below anytime.",
@@ -836,38 +830,24 @@
     "registerFailed": "Couldn't add this skill. Try again.",
     "reviewLesson": "Review a lesson",
     "first": "First: {lesson}",
-    "start": "Start",
     "startPractice": "Start practice",
-    "startLearning": "Start learning",
     "path": "Learning path",
-    "pathBlurb": "Finish lessons to unlock new ones.",
-    "free": "{count} Free",
-    "premium": "{count} Premium",
-    "plan": "{plan} plan",
-    "premiumIncluded": "Premium lessons included",
+    "pathBlurb": "Finish a lesson to open the next one.",
     "premiumUpgrade": "Premium lessons need an upgrade",
-    "allAvailable": "All lessons available",
     "practice": "Practice",
     "practiceBlurb": "No hints. Play any round, in any order.",
-    "allTechniques": "All techniques",
-    "unit": "Unit {number}",
     "chooseGrade": "Choose a grade",
     "unlocksAfter": "Unlocks after {lesson}",
-    "whatYoullLearn": "What you’ll learn",
-    "allLearned": "All {count} learned",
-    "startWith": "Start with",
-    "learningNow": "Learning now",
-    "learnedOf": "Learned · {done} of {total}",
-    "comingUp": "Coming up"
+    "startLesson": "Start: {lesson}",
+    "continueLesson": "Continue: {lesson}",
+    "practiceNote": "By yourself, without help",
+    "forParents": "For parents"
   },
   "path": {
     "label": "Lesson path",
-    "free": "Free",
     "premium": "Premium",
     "locked": "locked",
-    "lockedNote": "locked: {note}",
-    "subscriptionRequired": "subscription required",
-    "onPlan": "on the plan"
+    "subscriptionRequired": "subscription required"
   },
   "offline": {
     "preparing": "Saving for offline… {done} of {total}",
@@ -9109,8 +9089,6 @@
     }
   },
   "placement": {
-    "cardTitle": "New here? Find your start",
-    "cardText": "A few quick questions, then Koda picks your first lesson.",
     "title": "Find your start",
     "progress": "Part {n} of {total}",
     "close": "Close",
@@ -9121,7 +9099,8 @@
     "resultEyebrow": "Your start",
     "resultFirst": "This is the best place to begin.",
     "resultLater": "You already know the lessons before this one. They stay open if you want them.",
-    "startHere": "Start here"
+    "startHere": "Start here",
+    "notSure": "Not sure? Find your start"
   },
   "music": {
     "title": "Learning music",

@@ -1,99 +1,62 @@
 import React from "react";
-import { Check, ChevronDown, Lock } from "lucide-react";
-import { themeSystem } from "../../lib/themeSystem";
+import { Check } from "lucide-react";
+import { useT } from "../../lib/i18n";
 import { UIProgressBar } from "./UIProgressBar";
 
 export interface UIUnitSectionProps {
   /** Unique on the page — names the panel the header controls. */
   id: string;
-  /** What sits in the tile: the unit's number, or an icon for a set like practice. */
-  marker: React.ReactNode;
-  /** The small line above the title, e.g. "Unit 1". */
-  eyebrow: string;
+  /** What the unit is about, as a picture (`UIUnitPicture`). */
+  picture: React.ReactNode;
   title: string;
   done: number;
   total: number;
-  /** Nothing in the unit can be opened yet. */
-  locked?: boolean;
   open: boolean;
   onToggle(): void;
-  children: React.ReactNode;
-  className?: string;
+  /** The unit's lessons, folded away under its name. Left out where they show beside the list instead. */
+  children?: React.ReactNode;
+  /** The panel elsewhere on the page that this unit fills, when it has no lessons of its own to unfold. */
+  controls?: string;
 }
 
 /**
- * One unit of a learning path: a card whose header folds its lessons away.
+ * One unit of a learning path: its picture, its name and how far along it is.
  *
- * Folding is what lets a path of thirteen units fit on a phone. The page opens
- * the unit a learner is in and leaves the rest as one line each — name, a bar
- * and a count — so finished work and work far ahead are still one tap away but
- * no longer stand between a child and the lesson they came for.
- *
- * The theme's card and indigo, rather than a solid bar in a colour per unit.
- * Those fills cycled through orange and fuchsia, which no other surface in the
- * app wears, and a unit's colour never meant anything a child could use.
+ * On a phone it unfolds in place, so eighteen units fit and a finished one is a
+ * line. With room to spare the lessons sit beside the list and this is the
+ * button that picks them; the page decides which by giving it children or not.
  */
-export const UIUnitSection: React.FC<UIUnitSectionProps> = ({
-  id,
-  marker,
-  eyebrow,
-  title,
-  done,
-  total,
-  locked = false,
-  open,
-  onToggle,
-  children,
-  className = "",
-}) => {
+export const UIUnitSection: React.FC<UIUnitSectionProps> = ({ id, picture, title, done, total, open, onToggle, children, controls }) => {
+  const { t } = useT();
   const complete = total > 0 && done >= total;
-  const panelId = `${id}-lessons`;
-
+  const panelId = controls ?? `${id}-lessons`;
   return (
-    <section className={`${themeSystem.card("default")} overflow-hidden ${className}`}>
+    <section
+      className={`overflow-hidden rounded-3xl border-2 transition-colors ${
+        open ? "border-indigo-600 dark:border-indigo-400" : "border-line"
+      } ${open && controls ? "bg-indigo-50 dark:bg-indigo-950/60" : "bg-surface"}`}
+    >
       <button
         type="button"
         onClick={onToggle}
-        aria-expanded={open}
+        aria-expanded={controls ? undefined : open}
+        aria-pressed={controls ? open : undefined}
         aria-controls={panelId}
-        className="flex w-full items-center gap-3 p-3 sm:p-4 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
+        className="flex w-full items-center gap-3.5 p-3.5 text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-indigo-400"
       >
-        <span
-          className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl font-mono text-sm font-black [&>svg]:h-5 [&>svg]:w-5 ${
-            complete
-              ? "bg-indigo-600 text-white"
-              : locked
-                ? "bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500"
-                : "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
-          }`}
-        >
-          {complete ? <Check strokeWidth={3} /> : locked ? <Lock /> : marker}
-        </span>
-
-        <span className="min-w-0 flex-1">
-          <span className="block font-mono text-[10px] font-black uppercase tracking-widest text-muted">
-            {eyebrow}
+        {picture}
+        <span className="flex min-w-0 flex-1 flex-col gap-2">
+          <span className="flex items-baseline justify-between gap-3">
+            <span className="line-clamp-2 text-base font-extrabold leading-snug text-ink">{title}</span>
+            <span className="flex shrink-0 items-center gap-1 text-sm font-bold tabular-nums text-muted">
+              {complete && <Check className="size-4 text-emerald-700 dark:text-emerald-400" strokeWidth={3.5} aria-hidden="true" />}
+              {t("skillCard.xOfY", { done, total })}
+            </span>
           </span>
-          <span className="mt-0.5 block text-base font-black leading-tight text-ink line-clamp-2">
-            {title}
-          </span>
-          <UIProgressBar value={done} max={total} size="sm" className="mt-2 max-w-xs" />
+          <UIProgressBar value={done} max={total} />
         </span>
-
-        <span className="shrink-0 font-mono text-xs font-black tabular-nums text-muted">
-          {done}/{total}
-          <span className="sr-only"> done</span>
-        </span>
-        <ChevronDown
-          className={`h-4 w-4 shrink-0 text-muted transition-transform ${open ? "rotate-180" : ""}`}
-        />
       </button>
-
-      {open && (
-        <div id={panelId} className="border-t border-line p-2 sm:px-3">
-          {children}
-        </div>
-      )}
+      {children && open && <div id={panelId} className="px-1.5 pb-2.5">{children}</div>}
     </section>
   );
 };
