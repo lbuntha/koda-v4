@@ -87,7 +87,7 @@ export interface PlanLessonLabel {
 }
 
 /** The picture for a step that is not a lesson. */
-const KIND_ART: Partial<Record<PlanStepKind, SvgAssetId>> = {
+export const KIND_ART: Partial<Record<PlanStepKind, SvgAssetId>> = {
   read: "subject-reading",
   write: "subject-writing",
   color: "kit-palette",

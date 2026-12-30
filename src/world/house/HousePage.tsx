@@ -69,6 +69,7 @@ import { LessonBoard } from "./LessonBoard";
 import type { HouseSign } from "./houseSign";
 import { buildHouse, type HouseHandle, type HouseView } from "./houseScene";
 import { roomPaint, spotKey, useBuilt, useHouseStyle } from "./houseState";
+import { usePlanScreen } from "./usePlanScreen";
 import { HOUSE_LOOK_IDS, PAINTS, PAINT_IDS, type PaintId } from "./looks";
 import { houseRank, roomById } from "./rooms";
 
@@ -120,11 +121,14 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
   const phase = useDayPhase(useCityTime().rules);
   const roomName = (id: HouseRoomId) => t(`world.house.room.${id}`);
   const lessons = useLessonCounts(completedLevels);
-  /** The child folded the lesson board away: a small plate with the number stands there. */
+  /** The child folded the screen away: a small plate with the number stands there. */
   const [boardFolded, foldBoard] = useFolded("lesson-board");
   const total = HOUSE_ROOM_IDS.length;
 
+  const lessonWords = lessons.total ? `${num(lessons.total)} ${t("world.house.sign.lessons", { count: lessons.total })}` : undefined;
+  const planScreen = usePlanScreen(learner, lessonWords);
   const sign = useMemo<HouseSign>(() => {
+    if (planScreen) return { lines: ["", "", ""], plan: planScreen, ...(boardFolded ? { folded: planScreen.count } : {}) };
     if (!lessons.total) return { lines: [t("world.house.title"), `${num(built.length)}/${num(total)}`, t("world.house.sign.rooms")] };
     const words = t("world.house.sign.lessons", { count: lessons.total });
     return {
@@ -133,7 +137,7 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
       ...(boardFolded ? { folded: num(lessons.total) } : {}),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lessons, built, boardFolded, language]);
+  }, [planScreen, lessons, built, boardFolded, language]);
   const view = useMemo<HouseView>(() => ({ built, style, have: furniture, sign }), [built, style, furniture, sign]);
 
   const house = useRef<HouseHandle | null>(null);
@@ -282,8 +286,9 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
     setPick(next);
     toMode("build");
   };
-  /** Folded: it opens again. Before the first lesson it has no list, only rooms to build. */
+  /** Folded: it opens again. A plan to do comes first; with it done, the lessons so far; before the first lesson, rooms to build. */
   const tapBoard = () => {
+    if (planScreen) return boardFolded ? foldBoard(false) : setPanel(planScreen.finished && lessons.total ? "lessons" : "plan");
     if (!lessons.total) return startBuild();
     if (boardFolded) return foldBoard(false);
     setPanel("lessons");
@@ -648,7 +653,12 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
                 : shownPanel.mounted === "online" ? online && <OnlineFriends view={{ ...online, friends: online.friends.filter((f) => !f.away) }} onVisit={onVisit} />
                 : shownPanel.mounted === "lessons" ? (
                   <LessonBoard {...lessons} onBuild={() => { setPanel(null); startBuild(); }} onHide={() => { setPanel(null); foldBoard(true); }} />
-                ) : <PlanPanel onStep={(step) => onPlanStep?.(step)} onOpenHome={() => onOpenPlan?.()} onClose={() => setPanel(null)} />}
+                ) : (
+                  <div className="space-y-3">
+                    <PlanPanel onStep={(step) => onPlanStep?.(step)} onOpenHome={() => onOpenPlan?.()} onClose={() => setPanel(null)} />
+                    {lessonWords && <GlassButton wide icon={<Sparkles />} onClick={() => setPanel("lessons")}>{t("world.house.sign.title")} · {num(lessons.total)}</GlassButton>}
+                  </div>
+                )}
             </GlassPanel>
           )}
           {slow.shown.mounted && !pauseSuggestions && (

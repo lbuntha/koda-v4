@@ -28,3 +28,15 @@ it("with only words there is nothing to hide, and the same board is not drawn tw
   sign.show({ lines: [...lines] }, 1);
   expect(sign.root.children[0]).toBe(drawn);
 });
+
+it("shows today's plan first, can be folded, and lets go of what moved", () => {
+  const motions = createMotions(true);
+  const sign = createHouseSign(createRoomKit(three, new three.Group(), true, motions));
+  const plan = { key: "a|1", title: "Today's plan", steps: [true, false], next: 1, count: "1/2" };
+  sign.show({ lines, lessons, plan }, 2);
+  expect([...sign.targets.keys()]).toEqual(["sign", "sign:hide"]);
+  sign.show({ lines, plan, folded: "1/2" }, 2);
+  expect([...sign.targets.keys()]).toEqual(["sign"]);
+  sign.dispose();
+  expect(motions.size).toBe(0);
+});

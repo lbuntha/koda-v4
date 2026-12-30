@@ -5,6 +5,7 @@ const image = (src: string) => new Promise<HTMLImageElement | null>((done) => {
   const img = new Image();
   img.onload = () => done(img);
   img.onerror = () => done(null);
+  if (src.startsWith("http")) img.crossOrigin = "anonymous";
   img.src = src;
 });
 
@@ -20,6 +21,8 @@ function standAlone(markup: string): string {
 
 /** A book's cover picture for the 3D shelves, or null when it cannot be had now (offline). */
 export async function coverImage(picture: string): Promise<HTMLImageElement | null> {
+  /* A picture file (a skill's cover) is an image already. */
+  if (/^(\/|https?:|data:)/.test(picture)) return image(picture);
   const src = isPhoto(picture) ? await photoUrl(picture) : standAlone(pictureMarkup(picture));
   return src ? image(src) : null;
 }
