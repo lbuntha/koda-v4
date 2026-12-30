@@ -24,7 +24,7 @@ export const MEASURING: Unit = {
     return { ask: { key: more ? "ask.with-string" : "ask.shorter" }, art: { is: "string", string, ribbons }, reply: inPlace(letters, more ? longer : 1 - longer) };
   },
   "count-blocks": ({ pick, by }) => {
-    const length = by(pick(3, 5), pick(5, 7), pick(7, 9));
+    const length = by(pick(3, 5), pick(4, 7), pick(5, 10));
     return { art: { is: "units", length }, reply: type(length) };
   },
   "fair-blocks": ({ pick, by }) => {

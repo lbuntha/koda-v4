@@ -144,7 +144,8 @@
     "find-mistake": "Which number is wrong?",
     "test-claim": "Is it true?",
     "plan-stall": "Which two things can you buy with this money?",
-    "graph-fix": "One row is empty and one is wrong. Fix both."
+    "graph-fix": "One row is empty and one is wrong. Fix both.",
+    "fix-pattern": "Oops! One of mine is wrong. Tap it, then fix it."
   },
   "teach": {
     "fill": "Nine are in. One more makes ten.",
@@ -404,7 +405,8 @@
     "test-claim": "Test it before you believe it.",
     "useful-fact": "Use only what helps.",
     "missing-clue": "Find out what is missing first.",
-    "plan-stall": "Plan, add, then buy."
+    "plan-stall": "Plan, add, then buy.",
+    "fix-pattern": "Thank you! You fixed my pattern."
   },
   "tip": {
     "gaps": "Look for the empty places.",
@@ -540,7 +542,8 @@
     "test-claim": "Do not guess. Work out the sum and compare.",
     "useful-fact": "It may be true, but does it help us answer?",
     "missing-clue": "Could you find the answer if you knew this?",
-    "plan-stall": "That costs too much. Add the prices again."
+    "plan-stall": "That costs too much. Add the prices again.",
+    "fix-pattern": "My first part is right. Check the others against it."
   },
   "paper": {
     "fill": "How many more?",
@@ -561,7 +564,8 @@
     "pay": "Write the amounts you use.",
     "clock": "Draw the hands.",
     "graph": "Draw one mark for each.",
-    "pattern": "Write the letters that come next."
+    "pattern": "Write the letters that come next.",
+    "fix": "Cross out the wrong one. Write the letter that belongs there."
   },
   "help": "Help",
   "how": {
@@ -692,7 +696,8 @@
     "test-claim": "Work out the sum first. Then read the sign.",
     "useful-fact": "What do we want to know? Which line tells about it?",
     "missing-clue": "What do we know? What is still missing?",
-    "plan-stall": "Add the two prices. Is it more than your money?"
+    "plan-stall": "Add the two prices. Is it more than your money?",
+    "fix-pattern": "Say each part aloud. Which picture does not fit?"
   },
   "tensPlace": "tens place",
   "onesPlace": "ones place",

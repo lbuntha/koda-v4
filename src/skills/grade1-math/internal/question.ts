@@ -75,7 +75,9 @@ export type Reply =
   | { type: "clock"; begin: number; want: number }
   | { type: "graph"; names: string[]; begin: number[]; want: number[] }
   /** Keep a pattern going: `want` says which of `from` goes in each empty place. */
-  | { type: "pattern"; row: string[]; beat: number; from: string[]; want: number[] };
+  | { type: "pattern"; row: string[]; beat: number; from: string[]; want: number[] }
+  /** Koda's own work with one mistake in it: find it and put it right. */
+  | { type: "fix"; row: string[]; beat: number; from: string[]; want: number[] };
 
 export interface Draft {
   /** When it is not the lesson's own `ask`. */
@@ -143,7 +145,7 @@ export function expectedOf(reply: Reply): string {
     case "pay": return `${reply.want}${reply.ways === 2 ? ", two ways" : ""}`;
     case "clock": return timeText(reply.want);
     case "graph": return reply.want.join(", ");
-    case "pattern": return reply.want.map((i) => reply.from[i]).join(", ");
+    case "pattern": case "fix": return reply.want.map((i) => reply.from[i]).join(", ");
   }
 }
 

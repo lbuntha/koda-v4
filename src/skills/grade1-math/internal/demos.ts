@@ -140,6 +140,7 @@ export const DEMOS: Record<string, Draft> = {
 
   "repeating-part": { art: pattern(A, B, A, B, A, B), reply: wide(choose(pattern(A, B), pattern(A, A, B), pattern(A, B, B))) },
   "what-comes-next": { reply: { type: "pattern", row: [A, B, A, B], beat: 2, from: [A, B], want: [0, 1] } },
+  "fix-pattern": { reply: { type: "fix", row: [A, B, A, A, A, B], beat: 2, from: [A, B], want: [0, 1, 0, 1, 0, 1] } },
   "mend-pattern": { art: pattern(A, B, null, null, A, B), reply: choose(pattern(A, B), pattern(B, A), pattern(A, A)) },
   "growing-numbers": { art: text("+ 2"), reply: type(8, "2, 4, 6, □") },
   "two-rules": { reply: { type: "all", cards: [shape("circle", "purple"), shape("circle", "red"), shape("square", "purple"), shape("circle", "purple")], right: [0, 3] } },

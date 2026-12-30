@@ -9,9 +9,9 @@ export interface Made {
   text: string;
   /** `build`: how many. `clock`: the minutes. */
   count: number;
-  /** `order`: the cards placed, in turn. `all`: the ones chosen. `pay`: the notes put down. `graph`: the height of each row. `pattern`: the pictures put in, in turn. `sort`: the box of each card, or -1. */
+  /** `order`: the cards placed, in turn. `all`: the ones chosen. `pay`: the notes put down. `graph`: the height of each row. `pattern`: the pictures put in, in turn. `fix`: the whole row. `sort`: the box of each card, or -1. */
   list: number[];
-  /** `sort`: the card picked up. */
+  /** `sort`: the card picked up. `fix`: the place picked out, or -1. */
   held: number;
   /** `pay`: the first way, once it is found. */
   first?: number[];
@@ -23,6 +23,7 @@ export function startOf(reply: Reply): Made {
     case "build": return { ...nothing, count: reply.begin };
     case "clock": return { ...nothing, count: reply.begin };
     case "graph": return { ...nothing, list: reply.begin };
+    case "fix": return { ...nothing, list: reply.row.map((name) => reply.from.indexOf(name)), held: -1 };
     case "sort": return { ...nothing, list: reply.cards.map(() => -1) };
     default: return nothing;
   }
@@ -44,7 +45,7 @@ export function judge(reply: Reply, made: Made): Verdict {
     case "order": return ok(same(made.list, reply.cards.map((_, i) => i)));
     case "sort": return ok(made.list.every((bin, i) => bin === reply.cards[i].bin));
     case "all": return ok(same(sorted(made.list), sorted(reply.right)));
-    case "graph": case "pattern": return ok(same(made.list, reply.want));
+    case "graph": case "pattern": case "fix": return ok(same(made.list, reply.want));
     case "pay": {
       if (total(made.list) !== reply.want || (reply.count && made.list.length !== reply.count)) return "wrong";
       if (reply.ways === 1) return "right";
@@ -60,6 +61,8 @@ export function ready(reply: Reply, made: Made): boolean {
     case "type": return made.text !== "";
     case "order": return made.list.length === reply.cards.length;
     case "pattern": return made.list.length === reply.want.length;
+    // Something has been changed, and nothing is still picked out.
+    case "fix": return made.held < 0 && !same(made.list, startOf(reply).list);
     case "sort": return made.list.every((bin) => bin >= 0);
     case "all": case "pay": return made.list.length > 0;
     default: return true;
@@ -102,6 +105,10 @@ export function exampleOf(q: Question): { before: Made; tap: string; after: Made
       return { before: { ...start, list: [...list.slice(0, at), -1], held: at }, tap: `bin-${list[at]}`, after: { ...start, list, held: -1 } };
     }
     case "pattern": return { before: { ...start, list: reply.want.slice(0, -1) }, tap: `put-${LAST(reply.want)}`, after: { ...start, list: reply.want } };
+    case "fix": {
+      const at = reply.want.findIndex((v, i) => reply.from[v] !== reply.row[i]);
+      return { before: { ...start, held: at }, tap: `put-${reply.want[at]}`, after: { ...start, list: reply.want } };
+    }
     case "all": return { before: { ...start, list: reply.right.slice(0, -1) }, tap: `card-${LAST(reply.right)}`, after: { ...start, list: reply.right } };
     case "graph": {
       const at = Math.max(0, reply.want.findIndex((n, i) => n > reply.begin[i]));
@@ -132,6 +139,9 @@ export const MOVES = {
   },
   putDown: (value: number, most: number) => (m: Made): Made | null => (m.list.length >= most ? null : { ...m, list: [...m.list, value] }),
   pickUp: (at: number) => (m: Made): Made => ({ ...m, list: m.list.filter((_, i) => i !== at) }),
+  /** Pick a place out, or let it go. `row` is the work as Koda left it: one mistake wants one change, so an earlier try is undone. */
+  single: (at: number, row: number[]) => (m: Made): Made => ({ ...m, list: row, held: m.held === at ? -1 : at }),
+  swap: (value: number) => (m: Made): Made | null => (m.held < 0 ? null : { ...m, list: m.list.map((v, i) => (i === m.held ? value : v)), held: -1 }),
   bar: (row: number, by: number) => (m: Made): Made | null => {
     const next = m.list[row] + by;
     return next < 0 || next > 7 ? null : { ...m, list: m.list.map((n, i) => (i === row ? next : n)) };

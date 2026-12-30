@@ -1,6 +1,6 @@
 # How Koda teaches: See it, Make it, Fix it, Keep it
 
-Status: proposed 2026-12-30. Not agreed yet. When agreed it applies to Pre-K, Kindergarten and Grade 1, before any new subject is built.
+Status: agreed by the owner 2026-12-30. First trial: the three Grade 1 pattern lessons. It applies to Pre-K, Kindergarten and Grade 1, before any new subject is built.
 
 ## The four steps
 
@@ -12,6 +12,14 @@ Status: proposed 2026-12-30. Not agreed yet. When agreed it applies to Pre-K, Ki
 | **Keep it** | The idea comes back on later days, mixed with older ones, until it is easy. | Practice and Today's plan (exist) |
 
 A lesson stays at three questions. Help explains how and never gives the answer.
+
+## On paper
+
+Koda prints a worksheet for a lesson. It is part of Keep it: a few minutes with a pencil, away from the screen.
+
+- It follows the same order: one done example (See it), questions to draw or write (Make it), and one that Koda got wrong (Fix it).
+- It comes after the lesson, never in place of it, and has the same kind of question with new pictures and numbers.
+- Short: one page. More pages only when the child still finds it hard.
 
 ## Rules for every question
 
@@ -38,6 +46,6 @@ A lesson stays at three questions. Help explains how and never gives the answer.
 
 ## Try it before rolling it out
 
-1. Build Fix it for the three Grade 1 pattern lessons.
+1. Done: Fix it in the three Grade 1 pattern lessons (`FIXES` and `ENDS_WITH` in `grade1-math/internal/units/index.ts`).
 2. Five to ten children play them. Watch without helping: can they start alone, do they smile at Koda's mistake, can they do a new one the next day?
 3. Change what fails. Then Grade 1 Math, Kindergarten, Pre-K, and only then Grade 1 English.

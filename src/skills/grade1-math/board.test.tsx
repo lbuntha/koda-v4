@@ -14,7 +14,7 @@ import { boardOf, setupOf, signature, type Art, type Params, type Question, type
 import { answerOf, boardSheet } from "./internal/sheet";
 import { voiceLines } from "./internal/spoken";
 import { aloud } from "./internal/aloud";
-import { MAKERS } from "./internal/units";
+import { ENDS_WITH, FIXES, MAKERS } from "./internal/units";
 import { ReplyBoard } from "./replies";
 import { PIECES } from "./boards/art/shapes";
 import en from "./locales/en.json";
@@ -39,6 +39,7 @@ function tapsFor(reply: Reply): string[] {
     case "all": return reply.right.map((i) => `card-${i}`);
     case "clock": return Array(((reply.want - reply.begin + 720) % 720) / 30).fill("half");
     case "graph": return reply.want.flatMap((n, i) => Array(Math.abs(n - reply.begin[i])).fill(`${n > reply.begin[i] ? "more" : "less"}-${i}`));
+    case "fix": { const at = reply.want.findIndex((v, i) => reply.from[v] !== reply.row[i]); return [`spot-${at}`, `put-${reply.want[at]}`]; }
     case "pattern": return reply.want.map((i) => `put-${i}`);
     case "pay": return waysToPay(reply)[0].map((n) => `money-${n}`);
   }
@@ -49,7 +50,7 @@ describe("Grade 1 board: the questions", () => {
     const taught = skill.lessons.filter((l) => l.activity === "grade1-math/board").map((l) => setupOf(l.params as Params)).filter((s) => !s.practice).map((s) => s.mode);
     expect(taught).toEqual(MODES.filter((m) => taught.includes(m)).sort((a, b) => taught.indexOf(a) - taught.indexOf(b)));
     expect(new Set(taught)).toEqual(new Set(MODES));
-    expect(new Set(Object.keys(DEMOS))).toEqual(new Set(MODES));
+    expect(new Set(Object.keys(DEMOS))).toEqual(new Set([...MODES, ...Object.keys(FIXES)]));
   });
 
   it("offers different answers, and equations that are true", () => {
@@ -164,6 +165,13 @@ describe("Grade 1 board: answering", () => {
     expect(sameWay([100, 500], [500, 100])).toBe(true);
   });
 
+  it("forgets a wrong fix when another place is picked", () => {
+    const { reply } = demoOf("fix-pattern");
+    const wrong = MOVES.swap(1)(MOVES.single(2, startOf(reply).list)(startOf(reply)))!;
+    expect(judge(reply, wrong)).toBe("wrong");
+    expect(judge(reply, MOVES.swap(1)(MOVES.single(3, startOf(reply).list)(wrong))!)).toBe("right");
+  });
+
   it("moves in whole, safe steps", () => {
     const empty: Made = { text: "", count: 0, list: [], held: 0 };
     expect(MOVES.count(-1)(empty)).toBeNull();
@@ -240,7 +248,7 @@ describe("Grade 1 board: a round", () => {
     h.unmount();
   });
 
-  it.each(MODES)("%s: can be answered by tapping", (mode) => {
+  it.each([...MODES, ...Object.keys(FIXES)])("%s: can be answered by tapping", (mode) => {
     const { reply } = fresh(mode, 1);
     let made = startOf(reply), chosen = -1;
     const view = () => <ReplyBoard reply={reply} made={made} live shaking={null} solved={false} check={() => undefined} choose={(i) => { chosen = i; }}
@@ -367,6 +375,25 @@ describe("Grade 1 board: a round", () => {
       const row = gap.art.places, seen = new Set(row.filter(Boolean));
       expect(row.filter((name) => name === null)).toHaveLength(2);
       for (const option of gap.reply.options) if (option.is === "pattern") expect(option.places.every((name) => seen.has(name))).toBe(true);
+    }
+  });
+
+  it("ends a teaching lesson with one mistake of Koda's, after a part that is right", () => {
+    for (const mode of Object.keys(ENDS_WITH)) for (const pace of [-1, 0, 1]) for (let i = 0; i < 30; i++) {
+      const ask = (index: number) => questionFor({ question: { mode } } as Params, index, pace);
+      expect([ask(1).mode, ask(2).mode, ask(3).mode]).toEqual([mode, mode, ENDS_WITH[mode]]);
+      const { reply } = ask(3);
+      if (reply.type !== "fix") throw Error("nothing to fix");
+      const wrong = reply.want.flatMap((v, at) => (reply.from[v] === reply.row[at] ? [] : [at]));
+      expect(wrong).toHaveLength(1);
+      expect(wrong[0]).toBeGreaterThanOrEqual(reply.beat);
+    }
+  });
+
+  it("prints without a word about the screen", () => {
+    for (const mode of [...MODES, ...Object.keys(FIXES)]) {
+      const text = skill.activities.board.worksheet!.printed!(fresh(mode, 2))!.text;
+      expect(text, mode).not.toMatch(/\b(tap|drag|screen|press)\b/i);
     }
   });
 

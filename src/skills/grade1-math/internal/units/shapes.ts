@@ -108,6 +108,17 @@ const three = ({ one, some }: Pick<Tools, "one" | "some">): string[] => some(one
 /** Every combination the child is asked to find, so each has its own sentence. */
 export const FINDS: [Paint, ShapeName][] = [["red", "triangle"], ["blue", "circle"], ["green", "square"], ["red", "circle"], ["blue", "square"], ["green", "triangle"]];
 
+/** "Fix it" for patterns: Koda's row, with one picture that breaks it. */
+export const PATTERN_FIXES: Unit = {
+  "fix-pattern": ({ one, some, by, pick }) => {
+    const unit = one<string>(by<readonly string[]>(...BEATS)), kinds = new Set(unit).size, from = three({ one, some }).slice(0, kinds);
+    const want = [...unit.repeat(unit.length > 3 ? 2 : 3)].map((letter) => "ABC".indexOf(letter));
+    // The first part is always right, so there is something to check the others against.
+    const at = pick(unit.length, want.length - 1), other = one(from.map((_, i) => i).filter((i) => i !== want[at]));
+    return { reply: { type: "fix", row: want.map((v, i) => from[i === at ? other : v]), beat: unit.length, from, want } };
+  },
+};
+
 /** Patterns, and sorting by two rules. */
 export const PATTERNS: Unit = {
   "repeating-part": ({ one, some, by }) => {

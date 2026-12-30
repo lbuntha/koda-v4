@@ -3,9 +3,11 @@ import { Delete, Minus, Plus } from "lucide-react";
 import { MatchedRow, GraphRow } from "../boards/art";
 import { ClockArt, Note } from "../boards/art/measures";
 import { CheckButton, Press, QUIET } from "../boards/buttons";
+import { KodaFace } from "../../../components/KodaFace";
+import { useKodaAvatar } from "../../../lib/useKodaAvatar";
 import { PatternRow } from "../../kit/early/PatternRow";
 import { Picture } from "../../kit/early/Picture";
-import { MOVES, ready } from "../internal/answers";
+import { MOVES, ready, startOf } from "../internal/answers";
 import { tx } from "../internal/i18n";
 import type { ReplyProps } from "./types";
 
@@ -149,3 +151,27 @@ export const KeepGoing: React.FC<ReplyProps<"pattern">> = ({ reply: { row, beat,
     <div className="flex"><CheckButton onClick={check} disabled={!live || !ready(reply, made)} shaking={shaking} /></div>
   </div>
 );
+
+/** Koda got one wrong. The child picks it out, then puts the right one there. */
+export const FixIt: React.FC<ReplyProps<"fix">> = ({ reply: { beat, from }, reply, made, live, shaking, solved, move, check }) => {
+  const avatar = useKodaAvatar();
+  return (
+  <div className="flex flex-col gap-3">
+    <div className={`${TRAY} ${edge(solved)} relative mt-6 pt-7`} data-picked={made.held}>
+      {/* Whose work this is. */}
+      <span className="absolute -top-7 left-4 grid size-14 place-items-center rounded-full border-4 border-sky-200 bg-surface dark:border-sky-800"><KodaFace avatar={avatar} size={42} /></span>
+      <PatternRow places={made.list.map((i) => from[i])} beat={beat}
+        pick={{ picked: made.held, onPick: (at) => move(MOVES.single(at, startOf(reply).list)), disabled: !live, label: (n) => tx("spot", { n }) }} />
+    </div>
+    {/* They wake up once a place is picked out, so the order of the two steps is plain. */}
+    <div className="flex justify-center gap-2">
+      {from.map((name, i) => (
+        <Press key={name} name={`put-${i}`} label={tx("addOne")} onClick={() => move(MOVES.swap(i))} disabled={!live || made.held < 0} className={`grid min-w-20 place-items-center p-1 ${QUIET}`}>
+          <Picture name={name} className="size-14 object-contain" />
+        </Press>
+      ))}
+    </div>
+    <div className="flex"><CheckButton onClick={check} disabled={!live || !ready(reply, made)} shaking={shaking} /></div>
+  </div>
+  );
+};

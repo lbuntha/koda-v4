@@ -12,7 +12,7 @@ function cardsOf(reply: Reply): Art[] {
   if (reply.type === "choose") return reply.options;
   if (reply.type === "order") return reply.shown.map((i) => reply.cards[i]);
   if (reply.type === "all") return reply.cards;
-  if (reply.type === "pattern") return reply.from.map(picture);
+  if (reply.type === "pattern" || reply.type === "fix") return reply.from.map(picture);
   return reply.type === "sort" ? reply.cards.map((c) => c.art) : [];
 }
 export function answerOf(reply: Reply): string {
@@ -26,6 +26,8 @@ export function answerOf(reply: Reply): string {
     case "clock": return timeText(reply.want);
     case "graph": return reply.want.join(", ");
     case "pattern": return letters(reply.want);
+    // The place that is wrong, and what belongs there.
+    case "fix": { const at = reply.want.findIndex((v, i) => reply.from[v] !== reply.row[i]); return `${at + 1}: ${LETTERS[reply.want[at]]}`; }
     // Any other way that makes the amount is right too.
     case "pay": return waysToPay(reply).slice(0, reply.ways).map((way) => way.join(" + ")).join(" / ");
   }
@@ -43,7 +45,7 @@ export const boardSheet: WorksheetSource<Params> = {
   prompt: (q: Question) => said(q.ask),
   method: (q: Question) => onPaper(tx(`how.${q.mode}`)),
   // A number to hear needs somebody to read it out: it is printed only with the answers.
-  printed: (q: Question) => ({ text: `${said(q.ask)} ${tx(q.spoken ? "paper.hear" : `paper.${q.reply.type}`)}`, answer: answerOf(q.reply) }),
+  printed: (q: Question) => ({ text: `${onPaper(said(q.ask)).join(" ")} ${tx(q.spoken ? "paper.hear" : `paper.${q.reply.type}`)}`, answer: answerOf(q.reply) }),
   figure: ({ art, reply }: Question) => {
     const [before, after] = reply.type === "type" ? reply.sum.split("□") : [];
     return (
@@ -51,6 +53,7 @@ export const boardSheet: WorksheetSource<Params> = {
         {art && <span className="block w-80 max-w-full"><ArtView art={art} /></span>}
         {reply.type === "build" && [...(reply.beside ?? []), { name: reply.name, count: reply.begin }].map((row, i) => <span key={i} className="block w-80"><ArtView art={{ is: "groups", groups: [row] }} /></span>)}
         {reply.type === "pattern" && <span className="block w-96 max-w-full"><ArtView art={{ is: "pattern", places: [...reply.row, ...reply.want.map(() => null)], beat: reply.beat }} /></span>}
+        {reply.type === "fix" && <span className="block w-96 max-w-full"><ArtView art={{ is: "pattern", places: reply.row, beat: reply.beat }} /></span>}
         {reply.type === "sort" && <span className="flex gap-3">{reply.bins.map((b, i) => <span key={i} className="flex flex-col font-bold">{said(b.line)}<Blank className="h-20 w-44" /></span>)}</span>}
         {cardsOf(reply).length > 0 && (
           <span className="flex flex-wrap gap-2">
@@ -60,7 +63,7 @@ export const boardSheet: WorksheetSource<Params> = {
         {reply.type === "type" ? <span className="flex items-center gap-2 text-2xl font-bold">{before}<Blank className="h-12 w-16" />{after}</span>
           : reply.type === "clock" ? <Blank className="size-32 !rounded-full" />
             : reply.type === "graph" ? reply.names.map((name) => <span key={name} className="flex items-center gap-2"><ArtView art={{ is: "picture", name }} small /><Blank className="h-12 w-64" /></span>)
-              : reply.type === "choose" || reply.type === "all" || reply.type === "pattern" ? null : <Blank />}
+              : reply.type === "choose" || reply.type === "all" || reply.type === "pattern" || reply.type === "fix" ? null : <Blank />}
       </span>
     );
   },

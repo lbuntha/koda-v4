@@ -4,7 +4,7 @@ import lessons from "../lessons.json";
 import { translate } from "../../../lib/i18n";
 import { voiceLines as tensLines } from "./lines";
 import type { Line } from "./question";
-import { MAKERS } from "./units";
+import { ENDS_WITH, FIXES, MAKERS } from "./units";
 import { SAID } from "./units/data";
 import { HEARD } from "./units/numbers";
 import { FINDS } from "./units/shapes";
@@ -54,6 +54,7 @@ export function voiceLines(lang: string): VoiceLine[] {
     text: translate(`skills.grade1-math.${key}`, vars, lang),
     base: translate(`skills.grade1-math.${key}`, vars, "en"),
   });
+  const lessonFor = (fix: string) => Object.keys(ENDS_WITH).find((mode) => ENDS_WITH[mode] === fix) ?? fix;
   const lines = [
     ...tensLines(lang, lessonOf),
     say({ key: "tip.same-way" }),
@@ -61,6 +62,7 @@ export function voiceLines(lang: string): VoiceLine[] {
       ...(QUESTIONS[mode] ?? [{ key: `ask.${mode}` }]),
       ...["teach", "how", "tip", "praise"].map((part) => ({ key: `${part}.${mode}` })),
     ].map((line) => ({ ...say(line), label: lessonOf(mode, lang) }))),
+    ...Object.keys(FIXES).flatMap((fix) => ["ask", "how", "tip", "praise"].map((part) => ({ ...say({ key: `${part}.${fix}` }), label: lessonOf(lessonFor(fix), lang) }))),
   ];
   const said = lines.map(({ text, base, label }) => ({ label, text: aloud(text, lang), base: aloud(base ?? text, "en") }));
   // The same sentence twice needs one recording.
