@@ -17,6 +17,8 @@ import { levelName, drawnLeftNote, nextUnit, orderFeedback, spellingLevel, unitC
 import { motion, useReducedMotion } from "motion/react";
 import { prefetchUnits, sayUnit, useSoundNames } from "../soundNames/store";
 import { BookRecorder } from "./learning";
+import { FavouritePicture } from "./FavouritePicture";
+import { keepsakeOf } from "./keepsake";
 import { Picture } from "./Picture";
 import { isPhoto } from "./photos";
 import { LibraryProgress, type BookProgress } from "./progress";
@@ -308,6 +310,14 @@ function Catalog({ shelf, lang, onLang, onOpen, embedded }: { shelf: readonly Pa
   const belowShelves = cats
     .map((c) => [c, list.filter((p) => categoryOf(p) === c && !readingIds.has(p.id))] as const)
     .filter(([, books]) => books.length > 0);
+  /** Finished stories, newest first, each as the picture the child liked best. */
+  const kept = mine
+    .flatMap((book) => {
+      const progress = progressOf(book);
+      const picture = keepsakeOf(book, progress);
+      return progress && picture ? [{ book, picture, at: progress.updatedAt }] : [];
+    })
+    .sort((a, b) => b.at - a.at);
   const other: Language = lang === "en" ? "km" : "en";
   const otherCount = useMemo(() => shelf.filter((p) => p.language === other).length, [shelf, other]);
 
@@ -407,6 +417,18 @@ function Catalog({ shelf, lang, onLang, onOpen, embedded }: { shelf: readonly Pa
         <>
           {/* The banner already shows the book read last; the row is for the rest. */}
           {shelfRow(tr("library.continueReading"), belowReading)}
+          {kept.length > 0 && (
+            <UICarousel title={tr("library.myShelf")} count={kept.length} itemClass="[&>li]:w-28 sm:[&>li]:w-36" gridClass="grid-cols-3 sm:grid-cols-5 lg:grid-cols-7" seeAllAfter={3} className="mt-6 sm:mt-8">
+              {kept.map(({ book, picture }) => (
+                <li key={book.id}>
+                  <button type="button" onClick={() => onOpen(book.id)} className="group block w-full rounded-2xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                    <span className="relative block aspect-square overflow-hidden rounded-2xl border-4 border-surface bg-surface-muted shadow-md transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none"><Picture name={picture} fill={isPhoto(picture)} /></span>
+                    <span className={`mt-2 line-clamp-2 px-1 text-sm font-bold leading-snug text-ink ${kh(book)}`}>{book.title}</span>
+                  </button>
+                </li>
+              ))}
+            </UICarousel>
+          )}
           {belowShelves.map(([c, books]) => shelfRow(c, books))}
           {/* Everything there is is already in the banner: say so, rather than leave a blank page. */}
           {belowReading.length === 0 && belowShelves.length === 0 && (
@@ -937,10 +959,10 @@ export function Quiz({ book, onLeave, onFinish, preview = false, early = [] }: {
   );
 }
 
-function HintBar({ text, level, onHint, host }: { text: string; level: number; onHint(): void; host: HTMLElement | null }) {
+function HintBar({ text, level, levels = 3, onHint, host }: { text: string; level: number; levels?: number; onHint(): void; host: HTMLElement | null }) {
   const { t: tr } = useT();
   const left = useContext(HintsLeft);
-  const none = level >= 3 || left === 0;
+  const none = level >= levels || left === 0;
   const label = none ? tr("library.hint.none") : tr("library.hint.button", { count: left });
   const action = (
     <button type="button" onClick={onHint} disabled={none} className={themeSystem.quiz.tool} aria-label={label} title={label}>
@@ -1186,6 +1208,9 @@ function SpellQuestion({ book, item, onWrong, onRight, onHint, hintHost }: {
   // the trace has gone wrong. A repeated tile (◌ា in សាលា) marks its next copy.
   const next = nextUnit(w.tiles, traced) ?? { unit: w.tiles[0], index: 0 };
   const seen = traced.slice(0, next.index).filter((t) => t === next.unit).length;
+  /** Pieces the hints have given, by place in the word: one each, and never the last. */
+  const [given, setGiven] = useState<number[]>([]);
+  const showing = given.includes(next.index);
   const nextOnRing = ring.map((t, i) => (t === next.unit ? i : -1)).filter((i) => i >= 0)[seen] ?? ring.indexOf(next.unit);
   // Each piece's name, recorded by a person where there is a recording. Fetched
   // when the word comes up, so it is there offline next time.
@@ -1195,13 +1220,9 @@ function SpellQuestion({ book, item, onWrong, onRight, onHint, hintHost }: {
   }, [km, ring]);
   const shownHint =
     coach ??
-    (hint === 2
+    (showing
       ? km ? tr("library.hint.nextUnit", { unit: unitCue(next.unit) }) : tr("library.hint.nextLetter")
-      : hint === 3
-        ? km
-          ? tr("library.hint.wordIsUnits", { word: w.original, units: w.tiles.map(unitCue).join(" · ") })
-          : tr("library.hint.wordIs", { word: w.original })
-        : hintText);
+      : hintText);
   const sentence = book.sentences.find((x) => x.id === w.sentenceId);
   const audio = w.audio ?? sentence?.audio;
   useEffect(() => {
@@ -1217,7 +1238,11 @@ function SpellQuestion({ book, item, onWrong, onRight, onHint, hintHost }: {
       setHintText(tr(audio ? "library.hint.listenSentence" : "library.hint.readSentence"));
     }
     setCoach(null);
-    if (km && level === 2) void sayUnit(next.unit);
+    if (level >= 2) {
+      const at = given.includes(next.index) ? w.tiles.findIndex((_, i) => !given.includes(i)) : next.index;
+      setGiven([...given, at]);
+      if (km) void sayUnit(w.tiles[at]);
+    }
   };
 
   return (
@@ -1241,8 +1266,8 @@ function SpellQuestion({ book, item, onWrong, onRight, onHint, hintHost }: {
             */}
           <span className="mx-1 inline-grid min-w-20 align-baseline">
             <span aria-hidden="true" className="invisible col-start-1 row-start-1 px-1 font-extrabold">{w.original}</span>
-            <span data-gap className={`col-start-1 row-start-1 border-b-4 text-center font-extrabold ${solved || hint >= 3 ? "border-emerald-600 text-emerald-700 dark:text-emerald-400" : traced.length ? "border-indigo-600 text-indigo-700 dark:text-indigo-300" : "border-indigo-600 text-transparent"}`}>
-              {solved || hint >= 3 ? w.original : traced.length ? traced.join("") : " "}
+            <span data-gap className={`col-start-1 row-start-1 border-b-4 text-center font-extrabold ${solved ? "border-emerald-600 text-emerald-700 dark:text-emerald-400" : traced.length ? "border-indigo-600 text-indigo-700 dark:text-indigo-300" : "border-indigo-600 text-transparent"}`}>
+              {solved ? w.original : traced.length ? traced.join("") : " "}
             </span>
           </span>
           {after}
@@ -1252,6 +1277,7 @@ function SpellQuestion({ book, item, onWrong, onRight, onHint, hintHost }: {
             answer={w.tiles}
             traced={traced}
             missed={missed}
+            given={given}
             solved={solved}
             display={km ? unitLabel : undefined}
             className={kh(book)}
@@ -1266,7 +1292,7 @@ function SpellQuestion({ book, item, onWrong, onRight, onHint, hintHost }: {
             )}
           </div>
         </div>
-        <HintBar text={shownHint} level={hint} onHint={nextHint} host={hintHost} />
+        <HintBar text={shownHint} level={hint} levels={Math.min(3, w.tiles.length)} onHint={nextHint} host={hintHost} />
       </div>
       <LetterWheel
         tiles={ring}
@@ -1275,7 +1301,7 @@ function SpellQuestion({ book, item, onWrong, onRight, onHint, hintHost }: {
         label={tr("library.spellMissing")}
         minTiles={Math.min(2, w.tiles.length)}
         autoSubmitAt={w.tiles.length}
-        highlight={hint >= 2 ? nextOnRing : null}
+        highlight={showing ? nextOnRing : null}
         disabled={solved}
         chip={false}
         words={{ undo: tr("library.spell.undo"), startOver: tr("library.spell.startOver"), shuffle: tr("library.spell.shuffle") }}
@@ -1394,6 +1420,8 @@ export function Results({ book, outcomes, stars = 0, next, onNext, onShelf, onAg
           {isPhoto(book.picture) ? <Picture name={book.picture} fill /> : <span className="absolute inset-6"><Picture name={book.picture} /></span>}
         </span>
       </section>
+
+      {stars > 0 && <FavouritePicture book={book} />}
 
       <section aria-labelledby="how-you-did">
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">

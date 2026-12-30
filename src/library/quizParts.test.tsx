@@ -75,3 +75,17 @@ it("shows a box for each letter, and after a miss which were in the right place"
   expect(slots()).toEqual(["right", "right", "right", "right", "wrong", "wrong"]);
   expect(screen.getByText("The green ones are right. Try the others.")).toBeTruthy();
 });
+
+it("gives one letter for each spelling hint, never the word", () => {
+  open();
+  tap(/^Spell/);
+  tap("Hint (3 left)");
+  expect(document.querySelectorAll("[data-given]")).toHaveLength(0);
+  tap("Hint (2 left)");
+  expect([...document.querySelectorAll("[data-given]")].map((e) => e.textContent)).toEqual(["M"]);
+  spell(["M, suggested"]);
+  expect(document.querySelector("[data-wheel-hint]")).toBeNull();
+  tap("Hint (1 left)");
+  expect(document.querySelector("[data-given]")!.textContent).toBe("A");
+  expect(document.querySelector("[data-gap]")!.textContent).toBe("M");
+});

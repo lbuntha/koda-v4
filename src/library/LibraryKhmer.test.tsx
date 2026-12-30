@@ -145,6 +145,8 @@ describe("spelling a Khmer word", () => {
     // The suggested tile is the first unit.
     expect(tile(units[0]).getAttribute("aria-label")).toMatch(/suggested/);
     fireEvent.click(screen.getByRole("button", { name: "Hint (1 left)" }));
-    expect(screen.getByText(/^The word is/).textContent).toContain(unitCue(units[1]));
+    // One more piece, and never the whole word.
+    expect([...document.querySelectorAll("section:not([hidden]) [data-given]")]).toHaveLength(2);
+    expect(document.querySelector("[data-gap]")!.textContent!.trim()).toBe("");
   });
 });

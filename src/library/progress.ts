@@ -24,6 +24,8 @@ export interface BookProgress {
   page?: number;
   /** The story pages read so far, so a book read over two days is still a book read. */
   read?: number[];
+  /** The story picture they liked best, for their shelf. */
+  favourite?: string;
   updatedAt: number;
 }
 
@@ -74,7 +76,17 @@ export const LibraryProgress = {
     if (prev && prev.rev === patch.rev && prev.stage === "done" && patch.stage !== "done") return;
     // Opening it again keeps their place; moving on to the questions, or finishing, lets it go.
     const open = patch.stage === "read" && prev?.rev === patch.rev && prev.stage === "read" ? prev : undefined;
-    store[learner] = { ...mine, [bookId]: { ...(open?.page ? { page: open.page } : {}), ...(open?.read ? { read: open.read } : {}), ...patch, updatedAt: Date.now() } };
+    const favourite = prev?.rev === patch.rev ? prev.favourite : undefined;
+    store[learner] = { ...mine, [bookId]: { ...(favourite ? { favourite } : {}), ...(open?.page ? { page: open.page } : {}), ...(open?.read ? { read: open.read } : {}), ...patch, updatedAt: Date.now() } };
+    write(store);
+  },
+
+  /** The picture a child liked best in a book they finished. */
+  setFavourite(bookId: string, rev: number, favourite: string, learner = activeLearnerId()) {
+    const store = read();
+    const now = store[learner]?.[bookId];
+    if (!now || now.rev !== rev || now.stage !== "done") return;
+    store[learner][bookId] = { ...now, favourite };
     write(store);
   },
 

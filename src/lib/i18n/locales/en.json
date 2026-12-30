@@ -1140,8 +1140,6 @@
       "ruledOut": "One wrong choice is ruled out — it is crossed out and marked ✕.",
       "nextUnit": "Next: {unit} — it is marked on the ring.",
       "nextLetter": "The next letter is marked on the ring.",
-      "wordIsUnits": "The word is “{word}”: {units}. Now trace it.",
-      "wordIs": "The word is “{word}”. Now trace it.",
       "listenSentence": "Listen to the sentence, then say the missing word slowly.",
       "readSentence": "Read the sentence again, then say the missing word slowly.",
       "matchTap": "Tap a question, then the answer that goes with it.",
@@ -1169,6 +1167,13 @@
       "startOver": "Start over",
       "shuffle": "Mix the letters",
       "slots": "{done} of {total} letters"
+    },
+    "myShelf": "My shelf",
+    "favourite": {
+      "title": "Which picture did you like best?",
+      "how": "Tap one. It goes on your shelf.",
+      "kept": "It is on your shelf now!",
+      "picture": "Picture {n}"
     },
     "finishSentence": "Finish the sentence",
     "readSentenceToMe": "Read the sentence to me",

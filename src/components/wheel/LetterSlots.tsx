@@ -7,11 +7,13 @@ import { Check, X } from "lucide-react";
  * and mark which pieces were already in the right place, so the next try starts
  * from what the child knows. Beside a LetterWheel it replaces the wheel's chip.
  */
-export function LetterSlots({ answer, traced, missed, solved = false, display = (t) => t, label, className = "" }: {
+export function LetterSlots({ answer, traced, missed, given = [], solved = false, display = (t) => t, label, className = "" }: {
   answer: readonly string[];
   traced: readonly string[];
   /** The last try, when it was wrong and the next one has not begun. */
   missed?: readonly string[] | null;
+  /** Places a hint has given: the piece shows faintly until the child puts it there. */
+  given?: readonly number[];
   solved?: boolean;
   display?(tile: string): string;
   /** Read by a screen reader in place of the boxes. */
@@ -38,6 +40,7 @@ export function LetterSlots({ answer, traced, missed, solved = false, display = 
         return (
           <span key={i} data-slot={good ? "right" : bad ? "wrong" : tile !== undefined ? "filled" : "empty"} className={`relative grid h-14 min-w-0 max-w-14 flex-1 place-items-center rounded-2xl border-2 text-2xl font-extrabold transition-colors duration-200 motion-reduce:transition-none ${tone} ${className}`}>
             {tile !== undefined && display(tile)}
+            {tile === undefined && given.includes(i) && <span data-given className="opacity-45">{display(piece)}</span>}
             {(good || bad) && (
               <span className={`absolute -right-1 -top-1.5 grid h-5 w-5 place-items-center rounded-full text-white ring-2 ring-surface ${good ? "bg-emerald-600" : "bg-rose-600"}`}>
                 {good ? <Check className="h-3 w-3" strokeWidth={3.5} /> : <X className="h-3 w-3" strokeWidth={3.5} />}
