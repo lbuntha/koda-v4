@@ -1263,7 +1263,8 @@ export default function App() {
       inHomeBanner={kodaOnHome}
       plainView={!homeView.room}
       onOpen={() => {
-        setHomeStart({ spot: "play" });
+        // No panel opens by itself: the first thing to press there is Today's plan, not a dance.
+        setHomeStart(null);
         setActiveTab("koda-home");
       }}
     />

@@ -20,7 +20,7 @@ function BannerKoda({ onPress, label }: { onPress(): void; label: string }) {
   );
 }
 
-/** The banner and floating buddy both open the play mat in Koda's room. */
+/** The banner and floating buddy both open Koda's house. */
 export const KodaFab: React.FC<{
   onOpen(): void;
   childLayout?: boolean;
@@ -28,7 +28,7 @@ export const KodaFab: React.FC<{
   plainView?: boolean;
 }> = ({ onOpen, childLayout, inHomeBanner, plainView }) => {
   const { t } = useT();
-  const label = t("world.home.spot.play");
+  const label = t("world.house.title");
   const anchor = childLayout ? "child-koda-anchor" : themeSystem.appShell.aboveTabBar;
 
   const onPress = () => {
