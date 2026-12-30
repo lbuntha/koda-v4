@@ -128,7 +128,7 @@ Start M1 with sets to 20. Introduce the paths to 50, 100 and 120 as the child be
 
 ### English Builders
 
-**Local draft · 30 December 2026.** [Words and Stories](../src/skills/grade1-english) pilots Build a Word, Fix My Word and Read and Understand, followed by five mixed questions. This is a cross-unit pilot within the planned scope. Keep the pilot IDs and progress when expanding E2 and E8–E10. The totals above describe the full proposed year.
+**Local draft · 30 December 2026, reviewed the same day.** [Words and Stories](../src/skills/grade1-english) has Build a Word, Change One Letter, Two Letters One Sound, The Quiet E and Read and Show, then five mixed questions. It is a cross-unit pilot (E2, E3, E4, E8). Keep the lesson IDs when expanding: `fix-my-word` is Change One Letter. Every word has a 3D picture and uses only sounds Kindergarten taught. A story is shown with pictures, so the child must read it and cannot just copy words. English only, no Khmer.
 
 Try the [teaching method](TEACHING_METHOD.md) with a child. Watch for independent tile entry, finding one mistake, and reading a fresh line the next day. Check the shared correct and retry voices followed by the specific feedback. The [Studio line list](../src/skills/grade1-english/questions.ts) uses default speech until recorded. Review the pilot before expanding.
 

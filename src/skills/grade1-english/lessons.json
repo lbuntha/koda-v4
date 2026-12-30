@@ -45,8 +45,8 @@
     },
     {
       "id": "fix-my-word",
-      "title": "Fix My Word",
-      "concept": "Find and change one letter to make the word you hear.",
+      "title": "Change One Letter",
+      "concept": "Change one letter to turn a word into a new word.",
       "conceptKey": "g1e-fix-my-word",
       "requires": [
         "g1e-build-a-word"
@@ -55,7 +55,7 @@
       "params": {
         "level": 2,
         "question": {
-          "mode": "repair",
+          "mode": "change",
           "questionsPerRound": 3
         },
         "play": {
@@ -63,22 +63,22 @@
           "tier": "beginner",
           "difficultyColor": "emerald",
           "category": "Words and Stories",
-          "shortDesc": "Change one letter.",
-          "targetObjective": "Find and change one letter to make the word you hear.",
+          "shortDesc": "Change one letter to make a new word.",
+          "targetObjective": "Change one letter to turn a word into a new word.",
           "stepByStep": [
             "Look and listen.",
-            "Check the beginning, middle and end.",
+            "Say both words slowly. Which sound is new?",
             "Check your work."
           ],
-          "kidTip": "Check the beginning, middle and end.",
-          "audioPrompt": "Change one letter."
+          "kidTip": "Say both words slowly. Which sound is new?",
+          "audioPrompt": "Change one letter to make a new word."
         }
       },
       "difficulty": "Easy",
       "icon": "kit-letters",
       "iconName": "book-open",
       "iconTone": "indigo",
-      "pedagogyTip": "Check the beginning, middle and end. Try another example with a new word.",
+      "pedagogyTip": "Say both words slowly. Which sound is new? Try another example with a new word.",
       "trajectoryLevel": "g1e-fix-my-word",
       "ageBand": [
         6,
@@ -89,16 +89,106 @@
       }
     },
     {
-      "id": "read-and-understand",
-      "title": "Read and Understand",
-      "concept": "Read two lines and find the right pair of words.",
-      "conceptKey": "g1e-read-and-understand",
+      "id": "two-letters-one-sound",
+      "title": "Two Letters, One Sound",
+      "concept": "Spell words where two letters make one sound: sh, ch, ck, th and ll.",
+      "conceptKey": "g1e-two-letters-one-sound",
       "requires": [
         "g1e-fix-my-word"
       ],
       "activity": "grade1-english/tiles",
       "params": {
         "level": 3,
+        "question": {
+          "mode": "pairs",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tiles",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Words and Stories",
+          "shortDesc": "Build words with sh, ch and ck.",
+          "targetObjective": "Spell words where two letters make one sound: sh, ch, ck, th and ll.",
+          "stepByStep": [
+            "Look and listen.",
+            "Say the word slowly. Look for two letters that make one sound.",
+            "Check your work."
+          ],
+          "kidTip": "Say the word slowly. Look for two letters that make one sound.",
+          "audioPrompt": "Build words with sh, ch and ck."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "Say the word slowly. Look for two letters that make one sound. Try another example with a new word.",
+      "trajectoryLevel": "g1e-two-letters-one-sound",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "quiet-e",
+      "title": "The Quiet E",
+      "concept": "Spell words with a quiet e at the end.",
+      "conceptKey": "g1e-quiet-e",
+      "requires": [
+        "g1e-two-letters-one-sound"
+      ],
+      "activity": "grade1-english/tiles",
+      "params": {
+        "level": 4,
+        "question": {
+          "mode": "quiet",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tiles",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Words and Stories",
+          "shortDesc": "Build words that end in a quiet e.",
+          "targetObjective": "Spell words with a quiet e at the end.",
+          "stepByStep": [
+            "Look and listen.",
+            "Say the word slowly. Then add the quiet e.",
+            "Check your work."
+          ],
+          "kidTip": "Say the word slowly. Then add the quiet e.",
+          "audioPrompt": "Build words that end in a quiet e."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "Say the word slowly. Then add the quiet e. Try another example with a new word.",
+      "trajectoryLevel": "g1e-quiet-e",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "read-and-understand",
+      "title": "Read and Show",
+      "concept": "Read two lines and show the story with pictures.",
+      "conceptKey": "g1e-read-and-understand",
+      "requires": [
+        "g1e-quiet-e"
+      ],
+      "activity": "grade1-english/tiles",
+      "params": {
+        "level": 5,
         "question": {
           "mode": "read",
           "questionsPerRound": 3
@@ -108,22 +198,22 @@
           "tier": "beginner",
           "difficultyColor": "emerald",
           "category": "Words and Stories",
-          "shortDesc": "Read both lines and build your answer.",
-          "targetObjective": "Read two lines and find the right pair of words.",
+          "shortDesc": "Read the story. Show it with pictures.",
+          "targetObjective": "Read two lines and show the story with pictures.",
           "stepByStep": [
             "Look and listen.",
-            "Find the name in the question. Read that line again.",
+            "Read one word at a time. Find its picture.",
             "Check your work."
           ],
-          "kidTip": "Find the name in the question. Read that line again.",
-          "audioPrompt": "Read both lines and build your answer."
+          "kidTip": "Read one word at a time. Find its picture.",
+          "audioPrompt": "Read the story. Show it with pictures."
         }
       },
       "difficulty": "Easy",
       "icon": "kit-letters",
       "iconName": "book-open",
       "iconTone": "indigo",
-      "pedagogyTip": "Find the name in the question. Read that line again. Try another example with a new word.",
+      "pedagogyTip": "Read one word at a time. Find its picture. Try another example with a new word.",
       "trajectoryLevel": "g1e-read-and-understand",
       "ageBand": [
         6,
@@ -141,16 +231,20 @@
       "requires": [
         "g1e-build-a-word",
         "g1e-fix-my-word",
+        "g1e-two-letters-one-sound",
+        "g1e-quiet-e",
         "g1e-read-and-understand"
       ],
       "activity": "grade1-english/tiles",
       "params": {
-        "level": 4,
+        "level": 6,
         "question": {
           "practice": true,
           "modes": [
             "build",
-            "repair",
+            "change",
+            "pairs",
+            "quiet",
             "read"
           ],
           "questionsPerRound": 5
@@ -164,10 +258,10 @@
           "targetObjective": "Use spelling and reading together.",
           "stepByStep": [
             "Look and listen.",
-            "Read your answer back before you check.",
+            "Check your answer before you tap Check.",
             "Check your work."
           ],
-          "kidTip": "Read your answer back before you check.",
+          "kidTip": "Check your answer before you tap Check.",
           "audioPrompt": "Try a mix on your own."
         }
       },
@@ -175,7 +269,7 @@
       "icon": "kit-letters",
       "iconName": "book-open",
       "iconTone": "indigo",
-      "pedagogyTip": "Read your answer back before you check. Try another example with a new word.",
+      "pedagogyTip": "Check your answer before you tap Check. Try another example with a new word.",
       "trajectoryLevel": "g1e-read-and-understand",
       "ageBand": [
         6,

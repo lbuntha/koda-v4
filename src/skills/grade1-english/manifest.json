@@ -2,7 +2,7 @@
   "id": "grade1-english",
   "name": "English Builders",
   "version": "0.1.0",
-  "description": "Build short-a words, change one letter and read two lines to find a detail. Three lessons and a mixed practice in English.",
+  "description": "Build words, change a letter, spell with sh, ch and a quiet e, and show a short story with pictures. Five lessons and a mixed practice in English.",
   "category": "core",
   "author": "Koda Learning Lab",
   "iconName": "BookOpen",
@@ -25,6 +25,8 @@
   "teaches": [
     "g1e-build-a-word",
     "g1e-fix-my-word",
+    "g1e-two-letters-one-sound",
+    "g1e-quiet-e",
     "g1e-read-and-understand"
   ],
   "requires": [],

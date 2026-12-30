@@ -13,8 +13,6 @@
   border-radius: 25px;
 }
 .ge-row,
-.ge-clue,
-.ge-story,
 .ge-board button {
   display: flex;
   align-items: center;
@@ -24,23 +22,31 @@
 .ge-row {
   flex-wrap: wrap;
 }
-.ge-clue,
 .ge-story {
-  min-height: 64px;
-  font-size: clamp(18px, 4.2vw, 24px);
+  display: grid;
+  gap: 4px;
+  padding: 6px 4px;
+  font-size: clamp(22px, 6vw, 30px);
   line-height: 1.3;
-  text-wrap: balance;
 }
-.ge-story svg {
+.ge-word {
+  min-height: 92px;
+  gap: 12px;
+}
+.ge-word > svg {
   flex: none;
   color: #6243bd;
 }
+.ge-tile-picture {
+  width: clamp(48px, 14vw, 64px);
+  height: clamp(48px, 14vw, 64px);
+  object-fit: contain;
+}
 .ge-picture {
   display: block;
-  width: 84px;
-  height: 84px;
+  width: 92px;
+  height: 92px;
   object-fit: contain;
-  margin: auto;
 }
 .ge-board button {
   min-width: 48px;
@@ -125,14 +131,23 @@
 }
 
 .ge-fox {
-  width: clamp(50px, 14vw, 78px);
-  flex: none;
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
 }
-.ge-clue span {
-  flex: 1;
-  padding: 10px;
-  background: #ffffffd9;
-  border-radius: 17px;
+.ge-from {
+  width: 72px;
+  height: 72px;
+}
+.ge-paper .ge-card {
+  padding: 6px;
+  border: 2px solid #d4def2;
+  border-radius: 12px;
+}
+.ge-paper .ge-line {
+  width: 34px;
+  height: 42px;
+  border-bottom: 2px solid #24224b;
 }
 .ge-bank {
   max-width: 340px;
@@ -150,9 +165,6 @@
   .ge-board button {
     padding: 5px 7px;
   }
-  .ge-clue span {
-    font-size: 17px;
-  }
 }
 
 .ge-bank[data-letters='true'] {
@@ -161,9 +173,6 @@
 }
 .ge-bank[data-count='6'] {
   grid-template-columns: repeat(3, minmax(48px, 62px));
-}
-.ge-story {
-  text-align: left;
 }
 @media (max-height: 650px) {
   .ge-scene {
@@ -180,7 +189,7 @@
     margin-top: 6px;
     min-height: 54px;
   }
-  .ge-clue span {
-    padding: 5px;
+  .ge-word {
+    min-height: 76px;
   }
 }

@@ -4914,11 +4914,13 @@
       "id": "u380",
       "unitNumber": 380,
       "title": "Unit 380: Grade 1 — Words and Stories",
-      "description": "Build a Word · Fix My Word · Read and Understand",
+      "description": "Spell words, then read a short story.",
       "icon": "kit-letters",
       "lessons": [
         "grade1-english/build-a-word",
         "grade1-english/fix-my-word",
+        "grade1-english/two-letters-one-sound",
+        "grade1-english/quiet-e",
         "grade1-english/read-and-understand"
       ]
     },

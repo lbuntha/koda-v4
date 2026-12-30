@@ -21,6 +21,8 @@ import { HAND_MS } from "./EarlyStage";
  */
 
 /** Where Koda's own turn has got to. `null` once it is the child's. */
+/** A line, or several recordings said one after another. */
+export type Speech = string | readonly string[];
 export type DemoStep = "look" | "move" | "done" | null;
 
 /** Longest wait for a spoken line, so a silent voice never holds a child up. A long line gets longer. */
@@ -58,9 +60,9 @@ export interface EarlyRoundOptions<Q extends RoundQuestion> {
   reactions?: boolean;
   build(index: number, pace?: Pace): Q;
   /** What Koda says for a question: the same sentence that is on screen. */
-  sentence(question: Q): string;
+  sentence(question: Q): Speech;
   /** What Koda says when it helps, after a miss or a long wait. Without it, the sentence again. */
-  explain?(question: Q): string;
+  explain?(question: Q): Speech;
   /** "Watch me." and "Your turn!", in the child's language. */
   words: { watch: string; yourTurn: string };
   onComplete?(result: SkillResult): void;
@@ -81,7 +83,7 @@ export interface EarlyRound<Q extends RoundQuestion> {
   shaking: string | null;
   /** The child can act. */
   live: boolean;
-  say(text: string): Promise<void>;
+  say(text: Speech): Promise<void>;
   /** The child did something: start the idle clock again. */
   touch(): void;
   /** One part of the question is right, with more to go. */
@@ -100,10 +102,16 @@ export function useEarlyRound<Q extends RoundQuestion>({
     answerSound: false,
   });
 
-  const say = useCallback((text: string): Promise<void> => {
-    if (!text || !koda.config.isEnabled("audio_speech", true)) return Promise.resolve();
-    const spoken = koda.speech.say(text, { rate: koda.config.get("speechRate", 1.0) }).catch(() => {});
-    return Promise.race([spoken, wait(voiceCap(text))]);
+  /** Whose turn it is to speak: a newer line, or the end, drops what is left of an older one. */
+  const speaking = useRef(0);
+  const say = useCallback(async (text: Speech): Promise<void> => {
+    if (!koda.config.isEnabled("audio_speech", true)) return;
+    const mine = (speaking.current += 1);
+    for (const line of typeof text === "string" ? [text] : text) {
+      if (!line || speaking.current !== mine) continue;
+      const spoken = koda.speech.say(line, { rate: koda.config.get("speechRate", 1.0) }).catch(() => {});
+      await Promise.race([spoken, wait(voiceCap(line))]);
+    }
   }, [koda]);
 
   /** Moves on with everything the child does, so a line that waited is dropped when it is too late. */
@@ -111,6 +119,7 @@ export function useEarlyRound<Q extends RoundQuestion>({
   /** The recorded reaction, then `next` if the child has not gone on. */
   const react = useCallback((correct: boolean, next: () => void): Promise<void> => {
     const now = (moment.current += 1);
+    speaking.current += 1;
     let over = () => {};
     const heard = new Promise<void>((done) => { over = done; });
     // None recorded, or not wanted: the round's own line at once.
@@ -164,6 +173,7 @@ export function useEarlyRound<Q extends RoundQuestion>({
 
   const skipDemo = useCallback(() => {
     skipped.current = true;
+    speaking.current += 1;
     koda.speech.stop();
     setDemo(null);
   }, [koda]);
@@ -242,7 +252,7 @@ export function useEarlyRound<Q extends RoundQuestion>({
   const here = useRef(true);
   useEffect(() => {
     here.current = true;
-    return () => { here.current = false; moment.current += 1; window.clearTimeout(landed.current); };
+    return () => { here.current = false; moment.current += 1; speaking.current += 1; window.clearTimeout(landed.current); };
   }, []);
   const right = useCallback((given: string, title: string) => {
     if (!live) return;
