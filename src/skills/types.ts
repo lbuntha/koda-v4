@@ -11,6 +11,8 @@ import type { HapticType } from "../utils/haptics";
 export interface RoundChallenge {
   direction: "warmup" | "stretch";
   lessonNumber: number;
+  /** The button's words, when the lesson is in another course and a number alone would mislead. */
+  label?: string;
   open(): void;
 }
 
@@ -213,7 +215,7 @@ export interface KodaSDK {
      * round. The chrome says so rather than calling it "Lesson 16", because a
      * child who has just finished a course should be told they finished it.
      */
-    readonly nextLesson: { lessonNumber: number; open(): void; practice?: boolean } | null;
+    readonly nextLesson: { lessonNumber: number; open(): void; practice?: boolean; label?: string } | null;
     /** Whether the lesson just played was the last of its path. */
     readonly pathComplete: boolean;
     /**

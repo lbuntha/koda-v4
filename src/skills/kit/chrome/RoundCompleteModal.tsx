@@ -48,6 +48,8 @@ interface PracticeRoundCompleteModalProps {
   coinsEarned?: number;
   nextLevelNumber?: number;
   nextIsPractice?: boolean;
+  /** The next step in words, when it is in another course: "Next: English Builders · Grade 1". */
+  nextLessonLabel?: string;
   pathComplete?: boolean;
   practiceRound?: boolean;
   onNextLevel: () => void;
@@ -70,7 +72,7 @@ interface PracticeRoundCompleteModalProps {
 }
 
 const ACTION =
-  "flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-base font-bold leading-snug transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600";
+  "flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-balance text-base font-bold leading-snug transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600";
 const PRIMARY = `${ACTION} bg-gradient-to-b from-[#824bc7] to-[#6932b0] text-white shadow-sm hover:from-[#743dbb] hover:to-[#58279b]`;
 const SECONDARY = `${ACTION} text-violet-800 hover:bg-violet-100 dark:text-violet-200 dark:hover:bg-violet-900`;
 const QUIET =
@@ -143,6 +145,7 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
   coinsEarned = 0,
   nextLevelNumber,
   nextIsPractice = false,
+  nextLessonLabel,
   pathComplete = false,
   practiceRound = false,
   onNextLevel,
@@ -190,13 +193,14 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
   const warmup = challenge?.direction === "warmup";
   const nextLabel = nextLevelNumber === undefined
     ? t("round.backToLessons")
+    : nextLessonLabel ? nextLessonLabel
     : nextIsPractice
       ? t("round.tryPractice")
       : t("round.nextLessonN", { n: nextLevelNumber });
   const secondaryIsNext = shouldReplay || warmup;
   const secondaryLabel = !secondaryIsNext
     ? t(nextIsPractice ? "round.playAgain" : "round.practiceAgain")
-    : shouldReplay && nextLevelNumber !== undefined && !nextIsPractice
+    : shouldReplay && nextLevelNumber !== undefined && !nextIsPractice && !nextLessonLabel
       ? t("round.skipToLesson", { n: nextLevelNumber })
       : nextLabel;
   const showExit = onBackToLessons && nextLevelNumber !== undefined;
@@ -330,7 +334,7 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
             <button type="button" onClick={challenge?.open ?? (shouldReplay ? onPracticeAgain : onNextLevel)} className={PRIMARY}>
               {shouldReplay && <RotateCcw aria-hidden="true" className="h-5 w-5 shrink-0" />}
               {challenge
-                ? t(warmup ? "round.warmupLesson" : "round.challengeLesson", { n: challenge.lessonNumber })
+                ? challenge.label ?? t(warmup ? "round.warmupLesson" : "round.challengeLesson", { n: challenge.lessonNumber })
                 : shouldReplay ? t("round.oneMore") : nextLabel}
               {!shouldReplay && <ArrowRight aria-hidden="true" className="h-5 w-5 shrink-0" />}
             </button>

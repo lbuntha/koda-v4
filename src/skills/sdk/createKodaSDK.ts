@@ -63,7 +63,7 @@ export interface KodaHost {
   /** Sequential next lesson in this skill. Null means this path is complete.
    *  `practice` marks an optional practice round offered after the last
    *  teaching lesson — an invitation, not the next step. */
-  nextLesson?: { lessonNumber: number; open(): void; practice?: boolean } | null;
+  nextLesson?: { lessonNumber: number; open(): void; practice?: boolean; label?: string } | null;
   /** Whether the lesson being played is the last of its path. */
   pathComplete?: boolean;
   /**

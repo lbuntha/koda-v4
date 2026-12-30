@@ -552,6 +552,7 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
           standing={standing}
           nextLevelNumber={nextLesson?.lessonNumber}
           nextIsPractice={nextLesson?.practice ?? false}
+          nextLessonLabel={nextLesson?.label}
           pathComplete={koda.ui.pathComplete}
           practiceRound={lesson?.practice ?? false}
           recommendation={recommendation}

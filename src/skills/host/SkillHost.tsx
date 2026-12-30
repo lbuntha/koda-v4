@@ -12,6 +12,7 @@ import type { ActivityLesson, LearnerSnapshot, SkillResult } from "../types";
 import type { LearningContext, LessonEntry } from "../../lib/learning/events";
 import { getCourseLessons, getLessonByLevel } from "../../curriculum";
 import { challengeDirection, selectChallenge } from "../../curriculum/challenge";
+import { afterWarmup, easierLesson, forgetWarmup, needsEasier, rememberWarmup } from "../../curriculum/ladder";
 import { activeLearnerId, LearningLog } from "../../lib/learning/learningLog";
 import { loadCompletedLevels } from "../../lib/learnerProgress";
 import { buildCatalog } from "../catalog";
@@ -46,7 +47,7 @@ export interface SkillHostProps {
   timeUp?(): boolean;
   /** Course-owned route to the next lesson in this skill. `practice` marks the
    *  optional practice round offered once the teaching path is finished. */
-  nextLesson?: { levelNumber: number; lessonNumber: number; practice?: boolean };
+  nextLesson?: { levelNumber: number; lessonNumber: number; practice?: boolean; label?: string };
   /** Whether the lesson being played is the last of its own path. */
   pathComplete?: boolean;
   onStartLesson?(levelNumber: number): void;
@@ -124,7 +125,7 @@ export const SkillHost: React.FC<SkillHostProps> = ({
   onExit,
   onGoHome,
   timeUp,
-  nextLesson,
+  nextLesson: hostNext,
   threeD,
   pathComplete = false,
   onStartLesson,
@@ -208,6 +209,13 @@ export const SkillHost: React.FC<SkillHostProps> = ({
   });
   hostRef.current = { onComplete, onExit, onGoHome, onStartLesson, timeUp, snapshot, viewer, race };
 
+  /* After a warm-up from an easier course the way on is back to the lesson it was for. */
+  const playing = `${lessonOwner}/${lessonId}`;
+  const goBack = entry !== "preview" && !race && lessonId ? afterWarmup(activeLearnerId(), playing, viewer) : undefined;
+  const nextLesson = goBack
+    ? { levelNumber: goBack.levelNumber, lessonNumber: goBack.levelNumber, practice: false, label: translate("round.backToLesson", { lesson: goBack.title }) }
+    : hostNext;
+
   const koda = useMemo(() => {
     const skillId = activityRef.split("/")[0] ?? "unknown";
     const host: KodaHost = {
@@ -226,10 +234,14 @@ export const SkillHost: React.FC<SkillHostProps> = ({
         ? {
             lessonNumber: nextLesson.lessonNumber,
             practice: nextLesson.practice,
-            open: () => hostRef.current.onStartLesson?.(nextLesson.levelNumber),
+            label: nextLesson.label,
+            open: () => {
+              if (goBack) forgetWarmup(activeLearnerId(), playing);
+              hostRef.current.onStartLesson?.(nextLesson.levelNumber);
+            },
           }
         : null,
-      pathComplete,
+      pathComplete: pathComplete && !goBack,
       ...(race
         ? {
             roundObserver: {
@@ -245,10 +257,27 @@ export const SkillHost: React.FC<SkillHostProps> = ({
       challengeFor: (round) => {
         const live = hostRef.current;
         if (!live.onStartLesson || live.race || live.timeUp?.() || round.levelNumber == null) return;
-        const direction = challengeDirection(round, LearningLog.all({ conceptKey: round.conceptKey }));
-        if (!direction) return;
+        const history = LearningLog.all({ conceptKey: round.conceptKey });
         const current = getLessonByLevel(round.levelNumber, live.viewer);
         if (current?.ref !== `${round.skillId}/${round.lessonId}` || current.conceptKey !== round.conceptKey) return;
+        /* Two hard rounds: the same idea a grade down, then back here. */
+        const easier = needsEasier(round, history) ? easierLesson(current, live.viewer) : undefined;
+        if (easier) {
+          return {
+            direction: "warmup",
+            lessonNumber: easier.levelNumber,
+            label: translate("round.warmupTitle", { lesson: easier.title }),
+            open: () => {
+              const host = hostRef.current;
+              if (activeLearnerId() !== round.learnerId || host.timeUp?.()) return;
+              if (getLessonByLevel(easier.levelNumber, host.viewer)?.ref !== easier.ref) return;
+              rememberWarmup(round.learnerId, easier.ref, current.ref);
+              host.onStartLesson?.(easier.levelNumber);
+            },
+          };
+        }
+        const direction = challengeDirection(round, history);
+        if (!direction) return;
         const pick = selectChallenge(current, direction, loadCompletedLevels(), live.viewer);
         if (!pick) return;
         return {
@@ -342,6 +371,7 @@ export const SkillHost: React.FC<SkillHostProps> = ({
     nextLesson?.levelNumber,
     nextLesson?.lessonNumber,
     nextLesson?.practice,
+    nextLesson?.label,
     threeD?.levelNumber,
     pathComplete,
     Boolean(onGoHome),

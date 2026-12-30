@@ -7,6 +7,8 @@ import type { PresencePlace } from "./lib/presence/types";
 import { useHouseOn } from "./world/house/houseSwitch";
 import { useOnlinePresence } from "./lib/presence/useOnlinePresence";
 import { lessonStarsByRef, visualTwin } from "./curriculum/visualTwin";
+import { nextCourseLesson } from "./curriculum/ladder";
+import { courseTitle } from "./lib/courseTitle";
 import { saveLearningGrade, useLearningGrade } from "./lib/learningGrade";
 import { useState, useEffect, useRef, useSyncExternalStore, useTransition } from "react";
 import { LearningJournal, type JournalTarget } from "./components/journal/LearningJournal";
@@ -996,8 +998,12 @@ export default function App() {
    * back to a list the child had just completed, which is the "no end" they
    * reported.
    */
+  /* The grade is finished, so the next grade's course is what comes next. Its practice stays on the path. */
+  const nextCourse = activeLesson && !followingLesson
+    ? nextCourseLesson(activeLesson.skillId, completedGameLevels, viewer, activeLesson.levelNumber)
+    : undefined;
   const practiceOffer =
-    activeLesson && !followingLesson && !isPracticeLesson(activeLesson)
+    activeLesson && !followingLesson && !nextCourse && !isPracticeLesson(activeLesson)
       ? practiceInvitation(activeLesson.skillId, completedGameLevels, viewer)
       : undefined;
 
@@ -1140,6 +1146,12 @@ export default function App() {
               levelNumber: followingLesson.levelNumber,
               lessonNumber: pathPosition(followingLesson, viewer).number,
             }
+          : nextCourse
+            ? {
+                levelNumber: nextCourse.levelNumber,
+                lessonNumber: pathPosition(nextCourse, viewer).number,
+                label: translate("round.nextCourse", { course: courseTitle(translate, nextCourse.skillId) }),
+              }
           : practiceOffer
             ? {
                 levelNumber: practiceOffer.levelNumber,

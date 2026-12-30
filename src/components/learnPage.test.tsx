@@ -36,6 +36,14 @@ describe("a skill's page", () => {
     expect(screen.getByText("6 of 24 lessons complete")).toBeTruthy();
   });
 
+  it("leads a finished grade on to the next one", () => {
+    wideScreen(false);
+    const done = getSkillLessons("kindergarten-english", STAFF).filter((lesson) => !isPracticeLesson(lesson));
+    const start = open("kindergarten-english", Object.fromEntries(done.map((lesson) => [lesson.levelNumber, 2])));
+    fireEvent.click(screen.getByRole("button", { name: "Next: English Builders · Grade 1" }));
+    expect(start).toHaveBeenCalledWith(getSkillLessons("grade1-english", STAFF)[0].levelNumber);
+  });
+
   it("folds and unfolds a unit on a phone, its own practice last", () => {
     wideScreen(false);
     open("prek-art");

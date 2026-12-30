@@ -68,3 +68,42 @@ it("uses the completed round and checks the current learner and study gate again
   offer?.open();
   expect(start).toHaveBeenCalledWith(next.levelNumber);
 });
+
+it("warms up a grade down after two hard rounds, then leads back to the same lesson", () => {
+  const lessonOf = (skill: string, id: string) => getSkillLessons(skill, viewer).find(l => l.id === id)!;
+  const hard = lessonOf("grade1-english", "pairs-sh");
+  const easier = lessonOf("kindergarten-english", "sh");
+  const start = vi.fn();
+  setActiveLearner({ id: "mia" });
+  const host = (lesson: typeof hard, next?: { levelNumber: number; lessonNumber: number }) => (
+    <SkillHost
+      key={lesson.ref}
+      activityRef={lesson.activity}
+      level={lesson.levelNumber}
+      lesson={{ skillId: lesson.skillId, lessonId: lesson.id, conceptKey: lesson.conceptKey! }}
+      snapshot={{ streakDays: 0, problemsSolved: 0, dailyGoal: 5, dailySolved: 0 }}
+      onComplete={vi.fn()} onExit={vi.fn()} onStartLesson={start} nextLesson={next}
+    />
+  );
+  const miss = () => {
+    sdk.learning.startLesson("path", hard.levelNumber);
+    for (let index = 1; index <= 3; index++) {
+      const questionId = String(index);
+      sdk.learning.present({ index, questionId, taskKind: "topic" });
+      sdk.learning.answered({ questionId, correct: false });
+      sdk.learning.answered({ questionId, correct: true });
+    }
+    return sdk.learning.completeLesson()?.challenge;
+  };
+  const { rerender } = render(host(hard));
+  expect(miss()).toBeUndefined();
+  const offer = miss();
+  expect(offer).toMatchObject({ direction: "warmup", label: `Warm up: ${easier.title}` });
+  offer!.open();
+  expect(start).toHaveBeenLastCalledWith(easier.levelNumber);
+
+  rerender(host(easier, { levelNumber: 999, lessonNumber: 9 }));
+  expect(sdk.ui.nextLesson?.label).toBe(`Go back to ${hard.title}`);
+  sdk.ui.nextLesson!.open();
+  expect(start).toHaveBeenLastCalledWith(hard.levelNumber);
+});

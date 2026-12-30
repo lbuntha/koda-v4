@@ -22,6 +22,8 @@ import {
 import { SkillRegistryAPI } from "../lib/skillRegistryApi";
 import { PREMIUM_FEATURE, isPremiumLesson } from "../lib/premiumLessons";
 import { canPrint } from "../lib/worksheet";
+import { nextCourseLesson } from "../curriculum/ladder";
+import { courseTitle } from "../lib/courseTitle";
 import { WorksheetDialog } from "./WorksheetDialog";
 import { PlacementCheck } from "./learn/PlacementCheck";
 import { usePlacement } from "../lib/learning/placement";
@@ -238,6 +240,8 @@ export const LearnPage: React.FC<LearnPageProps> = ({
    * rule, and shares it with anything else that has to ask.
    */
   const next = resumeLesson(lessons, completedLevels, viewer);
+  /* The grade is finished: the same subject, a grade up. */
+  const nextCourse = next ? undefined : nextCourseLesson(skillId, completedLevels, viewer);
   /* The button always has somewhere to go, even when the path has nothing left
      to unlock: a finished skill reopens its last lesson as revision. Its last
      *teaching* lesson — the fallback used to be the last lesson in the list,
@@ -290,7 +294,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
      offering revision. Handing it to a learner who has not started is how
      "Start learning" came to open the hardest lesson in the course. */
   const resume =
-    next ?? blockedBy ?? openPractice ?? taught[taught.length - 1] ?? lessons[lessons.length - 1];
+    next ?? blockedBy ?? nextCourse ?? openPractice ?? taught[taught.length - 1] ?? lessons[lessons.length - 1];
   const category = skill.manifest.audience.category;
   const start = (levelNumber: number) => {
     if (!registered) return;
@@ -490,6 +494,8 @@ export const LearnPage: React.FC<LearnPageProps> = ({
         actionLabel={
           !registered
             ? t("learn.register")
+            : nextCourse
+              ? t("round.nextCourse", { course: courseTitle(t, nextCourse.skillId) })
             : finished
               ? t("learn.reviewLesson")
               : /* The button goes where the page says it goes. "Start learning"
