@@ -179,7 +179,7 @@ export function scene(mode: Mode, seed: number): Scene {
     }
     case 'poles': {
       // Each row is one of the four possible pairs of oriented bar magnets.
-      const values = [seed % 4, (Math.floor(seed / 4) + (seed % 4) + 1) % 4];
+      const values = [seed % 4, ((Math.floor(seed / 4) % 3) + (seed % 4) + 1) % 4];
       return {
         ...item,
         values,

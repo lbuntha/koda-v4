@@ -29,7 +29,8 @@
   "paper": {
     "route": "Draw the route.",
     "circle": "Circle your answers.",
-    "cell": "row {row}, column {column}"
+    "cell": "row {row}, column {column}",
+    "poles": "Look at the two ends that face each other. Will the magnets come together or move apart?"
   },
   "ask": {
     "push": {

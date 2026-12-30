@@ -81,6 +81,7 @@ describe('Grade 1 Science Explorers', () => {
     for (const picture of samples) expect(PICTURES.has(picture)).toBe(true);
     for (const seed of seeds) {
       const poles = scene('poles', seed);
+      expect(poles.values[0]).not.toBe(poles.values[1]);
       poles.values.forEach((n, i) => {
         const left = ['NS', 'SN'][n >> 1],
           rightAfter = ['SN', 'NS'][n % 2];

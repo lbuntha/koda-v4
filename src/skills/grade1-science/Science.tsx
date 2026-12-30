@@ -253,7 +253,11 @@ export const worksheet: WorksheetSource<Params> = {
   },
   prompt: (q: Question) => q.prompt,
   printed: (q: Question) => ({
-    text: q.prompt + ' ' + say(q.mode === 'path' ? 'paper.route' : 'paper.circle'),
+    // Paper magnets cannot be turned, so they are drawn turned already.
+    text:
+      (q.mode === 'poles' ? text([...(q.fix ? ['fix'] : []), 'paper.poles']) : q.prompt) +
+      ' ' +
+      say(q.mode === 'path' ? 'paper.route' : 'paper.circle'),
     answer:
       q.mode === 'path'
         ? q.main.target
@@ -269,7 +273,7 @@ export const worksheet: WorksheetSource<Params> = {
   method: (q: Question) => [say(tip(q.mode))],
   figure: (q: Question) => (
     <div className="gs-board gs-paper">
-      <Board scene={q.main} parts={q.initial} turned={[]} flags={[]} show={false} />
+      <Board scene={q.main} parts={q.initial} turned={[0, 1]} flags={[]} show={false} />
     </div>
   ),
 };
