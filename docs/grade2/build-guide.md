@@ -36,7 +36,7 @@ Set numeric `grade: 2`, `status: "draft"`, `audience.ages: [7,8]`, lesson `ageBa
   "activity": "grade2-math/model",
   "params": {
     "level": 1,
-    "question": {"mode": "exchange", "sumMax": 99, "questionsPerRound": 5},
+    "question": {"mode": "exchange", "sumMax": 99, "questionsPerRound": 5, "finishEarly": true, "slot4Role": "repeat"},
     "play": {
       "targetObjective": "Trade ten ones and account for the new ten.",
       "audioPrompt": "Build the sum. Show where the new ten goes."
@@ -49,7 +49,7 @@ The pilot has no dependency on an unbuilt predecessor. When M07 is complete, res
 
 - Each skill owns `manifest.json`, `lessons.json`, `index.ts`, `locales/en.json`, `locales/km.json`, activity components, case generators, judges, worksheets, scoped styles, tests and voice inventory. Keep descriptions eager and game code lazy. Extract a shared helper into the kit with parity tests before importing it across skills. Avoid imports of another skill’s private entry point.
 - Integrate [registry](../../src/skills/registry.ts), [course](../../src/curriculum/course.json), [grade resolution](../../src/curriculum/index.ts), [client subjects](../../src/lib/subjects.ts), [server defaults](../../server/app/system_defaults.py), [seed generator](../../scripts/generate-skill-seed.mjs) and [offline config](../../vite.config.ts). Allocate free course numbers at implementation. Register teaching and practice in separate course units. Keep admin custom assignments intact. Check collisions by ID and the same display name across grades.
-- For independent review use `params.question.practice: true`, `questionsPerRound: 8`, the six approved objectives and a separate practice ID. Follow [practice detection](../../src/skills/kit/practice.ts). The CSV repeats an existing key as a proposed compatibility anchor. **Do not ship if mixed results grant mastery or move the anchor's review date.** Verify or add explicit practice filtering for Grade 2 in the event pipeline first.
+- For independent review use `params.question.practice: true`, `questionsPerRound: 8`, the finished lessons in the [eligible unit pool](teaching-guide.md#practice-that-transfers) and a separate practice ID. Follow [practice detection](../../src/skills/kit/practice.ts). The CSV repeats an existing key as a proposed compatibility anchor. **Do not ship if mixed results grant mastery or move the anchor's review date.** Verify or add explicit practice filtering for Grade 2 in the event pipeline first.
 - Grade 2 readers already have [working sources](../library-preview/english-grade2/) and a [draft importer](../../scripts/seed-english-grade2-drafts.py). Reader file numbers in the map describe collections, not published book IDs. Verify the actual Studio passage, available language, rights and sentence anchors. Offer an original local excerpt if a Book is unavailable. Do not run the importer as part of this plan.
 
 ## Response types
@@ -70,7 +70,7 @@ These names are design proposals for shared interactions. Map them to existing c
 | edit | Assemble, type or revise a constrained response. Normalize whitespace and Unicode. Only ignore case or punctuation when outside the target. | Writable line, token bank or proof marks |
 | express | Let the child compose or explain. Score a separate finite companion task only. Observe idea, evidence and revision as independent, supported or unseen. | Free response with an adult rubric |
 | trial | Unscored prediction, child-controlled change, observation, revised prediction on a new case. Judge the recorded evidence and transfer. | Prediction box, supplied results on a fold-over page, new prediction |
-| mixed | Eight items from taught objectives. Preserve the actual response used on each item. No solution hints. | Eight fresh prompts with the same evidence rules |
+| mixed | Eight items from lessons the child has finished. Preserve the actual response used on each item. No solution hints. | Eight fresh prompts with the same evidence rules |
 
 ## Round contract
 
@@ -100,11 +100,35 @@ type Case<View, Work> = {
 4. Keep unscored predictions and arbitrary writing out of answer telemetry. For a multi-part explanation judge the whole required response once. Show rationale after the decision. Move the next item within the objective’s range according to pace. Seeded challenges stay fixed.
 5. Preserve practice resume by position using the host. Store sequence seed and slot IDs only if required and approved by the existing persistence contract. Do not promise exact draft restoration. Reopening teaching starts a fresh example. On exit stop timers, motion and speech.
 
+### Finishing early needs a small change to the shared round
+
+`finishEarly` is a proposed setting. Today [useSkillRound](../../src/skills/kit/round/useSkillRound.ts) plays a fixed number of questions and scores against that number. Add the rule from [Finish early](teaching-guide.md#finish-early) there once, for every skill to use.
+
+- Read the CSV column `Slot 4`. Only `repeat` permits author opt-in. Require both `finishEarly === true` and `slot4Role === "repeat"` on the reviewed bank variant. Require the fourth action to be covered by clean evidence in 1–3. Missing metadata, a protected step or a changed variant defaults to five.
+- After case 3 settles, persist the selected IDs and sequence [1,2,3,5] or [1,2,3,4,5] atomically with the next position. On the short path show 4/4 for case 5. Use the actual length for rewards and accuracy. Never log a submission, success or review for an omitted case.
+- Use the clean-answer record that already drives `pace`. A hint, in-question walkthrough or wrong first try means the full five. Neutral instruction replay and the unscored introduction are exempt.
+- Never shorten a practice, a group race or a seeded round.
+- Resuming a round keeps the length already decided.
+- Leave it off for every existing skill. Test 3 clean, 2 clean, a hint on question 2, resume at question 4, and a miss on the last question.
+
+### Core and extra
+
+Give each lesson a core or extra mark. The next lesson Koda suggests is always the next core one. Extras appear in the unit as a choice, without a lock and without counting against finishing the unit. No core activity may require an extra lesson. M19 practice alone draws from its six optional lessons.
+
+Offer the [three pace settings](../GRADE_2_SKILL_PLAN.md#pick-a-pace) in family settings. Default to Standard. Store the preference per learner. Today fills available slots with due returns first, then core work across chosen subjects. Count each distinct activity once, including reviews. Resume unfinished work before adding anything. Check a midweek pace change, a missed day and a week full of reviews. Preserve progress and allow manual study beyond suggestions.
+
 ## Scoring issues to settle before release
 
 **Listening access.** The [round hook](../../src/skills/kit/round/useSkillRound.ts) excludes `audio_replay` from its assisted flag, while [the tracker](../../src/lib/learning/tracker.ts) increments supports on a support call and [learning totals](../../src/lib/learning/learningLog.ts) use zero supports for first-try credit. For Grade 2, route neutral playback through a dedicated access action using the speech SDK without calling instructional support. Preserve actual hints, walkthroughs and reveals as support. Reading the protected passage changes the activity to listening. Verify that the UI, event, local fold and [server rollup](../../server/app/services/rollup.py) agree before release. Avoid changing legacy event semantics globally.
 
-**Mastery and review.** Use [masteryFrom](../../src/lib/learning/mastery.ts) as the source of truth. Current minimums are eight first attempts, 85% unaided accuracy, one completed lesson and two distinct practice days. Five correct answers today cannot establish mastery. Use [review.ts](../../src/lib/learning/review.ts) and [dailyLessons.ts](../../src/curriculum/dailyLessons.ts) for returns. Keep functional mastery distinct from the pilot’s delayed application measure. Aggregate practice evidence separately from primary concepts. Check browser and server parity, including existing learner histories and offline sync. Never create a second scheduling database.
+### Grade 2 mastery
+
+This is a proposed Grade 2 rule. Keep [masteryFrom](../../src/lib/learning/mastery.ts) as the baseline (at least eight first attempts, 85% unaided accuracy, one completion and two distinct practice days). For each Grade 2 concept show **Mastered** only if the baseline passes, the latest eligible delayed application passed independently and no critical error remains open. Otherwise show **Keep practicing** after completion. Preserve completion, rewards, access, older grades and human observations.
+
+1. Store the concept, stable attempt ID, learner day, case fingerprint, application flag, support, first result and optional observed error code in the existing event flow. A delayed application must be unseen and attempted on a later calendar day than the first lesson. A later failed or assisted application invalidates a prior pass until a fresh independent pass on a subsequent day. Retries, previews, recycled cases and mixed practice cannot establish this evidence. Missing history means pending.
+2. Authors specify observable critical errors and their matching checks. For M07.03, leaving the new rod unplaced on two distinct submitted sums opens an exchange error. A typed total alone cannot diagnose it. Clear it after two fresh independent correct exchanges on distinct later days, including a successful delayed application. A recurrence restarts the clearing count.
+3. Use [review](../../src/lib/learning/review.ts) and [Today](../../src/curriculum/dailyLessons.ts). Prioritize a missed application through the existing mistake return on the next study day, respecting review settings. Request fresh evidence at the next due visit for missing or assisted checks. Keep the normal interval calculation and separate practice totals. No second scheduler.
+4. Verify the browser and server compute identical results after deduplication and chronological replay, including offline events arriving out of order. Monday 4/4 and Tuesday 3/4 with a missed final gives 7/8 (87.5%) but stays pending. A fresh independent pass Wednesday gives 8/9 and qualifies if no critical error remains. Never treat a same-day retry as delayed evidence.
 
 **Privacy.** Respect [event fields](../../src/lib/learning/events.ts). Use only safe tokens, counts and authored IDs for `given` and `expected`. No names, child-written sentences, microphone data or unreviewed text in logs, feedback telemetry or exception messages. Keep preview traffic isolated.
 

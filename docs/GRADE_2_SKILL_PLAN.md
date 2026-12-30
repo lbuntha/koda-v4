@@ -8,19 +8,21 @@ A child answers **47 + 38 = 75**. Instead of asking for ten more sums, Koda asks
 
 ## Scope
 
-| Open the sequence | Proposed skill ID | Subject · audience | Units | Lessons | Practices |
-|---|---|---|---:|---:|---:|
-| [Math Builders](grade2/math.md) | `grade2-math` | math · number-sense | 20 | 120 | 20 |
-| [English Builders](grade2/english.md) | `grade2-english` | english · language | 18 | 108 | 18 |
-| [Science Explorers](grade2/science.md) | `grade2-science` | science · science | 13 | 78 | 13 |
-| [World Explorers](grade2/community.md) | `grade2-community` | social-studies · social-studies | 12 | 72 | 12 |
-| **Total** | | | **63** | **378** | **63** |
+| Open the sequence | Proposed skill ID | Subject · audience | Units | Core lessons | Extra lessons | Practices |
+|---|---|---|---:|---:|---:|---:|
+| [Math Builders](grade2/math.md) | `grade2-math` | math · number-sense | 23 | 92 | 46 | 23 |
+| [English Builders](grade2/english.md) | `grade2-english` | english · language | 18 | 72 | 36 | 18 |
+| [Science Explorers](grade2/science.md) | `grade2-science` | science · science | 13 | 53 | 25 | 13 |
+| [World Explorers](grade2/community.md) | `grade2-community` | social-studies · social-studies | 12 | 48 | 24 | 12 |
+| **Total** | | | **66** | **265** | **131** | **66** |
 
-**441 planning rows.** Each unit has six small teaching objectives and a mixed check. Five scored items per teaching round and eight per practice are trial defaults. A single item can involve several moves. A long experiment, story or writing project can span a round. Count decisions, never clicks. Keep the grade separate from the exact display names. Use numeric grade 2 and KH placement G2. Formal Cambodian standards alignment is still a curriculum review task.
+**462 planning rows · 330 on the core path.** Each unit has six small lessons and a mixed practice. A **core** lesson is on every child’s path. An **extra** lesson is offered to a child who is ready or wants more. It never blocks the next unit and is never shown as unfinished work. A Math lesson is core when it is in the [Cambodian Grade 2 curriculum](grade2/cambodia.md) or carries the unit’s main idea. In the other subjects core is a teaching judgement until their curricula are checked.
+
+A teaching round has five questions at most. [Three independent successes can shorten an approved repetition round to four](grade2/teaching-guide.md#finish-early). A practice has eight. A single item can involve several moves. A long experiment, story or writing project can span a round. Count decisions, never clicks. Keep the grade separate from the exact display names. Use numeric grade 2 and KH placement G2. The [Cambodian crosswalk](grade2/cambodia.md) covers published math outcomes. Current textbook alignment and local teacher review remain open.
 
 The [pilot cases](grade2/pilots.md) are the starting point for implementation. The remaining rows are curriculum specifications. Author and verify the case banks as each unit is built.
 
-Open the CSV in a spreadsheet, freeze the header and filter **Stage** to **pilot**. Assign a developer. Treat the proposed IDs as stable planning references. Inspect the named candidate before deciding to reuse, adapt or build. Add a confirmed app reference only when it resolves. Track evidence and issues in the final column. Adjacent lesson dependencies are proposals for sequencing, subject to the entry rules in the build guide. Unit coaching and transfer columns describe the whole unit. Each individual lesson needs its own matching examples and hints.
+Open the CSV in a spreadsheet, freeze the header and filter **Stage** to **pilot**. Assign a developer. Treat the proposed IDs as stable planning references. Inspect the named candidate before deciding to reuse, adapt or build. Add a confirmed app reference only when it resolves. Track evidence and issues in the final column. Adjacent lesson dependencies are proposals for sequencing, subject to the entry rules in the build guide. The **Lesson hint** column holds one draft hint for each lesson in English. A fluent speaker writes the Khmer hint with the lesson. Unit coaching and transfer columns describe the whole unit.
 
 ## What changes from Grade 1
 
@@ -32,9 +34,9 @@ Keep [Koda’s existing teaching approach](TEACHING_METHOD.md) for younger grade
 | Try | Build, type, measure, test or mark evidence | Give two small independent attempts. Change only one feature at first. |
 | Explain | Show why a step works or repair one plausible mistake | Require a reason that can be seen in the work. Wait for prior success before showing an error. |
 | Apply | Use the idea with a changed format and in a new situation | Remove one support at a time. Offer a blank workspace. |
-| Master | Retrieve it on later days alongside older skills | Use the existing review and mastery records. Keep completion, independent accuracy and later recall separate. |
+| Master | Retrieve it on later days alongside older skills | Require the existing thresholds, a successful fresh application on a later day and no unresolved critical error. See [Grade 2 mastery](grade2/build-guide.md#grade-2-mastery). Keep completion, independent accuracy and later recall separate. |
 
-**Keep voice available.** Default to quiet independent work with visible Listen. Offer a short introduction on first encounter and an always-available support setting. Reading checks protect the target text. English speech remains available where listening is the task. Khmer can explain how to respond. [Voice decisions and examples](grade2/teaching-guide.md#voice-by-learning-goal).
+**Voice starts on.** Koda reads each instruction aloud until the child or parent turns it off, because some seven-year-olds cannot yet read instructions alone. A visible Listen button always stays. Koda never reads out the words or passage that an English reading lesson is checking. English speech remains available where listening is the task. Khmer can explain how to respond. [Voice decisions and examples](grade2/teaching-guide.md#voice-by-learning-goal).
 
 ## Suggested path through the year
 
@@ -42,12 +44,22 @@ Run four independent subject paths. These ranges are planning windows, flexible 
 
 | Window | Math | English | Science | World | Shared investigation |
 |---|---|---|---|---|---|
-| 1 · Build confidence | M01–05 | E01–05 | S01–03 | C01–03 | Map a garden. Label a bed, count seeds and test a cover. |
-| 2 · Show reasoning | M06–10 | E06–09 | S04–06 | C04–06 | Plan a class stall. Read a request, track materials and calculate stock. |
-| 3 · Choose a method | M11–15 | E10–14 | S07–10 | C07–09 | Compare two gardens. Measure, read a chart, write a caption and plan purchases. |
-| 4 · Use evidence | M16–20 | E15–18 | S11–13 | C10–12 | Design a better route to school using model maps, weather records, costs and a short proposal. |
+| 1 · Build confidence | M01–05, M16 | E01–05 | S01–03 | C01–03 | Map a garden. Label a bed, count seeds and test a cover. |
+| 2 · Show reasoning | M06–09, M13, M21 | E06–09 | S04–06 | C04–06 | Plan a class stall. Read a request, track materials and calculate stock. |
+| 3 · Choose a method | M12, M10, M11, M22, M18, M14 | E10–14 | S07–10 | C07–09 | Compare two gardens. Measure, read a chart, write a caption and plan purchases. |
+| 4 · Use evidence | M23, M15, M17, M20, M19 | E15–18 | S11–13 | C10–12 | Design a better route to school using model maps, weather records, costs and a short proposal. |
 
-A **36-week planning example** gives 1,890 teaching decisions and 504 practice decisions before reviews. Spread about 12–13 catalog entries across a typical five-day week, with fewer on project days. Budget short blocks and stop at fatigue. Do not require a child to finish every row for the sake of a calendar. When prior knowledge is strong, use existing placement and later verification. Keep all four subjects accessible if English decoding or math fluency is still developing.
+Math broadly follows the Ministry’s order. Riel (M16) comes in the first window, so a child can use it before the class stall in window 2 and the World budget lessons in C07. Times tables come before three-digit sums, and division follows.
+
+### Pick a pace
+
+| Family choice | Minutes per study day | Activities per five-day week, including reviews | Weeks for 330 core activities before reviews |
+|---|---:|---:|---:|
+| Light | 5–10 | 5 | 66 |
+| Standard | 10–15 | 7–9 | 37–48 |
+| Accelerated | 15–25 | 10–14 | 24–33 |
+
+A 36-week year needs 9.17 **new** activities a week on average before any reviews. For example, 30 weeks of nine and six weeks of ten reach 330. Reviews take a slot, so the end date can move. A family can focus on one or two subjects, pause a long project or change pace anytime. Stop at fatigue. No timers, catch-up debt or automatic extras. Keep every subject accessible.
 
 ### One project with four different checks
 
@@ -67,7 +79,7 @@ The subject files use the U.S. Grade 2 topic letters as navigation aids. Catalog
 
 | Source | Focus in Koda | Deliberate adaptation |
 |---|---|---|
-| [IXL Math](https://www.ixl.com/math/grade-2) | Number patterns, facts, place value, strategies, measurement, geometry, data and finance | Prioritize metric length and riel. Defer U.S. coin and customary-unit drills to optional regional packs. Treat rounding, successive trades and boundary calculations as supported extensions. Introduce multiplication through arrays. |
+| [IXL Math](https://www.ixl.com/math/grade-2) | Number patterns, facts, place value, strategies, measurement, geometry, data and finance | Prioritize metric length and riel. Defer U.S. coin and customary-unit drills to optional regional packs. Teach multiplication through equal groups, then the 2, 3, 4, 5 and 10 times tables and division, as the Ministry does. Keep subtraction with two trades, five-minute times, area and perimeter as extra lessons. |
 | [IXL Language Arts](https://www.ixl.com/ela/grade-2) | Sound and spelling patterns, independent reading, evidence, vocabulary, grammar and writing | Connect short skill sets to actual Koda readers. Teach English in both interface languages. A separate Khmer literacy sequence would need its own orthography and progression. |
 | [IXL Science](https://www.ixl.com/science/grade-2) | Materials, change, forces, living things, Earth, sky and engineering | Use small simulations, local weather and evidence tables. Identify models and invented datasets. Check facts against sources before release. |
 | [IXL Social Studies](https://www.ixl.com/social-studies/grade-2) | Maps, communities, public decisions, economics, symbols, history and sources | Use Cambodian and international examples in place of U.S.-specific memorization. Review factual and cultural claims locally. Keep opinions and family experiences ungraded. |

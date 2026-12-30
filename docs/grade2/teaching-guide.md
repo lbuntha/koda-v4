@@ -11,13 +11,13 @@ Try this for one focus subject. It is a scheduling example, never a countdown. R
 | Approximate time | Activity | Stop or adapt |
 |---|---|---|
 | 1–2 minutes | Recall one due idea or repair a previous slip on a new item | Use a complete short review if available. If only full lessons exist, count that as the focus block rather than stacking lessons. |
-| 4–6 minutes | One worked example when needed, then a five-item lesson | If two attempts expose the same gap, slow down and model the prerequisite. |
-| 1–2 minutes | Show why the last answer works and apply it elsewhere | Use the final slots of the five, avoiding extra required questions. |
+| 4–6 minutes | One worked example when needed, then a lesson of four or five questions | If two attempts expose the same gap, slow down and model the prerequisite. |
+| 1–2 minutes | Show why the last answer works and apply it elsewhere | Use the last question of the round, avoiding extra required ones. |
 | Optional 2–3 minutes | A short practice sheet or an already-due return | Skip extra work after a clean independent transfer. Use a longer separate block for reading, investigations or mixed practice. |
 
 Open with the current placement recommendation, then use the first two normal tasks as probes. Offer a simpler bridge when both are inaccessible. For a child already fluent, skip the introductory model, move sooner to a changed format and spend the saved time on application. Never award an unplayed lesson, force a diagnostic across every subject or lock a new subject behind another grade.
 
-## Five scored opportunities
+## Four or five questions
 
 | Slot | Purpose | Authoring rule | Example for M07.03 |
 |---|---|---|---|
@@ -25,10 +25,22 @@ Open with the current placement recommendation, then use the first two normal ta
 | 1 | Familiar success | Same method, different values, support available | Use blocks for 24 + 18. Make 42. |
 | 2 | Small variation | Change one demand, such as making exactly ten | Build 36 + 14. Leave zero loose ones and make 50. |
 | 3 | Explain or repair | After a successful example, fix one error and show the reason. If still struggling, use another correct construction. | Koda wrote 75 for 47 + 38. Move the missing ten and enter 85. |
-| 4 | Choose a method | Remove the default blocks. Allow opening an empty work mat. | Solve 58 + 26. Mark which column receives the exchange. |
+| 4 | Required step or repeat | Keep every distinct learning goal. Repeat only a method already shown independently. | Bundle 58 + 26 on the same mat and place the new ten. |
 | 5 | Transfer | Change the setting or representation without adding an untaught step | Pack 46 and 27 beads. Show 7 tens and 3 loose ones. |
 
 Treat a multi-action item as **one** first attempt on Check. A meaningful explanation can be a marked ten, a pair of evidence spans, a corrected step, a table entry or a drawn path. Retain the response for repair. After correction, offer a new example in the next suitable slot. Keep the original result in the record.
+
+### Finish early
+
+A child who already understands should not have to prove it five times.
+
+- Only a lesson marked **repeat** in the sheet can shorten. Its fourth question must rehearse an action already demonstrated independently in this round. Keep new formats, reasons, safety checks, observations and second predictions. When uncertain, keep all five.
+- After three unaided first-try successes in an approved round, go directly to case 5, the fresh application. The child answers four questions.
+- **Any miss, hint or walkthrough in the first three** → play all five.
+- Listening to the instruction again is not a hint.
+- A short round is a complete round. It gets the same stars and coins as a full one, and the progress bar shows four from that moment. Never tell the child that something was skipped.
+- Mastery requires at least eight first attempts, 85% unaided accuracy, a completion and two practice days. The latest delayed application must be fresh and independently correct, with no unresolved critical error. See [Grade 2 mastery](build-guide.md#grade-2-mastery).
+- A wrong first answer on the application gets a fresh check on the next study day when reviews are enabled. A supported success needs an independent check at the next due visit. End today’s round without adding questions.
 
 ### How much to repeat
 
@@ -42,9 +54,11 @@ Treat a multi-action item as **one** first attempt on Check. A meaningful explan
 | Correct but slow | Keep the success and offer a strategy. Remove unnecessary reading or motor work. | That speed measures understanding |
 | Fast responses with weak transfer | Change the format and ask for evidence. Keep the difficulty stable. | That a fast click proves guessing |
 
-**End-of-round suggestions for the pilot.** Count independent first submissions. With 4–5 of 5 and a clean final application, offer the next step and leave review scheduled. With 3 of 5, or a missed final application at any score, recommend targeted review and a different application. With 0–2 of 5, recommend a prerequisite model and a shorter return next time. A missing submission is incomplete. These choices guide the next invitation and do not overwrite Koda’s completion rules or grade access.
+**Next invitation, in priority order.** A missing submission leaves the round incomplete. With 0–2 independent successes, offer a prerequisite model at the next visit. Otherwise, a missed or supported application or two misses calls for a targeted return. With at most one miss and an independent application, offer the next step. Keep the later check scheduled in every case. These suggestions never lock access or change completion.
 
 ### A sample week for one learner
+
+Use the [family pace](../GRADE_2_SKILL_PLAN.md#pick-a-pace) as a budget. A light week could include Monday math, Tuesday math review, Wednesday English, Thursday science and Friday World. A new review can replace a planned activity. The following table tracks just one concept across visits.
 
 | Visit | Work | What should change |
 |---|---|---|
@@ -58,11 +72,11 @@ Use [Koda’s review code](../../src/lib/learning/review.ts) for actual dates. T
 
 ## Practice that transfers
 
-**Eight independent items.** Take one fresh question from each of the six objectives. For slot 7, revisit a weak objective from those six, or rotate the least recently checked one when history is thin. Slot 8 uses the unit challenge in the subject guide, combining at least two taught ideas. Avoid neighboring copies of the same method. Reorder the first six so the slot 7 objective does not immediately repeat. If an older concept is due, surface it via Today, separate from this unit’s score.
+**Eight independent items.** Recommend practice once all core lessons in the unit are complete. For the entirely optional M19, use its six finished extras instead of a core pool and offer its own challenge. If the pool cannot support the challenge, offer a lesson first. Slots 1–7 take fresh questions from the unit’s core lessons that this child has finished, one from each before any repeats. Add an extra lesson only if the child has finished it. Fill what is left with the weakest lesson, or the one checked longest ago. Never ask about a lesson the child has not played. Slot 8 uses the unit challenge in the subject guide, which needs core lessons only. Do not put two questions from one lesson side by side. If an older concept is due, surface it via Today, separate from this unit’s score.
 
-No worked solution, narrated answer or hint ladder during the independent check. Neutral instructions, accessible input, undo and required audio remain available. Preserve a retry for completion. Offer teaching after the set or on exit. Do not convert a mixed score into mastery of all six concepts. For an expressive objective, supply a narrow companion check and retain a separate human observation.
+No worked solution, narrated answer or hint ladder during the independent check. Neutral instructions, accessible input, undo and required audio remain available. Preserve a retry for completion. Offer teaching after the set or on exit. Do not convert a mixed score into mastery of every lesson in the unit. For an expressive objective, supply a narrow companion check and retain a separate human observation.
 
-**Item bank minimum for a pilot lesson** — reserve a model and a different rescue example. Supply at least two disjoint five-item rounds and two more unseen delayed probes. That means 14 distinct cases or a constrained generator of equivalent quality. Include alternate repair and normal forms for slot 3. Generate additional practice and print variants from their own seeds. If an item pool is small, rotate least recently seen valid examples only after exhausting the pool. Never report a recycled delayed probe as fresh. Shuffling the same options leaves the underlying item unchanged.
+**Item bank minimum for a pilot lesson** — reserve a model and a different rescue example. Supply at least two disjoint five-item rounds and two more unseen delayed probes. That means 14 distinct cases or a constrained generator of equivalent quality. Include alternate repair and normal forms for slot 3. Generate additional practice and print variants from their own seeds. If an item pool is small, rotate least recently seen valid examples only after exhausting the pool. Never report a recycled delayed probe as fresh. **One question lives in one place.** Reserve each underlying problem or passage for one purpose. Shared facts and individual numbers may recur in genuinely different problems. Shuffling the same options leaves the underlying item unchanged.
 
 | Kind of learning | Keep stable for early repetitions | Vary for later retrieval |
 |---|---|---|
@@ -78,13 +92,21 @@ No worked solution, narrated answer or hint ladder during the independent check.
 | Context | Default | Child control and scoring |
 |---|---|---|
 | First encounter with a tool | One short skippable introduction if speech is enabled | Never interrupt input. Remember the completed introduction. |
-| Ordinary task | Quiet, visible Listen | Speak directions or permitted data. Routine accessibility replay carries no reasoning penalty. |
+| Ordinary task | On at the start: Koda reads the instruction once. Listen is always visible. | The child or parent can switch to quiet, and Koda remembers it for that child. Speak directions or permitted data. Routine accessibility replay carries no reasoning penalty. |
 | Phoneme contrast, dictation or listening | Play the authorized English stimulus when ready | Replay the word or sentence without displaying its spelling. If audio is unavailable, offer another accessible lesson or adult delivery. Record no listening mastery for reading a transcript. |
 | Independent English reading | Speak controls and directions only | Keep target words, passage, answer-bearing captions and options out of prompt speech. Offer a separately labelled supported read-along. Record listening and independent reading separately. |
 | Math, science and world | Offer full question narration and separately replayable sources | Read numbers and units accurately. Describe evidence neutrally. Never narrate the calculation result or flag a correct choice. |
 | Feedback | Short text and a visual response. Occasional familiar cheer if sound is on | Use process-specific encouragement after effort. Avoid repeating a cheer on every tap. Keep mute and replay easy to find. |
 
 Offer English and Khmer directions and feedback from the first pilot. Preserve English learning targets across a language switch. Khmer help may explain “mark two sentences” without translating the decisive sentence. For spelling, ensure hints, filenames, labels, assistive alternatives and answer length do not accidentally reveal the target. An accessibility accommodation that changes the task must have an honest evidence label. Never demand a microphone or an uploaded recording.
+
+### Hints
+
+- Each lesson has its own hint, in the subject guides and in the **Lesson hint** column.
+- A hint says where to look or what to ask yourself. It never says the answer, the operation to press or the card to choose.
+- One hint, one or two short sentences, words a seven-year-old uses.
+- If the hint is not enough, show a full example with different numbers.
+- Write the Khmer hint as a Cambodian child would hear it, not word for word.
 
 ### Feedback lines for review
 

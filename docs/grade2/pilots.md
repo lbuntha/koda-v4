@@ -4,6 +4,13 @@
 
 These are original authoring fixtures. Use them to agree on behavior before producing the full banks. The math pilot has a complete minimum set. The other three illustrate the required interactions and need their own alternate, print and delayed banks before release.
 
+| Pilot | Fourth question after three clean answers |
+|---|---|
+| M07.03 | May omit the repeated trade only after the child has independently placed the new ten. Case 5 still requires the exchange and total in a new story. |
+| E09.03 | Keep the informational paragraph with details in different positions. |
+| S02.03 | Keep the second prediction and the evidence before revealing the repeat. |
+| C07.06 | Keep the search for every valid pair. One valid purchase cannot demonstrate completeness. |
+
 ## M07.03 Exchange ten ones
 
 **In the child’s hands** — Two trays show the addends as rods and loose units. Tap or drag ten loose units to a bundling tray, exchange them for one rod, move it into the tens column and enter the total. Allow keyboard selection and a single “Group ten” action when the child has selected the ones side. Do not preselect which column receives the new rod. Show the value-preserving trade slowly once. After that, use a brief animation or an instant swap.
@@ -36,8 +43,11 @@ Only the repair starts with this attempted answer. On a new item start with the 
 | Model and rescue | 26 + 17 = 43 · 35 + 27 = 62 | Show the exchange once, separately from the child’s score. |
 | Round A | 24 + 18 = 42 · 36 + 14 = 50 · 47 + 38 = 85 · 58 + 26 = 84 · 46 + 27 = 73 | At slot 3 repair 75 if ready. Otherwise build the same sum correctly from scratch. |
 | Round B | 32 + 19 = 51 · 43 + 27 = 70 · 29 + 34 = 63 · 56 + 35 = 91 · 28 + 47 = 75 | At slot 3 repair 53 if ready. Use a different setting and a blank mat at the end. |
+| Clean first three with exchange demonstrated | Play cases 1, 2 and 3, then 5 | The child finishes in four questions. |
 | Delayed checks | 37 + 25 = 62 · 49 + 32 = 81 | Withhold from normal practice. Use a new story after a delay. |
 | Paper | 16 + 25 = 41 · 38 + 14 = 52 · 27 + 26 = 53 · 39 + 45 = 84 · 48 + 23 = 71 | Model the first, leave two blank, repair 74 on the fourth and use the fifth in a story. |
+
+None of these sums may be used again in the M07 practice or in another unit.
 
 **Reject** 23 + 14 for this objective because no trade is needed. Save 68 + 47 for a later hundreds lesson. Swapping 47 and 38 is not a fresh case. Accept 19 + 19 = 38 and 59 + 39 = 98 at the high end of the ones range. Reject 59 + 40 = 99 because there is no exchange. With two addends and a required exchange, 98 is the highest reachable total below 100.
 
@@ -96,6 +106,8 @@ A classroom needs one writing tool and one item to write on. The budget is **900
 3. Repair Koda’s pen and notebook purchase costing 1,100. Replacing either item with its cheaper alternative works.
 4. Find **all** affordable pairs. Accept the unordered set of pencil + paper (700), pencil + notebook (900), pen + paper (900). Reversed order is the same pair. Repeating a pair does not fill a new slot.
 5. Change the budget to 800 and shuffle the cards. Only pencil + paper fits. Enter 100 riel left. For a later transfer change the goods and prices as well.
+
+The C07 practice also asks for every valid pair. Give it different goods and prices.
 
 Enumerate the Cartesian product of the two categories. Filter by total at or below the budget. Compare canonical ID sets. Include exact-budget, no-solution and multiple-solution cases with explicit wording for “any” versus “all”. When there is no solution, provide a selectable “none fit” response. Children may discuss preferences without having them scored.
 

@@ -2,18 +2,24 @@
 
 [Plan](../GRADE_2_SKILL_PLAN.md) · [Full developer sheet](lesson-map.csv) · [Response types](build-guide.md#response-types) · [Teaching routine](teaching-guide.md)
 
-12 units · 72 teaching objectives · 12 mixed practices. The six numbered steps are lessons. Each ends with a fresh application of that specific skill. The unit challenge below is the final item in practice. The entry check guides support. It never locks a child out.
+12 units · 72 lessons (48 core, 24 extra) · 12 mixed practices.
+
+**Core** lessons are the child’s path. **Extra** lessons open for a child who is ready or wants more, and never hold up the path. Each lesson ends with a fresh use of that one skill and has its own hint. A hint says what to look at and never gives the answer. The unit challenge is the last item in practice and uses core lessons only. The entry check guides support and never locks a child out.
+
+Follow the [early finish rule](teaching-guide.md#finish-early) and the sheet’s Slot 4 column. C07.06 keeps the search for all affordable pairs, even after a child finds one correct purchase.
 
 ## C01 · Make and use maps
 
 **Entry** · Read a map key. **IXL reference** · A. **Inspect first** · `grade1-community/read-the-key`.
 
-1. Design a legend · `model`
-2. Place landmarks on a grid · `model`
-3. Follow compass steps · `scale`
-4. Count distance in equal grid units · `number`
-5. Draw two legal routes · `model`
-6. Choose a route under a closure · `evidence`
+| # | Lesson | Answer | Path | Hint |
+|---:|---|---|---|---|
+| 1 | Design a legend | `model` | extra | What should each little picture mean? |
+| 2 | Place landmarks on a grid | `model` | extra | Read the letter and the number for the square. |
+| 3 | Follow compass steps | `scale` | core | Find north first. Then turn. |
+| 4 | Count distance in equal grid units | `number` | core | Count the steps between squares, not the squares. |
+| 5 | Draw two legal routes | `model` | core | Stay on the paths. Is there another way? |
+| 6 | Choose a route under a closure | `evidence` | core | Find the closed road first. Which ways are left? |
 
 **Coach** · If diagonal shortcuts appear, trace shared edges and read the map rule.
 
@@ -23,12 +29,14 @@
 
 **Entry** · Tell land from water. **IXL reference** · A–B. **Inspect first** · `grade1-community/c02-01`.
 
-1. Compare a physical map and a street map · `sort`
-2. Locate Cambodia on a regional inset · `model`
-3. Trace a river to its mouth · `model`
-4. Distinguish island and peninsula · `evidence`
-5. Locate oceans and continents using a key · `model`
-6. Use terrain to compare routes · `evidence`
+| # | Lesson | Answer | Path | Hint |
+|---:|---|---|---|---|
+| 1 | Compare a physical map and a street map | `sort` | extra | Does it show hills and rivers, or roads and houses? |
+| 2 | Locate Cambodia on a regional inset | `model` | core | Find the sea and the countries next to it. |
+| 3 | Trace a river to its mouth | `model` | core | Follow the blue line until it reaches the sea. |
+| 4 | Distinguish island and peninsula | `evidence` | core | Is there water on every side? |
+| 5 | Locate oceans and continents using a key | `model` | core | Find the colour or label in the key. |
+| 6 | Use terrain to compare routes | `evidence` | extra | Which way has fewer hills or rivers? |
 
 **Coach** · If a border looks like a river, point to both legend entries.
 
@@ -38,12 +46,14 @@
 
 **Entry** · Observe shared places. **IXL reference** · B–C. **Inspect first** · `grade1-community/c03-02`.
 
-1. Count mapped buildings in equal areas · `record`
-2. Compare two settlements · `evidence`
-3. Link land use to a resource · `evidence`
-4. Map a delivery route · `model`
-5. Interpret a reason for moving · `evidence`
-6. Find a change and a continuity · `evidence`
+| # | Lesson | Answer | Path | Hint |
+|---:|---|---|---|---|
+| 1 | Count mapped buildings in equal areas | `record` | extra | Count in one box, then in the same size box. |
+| 2 | Compare two settlements | `evidence` | core | Look for one thing that is the same in both. |
+| 3 | Link land use to a resource | `evidence` | core | What is near this place that people need? |
+| 4 | Map a delivery route | `model` | core | Visit each stop. Try not to go back. |
+| 5 | Interpret a reason for moving | `evidence` | extra | Find the line that says why. |
+| 6 | Find a change and a continuity | `evidence` | core | What is new? What is still there? |
 
 **Coach** · If the child generalizes to every village, return to these two maps.
 
@@ -53,12 +63,14 @@
 
 **Entry** · Recognize a shared rule. **IXL reference** · D adapted. **Inspect first** · `grade1-community/c04-04`.
 
-1. Distinguish household, school and public tasks · `sort`
-2. Identify the purpose of a rule · `evidence`
-3. Match a service to a need · `evidence`
-4. Assign duties in a fictional council · `model`
-5. Allocate limited service tokens · `record`
-6. Check a proposal against a public rule · `evidence`
+| # | Lesson | Answer | Path | Hint |
+|---:|---|---|---|---|
+| 1 | Distinguish household, school and public tasks | `sort` | core | Who would do this job: a family, a school or everyone? |
+| 2 | Identify the purpose of a rule | `evidence` | core | What could go wrong without this rule? |
+| 3 | Match a service to a need | `evidence` | core | What does this person need? |
+| 4 | Assign duties in a fictional council | `model` | extra | Read the job card. Who can do it? |
+| 5 | Allocate limited service tokens | `record` | extra | You have only so many. Who needs one first? |
+| 6 | Check a proposal against a public rule | `evidence` | core | Read the rule. Does the idea fit it? |
 
 **Coach** · If preference decides responsibility, find the role card describing the duty.
 
@@ -68,12 +80,14 @@
 
 **Entry** · Count a vote. **IXL reference** · D, I. **Inspect first** · `grade1-community/c05-06`.
 
-1. Identify interests in two accounts · `evidence`
-2. Find an agreed goal · `evidence`
-3. Design a fair turn sequence · `model`
-4. Record a ballot · `record`
-5. Resolve a tie using a prior rule · `number`
-6. Explain a fair compromise · `express`
+| # | Lesson | Answer | Path | Hint |
+|---:|---|---|---|---|
+| 1 | Identify interests in two accounts | `evidence` | extra | What does each person want? |
+| 2 | Find an agreed goal | `evidence` | core | Find something they both say yes to. |
+| 3 | Design a fair turn sequence | `model` | core | Has everyone had the same number of turns? |
+| 4 | Record a ballot | `record` | core | Mark one vote for each person. |
+| 5 | Resolve a tie using a prior rule | `number` | core | It is a tie. What did they agree to do? |
+| 6 | Explain a fair compromise | `express` | extra | What does each person get? What does each give up? |
 
 **Coach** · If the popular option always wins, check whether the written rule permits it.
 
@@ -83,12 +97,14 @@
 
 **Entry** · Order production steps. **IXL reference** · C, F. **Inspect first** · `grade1-community/c06-02`.
 
-1. Separate natural resources, labor and tools · `sort`
-2. Sequence a supply chain · `order`
-3. Match producers to customers · `evidence`
-4. Connect goods and services · `model`
-5. Identify a bottleneck · `evidence`
-6. Predict the effect of a missing input · `evidence`
+| # | Lesson | Answer | Path | Hint |
+|---:|---|---|---|---|
+| 1 | Separate natural resources, labor and tools | `sort` | core | Is it from nature, a person's work or a tool? |
+| 2 | Sequence a supply chain | `order` | core | What must you have before you can make it? |
+| 3 | Match producers to customers | `evidence` | core | Who made it? Who needs it? |
+| 4 | Connect goods and services | `model` | extra | Is it a thing, or something done for you? |
+| 5 | Identify a bottleneck | `evidence` | core | Where is everything waiting? |
+| 6 | Predict the effect of a missing input | `evidence` | extra | Which step needs the missing thing? |
 
 **Coach** · If the seller is called the maker, trace the item back one stage.
 
@@ -98,12 +114,14 @@
 
 **Entry** · Read whole riel totals. **IXL reference** · F. **Inspect first** · `market-day/two-things-in-budget`.
 
-1. Identify a goal under scarcity · `evidence`
-2. Compare two affordable options · `number`
-3. Identify the forgone choice · `evidence`
-4. Make an exchange meeting both needs · `model`
-5. Build a savings table · `record`
-6. Meet two needs under a budget · `model`
+| # | Lesson | Answer | Path | Hint |
+|---:|---|---|---|---|
+| 1 | Identify a goal under scarcity | `evidence` | core | What do you need most? |
+| 2 | Compare two affordable options | `number` | core | Can you pay for each one? Then look at what you get. |
+| 3 | Identify the forgone choice | `evidence` | extra | You chose one. What did you not choose? |
+| 4 | Make an exchange meeting both needs | `model` | extra | Does each friend get what they need? |
+| 5 | Build a savings table | `record` | core | Add the new savings to what was there. |
+| 6 | Meet two needs under a budget | `model` | core | Do you have one of each kind? Now add the prices. |
 
 **Coach** · If only price matters, mark the required features before spending.
 
@@ -113,12 +131,14 @@
 
 **Entry** · Recognize a familiar symbol. **IXL reference** · E adapted, I. **Inspect first** · `grade1-community/c10-02`.
 
-1. Separate a sign from a national symbol · `sort`
-2. Read a symbol caption · `evidence`
-3. Place a landmark on a sourced map · `model`
-4. Compare two flag designs · `evidence`
-5. Match a landmark to a historical use · `evidence`
-6. Explain why people preserve a site · `express`
+| # | Lesson | Answer | Path | Hint |
+|---:|---|---|---|---|
+| 1 | Separate a sign from a national symbol | `sort` | core | Does it tell you what to do, or stand for a country? |
+| 2 | Read a symbol caption | `evidence` | core | Read the words under the picture. |
+| 3 | Place a landmark on a sourced map | `model` | core | Find the name on the map. Then check the key. |
+| 4 | Compare two flag designs | `evidence` | extra | Look at the colours, then the shapes. |
+| 5 | Match a landmark to a historical use | `evidence` | core | What did people do there long ago? |
+| 6 | Explain why people preserve a site | `express` | extra | What would people lose if it were gone? |
 
 **Coach** · If a symbol is treated as a map location, look for the source label.
 
@@ -128,12 +148,14 @@
 
 **Entry** · Listen to a short account. **IXL reference** · G, I. **Inspect first** · `grade1-community/c10-06`.
 
-1. Place events on a calendar · `order`
-2. Identify who tells each account · `evidence`
-3. Find a shared detail · `evidence`
-4. Find a difference · `evidence`
-5. Separate a personal custom from a general claim · `evidence`
-6. Retell from another point of view · `express`
+| # | Lesson | Answer | Path | Hint |
+|---:|---|---|---|---|
+| 1 | Place events on a calendar | `order` | core | Find the month, then the day. |
+| 2 | Identify who tells each account | `evidence` | core | Who says I or we in this story? |
+| 3 | Find a shared detail | `evidence` | core | Find something both people say. |
+| 4 | Find a difference | `evidence` | core | Find something only one person says. |
+| 5 | Separate a personal custom from a general claim | `evidence` | extra | Is it one family, or everyone? |
+| 6 | Retell from another point of view | `express` | extra | What did this person see and feel? |
 
 **Coach** · If one family stands for everyone, ask which narrator actually said it.
 
@@ -143,12 +165,14 @@
 
 **Entry** · Read before and after. **IXL reference** · J. **Inspect first** · `grade1-community/c09-01`.
 
-1. Order dated images · `order`
-2. Place a missing event · `scale`
-3. Compare whole-year intervals · `number`
-4. Distinguish sequence from cause · `evidence`
-5. Connect a stated cause and consequence · `evidence`
-6. Identify change alongside continuity · `evidence`
+| # | Lesson | Answer | Path | Hint |
+|---:|---|---|---|---|
+| 1 | Order dated images | `order` | core | Look at the year on each picture. |
+| 2 | Place a missing event | `scale` | core | Which year comes before the gap? Which comes after? |
+| 3 | Compare whole-year intervals | `number` | extra | Jump from the first year to the next. |
+| 4 | Distinguish sequence from cause | `evidence` | core | Does it only come next, or does it say why? |
+| 5 | Connect a stated cause and consequence | `evidence` | core | Look for words such as because or so. |
+| 6 | Identify change alongside continuity | `evidence` | extra | What is new? What stayed the same? |
 
 **Coach** · If later is taken as proof, find a source that actually links the events.
 
@@ -158,12 +182,14 @@
 
 **Entry** · Locate a supporting detail. **IXL reference** · H adapted, I. **Inspect first** · `grade1-community/c11-03`.
 
-1. Locate a person in time and place · `evidence`
-2. Identify a community problem · `evidence`
-3. Sequence actions in a biography · `order`
-4. Link an action to a documented result · `evidence`
-5. Compare a Cambodian and an international example · `evidence`
-6. Explain a contribution using two facts · `express`
+| # | Lesson | Answer | Path | Hint |
+|---:|---|---|---|---|
+| 1 | Locate a person in time and place | `evidence` | extra | Find the year and the place. |
+| 2 | Identify a community problem | `evidence` | core | What was hard for people then? |
+| 3 | Sequence actions in a biography | `order` | core | What did they do first? |
+| 4 | Link an action to a documented result | `evidence` | core | What was different after they did it? |
+| 5 | Compare a Cambodian and an international example | `evidence` | extra | What did both people do for others? |
+| 6 | Explain a contribution using two facts | `express` | core | Pick one thing they did and what came from it. |
 
 **Coach** · If fame substitutes for evidence, find a documented action and result.
 
@@ -173,12 +199,14 @@
 
 **Entry** · Read two sources. **IXL reference** · A, I–J. **Inspect first** · `grade1-community/c11-06`.
 
-1. Focus a question about a public place · `edit`
-2. Select a map, photo or interview · `sort`
-3. Identify a source date and maker · `evidence`
-4. Compare conflicting reports · `evidence`
-5. Mark insufficient evidence · `evidence`
-6. Present a claim with its source · `express`
+| # | Lesson | Answer | Path | Hint |
+|---:|---|---|---|---|
+| 1 | Focus a question about a public place | `edit` | extra | Which place? What do you want to know? |
+| 2 | Select a map, photo or interview | `sort` | core | Who or what could tell you this? |
+| 3 | Identify a source date and maker | `evidence` | core | Look for a name and a date. |
+| 4 | Compare conflicting reports | `evidence` | core | Put both stories side by side. Where do they differ? |
+| 5 | Mark insufficient evidence | `evidence` | core | Can you prove it, or do you need to know more? |
+| 6 | Present a claim with its source | `express` | extra | Say what you found, and who told you. |
 
 **Coach** · If agreement is assumed, place dates and claims side by side.
 
