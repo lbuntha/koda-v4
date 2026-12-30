@@ -23030,7 +23030,7 @@
       },
       {
         "id": "c02-01",
-        "title": "Match landforms to views",
+        "title": "Places From Above",
         "concept": "Which view from above matches this place?",
         "conceptKey": "g1c-c02-01",
         "requires": [],
@@ -23074,7 +23074,7 @@
       },
       {
         "id": "c02-02",
-        "title": "Trace a river",
+        "title": "Down the River",
         "concept": "Trace the river from the flag to the sea.",
         "conceptKey": "g1c-c02-02",
         "requires": [
@@ -23120,7 +23120,7 @@
       },
       {
         "id": "c02-03",
-        "title": "Compare bodies of water",
+        "title": "River, Lake or Sea?",
         "concept": "Which water fits this clue?",
         "conceptKey": "g1c-c02-03",
         "requires": [
@@ -23166,7 +23166,7 @@
       },
       {
         "id": "c02-04",
-        "title": "Sort natural and built features",
+        "title": "Nature or Built?",
         "concept": "Mark two things that form in nature.",
         "conceptKey": "g1c-c02-04",
         "requires": [
@@ -23212,8 +23212,8 @@
       },
       {
         "id": "c02-05",
-        "title": "Identify a crossing",
-        "concept": "Tap the bridge across the river.",
+        "title": "Find the Bridge",
+        "concept": "Find the bridge across the river.",
         "conceptKey": "g1c-c02-05",
         "requires": [
           "g1c-c02-04"
@@ -23236,10 +23236,10 @@
               "Check your work."
             ],
             "category": "Land and Water",
-            "shortDesc": "Tap the bridge across the river.",
-            "targetObjective": "Tap the bridge across the river.",
+            "shortDesc": "Find the bridge across the river.",
+            "targetObjective": "Find the bridge across the river.",
             "kidTip": "A bridge joins the two banks.",
-            "audioPrompt": "Tap the bridge across the river."
+            "audioPrompt": "Find the bridge across the river."
           }
         },
         "difficulty": "Easy",
@@ -23258,7 +23258,7 @@
       },
       {
         "id": "c02-06",
-        "title": "Choose a route",
+        "title": "Cross the River",
         "concept": "Reach the gate across the river.",
         "conceptKey": "g1c-c02-06",
         "requires": [
@@ -23363,7 +23363,7 @@
       },
       {
         "id": "c03-01",
-        "title": "Identify a shared place",
+        "title": "Places We Share",
         "concept": "Where can neighbors do this?",
         "conceptKey": "g1c-c03-01",
         "requires": [],
@@ -23407,8 +23407,8 @@
       },
       {
         "id": "c03-02",
-        "title": "Compare village and city scenes",
-        "concept": "Which scene shows this detail, the village farm or the city?",
+        "title": "Village or City?",
+        "concept": "Find this. Is it in the village or the city?",
         "conceptKey": "g1c-c03-02",
         "requires": [
           "g1c-c03-01"
@@ -23431,10 +23431,10 @@
               "Check your work."
             ],
             "category": "Communities and Work",
-            "shortDesc": "Which scene shows this detail, the village farm or the city?",
-            "targetObjective": "Which scene shows this detail, the village farm or the city?",
+            "shortDesc": "Find this. Is it in the village or the city?",
+            "targetObjective": "Find this. Is it in the village or the city?",
             "kidTip": "Use these two pictures. Other places may look different.",
-            "audioPrompt": "Which scene shows this detail, the village farm or the city?"
+            "audioPrompt": "Find this. Is it in the village or the city?"
           }
         },
         "difficulty": "Easy",
@@ -23453,7 +23453,7 @@
       },
       {
         "id": "c03-03",
-        "title": "Recognize a community need",
+        "title": "What Do We All Need?",
         "concept": "What does the group need?",
         "conceptKey": "g1c-c03-03",
         "requires": [
@@ -23499,7 +23499,7 @@
       },
       {
         "id": "c03-04",
-        "title": "Match a worker to a task",
+        "title": "Whose Job Is It?",
         "concept": "Whose job is this?",
         "conceptKey": "g1c-c03-04",
         "requires": [
@@ -23545,7 +23545,7 @@
       },
       {
         "id": "c03-05",
-        "title": "Select tools",
+        "title": "Tools for the Job",
         "concept": "Pick two things for this task.",
         "conceptKey": "g1c-c03-05",
         "requires": [
@@ -23591,7 +23591,7 @@
       },
       {
         "id": "c03-06",
-        "title": "Connect two jobs",
+        "title": "Who Works First?",
         "concept": "Put the two workers in order.",
         "conceptKey": "g1c-c03-06",
         "requires": [
@@ -23696,7 +23696,7 @@
       },
       {
         "id": "c04-01",
-        "title": "Explain a rule",
+        "title": "Why We Have Rules",
         "concept": "Why use this rule?",
         "conceptKey": "g1c-c04-01",
         "requires": [],
@@ -23740,8 +23740,8 @@
       },
       {
         "id": "c04-02",
-        "title": "Distinguish rules and laws",
-        "concept": "Group rule or law in this story?",
+        "title": "Rule or Law?",
+        "concept": "Is this a group rule or a law?",
         "conceptKey": "g1c-c04-02",
         "requires": [
           "g1c-c04-01"
@@ -23764,10 +23764,10 @@
               "Check your work."
             ],
             "category": "Rules and Public Services",
-            "shortDesc": "Group rule or law in this story?",
-            "targetObjective": "Group rule or law in this story?",
+            "shortDesc": "Is this a group rule or a law?",
+            "targetObjective": "Is this a group rule or a law?",
             "kidTip": "A group sets its rules. A government makes laws.",
-            "audioPrompt": "Group rule or law in this story?"
+            "audioPrompt": "Is this a group rule or a law?"
           }
         },
         "difficulty": "Easy",
@@ -23786,7 +23786,7 @@
       },
       {
         "id": "c04-03",
-        "title": "Locate responsibility",
+        "title": "Who Takes Care of It?",
         "concept": "Look at the duty list. Who takes care of this?",
         "conceptKey": "g1c-c04-03",
         "requires": [
@@ -23832,7 +23832,7 @@
       },
       {
         "id": "c04-04",
-        "title": "Find a public service",
+        "title": "Who Can Fix It?",
         "concept": "Which public team can help?",
         "conceptKey": "g1c-c04-04",
         "requires": [
@@ -23878,7 +23878,7 @@
       },
       {
         "id": "c04-05",
-        "title": "Protect shared property",
+        "title": "Care for Shared Things",
         "concept": "What would care for this shared thing?",
         "conceptKey": "g1c-c04-05",
         "requires": [
@@ -23924,7 +23924,7 @@
       },
       {
         "id": "c04-06",
-        "title": "Follow a class decision",
+        "title": "What Did the Class Choose?",
         "concept": "Pack what the class decided to do.",
         "conceptKey": "g1c-c04-06",
         "requires": [
@@ -24029,7 +24029,7 @@
       },
       {
         "id": "c05-01",
-        "title": "Take turns",
+        "title": "Who Goes Next?",
         "concept": "Continue the turn circle. Who goes next, then last?",
         "conceptKey": "g1c-c05-01",
         "requires": [],
@@ -24073,7 +24073,7 @@
       },
       {
         "id": "c05-02",
-        "title": "Hear two views",
+        "title": "Listen to Both Friends",
         "concept": "What do the friends need? Pick one thing for each.",
         "conceptKey": "g1c-c05-02",
         "requires": [
@@ -24119,7 +24119,7 @@
       },
       {
         "id": "c05-03",
-        "title": "Identify a shared goal",
+        "title": "What Do We Both Want?",
         "concept": "What do both friends want to do?",
         "conceptKey": "g1c-c05-03",
         "requires": [
@@ -24165,7 +24165,7 @@
       },
       {
         "id": "c05-04",
-        "title": "Apply a fair rule",
+        "title": "One Turn Each",
         "concept": "Everyone gets one turn. Who has not played yet?",
         "conceptKey": "g1c-c05-04",
         "requires": [
@@ -24211,7 +24211,7 @@
       },
       {
         "id": "c05-05",
-        "title": "Tally a vote",
+        "title": "Count the Votes",
         "concept": "Count votes for the first picture.",
         "conceptKey": "g1c-c05-05",
         "requires": [
@@ -24257,7 +24257,7 @@
       },
       {
         "id": "c05-06",
-        "title": "Resolve a tie by an agreed rule",
+        "title": "It Is a Tie!",
         "concept": "A tie! Use the agreed rule. Who wins?",
         "conceptKey": "g1c-c05-06",
         "requires": [
@@ -24362,7 +24362,7 @@
       },
       {
         "id": "c06-01",
-        "title": "Identify a resource",
+        "title": "What Is It Made From?",
         "concept": "Which material can make this?",
         "conceptKey": "g1c-c06-01",
         "requires": [],
@@ -24406,7 +24406,7 @@
       },
       {
         "id": "c06-02",
-        "title": "Order production steps",
+        "title": "How It Is Made",
         "concept": "Build the steps from material to product.",
         "conceptKey": "g1c-c06-02",
         "requires": [
@@ -24452,8 +24452,8 @@
       },
       {
         "id": "c06-03",
-        "title": "Separate goods and services",
-        "concept": "Pick two goods rather than jobs people do.",
+        "title": "Things We Buy",
+        "concept": "Pick two things we can buy and take home.",
         "conceptKey": "g1c-c06-03",
         "requires": [
           "g1c-c06-02"
@@ -24472,21 +24472,21 @@
             "difficultyColor": "emerald",
             "stepByStep": [
               "Look and listen.",
-              "Goods are things. Services are work done for someone.",
+              "A thing you can hold is a good. Work done for you is a service.",
               "Check your work."
             ],
             "category": "From Resource to Market",
-            "shortDesc": "Pick two goods rather than jobs people do.",
-            "targetObjective": "Pick two goods rather than jobs people do.",
-            "kidTip": "Goods are things. Services are work done for someone.",
-            "audioPrompt": "Pick two goods rather than jobs people do."
+            "shortDesc": "Pick two things we can buy and take home.",
+            "targetObjective": "Pick two things we can buy and take home.",
+            "kidTip": "A thing you can hold is a good. Work done for you is a service.",
+            "audioPrompt": "Pick two things we can buy and take home."
           }
         },
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
         "iconTone": "emerald",
-        "pedagogyTip": "Goods are things. Services are work done for someone.",
+        "pedagogyTip": "A thing you can hold is a good. Work done for you is a service.",
         "trajectoryLevel": "g1c-c06-03",
         "ageBand": [
           6,
@@ -24498,8 +24498,8 @@
       },
       {
         "id": "c06-04",
-        "title": "Compare producer and buyer roles",
-        "concept": "Who made it? Who bought it? Tap in that order.",
+        "title": "Maker and Buyer",
+        "concept": "Who made it? Who bought it? Maker first.",
         "conceptKey": "g1c-c06-04",
         "requires": [
           "g1c-c06-03"
@@ -24522,10 +24522,10 @@
               "Check your work."
             ],
             "category": "From Resource to Market",
-            "shortDesc": "Who made it? Who bought it? Tap in that order.",
-            "targetObjective": "Who made it? Who bought it? Tap in that order.",
+            "shortDesc": "Who made it? Who bought it? Maker first.",
+            "targetObjective": "Who made it? Who bought it? Maker first.",
             "kidTip": "The buyer pays. The producer makes it.",
-            "audioPrompt": "Who made it? Who bought it? Tap in that order."
+            "audioPrompt": "Who made it? Who bought it? Maker first."
           }
         },
         "difficulty": "Easy",
@@ -24544,8 +24544,8 @@
       },
       {
         "id": "c06-05",
-        "title": "Explain trade",
-        "concept": "What can the two friends swap to get what they want?",
+        "title": "Let’s Swap",
+        "concept": "What can the friends swap so both are happy?",
         "conceptKey": "g1c-c06-05",
         "requires": [
           "g1c-c06-04"
@@ -24568,10 +24568,10 @@
               "Check your work."
             ],
             "category": "From Resource to Market",
-            "shortDesc": "What can the two friends swap to get what they want?",
-            "targetObjective": "What can the two friends swap to get what they want?",
+            "shortDesc": "What can the friends swap so both are happy?",
+            "targetObjective": "What can the friends swap so both are happy?",
             "kidTip": "Each gives what the other wants.",
-            "audioPrompt": "What can the two friends swap to get what they want?"
+            "audioPrompt": "What can the friends swap so both are happy?"
           }
         },
         "difficulty": "Easy",
@@ -24590,8 +24590,8 @@
       },
       {
         "id": "c06-06",
-        "title": "Explain why money helps",
-        "concept": "The seller wants money. Choose what to pay and how much.",
+        "title": "Why We Use Money",
+        "concept": "What will this seller take?",
         "conceptKey": "g1c-c06-06",
         "requires": [
           "g1c-c06-05"
@@ -24610,21 +24610,21 @@
             "difficultyColor": "emerald",
             "stepByStep": [
               "Look and listen.",
-              "Money lets us buy without finding a matching swap.",
+              "Look at the price. Then count the tokens.",
               "Check your work."
             ],
             "category": "From Resource to Market",
-            "shortDesc": "The seller wants money. Choose what to pay and how much.",
-            "targetObjective": "The seller wants money. Choose what to pay and how much.",
-            "kidTip": "Money lets us buy without finding a matching swap.",
-            "audioPrompt": "The seller wants money. Choose what to pay and how much."
+            "shortDesc": "What will this seller take?",
+            "targetObjective": "What will this seller take?",
+            "kidTip": "Look at the price. Then count the tokens.",
+            "audioPrompt": "What will this seller take?"
           }
         },
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
         "iconTone": "emerald",
-        "pedagogyTip": "Money lets us buy without finding a matching swap.",
+        "pedagogyTip": "Look at the price. Then count the tokens.",
         "trajectoryLevel": "g1c-c06-06",
         "ageBand": [
           6,
@@ -24695,7 +24695,7 @@
       },
       {
         "id": "c07-01",
-        "title": "Identify a need in context",
+        "title": "What Do I Need?",
         "concept": "What meets this need?",
         "conceptKey": "g1c-c07-01",
         "requires": [],
@@ -24739,8 +24739,8 @@
       },
       {
         "id": "c07-02",
-        "title": "Notice scarcity",
-        "concept": "How many more do we need?",
+        "title": "Not Enough!",
+        "concept": "How many more do we need? Fill the spaces.",
         "conceptKey": "g1c-c07-02",
         "requires": [
           "g1c-c07-01"
@@ -24763,10 +24763,10 @@
               "Check your work."
             ],
             "category": "Choices and Saving",
-            "shortDesc": "How many more do we need?",
-            "targetObjective": "How many more do we need?",
+            "shortDesc": "How many more do we need? Fill the spaces.",
+            "targetObjective": "How many more do we need? Fill the spaces.",
             "kidTip": "Count up from what we have to what we need.",
-            "audioPrompt": "How many more do we need?"
+            "audioPrompt": "How many more do we need? Fill the spaces."
           }
         },
         "difficulty": "Easy",
@@ -24785,7 +24785,7 @@
       },
       {
         "id": "c07-03",
-        "title": "Choose what to give up",
+        "title": "Only One",
         "concept": "Only one fits. Which did we give up?",
         "conceptKey": "g1c-c07-03",
         "requires": [
@@ -24831,7 +24831,7 @@
       },
       {
         "id": "c07-04",
-        "title": "Match payment to price",
+        "title": "Pay the Price",
         "concept": "Pay the exact number of tokens.",
         "conceptKey": "g1c-c07-04",
         "requires": [
@@ -24877,7 +24877,7 @@
       },
       {
         "id": "c07-05",
-        "title": "Save over time",
+        "title": "Save in the Jar",
         "concept": "How many tokens after both days?",
         "conceptKey": "g1c-c07-05",
         "requires": [
@@ -24923,8 +24923,8 @@
       },
       {
         "id": "c07-06",
-        "title": "Meet a budget",
-        "concept": "Pick two different things you can afford together.",
+        "title": "Can I Buy Both?",
+        "concept": "You have some tokens. Pick two things you can buy.",
         "conceptKey": "g1c-c07-06",
         "requires": [
           "g1c-c07-05"
@@ -24947,10 +24947,10 @@
               "Check your work."
             ],
             "category": "Choices and Saving",
-            "shortDesc": "Pick two different things you can afford together.",
-            "targetObjective": "Pick two different things you can afford together.",
+            "shortDesc": "You have some tokens. Pick two things you can buy.",
+            "targetObjective": "You have some tokens. Pick two things you can buy.",
             "kidTip": "Add the two prices. You may spend less.",
-            "audioPrompt": "Pick two different things you can afford together."
+            "audioPrompt": "You have some tokens. Pick two things you can buy."
           }
         },
         "difficulty": "Easy",
@@ -25028,7 +25028,7 @@
       },
       {
         "id": "c08-01",
-        "title": "Order weekdays",
+        "title": "What Day Is Next?",
         "concept": "Put the next three days in order.",
         "conceptKey": "g1c-c08-01",
         "requires": [],
@@ -25072,7 +25072,7 @@
       },
       {
         "id": "c08-02",
-        "title": "Order months",
+        "title": "What Month Is Next?",
         "concept": "Order the next three months.",
         "conceptKey": "g1c-c08-02",
         "requires": [
@@ -25118,7 +25118,7 @@
       },
       {
         "id": "c08-03",
-        "title": "Locate dates",
+        "title": "Find the Date",
         "concept": "Find this date on the calendar.",
         "conceptKey": "g1c-c08-03",
         "requires": [
@@ -25164,8 +25164,8 @@
       },
       {
         "id": "c08-04",
-        "title": "Use before and after",
-        "concept": "Which event fits?",
+        "title": "Before or After?",
+        "concept": "Listen to the clue. Which one fits?",
         "conceptKey": "g1c-c08-04",
         "requires": [
           "g1c-c08-03"
@@ -25188,10 +25188,10 @@
               "Check your work."
             ],
             "category": "Time and Timelines",
-            "shortDesc": "Which event fits?",
-            "targetObjective": "Which event fits?",
+            "shortDesc": "Listen to the clue. Which one fits?",
+            "targetObjective": "Listen to the clue. Which one fits?",
             "kidTip": "Read the time line from left to right.",
-            "audioPrompt": "Which event fits?"
+            "audioPrompt": "Listen to the clue. Which one fits?"
           }
         },
         "difficulty": "Easy",
@@ -25210,7 +25210,7 @@
       },
       {
         "id": "c08-05",
-        "title": "Construct a timeline",
+        "title": "Make a Timeline",
         "concept": "Build the timeline from first to last.",
         "conceptKey": "g1c-c08-05",
         "requires": [
@@ -25256,7 +25256,7 @@
       },
       {
         "id": "c08-06",
-        "title": "Identify a missing event",
+        "title": "What Is Missing?",
         "concept": "What happened in the middle?",
         "conceptKey": "g1c-c08-06",
         "requires": [
@@ -25361,7 +25361,7 @@
       },
       {
         "id": "c09-01",
-        "title": "Read a dated photograph",
+        "title": "An Old Photo",
         "concept": "Use the photo and its caption.",
         "conceptKey": "g1c-c09-01",
         "requires": [],
@@ -25405,8 +25405,8 @@
       },
       {
         "id": "c09-02",
-        "title": "Compare travel",
-        "concept": "Which detail changed? Mark the earlier one, then the later one.",
+        "title": "Travel Then and Now",
+        "concept": "What changed? Old one first, then the new one.",
         "conceptKey": "g1c-c09-02",
         "requires": [
           "g1c-c09-01"
@@ -25429,10 +25429,10 @@
               "Check your work."
             ],
             "category": "Then and Now",
-            "shortDesc": "Which detail changed? Mark the earlier one, then the later one.",
-            "targetObjective": "Which detail changed? Mark the earlier one, then the later one.",
+            "shortDesc": "What changed? Old one first, then the new one.",
+            "targetObjective": "What changed? Old one first, then the new one.",
             "kidTip": "Compare the two dated scenes. Leave out what stayed.",
-            "audioPrompt": "Which detail changed? Mark the earlier one, then the later one."
+            "audioPrompt": "What changed? Old one first, then the new one."
           }
         },
         "difficulty": "Easy",
@@ -25451,8 +25451,8 @@
       },
       {
         "id": "c09-03",
-        "title": "Compare communication",
-        "concept": "Which detail changed? Mark the earlier one, then the later one.",
+        "title": "Messages Then and Now",
+        "concept": "What changed? Old one first, then the new one.",
         "conceptKey": "g1c-c09-03",
         "requires": [
           "g1c-c09-02"
@@ -25475,10 +25475,10 @@
               "Check your work."
             ],
             "category": "Then and Now",
-            "shortDesc": "Which detail changed? Mark the earlier one, then the later one.",
-            "targetObjective": "Which detail changed? Mark the earlier one, then the later one.",
+            "shortDesc": "What changed? Old one first, then the new one.",
+            "targetObjective": "What changed? Old one first, then the new one.",
             "kidTip": "Compare the two dated scenes. Leave out what stayed.",
-            "audioPrompt": "Which detail changed? Mark the earlier one, then the later one."
+            "audioPrompt": "What changed? Old one first, then the new one."
           }
         },
         "difficulty": "Easy",
@@ -25497,8 +25497,8 @@
       },
       {
         "id": "c09-04",
-        "title": "Compare home and school",
-        "concept": "Which detail changed? Mark the earlier one, then the later one.",
+        "title": "Home and School Then and Now",
+        "concept": "What changed? Old one first, then the new one.",
         "conceptKey": "g1c-c09-04",
         "requires": [
           "g1c-c09-03"
@@ -25521,10 +25521,10 @@
               "Check your work."
             ],
             "category": "Then and Now",
-            "shortDesc": "Which detail changed? Mark the earlier one, then the later one.",
-            "targetObjective": "Which detail changed? Mark the earlier one, then the later one.",
+            "shortDesc": "What changed? Old one first, then the new one.",
+            "targetObjective": "What changed? Old one first, then the new one.",
             "kidTip": "Compare the two dated scenes. Leave out what stayed.",
-            "audioPrompt": "Which detail changed? Mark the earlier one, then the later one."
+            "audioPrompt": "What changed? Old one first, then the new one."
           }
         },
         "difficulty": "Easy",
@@ -25543,8 +25543,8 @@
       },
       {
         "id": "c09-05",
-        "title": "Compare work and play",
-        "concept": "Which detail changed? Mark the earlier one, then the later one.",
+        "title": "Work and Play Then and Now",
+        "concept": "What changed? Old one first, then the new one.",
         "conceptKey": "g1c-c09-05",
         "requires": [
           "g1c-c09-04"
@@ -25567,10 +25567,10 @@
               "Check your work."
             ],
             "category": "Then and Now",
-            "shortDesc": "Which detail changed? Mark the earlier one, then the later one.",
-            "targetObjective": "Which detail changed? Mark the earlier one, then the later one.",
+            "shortDesc": "What changed? Old one first, then the new one.",
+            "targetObjective": "What changed? Old one first, then the new one.",
             "kidTip": "Compare the two dated scenes. Leave out what stayed.",
-            "audioPrompt": "Which detail changed? Mark the earlier one, then the later one."
+            "audioPrompt": "What changed? Old one first, then the new one."
           }
         },
         "difficulty": "Easy",
@@ -25589,7 +25589,7 @@
       },
       {
         "id": "c09-06",
-        "title": "Find continuity",
+        "title": "What Stayed the Same?",
         "concept": "What is in both dated scenes?",
         "conceptKey": "g1c-c09-06",
         "requires": [
@@ -25694,7 +25694,7 @@
       },
       {
         "id": "c10-01",
-        "title": "Interpret a symbol",
+        "title": "What Does the Sign Mean?",
         "concept": "What does this sign stand for here?",
         "conceptKey": "g1c-c10-01",
         "requires": [],
@@ -25738,7 +25738,7 @@
       },
       {
         "id": "c10-02",
-        "title": "Locate a Cambodian landmark",
+        "title": "Find Angkor Wat",
         "concept": "Follow the place guide to Angkor Wat.",
         "conceptKey": "g1c-c10-02",
         "requires": [
@@ -25784,7 +25784,7 @@
       },
       {
         "id": "c10-03",
-        "title": "Compare national symbols",
+        "title": "Look at the Flags",
         "concept": "Look at the flags. Which fits?",
         "conceptKey": "g1c-c10-03",
         "requires": [
@@ -25830,7 +25830,7 @@
       },
       {
         "id": "c10-04",
-        "title": "Hear a Khmer New Year account",
+        "title": "Our Khmer New Year",
         "concept": "What did the family mention?",
         "conceptKey": "g1c-c10-04",
         "requires": [
@@ -25876,7 +25876,7 @@
       },
       {
         "id": "c10-05",
-        "title": "Hear another family’s account",
+        "title": "A Family Celebration",
         "concept": "What did the family mention?",
         "conceptKey": "g1c-c10-05",
         "requires": [
@@ -25922,7 +25922,7 @@
       },
       {
         "id": "c10-06",
-        "title": "Compare the accounts",
+        "title": "Two Family Stories",
         "concept": "Which detail did both families mention?",
         "conceptKey": "g1c-c10-06",
         "requires": [
@@ -26027,7 +26027,7 @@
       },
       {
         "id": "c11-01",
-        "title": "Ask a focused question",
+        "title": "Ask a Good Question",
         "concept": "Which question asks for this detail?",
         "conceptKey": "g1c-c11-01",
         "requires": [],
@@ -26071,7 +26071,7 @@
       },
       {
         "id": "c11-02",
-        "title": "Choose a source",
+        "title": "Where Can We Find Out?",
         "concept": "Which source could tell us?",
         "conceptKey": "g1c-c11-02",
         "requires": [
@@ -26117,7 +26117,7 @@
       },
       {
         "id": "c11-03",
-        "title": "Study a Cambodian contributor",
+        "title": "Meet Vann Molyvann",
         "concept": "Which detail matches the account?",
         "conceptKey": "g1c-c11-03",
         "requires": [
@@ -26163,7 +26163,7 @@
       },
       {
         "id": "c11-04",
-        "title": "Study a contributor elsewhere",
+        "title": "Meet Katherine Johnson",
         "concept": "Which detail matches the account?",
         "conceptKey": "g1c-c11-04",
         "requires": [
@@ -26209,8 +26209,8 @@
       },
       {
         "id": "c11-05",
-        "title": "Separate fact and opinion",
-        "concept": "Checkable fact or opinion?",
+        "title": "Fact or Opinion?",
+        "concept": "Is it a fact or an opinion?",
         "conceptKey": "g1c-c11-05",
         "requires": [
           "g1c-c11-04"
@@ -26233,10 +26233,10 @@
               "Check your work."
             ],
             "category": "People and Evidence",
-            "shortDesc": "Checkable fact or opinion?",
-            "targetObjective": "Checkable fact or opinion?",
+            "shortDesc": "Is it a fact or an opinion?",
+            "targetObjective": "Is it a fact or an opinion?",
             "kidTip": "Can we check it, or is it a personal feeling?",
-            "audioPrompt": "Checkable fact or opinion?"
+            "audioPrompt": "Is it a fact or an opinion?"
           }
         },
         "difficulty": "Easy",
@@ -26255,7 +26255,7 @@
       },
       {
         "id": "c11-06",
-        "title": "Check two sources",
+        "title": "Check Both Reports",
         "concept": "Which report mentions this? Choose neither if both leave it out.",
         "conceptKey": "g1c-c11-06",
         "requires": [
@@ -34366,7 +34366,7 @@
     "id": "kindergarten-community",
     "name": "World Explorers",
     "version": "0.1.0",
-    "description": "Meet helpers, follow a market map, trade fruit and explore how people live around the world. Eight English units for ages five and six.",
+    "description": "Meet helpers, follow a market map, trade fruit and explore how people live around the world. Eight units for ages five and six.",
     "category": "core",
     "author": "Koda Learning Lab",
     "iconName": "Globe",
@@ -40291,7 +40291,7 @@
     "id": "kindergarten-math",
     "name": "Math Builders",
     "version": "0.3.0",
-    "description": "Count birds, pack mango crates, build tens, add, take away, make shapes and go shopping. Ten English units: do it with your hands first, then show you know it.",
+    "description": "Count birds, pack mango crates, build tens, add, take away, make shapes and go shopping. Ten units: do it with your hands first, then show you know it.",
     "category": "core",
     "author": "Koda Learning Lab",
     "iconName": "Shapes",
@@ -43687,7 +43687,7 @@
     "id": "kindergarten-science",
     "name": "Science Explorers",
     "version": "0.1.0",
-    "description": "Test rain covers, race toys, move magnets and explore plants, animals and the sky in eight English science units.",
+    "description": "Test rain covers, race toys, move magnets and explore plants, animals and the sky in eight science units.",
     "category": "core",
     "author": "Koda Learning Lab",
     "iconName": "FlaskConical",

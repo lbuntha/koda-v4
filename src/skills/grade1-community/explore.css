@@ -33,7 +33,7 @@
 }
 .wx-token {
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .wx-token > span {
   width: var(--pic);
@@ -53,8 +53,8 @@
 }
 .wx-hear,
 .wx-counter button {
-  min-width: 42px;
-  min-height: 42px;
+  min-width: 48px;
+  min-height: 48px;
   border-radius: 50%;
   background: white;
   color: #523299;
@@ -169,7 +169,11 @@
   width: 108%;
   height: 39%;
   position: absolute;
-  background: repeating-linear-gradient(to right, #965041 0 3px, #efaa73 3px 14px);
+  background: repeating-linear-gradient(
+    to right,
+    #965041 0 3px,
+    #efaa73 3px 14px
+  );
   border-block: 4px solid #793a2a;
   border-radius: 4px;
 }
@@ -224,9 +228,6 @@
 .wx-counter output {
   text-align: center;
 }
-.wx-calendar small {
-  font-size: 10px;
-}
 .wx-board .wx-votes .wx-row:nth-child(2) .wx-detail {
   min-width: 0;
 }
@@ -238,4 +239,140 @@
 }
 .wx-board .wx-options button:focus-visible {
   outline-offset: 0;
+}
+
+/* Pictures first: a card is as big as the phone allows. */
+.wx-options {
+  --pic: clamp(52px, 9.5dvh, 88px);
+}
+.wx-caption {
+  flex-direction: column;
+  gap: 2px;
+}
+.wx-token.wx-caption img {
+  width: calc(var(--pic) * 0.8);
+  height: calc(var(--pic) * 0.8);
+}
+.wx-caption small {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.wx-detail:has(.wx-token > [role='img']) {
+  flex-shrink: 1;
+}
+.wx-swap .wx-detail:not(:has(img)) {
+  flex: none;
+  font-size: 13px;
+}
+.wx-coins,
+.wx-filling {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+}
+.wx-coins img {
+  width: 24px;
+  height: 24px;
+}
+.wx-options .wx-coins {
+  max-width: 116px;
+}
+.wx-tray {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  --pic: clamp(44px, 7.5dvh, 68px);
+}
+.wx-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 112px;
+  min-width: 0;
+}
+.wx-step > svg {
+  flex: none;
+}
+.wx-board .wx-slot {
+  flex: 1;
+  min-width: 0;
+  min-height: 72px;
+  border: 2px dashed #9a86cf;
+  border-radius: 18px;
+  background: #f6f2ff;
+  color: #6c55b0;
+  padding: 4px;
+}
+.wx-board .wx-slot:has(.wx-token) {
+  border-style: solid;
+  color: #203258;
+}
+.wx-options button[data-used='true'] {
+  opacity: 0.4;
+}
+.wx-filling {
+  gap: 6px;
+  max-width: 330px;
+}
+.wx-filling span {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 2px dashed #9a86cf;
+  border-radius: 12px;
+  background: #f6f2ff;
+}
+.wx-filling span[data-full='true'] {
+  border-style: solid;
+}
+.wx-filling span[data-had='true'] {
+  background: #d9f3e8;
+  border-color: #79beaf;
+}
+.wx-filling img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wx-slot .wx-token,
+  .wx-filling span[data-full='true']:not([data-had='true']) img {
+    animation: we-hop 0.24s ease-out;
+  }
+}
+.wx-calendar .wx-options button {
+  min-height: clamp(40px, 6dvh, 48px);
+}
+.wx-calendar small {
+  font-size: 12px;
+}
+.dark .we-note,
+.dark .wx-board .we-note,
+.dark .wx-scene > small,
+.dark .wx-calendar .wx-options > small,
+.dark .wx-step > svg {
+  color: #d6c9ff;
+}
+@media (max-height: 680px) {
+  .wx-board .wx-slot {
+    min-height: 56px;
+  }
+  .wx-options {
+    --pic: 50px;
+  }
+}
+.we-paper.wx-board .wx-tray,
+.we-paper.wx-board .wx-options {
+  --pic: 35px;
+}
+/* Four priced cards still fit above the buttons. */
+.wx-budget .wx-options {
+  --pic: clamp(40px, 6.5dvh, 64px);
+}
+.wx-budget .wx-coins img {
+  width: 20px;
+  height: 20px;
 }

@@ -2,7 +2,14 @@ import { translate } from '../../lib/i18n';
 import { createMixer } from '../kit/early/mixer';
 import type { RoundQuestion } from '../kit/round/useSkillRound';
 
-export const modes = ['above', 'side', 'between', 'key', 'compass', 'detour'] as const;
+export const modes = [
+  'above',
+  'side',
+  'between',
+  'key',
+  'compass',
+  'detour',
+] as const;
 export type Mode = (typeof modes)[number];
 interface Setup {
   mode?: Mode;
@@ -13,11 +20,28 @@ interface Setup {
 export interface Params extends Setup {
   question?: Setup;
 }
-export const t = (key: string, vars?: Record<string, string | number>, lang?: string) =>
-  translate('skills.grade1-community.' + key, vars, lang);
+export const t = (
+  key: string,
+  vars?: Record<string, string | number>,
+  lang?: string,
+) => translate('skills.grade1-community.' + key, vars, lang);
 export const lines = (keys: string[]) => keys.map((key) => t(key));
-export const places = ['school', 'lake', 'stall', 'river', 'bakery', 'mountain'];
-export const garden = ['tree-small', 'bench', 'flower', 'gate', 'school', 'lake'];
+export const places = [
+  'school',
+  'lake',
+  'stall',
+  'river',
+  'bakery',
+  'mountain',
+];
+export const garden = [
+  'tree-small',
+  'bench',
+  'flower',
+  'gate',
+  'school',
+  'lake',
+];
 export const shapes = ['circle', 'star', 'triangle', 'square'];
 export const directions = ['north', 'east', 'south', 'west'];
 export const offsets = [-3, 1, 3, -1];
@@ -26,7 +50,9 @@ export const walking = (mode: Mode) => mode === 'compass' || mode === 'detour';
 export const neighbor = (a: number, b: number) =>
   cells.includes(a) &&
   cells.includes(b) &&
-  Math.abs((a % 3) - (b % 3)) + Math.abs(Math.floor(a / 3) - Math.floor(b / 3)) === 1;
+  Math.abs((a % 3) - (b % 3)) +
+    Math.abs(Math.floor(a / 3) - Math.floor(b / 3)) ===
+    1;
 export function reachable(from: number, to: number, closed: number) {
   const queue = [[from]];
   const seen = new Set([from]);
@@ -97,18 +123,31 @@ export interface Question extends RoundQuestion {
   goal: number;
 }
 export function instruction(q: Pick<Question, 'id' | 'mode' | 'ask' | 'fix'>) {
-  return q.id.endsWith('-demo') ? ['demo.' + q.mode, ...q.ask] : [...(q.fix ? ['fix'] : []), ...q.ask];
+  return q.id.endsWith('-demo')
+    ? ['demo.' + q.mode, ...q.ask]
+    : [...(q.fix ? ['fix'] : []), ...q.ask];
 }
-export const locationName = (n: number) => t('cell', { r: 1 + Math.floor(n / 3), c: 1 + (n % 3) });
+export const locationName = (n: number) =>
+  t('cell', { r: 1 + Math.floor(n / 3), c: 1 + (n % 3) });
 export const last = (q: Question, steps: number[]) => steps.at(-1) ?? q.start;
 export function correct(q: Question, steps: number[]) {
   if (walking(q.mode)) {
-    if (!steps.every((v, i) => v !== q.closed && neighbor(i ? steps[i - 1] : q.start, v))) return false;
+    if (
+      !steps.every(
+        (v, i) => v !== q.closed && neighbor(i ? steps[i - 1] : q.start, v),
+      )
+    )
+      return false;
     // The sample path is only for the demonstration and paper answer key.
     if (q.mode === 'detour') return last(q, steps) === q.goal;
-    return q.target.length === steps.length && steps.every((v, i) => v === q.target[i]);
+    return (
+      q.target.length === steps.length &&
+      steps.every((v, i) => v === q.target[i])
+    );
   }
-  return steps.length === q.target.length && q.target.every((v) => steps.includes(v));
+  return (
+    steps.length === q.target.length && q.target.every((v) => steps.includes(v))
+  );
 }
 export function make(mode: Mode, seed: number, fix = false): Question {
   const tiles = cells.map(() => ''),
@@ -122,7 +161,10 @@ export function make(mode: Mode, seed: number, fix = false): Question {
   const g = rotate(garden, seed + (mode === 'side' && seed > 6 ? 1 : 0));
   if (mode === 'above') {
     const views = rotate(places, seed);
-    const shown = rotate([views[0], views[3], views[1], views[5], views[2], views[4]], seed * 5 + Math.floor(seed / 6));
+    const shown = rotate(
+      [views[0], views[3], views[1], views[5], views[2], views[4]],
+      seed * 5 + Math.floor(seed / 6),
+    );
     tiles.splice(0, 9, ...shown.map((name) => name + '-above'));
     clues.push(views[0], views[seed < 6 ? 2 : 3]);
     target = clues.map((v) => tiles.indexOf(v + '-above'));
@@ -158,7 +200,13 @@ export function make(mode: Mode, seed: number, fix = false): Question {
     const [from, ...steps] = walks[seed];
     start = from;
     target = steps;
-    ask.push(...steps.map((v, i) => 'direction.' + directions[offsets.indexOf(v - (i ? steps[i - 1] : from))]));
+    ask.push(
+      ...steps.map(
+        (v, i) =>
+          'direction.' +
+          directions[offsets.indexOf(v - (i ? steps[i - 1] : from))],
+      ),
+    );
   } else {
     [start, goal, closed] = trips[seed];
     tiles[goal] = 'gate';
@@ -170,11 +218,17 @@ export function make(mode: Mode, seed: number, fix = false): Question {
     const at = walking(mode) ? target.length - 1 : seed % target.length;
     const from = at ? target[at - 1] : start;
     const alternatives = tiles.flatMap((_, i) => {
-      if (walking(mode)) return i !== closed && i !== target[at] && neighbor(from, i) ? [i] : [];
-      return !target.includes(i) && (!tiles[i] || mode === 'key' || mode === 'above') ? [i] : [];
+      if (walking(mode))
+        return i !== closed && i !== target[at] && neighbor(from, i) ? [i] : [];
+      return !target.includes(i) &&
+        (!tiles[i] || mode === 'key' || mode === 'above')
+        ? [i]
+        : [];
     });
     if (!alternatives.length) throw new Error('No editable alternative');
-    const fresh = alternatives.filter((i) => i !== start && !target.includes(i));
+    const fresh = alternatives.filter(
+      (i) => i !== start && !target.includes(i),
+    );
     const options = fresh.length ? fresh : alternatives;
     initial[at] = options[seed % options.length];
   }
@@ -193,7 +247,11 @@ export function make(mode: Mode, seed: number, fix = false): Question {
     closed,
     goal,
   };
-  return { ...q, expected: target.join(','), prompt: lines(instruction(q)).join(' ') };
+  return {
+    ...q,
+    expected: target.join(','),
+    prompt: lines(instruction(q)).join(' '),
+  };
 }
 const mixer = createMixer();
 export function deck(params: Params, mix = mixer) {
@@ -215,7 +273,10 @@ export function deck(params: Params, mix = mixer) {
           : config.practice
             ? mix.pick('practice', pool, 4)
             : (config.mode ?? 'above');
-      cache.set(i, make(mode, mix.pick(mode, seeds, 9), i === 3 && !config.practice));
+      cache.set(
+        i,
+        make(mode, mix.pick(mode, seeds, 9), i === 3 && !config.practice),
+      );
     }
     return cache.get(i)!;
   };
@@ -236,8 +297,12 @@ export function voiceLines(lang: string) {
   ]);
   for (const m of modes) {
     for (const prefix of ['demo', 'tip', 'result']) keys.add(prefix + '.' + m);
-    for (const seed of [0, ...seeds]) make(m, seed).ask.forEach((k) => keys.add(k));
+    for (const seed of [0, ...seeds])
+      make(m, seed).ask.forEach((k) => keys.add(k));
   }
   for (const p of [...places, ...garden]) keys.add('place.' + p);
-  return [...keys].map((key) => ({ text: t(key, undefined, lang), base: t(key, undefined, 'en') }));
+  return [...keys].map((key) => ({
+    text: t(key, undefined, lang),
+    base: t(key, undefined, 'en'),
+  }));
 }

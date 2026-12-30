@@ -25,7 +25,13 @@ interface Work {
   parts: string[];
   note: string;
 }
-export function Explore({ params, level, koda, lesson, onComplete }: ActivityProps<Params>) {
+export function Explore({
+  params,
+  level,
+  koda,
+  lesson,
+  onComplete,
+}: ActivityProps<Params>) {
   useT();
   const cfg = { ...params, ...params.question };
   const practice = !!(cfg.practice || lesson?.practice),
@@ -77,11 +83,13 @@ export function Explore({ params, level, koda, lesson, onComplete }: ActivityPro
       k = 'n' + Math.min(15, Math.max(0, n + (k === '+' ? 1 : -1)));
     }
     if (q.route) {
-      if (!canMove(q, current(q, prior), Number(k))) return remind(say(q.kind === 'river' ? 'follow' : 'noCross'));
+      if (!canMove(q, current(q, prior), Number(k)))
+        return remind(say(q.kind === 'river' ? 'follow' : 'noCross'));
       edit([...prior, k]);
       return;
     }
-    if (q.kind !== 'bridge') void early.say(q.prices[k] ? [say(k), say('n' + q.prices[k])] : say(k));
+    if (q.kind !== 'bridge')
+      void early.say(q.prices[k] ? [say(k), say('n' + q.prices[k])] : say(k));
     if (q.target.length === 1) edit([k]);
     else if (prior.includes(k)) edit(prior.filter((v) => v !== k));
     else if (prior.length === q.target.length) remind(say('found'));
@@ -91,8 +99,10 @@ export function Explore({ params, level, koda, lesson, onComplete }: ActivityPro
   function check() {
     if (!live || !ready) return;
     const given = parts.join(',');
-    if (q.fix && given === q.initial.join(',')) return remind(say(q.route ? 'complete' : 'fix'));
-    if (q.route && !matches(q, parts)) return remind(say(q.kind === 'river' ? 'follow' : 'route'));
+    if (q.fix && given === q.initial.join(','))
+      return remind(say(q.route ? 'complete' : 'fix'));
+    if (q.route && !matches(q, parts))
+      return remind(say(q.kind === 'river' ? 'follow' : 'route'));
     early.touch();
     if (!matches(q, parts)) {
       early.wrong('check', given);
@@ -102,7 +112,15 @@ export function Explore({ params, level, koda, lesson, onComplete }: ActivityPro
       ? t('fixed')
       : round.attempt > 1
         ? t('retry')
-        : say(q.route ? 'path' : q.ordered ? 'ordered' : q.amount ? 'counted' : 'match');
+        : say(
+            q.route
+              ? 'path'
+              : q.ordered
+                ? 'ordered'
+                : q.amount
+                  ? 'counted'
+                  : 'match',
+          );
     update(q, parts, praise);
     early.right(given, praise);
   }
@@ -121,7 +139,8 @@ export function Explore({ params, level, koda, lesson, onComplete }: ActivityPro
           ? ['n' + (Number(q.target[0].slice(1)) - 1)]
           : q.target.slice(0, -1)
         : parts;
-  const prompt = (q.fix ? say(q.route ? 'complete' : 'fix') + ' ' : '') + say(q.ask);
+  const prompt =
+    (q.fix ? say(q.route ? 'complete' : 'fix') + ' ' : '') + say(q.ask);
   return (
     <EarlyRoundView
       early={{ ...early, showHand: demo === 'move' }}
@@ -155,7 +174,11 @@ export function Explore({ params, level, koda, lesson, onComplete }: ActivityPro
         </div>
         <div className="we-actions">
           {(q.route || q.target.length > 1) && (
-            <button type="button" disabled={!live || !parts.length} onClick={() => edit(parts.slice(0, -1))}>
+            <button
+              type="button"
+              disabled={!live || !parts.length}
+              onClick={() => edit(parts.slice(0, -1))}
+            >
               <Undo2 />
               {t('undo')}
             </button>
@@ -184,8 +207,21 @@ export const paper: WorksheetSource<Params> = {
   },
   prompt: (q: Task) => q.prompt,
   printed: (q: Task) => ({
-    text: q.prompt + ' ' + say(q.ordered ? 'paperOrder' : q.route ? 'readRoute' : q.amount ? 'enter' : 'mark'),
-    answer: (q.route || q.kind === 'budget' ? say('example') + ' ' : '') + answerText(q),
+    text:
+      q.prompt +
+      ' ' +
+      say(
+        q.ordered
+          ? 'paperOrder'
+          : q.route
+            ? 'readRoute'
+            : q.amount
+              ? 'enter'
+              : 'mark',
+      ),
+    answer:
+      (q.route || q.kind === 'budget' ? say('example') + ' ' : '') +
+      answerText(q),
   }),
   method: (q: Task) => [say(q.tip)],
   figure: (q: Task) => (

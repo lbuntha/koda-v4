@@ -13,7 +13,11 @@ import audio from './audio/manifest.json';
 const info = describeSkill(manifest, lessons);
 registerSkillVoice(
   audio,
-  import.meta.glob<string>('./audio/**/*.m4a', { query: '?url', import: 'default', eager: true }),
+  import.meta.glob<string>('./audio/**/*.m4a', {
+    query: '?url',
+    import: 'default',
+    eager: true,
+  }),
   voice.groups,
   manifest.id,
 );

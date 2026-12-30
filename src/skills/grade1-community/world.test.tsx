@@ -5,7 +5,16 @@ import { PICTURES } from '../kit/early/Picture';
 import en from './locales/en.json';
 import km from './locales/km.json';
 import { skill } from '.';
-import { make, deck, modes, seeds, correct, neighbor, shapes, voiceLines } from './questions';
+import {
+  make,
+  deck,
+  modes,
+  seeds,
+  correct,
+  neighbor,
+  shapes,
+  voiceLines,
+} from './questions';
 describeSkillContract(skill);
 describeActivitySmoke(skill);
 describe('World Explorers garden maps', () => {
@@ -24,12 +33,16 @@ describe('World Explorers garden maps', () => {
         expect(correct(q, q.target)).toBe(true);
         expect(q.initial.filter((v, i) => v !== q.target[i])).toHaveLength(1);
         for (const name of [...q.tiles, ...q.clues, ...q.legend])
-          if (name && !shapes.includes(name)) expect(PICTURES.has(name), name).toBe(true);
+          if (name && !shapes.includes(name))
+            expect(PICTURES.has(name), name).toBe(true);
         if (mode === 'key') {
           const symbol = shapes[q.legend.indexOf(q.clues[0])];
-          expect(q.tiles.flatMap((s, i) => (s === symbol ? [i] : []))).toEqual([...q.target].sort());
+          expect(q.tiles.flatMap((s, i) => (s === symbol ? [i] : []))).toEqual(
+            [...q.target].sort(),
+          );
         }
-        if (mode === 'between' || mode === 'side') expect(q.tiles[q.target[0]]).toBe('');
+        if (mode === 'between' || mode === 'side')
+          expect(q.tiles[q.target[0]]).toBe('');
       }
     }
   });
@@ -53,14 +66,24 @@ describe('World Explorers garden maps', () => {
     for (const lang of ['en', 'km']) {
       const lines = voiceLines(lang);
       expect(lines.length).toBeLessThan(70);
-      expect(lines.every(({ text }) => text && !text.includes('skills.'))).toBe(true);
+      expect(lines.every(({ text }) => text && !text.includes('skills.'))).toBe(
+        true,
+      );
       if (lang === 'km')
-        expect(lines.every(({ text }) => /[\u1780-\u17ff]/.test(text) && !/[a-z]/i.test(text))).toBe(true);
+        expect(
+          lines.every(
+            ({ text }) => /[\u1780-\u17ff]/.test(text) && !/[a-z]/i.test(text),
+          ),
+        ).toBe(true);
     }
     const keys = (tree: object): string[] =>
-      Object.entries(tree).flatMap(([k, v]) => (typeof v === 'string' ? [k] : keys(v).map((x) => k + '.' + x)));
+      Object.entries(tree).flatMap(([k, v]) =>
+        typeof v === 'string' ? [k] : keys(v).map((x) => k + '.' + x),
+      );
     const { lessons: translated, ...own } = km;
     expect(keys(own).sort()).toEqual(keys(en).sort());
-    expect(Object.keys(translated).sort()).toEqual(skill.lessons.map((l) => l.id).sort());
+    expect(Object.keys(translated).sort()).toEqual(
+      skill.lessons.map((l) => l.id).sort(),
+    );
   });
 });
