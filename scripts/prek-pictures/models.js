@@ -673,6 +673,20 @@ for (let i = 0; i < 3; i++) {
 }
 pictures["cover-kindergarten"] = shot(market, 800, 400, new THREE.Box3(new THREE.Vector3(-4, -1.95, 0), new THREE.Vector3(4, 2, 1)), [[0, "#ccefff"], [0.74, "#fffae1"], [0.75, "#c5ed9d"], [1, "#94ddac"]]);
 
+// Grade 1 Math: a ten and three ones, under the sum they show.
+const tens = new THREE.Group();
+const lay = (o, x, y, z, s) => { const g = new THREE.Group(); g.add(o); g.position.set(x, y, z); g.scale.setScalar(s); tens.add(g); };
+const unitBlock = (c) => box(0.94, 0.94, 0.94, 0.14, mat(c, { roughness: 0.25, clearcoat: 0.8 }));
+// Turned a little, so they read as solid blocks.
+const blockAt = (c, x, y) => { const o = unitBlock(c); o.rotation.set(0.32, -0.38, 0); lay(o, x, y, 1, 0.5); };
+for (let i = 0; i < 10; i++) blockAt(PAINTS.blue, -1.06 + (i % 5) * 0.44, -1.42 + Math.floor(i / 5) * 0.46);
+for (let i = 0; i < 3; i++) blockAt(PAINTS.orange, 1.45, -1.42 + i * 0.46);
+lay(group(numerals("10", mat(PAINTS.blue, { roughness: 0.25, clearcoat: 0.8 }))), -0.6, 0.9, 1, 0.5);
+for (const size of [[0.62, 0.19], [0.19, 0.62]]) lay(box(...size, 0.19, 0.08, mat(PAINTS.purple)), 0.6, 0.9, 1, 0.9);
+lay(group(numerals("3", mat(PAINTS.orange, { roughness: 0.25, clearcoat: 0.8 }))), 1.45, 0.9, 1, 0.5);
+lay(cast.fox(), -2.72, -0.5, 1, 0.95); lay(things.cat(), 2.82, -0.45, 1, 0.9);
+pictures["cover-grade1"] = shot(tens, 800, 400, new THREE.Box3(new THREE.Vector3(-4, -1.95, 0), new THREE.Vector3(4, 2, 1)), [[0, "#ccefff"], [0.74, "#fffae1"], [0.75, "#c5ed9d"], [1, "#94ddac"]]);
+
 for (const [name, make] of Object.entries(community({ ...brushes, starShape }))) {
   pictures[name] = name === "cover-community"
     ? shot(make(), 800, 400, new THREE.Box3(new THREE.Vector3(-4, -2, 0), new THREE.Vector3(4, 2, 1)),
