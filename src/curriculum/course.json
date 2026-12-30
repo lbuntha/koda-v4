@@ -4958,6 +4958,31 @@
       "lessons": [
         "grade1-science/practice-motion"
       ]
+    },
+    {
+      "id": "u384",
+      "unitNumber": 384,
+      "title": "Unit 384: Grade 1 — Garden Maps",
+      "description": "From Above · Left and Right · Between Landmarks · Read a Map Key · Follow the Compass · Find Another Way",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade1-community/view-from-above",
+        "grade1-community/left-and-right",
+        "grade1-community/between-landmarks",
+        "grade1-community/read-the-key",
+        "grade1-community/follow-the-compass",
+        "grade1-community/around-the-tree"
+      ]
+    },
+    {
+      "id": "u385",
+      "unitNumber": 385,
+      "title": "Unit 385: Practice — Garden Maps",
+      "description": "Practice: Garden Maps",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-community/practice-garden"
+      ]
     }
   ]
 }

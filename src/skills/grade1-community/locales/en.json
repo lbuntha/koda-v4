@@ -1,0 +1,115 @@
+{
+  "title": "World Explorers",
+  "watch": "Watch me.",
+  "yourTurn": "Your turn!",
+  "fix": "Oops! Can you fix my map?",
+  "fixed": "You found my mistake and fixed it!",
+  "retry": "You kept trying and found it!",
+  "undo": "Undo",
+  "help": "Help",
+  "check": "Check",
+  "replay": "Watch again",
+  "blocked": "The tree blocks this square. Go around it.",
+  "adjacent": "Move one square up, down, left or right.",
+  "finish": "Keep going until you reach the gate.",
+  "remove": "Tap a pin to take it off.",
+  "replace": "Tap a different square to move the pin.",
+  "undoStep": "Use Undo to change a step.",
+  "cell": "Row {r}, column {c}",
+  "empty": "Open square",
+  "pin": "Pin",
+  "paperRoute": "Draw the path.",
+  "paperMark": "Circle the places.",
+  "example": "One possible path",
+  "keyTitle": "Map key",
+  "north": "N",
+  "direction": {
+    "north": "North.",
+    "east": "East.",
+    "south": "South.",
+    "west": "West."
+  },
+  "place": {
+    "school": "School",
+    "lake": "Lake",
+    "stall": "Market stall",
+    "river": "River",
+    "bakery": "Bakery",
+    "mountain": "Mountain",
+    "tree-small": "Tree",
+    "bench": "Bench",
+    "flower": "Flower",
+    "gate": "Gate",
+    "fox": "Fox",
+    "frog": "Frog",
+    "rabbit": "Rabbit",
+    "circle": "Circle",
+    "star": "Star",
+    "triangle": "Triangle",
+    "square": "Square"
+  },
+  "ask": {
+    "above": "Mark both places as seen from above.",
+    "between": "Put a pin between these two places.",
+    "compass": "Move one step at a time.",
+    "detour": "Go around the tree to reach the gate.",
+    "left": {
+      "tree-small": "Put a pin just left of the tree.",
+      "bench": "Put a pin just left of the bench.",
+      "flower": "Put a pin just left of the flower.",
+      "gate": "Put a pin just left of the gate.",
+      "school": "Put a pin just left of the school.",
+      "lake": "Put a pin just left of the lake."
+    },
+    "right": {
+      "tree-small": "Put a pin just right of the tree.",
+      "bench": "Put a pin just right of the bench.",
+      "flower": "Put a pin just right of the flower.",
+      "gate": "Put a pin just right of the gate.",
+      "school": "Put a pin just right of the school.",
+      "lake": "Put a pin just right of the lake."
+    },
+    "key": {
+      "tree-small": "Mark both symbols for the tree.",
+      "bench": "Mark both symbols for the bench.",
+      "flower": "Mark both symbols for the flower.",
+      "gate": "Mark both symbols for the gate.",
+      "school": "Mark both symbols for the school.",
+      "lake": "Mark both symbols for the lake."
+    }
+  },
+  "demo": {
+    "above": "I look at the roofs and shapes.",
+    "side": "I start at the tree and stay in its row.",
+    "between": "I find both pictures and look in the middle.",
+    "key": "I match the picture to its shape in the key.",
+    "compass": "North is up on this map.",
+    "detour": "The tree is in my way. I can go around it."
+  },
+  "tip": {
+    "above": "Look at each roof or outline from above.",
+    "side": "Start at the picture. Stay in the same row.",
+    "between": "Trace a straight line from one picture to the other.",
+    "key": "Find the picture in the key. Look for its shape on the map.",
+    "compass": "Face north on the map. East is to the right.",
+    "detour": "Follow the open squares. Move one step at a time."
+  },
+  "result": {
+    "above": "You matched both views!",
+    "side": "You found the correct side!",
+    "between": "Your pin is right in the middle!",
+    "key": "You read the key and found both symbols!",
+    "compass": "You followed every direction!",
+    "detour": "You found a way around the tree!"
+  },
+  "units": {
+    "u384": {
+      "title": "Garden Maps",
+      "description": "From Above · Left and Right · Between Landmarks · Read a Map Key · Follow the Compass · Find Another Way"
+    },
+    "u385": {
+      "title": "Garden Maps",
+      "description": "Practice: Garden Maps"
+    }
+  }
+}

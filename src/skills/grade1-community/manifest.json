@@ -1,0 +1,63 @@
+{
+  "id": "grade1-community",
+  "name": "World Explorers",
+  "version": "0.1.0",
+  "description": "Explore the school garden with picture maps, symbols, compass directions and routes. Six lessons and a practice in English and Khmer.",
+  "category": "core",
+  "author": "Koda Learning Lab",
+  "iconName": "Globe",
+  "tagline": "Read a map. Find your way.",
+  "thumbnail": "/skills/grade1-community/thumbnail.webp",
+  "grade": 1,
+  "status": "draft",
+  "audience": {
+    "ages": [
+      6,
+      7
+    ],
+    "category": "social-studies"
+  },
+  "topics": [
+    "places",
+    "school"
+  ],
+  "teaches": [
+    "g1c-view-from-above",
+    "g1c-left-and-right",
+    "g1c-between-landmarks",
+    "g1c-read-the-key",
+    "g1c-follow-the-compass",
+    "g1c-around-the-tree"
+  ],
+  "requires": [],
+  "standard": {
+    "features": [
+      "audio_speech",
+      "sound_chimes",
+      "haptic_feedback",
+      "guide_coach",
+      "learn_together",
+      "premium_lessons"
+    ],
+    "settings": [
+      "speechRate",
+      "coachIdleSeconds",
+      "hapticIntensity",
+      "freeLessons"
+    ]
+  },
+  "features": [
+    {
+      "id": "koda_first",
+      "name": "Koda goes first",
+      "description": "A hand demonstrates the first move. Tap to start your own turn.",
+      "isEnabled": true,
+      "tag": "Support"
+    }
+  ],
+  "settings": {
+    "speechRate": 0.9,
+    "coachIdleSeconds": 8
+  },
+  "settingsSchema": []
+}

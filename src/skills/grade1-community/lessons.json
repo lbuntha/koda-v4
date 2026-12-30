@@ -1,0 +1,330 @@
+{
+  "lessons": [
+    {
+      "id": "view-from-above",
+      "title": "From Above",
+      "concept": "Match a place to its overhead view.",
+      "conceptKey": "g1c-view-from-above",
+      "requires": [],
+      "activity": "grade1-community/map",
+      "params": {
+        "level": 1,
+        "question": {
+          "mode": "above",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "map",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "stepByStep": [
+            "Look and listen.",
+            "Look at each roof or outline from above.",
+            "Check your work."
+          ],
+          "category": "Garden Maps",
+          "shortDesc": "Match a place to its overhead view.",
+          "targetObjective": "Match a place to its overhead view.",
+          "kidTip": "Look at each roof or outline from above.",
+          "audioPrompt": "Match a place to its overhead view."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "emerald",
+      "pedagogyTip": "Look at each roof or outline from above. Try a new example with a different starting point.",
+      "trajectoryLevel": "g1c-view-from-above",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "left-and-right",
+      "title": "Left and Right",
+      "concept": "Find the square immediately left or right of a place.",
+      "conceptKey": "g1c-left-and-right",
+      "requires": [
+        "g1c-view-from-above"
+      ],
+      "activity": "grade1-community/map",
+      "params": {
+        "level": 2,
+        "question": {
+          "mode": "side",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "map",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "stepByStep": [
+            "Look and listen.",
+            "Start at the picture. Stay in the same row.",
+            "Check your work."
+          ],
+          "category": "Garden Maps",
+          "shortDesc": "Find the square immediately left or right of a place.",
+          "targetObjective": "Find the square immediately left or right of a place.",
+          "kidTip": "Start at the picture. Stay in the same row.",
+          "audioPrompt": "Find the square immediately left or right of a place."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "emerald",
+      "pedagogyTip": "Start at the picture. Stay in the same row. Try a new example with a different starting point.",
+      "trajectoryLevel": "g1c-left-and-right",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "between-landmarks",
+      "title": "Between Landmarks",
+      "concept": "Find the space between two landmarks.",
+      "conceptKey": "g1c-between-landmarks",
+      "requires": [
+        "g1c-left-and-right"
+      ],
+      "activity": "grade1-community/map",
+      "params": {
+        "level": 3,
+        "question": {
+          "mode": "between",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "map",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "stepByStep": [
+            "Look and listen.",
+            "Trace a straight line from one picture to the other.",
+            "Check your work."
+          ],
+          "category": "Garden Maps",
+          "shortDesc": "Find the space between two landmarks.",
+          "targetObjective": "Find the space between two landmarks.",
+          "kidTip": "Trace a straight line from one picture to the other.",
+          "audioPrompt": "Find the space between two landmarks."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "emerald",
+      "pedagogyTip": "Trace a straight line from one picture to the other. Try a new example with a different starting point.",
+      "trajectoryLevel": "g1c-between-landmarks",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "read-the-key",
+      "title": "Read a Map Key",
+      "concept": "Use a map key to find two matching symbols.",
+      "conceptKey": "g1c-read-the-key",
+      "requires": [
+        "g1c-between-landmarks"
+      ],
+      "activity": "grade1-community/map",
+      "params": {
+        "level": 4,
+        "question": {
+          "mode": "key",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "map",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "stepByStep": [
+            "Look and listen.",
+            "Find the picture in the key. Look for its shape on the map.",
+            "Check your work."
+          ],
+          "category": "Garden Maps",
+          "shortDesc": "Use a map key to find two matching symbols.",
+          "targetObjective": "Use a map key to find two matching symbols.",
+          "kidTip": "Find the picture in the key. Look for its shape on the map.",
+          "audioPrompt": "Use a map key to find two matching symbols."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "emerald",
+      "pedagogyTip": "Find the picture in the key. Look for its shape on the map. Try a new example with a different starting point.",
+      "trajectoryLevel": "g1c-read-the-key",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "follow-the-compass",
+      "title": "Follow the Compass",
+      "concept": "Move north, east, south and west.",
+      "conceptKey": "g1c-follow-the-compass",
+      "requires": [
+        "g1c-read-the-key"
+      ],
+      "activity": "grade1-community/map",
+      "params": {
+        "level": 5,
+        "question": {
+          "mode": "compass",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "map",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "stepByStep": [
+            "Look and listen.",
+            "Face north on the map. East is to the right.",
+            "Check your work."
+          ],
+          "category": "Garden Maps",
+          "shortDesc": "Move north, east, south and west.",
+          "targetObjective": "Move north, east, south and west.",
+          "kidTip": "Face north on the map. East is to the right.",
+          "audioPrompt": "Move north, east, south and west."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "emerald",
+      "pedagogyTip": "Face north on the map. East is to the right. Try a new example with a different starting point.",
+      "trajectoryLevel": "g1c-follow-the-compass",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "around-the-tree",
+      "title": "Find Another Way",
+      "concept": "Draw a route around a blocked square.",
+      "conceptKey": "g1c-around-the-tree",
+      "requires": [
+        "g1c-follow-the-compass"
+      ],
+      "activity": "grade1-community/map",
+      "params": {
+        "level": 6,
+        "question": {
+          "mode": "detour",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "map",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "stepByStep": [
+            "Look and listen.",
+            "Follow the open squares. Move one step at a time.",
+            "Check your work."
+          ],
+          "category": "Garden Maps",
+          "shortDesc": "Draw a route around a blocked square.",
+          "targetObjective": "Draw a route around a blocked square.",
+          "kidTip": "Follow the open squares. Move one step at a time.",
+          "audioPrompt": "Draw a route around a blocked square."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "emerald",
+      "pedagogyTip": "Follow the open squares. Move one step at a time. Try a new example with a different starting point.",
+      "trajectoryLevel": "g1c-around-the-tree",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "practice-garden",
+      "title": "Practice: Garden Maps",
+      "concept": "Use the map skills you have learned.",
+      "conceptKey": "g1c-around-the-tree",
+      "requires": [
+        "g1c-view-from-above",
+        "g1c-left-and-right",
+        "g1c-between-landmarks",
+        "g1c-read-the-key",
+        "g1c-follow-the-compass",
+        "g1c-around-the-tree"
+      ],
+      "activity": "grade1-community/map",
+      "params": {
+        "level": 7,
+        "question": {
+          "practice": true,
+          "modes": [
+            "above",
+            "side",
+            "between",
+            "key",
+            "compass",
+            "detour"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "map",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "stepByStep": [
+            "Look and listen.",
+            "Check your map before you finish.",
+            "Check your work."
+          ],
+          "category": "Garden Maps",
+          "shortDesc": "Use the map skills you have learned.",
+          "targetObjective": "Use the map skills you have learned.",
+          "kidTip": "Check your map before you finish.",
+          "audioPrompt": "Use the map skills you have learned."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "emerald",
+      "pedagogyTip": "Check your map before you finish. Try a new example with a different starting point.",
+      "trajectoryLevel": "g1c-around-the-tree",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    }
+  ]
+}

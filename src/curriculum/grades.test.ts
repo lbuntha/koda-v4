@@ -76,6 +76,7 @@ describe("grades", () => {
     expect(span("kindergarten-community")).toEqual([KINDERGARTEN, KINDERGARTEN]);
     expect(span("kindergarten-science")).toEqual([KINDERGARTEN, KINDERGARTEN]);
     expect(span("grade1-science")).toEqual([1, 1]);
+    expect(span("grade1-community")).toEqual([1, 1]);
     expect(span("grade1-english")).toEqual([1, 1]);
     expect(span("kindergarten-english")).toEqual([KINDERGARTEN, KINDERGARTEN]);
     expect(span("kindergarten-math")).toEqual([KINDERGARTEN, KINDERGARTEN]);

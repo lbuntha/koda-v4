@@ -1,0 +1,244 @@
+.we-map {
+  width: min(100%, 30rem);
+  margin: auto;
+  text-align: center;
+  font-weight: 750;
+  color: #203258;
+  line-height: 1.65;
+  --size: min(100%, 41dvh, 22rem);
+}
+.we-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 1fr;
+  width: var(--size);
+  aspect-ratio: 1;
+  margin: auto;
+  border: 5px solid #a6dfcc;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #a9e7de, #9cd9c7);
+  box-shadow: 0 5px #79beaf;
+  user-select: none;
+}
+.we-grid[data-wide='true'] {
+  aspect-ratio: 1.5;
+  width: min(100%, 56dvh, 29rem);
+}
+.we-grid[data-route='true'] {
+  touch-action: none;
+}
+.we-grid button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 2px;
+  min-width: 0;
+  min-height: 0;
+  background: linear-gradient(#f5fffc, #dcf6ea);
+  border-radius: 18%;
+  border: 2px solid white;
+}
+.we-grid button:enabled,
+.we-actions button:enabled {
+  cursor: pointer;
+}
+.we-grid button[aria-pressed='true'] {
+  background: #ebe6ff;
+  border-color: #704ad5;
+}
+.we-map button:focus-visible {
+  outline: 4px solid #4b28b4;
+  outline-offset: -3px;
+}
+.we-grid img,
+.we-grid .we-symbol {
+  position: absolute;
+  width: 94%;
+  height: 94%;
+  object-fit: contain;
+}
+.we-symbol {
+  color: #137fb1;
+  stroke: #125680;
+  stroke-width: 1.5;
+}
+.we-star {
+  color: #ef7887;
+  stroke: #b73158;
+}
+.we-triangle {
+  color: #239879;
+  stroke: #106655;
+}
+.we-square {
+  color: #9763dc;
+  stroke: #673d9b;
+}
+.we-grid .we-symbol {
+  width: 52%;
+  height: 52%;
+}
+.we-path {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  stroke: #7354c6;
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.we-grid .we-rabbit {
+  z-index: 2;
+  width: 80%;
+  height: 80%;
+  filter: drop-shadow(0 3px 2px #29395340);
+}
+.we-grid img + .we-rabbit {
+  width: 58%;
+  height: 58%;
+  right: 0;
+  bottom: 0;
+}
+.we-pin,
+.we-block,
+.we-start {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 38%;
+  height: 38%;
+  fill: #693ed2;
+  stroke: white;
+  z-index: 3;
+  pointer-events: none;
+}
+.we-block {
+  background: #bf3758;
+  border-radius: 50%;
+}
+.we-start {
+  left: 0;
+  fill: #13856a;
+  width: 30%;
+  height: 30%;
+}
+.we-grid button[aria-pressed='true']:not(:has(img, .we-symbol)) .we-pin {
+  width: 72%;
+  height: 72%;
+  inset: 14%;
+}
+.we-guide,
+.we-guide span,
+.we-guide b,
+.we-key,
+.we-actions,
+.we-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.we-guide {
+  margin: 0 auto 10px;
+  min-height: 46px;
+}
+.we-guide span,
+.we-guide b {
+  background: white;
+  box-shadow: 0 2px 0 #ced7ea;
+  border: 2px solid #dae4ef;
+  border-radius: 14px;
+  padding: 4px;
+  color: #4d2da6;
+}
+.we-guide b {
+  color: #147960;
+  margin-right: 10px;
+}
+.we-guide svg {
+  width: 30px;
+  height: 30px;
+  stroke-width: 3;
+}
+.we-guide span[data-used='true'] {
+  background: #ede6ff;
+  border-color: #8660d5;
+}
+.we-guide img {
+  height: clamp(40px, 7dvh, 62px);
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.we-key {
+  border-left: 2px solid #cbd9eb;
+  padding-left: 6px;
+  gap: 3px;
+}
+.we-key span {
+  gap: 0;
+  flex-direction: column;
+  padding: 2px;
+}
+.we-key img {
+  height: clamp(32px, 10vw, 50px);
+}
+.we-key svg {
+  width: 22px;
+  height: 22px;
+}
+.we-note {
+  margin-top: 8px;
+  min-height: 1.8em;
+  font-size: clamp(14px, 3.8vw, 17px);
+}
+.we-actions button {
+  padding: 6px clamp(5px, 2vw, 16px);
+  background: white;
+  border: 2px solid #d4deee;
+  border-radius: 16px;
+  min-height: 48px;
+  box-shadow: 0 3px #becae0;
+  font: inherit;
+}
+.we-actions button:last-child {
+  color: white;
+  background: #6943bc;
+  border-color: #6943bc;
+  box-shadow: 0 3px #482597;
+}
+.we-actions button:disabled {
+  opacity: 0.55;
+}
+.we-actions svg {
+  width: 19px;
+  flex-shrink: 0;
+}
+.we-paper .we-grid {
+  width: min(100%, 220px);
+}
+.we-paper .we-guide img {
+  height: 30px;
+}
+@media (max-width: 420px) {
+  .we-actions button {
+    font-size: 14px;
+    gap: 3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .we-pin,
+  .we-rabbit {
+    animation: we-hop 0.24s ease-out;
+  }
+  @keyframes we-hop {
+    from {
+      transform: translateY(-14%) scale(0.86);
+    }
+    65% {
+      transform: translateY(2%) scale(1.04);
+    }
+  }
+}

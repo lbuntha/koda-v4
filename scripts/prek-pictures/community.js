@@ -295,5 +295,22 @@ export function community({ group, ball, box, rod, eye, things, more, slab, star
       place(more.rabbit(), -2.55, -0.9, 1, 0.64),
       place(things.mango(), 2.34, -1, 1, 0.65),
     );
+  // A garden destination, a compass and the rabbit who follows the map.
+  figures['cover-grade1-community'] = () =>
+    group(
+      place(figures.school(), -2.28, -0.22, -0.5, 1.18),
+      place(more.rabbit(), -0.12, -0.31, 1, 1.05),
+      place(things.flower(), -1.62, -1.12, 1.2, 0.38),
+      place(group(
+        ball(1.39, '#325395', [0,0,0], [1,1,0.28]),
+        ball(1.24, '#f1fdff', [0,0,0.14], [1,1,0.29]),
+        [-1,1].map(d => box(0.2,0.14,0.12,0.04,'#268aae',[d*1.04,0,0.39])),
+        group(
+          mesh(new THREE.ConeGeometry(0.32,1.1,4),coral,[0,0.53,0.62]),
+          mesh(new THREE.ConeGeometry(0.32,1.1,4),blue,[0,-0.53,0.62],[1,1,1],[0,0,Math.PI]),
+          ball(0.2,cream,[0,0,0.88])
+        ).rotateZ(-0.44)
+      ),2.24,0.03,0.5,1.02)
+    );
   return figures;
 }

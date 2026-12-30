@@ -184,6 +184,8 @@ Check every illustrated state against the intended observation. A wilted plant v
 
 ### World Explorers
 
+**Draft pilot** — C1 Garden Maps has six lessons and one practice in English and Khmer. Review the Khmer with a native speaker and try both versions with children before publishing. Studio lists the voice lines for recording. C2–C11 remain planned.
+
 Move from recognizing a place or person to deciding what to do with evidence. Give children spoken stories and maps they can explore. Invite different family experiences. Assess observable facts and constraints. Keep beliefs, personal preferences and open discussions unscored.
 
 | Unit · IXL | Teaching lessons in order | Independent challenge | If the child gets stuck |
