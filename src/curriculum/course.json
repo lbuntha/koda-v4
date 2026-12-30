@@ -4953,7 +4953,7 @@
       "id": "u383",
       "unitNumber": 383,
       "title": "Unit 383: Practice — Motion and Magnets",
-      "description": "Practice: Motion and Magnets",
+      "description": "A mix from every lesson in the unit.",
       "icon": "kit-hint",
       "lessons": [
         "grade1-science/practice-motion"
@@ -4978,8 +4978,8 @@
       "id": "u385",
       "unitNumber": 385,
       "title": "Unit 385: Practice — Garden Maps",
-      "description": "Practice: Garden Maps",
-      "icon": "kit-hint",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-globe",
       "lessons": [
         "grade1-community/practice-garden"
       ]
@@ -4988,7 +4988,7 @@
       "id": "u386",
       "unitNumber": 386,
       "title": "Unit 386: Grade 1 — Land and Water",
-      "description": "Match landforms to views · Trace a river · Compare bodies of water · Sort natural and built features · Identify a crossing · Choose a route",
+      "description": "Places From Above · Down the River · River, Lake or Sea? · Nature or Built? · Find the Bridge · Cross the River",
       "icon": "kit-globe",
       "lessons": [
         "grade1-community/c02-01",
@@ -5003,8 +5003,8 @@
       "id": "u387",
       "unitNumber": 387,
       "title": "Unit 387: Practice — Land and Water",
-      "description": "Practice: Land and Water",
-      "icon": "kit-hint",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-globe",
       "lessons": [
         "grade1-community/c02-practice"
       ]
@@ -5013,7 +5013,7 @@
       "id": "u388",
       "unitNumber": 388,
       "title": "Unit 388: Grade 1 — Communities and Work",
-      "description": "Identify a shared place · Compare village and city scenes · Recognize a community need · Match a worker to a task · Select tools · Connect two jobs",
+      "description": "Places We Share · Village or City? · What Do We All Need? · Whose Job Is It? · Tools for the Job · Who Works First?",
       "icon": "kit-globe",
       "lessons": [
         "grade1-community/c03-01",
@@ -5028,8 +5028,8 @@
       "id": "u389",
       "unitNumber": 389,
       "title": "Unit 389: Practice — Communities and Work",
-      "description": "Practice: Communities and Work",
-      "icon": "kit-hint",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-globe",
       "lessons": [
         "grade1-community/c03-practice"
       ]
@@ -5038,7 +5038,7 @@
       "id": "u390",
       "unitNumber": 390,
       "title": "Unit 390: Grade 1 — Rules and Public Services",
-      "description": "Explain a rule · Distinguish rules and laws · Locate responsibility · Find a public service · Protect shared property · Follow a class decision",
+      "description": "Why We Have Rules · Rule or Law? · Who Takes Care of It? · Who Can Fix It? · Care for Shared Things · What Did the Class Choose?",
       "icon": "kit-globe",
       "lessons": [
         "grade1-community/c04-01",
@@ -5053,8 +5053,8 @@
       "id": "u391",
       "unitNumber": 391,
       "title": "Unit 391: Practice — Rules and Public Services",
-      "description": "Practice: Rules and Public Services",
-      "icon": "kit-hint",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-globe",
       "lessons": [
         "grade1-community/c04-practice"
       ]
@@ -5063,7 +5063,7 @@
       "id": "u392",
       "unitNumber": 392,
       "title": "Unit 392: Grade 1 — Working Together",
-      "description": "Take turns · Hear two views · Identify a shared goal · Apply a fair rule · Tally a vote · Resolve a tie by an agreed rule",
+      "description": "Who Goes Next? · Listen to Both Friends · What Do We Both Want? · One Turn Each · Count the Votes · It Is a Tie!",
       "icon": "kit-globe",
       "lessons": [
         "grade1-community/c05-01",
@@ -5078,8 +5078,8 @@
       "id": "u393",
       "unitNumber": 393,
       "title": "Unit 393: Practice — Working Together",
-      "description": "Practice: Working Together",
-      "icon": "kit-hint",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-globe",
       "lessons": [
         "grade1-community/c05-practice"
       ]
@@ -5088,7 +5088,7 @@
       "id": "u394",
       "unitNumber": 394,
       "title": "Unit 394: Grade 1 — From Resource to Market",
-      "description": "Identify a resource · Order production steps · Separate goods and services · Compare producer and buyer roles · Explain trade · Explain why money helps",
+      "description": "What Is It Made From? · How It Is Made · Things We Buy · Maker and Buyer · Let’s Swap · Why We Use Money",
       "icon": "kit-globe",
       "lessons": [
         "grade1-community/c06-01",
@@ -5103,8 +5103,8 @@
       "id": "u395",
       "unitNumber": 395,
       "title": "Unit 395: Practice — From Resource to Market",
-      "description": "Practice: From Resource to Market",
-      "icon": "kit-hint",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-globe",
       "lessons": [
         "grade1-community/c06-practice"
       ]
@@ -5113,7 +5113,7 @@
       "id": "u396",
       "unitNumber": 396,
       "title": "Unit 396: Grade 1 — Choices and Saving",
-      "description": "Identify a need in context · Notice scarcity · Choose what to give up · Match payment to price · Save over time · Meet a budget",
+      "description": "What Do I Need? · Not Enough! · Only One · Pay the Price · Save in the Jar · Can I Buy Both?",
       "icon": "kit-globe",
       "lessons": [
         "grade1-community/c07-01",
@@ -5128,8 +5128,8 @@
       "id": "u397",
       "unitNumber": 397,
       "title": "Unit 397: Practice — Choices and Saving",
-      "description": "Practice: Choices and Saving",
-      "icon": "kit-hint",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-globe",
       "lessons": [
         "grade1-community/c07-practice"
       ]
@@ -5138,7 +5138,7 @@
       "id": "u398",
       "unitNumber": 398,
       "title": "Unit 398: Grade 1 — Time and Timelines",
-      "description": "Order weekdays · Order months · Locate dates · Use before and after · Construct a timeline · Identify a missing event",
+      "description": "What Day Is Next? · What Month Is Next? · Find the Date · Before or After? · Make a Timeline · What Is Missing?",
       "icon": "kit-globe",
       "lessons": [
         "grade1-community/c08-01",
@@ -5153,8 +5153,8 @@
       "id": "u399",
       "unitNumber": 399,
       "title": "Unit 399: Practice — Time and Timelines",
-      "description": "Practice: Time and Timelines",
-      "icon": "kit-hint",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-globe",
       "lessons": [
         "grade1-community/c08-practice"
       ]
@@ -5163,7 +5163,7 @@
       "id": "u400",
       "unitNumber": 400,
       "title": "Unit 400: Grade 1 — Then and Now",
-      "description": "Read a dated photograph · Compare travel · Compare communication · Compare home and school · Compare work and play · Find continuity",
+      "description": "An Old Photo · Travel Then and Now · Messages Then and Now · Home and School Then and Now · Work and Play Then and Now · What Stayed the Same?",
       "icon": "kit-globe",
       "lessons": [
         "grade1-community/c09-01",
@@ -5178,8 +5178,8 @@
       "id": "u401",
       "unitNumber": 401,
       "title": "Unit 401: Practice — Then and Now",
-      "description": "Practice: Then and Now",
-      "icon": "kit-hint",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-globe",
       "lessons": [
         "grade1-community/c09-practice"
       ]
@@ -5188,7 +5188,7 @@
       "id": "u402",
       "unitNumber": 402,
       "title": "Unit 402: Grade 1 — Symbols and Celebrations",
-      "description": "Interpret a symbol · Locate a Cambodian landmark · Compare national symbols · Hear a Khmer New Year account · Hear another family’s account · Compare the accounts",
+      "description": "What Does the Sign Mean? · Find Angkor Wat · Look at the Flags · Our Khmer New Year · A Family Celebration · Two Family Stories",
       "icon": "kit-globe",
       "lessons": [
         "grade1-community/c10-01",
@@ -5203,8 +5203,8 @@
       "id": "u403",
       "unitNumber": 403,
       "title": "Unit 403: Practice — Symbols and Celebrations",
-      "description": "Practice: Symbols and Celebrations",
-      "icon": "kit-hint",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-globe",
       "lessons": [
         "grade1-community/c10-practice"
       ]
@@ -5213,7 +5213,7 @@
       "id": "u404",
       "unitNumber": 404,
       "title": "Unit 404: Grade 1 — People and Evidence",
-      "description": "Ask a focused question · Choose a source · Study a Cambodian contributor · Study a contributor elsewhere · Separate fact and opinion · Check two sources",
+      "description": "Ask a Good Question · Where Can We Find Out? · Meet Vann Molyvann · Meet Katherine Johnson · Fact or Opinion? · Check Both Reports",
       "icon": "kit-globe",
       "lessons": [
         "grade1-community/c11-01",
@@ -5228,10 +5228,285 @@
       "id": "u405",
       "unitNumber": 405,
       "title": "Unit 405: Practice — People and Evidence",
-      "description": "Practice: People and Evidence",
-      "icon": "kit-hint",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-globe",
       "lessons": [
         "grade1-community/c11-practice"
+      ]
+    },
+    {
+      "id": "u406",
+      "unitNumber": 406,
+      "title": "Unit 406: Grade 1 — Materials at Work",
+      "description": "Two Clues · Same Shape, New Material · Rough or Smooth? · Which Is Heavier? · Which Soaks Up More? · Pick the Right Parts",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-science/both-clues",
+        "grade1-science/same-shape",
+        "grade1-science/rougher",
+        "grade1-science/which-is-heavier",
+        "grade1-science/soaks-more",
+        "grade1-science/build-it"
+      ]
+    },
+    {
+      "id": "u407",
+      "unitNumber": 407,
+      "title": "Unit 407: Practice — Materials at Work",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-science/practice-materials"
+      ]
+    },
+    {
+      "id": "u408",
+      "unitNumber": 408,
+      "title": "Unit 408: Grade 1 — Matter and Change",
+      "description": "Solid or Liquid? · Tall Glass, Wide Glass · Hotter or Colder? · Which Ice Melts First? · Will It Freeze? · Warm It, Cool It",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-science/is-it-solid",
+        "grade1-science/same-water",
+        "grade1-science/read-the-heat",
+        "grade1-science/which-melts-first",
+        "grade1-science/will-it-freeze",
+        "grade1-science/warm-it-cool-it"
+      ]
+    },
+    {
+      "id": "u409",
+      "unitNumber": 409,
+      "title": "Unit 409: Practice — Matter and Change",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-science/practice-matter"
+      ]
+    },
+    {
+      "id": "u410",
+      "unitNumber": 410,
+      "title": "Unit 410: Grade 1 — Light and Shadows",
+      "description": "What Makes Light? · Can You See It? · Does Light Get Through? · Block the Light · Bigger or Smaller Shadow? · Where Will the Shadow Go?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-science/light-source",
+        "grade1-science/can-you-see",
+        "grade1-science/light-through",
+        "grade1-science/block-the-light",
+        "grade1-science/big-shadow",
+        "grade1-science/where-is-the-shadow"
+      ]
+    },
+    {
+      "id": "u411",
+      "unitNumber": 411,
+      "title": "Unit 411: Practice — Light and Shadows",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-science/practice-light"
+      ]
+    },
+    {
+      "id": "u412",
+      "unitNumber": 412,
+      "title": "Unit 412: Grade 1 — Sound and Signals",
+      "description": "What Shakes? · Start It, Stop It · Jumping Rice · Copy the Beat · Send a Message · Light or Sound?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-science/what-shakes",
+        "grade1-science/stop-the-sound",
+        "grade1-science/jumping-rice",
+        "grade1-science/copy-the-beat",
+        "grade1-science/send-a-message",
+        "grade1-science/pick-a-signal"
+      ]
+    },
+    {
+      "id": "u413",
+      "unitNumber": 413,
+      "title": "Unit 413: Practice — Sound and Signals",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-science/practice-sound"
+      ]
+    },
+    {
+      "id": "u414",
+      "unitNumber": 414,
+      "title": "Unit 414: Grade 1 — How Plants Live",
+      "description": "Is It Alive? · Roots Reach for Water · Every Part Has a Job · Plants Need Light · What Comes Next? · Little Plant, Big Plant",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-science/is-it-alive",
+        "grade1-science/roots-find-water",
+        "grade1-science/plant-jobs",
+        "grade1-science/light-to-grow",
+        "grade1-science/from-seed-to-seed",
+        "grade1-science/little-plant-big-plant"
+      ]
+    },
+    {
+      "id": "u415",
+      "unitNumber": 415,
+      "title": "Unit 415: Practice — How Plants Live",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-science/practice-plants"
+      ]
+    },
+    {
+      "id": "u416",
+      "unitNumber": 416,
+      "title": "Unit 416: Grade 1 — Animals and Survival",
+      "description": "Which Sense Helps? · Built for the Job · Who Is My Parent? · Alike, Not the Same · How Parents Help · Growing Up",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-science/useful-sense",
+        "grade1-science/body-jobs",
+        "grade1-science/who-is-my-parent",
+        "grade1-science/what-is-different",
+        "grade1-science/parents-help",
+        "grade1-science/growing-up"
+      ]
+    },
+    {
+      "id": "u417",
+      "unitNumber": 417,
+      "title": "Unit 417: Practice — Animals and Survival",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-science/practice-animals"
+      ]
+    },
+    {
+      "id": "u418",
+      "unitNumber": 418,
+      "title": "Unit 418: Grade 1 — Homes and Food",
+      "description": "Who Needs It? · Where Do I Live? · Pond Plant, Desert Plant · Who Eats What? · Who Did This? · Who Needs Help?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-science/what-do-they-need",
+        "grade1-science/where-do-i-live",
+        "grade1-science/pond-or-desert",
+        "grade1-science/who-eats-what",
+        "grade1-science/who-made-this",
+        "grade1-science/lost-home"
+      ]
+    },
+    {
+      "id": "u419",
+      "unitNumber": 419,
+      "title": "Unit 419: Practice — Homes and Food",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-science/practice-homes"
+      ]
+    },
+    {
+      "id": "u420",
+      "unitNumber": 420,
+      "title": "Unit 420: Grade 1 — Earth and Resources",
+      "description": "Rock Detective · River, Lake or Sea? · Water Through Soil · Where Does It Come From? · Make Less Trash · Reuse, Recycle or Compost?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-science/look-at-rocks",
+        "grade1-science/river-lake-sea",
+        "grade1-science/which-soil-drains",
+        "grade1-science/where-it-comes-from",
+        "grade1-science/make-less-waste",
+        "grade1-science/reuse-or-recycle"
+      ]
+    },
+    {
+      "id": "u421",
+      "unitNumber": 421,
+      "title": "Unit 421: Practice — Earth and Resources",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-science/practice-earth"
+      ]
+    },
+    {
+      "id": "u422",
+      "unitNumber": 422,
+      "title": "Unit 422: Grade 1 — Weather Watch",
+      "description": "Look Outside · What Falls from the Sky? · Keep a Weather Chart · Count the Weather · Which Week Was Wetter? · Weather News",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-science/look-outside",
+        "grade1-science/what-falls",
+        "grade1-science/keep-a-chart",
+        "grade1-science/count-the-days",
+        "grade1-science/wetter-week",
+        "grade1-science/weather-news"
+      ]
+    },
+    {
+      "id": "u423",
+      "unitNumber": 423,
+      "title": "Unit 423: Practice — Weather Watch",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-science/practice-weather"
+      ]
+    },
+    {
+      "id": "u424",
+      "unitNumber": 424,
+      "title": "Unit 424: Grade 1 — Sky Patterns",
+      "description": "Day Sky, Night Sky · The Moon Changes · The Sun Across the Sky · Find the Sun · What Will the Sky Do Next? · Which Day Is Longer?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-science/day-or-night",
+        "grade1-science/moon-changes",
+        "grade1-science/sun-across-the-sky",
+        "grade1-science/find-the-sun",
+        "grade1-science/what-comes-next-in-the-sky",
+        "grade1-science/longer-day"
+      ]
+    },
+    {
+      "id": "u425",
+      "unitNumber": 425,
+      "title": "Unit 425: Practice — Sky Patterns",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-science/practice-sky"
+      ]
+    },
+    {
+      "id": "u426",
+      "unitNumber": 426,
+      "title": "Unit 426: Grade 1 — Design and Improve",
+      "description": "Meet the Goal · Fix the Track · Higher Ramp · Better Shade · Protect It Like a Shell · Change One Thing",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-science/goal-and-rule",
+        "grade1-science/join-the-track",
+        "grade1-science/ramp-height",
+        "grade1-science/better-shade",
+        "grade1-science/like-a-shell",
+        "grade1-science/change-one-thing"
+      ]
+    },
+    {
+      "id": "u427",
+      "unitNumber": 427,
+      "title": "Unit 427: Practice — Design and Improve",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-science/practice-design"
       ]
     }
   ]

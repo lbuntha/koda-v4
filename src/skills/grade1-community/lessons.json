@@ -32,7 +32,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "cyan",
       "pedagogyTip": "Look at each roof or outline from above. Try a new example with a different starting point.",
       "trajectoryLevel": "g1c-view-from-above",
       "ageBand": [
@@ -77,7 +77,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "cyan",
       "pedagogyTip": "Start at the picture. Stay in the same row. Try a new example with a different starting point.",
       "trajectoryLevel": "g1c-left-and-right",
       "ageBand": [
@@ -122,7 +122,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "cyan",
       "pedagogyTip": "Trace a straight line from one picture to the other. Try a new example with a different starting point.",
       "trajectoryLevel": "g1c-between-landmarks",
       "ageBand": [
@@ -167,7 +167,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "cyan",
       "pedagogyTip": "Find the picture in the key. Look for its shape on the map. Try a new example with a different starting point.",
       "trajectoryLevel": "g1c-read-the-key",
       "ageBand": [
@@ -212,7 +212,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "cyan",
       "pedagogyTip": "Face north on the map. East is to the right. Try a new example with a different starting point.",
       "trajectoryLevel": "g1c-follow-the-compass",
       "ageBand": [
@@ -257,7 +257,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "cyan",
       "pedagogyTip": "Follow the open squares. Move one step at a time. Try a new example with a different starting point.",
       "trajectoryLevel": "g1c-around-the-tree",
       "ageBand": [
@@ -315,7 +315,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "cyan",
       "pedagogyTip": "Check your map before you finish. Try a new example with a different starting point.",
       "trajectoryLevel": "g1c-around-the-tree",
       "ageBand": [
@@ -359,7 +359,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "purple",
       "pedagogyTip": "Compare the outlines and the peaks.",
       "trajectoryLevel": "g1c-c02-01",
       "ageBand": [
@@ -405,7 +405,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "purple",
       "pedagogyTip": "Stay on water. Move one square at a time.",
       "trajectoryLevel": "g1c-c02-02",
       "ageBand": [
@@ -451,7 +451,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "purple",
       "pedagogyTip": "Look for flowing water, land all around or open salt water.",
       "trajectoryLevel": "g1c-c02-03",
       "ageBand": [
@@ -497,7 +497,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "purple",
       "pedagogyTip": "Which could form without builders?",
       "trajectoryLevel": "g1c-c02-04",
       "ageBand": [
@@ -543,7 +543,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "purple",
       "pedagogyTip": "A bridge joins the two banks.",
       "trajectoryLevel": "g1c-c02-05",
       "ageBand": [
@@ -589,7 +589,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "purple",
       "pedagogyTip": "Walk on land and use the bridge.",
       "trajectoryLevel": "g1c-c02-06",
       "ageBand": [
@@ -648,7 +648,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "purple",
       "pedagogyTip": "Check each clue.",
       "trajectoryLevel": "g1c-c02-06",
       "ageBand": [
@@ -1025,7 +1025,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "pink",
       "pedagogyTip": "Think about what the rule protects.",
       "trajectoryLevel": "g1c-c04-01",
       "ageBand": [
@@ -1071,7 +1071,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "pink",
       "pedagogyTip": "A group sets its rules. A government makes laws.",
       "trajectoryLevel": "g1c-c04-02",
       "ageBand": [
@@ -1117,7 +1117,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "pink",
       "pedagogyTip": "Find the name beside the job.",
       "trajectoryLevel": "g1c-c04-03",
       "ageBand": [
@@ -1163,7 +1163,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "pink",
       "pedagogyTip": "Match the problem to the service.",
       "trajectoryLevel": "g1c-c04-04",
       "ageBand": [
@@ -1209,7 +1209,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "pink",
       "pedagogyTip": "Leave it ready for the next person.",
       "trajectoryLevel": "g1c-c04-05",
       "ageBand": [
@@ -1255,7 +1255,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "pink",
       "pedagogyTip": "Listen for both choices.",
       "trajectoryLevel": "g1c-c04-06",
       "ageBand": [
@@ -1314,7 +1314,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "pink",
       "pedagogyTip": "Check each clue.",
       "trajectoryLevel": "g1c-c04-06",
       "ageBand": [
@@ -1358,7 +1358,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "indigo",
       "pedagogyTip": "Start just after the player shown. Wrap around.",
       "trajectoryLevel": "g1c-c05-01",
       "ageBand": [
@@ -1404,7 +1404,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "indigo",
       "pedagogyTip": "Listen to each friend separately.",
       "trajectoryLevel": "g1c-c05-02",
       "ageBand": [
@@ -1450,7 +1450,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "indigo",
       "pedagogyTip": "Find the idea they share.",
       "trajectoryLevel": "g1c-c05-03",
       "ageBand": [
@@ -1496,7 +1496,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "indigo",
       "pedagogyTip": "Find who has not played yet.",
       "trajectoryLevel": "g1c-c05-04",
       "ageBand": [
@@ -1542,7 +1542,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "indigo",
       "pedagogyTip": "Count each matching vote once.",
       "trajectoryLevel": "g1c-c05-05",
       "ageBand": [
@@ -1588,7 +1588,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "indigo",
       "pedagogyTip": "Count both sides, then check whose turn breaks the tie.",
       "trajectoryLevel": "g1c-c05-06",
       "ageBand": [
@@ -1647,7 +1647,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "indigo",
       "pedagogyTip": "Check each clue.",
       "trajectoryLevel": "g1c-c05-06",
       "ageBand": [
@@ -1691,7 +1691,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "cyan",
       "pedagogyTip": "Picture what it is made of.",
       "trajectoryLevel": "g1c-c06-01",
       "ageBand": [
@@ -1737,7 +1737,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "cyan",
       "pedagogyTip": "Start with the resource. Finish with the thing we use.",
       "trajectoryLevel": "g1c-c06-02",
       "ageBand": [
@@ -1783,7 +1783,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "cyan",
       "pedagogyTip": "A thing you can hold is a good. Work done for you is a service.",
       "trajectoryLevel": "g1c-c06-03",
       "ageBand": [
@@ -1829,7 +1829,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "cyan",
       "pedagogyTip": "The buyer pays. The producer makes it.",
       "trajectoryLevel": "g1c-c06-04",
       "ageBand": [
@@ -1875,7 +1875,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "cyan",
       "pedagogyTip": "Each gives what the other wants.",
       "trajectoryLevel": "g1c-c06-05",
       "ageBand": [
@@ -1921,7 +1921,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "cyan",
       "pedagogyTip": "Look at the price. Then count the tokens.",
       "trajectoryLevel": "g1c-c06-06",
       "ageBand": [
@@ -1980,7 +1980,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "cyan",
       "pedagogyTip": "Check each clue.",
       "trajectoryLevel": "g1c-c06-06",
       "ageBand": [
@@ -2024,7 +2024,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "purple",
       "pedagogyTip": "Listen to the goal, not a favorite.",
       "trajectoryLevel": "g1c-c07-01",
       "ageBand": [
@@ -2070,7 +2070,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "purple",
       "pedagogyTip": "Count up from what we have to what we need.",
       "trajectoryLevel": "g1c-c07-02",
       "ageBand": [
@@ -2116,7 +2116,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "purple",
       "pedagogyTip": "Look for the option left behind.",
       "trajectoryLevel": "g1c-c07-03",
       "ageBand": [
@@ -2162,7 +2162,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "purple",
       "pedagogyTip": "Each token is worth one.",
       "trajectoryLevel": "g1c-c07-04",
       "ageBand": [
@@ -2208,7 +2208,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "purple",
       "pedagogyTip": "Add the two amounts saved.",
       "trajectoryLevel": "g1c-c07-05",
       "ageBand": [
@@ -2254,7 +2254,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "purple",
       "pedagogyTip": "Add the two prices. You may spend less.",
       "trajectoryLevel": "g1c-c07-06",
       "ageBand": [
@@ -2313,7 +2313,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "purple",
       "pedagogyTip": "Check each clue.",
       "trajectoryLevel": "g1c-c07-06",
       "ageBand": [
@@ -2690,7 +2690,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "pink",
       "pedagogyTip": "The caption gives the date. Look at what the image shows.",
       "trajectoryLevel": "g1c-c09-01",
       "ageBand": [
@@ -2736,7 +2736,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "pink",
       "pedagogyTip": "Compare the two dated scenes. Leave out what stayed.",
       "trajectoryLevel": "g1c-c09-02",
       "ageBand": [
@@ -2782,7 +2782,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "pink",
       "pedagogyTip": "Compare the two dated scenes. Leave out what stayed.",
       "trajectoryLevel": "g1c-c09-03",
       "ageBand": [
@@ -2828,7 +2828,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "pink",
       "pedagogyTip": "Compare the two dated scenes. Leave out what stayed.",
       "trajectoryLevel": "g1c-c09-04",
       "ageBand": [
@@ -2874,7 +2874,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "pink",
       "pedagogyTip": "Compare the two dated scenes. Leave out what stayed.",
       "trajectoryLevel": "g1c-c09-05",
       "ageBand": [
@@ -2920,7 +2920,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "pink",
       "pedagogyTip": "Look for a feature that stayed.",
       "trajectoryLevel": "g1c-c09-06",
       "ageBand": [
@@ -2979,7 +2979,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "pink",
       "pedagogyTip": "Check each clue.",
       "trajectoryLevel": "g1c-c09-06",
       "ageBand": [
@@ -3023,7 +3023,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "indigo",
       "pedagogyTip": "Match the picture to the activity it represents.",
       "trajectoryLevel": "g1c-c10-01",
       "ageBand": [
@@ -3069,7 +3069,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "indigo",
       "pedagogyTip": "Look from the country to the province and temple.",
       "trajectoryLevel": "g1c-c10-02",
       "ageBand": [
@@ -3115,7 +3115,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "indigo",
       "pedagogyTip": "Compare the center and the colors.",
       "trajectoryLevel": "g1c-c10-03",
       "ageBand": [
@@ -3161,7 +3161,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "indigo",
       "pedagogyTip": "Use only the words in this story.",
       "trajectoryLevel": "g1c-c10-04",
       "ageBand": [
@@ -3207,7 +3207,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "indigo",
       "pedagogyTip": "Use only the words in this story.",
       "trajectoryLevel": "g1c-c10-05",
       "ageBand": [
@@ -3253,7 +3253,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "indigo",
       "pedagogyTip": "Listen to each account. Keep what both say.",
       "trajectoryLevel": "g1c-c10-06",
       "ageBand": [
@@ -3312,7 +3312,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "indigo",
       "pedagogyTip": "Check each clue.",
       "trajectoryLevel": "g1c-c10-06",
       "ageBand": [
@@ -3356,7 +3356,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "cyan",
       "pedagogyTip": "Match who, where, when or how many to the missing detail.",
       "trajectoryLevel": "g1c-c11-01",
       "ageBand": [
@@ -3402,7 +3402,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "cyan",
       "pedagogyTip": "What does each source record?",
       "trajectoryLevel": "g1c-c11-02",
       "ageBand": [
@@ -3448,7 +3448,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "cyan",
       "pedagogyTip": "Listen for the person, the work and the place.",
       "trajectoryLevel": "g1c-c11-03",
       "ageBand": [
@@ -3494,7 +3494,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "cyan",
       "pedagogyTip": "Listen for the person, the work and the place.",
       "trajectoryLevel": "g1c-c11-04",
       "ageBand": [
@@ -3540,7 +3540,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "cyan",
       "pedagogyTip": "Can we check it, or is it a personal feeling?",
       "trajectoryLevel": "g1c-c11-05",
       "ageBand": [
@@ -3586,7 +3586,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "cyan",
       "pedagogyTip": "Check each report. Sometimes neither tells us.",
       "trajectoryLevel": "g1c-c11-06",
       "ageBand": [
@@ -3645,7 +3645,7 @@
       "difficulty": "Easy",
       "icon": "kit-globe",
       "iconName": "globe",
-      "iconTone": "emerald",
+      "iconTone": "cyan",
       "pedagogyTip": "Check each clue.",
       "trajectoryLevel": "g1c-c11-06",
       "ageBand": [

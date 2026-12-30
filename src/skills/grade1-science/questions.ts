@@ -1,9 +1,14 @@
 import { translate } from '../../lib/i18n';
 import { createMixer } from '../kit/early/mixer';
 import type { RoundQuestion } from '../kit/round/useSkillRound';
+import { explore, isPlain, seedsOf, tests, topics, type Sheet, type Topic } from './explore';
 
-export const modes = ['push', 'path', 'time', 'force', 'iron', 'poles'] as const;
-export type Mode = (typeof modes)[number];
+/** Motion and Magnets has its own boards; every other unit is a topic of `explore.ts`. */
+export const motion = ['push', 'path', 'time', 'force', 'iron', 'poles'] as const;
+export type Motion = (typeof motion)[number];
+export type Mode = Motion | Topic;
+export const modes: readonly Mode[] = [...motion, ...topics];
+export const isTopic = (mode: Mode): mode is Topic => !(motion as readonly string[]).includes(mode);
 interface Setup {
   mode?: Mode;
   modes?: Mode[];
@@ -13,7 +18,7 @@ interface Setup {
 export interface Params extends Setup {
   question?: Setup;
 }
-export const testing = (mode: Mode) => mode !== 'time' && mode !== 'path';
+export const testing = (mode: Mode) => (isTopic(mode) ? tests.has(mode) : mode !== 'time' && mode !== 'path');
 /** One of this skill's lines, by its name in `locales/en.json` and `locales/km.json`. */
 export const say = (key: string, vars?: Record<string, string | number>, lang?: string) =>
   translate('skills.grade1-science.' + key, vars, lang);
@@ -65,6 +70,8 @@ export interface Scene {
   values: number[];
   choices: string[];
   toy: string;
+  /** The rest of a topic's question: its cards, row heads and picture data. */
+  sheet?: Sheet;
 }
 // Equal carts at rest. Unit mass, resistance 1 and a one second push.
 // Travel under constant acceleration, then coast against resistance until stopped.
@@ -120,7 +127,38 @@ const materials: Pair[] = [
   [6, 0],
 ];
 export const seeds = paths.map((_, i) => i).slice(1);
+const topicSeeds = Object.fromEntries(topics.map((topic) => [topic, seedsOf(topic).slice(1)]));
+/** Every question of a mode but Koda's own. */
+export const seedsFor = (mode: Mode) => (isTopic(mode) ? topicSeeds[mode] : seeds);
+/** A topic's question. */
+function topicScene(mode: Topic, seed: number): Scene {
+  const sheet = explore(mode, seed);
+  const { ask, end, heads = [], choices = [], values = [], target } = sheet;
+  return {
+    mode,
+    seed,
+    sheet,
+    target,
+    values,
+    choices,
+    toy: '',
+    ask: ['ask.' + mode + (ask ? '-' + ask : '')],
+    words: heads.map((head) => 'word.' + head),
+    result: 'result.' + mode + (end ? '-' + end.toLowerCase() : ''),
+  };
+}
+/** The answer grows one tap at a time: a route, a tray, an order or a signal. */
+export const listed = (s: Scene) => s.mode === 'path' || ['tray', 'order', 'repeat'].includes(s.sheet?.kind ?? '');
+/** The cards of one row, or of the whole question. */
+export const cardsFor = (s: Scene, row: number) => s.sheet?.cards?.[listed(s) ? 0 : row] ?? s.choices;
+/** What a card is called. A number is itself, a design or a test is its letter. */
+export function named(s: Scene, card: string) {
+  const short = /^(?:n(\d)|(?:design|test)-([abc]))$/.exec(card);
+  if (short) return short[1] ?? short[2].toUpperCase();
+  return say((s.choices.includes(card) ? 'choice.' : 'word.') + card);
+}
 export function scene(mode: Mode, seed: number): Scene {
+  if (isTopic(mode)) return topicScene(mode, seed);
   const toy = mode === 'force' ? vehicles[seed % 3] : vehicles[seed % vehicles.length];
   const item = { mode, seed, toy, words: [] as string[] };
   switch (mode) {
@@ -201,15 +239,50 @@ export interface Question extends RoundQuestion {
   expected: string;
 }
 export const answer = (s: Scene, parts: number[]) =>
-  parts.map((i) => (s.mode === 'path' ? String(i + 1) : say('choice.' + s.choices[i]))).join(', ');
-export const matches = (s: Scene, parts: number[]) =>
-  parts.length === s.target.length && s.target.every((v, i) => parts[i] === v);
+  parts
+    .map((n, i) => (s.mode === 'path' || s.sheet?.kind === 'cell' ? String(n + 1) : named(s, cardsFor(s, i)[n])))
+    .join(', ');
+export function matches(s: Scene, parts: number[]) {
+  if (s.sheet?.kind === 'tray') return parts.length === 2 && s.target.every((v) => parts.includes(v));
+  return [s.target, ...(s.sheet?.accept ?? [])].some(
+    (right) => right.length === parts.length && right.every((v, i) => parts[i] === v),
+  );
+}
+/** Koda's slip in a topic: one part wrong, or the last two the wrong way round. */
+function slip(s: Scene): number[] {
+  const { target, seed, sheet } = s;
+  const wrong = target.slice();
+  const last = target.length - 1;
+  switch (sheet?.kind) {
+    case 'order':
+      [wrong[last - 1], wrong[last]] = [wrong[last], wrong[last - 1]];
+      return wrong;
+    case 'repeat':
+      wrong[last] = (wrong[last] + 1) % sheet.cards![0].length;
+      return wrong;
+    case 'tray':
+      wrong[seed % 2] = [0, 1, 2, 3].filter((i) => !target.includes(i))[seed % 2];
+      return wrong;
+    case 'cell': {
+      const free = Array.from({ length: 9 }, (_, i) => i).filter((i) => !s.values.includes(i));
+      return [free[seed % free.length]];
+    }
+    default: {
+      const row = seed % target.length;
+      const size = cardsFor(s, row).length;
+      wrong[row] = (wrong[row] + 1 + (seed % (size - 1))) % size;
+      return wrong;
+    }
+  }
+}
 export function question(main: Scene, fix = false, trial?: Scene): Question {
   const { mode, seed, target, choices } = main;
   const initial = target.map(() => -1);
-  if (fix) {
+  if (listed(main)) initial.length = 0;
+  if (fix && main.sheet) initial.splice(0, initial.length, ...slip(main));
+  else if (fix) {
     const wrong = mode === 'path' ? target.length - 1 : seed % target.length;
-    initial.splice(0, target.length, ...target);
+    initial.splice(0, initial.length, ...target);
     if (mode === 'path') {
       const prev = target[wrong - 1];
       initial[wrong] = [prev - 3, prev + 3, prev - 1, prev + 1].find(
@@ -222,7 +295,7 @@ export function question(main: Scene, fix = false, trial?: Scene): Question {
           Math.abs((i % 3) - (prev % 3)) <= 1,
       )!;
     } else initial[wrong] = (target[wrong] + 1 + (seed % (choices.length - 1))) % choices.length;
-  } else if (mode === 'path') initial.length = 0;
+  }
   return {
     mode,
     main,
@@ -243,8 +316,9 @@ export function deck(params: Params, mix = mixer) {
   return (index: number) => {
     if (index === 1 && cards.size > 1) cards.clear();
     if (cards.has(index)) return cards.get(index)!;
-    const mode = practice ? mix.pick('practice', setup.modes ?? modes, 5) : (setup.mode ?? 'push');
-    const draw = () => scene(mode, mix.pick(mode, seeds, 8));
+    const mode = practice ? mix.pick('practice', setup.modes ?? motion, 5) : (setup.mode ?? 'push');
+    const pool = seedsFor(mode);
+    const draw = () => scene(mode, mix.pick(mode, pool, Math.min(8, pool.length - 1)));
     const q = question(draw(), !practice && index === 3, !practice && testing(mode) ? draw() : undefined);
     cards.set(index, q);
     return q;
@@ -267,9 +341,11 @@ export function voiceLines(lang: string) {
     'retry',
   ]);
   for (const mode of modes) {
-    keys.add(tip(mode)).add('demo.' + mode);
-    for (const seed of seeds) {
+    keys.add(tip(mode));
+    if (!isTopic(mode)) keys.add('demo.' + mode);
+    for (const seed of isTopic(mode) ? [0, ...seedsFor(mode)] : seeds) {
       const s = scene(mode, seed);
+      s.sheet?.cards?.flat().forEach((card) => isPlain(card) && keys.add('word.' + card));
       [...s.ask, ...s.words, s.result].forEach((key) => keys.add(key));
     }
   }
