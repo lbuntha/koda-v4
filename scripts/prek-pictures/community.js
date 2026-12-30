@@ -134,6 +134,12 @@ export function community({ group, ball, box, rod, eye, things, more, slab, star
         '#ffc593',
         things.car(),
       ),
+// Grade 1 English.
+    girl: () => person('#8a5cd8', [[-1, 1].map((d) => [ball(0.34, '#442335', [d * 0.92, 0.3, -0.08], [0.8, 1.3, 0.8]), ball(0.13, coral, [d * 0.8, 0.62, 0.05])])], '#e9b27c', group()),
+    boy: () => person('#2f9e6b', ball(0.42, '#442335', [0.1, 1.06, 0.18], [1.5, 0.5, 1], [0, 0, 0.12]), '#d99a63', group()),
+    nurse: () => person('#4fb7d8', [box(0.95, 0.34, 0.5, 0.12, cream, [0, 1.2, 0.2]), box(0.24, 0.08, 0.06, 0.02, '#e5392e', [0, 1.2, 0.47]), box(0.08, 0.24, 0.06, 0.02, '#e5392e', [0, 1.2, 0.47])], '#eeaa73', things.heart ? things.heart() : group()),
+    house: () => view(group(box(2.2, 1.7, 1.6, 0.1, cream, [0, -0.45, 0]), [-1, 1].map((d) => box(1.75, 0.2, 2, 0.08, coral, [d * 0.66, 0.92, 0], [0, 0, -d * 0.72])), mesh(new THREE.CylinderGeometry(0.02, 1.15, 1, 4), mat(cream), [0, 0.78, 0], [1, 1, 0.98], [0, Math.PI / 4, 0]), box(0.6, 1, 0.16, 0.07, wood, [0, -0.78, 0.8]), [-1, 1].map((d) => box(0.44, 0.48, 0.16, 0.06, '#61c8f3', [d * 0.72, -0.3, 0.8]))), 0.16, -0.35),
+    garden: () => land([-0.8, 0.1, 0.95].map((x, i) => place(things.flower(), x, 0.62, i === 1 ? 0.65 : -0.35, 0.48)), [-1.25, -0.75, -0.25, 0.25, 0.75, 1.25].map((x) => box(0.2, 0.75, 0.1, 0.04, cream, [x, 0.35, -1.1])), box(2.9, 0.12, 0.08, 0.03, cream, [0, 0.4, -1.05])),
     doctor: () =>
       person(
         '#f4f7fb',

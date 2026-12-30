@@ -5508,6 +5508,422 @@
       "lessons": [
         "grade1-science/practice-design"
       ]
+    },
+    {
+      "id": "u428",
+      "unitNumber": 428,
+      "title": "Unit 428: Grade 1 — Hear the Sounds",
+      "description": "Find the Rhyme · Clap the Beats · Push Two Parts Together · Push the Sounds Together · A Dot for Each Sound · Swap the First Sound · Swap the Last Sound",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/hear-rhyme",
+        "grade1-english/hear-beats",
+        "grade1-english/hear-parts",
+        "grade1-english/hear-push",
+        "grade1-english/hear-dots",
+        "grade1-english/hear-first",
+        "grade1-english/hear-last"
+      ]
+    },
+    {
+      "id": "u429",
+      "unitNumber": 429,
+      "title": "Unit 429: Practice — Hear the Sounds",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/practice-hear"
+      ]
+    },
+    {
+      "id": "u430",
+      "unitNumber": 430,
+      "title": "Unit 430: Grade 1 — Letters to Words",
+      "description": "First Letter · Read Short A · Read Short I · Hear Short O · Spell Short E · Read Short U · Which Middle Sound?",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/short-letter",
+        "grade1-english/short-reada",
+        "grade1-english/short-readi",
+        "grade1-english/short-hearo",
+        "grade1-english/short-spelle",
+        "grade1-english/short-readu",
+        "grade1-english/short-middle"
+      ]
+    },
+    {
+      "id": "u431",
+      "unitNumber": 431,
+      "title": "Unit 431: Practice — Letters to Words",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/practice-short"
+      ]
+    },
+    {
+      "id": "u432",
+      "unitNumber": 432,
+      "title": "Unit 432: Grade 1 — Letters That Team Up",
+      "description": "Two Sounds at the Start · Two Sounds at the End · S and H Together · C and H Together · Thin or This? · C and K at the End · Read a Caption",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/pairs-starts",
+        "grade1-english/pairs-ends",
+        "grade1-english/pairs-sh",
+        "grade1-english/pairs-ch",
+        "grade1-english/pairs-th",
+        "grade1-english/pairs-ck",
+        "grade1-english/pairs-caption"
+      ]
+    },
+    {
+      "id": "u433",
+      "unitNumber": 433,
+      "title": "Unit 433: Practice — Letters That Team Up",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/practice-pairs"
+      ]
+    },
+    {
+      "id": "u434",
+      "unitNumber": 434,
+      "title": "Unit 434: Grade 1 — The Quiet E",
+      "description": "Does the Vowel Say Its Name? · Cap to Cape · Kit to Kite · O and a Quiet E · U and a Quiet E · Sort the Long Vowels · Read a New Line",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/magic-name",
+        "grade1-english/magic-cape",
+        "grade1-english/magic-kite",
+        "grade1-english/magic-longo",
+        "grade1-english/magic-longu",
+        "grade1-english/magic-sort",
+        "grade1-english/magic-fresh"
+      ]
+    },
+    {
+      "id": "u435",
+      "unitNumber": 435,
+      "title": "Unit 435: Practice — The Quiet E",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/practice-magic"
+      ]
+    },
+    {
+      "id": "u436",
+      "unitNumber": 436,
+      "title": "Unit 436: Grade 1 — Vowel Teams",
+      "description": "Rain and Play · Bee and Leaf · Boat and Snow · Light and Fly · Which Spelling Is Right? · Spell with a Team · Read a Long Vowel Line",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/teams-ai",
+        "grade1-english/teams-ee",
+        "grade1-english/teams-oa",
+        "grade1-english/teams-igh",
+        "grade1-english/teams-which",
+        "grade1-english/teams-spell",
+        "grade1-english/teams-line"
+      ]
+    },
+    {
+      "id": "u437",
+      "unitNumber": 437,
+      "title": "Unit 437: Practice — Vowel Teams",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/practice-teams"
+      ]
+    },
+    {
+      "id": "u438",
+      "unitNumber": 438,
+      "title": "Unit 438: Grade 1 — More Vowel Sounds",
+      "description": "Car and Star · Fork and Corn · Her, Bird and Turn · Coin and Boy · Cow and House · Snow or Cow? · Read Two Lines",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/sounds-ar",
+        "grade1-english/sounds-or",
+        "grade1-english/sounds-er",
+        "grade1-english/sounds-oi",
+        "grade1-english/sounds-ou",
+        "grade1-english/sounds-ow",
+        "grade1-english/sounds-passage"
+      ]
+    },
+    {
+      "id": "u439",
+      "unitNumber": 439,
+      "title": "Unit 439: Practice — More Vowel Sounds",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/practice-sounds"
+      ]
+    },
+    {
+      "id": "u440",
+      "unitNumber": 440,
+      "title": "Unit 440: Grade 1 — Longer Words",
+      "description": "Find Two Beats · Join Two Words · Split the Word · Read Both Parts · Un Means Not · Add ing · Work Out a New Word",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/longer-two",
+        "grade1-english/longer-join",
+        "grade1-english/longer-split",
+        "grade1-english/longer-both",
+        "grade1-english/longer-un",
+        "grade1-english/longer-ing",
+        "grade1-english/longer-mean"
+      ]
+    },
+    {
+      "id": "u441",
+      "unitNumber": 441,
+      "title": "Unit 441: Practice — Longer Words",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/practice-longer"
+      ]
+    },
+    {
+      "id": "u442",
+      "unitNumber": 442,
+      "title": "Unit 442: Grade 1 — Read Like You Talk",
+      "description": "Little Words You Can Spell · The Tricky Part · Spell a Tricky Word · Read It in One Go · Stop at the Dot · Use the Right Voice · Read a New Page",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/fluent-regular",
+        "grade1-english/fluent-odd",
+        "grade1-english/fluent-tricky",
+        "grade1-english/fluent-phrase",
+        "grade1-english/fluent-pause",
+        "grade1-english/fluent-voice",
+        "grade1-english/fluent-page"
+      ]
+    },
+    {
+      "id": "u443",
+      "unitNumber": 443,
+      "title": "Unit 443: Practice — Read Like You Talk",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/practice-fluent"
+      ]
+    },
+    {
+      "id": "u444",
+      "unitNumber": 444,
+      "title": "Unit 444: Grade 1 — Listen and Tell",
+      "description": "Listen for Who · Listen for Where · Do Two Things · What Happened First? · What Went Wrong? · How Was It Fixed? · Listen for a Fact",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/listen-who",
+        "grade1-english/listen-where",
+        "grade1-english/listen-steps",
+        "grade1-english/listen-order",
+        "grade1-english/listen-problem",
+        "grade1-english/listen-fix",
+        "grade1-english/listen-fact"
+      ]
+    },
+    {
+      "id": "u445",
+      "unitNumber": 445,
+      "title": "Unit 445: Practice — Listen and Tell",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/practice-listen"
+      ]
+    },
+    {
+      "id": "u446",
+      "unitNumber": 446,
+      "title": "Unit 446: Grade 1 — Story Detectives",
+      "description": "Real or Make-Believe? · What Are They Like? · Find the Place · Why Did It Happen? · Who Said It? · How Do They Feel? · Find the Line",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/story-real",
+        "grade1-english/story-like",
+        "grade1-english/story-setting",
+        "grade1-english/story-why",
+        "grade1-english/story-speaker",
+        "grade1-english/story-feel",
+        "grade1-english/story-proof"
+      ]
+    },
+    {
+      "id": "u447",
+      "unitNumber": 447,
+      "title": "Unit 447: Practice — Story Detectives",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/practice-story"
+      ]
+    },
+    {
+      "id": "u448",
+      "unitNumber": 448,
+      "title": "Unit 448: Grade 1 — Read to Find Out",
+      "description": "Use a Heading · Match the Caption · Read a Diagram · What Is It About? · The Big Idea · Prove It · Why Was It Written?",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/facts-heading",
+        "grade1-english/facts-caption",
+        "grade1-english/facts-diagram",
+        "grade1-english/facts-topic",
+        "grade1-english/facts-main",
+        "grade1-english/facts-proof",
+        "grade1-english/facts-purpose"
+      ]
+    },
+    {
+      "id": "u449",
+      "unitNumber": 449,
+      "title": "Unit 449: Practice — Read to Find Out",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/practice-facts"
+      ]
+    },
+    {
+      "id": "u450",
+      "unitNumber": 450,
+      "title": "Unit 450: Grade 1 — Word Power",
+      "description": "Words That Belong · The Best Name · Same Meaning · Opposites · Weak to Strong · One Word, Two Meanings · A B C Order",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/power-group",
+        "grade1-english/power-exact",
+        "grade1-english/power-same",
+        "grade1-english/power-opposite",
+        "grade1-english/power-strong",
+        "grade1-english/power-twice",
+        "grade1-english/power-abc"
+      ]
+    },
+    {
+      "id": "u451",
+      "unitNumber": 451,
+      "title": "Unit 451: Practice — Word Power",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/practice-power"
+      ]
+    },
+    {
+      "id": "u452",
+      "unitNumber": 452,
+      "title": "Unit 452: Grade 1 — Build a Sentence",
+      "description": "Finish the Thought · One and Many · He, She, It, They · Doing Words · A or An? · Say What It Is Like · Say Where",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/sentences-whole",
+        "grade1-english/sentences-many",
+        "grade1-english/sentences-pronoun",
+        "grade1-english/sentences-action",
+        "grade1-english/sentences-article",
+        "grade1-english/sentences-describe",
+        "grade1-english/sentences-place"
+      ]
+    },
+    {
+      "id": "u453",
+      "unitNumber": 453,
+      "title": "Unit 453: Practice — Build a Sentence",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/practice-sentences"
+      ]
+    },
+    {
+      "id": "u454",
+      "unitNumber": 454,
+      "title": "Unit 454: Grade 1 — Fix the Sentence",
+      "description": "One Frog Jumps · Yesterday and Today · Talk About Tomorrow · And, But, Because, So · Make It Shorter · Big Letters · Choose the End Mark",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/grammar-match",
+        "grade1-english/grammar-now",
+        "grade1-english/grammar-will",
+        "grade1-english/grammar-join",
+        "grade1-english/grammar-short",
+        "grade1-english/grammar-capital",
+        "grade1-english/grammar-marks"
+      ]
+    },
+    {
+      "id": "u455",
+      "unitNumber": 455,
+      "title": "Unit 455: Practice — Fix the Sentence",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/practice-grammar"
+      ]
+    },
+    {
+      "id": "u456",
+      "unitNumber": 456,
+      "title": "Unit 456: Grade 1 — Hear It, Write It",
+      "description": "Where Letters Sit · Hear It, Spell It · Hear Two Letters · Hear a Long Vowel · Leave a Space · Write What You Hear · Check Your Words",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/spelling-sit",
+        "grade1-english/spelling-cvc",
+        "grade1-english/spelling-digraph",
+        "grade1-english/spelling-long",
+        "grade1-english/spelling-space",
+        "grade1-english/spelling-dictate",
+        "grade1-english/spelling-check"
+      ]
+    },
+    {
+      "id": "u457",
+      "unitNumber": 457,
+      "title": "Unit 457: Practice — Hear It, Write It",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/practice-spelling"
+      ]
+    },
+    {
+      "id": "u458",
+      "unitNumber": 458,
+      "title": "Unit 458: Grade 1 — Write for a Reader",
+      "description": "Plan a Story · First and Then · Write a Fact · Say What You Think · Give a Reason · Make It Clear · Send a Message",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/write-plan",
+        "grade1-english/write-two",
+        "grade1-english/write-fact",
+        "grade1-english/write-opinion",
+        "grade1-english/write-reason",
+        "grade1-english/write-clear",
+        "grade1-english/write-send"
+      ]
+    },
+    {
+      "id": "u459",
+      "unitNumber": 459,
+      "title": "Unit 459: Practice — Write for a Reader",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade1-english/practice-write"
+      ]
     }
   ]
 }

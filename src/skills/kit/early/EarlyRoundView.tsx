@@ -3,7 +3,7 @@ import type { ActivityLesson, KodaSDK } from "../../types";
 import type { RoundQuestion } from "../round/useSkillRound";
 import { SkillRound } from "../chrome/SkillRound";
 import { EarlyStage, type HandMove } from "./EarlyStage";
-import type { EarlyRound } from "./useEarlyRound";
+import type { EarlyRound, Speech } from "./useEarlyRound";
 
 export interface EarlyRoundViewProps<Q extends RoundQuestion> {
   koda: KodaSDK;
@@ -14,7 +14,7 @@ export interface EarlyRoundViewProps<Q extends RoundQuestion> {
   /** The sentence on screen, the same one Koda says. */
   prompt: string;
   /** What the speaker button says, when that is more than the sentence on screen: a story first. */
-  spoken?: string;
+  spoken?: Speech;
   watching: string;
   compactPrompt?: boolean;
   /** The right move on this question, for the hand. */

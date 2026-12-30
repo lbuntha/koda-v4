@@ -692,12 +692,15 @@ lay(cast.fox(), -2.72, -0.5, 1, 0.95); lay(things.cat(), 2.82, -0.45, 1, 0.9);
 pictures["cover-grade1"] = shot(tens, 800, 400, new THREE.Box3(new THREE.Vector3(-4, -1.95, 0), new THREE.Vector3(4, 2, 1)), [[0, "#ccefff"], [0.74, "#fffae1"], [0.75, "#c5ed9d"], [1, "#94ddac"]]);
 
 for (const [name, make] of Object.entries(community({ ...brushes, starShape }))) {
+  drawing = !window.ONLY || window.ONLY.includes(name);
+  if (!drawing) continue;
   pictures[name] = name === "cover-community" || name === "cover-grade1-community"
     ? shot(make(), 800, 400, new THREE.Box3(new THREE.Vector3(-4, -2, 0), new THREE.Vector3(4, 2, 1)),
       [[0, "#9bdefe"], [0.65, "#fff7df"], [0.66, "#cdf796"], [1, "#76ce96"]])
     : shot(make(), 256, 256);
 }
 
+drawing = !window.ONLY;
 for (const [name, make] of Object.entries(science({ ...brushes, day, cast }))) {
   pictures[name] = name === "cover-science" || name === "cover-grade1-science"
     ? shot(make(), 800, 400, new THREE.Box3(new THREE.Vector3(-4,-2,0), new THREE.Vector3(4,2,1)),

@@ -2,7 +2,9 @@ import { registerSkillVoice } from '../../lib/voiceClips';
 import { describeSkill } from '../describe';
 import type { Skill } from '../types';
 import { English, worksheet } from './English';
-import { voiceLines } from './questions';
+import { LessonBoard, worksheet as topicSheet } from './LessonBoard';
+import { voiceLines as tileLines } from './questions';
+import { voiceLines as topicLines } from './topics';
 import manifest from './manifest.json';
 import lessons from './lessons.json';
 import voice from './voice.json';
@@ -15,6 +17,8 @@ registerSkillVoice(
   voice.groups,
   manifest.id,
 );
+/** Both boards' lines, each once. */
+const voiceLines = () => [...new Map([...tileLines(), ...topicLines()].map((line) => [line.text, line])).values()];
 export const skill: Skill = {
   ...info,
   voiceLines,
@@ -26,6 +30,13 @@ export const skill: Skill = {
       component: English,
       worksheet,
       defaultParams: { mode: 'build', questionsPerRound: 3 },
+    },
+    topics: {
+      id: 'topics',
+      name: 'Listen, build and find',
+      component: LessonBoard,
+      worksheet: topicSheet,
+      defaultParams: { topic: 'hear-rhyme', questionsPerRound: 3 },
     },
   },
 };

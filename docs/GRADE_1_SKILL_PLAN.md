@@ -128,9 +128,11 @@ Start M1 with sets to 20. Introduce the paths to 50, 100 and 120 as the child be
 
 ### English Builders
 
-**Local draft · 30 December 2026, reviewed the same day.** [Words and Stories](../src/skills/grade1-english) has Build a Word, Change One Letter, Two Letters One Sound, The Quiet E and Read and Show, then five mixed questions. It is a cross-unit pilot (E2, E3, E4, E8). Keep the lesson IDs when expanding: `fix-my-word` is Change One Letter. Every word has a 3D picture and uses only sounds Kindergarten taught. A story is shown with pictures, so the child must read it and cannot just copy words. English only, no Khmer.
+**Built · 30 December 2026.** All 16 units are in [grade1-english](../src/skills/grade1-english): 112 teaching lessons and 16 five-question practices, in English only (no Khmer). Words and Stories, the first unit made, stays first in the course as a warm-up on Kindergarten sounds: 5 lessons and a practice. The questions are small tables in [sounds.ts](../src/skills/grade1-english/sounds.ts) (E1–E8) and [language.ts](../src/skills/grade1-english/language.ts) (E9–E16). In a reading lesson Koda never reads the word or line aloud. In story, word and grammar lessons Koda does, so a weak reader can still think.
 
-Try the [teaching method](TEACHING_METHOD.md) with a child. Watch for independent tile entry, finding one mistake, and reading a fresh line the next day. Check the shared correct and retry voices followed by the specific feedback. The [Studio line list](../src/skills/grade1-english/questions.ts) uses default speech until recorded. Review the pilot before expanding.
+Three goals are done differently from the list below. Form familiar letters (E15) sorts letters by how they sit on the line, because Koda Trace teaches the strokes. Reading aloud (E8) is shown by choosing a picture, a stop or a voice. In E16 story plans, two events, opinions and messages have no wrong answer; the child is asked to write the idea on paper.
+
+Try the [teaching method](TEACHING_METHOD.md) with a child. Watch for reading a fresh line the next day.
 
 Use listening, decoding and meaning as separate goals. Say the directions, then let the child read the target independently when reading is being measured. Offer read-aloud help and mark that attempt assisted. Alternate word lessons with short passages from the start. Return to earlier spellings in later texts.
 

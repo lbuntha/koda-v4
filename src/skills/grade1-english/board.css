@@ -1,0 +1,260 @@
+/* The lessons made from topics: rows.ts, topics.ts, LessonBoard.tsx. */
+.gt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  justify-items: center;
+}
+.gt > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.gt-pictures {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gt-pictures img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+}
+.gt-see .gt-pictures img,
+.gt-see > .gt-pictures[data-count='1'] img {
+  width: clamp(76px, 13dvh, 112px);
+  height: clamp(76px, 13dvh, 112px);
+}
+.gt-pictures[data-count='2'] img {
+  width: 44px;
+  height: 44px;
+}
+.gt-pictures[data-count='3'] img {
+  width: 36px;
+  height: 36px;
+}
+.gt-pictures:is([data-count='4'], [data-count='5'], [data-count='6']) {
+  flex-wrap: wrap;
+}
+.gt-pictures:is([data-count='4'], [data-count='5'], [data-count='6']) img {
+  width: 28px;
+  height: 28px;
+}
+.gt-see .gt-pictures[data-steps='true'] {
+  gap: 26px;
+}
+.gt-pictures[data-steps='true'] > span {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+.gt-pictures[data-steps='true'] > span + span::before {
+  content: '→';
+  position: absolute;
+  left: -23px;
+  top: 28px;
+  font-size: 22px;
+  color: #6243bd;
+}
+.gt-see .gt-pictures[data-steps='true'] img {
+  width: 70px;
+  height: 70px;
+}
+.gt-see p {
+  font-size: clamp(21px, 5.6vw, 28px);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.gt-see[data-word='true'] p {
+  font-size: clamp(34px, 10vw, 46px);
+  letter-spacing: 0.02em;
+}
+.gt-page {
+  width: 100%;
+  background: #fff;
+  border-radius: 16px;
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.gt-page p + p {
+  margin-top: 3px;
+}
+.gt-cards {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+.ge-board .gt-card {
+  flex: 1 1 0;
+  max-width: 150px;
+  min-width: 0;
+  min-height: 56px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 5px;
+  font-size: 19px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.ge-board .gt-card[aria-pressed='true'] {
+  background: #ebe4ff;
+  border-color: #6542bf;
+  outline: 2px solid #6542bf;
+}
+.gt-pictures + .gt-text {
+  font-size: 15px;
+}
+.gt-cards[data-long='true'] {
+  flex-direction: column;
+}
+.ge-board .gt-cards[data-long='true'] .gt-card {
+  flex: none;
+  max-width: none;
+  width: 100%;
+  min-height: 48px;
+  font-size: 17px;
+  overflow-wrap: normal;
+}
+.gt-row {
+  width: 100%;
+  background: #ffffff94;
+  border-radius: 18px;
+  padding: 8px;
+}
+.gt-head {
+  display: block;
+  font-size: 21px;
+  margin-bottom: 6px;
+}
+.ge-board .gt-row .gt-card {
+  min-height: 48px;
+}
+.gt[data-kind='make'] .gt-row {
+  padding: 6px 8px 8px;
+}
+.gt[data-kind='make'] .gt-head {
+  font-size: 17px;
+  margin-bottom: 4px;
+}
+.gt[data-kind='make'] .gt-pictures img {
+  width: 48px;
+  height: 48px;
+}
+.gt-slots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.ge-board .gt-slots button {
+  min-width: 56px;
+  min-height: 58px;
+  max-width: 124px;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 19px;
+  line-height: 1.15;
+}
+.ge-board .gt-slots button[data-filled='false'] {
+  border: 2px dashed #7d72c2;
+  background: #ffffffa8;
+  box-shadow: none;
+  color: #56618a;
+}
+.ge-board .gt-bank {
+  flex-wrap: wrap;
+}
+.ge-board .gt-bank .gt-card {
+  flex: 0 1 auto;
+  min-width: 60px;
+  max-width: 132px;
+  padding-inline: 10px;
+}
+.gt-bank .gt-card[data-spent='true'] {
+  opacity: 0.3;
+}
+.ge-board .gt-listen {
+  color: #4f31a6;
+  font-size: 17px;
+}
+.gt-dots {
+  display: flex;
+  gap: 10px;
+  min-height: 34px;
+}
+.gt-dots i,
+.gt-add i {
+  display: block;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #a98bf2, #6542bf);
+}
+.ge-board .gt-add {
+  flex-direction: row;
+  max-width: none;
+  gap: 10px;
+  padding: 8px 20px;
+}
+.gt-paper .gt-listen {
+  display: none;
+}
+.gt[data-kind='pick'] .gt-cards:not([data-pair='true']) .gt-pictures img {
+  width: 74px;
+  height: 74px;
+}
+.gt[data-kind='sort'] {
+  gap: 8px;
+}
+.gt[data-kind='sort'] .gt-row {
+  padding: 5px 8px 8px;
+}
+.gt[data-kind='sort'] .gt-head {
+  margin-bottom: 3px;
+}
+.ge-board .gt[data-kind='make'] .gt-card {
+  font-size: 16px;
+}
+.gt-bank[data-letters='true'] [data-word] {
+  flex: none;
+}
+.ge-board .gt-bank[data-letters='true'] .gt-card {
+  flex: none;
+  max-width: none;
+}
+/* Three parts of a story stay side by side. */
+.gt-cards.gt-bank[data-named='true'] {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.gt-slots .gt-pictures img {
+  width: 50px;
+  height: 50px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gt-dots i,
+  .gt-slots button[data-filled='true'] > * {
+    animation: ge-arrive 0.25s ease-out;
+  }
+}
+@media (max-width: 420px) {
+  .gt {
+    gap: 9px;
+  }
+  .ge-board .gt-slots button {
+    min-width: 48px;
+    padding-inline: 6px;
+  }
+  .gt-slots {
+    gap: 5px;
+  }
+  .gt-page {
+    font-size: 16px;
+    padding: 8px 11px;
+  }
+}
