@@ -1175,6 +1175,12 @@
       "kept": "It is on your shelf now!",
       "picture": "Picture {n}"
     },
+    "askHome": {
+      "titleFor": "Ask {name} about the story",
+      "title": "Ask about the story",
+      "answer": "Show the answer",
+      "also": "Or ask: “What happened in the story?”"
+    },
     "finishSentence": "Finish the sentence",
     "readSentenceToMe": "Read the sentence to me",
     "spellMissing": "Spell the missing word",

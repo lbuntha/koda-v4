@@ -17,6 +17,7 @@ import { levelName, drawnLeftNote, nextUnit, orderFeedback, spellingLevel, unitC
 import { motion, useReducedMotion } from "motion/react";
 import { prefetchUnits, sayUnit, useSoundNames } from "../soundNames/store";
 import { BookRecorder } from "./learning";
+import { AskAtHome } from "./AskAtHome";
 import { FavouritePicture } from "./FavouritePicture";
 import { keepsakeOf } from "./keepsake";
 import { Picture } from "./Picture";
@@ -1485,7 +1486,8 @@ export function Results({ book, outcomes, stars = 0, next, onNext, onShelf, onAg
           {tr("library.results.parentSees")}
           <ChevronDown className="h-4 w-4 transition group-open:rotate-180" aria-hidden="true" />
         </summary>
-        <p className="mt-2 text-ink">{parentSummary(book, outcomes, quiz)}</p>
+        <p className="mb-3 mt-2 text-ink">{parentSummary(book, outcomes, quiz)}</p>
+        <AskAtHome book={book} />
       </details>
     </div>
   );

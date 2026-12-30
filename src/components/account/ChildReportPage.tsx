@@ -13,6 +13,9 @@ import {
 } from "../../lib/childReport";
 import { hasRead } from "../../lib/childKnowledge";
 import { formatDate, translate, useT } from "../../lib/i18n";
+import { AskAtHome } from "../../library/AskAtHome";
+import { lastStory } from "../../library/homeQuestion";
+import { useShelf } from "../../library/bookStore";
 import { ChildSettingsAPI } from "../../lib/childSettings";
 import { useLearningGrade } from "../../lib/learningGrade";
 import { useLearningJournal } from "../../lib/learningJournal";
@@ -100,6 +103,8 @@ export const ChildReportPage: React.FC<ChildReportPageProps> = ({ learnerId, lea
   const gradeLabel = grade == null ? undefined : gradeName(t, grade);
   const trace = useChildTrace(learnerId, canRead);
   const { journal, settled } = useLearningJournal(canRead ? learnerId : null);
+  const shelf = useShelf();
+  const story = useMemo(() => lastStory(journal.days, shelf), [journal, shelf]);
   const names = useMemo(conceptNames, [language]);
   const lessonOf = (key: string) => names.get(key)?.lesson ?? key;
 
@@ -174,6 +179,7 @@ export const ChildReportPage: React.FC<ChildReportPageProps> = ({ learnerId, lea
                     <ReportWeek report={report} summary={glance(report)} days={journal.days} learnerName={learnerName} lastSeen={sinceWords(report.rhythm.lastSeenTs)} />
                     <ReportKnowledge report={report} trace={trace} learnerName={learnerName} lessonOf={lessonOf} />
                     {help && <ReportNote {...help} />}
+                    {story && <div className="p-4 sm:p-6"><AskAtHome book={story} learnerName={learnerName} /></div>}
                     {report.rhythm.daysThisWeek > 0 && (
                       <div className="flex justify-end p-4 sm:px-6"><ShareWeekButton report={report} /></div>
                     )}
