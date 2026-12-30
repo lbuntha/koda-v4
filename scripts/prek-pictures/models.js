@@ -695,7 +695,7 @@ for (const [name, make] of Object.entries(community({ ...brushes, starShape })))
 }
 
 for (const [name, make] of Object.entries(science({ ...brushes, day, cast }))) {
-  pictures[name] = name === "cover-science"
+  pictures[name] = name === "cover-science" || name === "cover-grade1-science"
     ? shot(make(), 800, 400, new THREE.Box3(new THREE.Vector3(-4,-2,0), new THREE.Vector3(4,2,1)),
       [[0, "#95ccff"], [0.71, "#e6fbff"], [0.72, "#a1e4b6"], [1, "#60d1ac"]])
     : shot(make(), 224, 224);

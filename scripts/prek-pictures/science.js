@@ -320,5 +320,16 @@ export function science({ group, ball, box, rod, mesh, eye, smile, things, more,
       at(day.sun(), 2.79, 1.04, 0, 0.65),
       at(things.flower(), 2.23, -0.65, 0, 0.82),
     );
+  figures['iron-ball'] = () => ball(1, '#8195ad');
+  figures['iron-ring'] = () => view(group(mesh(new THREE.TorusGeometry(0.85, 0.23, 20, 64), '#859bb7')), 0.5, -0.3);
+  figures['iron-nail'] = () => view(group(rod(0.15, 2.1, '#8296ae'), rod(0.48, 0.21, '#9fb0cb', [0, 1, 0]),
+    rod(0.01, 0.5, '#8296ae', [0, -1.3, 0], undefined, 0.15)), 0.36, -0.24).rotateZ(0.56);
+  figures['cover-grade1-science'] = () => group(
+    at(cast.frog(), -2.48, -0.13, 0, 1.14),
+    at(figures.magnet().rotateZ(-0.38), -0.35, 0.7, 0, 0.87),
+    at(figures.bolt(), 1.58, 0.62, 0.6, 0.46),
+    at(figures['iron-ring'](), 2.99, 0.96, 0.25, 0.42),
+    at(things.car(), 0.89, -0.96, 0, 0.75),
+  );
   return figures;
 }

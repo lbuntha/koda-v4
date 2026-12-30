@@ -1,0 +1,330 @@
+{
+  "lessons": [
+    {
+      "id": "push-or-pull",
+      "title": "Push or Pull?",
+      "concept": "Predict the direction of a toy after a push or pull.",
+      "conceptKey": "g1s-push-or-pull",
+      "requires": [],
+      "activity": "grade1-science/lab",
+      "params": {
+        "level": 1,
+        "question": {
+          "mode": "push",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "lab",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Motion and Magnets",
+          "shortDesc": "Which way will the toy move?",
+          "targetObjective": "Predict the direction of a toy after a push or pull.",
+          "stepByStep": [
+            "Look and listen.",
+            "A push moves a toy away. A pull brings it closer.",
+            "Check your work."
+          ],
+          "kidTip": "A push moves a toy away. A pull brings it closer.",
+          "audioPrompt": "Which way will the toy move?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-hint",
+      "iconName": "flask-conical",
+      "iconTone": "cyan",
+      "pedagogyTip": "A push moves a toy away. A pull brings it closer. Ask what would happen if one thing changed.",
+      "trajectoryLevel": "g1s-push-or-pull",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "trace-motion",
+      "title": "Trace the Motion",
+      "concept": "Trace a path from a sequence of directions.",
+      "conceptKey": "g1s-trace-motion",
+      "requires": [
+        "g1s-push-or-pull"
+      ],
+      "activity": "grade1-science/lab",
+      "params": {
+        "level": 2,
+        "question": {
+          "mode": "path",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "lab",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Motion and Magnets",
+          "shortDesc": "Start at the toy. Trace its path.",
+          "targetObjective": "Trace a path from a sequence of directions.",
+          "stepByStep": [
+            "Look and listen.",
+            "Follow one arrow at a time.",
+            "Check your work."
+          ],
+          "kidTip": "Follow one arrow at a time.",
+          "audioPrompt": "Start at the toy. Trace its path."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-hint",
+      "iconName": "flask-conical",
+      "iconTone": "cyan",
+      "pedagogyTip": "Follow one arrow at a time. Ask what would happen if one thing changed.",
+      "trajectoryLevel": "g1s-trace-motion",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "travel-time",
+      "title": "Who Was Faster?",
+      "concept": "Compare travel times over the same distance.",
+      "conceptKey": "g1s-travel-time",
+      "requires": [
+        "g1s-trace-motion"
+      ],
+      "activity": "grade1-science/lab",
+      "params": {
+        "level": 3,
+        "question": {
+          "mode": "time",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "lab",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Motion and Magnets",
+          "shortDesc": "Compare the times for the same trip.",
+          "targetObjective": "Compare travel times over the same distance.",
+          "stepByStep": [
+            "Look and listen.",
+            "Count one dot for each second.",
+            "Check your work."
+          ],
+          "kidTip": "Count one dot for each second.",
+          "audioPrompt": "Compare the times for the same trip."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-hint",
+      "iconName": "flask-conical",
+      "iconTone": "cyan",
+      "pedagogyTip": "Count one dot for each second. Ask what would happen if one thing changed.",
+      "trajectoryLevel": "g1s-travel-time",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "stronger-push",
+      "title": "A Stronger Push",
+      "concept": "Test how push strength affects stopping distance.",
+      "conceptKey": "g1s-stronger-push",
+      "requires": [
+        "g1s-travel-time"
+      ],
+      "activity": "grade1-science/lab",
+      "params": {
+        "level": 4,
+        "question": {
+          "mode": "force",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "lab",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Motion and Magnets",
+          "shortDesc": "Which cart will go farther?",
+          "targetObjective": "Test how push strength affects stopping distance.",
+          "stepByStep": [
+            "Look and listen.",
+            "Compare the arrows above the carts.",
+            "Check your work."
+          ],
+          "kidTip": "Compare the arrows above the carts.",
+          "audioPrompt": "Which cart will go farther?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-hint",
+      "iconName": "flask-conical",
+      "iconTone": "cyan",
+      "pedagogyTip": "Compare the arrows above the carts. Ask what would happen if one thing changed.",
+      "trajectoryLevel": "g1s-stronger-push",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "test-materials",
+      "title": "What Will a Magnet Pull?",
+      "concept": "Test iron and other materials with a magnet.",
+      "conceptKey": "g1s-test-materials",
+      "requires": [
+        "g1s-stronger-push"
+      ],
+      "activity": "grade1-science/lab",
+      "params": {
+        "level": 5,
+        "question": {
+          "mode": "iron",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "lab",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Motion and Magnets",
+          "shortDesc": "Which objects will move to the magnet?",
+          "targetObjective": "Test iron and other materials with a magnet.",
+          "stepByStep": [
+            "Look and listen.",
+            "Listen for what each object is made of.",
+            "Check your work."
+          ],
+          "kidTip": "Listen for what each object is made of.",
+          "audioPrompt": "Which objects will move to the magnet?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-hint",
+      "iconName": "flask-conical",
+      "iconTone": "cyan",
+      "pedagogyTip": "Listen for what each object is made of. Ask what would happen if one thing changed.",
+      "trajectoryLevel": "g1s-test-materials",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "turn-magnets",
+      "title": "Turn a Magnet Around",
+      "concept": "Predict attraction or repulsion after turning one magnet.",
+      "conceptKey": "g1s-turn-magnets",
+      "requires": [
+        "g1s-test-materials"
+      ],
+      "activity": "grade1-science/lab",
+      "params": {
+        "level": 6,
+        "question": {
+          "mode": "poles",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "lab",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Motion and Magnets",
+          "shortDesc": "Turn the right magnet in each pair.",
+          "targetObjective": "Predict attraction or repulsion after turning one magnet.",
+          "stepByStep": [
+            "Look and listen.",
+            "Look at the two ends facing each other.",
+            "Check your work."
+          ],
+          "kidTip": "Look at the two ends facing each other.",
+          "audioPrompt": "Turn the right magnet in each pair."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-hint",
+      "iconName": "flask-conical",
+      "iconTone": "cyan",
+      "pedagogyTip": "Look at the two ends facing each other. Ask what would happen if one thing changed.",
+      "trajectoryLevel": "g1s-turn-magnets",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "practice-motion",
+      "title": "Practice: Motion and Magnets",
+      "concept": "Use what you learned about motion and magnets.",
+      "conceptKey": "g1s-turn-magnets",
+      "requires": [
+        "g1s-push-or-pull",
+        "g1s-trace-motion",
+        "g1s-travel-time",
+        "g1s-stronger-push",
+        "g1s-test-materials",
+        "g1s-turn-magnets"
+      ],
+      "activity": "grade1-science/lab",
+      "params": {
+        "level": 7,
+        "question": {
+          "practice": true,
+          "modes": [
+            "push",
+            "path",
+            "time",
+            "force",
+            "iron",
+            "poles"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "lab",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Motion and Magnets",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Use what you learned about motion and magnets.",
+          "stepByStep": [
+            "Look and listen.",
+            "Check your prediction before you finish.",
+            "Check your work."
+          ],
+          "kidTip": "Check your prediction before you finish.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-hint",
+      "iconName": "flask-conical",
+      "iconTone": "cyan",
+      "pedagogyTip": "Check your prediction before you finish. Ask what would happen if one thing changed.",
+      "trajectoryLevel": "g1s-turn-magnets",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "grade1-science",
+  "name": "Science Explorers",
+  "version": "0.1.0",
+  "description": "Investigate pushes, motion, time and magnets. Six lessons and one mixed practice in English.",
+  "category": "core",
+  "author": "Koda Learning Lab",
+  "iconName": "FlaskConical",
+  "tagline": "Predict, test and explain.",
+  "thumbnail": "/skills/grade1-science/thumbnail.webp",
+  "grade": 1,
+  "status": "draft",
+  "audience": {
+    "ages": [
+      6,
+      7
+    ],
+    "category": "science"
+  },
+  "topics": [
+    "nature",
+    "measurement"
+  ],
+  "teaches": [
+    "g1s-push-or-pull",
+    "g1s-trace-motion",
+    "g1s-travel-time",
+    "g1s-stronger-push",
+    "g1s-test-materials",
+    "g1s-turn-magnets"
+  ],
+  "requires": [],
+  "standard": {
+    "features": [
+      "audio_speech",
+      "sound_chimes",
+      "haptic_feedback",
+      "guide_coach",
+      "learn_together",
+      "premium_lessons"
+    ],
+    "settings": [
+      "speechRate",
+      "coachIdleSeconds",
+      "hapticIntensity",
+      "freeLessons"
+    ]
+  },
+  "features": [
+    {
+      "id": "koda_first",
+      "name": "Koda goes first",
+      "description": "A hand demonstrates the first move. Tap to start your own turn.",
+      "isEnabled": true,
+      "tag": "Support"
+    }
+  ],
+  "settings": {
+    "speechRate": 0.9,
+    "coachIdleSeconds": 8
+  },
+  "settingsSchema": []
+}

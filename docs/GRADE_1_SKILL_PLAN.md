@@ -159,6 +159,8 @@ Use a teacher-reviewed pronunciation and spelling list. A digraph can represent 
 
 ### Science Explorers
 
+**Local Grade 1 draft · 30 December 2026.** [S3 · Motion and Magnets](../src/skills/grade1-science) has six teaching lessons and one five-question practice. Start with **A Stronger Push**. Let a child predict, run both carts, mark their stopping points and predict again. Check that the first prediction earns no points and the third question lets the child correct Koda. The default voice and shared reactions are wired in. Review playback, illustration accuracy and next-day transfer with a child before release. The other eleven units remain planned.
+
 Move from naming to testing and using evidence. In each experiment ask for a **guess → try → new guess**. Record the first guess without points, show what happened to the chosen setup, then score a fresh prediction before revealing its result. A diagram or chart may show observations needed for reasoning. Keep the outcome being predicted hidden.
 
 | Unit · IXL | Teaching lessons in order | Independent challenge | If the child gets stuck |

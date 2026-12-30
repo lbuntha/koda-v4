@@ -4933,6 +4933,31 @@
       "lessons": [
         "grade1-english/practice-words"
       ]
+    },
+    {
+      "id": "u382",
+      "unitNumber": 382,
+      "title": "Unit 382: Grade 1 — Motion and Magnets",
+      "description": "Push or Pull? · Trace the Motion · Who Was Faster? · A Stronger Push · What Will a Magnet Pull? · Turn a Magnet Around",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-science/push-or-pull",
+        "grade1-science/trace-motion",
+        "grade1-science/travel-time",
+        "grade1-science/stronger-push",
+        "grade1-science/test-materials",
+        "grade1-science/turn-magnets"
+      ]
+    },
+    {
+      "id": "u383",
+      "unitNumber": 383,
+      "title": "Unit 383: Practice — Motion and Magnets",
+      "description": "Practice: Motion and Magnets",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-science/practice-motion"
+      ]
     }
   ]
 }
