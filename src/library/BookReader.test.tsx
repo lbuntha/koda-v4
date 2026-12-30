@@ -10,6 +10,8 @@ const voice = vi.hoisted(() => ({
   say: vi.fn(async (_text: string, _language?: string, _clipId?: string, _onTime?: (elapsedMs: number | null, durationMs?: number) => void) => true),
   voiceStatus: vi.fn<() => "ok" | "off" | "no-voice">(() => "no-voice"),
 }));
+// These turn pages at once; the pauses that would bring have their own test (library/storyPause.test.tsx).
+vi.mock("./pace", async (real) => ({ ...(await real<typeof import("./pace")>()), pageMs: () => 0, storyStops: () => new Map() }));
 vi.mock("./voice", () => ({ bookSpeaks: () => false, stop: vi.fn(), ...voice }));
 vi.mock("./clips", () => ({ prefetchBook: vi.fn(async () => ({ ready: 0, total: 0 })), ...clips }));
 vi.mock("../assets/svg", () => ({ SvgAsset: ({ fallback }: { fallback?: React.ReactNode }) => <>{fallback}</>, SvgMarkup: () => null }));

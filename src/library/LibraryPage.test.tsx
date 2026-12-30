@@ -17,6 +17,8 @@ import { canSpeak, playBookRecording, say, stop } from "./voice";
  * drag is "press on one tile's centre, move to the next, lift".
  */
 
+// These turn pages at once; the pauses that would bring have their own test (library/storyPause.test.tsx).
+vi.mock("./pace", async (real) => ({ ...(await real<typeof import("./pace")>()), pageMs: () => 0, storyStops: () => new Map() }));
 vi.mock("./voice", () => ({ canSpeak: vi.fn(() => false), voiceStatus: () => "no-voice", bookSpeaks: () => false, sentenceSpeaks: () => false, say: vi.fn(async () => true), playBookRecording: vi.fn(async () => true), stop: vi.fn() }));
 vi.mock("./clips", () => ({ prefetchBook: vi.fn(async () => ({ ready: 0, total: 0 })), uploadClip: vi.fn(async () => "c".repeat(64)), pcmToWav: vi.fn(() => new Blob()) }));
 const reportBook = vi.hoisted(() => vi.fn(async () => {}));

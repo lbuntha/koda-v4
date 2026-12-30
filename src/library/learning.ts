@@ -38,6 +38,7 @@ import {
   type SupportKind,
 } from "../lib/learning";
 import type { Passage } from "./data/passage";
+import { pageMs, READ_SHARE } from "./pace";
 import { ageBandOf, conceptFor, itemId, taskKindOf, type QuizItem } from "./session";
 
 import { LIBRARY_SKILL_ID } from "./ids";
@@ -125,8 +126,16 @@ export class ReadingRecorder {
   private aloudPages = new Set<number>();
   private tappedTotal = 0;
   private furthest = 0;
+  /** Time on each story page, however often it was opened. */
+  private spent = new Map<number, number>();
+  /** Pages just turned too soon to have been read, one after another. */
+  private quickRun = 0;
+  private stops = 0;
+  private stopsRight = 0;
 
-  constructor(passage: Passage, private pageCount: number, private entry: LessonEntry = "picker", private now: () => number = Date.now) {
+  constructor(passage: Passage, private pageCount: number, private entry: LessonEntry = "picker", private now: () => number = Date.now,
+    /** Words on each story page, the pages read before today, and whether questions follow. */
+    private story: { words: readonly number[]; read?: readonly number[]; quiz?: boolean } = { words: [] }) {
     this.context = {
       skillId: LIBRARY_SKILL_ID,
       activityId: "reading",
@@ -164,6 +173,8 @@ export class ReadingRecorder {
     this.tapped = [];
     this.seen.clear();
     this.aloudPages.clear();
+    this.spent.clear();
+    this.quickRun = this.stops = this.stopsRight = 0;
     this.emit({ type: "reading_started", pageCount: this.pageCount });
   }
 
@@ -175,6 +186,30 @@ export class ReadingRecorder {
     this.pageAt = this.now();
     if (page > 0) this.seen.add(page);
     this.furthest = Math.max(this.furthest, page);
+  }
+
+  private wasRead(page: number, extra = 0): boolean {
+    return Boolean(this.story.read?.includes(page)) || (this.spent.get(page) ?? 0) + extra >= pageMs(this.story.words[page - 1] ?? 0);
+  }
+
+  /** The story pages read so far. */
+  pagesRead(): number[] {
+    return this.story.words.flatMap((_, i) => (this.wasRead(i + 1, i + 1 === this.page ? this.now() - this.pageAt : 0) ? [i + 1] : []));
+  }
+
+  /** This page and the one before it were only turned. */
+  hurrying(): boolean {
+    return this.page > 0 && this.quickRun > 0 && !this.wasRead(this.page, this.now() - this.pageAt);
+  }
+
+  /** Koda has said so: start counting again. */
+  forgive() {
+    this.quickRun = 0;
+  }
+
+  stopped(right: boolean) {
+    this.stops += 1;
+    if (right) this.stopsRight += 1;
   }
 
   readAloud() {
@@ -199,6 +234,13 @@ export class ReadingRecorder {
       durationMs: this.now() - this.started,
       readAloudPages: this.aloudPages.size,
       wordsTapped: this.tappedTotal,
+      ...(this.story.words.length ? {
+        pagesRead: this.pagesRead().length,
+        rushed: this.pagesRead().length < this.story.words.length * READ_SHARE,
+        quiz: Boolean(this.story.quiz),
+        stops: this.stops,
+        stopsRight: this.stopsRight,
+      } : {}),
     });
     this.done = true;
   }
@@ -218,8 +260,13 @@ export class ReadingRecorder {
   }
 
   private leavePage() {
-    if (this.page > 0)
-      this.emit({ type: "page_read", page: this.page, pageCount: this.pageCount, dwellMs: this.now() - this.pageAt, readAloud: this.aloud, wordsTapped: this.tapped });
+    if (this.page > 0) {
+      const dwellMs = this.now() - this.pageAt;
+      this.spent.set(this.page, (this.spent.get(this.page) ?? 0) + dwellMs);
+      this.pageAt += dwellMs;
+      this.quickRun = this.wasRead(this.page) ? 0 : this.quickRun + 1;
+      this.emit({ type: "page_read", page: this.page, pageCount: this.pageCount, dwellMs, readAloud: this.aloud, wordsTapped: this.tapped });
+    }
     this.aloud = 0;
     this.tapped = [];
   }

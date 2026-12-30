@@ -15,6 +15,8 @@ import type { ComprehensionQuestion, SpellQuestion, VocabQuestion } from "./data
  * names the next piece. Khmer is built from code points, never typed as glyphs.
  */
 
+// These turn pages at once; the pauses that would bring have their own test (library/storyPause.test.tsx).
+vi.mock("./pace", async (real) => ({ ...(await real<typeof import("./pace")>()), pageMs: () => 0, storyStops: () => new Map() }));
 vi.mock("./voice", () => ({ canSpeak: () => false, voiceStatus: () => "no-voice", bookSpeaks: () => false, sentenceSpeaks: () => false, say: vi.fn(async () => {}), stop: vi.fn() }));
 vi.mock("./clips", () => ({ prefetchBook: vi.fn(async () => ({ ready: 0, total: 0 })), uploadClip: vi.fn(), pcmToWav: vi.fn() }));
 vi.mock("./api", () => ({ reportBook: vi.fn(), fetchPublished: vi.fn(async () => { throw new Error("offline"); }) }));

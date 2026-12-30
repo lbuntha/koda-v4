@@ -951,6 +951,18 @@
     "starsEarned": "Stars earned"
   },
   "reader": {
+    "pause": {
+      "think": "Stop and think",
+      "quick": "That was quick!",
+      "together": "Shall we read this page together?",
+      "coins": "Coins come from the pages you read.",
+      "withKoda": "Read it with Koda",
+      "readPage": "Read this page",
+      "goOn": "Keep going",
+      "right": "Yes! You know this story.",
+      "lookAgain": "Not that one. The answer is on the page.",
+      "lookPage": "Look at the page"
+    },
     "back": "Back",
     "backToBook": "Back to book",
     "backToQuiz": "Back to quiz",
@@ -4049,7 +4061,7 @@
       "aboveGrade": "Above grade (stretch)",
       "aboveGradeHelp": "Coins for a round above the child's learning grade, so trying hard pays.",
       "pagesPerCoin": "Book: pages per coin",
-      "pagesPerCoinHelp": "A finished book pays one coin for this many pages.",
+      "pagesPerCoinHelp": "A book is worth one coin for this many pages: a small part for reading it, the rest for its questions.",
       "bookMin": "Book: at least",
       "bookMinHelp": "Fewest coins a finished book pays.",
       "bookMax": "Book: at most",

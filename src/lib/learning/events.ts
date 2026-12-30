@@ -374,6 +374,15 @@ export interface ReadingFinishedEvent extends LearningEventBase {
   /** Story pages "read to me" was used on. */
   readAloudPages: number;
   wordsTapped: number;
+  /** Story pages open long enough to have been read. Absent on older events. */
+  pagesRead?: number;
+  /** Most pages were only turned: no coins, and not a step of today's plan. */
+  rushed?: boolean;
+  /** The book has questions after it, which pay most of its coins. */
+  quiz?: boolean;
+  /** Questions asked between pages, and how many were right first time. */
+  stops?: number;
+  stopsRight?: number;
 }
 
 /** Closed before the end. Not sent for a book shut on its cover — that is a mis-tap. */

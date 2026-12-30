@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+// These turn pages at once; the pauses that would bring have their own test (library/storyPause.test.tsx).
+vi.mock("../../library/pace", async (real) => ({ ...(await real<typeof import("../../library/pace")>()), pageMs: () => 0, storyStops: () => new Map() }));
 vi.mock("../../library/voice", () => ({ bookSpeaks: () => false, stop: vi.fn(), canSpeak: () => false, sentenceSpeaks: () => false, say: vi.fn(async () => true), voiceStatus: () => "no-voice" }));
 vi.mock("../../library/clips", () => ({ prefetchBook: vi.fn(async () => ({ ready: 0, total: 0 })), prefetchClips: vi.fn(async () => ({ ready: 0, total: 0 })), recordingAudioSupported: () => true }));
 vi.mock("../../assets/svg", () => ({ SvgAsset: ({ fallback }: { fallback?: React.ReactNode }) => <>{fallback}</>, SvgMarkup: () => null }));

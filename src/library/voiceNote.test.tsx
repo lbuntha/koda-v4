@@ -4,6 +4,8 @@ import { BookReader } from "./BookReader";
 import { STARTER_PASSAGES } from "./data/starterPassages";
 import { SessionAPI, type Session } from "../lib/sync";
 
+// These turn pages at once; the pauses that would bring have their own test (library/storyPause.test.tsx).
+vi.mock("./pace", async (real) => ({ ...(await real<typeof import("./pace")>()), pageMs: () => 0, storyStops: () => new Map() }));
 vi.mock("./voice", () => ({ canSpeak: () => false, bookSpeaks: () => false, stop: vi.fn(), say: vi.fn(async () => true), sentenceSpeaks: () => false, voiceStatus: () => "no-voice" }));
 vi.mock("./clips", () => ({ prefetchBook: vi.fn(async () => ({ ready: 0, total: 0 })), prefetchClips: vi.fn(async (ids: readonly string[]) => ({ ready: ids.length, total: ids.length })), recordingAudioSupported: () => true }));
 vi.mock("../assets/svg", () => ({ SvgAsset: ({ fallback }: { fallback?: React.ReactNode }) => <>{fallback}</>, SvgMarkup: () => null }));

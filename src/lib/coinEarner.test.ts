@@ -89,6 +89,36 @@ describe("paying for learning", () => {
     expect(earnFor(book(80), at)?.base).toBe(20);
   });
 
+  describe("a book with questions", () => {
+    let n = 0;
+    const base = { learnerId: "ana", skillId: "koda-library", lessonId: "rain@1" };
+    const read = (extra: Partial<LearningEvent> = {}) => ({ ...base, id: `r${++n}`, type: "reading_finished", activityId: "reading", readId: `r${n}`, pageCount: 20, quiz: true, rushed: false, ...extra }) as LearningEvent;
+    const quiz = (stars: number, extra: Partial<LearningEvent> = {}) => ({ ...base, id: `q${++n}`, type: "lesson_completed", activityId: "passage", stars, ...extra }) as LearningEvent;
+    const worth = (e: LearningEvent, history: LearningEvent[] = []) => payFor(e, null, CoinsAPI.current(), ScoringAPI.current(), false, history)?.coins ?? 0;
+
+    it("pays a little for reading and most for its answers, and in all what it did", () => {
+      const r = read();
+      expect(worth(r)).toBe(3);
+      expect(worth(quiz(3), [r])).toBe(17);
+      expect(worth(quiz(1), [r])).toBeLessThan(9);
+    });
+
+    it("pays nothing for a book tapped through, and only the answers after one", () => {
+      const tapped = read({ rushed: true } as Partial<LearningEvent>);
+      expect(worth(tapped)).toBe(0);
+      expect(worth(quiz(3), [tapped])).toBe(10);
+      expect(worth(read(), [tapped])).toBe(3);
+    });
+
+    it("pays less each time the same book is read, but every child and book starts whole", () => {
+      const first = [read(), quiz(3)];
+      expect(worth(quiz(3), first)).toBe(9);
+      expect(worth(quiz(3, { lessonId: "rain@2" }), [...first, quiz(3)])).toBe(4);
+      expect(worth(quiz(3, { lessonId: "moon@1" }), first)).toBe(10);
+      expect(worth(read({ learnerId: "bo" }), first)).toBe(3);
+    });
+  });
+
   it("stops rounds at the daily cap, counted across devices", () => {
     CoinsAPI.update({ welcomeGift: 0, firstRound: 0 });
     localStorage.setItem("koda_coin_device_v1__mia:tablet-1", JSON.stringify({ earned: 115, days: { [DAY]: 115 } }));

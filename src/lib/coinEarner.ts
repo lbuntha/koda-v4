@@ -1,6 +1,6 @@
 import type { LearningGrade } from "../curriculum";
 import { CoinLedger } from "./coinLedger";
-import { CoinsAPI, roundShare, bookCoins, roundCoins, type CoinsConfig, type GradeFit, type StarShares } from "./coins";
+import { CoinsAPI, roundShare, bookCoins, roundCoins, starShare, type CoinsConfig, type GradeFit, type StarShares } from "./coins";
 import type { LearningEvent } from "./learning/events";
 import { recordLessonCoins } from "./learning/lessonCoins";
 import { LearningLog, localDayOf } from "./learning/learningLog";
@@ -54,6 +54,31 @@ export function alreadyMastered(e: LearningEvent, history: readonly LearningEven
   );
 }
 
+/** A book with questions pays this share for reading it, and the rest for its answers. */
+const READING_SHARE = 0.3;
+const readingPart = (whole: number): number => Math.max(1, Math.round(whole * READING_SHARE));
+
+const isBookQuiz = (e: LearningEvent): boolean => e.type === "lesson_completed" && e.skillId === "koda-library" && e.activityId === "passage";
+/** A book is the same book after it is published again. */
+const bookId = (e: LearningEvent): string | undefined => e.lessonId?.split("@")[0];
+
+/** Read once more is good; for coins it is worth half, then a quarter. */
+function againShare(e: LearningEvent, history: readonly LearningEvent[]): number {
+  const before = history.filter((h) => h.type === e.type && h.id !== e.id && h.learnerId === e.learnerId && h.skillId === e.skillId &&
+    h.activityId === e.activityId && bookId(h) === bookId(e) &&
+    // Only times that paid: one tapped through does not spend the first real reading.
+    (h.type === "reading_finished" ? h.rushed === false : h.type === "lesson_completed" && (h.stars ?? 0) >= 1 && h.entry !== "preview")).length;
+  return before === 0 ? 1 : before === 1 ? 0.5 : 0.25;
+}
+
+/** The part of a book's coins its questions pay: none when it was only tapped through. */
+function bookRest(e: LearningEvent, history: readonly LearningEvent[], c: CoinsConfig): number {
+  const read = history.find((h) => h.type === "reading_finished" && h.rushed === false && h.learnerId === e.learnerId && bookId(h) === bookId(e));
+  if (read?.type !== "reading_finished") return 0;
+  const whole = bookCoins(read.pageCount, c);
+  return whole - readingPart(whole);
+}
+
 export interface EventPay {
   kind: "round" | "book" | "group";
   coins: number;
@@ -71,6 +96,7 @@ export function payFor(
   c: CoinsConfig,
   s: StarShares,
   mastered = false,
+  history: readonly LearningEvent[] = [],
 ): EventPay | null {
   if (!c.enabled) return null;
   if (e.type === "lesson_completed") {
@@ -86,10 +112,16 @@ export function payFor(
     const st = Math.min(3, stars) as 1 | 2 | 3;
     // A lesson already mastered pays like an easy one.
     const fit = mastered ? "below" : gradeFit(e.ageBand, grade);
-    return { kind: "round", coins: Math.round(roundCoins(st, fit, c, s) * roundShare(e.skillId, e.activityId, e.parts)), fit, stars: st, ref };
+    const worth = roundCoins(st, fit, c, s) * roundShare(e.skillId, e.activityId, e.parts);
+    // A book's questions pay the rest of the book too, when it was really read.
+    const coins = isBookQuiz(e) ? (worth + bookRest(e, history, c) * starShare(st, s)) * againShare(e, history) : worth;
+    return { kind: "round", coins: Math.round(coins), fit, stars: st, ref };
   }
   if (e.type === "reading_finished") {
-    return { kind: "book", coins: bookCoins(e.pageCount, c), ref: e.readId };
+    // Pages turned, not read, pay nothing.
+    if (e.rushed) return null;
+    const whole = bookCoins(e.pageCount, c);
+    return { kind: "book", coins: Math.round((e.quiz ? readingPart(whole) : whole) * againShare(e, history)), ref: e.readId };
   }
   return null;
 }
@@ -114,8 +146,9 @@ const awardListeners = new Set<(a: CoinAward) => void>();
 export function earnFor(e: LearningEvent, now: Date = new Date()): CoinAward | null {
   const c = CoinsAPI.current();
   const learner = e.learnerId;
-  const mastered = alreadyMastered(e, e.type === "lesson_completed" ? LearningLog.all({ skillId: e.skillId }) : []);
-  const pay = payFor(e, readLearningGrade(learner), c, ScoringAPI.current(), mastered);
+  const history = e.type === "lesson_completed" || e.type === "reading_finished" ? LearningLog.all({ skillId: e.skillId }) : [];
+  const mastered = alreadyMastered(e, history);
+  const pay = payFor(e, readLearningGrade(learner), c, ScoringAPI.current(), mastered, history);
   if (!pay || !learner) return null;
   const day = localDayOf(now);
 

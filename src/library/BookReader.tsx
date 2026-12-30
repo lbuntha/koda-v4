@@ -9,7 +9,9 @@ import { drawingRatio, Picture } from "./Picture";
 import { BANNER, PORTRAIT } from "./pictureShape";
 import { ReadingRecorder } from "./learning";
 import { LibraryProgress } from "./progress";
-import { minutesToRead, quizOf } from "./session";
+import { minutesToRead, quizOf, type Outcome } from "./session";
+import { storyStops, wordsPerPage } from "./pace";
+import { StoryPause } from "./StoryPause";
 import { canSpeak, say, stop } from "./voice";
 import { prefetchBook, prefetchClips, recordingAudioSupported } from "./clips";
 import { UIArtIcon, UIReaderFrame, UIReaderPagination, UIReaderToolbar } from "../components/ui";
@@ -302,7 +304,9 @@ export interface ReaderPage {
 }
 
 export function BookReader({ book, onBack, onReady, preview = false, pageControls, reread, startPage = 0, onPage, hold = false, leave = 0, asCard = false }: {
-  book: Passage; onBack(): void; onReady(): void; preview?: boolean;
+  book: Passage; onBack(): void; preview?: boolean;
+  /** Read to the end. `early`: questions already answered between the pages, so they are not asked again. */
+  onReady(early: Outcome[]): void;
   reread?: { sentenceId: string | null; highlight: boolean };
   /** Open at this page (0 = the cover): where the child left off. */
   startPage?: number;
@@ -419,7 +423,33 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
   // Keyed by the book's identity, not the object: an author changing a page's
   // text in the preview is still the same read-through, not a new one.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const record = useMemo(() => new ReadingRecorder(book, pages.count, preview ? "preview" : "picker"), [book.id, book.rev, pages.count, preview]);
+  const record = useMemo(() => new ReadingRecorder(book, pages.count, preview ? "preview" : "picker", undefined, {
+    words: wordsPerPage(pages.story),
+    read: startPage > 0 ? LibraryProgress.get(book.id, book.rev)?.read : undefined,
+    quiz: hasQuiz,
+  }), [book.id, book.rev, pages.count, preview]);
+  /* Between two pages: a question about the story, or a kind word to a child who only turns them.
+     Never in an author's preview, nor when a child looks back from the questions. */
+  const stops = useMemo(() => (preview || reread ? new Map() as ReturnType<typeof storyStops> : storyStops(book, pages.story)), [book, pages, preview, reread]);
+  const [pauseAt, setPauseAt] = useState<{ page: number; go(): void } | null>(null);
+  const passed = useRef(new Set<number>());
+  const early = useRef<Outcome[]>([]);
+  const slowed = useRef(0);
+  /** Whether something is to be said before going on from this page. `go` goes on. */
+  const pausesFor = (go: () => void, reading = false): boolean => {
+    if (preview || reread || recordingRef.current) return false;
+    const from = pageRef.current;
+    const ask = stops.has(from) && !passed.current.has(from);
+    if (!reading && record.hurrying() && slowed.current < 2) {
+      slowed.current += 1;
+      record.forgive();
+      setPauseAt({ page: 0, go });
+      return true;
+    }
+    if (!ask) return false;
+    setPauseAt({ page: from, go });
+    return true;
+  };
   useEffect(() => {
     if (reread) return;
     record.start();
@@ -471,7 +501,7 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
     pageRef.current = p;
     record.turnTo(p);
     setPageState(p);
-    if (!preview && !reread) LibraryProgress.keepPage(book.id, book.rev, p);
+    if (!preview && !reread) LibraryProgress.keepPage(book.id, book.rev, p, undefined, record.pagesRead());
     if (!recordingRef.current) onPage?.(p);
     setHelpDetail(null);
     setOpened(true);
@@ -569,6 +599,10 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
     const from = pageRef.current;
     const next = Math.max(0, Math.min(last, to));
     if (next === from) return null;
+    if (!keepReading && next === from + 1 && pausesFor(() => { passed.current.add(from); turn(next); })) {
+      hush();
+      return null;
+    }
     if (!keepReading) hush();
     setPeek(null);
     setPeekAnchor(null);
@@ -599,7 +633,7 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
   // ← and → turn the page, unless someone is typing.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (helpDialog.current?.open) return;
+      if (helpDialog.current?.open || pauseAt) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       if (reread && e.key === "Escape") {
@@ -660,7 +694,9 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
       setPlayingWord(null);
       await pause(AUTO_TURN_PAUSE_MS);
       if (run.current !== mine || !autoTurnRef.current) break;
-      current += 1;
+      const on = current + 1;
+      if (pausesFor(() => { passed.current.add(current); turn(on); void readPage(); }, true)) break;
+      current = on;
       turn(current, true);
     }
     if (run.current === mine) {
@@ -853,10 +889,14 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
         storyPageCount={pages.story.length}
         onPrevious={() => turn(page - 1)}
         onNext={() => turn(page + 1)}
-        onComplete={() => leaveBy(() => { hush(); record.finish(); onReady(); })}
+        onComplete={() => {
+          const finish = () => leaveBy(() => { hush(); record.finish(); onReady(early.current); });
+          if (pausesFor(finish)) hush();
+          else finish();
+        }}
         // A book with no questions has nothing to check: the last page just finishes it.
         completeLabel={reread ? t("reader.continueQuiz") : hasQuiz ? undefined : t("reader.finishBook")}
-        completeHint={hasQuiz && !reread ? t("reader.quizCount", { count: quizSize }) : undefined}
+        completeHint={hasQuiz && !reread ? t("reader.quizCount", { count: quizSize - early.current.length || quizSize }) : undefined}
         completeArt={hasQuiz ? "kit-star" : "kit-party"}
       />}
     >
@@ -899,6 +939,33 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
           </motion.div>
         )}
       </section>
+
+      {pauseAt && (
+        <StoryPause
+          key={pauseAt.page}
+          question={stops.get(pauseAt.page)}
+          language={book.language}
+          canListen={pageRecorded && pageAudio === "ready"}
+          onAnswered={(first) => {
+            const q = stops.get(pauseAt.page)!;
+            record.stopped(first);
+            // Missed here, it is asked again at the end, when the whole story is known.
+            if (first) early.current = [...early.current, { part: "understand", id: q.id, wrong: 0, hints: 0, reread: false }];
+            setPauseAt(null);
+            pauseAt.go();
+          }}
+          onLook={() => setPauseAt(null)}
+          onRead={() => {
+            setPauseAt(null);
+            if (pageRecorded && pageAudio === "ready") void readPage();
+          }}
+          onGoOn={() => {
+            if (pauseAt.page) record.stopped(false);
+            setPauseAt(null);
+            pauseAt.go();
+          }}
+        />
+      )}
 
       {helpDetail && (
         <dialog ref={helpDialog} aria-labelledby={helpTitle} aria-describedby={`${helpTitle}-text`} onClose={() => setHelpDetail(null)}

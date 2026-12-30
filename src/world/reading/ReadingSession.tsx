@@ -68,6 +68,7 @@ export function ReadingSession({ book, minutes, before = 0, calm, onTurn, onExit
   const [step, setStep] = useState<"read" | "quiz" | "results">("read");
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
   const [earned, setEarned] = useState(0);
+  const [early, setEarly] = useState<Outcome[]>([]);
   const [startPage, setStartPage] = useState(() => LibraryProgress.get(book.id, book.rev)?.page ?? 0);
   const [readings, setReadings] = useState(0);
   const [sounds, setSounds] = useState(false);
@@ -130,7 +131,8 @@ export function ReadingSession({ book, minutes, before = 0, calm, onTurn, onExit
         <div ref={view} inert={covered} data-koda-library className={`h-full px-3 sm:px-6 ${step === "read" ? "" : "overflow-y-auto pb-10"}`}>
           {step === "read" && (
             <BookReader key={readings} book={book} startPage={startPage} onPage={turned} hold={upAt !== null} leave={leave} asCard onBack={close}
-              onReady={() => {
+              onReady={(answered) => {
+                setEarly(answered);
                 if (quizOf(book).length === 0) {
                   finishUnasked(book);
                   setEnded(true);
@@ -141,7 +143,7 @@ export function ReadingSession({ book, minutes, before = 0, calm, onTurn, onExit
               }} />
           )}
           {step === "quiz" && (
-            <Quiz book={book} onLeave={done}
+            <Quiz book={book} early={early} onLeave={done}
               onFinish={(result) => {
                 setOutcomes(result);
                 setEarned(finishBook(book, result));

@@ -100,6 +100,8 @@ export function LibraryPage({ onReaderChange, onBookChange, embedded = false, op
   const [lang, setLangState] = useState<Language>(readLang);
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
   const [earned, setEarned] = useState(0);
+  /** Questions answered between the pages of the story. */
+  const [early, setEarly] = useState<Outcome[]>([]);
   const shelf = useShelf();
   const book = shelf.find((p) => p.id === bookId) ?? null;
   // What "Next story" opens: the next book in this language not yet finished.
@@ -130,6 +132,7 @@ export function LibraryPage({ onReaderChange, onBookChange, embedded = false, op
   }, [onBookChange, screen]);
 
   const open = useCallback((id: string) => {
+    setEarly([]);
     setBookId(id);
     go("book");
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- go only touches refs and setters
@@ -163,7 +166,8 @@ export function LibraryPage({ onReaderChange, onBookChange, embedded = false, op
         <Reader
           book={book}
           onBack={() => go("book")}
-          onReady={() => {
+          onReady={(answered) => {
+            setEarly(answered);
             // No questions in this book: an empty quiz would be a blank screen
             // with nothing to press, so reading it to the end finishes it.
             if (quizOf(book).length === 0) {
@@ -180,9 +184,11 @@ export function LibraryPage({ onReaderChange, onBookChange, embedded = false, op
       {book && screen === "quiz" && (
         <Quiz
           book={book}
+          early={early}
           onLeave={() => go("book")}
           onFinish={(result) => {
             setOutcomes(result);
+            setEarly([]);
             setEarned(finishBook(book, result));
             go("results");
           }}
@@ -727,12 +733,19 @@ const PART_ART: Record<QuizItem["part"], SvgAssetId> = {
   reading: "kit-sound",
 };
 
-export function Quiz({ book, onLeave, onFinish, preview = false }: { book: Passage; onLeave(): void; onFinish(o: Outcome[]): void; preview?: boolean }) {
+const answeredEarly = (item: QuizItem, early: readonly Outcome[]): boolean => item.part !== "spell" && early.some((o) => o.id === item.question.id);
+
+export function Quiz({ book, onLeave, onFinish, preview = false, early = [] }: { book: Passage; onLeave(): void; onFinish(o: Outcome[]): void; preview?: boolean;
+  /** Answered while reading: counted, and not asked again. */
+  early?: readonly Outcome[] }) {
   const { t: tr } = useT();
   const quiz = useMemo(() => quizOf(book), [book]);
   const recorder = useMemo(() => new BookRecorder(book), [book]);
   const [i, setI] = useState(0);
-  const [outcomes, setOutcomes] = useState<Outcome[]>([]);
+  /* Questions met in the story are not asked again, unless that would leave none to end the book with. */
+  const [known] = useState(() => (quiz.some((q) => !answeredEarly(q, early)) ? [...early] : []));
+  const ask = useMemo(() => quiz.filter((q) => !answeredEarly(q, known)), [quiz, known]);
+  const [outcomes, setOutcomes] = useState<Outcome[]>(known);
   const [reread, setReread] = useState<{ sentenceId: string | null; highlight: boolean } | null>(null);
   const rereadView = useRef<HTMLElement>(null);
   const rereadOpener = useRef<HTMLElement | null>(null);
@@ -743,7 +756,7 @@ export function Quiz({ book, onLeave, onFinish, preview = false }: { book: Passa
   const advance = useRef<number | undefined>(undefined);
   const cur = useRef<Outcome | null>(null);
   const finished = useRef(false);
-  const item = quiz[i];
+  const item = ask[i];
   useLayoutEffect(() => {
     if (reread) {
       rereadView.current?.focus({ preventScroll: true });
@@ -780,7 +793,7 @@ export function Quiz({ book, onLeave, onFinish, preview = false }: { book: Passa
   const correct = () => {
     const done = [...outcomes, cur.current!];
     setOutcomes(done);
-    if (i + 1 < quiz.length) setI(i + 1);
+    if (i + 1 < ask.length) setI(i + 1);
     else {
       finished.current = true;
       recorder.complete(starsForBook(done, quiz.length, ScoringAPI.current()));
