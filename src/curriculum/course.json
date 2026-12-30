@@ -4983,6 +4983,256 @@
       "lessons": [
         "grade1-community/practice-garden"
       ]
+    },
+    {
+      "id": "u386",
+      "unitNumber": 386,
+      "title": "Unit 386: Grade 1 — Land and Water",
+      "description": "Match landforms to views · Trace a river · Compare bodies of water · Sort natural and built features · Identify a crossing · Choose a route",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade1-community/c02-01",
+        "grade1-community/c02-02",
+        "grade1-community/c02-03",
+        "grade1-community/c02-04",
+        "grade1-community/c02-05",
+        "grade1-community/c02-06"
+      ]
+    },
+    {
+      "id": "u387",
+      "unitNumber": 387,
+      "title": "Unit 387: Practice — Land and Water",
+      "description": "Practice: Land and Water",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-community/c02-practice"
+      ]
+    },
+    {
+      "id": "u388",
+      "unitNumber": 388,
+      "title": "Unit 388: Grade 1 — Communities and Work",
+      "description": "Identify a shared place · Compare village and city scenes · Recognize a community need · Match a worker to a task · Select tools · Connect two jobs",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade1-community/c03-01",
+        "grade1-community/c03-02",
+        "grade1-community/c03-03",
+        "grade1-community/c03-04",
+        "grade1-community/c03-05",
+        "grade1-community/c03-06"
+      ]
+    },
+    {
+      "id": "u389",
+      "unitNumber": 389,
+      "title": "Unit 389: Practice — Communities and Work",
+      "description": "Practice: Communities and Work",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-community/c03-practice"
+      ]
+    },
+    {
+      "id": "u390",
+      "unitNumber": 390,
+      "title": "Unit 390: Grade 1 — Rules and Public Services",
+      "description": "Explain a rule · Distinguish rules and laws · Locate responsibility · Find a public service · Protect shared property · Follow a class decision",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade1-community/c04-01",
+        "grade1-community/c04-02",
+        "grade1-community/c04-03",
+        "grade1-community/c04-04",
+        "grade1-community/c04-05",
+        "grade1-community/c04-06"
+      ]
+    },
+    {
+      "id": "u391",
+      "unitNumber": 391,
+      "title": "Unit 391: Practice — Rules and Public Services",
+      "description": "Practice: Rules and Public Services",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-community/c04-practice"
+      ]
+    },
+    {
+      "id": "u392",
+      "unitNumber": 392,
+      "title": "Unit 392: Grade 1 — Working Together",
+      "description": "Take turns · Hear two views · Identify a shared goal · Apply a fair rule · Tally a vote · Resolve a tie by an agreed rule",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade1-community/c05-01",
+        "grade1-community/c05-02",
+        "grade1-community/c05-03",
+        "grade1-community/c05-04",
+        "grade1-community/c05-05",
+        "grade1-community/c05-06"
+      ]
+    },
+    {
+      "id": "u393",
+      "unitNumber": 393,
+      "title": "Unit 393: Practice — Working Together",
+      "description": "Practice: Working Together",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-community/c05-practice"
+      ]
+    },
+    {
+      "id": "u394",
+      "unitNumber": 394,
+      "title": "Unit 394: Grade 1 — From Resource to Market",
+      "description": "Identify a resource · Order production steps · Separate goods and services · Compare producer and buyer roles · Explain trade · Explain why money helps",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade1-community/c06-01",
+        "grade1-community/c06-02",
+        "grade1-community/c06-03",
+        "grade1-community/c06-04",
+        "grade1-community/c06-05",
+        "grade1-community/c06-06"
+      ]
+    },
+    {
+      "id": "u395",
+      "unitNumber": 395,
+      "title": "Unit 395: Practice — From Resource to Market",
+      "description": "Practice: From Resource to Market",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-community/c06-practice"
+      ]
+    },
+    {
+      "id": "u396",
+      "unitNumber": 396,
+      "title": "Unit 396: Grade 1 — Choices and Saving",
+      "description": "Identify a need in context · Notice scarcity · Choose what to give up · Match payment to price · Save over time · Meet a budget",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade1-community/c07-01",
+        "grade1-community/c07-02",
+        "grade1-community/c07-03",
+        "grade1-community/c07-04",
+        "grade1-community/c07-05",
+        "grade1-community/c07-06"
+      ]
+    },
+    {
+      "id": "u397",
+      "unitNumber": 397,
+      "title": "Unit 397: Practice — Choices and Saving",
+      "description": "Practice: Choices and Saving",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-community/c07-practice"
+      ]
+    },
+    {
+      "id": "u398",
+      "unitNumber": 398,
+      "title": "Unit 398: Grade 1 — Time and Timelines",
+      "description": "Order weekdays · Order months · Locate dates · Use before and after · Construct a timeline · Identify a missing event",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade1-community/c08-01",
+        "grade1-community/c08-02",
+        "grade1-community/c08-03",
+        "grade1-community/c08-04",
+        "grade1-community/c08-05",
+        "grade1-community/c08-06"
+      ]
+    },
+    {
+      "id": "u399",
+      "unitNumber": 399,
+      "title": "Unit 399: Practice — Time and Timelines",
+      "description": "Practice: Time and Timelines",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-community/c08-practice"
+      ]
+    },
+    {
+      "id": "u400",
+      "unitNumber": 400,
+      "title": "Unit 400: Grade 1 — Then and Now",
+      "description": "Read a dated photograph · Compare travel · Compare communication · Compare home and school · Compare work and play · Find continuity",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade1-community/c09-01",
+        "grade1-community/c09-02",
+        "grade1-community/c09-03",
+        "grade1-community/c09-04",
+        "grade1-community/c09-05",
+        "grade1-community/c09-06"
+      ]
+    },
+    {
+      "id": "u401",
+      "unitNumber": 401,
+      "title": "Unit 401: Practice — Then and Now",
+      "description": "Practice: Then and Now",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-community/c09-practice"
+      ]
+    },
+    {
+      "id": "u402",
+      "unitNumber": 402,
+      "title": "Unit 402: Grade 1 — Symbols and Celebrations",
+      "description": "Interpret a symbol · Locate a Cambodian landmark · Compare national symbols · Hear a Khmer New Year account · Hear another family’s account · Compare the accounts",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade1-community/c10-01",
+        "grade1-community/c10-02",
+        "grade1-community/c10-03",
+        "grade1-community/c10-04",
+        "grade1-community/c10-05",
+        "grade1-community/c10-06"
+      ]
+    },
+    {
+      "id": "u403",
+      "unitNumber": 403,
+      "title": "Unit 403: Practice — Symbols and Celebrations",
+      "description": "Practice: Symbols and Celebrations",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-community/c10-practice"
+      ]
+    },
+    {
+      "id": "u404",
+      "unitNumber": 404,
+      "title": "Unit 404: Grade 1 — People and Evidence",
+      "description": "Ask a focused question · Choose a source · Study a Cambodian contributor · Study a contributor elsewhere · Separate fact and opinion · Check two sources",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade1-community/c11-01",
+        "grade1-community/c11-02",
+        "grade1-community/c11-03",
+        "grade1-community/c11-04",
+        "grade1-community/c11-05",
+        "grade1-community/c11-06"
+      ]
+    },
+    {
+      "id": "u405",
+      "unitNumber": 405,
+      "title": "Unit 405: Practice — People and Evidence",
+      "description": "Practice: People and Evidence",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade1-community/c11-practice"
+      ]
     }
   ]
 }

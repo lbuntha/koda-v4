@@ -2,6 +2,8 @@ import { registerSkillVoice } from '../../lib/voiceClips';
 import { describeSkill } from '../describe';
 import type { Skill } from '../types';
 import { World, worksheet } from './World';
+import { Explore, paper } from './Explorers';
+import { inventory } from './activities';
 import { voiceLines } from './questions';
 import manifest from './manifest.json';
 import lessons from './lessons.json';
@@ -17,9 +19,16 @@ registerSkillVoice(
 );
 export const skill: Skill = {
   ...info,
-  voiceLines,
+  voiceLines: (lang) => [...voiceLines(lang), ...inventory(lang)],
   opensWithQuestion: true,
   activities: {
+    explore: {
+      id: 'explore',
+      name: 'World Explorers',
+      component: Explore,
+      worksheet: paper,
+      defaultParams: { topic: 'c02-01', questionsPerRound: 3 },
+    },
     map: {
       id: 'map',
       name: 'Garden Maps',

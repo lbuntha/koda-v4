@@ -1,0 +1,500 @@
+{
+  "c02-01": [
+    {"scene": ["mountain"], "answer": ["mountainView"], "extra": ["hillView", "riverView"], "kind": "pick"},
+    {"scene": ["hill"], "answer": ["hillView"], "extra": ["plainView", "lakeView"], "kind": "pick"},
+    {"scene": ["plain"], "answer": ["plainView"], "extra": ["riverView", "seaView"], "kind": "pick"},
+    {"scene": ["river"], "answer": ["riverView"], "extra": ["lakeView", "mountainView"], "kind": "pick"},
+    {"scene": ["lake"], "answer": ["lakeView"], "extra": ["seaView", "hillView"], "kind": "pick"},
+    {"scene": ["sea"], "answer": ["seaView"], "extra": ["mountainView", "plainView"], "kind": "pick"}
+  ],
+  "c02-02": [
+    {"scene": [], "answer": [], "extra": [], "kind": "river", "path": [0, 1, 4, 7, 8]},
+    {"scene": [], "answer": [], "extra": [], "kind": "river", "path": [2, 1, 0, 3, 6]},
+    {"scene": [], "answer": [], "extra": [], "kind": "river", "path": [0, 3, 4, 5, 8]},
+    {"scene": [], "answer": [], "extra": [], "kind": "river", "path": [2, 5, 4, 3, 6]},
+    {"scene": [], "answer": [], "extra": [], "kind": "river", "path": [1, 4, 7, 8]},
+    {"scene": [], "answer": [], "extra": [], "kind": "river", "path": [1, 0, 3, 6]},
+    {"scene": [], "answer": [], "extra": [], "kind": "river", "path": [1, 2, 5, 8]}
+  ],
+  "c02-03": [
+    {"scene": ["c02-03-0-184"], "answer": ["river"], "extra": ["lake", "sea"], "kind": "pick"},
+    {"scene": ["c02-03-1-185"], "answer": ["lake"], "extra": ["sea", "river"], "kind": "pick"},
+    {"scene": ["c02-03-2-186"], "answer": ["sea"], "extra": ["river", "lake"], "kind": "pick"},
+    {"scene": ["c02-03-3-187"], "answer": ["river"], "extra": ["lake", "sea"], "kind": "pick"},
+    {"scene": ["c02-03-4-188"], "answer": ["lake"], "extra": ["sea", "river"], "kind": "pick"},
+    {"scene": ["c02-03-5-189"], "answer": ["sea"], "extra": ["river", "lake"], "kind": "pick"}
+  ],
+  "c02-04": [
+    {"scene": [], "answer": ["rock", "river"], "extra": ["school", "table"], "kind": "multi"},
+    {"scene": [], "answer": ["river", "mountain"], "extra": ["bench", "tower-big"], "kind": "multi"},
+    {"scene": [], "answer": ["mountain", "hill"], "extra": ["table", "gate"], "kind": "multi"},
+    {"scene": [], "answer": ["hill", "sea"], "extra": ["tower-big", "hospital"], "kind": "multi"},
+    {"scene": [], "answer": ["sea", "forest"], "extra": ["gate", "school"], "kind": "multi"},
+    {"scene": [], "answer": ["forest", "rock"], "extra": ["hospital", "bench"], "kind": "multi"}
+  ],
+  "c02-05": [
+    {"scene": [], "answer": [], "extra": [], "kind": "bridge", "path": [1, 1]},
+    {"scene": [], "answer": [], "extra": [], "kind": "bridge", "path": [3, 0]},
+    {"scene": [], "answer": [], "extra": [], "kind": "bridge", "path": [4, 0]},
+    {"scene": [], "answer": [], "extra": [], "kind": "bridge", "path": [5, 0]},
+    {"scene": [], "answer": [], "extra": [], "kind": "bridge", "path": [7, 1]},
+    {"scene": [], "answer": [], "extra": [], "kind": "bridge", "path": [4, 1]}
+  ],
+  "c02-06": [
+    {"scene": [], "answer": [], "extra": [], "kind": "crossing", "path": [0, 1, 2, 5, 8]},
+    {"scene": [], "answer": [], "extra": [], "kind": "crossing", "path": [0, 3, 4, 5, 2]},
+    {"scene": [], "answer": [], "extra": [], "kind": "crossing", "path": [6, 7, 8, 5, 2]},
+    {"scene": [], "answer": [], "extra": [], "kind": "crossing", "path": [6, 3, 0, 1, 2]},
+    {"scene": [], "answer": [], "extra": [], "kind": "crossing", "path": [8, 5, 2, 1, 0]},
+    {"scene": [], "answer": [], "extra": [], "kind": "crossing", "path": [2, 5, 8, 7, 6]},
+    {"scene": [], "answer": [], "extra": [], "kind": "crossing", "path": [3, 4, 5]}
+  ],
+  "c03-01": [
+    {"scene": ["c03-01-0-198"], "answer": ["school"], "extra": ["hospital", "bakery"], "kind": "pick"},
+    {"scene": ["c03-01-1-199"], "answer": ["hospital"], "extra": ["stall", "farm"], "kind": "pick"},
+    {"scene": ["c03-01-2-200"], "answer": ["stall"], "extra": ["bakery", "fire-station"], "kind": "pick"},
+    {"scene": ["c03-01-3-201"], "answer": ["bakery"], "extra": ["farm", "school"], "kind": "pick"},
+    {"scene": ["c03-01-4-202"], "answer": ["farm"], "extra": ["fire-station", "hospital"], "kind": "pick"},
+    {"scene": ["c03-01-5-203"], "answer": ["fire-station"], "extra": ["school", "stall"], "kind": "pick"}
+  ],
+  "c03-02": [
+    {"scene": ["farm", "bus", "city", "car"], "answer": ["farm"], "extra": ["city"], "kind": "scenes"},
+    {"scene": ["city", "boat", "farm", "bus"], "answer": ["city"], "extra": ["farm"], "kind": "scenes"},
+    {"scene": ["farm", "school", "city", "tree-small"], "answer": ["farm"], "extra": ["city"], "kind": "scenes"},
+    {"scene": ["city", "bench", "farm", "school"], "answer": ["city"], "extra": ["farm"], "kind": "scenes"},
+    {"scene": ["farm", "gate", "city", "boat"], "answer": ["farm"], "extra": ["city"], "kind": "scenes"},
+    {"scene": ["city", "tower-big", "farm", "ball"], "answer": ["city"], "extra": ["farm"], "kind": "scenes"},
+    {"scene": ["farm", "stall", "city", "chair"], "answer": ["farm"], "extra": ["city"], "kind": "scenes"}
+  ],
+  "c03-03": [
+    {"scene": ["c03-03-0-208"], "answer": ["water"], "extra": ["bin-blue", "bench"], "kind": "pick"},
+    {"scene": ["c03-03-1-209"], "answer": ["bin-blue"], "extra": ["bus", "lamp"], "kind": "pick"},
+    {"scene": ["c03-03-2-210"], "answer": ["bus"], "extra": ["bench", "book"], "kind": "pick"},
+    {"scene": ["c03-03-3-211"], "answer": ["bench"], "extra": ["lamp", "water"], "kind": "pick"},
+    {"scene": ["c03-03-4-212"], "answer": ["lamp"], "extra": ["book", "bin-blue"], "kind": "pick"},
+    {"scene": ["c03-03-5-213"], "answer": ["book"], "extra": ["water", "bus"], "kind": "pick"}
+  ],
+  "c03-04": [
+    {"scene": ["c03-04-0-216"], "answer": ["doctor"], "extra": ["farmer", "driver"], "kind": "pick"},
+    {"scene": ["c03-04-1-217"], "answer": ["farmer"], "extra": ["baker", "firefighter"], "kind": "pick"},
+    {"scene": ["c03-04-2-218"], "answer": ["baker"], "extra": ["driver", "teacher"], "kind": "pick"},
+    {"scene": ["c03-04-3-219"], "answer": ["driver"], "extra": ["firefighter", "doctor"], "kind": "pick"},
+    {"scene": ["c03-04-4-220"], "answer": ["firefighter"], "extra": ["teacher", "farmer"], "kind": "pick"},
+    {"scene": ["c03-04-5-221"], "answer": ["teacher"], "extra": ["doctor", "baker"], "kind": "pick"}
+  ],
+  "c03-05": [
+    {"scene": ["c03-05-0-224"], "answer": ["bucket", "mop"], "extra": ["book", "pen"], "kind": "multi"},
+    {"scene": ["c03-05-1-225"], "answer": ["paper", "pen"], "extra": ["net", "pan"], "kind": "multi"},
+    {"scene": ["c03-05-2-226"], "answer": ["pot", "spoon"], "extra": ["soap", "book"], "kind": "multi"},
+    {"scene": ["c03-05-3-227"], "answer": ["boat", "net"], "extra": ["bed", "mop"], "kind": "multi"},
+    {"scene": ["c03-05-4-228"], "answer": ["soap", "water"], "extra": ["chair", "kite"], "kind": "multi"},
+    {"scene": ["c03-05-5-229"], "answer": ["bag", "book"], "extra": ["lamp", "fish"], "kind": "multi"}
+  ],
+  "c03-06": [
+    {"scene": ["c03-06-0-232"], "answer": ["farmer", "baker"], "extra": [], "kind": "order"},
+    {"scene": ["c03-06-1-233"], "answer": ["baker", "driver"], "extra": [], "kind": "order"},
+    {"scene": ["c03-06-2-234"], "answer": ["driver", "teacher"], "extra": [], "kind": "order"},
+    {"scene": ["c03-06-3-235"], "answer": ["farmer", "driver"], "extra": [], "kind": "order"},
+    {"scene": ["c03-06-4-236"], "answer": ["doctor", "driver"], "extra": [], "kind": "order"},
+    {"scene": ["c03-06-5-237"], "answer": ["farmer", "teacher"], "extra": [], "kind": "order"}
+  ],
+  "c04-01": [
+    {"scene": ["c04-01-0-246"], "answer": ["c04-01-0-240"], "extra": ["c04-01-0-241", "c04-01-0-243"], "kind": "pick"},
+    {"scene": ["c04-01-1-247"], "answer": ["c04-01-0-241"], "extra": ["c04-01-0-242", "c04-01-0-244"], "kind": "pick"},
+    {"scene": ["c04-01-2-248"], "answer": ["c04-01-0-242"], "extra": ["c04-01-0-243", "c04-01-0-245"], "kind": "pick"},
+    {"scene": ["c04-01-3-249"], "answer": ["c04-01-0-243"], "extra": ["c04-01-0-244", "c04-01-0-240"], "kind": "pick"},
+    {"scene": ["c04-01-4-250"], "answer": ["c04-01-0-244"], "extra": ["c04-01-0-245", "c04-01-0-241"], "kind": "pick"},
+    {"scene": ["c04-01-5-251"], "answer": ["c04-01-0-245"], "extra": ["c04-01-0-240", "c04-01-0-242"], "kind": "pick"}
+  ],
+  "c04-02": [
+    {"scene": ["c04-02-0-254"], "answer": ["rule"], "extra": ["law"], "kind": "pick"},
+    {"scene": ["c04-02-1-255"], "answer": ["law"], "extra": ["rule"], "kind": "pick"},
+    {"scene": ["c04-02-2-256"], "answer": ["rule"], "extra": ["law"], "kind": "pick"},
+    {"scene": ["c04-02-3-257"], "answer": ["law"], "extra": ["rule"], "kind": "pick"},
+    {"scene": ["c04-02-4-258"], "answer": ["rule"], "extra": ["law"], "kind": "pick"},
+    {"scene": ["c04-02-5-259"], "answer": ["law"], "extra": ["rule"], "kind": "pick"}
+  ],
+  "c04-03": [
+    {"scene": ["mop", "rabbit", "mop", "frog", "book", "fox", "flower"], "answer": ["rabbit"], "extra": ["frog", "fox"], "kind": "roster"},
+    {"scene": ["book", "frog", "book", "fox", "flower", "rabbit", "ball"], "answer": ["frog"], "extra": ["fox", "rabbit"], "kind": "roster"},
+    {"scene": ["flower", "fox", "ball", "rabbit", "bin-blue", "frog", "flower"], "answer": ["frog"], "extra": ["fox", "rabbit"], "kind": "roster"},
+    {"scene": ["ball", "rabbit", "bin-blue", "frog", "clock", "fox", "ball"], "answer": ["fox"], "extra": ["rabbit", "frog"], "kind": "roster"},
+    {"scene": ["bin-blue", "frog", "mop", "fox", "bin-blue", "rabbit", "clock"], "answer": ["fox"], "extra": ["frog", "rabbit"], "kind": "roster"},
+    {"scene": ["clock", "fox", "book", "rabbit", "clock", "frog", "mop"], "answer": ["rabbit"], "extra": ["fox", "frog"], "kind": "roster"}
+  ],
+  "c04-04": [
+    {"scene": ["c04-04-0-270"], "answer": ["c04-04-0-264"], "extra": ["c04-04-0-265", "c04-04-0-267"], "kind": "pick"},
+    {"scene": ["c04-04-1-271"], "answer": ["c04-04-0-265"], "extra": ["c04-04-0-266", "c04-04-0-268"], "kind": "pick"},
+    {"scene": ["c04-04-2-272"], "answer": ["c04-04-0-266"], "extra": ["c04-04-0-267", "c04-04-0-269"], "kind": "pick"},
+    {"scene": ["c04-04-3-273"], "answer": ["c04-04-0-267"], "extra": ["c04-04-0-268", "c04-04-0-264"], "kind": "pick"},
+    {"scene": ["c04-04-4-274"], "answer": ["c04-04-0-268"], "extra": ["c04-04-0-269", "c04-04-0-265"], "kind": "pick"},
+    {"scene": ["c04-04-5-275"], "answer": ["c04-04-0-269"], "extra": ["c04-04-0-264", "c04-04-0-266"], "kind": "pick"}
+  ],
+  "c04-05": [
+    {"scene": ["book"], "answer": ["c04-05-0-278"], "extra": ["c04-05-0-279"], "kind": "pick"},
+    {"scene": ["bench"], "answer": ["c04-05-1-280"], "extra": ["c04-05-1-281"], "kind": "pick"},
+    {"scene": ["flower"], "answer": ["c04-05-2-282"], "extra": ["c04-05-2-283"], "kind": "pick"},
+    {"scene": ["ball"], "answer": ["c04-05-3-284"], "extra": ["c04-05-3-285"], "kind": "pick"},
+    {"scene": ["cup"], "answer": ["c04-05-4-286"], "extra": ["c04-05-4-287"], "kind": "pick"},
+    {"scene": ["pen"], "answer": ["c04-05-5-288"], "extra": ["c04-05-5-289"], "kind": "pick"}
+  ],
+  "c04-06": [
+    {"scene": ["c04-06-0-292", "c04-06-0-293"], "answer": ["book", "pencil"], "extra": ["ball", "kite"], "kind": "multi"},
+    {"scene": ["c04-06-1-294", "c04-06-1-295"], "answer": ["ball", "kite"], "extra": ["pencil", "drum"], "kind": "multi"},
+    {"scene": ["c04-06-0-293", "c04-06-2-296"], "answer": ["pencil", "drum"], "extra": ["kite", "seedling"], "kind": "multi"},
+    {"scene": ["c04-06-1-295", "c04-06-3-297"], "answer": ["kite", "seedling"], "extra": ["drum", "book"], "kind": "multi"},
+    {"scene": ["c04-06-2-296", "c04-06-0-292"], "answer": ["drum", "book"], "extra": ["seedling", "ball"], "kind": "multi"},
+    {"scene": ["c04-06-3-297", "c04-06-1-294"], "answer": ["seedling", "ball"], "extra": ["book", "pencil"], "kind": "multi"}
+  ],
+  "c05-01": [
+    {"scene": ["rabbit", "frog", "fox", "rabbit"], "answer": ["frog", "fox"], "extra": [], "kind": "turn"},
+    {"scene": ["frog", "fox", "cat", "fox"], "answer": ["cat", "frog"], "extra": [], "kind": "turn"},
+    {"scene": ["fox", "cat", "dog", "dog"], "answer": ["fox", "cat"], "extra": [], "kind": "turn"},
+    {"scene": ["cat", "dog", "bird", "cat"], "answer": ["dog", "bird"], "extra": [], "kind": "turn"},
+    {"scene": ["dog", "bird", "rabbit", "bird"], "answer": ["rabbit", "dog"], "extra": [], "kind": "turn"},
+    {"scene": ["bird", "rabbit", "frog", "frog"], "answer": ["bird", "rabbit"], "extra": [], "kind": "turn"}
+  ],
+  "c05-02": [
+    {"scene": ["rabbit", "c04-06-0-292", "frog", "c04-06-1-294"], "answer": ["book", "ball"], "extra": ["pencil", "kite"], "kind": "stories"},
+    {"scene": ["rabbit", "c04-06-1-294", "frog", "c04-06-0-293"], "answer": ["ball", "pencil"], "extra": ["kite", "drum"], "kind": "stories"},
+    {"scene": ["rabbit", "c04-06-0-293", "frog", "c04-06-1-295"], "answer": ["pencil", "kite"], "extra": ["drum", "seedling"], "kind": "stories"},
+    {"scene": ["rabbit", "c04-06-1-295", "frog", "c04-06-2-296"], "answer": ["kite", "drum"], "extra": ["seedling", "book"], "kind": "stories"},
+    {"scene": ["rabbit", "c04-06-2-296", "frog", "c04-06-3-297"], "answer": ["drum", "seedling"], "extra": ["book", "ball"], "kind": "stories"},
+    {"scene": ["rabbit", "c04-06-3-297", "frog", "c04-06-0-292"], "answer": ["seedling", "book"], "extra": ["ball", "pencil"], "kind": "stories"}
+  ],
+  "c05-03": [
+    {"scene": ["c04-06-0-292", "c04-06-0-293", "c04-06-1-294", "c04-06-0-292"], "answer": ["c04-06-0-292"], "extra": ["c04-06-1-294", "c04-06-0-293"], "kind": "stories"},
+    {"scene": ["c04-06-0-293", "c04-06-1-294", "c04-06-1-294", "c04-06-1-295"], "answer": ["c04-06-1-294"], "extra": ["c04-06-0-293", "c04-06-1-295"], "kind": "stories"},
+    {"scene": ["c04-06-0-293", "c04-06-2-296", "c04-06-1-295", "c04-06-0-293"], "answer": ["c04-06-0-293"], "extra": ["c04-06-1-295", "c04-06-2-296"], "kind": "stories"},
+    {"scene": ["c04-06-2-296", "c04-06-1-295", "c04-06-1-295", "c04-06-3-297"], "answer": ["c04-06-1-295"], "extra": ["c04-06-2-296", "c04-06-3-297"], "kind": "stories"},
+    {"scene": ["c04-06-2-296", "c04-06-0-292", "c04-06-3-297", "c04-06-2-296"], "answer": ["c04-06-2-296"], "extra": ["c04-06-3-297", "c04-06-0-292"], "kind": "stories"},
+    {"scene": ["c04-06-0-292", "c04-06-3-297", "c04-06-3-297", "c04-06-1-294"], "answer": ["c04-06-3-297"], "extra": ["c04-06-0-292", "c04-06-1-294"], "kind": "stories"}
+  ],
+  "c05-04": [
+    {"scene": ["turnA", "rabbit", "turnB", "frog"], "answer": ["fox"], "extra": ["rabbit", "frog"], "kind": "roles"},
+    {"scene": ["turnA", "frog", "turnB", "fox"], "answer": ["cat"], "extra": ["frog", "fox"], "kind": "roles"},
+    {"scene": ["turnA", "fox", "turnB", "cat"], "answer": ["dog"], "extra": ["fox", "cat"], "kind": "roles"},
+    {"scene": ["turnA", "cat", "turnB", "dog"], "answer": ["bird"], "extra": ["cat", "dog"], "kind": "roles"},
+    {"scene": ["turnA", "dog", "turnB", "bird"], "answer": ["rabbit"], "extra": ["dog", "bird"], "kind": "roles"},
+    {"scene": ["turnA", "bird", "turnB", "rabbit"], "answer": ["frog"], "extra": ["bird", "rabbit"], "kind": "roles"}
+  ],
+  "c05-05": [
+    {"scene": ["book", "book", "ball", "ball", "ball", "ball", "ball", "ball"], "answer": ["n1"], "extra": [], "kind": "votes"},
+    {"scene": ["ball", "ball", "ball", "pencil", "pencil", "pencil", "pencil", "pencil"], "answer": ["n2"], "extra": [], "kind": "votes"},
+    {"scene": ["pencil", "pencil", "pencil", "pencil", "kite", "kite", "kite", "kite"], "answer": ["n3"], "extra": [], "kind": "votes"},
+    {"scene": ["kite", "kite", "kite", "kite", "kite", "drum", "drum", "drum"], "answer": ["n4"], "extra": [], "kind": "votes"},
+    {"scene": ["drum", "drum", "drum", "drum", "drum", "drum", "seedling", "seedling"], "answer": ["n5"], "extra": [], "kind": "votes"},
+    {"scene": ["seedling", "seedling", "seedling", "seedling", "seedling", "seedling", "seedling", "book"], "answer": ["n6"], "extra": [], "kind": "votes"}
+  ],
+  "c05-06": [
+    {"scene": ["c05-06-0-311", "rabbit", "n1", "frog", "n1", "key", "rabbit"], "answer": ["rabbit"], "extra": ["frog"], "kind": "tie"},
+    {"scene": ["instead", "frog", "n2", "fox", "n2", "key", "fox"], "answer": ["frog"], "extra": ["fox"], "kind": "tie"},
+    {"scene": ["instead", "fox", "n3", "cat", "n3", "key", "fox"], "answer": ["cat"], "extra": ["fox"], "kind": "tie"},
+    {"scene": ["c05-06-0-311", "cat", "n1", "dog", "n1", "key", "dog"], "answer": ["dog"], "extra": ["cat"], "kind": "tie"},
+    {"scene": ["c05-06-0-311", "dog", "n2", "bird", "n2", "key", "dog"], "answer": ["dog"], "extra": ["bird"], "kind": "tie"},
+    {"scene": ["instead", "bird", "n3", "rabbit", "n3", "key", "rabbit"], "answer": ["bird"], "extra": ["rabbit"], "kind": "tie"}
+  ],
+  "c06-01": [
+    {"scene": ["chair"], "answer": ["log"], "extra": ["clay", "milk"], "kind": "pick"},
+    {"scene": ["bowl"], "answer": ["clay"], "extra": ["cloth", "milk"], "kind": "pick"},
+    {"scene": ["dress"], "answer": ["cloth"], "extra": ["log", "clay"], "kind": "pick"},
+    {"scene": ["c06-01-3-315"], "answer": ["milk"], "extra": ["log", "clay"], "kind": "pick"},
+    {"scene": ["box"], "answer": ["paper"], "extra": ["milk", "c06-01-4-316"], "kind": "pick"},
+    {"scene": ["bread"], "answer": ["c06-01-4-316"], "extra": ["log", "clay"], "kind": "pick"}
+  ],
+  "c06-02": [
+    {"scene": [], "answer": ["log", "plank", "chair"], "extra": [], "kind": "order"},
+    {"scene": [], "answer": ["clay", "c06-02-1-319", "bowl"], "extra": [], "kind": "order"},
+    {"scene": [], "answer": ["cloth", "c06-02-2-320", "dress"], "extra": [], "kind": "order"},
+    {"scene": [], "answer": ["milk", "c06-02-3-321", "c06-01-3-315"], "extra": [], "kind": "order"},
+    {"scene": [], "answer": ["paper", "c06-02-4-322", "box"], "extra": [], "kind": "order"},
+    {"scene": [], "answer": ["c06-01-4-316", "c06-02-5-323", "bread"], "extra": [], "kind": "order"}
+  ],
+  "c06-03": [
+    {"scene": [], "answer": ["book", "apple"], "extra": ["c06-03-0-326", "c06-03-0-328"], "kind": "multi"},
+    {"scene": [], "answer": ["apple", "hat"], "extra": ["c06-03-0-327", "c06-03-0-329"], "kind": "multi"},
+    {"scene": [], "answer": ["hat", "pen"], "extra": ["c06-03-0-328", "c06-03-0-330"], "kind": "multi"},
+    {"scene": [], "answer": ["pen", "chair"], "extra": ["c06-03-0-329", "c06-03-0-331"], "kind": "multi"},
+    {"scene": [], "answer": ["chair", "milk"], "extra": ["c06-03-0-330", "c06-03-0-326"], "kind": "multi"},
+    {"scene": [], "answer": ["milk", "book"], "extra": ["c06-03-0-331", "c06-03-0-327"], "kind": "multi"}
+  ],
+  "c06-04": [
+    {"scene": ["c06-04-0-334", "rabbit", "c06-04-0-335", "frog"], "answer": ["rabbit", "frog"], "extra": [], "kind": "roles"},
+    {"scene": ["c06-04-0-335", "fox", "c06-04-0-334", "frog"], "answer": ["frog", "fox"], "extra": [], "kind": "roles"},
+    {"scene": ["c06-04-0-334", "fox", "c06-04-0-335", "cat"], "answer": ["fox", "cat"], "extra": [], "kind": "roles"},
+    {"scene": ["c06-04-0-335", "dog", "c06-04-0-334", "cat"], "answer": ["cat", "dog"], "extra": [], "kind": "roles"},
+    {"scene": ["c06-04-0-334", "dog", "c06-04-0-335", "bird"], "answer": ["dog", "bird"], "extra": [], "kind": "roles"},
+    {"scene": ["c06-04-0-335", "rabbit", "c06-04-0-334", "bird"], "answer": ["bird", "rabbit"], "extra": [], "kind": "roles"}
+  ],
+  "c06-05": [
+    {"scene": ["rabbit", "apple", "kite", "banana", "frog", "book", "banana", "apple"], "answer": ["apple", "banana"], "extra": ["kite", "book"], "kind": "swap"},
+    {"scene": ["rabbit", "banana", "book", "kite", "frog", "ball", "kite", "banana"], "answer": ["banana", "kite"], "extra": ["book", "ball"], "kind": "swap"},
+    {"scene": ["rabbit", "kite", "ball", "book", "frog", "pen", "book", "kite"], "answer": ["kite", "book"], "extra": ["ball", "pen"], "kind": "swap"},
+    {"scene": ["rabbit", "book", "pen", "ball", "frog", "apple", "ball", "book"], "answer": ["book", "ball"], "extra": ["pen", "apple"], "kind": "swap"},
+    {"scene": ["rabbit", "ball", "apple", "pen", "frog", "banana", "pen", "ball"], "answer": ["ball", "pen"], "extra": ["apple", "banana"], "kind": "swap"},
+    {"scene": ["rabbit", "pen", "banana", "apple", "frog", "kite", "apple", "pen"], "answer": ["pen", "apple"], "extra": ["banana", "kite"], "kind": "swap"}
+  ],
+  "c06-06": [
+    {"scene": ["apple", "c06-06-0-340", "price", "n1"], "answer": ["money", "n1"], "extra": ["banana", "n2"], "kind": "pay"},
+    {"scene": ["banana", "c06-06-0-340", "price", "n2"], "answer": ["money", "n2"], "extra": ["kite", "n3"], "kind": "pay"},
+    {"scene": ["kite", "c06-06-0-340", "price", "n3"], "answer": ["money", "n3"], "extra": ["book", "n4"], "kind": "pay"},
+    {"scene": ["book", "c06-06-0-340", "price", "n4"], "answer": ["money", "n4"], "extra": ["ball", "n5"], "kind": "pay"},
+    {"scene": ["ball", "c06-06-0-340", "price", "n5"], "answer": ["money", "n5"], "extra": ["pen", "n6"], "kind": "pay"},
+    {"scene": ["pen", "c06-06-0-340", "price", "n6"], "answer": ["money", "n6"], "extra": ["apple", "n1"], "kind": "pay"}
+  ],
+  "c07-01": [
+    {"scene": ["c07-01-0-343"], "answer": ["water"], "extra": ["umbrella", "soap"], "kind": "pick"},
+    {"scene": ["c07-01-1-344"], "answer": ["umbrella"], "extra": ["pencil", "bed"], "kind": "pick"},
+    {"scene": ["c07-01-2-345"], "answer": ["pencil"], "extra": ["soap", "shoe"], "kind": "pick"},
+    {"scene": ["c07-01-3-346"], "answer": ["soap"], "extra": ["bed", "water"], "kind": "pick"},
+    {"scene": ["c07-01-4-347"], "answer": ["bed"], "extra": ["shoe", "umbrella"], "kind": "pick"},
+    {"scene": ["c07-01-5-348"], "answer": ["shoe"], "extra": ["water", "pencil"], "kind": "pick"}
+  ],
+  "c07-02": [
+    {"scene": ["book", "need", "n3", "have", "n2"], "answer": ["n1"], "extra": [], "kind": "amount"},
+    {"scene": ["ball", "need", "n4", "have", "n2"], "answer": ["n2"], "extra": [], "kind": "amount"},
+    {"scene": ["pencil", "need", "n5", "have", "n2"], "answer": ["n3"], "extra": [], "kind": "amount"},
+    {"scene": ["kite", "need", "n6", "have", "n2"], "answer": ["n4"], "extra": [], "kind": "amount"},
+    {"scene": ["drum", "need", "n7", "have", "n2"], "answer": ["n5"], "extra": [], "kind": "amount"},
+    {"scene": ["seedling", "need", "n8", "have", "n2"], "answer": ["n6"], "extra": [], "kind": "amount"}
+  ],
+  "c07-03": [
+    {"scene": ["apple", "banana", "c07-03-0-353", "apple"], "answer": ["banana"], "extra": ["apple"], "kind": "choice"},
+    {"scene": ["banana", "kite", "c07-03-0-353", "kite"], "answer": ["banana"], "extra": ["kite"], "kind": "choice"},
+    {"scene": ["kite", "book", "c07-03-0-353", "kite"], "answer": ["book"], "extra": ["kite"], "kind": "choice"},
+    {"scene": ["book", "ball", "c07-03-0-353", "ball"], "answer": ["book"], "extra": ["ball"], "kind": "choice"},
+    {"scene": ["ball", "pen", "c07-03-0-353", "ball"], "answer": ["pen"], "extra": ["ball"], "kind": "choice"},
+    {"scene": ["pen", "apple", "c07-03-0-353", "apple"], "answer": ["pen"], "extra": ["apple"], "kind": "choice"}
+  ],
+  "c07-04": [
+    {"scene": ["apple", "price", "n2"], "answer": ["n2"], "extra": [], "kind": "amount"},
+    {"scene": ["banana", "price", "n3"], "answer": ["n3"], "extra": [], "kind": "amount"},
+    {"scene": ["kite", "price", "n4"], "answer": ["n4"], "extra": [], "kind": "amount"},
+    {"scene": ["book", "price", "n5"], "answer": ["n5"], "extra": [], "kind": "amount"},
+    {"scene": ["ball", "price", "n6"], "answer": ["n6"], "extra": [], "kind": "amount"},
+    {"scene": ["pen", "price", "n7"], "answer": ["n7"], "extra": [], "kind": "amount"}
+  ],
+  "c07-05": [
+    {"scene": ["jar", "day1", "n1", "day2", "n1"], "answer": ["n2"], "extra": [], "kind": "amount"},
+    {"scene": ["jar", "day1", "n2", "day2", "n2"], "answer": ["n4"], "extra": [], "kind": "amount"},
+    {"scene": ["jar", "day1", "n3", "day2", "n3"], "answer": ["n6"], "extra": [], "kind": "amount"},
+    {"scene": ["jar", "day1", "n4", "day2", "n1"], "answer": ["n5"], "extra": [], "kind": "amount"},
+    {"scene": ["jar", "day1", "n5", "day2", "n2"], "answer": ["n7"], "extra": [], "kind": "amount"},
+    {"scene": ["jar", "day1", "n6", "day2", "n3"], "answer": ["n9"], "extra": [], "kind": "amount"}
+  ],
+  "c07-06": [
+    {"scene": ["money", "n4"], "answer": ["apple", "banana"], "extra": ["kite", "book"], "kind": "budget", "prices": [2, 2, 3, 4]},
+    {"scene": ["money", "n5"], "answer": ["banana", "kite"], "extra": ["book", "ball"], "kind": "budget", "prices": [2, 2, 3, 5]},
+    {"scene": ["money", "n6"], "answer": ["kite", "book"], "extra": ["ball", "pen"], "kind": "budget", "prices": [2, 4, 5, 6]},
+    {"scene": ["money", "n7"], "answer": ["book", "ball"], "extra": ["pen", "apple"], "kind": "budget", "prices": [4, 2, 3, 7]},
+    {"scene": ["money", "n8"], "answer": ["ball", "pen"], "extra": ["apple", "banana"], "kind": "budget", "prices": [2, 6, 7, 8]},
+    {"scene": ["money", "n9"], "answer": ["pen", "apple"], "extra": ["banana", "kite"], "kind": "budget", "prices": [6, 2, 3, 9]}
+  ],
+  "c08-01": [
+    {"scene": ["today", "c08-01-0-362"], "answer": ["c08-01-0-363", "c08-01-0-364", "c08-01-0-365"], "extra": [], "kind": "order"},
+    {"scene": ["today", "c08-01-0-363"], "answer": ["c08-01-0-364", "c08-01-0-365", "c08-01-1-366"], "extra": [], "kind": "order"},
+    {"scene": ["today", "c08-01-0-364"], "answer": ["c08-01-0-365", "c08-01-1-366", "c08-01-2-367"], "extra": [], "kind": "order"},
+    {"scene": ["today", "c08-01-0-365"], "answer": ["c08-01-1-366", "c08-01-2-367", "c08-01-3-368"], "extra": [], "kind": "order"},
+    {"scene": ["today", "c08-01-1-366"], "answer": ["c08-01-2-367", "c08-01-3-368", "c08-01-0-362"], "extra": [], "kind": "order"},
+    {"scene": ["today", "c08-01-2-367"], "answer": ["c08-01-3-368", "c08-01-0-362", "c08-01-0-363"], "extra": [], "kind": "order"},
+    {"scene": ["today", "c08-01-3-368"], "answer": ["c08-01-0-362", "c08-01-0-363", "c08-01-0-364"], "extra": [], "kind": "order"}
+  ],
+  "c08-02": [
+    {"scene": ["c08-02-0-371"], "answer": ["c08-02-0-372", "c08-02-0-373", "c08-02-0-374"], "extra": [], "kind": "order"},
+    {"scene": ["c08-02-0-372"], "answer": ["c08-02-0-373", "c08-02-0-374", "c08-02-1-375"], "extra": [], "kind": "order"},
+    {"scene": ["c08-02-0-373"], "answer": ["c08-02-0-374", "c08-02-1-375", "c08-02-2-376"], "extra": [], "kind": "order"},
+    {"scene": ["c08-02-0-374"], "answer": ["c08-02-1-375", "c08-02-2-376", "c08-02-3-377"], "extra": [], "kind": "order"},
+    {"scene": ["c08-02-1-375"], "answer": ["c08-02-2-376", "c08-02-3-377", "c08-02-4-378"], "extra": [], "kind": "order"},
+    {"scene": ["c08-02-2-376"], "answer": ["c08-02-3-377", "c08-02-4-378", "c08-02-5-379"], "extra": [], "kind": "order"},
+    {"scene": ["c08-02-3-377"], "answer": ["c08-02-4-378", "c08-02-5-379", "c08-02-6-380"], "extra": [], "kind": "order"},
+    {"scene": ["c08-02-4-378"], "answer": ["c08-02-5-379", "c08-02-6-380", "c08-02-7-381"], "extra": [], "kind": "order"},
+    {"scene": ["c08-02-5-379"], "answer": ["c08-02-6-380", "c08-02-7-381", "c08-02-8-382"], "extra": [], "kind": "order"},
+    {"scene": ["c08-02-6-380"], "answer": ["c08-02-7-381", "c08-02-8-382", "c08-02-0-371"], "extra": [], "kind": "order"},
+    {"scene": ["c08-02-7-381"], "answer": ["c08-02-8-382", "c08-02-0-371", "c08-02-0-372"], "extra": [], "kind": "order"},
+    {"scene": ["c08-02-8-382"], "answer": ["c08-02-0-371", "c08-02-0-372", "c08-02-0-373"], "extra": [], "kind": "order"}
+  ],
+  "c08-03": [
+    {"scene": ["c08-02-0-371", "n7", "c08-03-0-385"], "answer": ["n7"], "extra": ["n1", "n2", "n3", "n4", "n5", "n6", "n8", "n9", "n10", "n11", "n12", "n13", "n14", "n15", "n16", "n17", "n18", "n19", "n20", "n21", "n22", "n23", "n24", "n25", "n26", "n27", "n28", "n29", "n30", "n31"], "kind": "calendar", "offset": 3, "days": ["c08-01-0-362", "c08-01-0-363", "c08-01-0-364", "c08-01-0-365", "c08-01-1-366", "c08-01-2-367", "c08-01-3-368"]},
+    {"scene": ["c08-02-0-372", "n12", "c08-03-0-385"], "answer": ["n12"], "extra": ["n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8", "n9", "n10", "n11", "n13", "n14", "n15", "n16", "n17", "n18", "n19", "n20", "n21", "n22", "n23", "n24", "n25", "n26", "n27", "n28"], "kind": "calendar", "offset": 6, "days": ["c08-01-0-362", "c08-01-0-363", "c08-01-0-364", "c08-01-0-365", "c08-01-1-366", "c08-01-2-367", "c08-01-3-368"]},
+    {"scene": ["c08-02-0-373", "n17", "c08-03-0-385"], "answer": ["n17"], "extra": ["n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8", "n9", "n10", "n11", "n12", "n13", "n14", "n15", "n16", "n18", "n19", "n20", "n21", "n22", "n23", "n24", "n25", "n26", "n27", "n28", "n29", "n30", "n31"], "kind": "calendar", "offset": 6, "days": ["c08-01-0-362", "c08-01-0-363", "c08-01-0-364", "c08-01-0-365", "c08-01-1-366", "c08-01-2-367", "c08-01-3-368"]},
+    {"scene": ["c08-02-0-374", "n22", "c08-03-0-385"], "answer": ["n22"], "extra": ["n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8", "n9", "n10", "n11", "n12", "n13", "n14", "n15", "n16", "n17", "n18", "n19", "n20", "n21", "n23", "n24", "n25", "n26", "n27", "n28", "n29", "n30"], "kind": "calendar", "offset": 2, "days": ["c08-01-0-362", "c08-01-0-363", "c08-01-0-364", "c08-01-0-365", "c08-01-1-366", "c08-01-2-367", "c08-01-3-368"]},
+    {"scene": ["c08-02-1-375", "n27", "c08-03-0-385"], "answer": ["n27"], "extra": ["n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8", "n9", "n10", "n11", "n12", "n13", "n14", "n15", "n16", "n17", "n18", "n19", "n20", "n21", "n22", "n23", "n24", "n25", "n26", "n28", "n29", "n30", "n31"], "kind": "calendar", "offset": 4, "days": ["c08-01-0-362", "c08-01-0-363", "c08-01-0-364", "c08-01-0-365", "c08-01-1-366", "c08-01-2-367", "c08-01-3-368"]},
+    {"scene": ["c08-02-2-376", "n4", "c08-03-0-385"], "answer": ["n4"], "extra": ["n1", "n2", "n3", "n5", "n6", "n7", "n8", "n9", "n10", "n11", "n12", "n13", "n14", "n15", "n16", "n17", "n18", "n19", "n20", "n21", "n22", "n23", "n24", "n25", "n26", "n27", "n28", "n29", "n30"], "kind": "calendar", "offset": 0, "days": ["c08-01-0-362", "c08-01-0-363", "c08-01-0-364", "c08-01-0-365", "c08-01-1-366", "c08-01-2-367", "c08-01-3-368"]},
+    {"scene": ["c08-02-3-377", "n9", "c08-03-0-385"], "answer": ["n9"], "extra": ["n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8", "n10", "n11", "n12", "n13", "n14", "n15", "n16", "n17", "n18", "n19", "n20", "n21", "n22", "n23", "n24", "n25", "n26", "n27", "n28", "n29", "n30", "n31"], "kind": "calendar", "offset": 2, "days": ["c08-01-0-362", "c08-01-0-363", "c08-01-0-364", "c08-01-0-365", "c08-01-1-366", "c08-01-2-367", "c08-01-3-368"]},
+    {"scene": ["c08-02-4-378", "n14", "c08-03-0-385"], "answer": ["n14"], "extra": ["n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8", "n9", "n10", "n11", "n12", "n13", "n15", "n16", "n17", "n18", "n19", "n20", "n21", "n22", "n23", "n24", "n25", "n26", "n27", "n28", "n29", "n30", "n31"], "kind": "calendar", "offset": 5, "days": ["c08-01-0-362", "c08-01-0-363", "c08-01-0-364", "c08-01-0-365", "c08-01-1-366", "c08-01-2-367", "c08-01-3-368"]},
+    {"scene": ["c08-02-5-379", "n19", "c08-03-0-385"], "answer": ["n19"], "extra": ["n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8", "n9", "n10", "n11", "n12", "n13", "n14", "n15", "n16", "n17", "n18", "n20", "n21", "n22", "n23", "n24", "n25", "n26", "n27", "n28", "n29", "n30"], "kind": "calendar", "offset": 1, "days": ["c08-01-0-362", "c08-01-0-363", "c08-01-0-364", "c08-01-0-365", "c08-01-1-366", "c08-01-2-367", "c08-01-3-368"]},
+    {"scene": ["c08-02-6-380", "n24", "c08-03-0-385"], "answer": ["n24"], "extra": ["n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8", "n9", "n10", "n11", "n12", "n13", "n14", "n15", "n16", "n17", "n18", "n19", "n20", "n21", "n22", "n23", "n25", "n26", "n27", "n28", "n29", "n30", "n31"], "kind": "calendar", "offset": 3, "days": ["c08-01-0-362", "c08-01-0-363", "c08-01-0-364", "c08-01-0-365", "c08-01-1-366", "c08-01-2-367", "c08-01-3-368"]},
+    {"scene": ["c08-02-7-381", "n1", "c08-03-0-385"], "answer": ["n1"], "extra": ["n2", "n3", "n4", "n5", "n6", "n7", "n8", "n9", "n10", "n11", "n12", "n13", "n14", "n15", "n16", "n17", "n18", "n19", "n20", "n21", "n22", "n23", "n24", "n25", "n26", "n27", "n28", "n29", "n30"], "kind": "calendar", "offset": 6, "days": ["c08-01-0-362", "c08-01-0-363", "c08-01-0-364", "c08-01-0-365", "c08-01-1-366", "c08-01-2-367", "c08-01-3-368"]},
+    {"scene": ["c08-02-8-382", "n6", "c08-03-0-385"], "answer": ["n6"], "extra": ["n1", "n2", "n3", "n4", "n5", "n7", "n8", "n9", "n10", "n11", "n12", "n13", "n14", "n15", "n16", "n17", "n18", "n19", "n20", "n21", "n22", "n23", "n24", "n25", "n26", "n27", "n28", "n29", "n30", "n31"], "kind": "calendar", "offset": 1, "days": ["c08-01-0-362", "c08-01-0-363", "c08-01-0-364", "c08-01-0-365", "c08-01-1-366", "c08-01-2-367", "c08-01-3-368"]}
+  ],
+  "c08-04": [
+    {"scene": ["egg", "chick", "c08-04-0-389", "c08-04-0-390"], "answer": ["egg"], "extra": ["c08-04-0-389"], "kind": "before"},
+    {"scene": ["c08-04-1-391", "seedling", "tree-small", "c08-04-1-392"], "answer": ["tree-small"], "extra": ["c08-04-1-391"], "kind": "before"},
+    {"scene": ["c08-04-2-393", "c08-04-2-394", "c08-04-2-395", "c08-04-0-390"], "answer": ["c08-04-2-393"], "extra": ["c08-04-2-395"], "kind": "before"},
+    {"scene": ["c08-04-3-396", "c08-04-3-397", "c08-04-3-398", "c08-04-1-392"], "answer": ["c08-04-3-398"], "extra": ["c08-04-3-396"], "kind": "before"},
+    {"scene": ["c08-04-4-399", "c08-04-4-400", "c08-04-4-401", "c08-04-0-390"], "answer": ["c08-04-4-399"], "extra": ["c08-04-4-401"], "kind": "before"},
+    {"scene": ["c08-04-5-402", "c08-04-5-403", "c08-04-5-404", "c08-04-1-392"], "answer": ["c08-04-5-404"], "extra": ["c08-04-5-402"], "kind": "before"}
+  ],
+  "c08-05": [
+    {"scene": [], "answer": ["egg", "chick", "c08-04-0-389"], "extra": [], "kind": "order"},
+    {"scene": [], "answer": ["c08-04-1-391", "seedling", "tree-small"], "extra": [], "kind": "order"},
+    {"scene": [], "answer": ["c08-04-2-393", "c08-04-2-394", "c08-04-2-395"], "extra": [], "kind": "order"},
+    {"scene": [], "answer": ["c08-04-3-396", "c08-04-3-397", "c08-04-3-398"], "extra": [], "kind": "order"},
+    {"scene": [], "answer": ["c08-04-4-399", "c08-04-4-400", "c08-04-4-401"], "extra": [], "kind": "order"},
+    {"scene": [], "answer": ["c08-04-5-402", "c08-04-5-403", "c08-04-5-404"], "extra": [], "kind": "order"}
+  ],
+  "c08-06": [
+    {"scene": ["egg", "c08-06-0-409", "c08-04-0-389"], "answer": ["chick"], "extra": ["seedling", "c08-04-2-394"], "kind": "gap"},
+    {"scene": ["c08-04-1-391", "c08-06-0-409", "tree-small"], "answer": ["seedling"], "extra": ["c08-04-2-394", "c08-04-3-397"], "kind": "gap"},
+    {"scene": ["c08-04-2-393", "c08-06-0-409", "c08-04-2-395"], "answer": ["c08-04-2-394"], "extra": ["c08-04-3-397", "c08-04-4-400"], "kind": "gap"},
+    {"scene": ["c08-04-3-396", "c08-06-0-409", "c08-04-3-398"], "answer": ["c08-04-3-397"], "extra": ["c08-04-4-400", "c08-04-5-403"], "kind": "gap"},
+    {"scene": ["c08-04-4-399", "c08-06-0-409", "c08-04-4-401"], "answer": ["c08-04-4-400"], "extra": ["c08-04-5-403", "chick"], "kind": "gap"},
+    {"scene": ["c08-04-5-402", "c08-06-0-409", "c08-04-5-404"], "answer": ["c08-04-5-403"], "extra": ["chick", "seedling"], "kind": "gap"}
+  ],
+  "c09-01": [
+    {"scene": ["photo", "c09-01-0-412"], "answer": ["c09-01-0-413"], "extra": ["c08-03-0-385"], "kind": "photo"},
+    {"scene": ["photo", "c09-01-1-414"], "answer": ["c08-02-8-382"], "extra": ["c08-02-0-371"], "kind": "photo"},
+    {"scene": ["photo", "c09-01-2-415"], "answer": ["n7"], "extra": ["n17"], "kind": "photo"},
+    {"scene": ["photo", "c09-01-3-416"], "answer": ["c09-01-3-417"], "extra": ["moon"], "kind": "photo"},
+    {"scene": ["photo", "c09-01-4-418"], "answer": ["c09-01-4-419"], "extra": ["c09-01-4-420"], "kind": "photo"},
+    {"scene": ["photo", "c09-01-5-421"], "answer": ["c09-01-5-422"], "extra": ["c09-01-5-423"], "kind": "photo"}
+  ],
+  "c09-02": [
+    {"scene": ["tree-small", "boat", "ship", "tree-small"], "answer": ["boat", "ship"], "extra": ["tree-small"], "kind": "change"},
+    {"scene": ["bus", "school", "school", "car"], "answer": ["bus", "car"], "extra": ["school"], "kind": "change"},
+    {"scene": ["flower", "car", "bus", "flower"], "answer": ["car", "bus"], "extra": ["flower"], "kind": "change"},
+    {"scene": ["ship", "rock", "rock", "jet"], "answer": ["ship", "jet"], "extra": ["rock"], "kind": "change"},
+    {"scene": ["bench", "boat", "bus", "bench"], "answer": ["boat", "bus"], "extra": ["bench"], "kind": "change"},
+    {"scene": ["bus", "sun", "sun", "car"], "answer": ["bus", "car"], "extra": ["sun"], "kind": "change"}
+  ],
+  "c09-03": [
+    {"scene": ["tree-small", "c09-03-0-426", "c09-03-0-427", "tree-small"], "answer": ["c09-03-0-426", "c09-03-0-427"], "extra": ["tree-small"], "kind": "change"},
+    {"scene": ["c09-03-0-427", "school", "school", "c09-03-1-428"], "answer": ["c09-03-0-427", "c09-03-1-428"], "extra": ["school"], "kind": "change"},
+    {"scene": ["flower", "c09-03-2-429", "c09-03-2-430", "flower"], "answer": ["c09-03-2-429", "c09-03-2-430"], "extra": ["flower"], "kind": "change"},
+    {"scene": ["c09-03-2-430", "rock", "rock", "c09-03-0-427"], "answer": ["c09-03-2-430", "c09-03-0-427"], "extra": ["rock"], "kind": "change"},
+    {"scene": ["bench", "c09-03-0-427", "c09-03-0-426", "bench"], "answer": ["c09-03-0-427", "c09-03-0-426"], "extra": ["bench"], "kind": "change"},
+    {"scene": ["c09-03-0-426", "sun", "sun", "c09-03-1-428"], "answer": ["c09-03-0-426", "c09-03-1-428"], "extra": ["sun"], "kind": "change"}
+  ],
+  "c09-04": [
+    {"scene": ["tree-small", "chair", "rug", "tree-small"], "answer": ["chair", "rug"], "extra": ["tree-small"], "kind": "change"},
+    {"scene": ["pen", "school", "school", "pencil"], "answer": ["pen", "pencil"], "extra": ["school"], "kind": "change"},
+    {"scene": ["flower", "book", "phone", "flower"], "answer": ["book", "phone"], "extra": ["flower"], "kind": "change"},
+    {"scene": ["rug", "rock", "rock", "bed"], "answer": ["rug", "bed"], "extra": ["rock"], "kind": "change"},
+    {"scene": ["bench", "table", "chair", "bench"], "answer": ["table", "chair"], "extra": ["bench"], "kind": "change"},
+    {"scene": ["bag", "sun", "sun", "box"], "answer": ["bag", "box"], "extra": ["sun"], "kind": "change"}
+  ],
+  "c09-05": [
+    {"scene": ["tree-small", "ball", "kite", "tree-small"], "answer": ["ball", "kite"], "extra": ["tree-small"], "kind": "change"},
+    {"scene": ["drum", "school", "school", "doll"], "answer": ["drum", "doll"], "extra": ["school"], "kind": "change"},
+    {"scene": ["flower", "bucket", "mop", "flower"], "answer": ["bucket", "mop"], "extra": ["flower"], "kind": "change"},
+    {"scene": ["pen", "rock", "rock", "phone"], "answer": ["pen", "phone"], "extra": ["rock"], "kind": "change"},
+    {"scene": ["bench", "net", "rope", "bench"], "answer": ["net", "rope"], "extra": ["bench"], "kind": "change"},
+    {"scene": ["kite", "sun", "sun", "ball"], "answer": ["kite", "ball"], "extra": ["sun"], "kind": "change"}
+  ],
+  "c09-06": [
+    {"scene": ["book", "ball", "pencil", "book"], "answer": ["book"], "extra": ["ball", "pencil"], "kind": "same"},
+    {"scene": ["pencil", "ball", "ball", "kite"], "answer": ["ball"], "extra": ["pencil", "kite"], "kind": "same"},
+    {"scene": ["pencil", "kite", "drum", "pencil"], "answer": ["pencil"], "extra": ["kite", "drum"], "kind": "same"},
+    {"scene": ["drum", "kite", "kite", "seedling"], "answer": ["kite"], "extra": ["drum", "seedling"], "kind": "same"},
+    {"scene": ["drum", "seedling", "book", "drum"], "answer": ["drum"], "extra": ["seedling", "book"], "kind": "same"},
+    {"scene": ["book", "seedling", "seedling", "ball"], "answer": ["seedling"], "extra": ["book", "ball"], "kind": "same"}
+  ],
+  "c10-01": [
+    {"scene": ["book"], "answer": ["c10-01-0-437"], "extra": ["c10-01-0-438", "c10-01-0-440"], "kind": "pick"},
+    {"scene": ["water"], "answer": ["c10-01-0-438"], "extra": ["c10-01-0-439", "c10-01-0-441"], "kind": "pick"},
+    {"scene": ["ball"], "answer": ["c10-01-0-439"], "extra": ["c10-01-0-440", "c10-01-0-442"], "kind": "pick"},
+    {"scene": ["drum"], "answer": ["c10-01-0-440"], "extra": ["c10-01-0-441", "c10-01-0-437"], "kind": "pick"},
+    {"scene": ["spoon"], "answer": ["c10-01-0-441"], "extra": ["c10-01-0-442", "c10-01-0-438"], "kind": "pick"},
+    {"scene": ["bus"], "answer": ["c10-01-0-442"], "extra": ["c10-01-0-437", "c10-01-0-439"], "kind": "pick"}
+  ],
+  "c10-02": [
+    {"scene": ["c10-02-0-445", "c10-02-0-446", "angkor", "c10-02-0-447"], "answer": ["cambodia"], "extra": ["japan"], "kind": "guide"},
+    {"scene": ["c10-02-0-445", "c10-02-0-446", "angkor", "c10-02-1-448"], "answer": ["c10-02-0-446"], "extra": ["c10-02-1-449"], "kind": "guide"},
+    {"scene": ["c10-02-0-445", "c10-02-0-446", "angkor", "c10-02-2-450"], "answer": ["c10-02-0-445"], "extra": ["c10-02-2-451"], "kind": "guide"},
+    {"scene": ["c10-02-0-445", "c10-02-0-446", "angkor", "c10-02-3-452"], "answer": ["angkor"], "extra": ["school"], "kind": "guide"},
+    {"scene": ["c10-02-0-445", "c10-02-0-446", "angkor", "c10-02-4-454"], "answer": ["cambodia", "c10-02-0-446"], "extra": [], "kind": "guideOrder"},
+    {"scene": ["c10-02-0-445", "c10-02-0-446", "angkor", "c10-02-5-455"], "answer": ["c10-02-0-446", "angkor"], "extra": [], "kind": "guideOrder"}
+  ],
+  "c10-03": [
+    {"scene": ["c10-03-0-458"], "answer": ["cambodia"], "extra": ["japan", "vietnam"], "kind": "pick"},
+    {"scene": ["c10-03-1-459"], "answer": ["japan"], "extra": ["vietnam", "cambodia"], "kind": "pick"},
+    {"scene": ["c10-03-2-460"], "answer": ["vietnam"], "extra": ["cambodia", "japan"], "kind": "pick"},
+    {"scene": ["c10-03-3-461"], "answer": ["cambodia"], "extra": ["japan", "vietnam"], "kind": "pick"},
+    {"scene": ["c10-03-4-462"], "answer": ["japan"], "extra": ["vietnam", "cambodia"], "kind": "pick"},
+    {"scene": ["c10-03-5-463"], "answer": ["vietnam"], "extra": ["cambodia", "japan"], "kind": "pick"}
+  ],
+  "c10-04": [
+    {"scene": ["c10-04-0-466", "c10-04-0-467"], "answer": ["drum"], "extra": ["mango", "farm"], "kind": "pick"},
+    {"scene": ["c10-04-0-466", "c10-04-1-468"], "answer": ["mango"], "extra": ["farm", "flower"], "kind": "pick"},
+    {"scene": ["c10-04-0-466", "c10-04-2-469"], "answer": ["farm"], "extra": ["flower", "bus"], "kind": "pick"},
+    {"scene": ["c10-04-0-466", "c10-04-3-470"], "answer": ["flower"], "extra": ["bus", "cake"], "kind": "pick"},
+    {"scene": ["c10-04-0-466", "c10-04-4-471"], "answer": ["bus"], "extra": ["cake", "drum"], "kind": "pick"},
+    {"scene": ["c10-04-0-466", "c10-04-5-472"], "answer": ["cake"], "extra": ["drum", "mango"], "kind": "pick"}
+  ],
+  "c10-05": [
+    {"scene": ["c10-05-0-473", "c10-05-0-474"], "answer": ["kite"], "extra": ["banana", "boat"], "kind": "pick"},
+    {"scene": ["c10-05-0-473", "c10-05-1-475"], "answer": ["banana"], "extra": ["boat", "lantern"], "kind": "pick"},
+    {"scene": ["c10-05-0-473", "c10-05-2-476"], "answer": ["boat"], "extra": ["lantern", "ball"], "kind": "pick"},
+    {"scene": ["c10-05-0-473", "c10-05-3-477"], "answer": ["lantern"], "extra": ["ball", "book"], "kind": "pick"},
+    {"scene": ["c10-05-0-473", "c10-05-4-478"], "answer": ["ball"], "extra": ["book", "kite"], "kind": "pick"},
+    {"scene": ["c10-05-0-473", "c10-05-5-479"], "answer": ["book"], "extra": ["kite", "banana"], "kind": "pick"}
+  ],
+  "c10-06": [
+    {"scene": ["c10-05-0-474", "c10-04-0-467", "c10-04-0-467", "c10-05-1-475"], "answer": ["drum"], "extra": ["kite", "banana"], "kind": "stories"},
+    {"scene": ["c10-04-1-468", "c10-05-1-475", "c10-05-2-476", "c10-04-1-468"], "answer": ["mango"], "extra": ["banana", "boat"], "kind": "stories"},
+    {"scene": ["c10-05-2-476", "c10-04-2-469", "c10-04-2-469", "c10-05-3-477"], "answer": ["farm"], "extra": ["boat", "lantern"], "kind": "stories"},
+    {"scene": ["c10-04-3-470", "c10-05-3-477", "c10-05-4-478", "c10-04-3-470"], "answer": ["flower"], "extra": ["lantern", "ball"], "kind": "stories"},
+    {"scene": ["c10-05-4-478", "c10-04-4-471", "c10-04-4-471", "c10-05-5-479"], "answer": ["bus"], "extra": ["ball", "book"], "kind": "stories"},
+    {"scene": ["c10-04-5-472", "c10-05-5-479", "c10-05-0-474", "c10-04-5-472"], "answer": ["cake"], "extra": ["book", "kite"], "kind": "stories"}
+  ],
+  "c11-01": [
+    {"scene": ["c11-01-0-490"], "answer": ["c11-01-0-484"], "extra": ["c11-01-0-485", "c11-01-0-487"], "kind": "pick"},
+    {"scene": ["c11-01-1-491"], "answer": ["c11-01-0-485"], "extra": ["c11-01-0-486", "c11-01-0-488"], "kind": "pick"},
+    {"scene": ["c11-01-2-492"], "answer": ["c11-01-0-486"], "extra": ["c11-01-0-487", "c11-01-0-489"], "kind": "pick"},
+    {"scene": ["c11-01-3-493"], "answer": ["c11-01-0-487"], "extra": ["c11-01-0-488", "c11-01-0-484"], "kind": "pick"},
+    {"scene": ["c11-01-4-494"], "answer": ["c11-01-0-488"], "extra": ["c11-01-0-489", "c11-01-0-485"], "kind": "pick"},
+    {"scene": ["c11-01-5-495"], "answer": ["c11-01-0-489"], "extra": ["c11-01-0-484", "c11-01-0-486"], "kind": "pick"}
+  ],
+  "c11-02": [
+    {"scene": ["c11-02-0-503"], "answer": ["map"], "extra": ["c11-02-0-498", "c11-02-0-500"], "kind": "pick"},
+    {"scene": ["c11-02-1-504"], "answer": ["c11-02-0-498"], "extra": ["c11-02-0-499", "c11-02-0-501"], "kind": "pick"},
+    {"scene": ["c11-02-2-505"], "answer": ["c11-02-0-499"], "extra": ["c11-02-0-500", "c11-02-0-502"], "kind": "pick"},
+    {"scene": ["c11-02-3-506"], "answer": ["c11-02-0-500"], "extra": ["c11-02-0-501", "map"], "kind": "pick"},
+    {"scene": ["c11-02-4-507"], "answer": ["c11-02-0-501"], "extra": ["c11-02-0-502", "c11-02-0-498"], "kind": "pick"},
+    {"scene": ["c11-02-5-508"], "answer": ["c11-02-0-502"], "extra": ["map", "c11-02-0-499"], "kind": "pick"}
+  ],
+  "c11-03": [
+    {"scene": ["c11-03-0-511", "c11-03-0-512", "c11-03-0-513"], "answer": ["c11-03-0-514"], "extra": ["baker"], "kind": "bio"},
+    {"scene": ["c11-03-0-511", "c11-03-1-515", "c10-02-0-447"], "answer": ["cambodia"], "extra": ["japan"], "kind": "bio"},
+    {"scene": ["c11-03-0-511", "c11-03-2-516", "c11-03-2-517"], "answer": ["c11-03-2-518"], "extra": ["c10-02-0-446"], "kind": "bio"},
+    {"scene": ["c11-03-0-511", "c11-03-3-519", "c11-03-2-517"], "answer": ["c11-03-3-520"], "extra": ["c10-02-0-446"], "kind": "bio"},
+    {"scene": ["c11-03-0-511", "c11-03-4-521", "c11-03-4-522"], "answer": ["c11-03-4-523"], "extra": ["c11-03-4-524"], "kind": "bio"},
+    {"scene": ["c11-03-0-511", "c11-03-5-525", "c11-03-5-526"], "answer": ["city"], "extra": ["farm"], "kind": "bio"}
+  ],
+  "c11-04": [
+    {"scene": ["c11-04-0-527", "c11-04-0-528", "c11-04-0-529"], "answer": ["c11-04-0-530"], "extra": ["c11-04-0-531"], "kind": "bio"},
+    {"scene": ["c11-04-0-527", "c11-04-1-532", "c11-03-2-517"], "answer": ["c11-04-1-533"], "extra": ["c11-04-1-534"], "kind": "bio"},
+    {"scene": ["c11-04-0-527", "c11-04-2-535", "c11-04-2-536"], "answer": ["c11-04-2-537"], "extra": ["c11-04-2-538"], "kind": "bio"},
+    {"scene": ["c11-04-0-527", "c11-04-3-539", "c11-04-3-540"], "answer": ["c11-04-0-530"], "extra": ["c11-04-3-541"], "kind": "bio"},
+    {"scene": ["c11-04-0-527", "c11-04-4-542", "c11-04-4-543"], "answer": ["moon"], "extra": ["sun"], "kind": "bio"},
+    {"scene": ["c11-04-0-527", "c11-04-5-544", "c11-04-5-545"], "answer": ["c11-04-5-546"], "extra": ["c11-04-5-547"], "kind": "bio"}
+  ],
+  "c11-05": [
+    {"scene": ["c11-05-0-550"], "answer": ["fact"], "extra": ["opinion"], "kind": "pick"},
+    {"scene": ["c11-05-1-551"], "answer": ["opinion"], "extra": ["fact"], "kind": "pick"},
+    {"scene": ["c11-05-2-552"], "answer": ["fact"], "extra": ["opinion"], "kind": "pick"},
+    {"scene": ["c11-05-3-553"], "answer": ["opinion"], "extra": ["fact"], "kind": "pick"},
+    {"scene": ["c11-05-4-554"], "answer": ["fact"], "extra": ["opinion"], "kind": "pick"},
+    {"scene": ["c11-05-5-555"], "answer": ["opinion"], "extra": ["fact"], "kind": "pick"}
+  ],
+  "c11-06": [
+    {"scene": ["drum", "c10-04-0-467", "c10-04-2-469"], "answer": ["one"], "extra": ["other", "both", "unknown"], "kind": "source"},
+    {"scene": ["mango", "c10-04-2-469", "c10-04-1-468"], "answer": ["other"], "extra": ["one", "both", "unknown"], "kind": "source"},
+    {"scene": ["farm", "c10-04-2-469", "c10-04-2-469"], "answer": ["both"], "extra": ["one", "other", "unknown"], "kind": "source"},
+    {"scene": ["flower", "c10-04-4-471", "c10-04-5-472"], "answer": ["unknown"], "extra": ["one", "other", "both"], "kind": "source"},
+    {"scene": ["bus", "c10-04-4-471", "c10-04-0-467"], "answer": ["one"], "extra": ["other", "both", "unknown"], "kind": "source"},
+    {"scene": ["cake", "c10-04-0-467", "c10-04-5-472"], "answer": ["other"], "extra": ["one", "both", "unknown"], "kind": "source"},
+    {"scene": ["drum", "c10-04-0-467", "c10-04-0-467"], "answer": ["both"], "extra": ["one", "other", "unknown"], "kind": "source"},
+    {"scene": ["mango", "c10-04-2-469", "c10-04-3-470"], "answer": ["unknown"], "extra": ["one", "other", "both"], "kind": "source"}
+  ]
+}
