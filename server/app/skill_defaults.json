@@ -35799,10 +35799,10 @@
             "targetObjective": "See how roots get water for a plant.",
             "stepByStep": [
               "Look and listen.",
-              "Roots drink the water. Do they touch it?",
+              "Roots drink the water. Do they reach it?",
               "Check your work."
             ],
-            "kidTip": "Roots drink the water. Do they touch it?",
+            "kidTip": "Roots drink the water. Do they reach it?",
             "audioPrompt": "The water is deep in the ground. Which plant can drink?"
           }
         },
@@ -37193,10 +37193,10 @@
             "targetObjective": "Read a weather chart.",
             "stepByStep": [
               "Look and listen.",
-              "Touch each day once. Count only the picture you need.",
+              "Look at each day once. Count only the picture you need.",
               "Check your work."
             ],
-            "kidTip": "Touch each day once. Count only the picture you need.",
+            "kidTip": "Look at each day once. Count only the picture you need.",
             "audioPrompt": "How many sunny days are on the chart?"
           }
         },
