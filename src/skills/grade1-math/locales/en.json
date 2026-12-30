@@ -998,5 +998,9 @@
       "a": "What shape they were",
       "b": "Who made them"
     }
+  },
+  "about": {
+    "tagline": "Count, add, measure and solve.",
+    "description": "The Grade 1 math year: count to 120, tens and ones, add and subtract, stories, measuring, time, money, shapes, patterns and graphs. In English and Khmer."
   }
 }

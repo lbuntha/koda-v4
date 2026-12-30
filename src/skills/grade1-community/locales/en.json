@@ -109,87 +109,87 @@
     },
     "u385": {
       "title": "Garden Maps",
-      "description": "Practice: Garden Maps"
+      "description": "A mix from every lesson in the unit."
     },
     "u386": {
       "title": "Land and Water",
-      "description": "Match landforms to views · Trace a river · Compare bodies of water · Sort natural and built features · Identify a crossing · Choose a route"
+      "description": "Places From Above · Down the River · River, Lake or Sea? · Nature or Built? · Find the Bridge · Cross the River"
     },
     "u387": {
       "title": "Land and Water",
-      "description": "Practice: Land and Water"
+      "description": "A mix from every lesson in the unit."
     },
     "u388": {
       "title": "Communities and Work",
-      "description": "Identify a shared place · Compare village and city scenes · Recognize a community need · Match a worker to a task · Select tools · Connect two jobs"
+      "description": "Places We Share · Village or City? · What Do We All Need? · Whose Job Is It? · Tools for the Job · Who Works First?"
     },
     "u389": {
       "title": "Communities and Work",
-      "description": "Practice: Communities and Work"
+      "description": "A mix from every lesson in the unit."
     },
     "u390": {
       "title": "Rules and Public Services",
-      "description": "Explain a rule · Distinguish rules and laws · Locate responsibility · Find a public service · Protect shared property · Follow a class decision"
+      "description": "Why We Have Rules · Rule or Law? · Who Takes Care of It? · Who Can Fix It? · Care for Shared Things · What Did the Class Choose?"
     },
     "u391": {
       "title": "Rules and Public Services",
-      "description": "Practice: Rules and Public Services"
+      "description": "A mix from every lesson in the unit."
     },
     "u392": {
       "title": "Working Together",
-      "description": "Take turns · Hear two views · Identify a shared goal · Apply a fair rule · Tally a vote · Resolve a tie by an agreed rule"
+      "description": "Who Goes Next? · Listen to Both Friends · What Do We Both Want? · One Turn Each · Count the Votes · It Is a Tie!"
     },
     "u393": {
       "title": "Working Together",
-      "description": "Practice: Working Together"
+      "description": "A mix from every lesson in the unit."
     },
     "u394": {
       "title": "From Resource to Market",
-      "description": "Identify a resource · Order production steps · Separate goods and services · Compare producer and buyer roles · Explain trade · Explain why money helps"
+      "description": "What Is It Made From? · How It Is Made · Things We Buy · Maker and Buyer · Let’s Swap · Why We Use Money"
     },
     "u395": {
       "title": "From Resource to Market",
-      "description": "Practice: From Resource to Market"
+      "description": "A mix from every lesson in the unit."
     },
     "u396": {
       "title": "Choices and Saving",
-      "description": "Identify a need in context · Notice scarcity · Choose what to give up · Match payment to price · Save over time · Meet a budget"
+      "description": "What Do I Need? · Not Enough! · Only One · Pay the Price · Save in the Jar · Can I Buy Both?"
     },
     "u397": {
       "title": "Choices and Saving",
-      "description": "Practice: Choices and Saving"
+      "description": "A mix from every lesson in the unit."
     },
     "u398": {
       "title": "Time and Timelines",
-      "description": "Order weekdays · Order months · Locate dates · Use before and after · Construct a timeline · Identify a missing event"
+      "description": "What Day Is Next? · What Month Is Next? · Find the Date · Before or After? · Make a Timeline · What Is Missing?"
     },
     "u399": {
       "title": "Time and Timelines",
-      "description": "Practice: Time and Timelines"
+      "description": "A mix from every lesson in the unit."
     },
     "u400": {
       "title": "Then and Now",
-      "description": "Read a dated photograph · Compare travel · Compare communication · Compare home and school · Compare work and play · Find continuity"
+      "description": "An Old Photo · Travel Then and Now · Messages Then and Now · Home and School Then and Now · Work and Play Then and Now · What Stayed the Same?"
     },
     "u401": {
       "title": "Then and Now",
-      "description": "Practice: Then and Now"
+      "description": "A mix from every lesson in the unit."
     },
     "u402": {
       "title": "Symbols and Celebrations",
-      "description": "Interpret a symbol · Locate a Cambodian landmark · Compare national symbols · Hear a Khmer New Year account · Hear another family’s account · Compare the accounts"
+      "description": "What Does the Sign Mean? · Find Angkor Wat · Look at the Flags · Our Khmer New Year · A Family Celebration · Two Family Stories"
     },
     "u403": {
       "title": "Symbols and Celebrations",
-      "description": "Practice: Symbols and Celebrations"
+      "description": "A mix from every lesson in the unit."
     },
     "u404": {
       "title": "People and Evidence",
-      "description": "Ask a focused question · Choose a source · Study a Cambodian contributor · Study a contributor elsewhere · Separate fact and opinion · Check two sources"
+      "description": "Ask a Good Question · Where Can We Find Out? · Meet Vann Molyvann · Meet Katherine Johnson · Fact or Opinion? · Check Both Reports"
     },
     "u405": {
       "title": "People and Evidence",
-      "description": "Practice: People and Evidence"
+      "description": "A mix from every lesson in the unit."
     }
   },
   "explore": {
@@ -773,5 +773,9 @@
     "pay5": "5 tokens",
     "pay6": "6 tokens",
     "pay7": "7 tokens"
+  },
+  "about": {
+    "tagline": "Maps, people and time.",
+    "description": "Read maps, meet workers, follow goods to market, save riel and find out how people lived before. Eleven units for ages six and seven."
   }
 }

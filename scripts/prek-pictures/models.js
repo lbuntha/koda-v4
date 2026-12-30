@@ -9,6 +9,7 @@
 import { science } from "./science.js";
 import { english } from "./english.js";
 import { community } from "./community.js";
+import { explorers } from "./explorers.js";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { letterModel, wordModels } from "./words.js";
@@ -412,7 +413,10 @@ const stories = {
   chick: () => { const g = group(ball(0.8, soft("#ffb52e"), [0, -0.75, 0], [1.05, 0.9, 1]), chick([0, 0.2, 0.15]), [-1, 1].map((s) => ball(0.34, soft("#f79a1c"), [s * 0.78, -0.7, 0.1], [0.4, 0.8, 0.9], [0, 0, s * 0.35])), [-1, 1].map((s) => ball(0.2, "#ff7a1f", [s * 0.3, -1.45, 0.3], [1, 0.35, 1.4]))); g.rotation.set(0.1, -0.15, 0); return g; },
 };
 
+/** `render.mjs` with names: only `explorers.js` pictures named there are drawn, so one new picture takes seconds. */
+let drawing = !window.ONLY;
 function shot(object, width, height, frame, sky) {
+  if (!drawing) return "";
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setSize(width * 2, height * 2);
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -706,6 +710,11 @@ for (const [name, make] of Object.entries(english({ ...brushes, letterModel, cas
     ? shot(make(), 800, 400, new THREE.Box3(new THREE.Vector3(-4, -2, 0), new THREE.Vector3(4, 2, 1)),
       [[0, "#c9c3ff"], [0.71, "#f1efff"], [0.72, "#b9e8f5"], [1, "#8fd3ec"]])
     : shot(make(), 224, 224);
+}
+
+for (const [name, make] of Object.entries(explorers({ ...brushes, pet, soft }))) {
+  drawing = !window.ONLY || window.ONLY.includes(name);
+  if (drawing) pictures[name] = shot(make(), 224, 224);
 }
 
 const holder = document.createElement("pre");

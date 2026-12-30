@@ -2,8 +2,11 @@ import { useMemo, useState, useRef, useEffect } from 'react';
 import { ArrowRight, Check, LifeBuoy, Undo2, Play, RotateCcw } from 'lucide-react';
 import type { ActivityProps, WorksheetSource } from '../types';
 import { EarlyRoundView, useEarlyRound } from '../kit/early';
-import { Board, slot } from './Board';
-import { deck, demo, matches, say, text, tip, answer, type Question, type Params, type Scene } from './questions';
+import { Board } from './Board';
+import { slot } from './slot';
+import { isPlain } from './explore';
+import { deck, demo, matches, say, text, tip, answer, cardsFor, isTopic, listed } from './questions';
+import type { Question, Params, Scene } from './questions';
 import './science.css';
 
 type Phase = 'guess' | 'running' | 'observe' | 'answer' | 'done';
@@ -28,14 +31,14 @@ function start(q: Question): Work {
 function example(s: Scene, done: boolean) {
   const parts = s.target.slice();
   if (!done) {
-    if (s.mode === 'path') parts.pop();
+    if (listed(s)) parts.pop();
     else parts[parts.length - 1] = -1;
   }
   return parts;
 }
 /** What Koda says now, as the names of its lines. */
 function line(q: Question, state: Work | null) {
-  if (q.id.endsWith('-0')) return ['demo.' + q.mode];
+  if (q.id.endsWith('-0')) return isTopic(q.mode) ? q.main.ask : ['demo.' + q.mode];
   if (!q.trial) return [...(q.fix ? ['fix'] : []), ...q.main.ask];
   const { phase, parts } = state?.question === q ? state : start(q);
   if (phase === 'guess') return ['guess', ...q.trial.ask];
@@ -47,9 +50,11 @@ function line(q: Question, state: Work | null) {
 function speech(q: Question, state: Work | null) {
   const keys = line(q, state);
   const asked = state?.question === q && ['answer', 'done'].includes(state.phase) ? q.main : (q.trial ?? q.main);
-  if (keys.includes(asked.ask[0])) keys.push(...asked.words);
-  if (keys.includes('result.force') || keys.includes('result.forceSame')) keys.push('mark');
-  return keys.map((key) => say(key));
+  const spoken = [...keys];
+  if (keys.includes(asked.ask[0])) spoken.push(...asked.words);
+  if (q.id.endsWith('-0') && isTopic(q.mode)) spoken.push(tip(q.mode));
+  if (keys.includes('result.force') || keys.includes('result.forceSame')) spoken.push('mark');
+  return spoken.map((key) => say(key));
 }
 
 export function Science({ params, level, koda, onComplete, lesson }: ActivityProps<Params>) {
@@ -90,7 +95,8 @@ export function Science({ params, level, koda, onComplete, lesson }: ActivityPro
   const investigating = !!q.trial && phase !== 'answer' && phase !== 'done';
   const s = investigating ? q.trial! : q.main;
   const watching = phase === 'running' || phase === 'observe';
-  const path = s.mode === 'path';
+  const path = listed(s);
+  const tray = s.sheet?.kind === 'tray';
   const canEdit = live && !watching && phase !== 'done';
   const ready = matchesShape(s, parts) && (s.mode !== 'poles' || turned.length === 2);
   const needFlags = s.mode === 'force' && flags.length < 2;
@@ -102,9 +108,13 @@ export function Science({ params, level, koda, onComplete, lesson }: ActivityPro
   const choose = (row: number, n: number) => {
     if (!canEdit) return;
     const next = parts.slice();
-    if (path) next.push(n);
+    if (tray && next.includes(n)) next.splice(next.indexOf(n), 1);
+    else if (path) next.push(n);
     else next[row] = n;
     step({ parts: next });
+    // A card with words only is read out, for a child who cannot read it yet.
+    const card = s.sheet && cardsFor(s, row)[n];
+    if (card && isPlain(card)) void early.say(say('word.' + card));
   };
   useEffect(() => {
     if (!state || state.phase !== 'running' || showDemo) return;
@@ -115,7 +125,7 @@ export function Science({ params, level, koda, onComplete, lesson }: ActivityPro
         update(next);
         void early.say(speech(next.question, next));
       },
-      state.question.mode === 'force' ? 1550 : 850,
+      state.question.mode === 'force' || isTopic(state.question.mode) ? 1550 : 850,
     );
     return () => clearTimeout(timer);
   }, [state, showDemo, early.say]);
@@ -189,12 +199,12 @@ export function Science({ params, level, koda, onComplete, lesson }: ActivityPro
               ? say('change')
               : phase === 'observe' && needFlags
                 ? say('mark')
-                : s.mode === 'path' && q.fix && canEdit
-                  ? say('useUndo')
+                : path && q.fix && canEdit
+                  ? say(tray ? 'takeOut' : s.mode === 'path' ? 'useUndo' : 'undoCards')
                   : '')}
         </div>
         <div className="gs-actions">
-          {path && (
+          {path && !tray && (
             <button
               type="button"
               disabled={!canEdit || !parts.length}
@@ -257,7 +267,17 @@ export const worksheet: WorksheetSource<Params> = {
     text:
       (q.mode === 'poles' ? text([...(q.fix ? ['fix'] : []), 'paper.poles']) : q.prompt) +
       ' ' +
-      say(q.mode === 'path' ? 'paper.route' : 'paper.circle'),
+      say(
+        q.mode === 'path'
+          ? 'paper.route'
+          : q.main.sheet?.kind === 'order'
+            ? 'paper.order'
+            : q.main.sheet?.kind === 'repeat'
+              ? 'paper.write'
+              : q.main.sheet?.kind === 'cell'
+                ? 'paper.mark'
+                : 'paper.circle',
+      ),
     answer:
       q.mode === 'path'
         ? q.main.target

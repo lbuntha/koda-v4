@@ -46,4 +46,10 @@ export const UNIT_PICTURES: Readonly<Record<string, string>> = {
   u344: "ladder-big", u346: "tower-big", u348: "seesaw", u350: "basket", u352: "apple-bitten", u354: "number-20", u356: "frog",
   u358: "lock", u360: "book", u362: "number-12", u364: "pencil-big", u366: "clock", u368: "note-1000", u370: "cone-orange",
   u372: "pizza", u374: "star", u376: "fish", u378: "key", u380: "letter-big-a", u382: "magnet",
+  // World Explorers
+  u384: "map", u386: "mountain", u388: "firefighter", u390: "bus", u392: "hand", u394: "stall",
+  u396: "note-1000", u398: "clock", u400: "phone", u402: "angkor", u404: "read",
+  // Science Explorers
+  u406: "sponge", u408: "ice", u410: "torch", u412: "drum", u414: "tree-flower", u416: "butterfly",
+  u418: "burrow", u420: "rock-purple-crystal", u422: "rain", u424: "moon", u426: "tower-big",
 };

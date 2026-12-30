@@ -1,9 +1,11 @@
 import { useLayoutEffect, useRef } from 'react';
 import { Flag, RotateCw } from 'lucide-react';
 import { Picture } from '../kit/early/Picture';
-import { arrow, distance, samples, animals, say, type Scene } from './questions';
+import { TopicBoard } from './TopicBoard';
+import { slot } from './slot';
+import { arrow, distance, samples, animals, say, type Motion, type Scene } from './questions';
 
-interface Props {
+export interface Props {
   scene: Scene;
   parts: number[];
   turned: number[];
@@ -13,7 +15,6 @@ interface Props {
   turn?: (i: number) => void;
   mark?: (i: number) => void;
 }
-export const slot = (row: number, value: number) => 'pick-' + row + '-' + value;
 const symbols = {
   push: ['←', '→'],
   iron: ['●', '←'],
@@ -36,7 +37,7 @@ function options(p: Props, row: number) {
           disabled={!choose}
           onClick={() => choose?.(row, i)}
         >
-          <b aria-hidden>{symbols[s.mode][i]}</b>
+          <b aria-hidden>{symbols[s.mode as Motion][i]}</b>
           <small>{say('choice.' + name)}</small>
         </button>
       ))}
@@ -224,6 +225,7 @@ function Path({ scene: s, parts, choose }: Props) {
   );
 }
 export function Board(p: Props) {
+  if (p.scene.sheet) return <TopicBoard {...p} sheet={p.scene.sheet} />;
   return (
     <div className="gs-scene" data-kind={p.scene.mode}>
       {p.scene.mode === 'path' ? (

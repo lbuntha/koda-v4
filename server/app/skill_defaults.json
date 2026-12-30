@@ -22505,11 +22505,12 @@
     "id": "grade1-community",
     "name": "World Explorers",
     "version": "0.1.0",
-    "description": "Explore maps, communities, choices, time and evidence in 66 lessons and 11 practices in English and Khmer.",
+    "description": "Read maps, meet workers, follow goods to market, save riel and find out how people lived before. Eleven units for ages six and seven.",
     "category": "core",
     "author": "Koda Learning Lab",
     "iconName": "Globe",
-    "tagline": "Read a map. Find your way.",
+    "tagline": "Maps, people and time.",
+    "previousTagline": "Read a map. Find your way.",
     "thumbnail": "/skills/grade1-community/thumbnail.webp",
     "grade": 1,
     "status": "draft",
@@ -22734,7 +22735,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "cyan",
         "pedagogyTip": "Look at each roof or outline from above. Try a new example with a different starting point.",
         "trajectoryLevel": "g1c-view-from-above",
         "ageBand": [
@@ -22779,7 +22780,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "cyan",
         "pedagogyTip": "Start at the picture. Stay in the same row. Try a new example with a different starting point.",
         "trajectoryLevel": "g1c-left-and-right",
         "ageBand": [
@@ -22824,7 +22825,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "cyan",
         "pedagogyTip": "Trace a straight line from one picture to the other. Try a new example with a different starting point.",
         "trajectoryLevel": "g1c-between-landmarks",
         "ageBand": [
@@ -22869,7 +22870,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "cyan",
         "pedagogyTip": "Find the picture in the key. Look for its shape on the map. Try a new example with a different starting point.",
         "trajectoryLevel": "g1c-read-the-key",
         "ageBand": [
@@ -22914,7 +22915,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "cyan",
         "pedagogyTip": "Face north on the map. East is to the right. Try a new example with a different starting point.",
         "trajectoryLevel": "g1c-follow-the-compass",
         "ageBand": [
@@ -22959,7 +22960,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "cyan",
         "pedagogyTip": "Follow the open squares. Move one step at a time. Try a new example with a different starting point.",
         "trajectoryLevel": "g1c-around-the-tree",
         "ageBand": [
@@ -23017,7 +23018,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "cyan",
         "pedagogyTip": "Check your map before you finish. Try a new example with a different starting point.",
         "trajectoryLevel": "g1c-around-the-tree",
         "ageBand": [
@@ -23061,7 +23062,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "purple",
         "pedagogyTip": "Compare the outlines and the peaks.",
         "trajectoryLevel": "g1c-c02-01",
         "ageBand": [
@@ -23107,7 +23108,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "purple",
         "pedagogyTip": "Stay on water. Move one square at a time.",
         "trajectoryLevel": "g1c-c02-02",
         "ageBand": [
@@ -23153,7 +23154,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "purple",
         "pedagogyTip": "Look for flowing water, land all around or open salt water.",
         "trajectoryLevel": "g1c-c02-03",
         "ageBand": [
@@ -23199,7 +23200,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "purple",
         "pedagogyTip": "Which could form without builders?",
         "trajectoryLevel": "g1c-c02-04",
         "ageBand": [
@@ -23245,7 +23246,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "purple",
         "pedagogyTip": "A bridge joins the two banks.",
         "trajectoryLevel": "g1c-c02-05",
         "ageBand": [
@@ -23291,7 +23292,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "purple",
         "pedagogyTip": "Walk on land and use the bridge.",
         "trajectoryLevel": "g1c-c02-06",
         "ageBand": [
@@ -23350,7 +23351,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "purple",
         "pedagogyTip": "Check each clue.",
         "trajectoryLevel": "g1c-c02-06",
         "ageBand": [
@@ -23727,7 +23728,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "pink",
         "pedagogyTip": "Think about what the rule protects.",
         "trajectoryLevel": "g1c-c04-01",
         "ageBand": [
@@ -23773,7 +23774,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "pink",
         "pedagogyTip": "A group sets its rules. A government makes laws.",
         "trajectoryLevel": "g1c-c04-02",
         "ageBand": [
@@ -23819,7 +23820,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "pink",
         "pedagogyTip": "Find the name beside the job.",
         "trajectoryLevel": "g1c-c04-03",
         "ageBand": [
@@ -23865,7 +23866,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "pink",
         "pedagogyTip": "Match the problem to the service.",
         "trajectoryLevel": "g1c-c04-04",
         "ageBand": [
@@ -23911,7 +23912,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "pink",
         "pedagogyTip": "Leave it ready for the next person.",
         "trajectoryLevel": "g1c-c04-05",
         "ageBand": [
@@ -23957,7 +23958,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "pink",
         "pedagogyTip": "Listen for both choices.",
         "trajectoryLevel": "g1c-c04-06",
         "ageBand": [
@@ -24016,7 +24017,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "pink",
         "pedagogyTip": "Check each clue.",
         "trajectoryLevel": "g1c-c04-06",
         "ageBand": [
@@ -24060,7 +24061,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "indigo",
         "pedagogyTip": "Start just after the player shown. Wrap around.",
         "trajectoryLevel": "g1c-c05-01",
         "ageBand": [
@@ -24106,7 +24107,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "indigo",
         "pedagogyTip": "Listen to each friend separately.",
         "trajectoryLevel": "g1c-c05-02",
         "ageBand": [
@@ -24152,7 +24153,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "indigo",
         "pedagogyTip": "Find the idea they share.",
         "trajectoryLevel": "g1c-c05-03",
         "ageBand": [
@@ -24198,7 +24199,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "indigo",
         "pedagogyTip": "Find who has not played yet.",
         "trajectoryLevel": "g1c-c05-04",
         "ageBand": [
@@ -24244,7 +24245,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "indigo",
         "pedagogyTip": "Count each matching vote once.",
         "trajectoryLevel": "g1c-c05-05",
         "ageBand": [
@@ -24290,7 +24291,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "indigo",
         "pedagogyTip": "Count both sides, then check whose turn breaks the tie.",
         "trajectoryLevel": "g1c-c05-06",
         "ageBand": [
@@ -24349,7 +24350,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "indigo",
         "pedagogyTip": "Check each clue.",
         "trajectoryLevel": "g1c-c05-06",
         "ageBand": [
@@ -24393,7 +24394,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "cyan",
         "pedagogyTip": "Picture what it is made of.",
         "trajectoryLevel": "g1c-c06-01",
         "ageBand": [
@@ -24439,7 +24440,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "cyan",
         "pedagogyTip": "Start with the resource. Finish with the thing we use.",
         "trajectoryLevel": "g1c-c06-02",
         "ageBand": [
@@ -24485,7 +24486,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "cyan",
         "pedagogyTip": "A thing you can hold is a good. Work done for you is a service.",
         "trajectoryLevel": "g1c-c06-03",
         "ageBand": [
@@ -24531,7 +24532,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "cyan",
         "pedagogyTip": "The buyer pays. The producer makes it.",
         "trajectoryLevel": "g1c-c06-04",
         "ageBand": [
@@ -24577,7 +24578,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "cyan",
         "pedagogyTip": "Each gives what the other wants.",
         "trajectoryLevel": "g1c-c06-05",
         "ageBand": [
@@ -24623,7 +24624,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "cyan",
         "pedagogyTip": "Look at the price. Then count the tokens.",
         "trajectoryLevel": "g1c-c06-06",
         "ageBand": [
@@ -24682,7 +24683,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "cyan",
         "pedagogyTip": "Check each clue.",
         "trajectoryLevel": "g1c-c06-06",
         "ageBand": [
@@ -24726,7 +24727,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "purple",
         "pedagogyTip": "Listen to the goal, not a favorite.",
         "trajectoryLevel": "g1c-c07-01",
         "ageBand": [
@@ -24772,7 +24773,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "purple",
         "pedagogyTip": "Count up from what we have to what we need.",
         "trajectoryLevel": "g1c-c07-02",
         "ageBand": [
@@ -24818,7 +24819,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "purple",
         "pedagogyTip": "Look for the option left behind.",
         "trajectoryLevel": "g1c-c07-03",
         "ageBand": [
@@ -24864,7 +24865,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "purple",
         "pedagogyTip": "Each token is worth one.",
         "trajectoryLevel": "g1c-c07-04",
         "ageBand": [
@@ -24910,7 +24911,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "purple",
         "pedagogyTip": "Add the two amounts saved.",
         "trajectoryLevel": "g1c-c07-05",
         "ageBand": [
@@ -24956,7 +24957,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "purple",
         "pedagogyTip": "Add the two prices. You may spend less.",
         "trajectoryLevel": "g1c-c07-06",
         "ageBand": [
@@ -25015,7 +25016,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "purple",
         "pedagogyTip": "Check each clue.",
         "trajectoryLevel": "g1c-c07-06",
         "ageBand": [
@@ -25392,7 +25393,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "pink",
         "pedagogyTip": "The caption gives the date. Look at what the image shows.",
         "trajectoryLevel": "g1c-c09-01",
         "ageBand": [
@@ -25438,7 +25439,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "pink",
         "pedagogyTip": "Compare the two dated scenes. Leave out what stayed.",
         "trajectoryLevel": "g1c-c09-02",
         "ageBand": [
@@ -25484,7 +25485,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "pink",
         "pedagogyTip": "Compare the two dated scenes. Leave out what stayed.",
         "trajectoryLevel": "g1c-c09-03",
         "ageBand": [
@@ -25530,7 +25531,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "pink",
         "pedagogyTip": "Compare the two dated scenes. Leave out what stayed.",
         "trajectoryLevel": "g1c-c09-04",
         "ageBand": [
@@ -25576,7 +25577,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "pink",
         "pedagogyTip": "Compare the two dated scenes. Leave out what stayed.",
         "trajectoryLevel": "g1c-c09-05",
         "ageBand": [
@@ -25622,7 +25623,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "pink",
         "pedagogyTip": "Look for a feature that stayed.",
         "trajectoryLevel": "g1c-c09-06",
         "ageBand": [
@@ -25681,7 +25682,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "pink",
         "pedagogyTip": "Check each clue.",
         "trajectoryLevel": "g1c-c09-06",
         "ageBand": [
@@ -25725,7 +25726,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "indigo",
         "pedagogyTip": "Match the picture to the activity it represents.",
         "trajectoryLevel": "g1c-c10-01",
         "ageBand": [
@@ -25771,7 +25772,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "indigo",
         "pedagogyTip": "Look from the country to the province and temple.",
         "trajectoryLevel": "g1c-c10-02",
         "ageBand": [
@@ -25817,7 +25818,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "indigo",
         "pedagogyTip": "Compare the center and the colors.",
         "trajectoryLevel": "g1c-c10-03",
         "ageBand": [
@@ -25863,7 +25864,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "indigo",
         "pedagogyTip": "Use only the words in this story.",
         "trajectoryLevel": "g1c-c10-04",
         "ageBand": [
@@ -25909,7 +25910,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "indigo",
         "pedagogyTip": "Use only the words in this story.",
         "trajectoryLevel": "g1c-c10-05",
         "ageBand": [
@@ -25955,7 +25956,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "indigo",
         "pedagogyTip": "Listen to each account. Keep what both say.",
         "trajectoryLevel": "g1c-c10-06",
         "ageBand": [
@@ -26014,7 +26015,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "indigo",
         "pedagogyTip": "Check each clue.",
         "trajectoryLevel": "g1c-c10-06",
         "ageBand": [
@@ -26058,7 +26059,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "cyan",
         "pedagogyTip": "Match who, where, when or how many to the missing detail.",
         "trajectoryLevel": "g1c-c11-01",
         "ageBand": [
@@ -26104,7 +26105,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "cyan",
         "pedagogyTip": "What does each source record?",
         "trajectoryLevel": "g1c-c11-02",
         "ageBand": [
@@ -26150,7 +26151,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "cyan",
         "pedagogyTip": "Listen for the person, the work and the place.",
         "trajectoryLevel": "g1c-c11-03",
         "ageBand": [
@@ -26196,7 +26197,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "cyan",
         "pedagogyTip": "Listen for the person, the work and the place.",
         "trajectoryLevel": "g1c-c11-04",
         "ageBand": [
@@ -26242,7 +26243,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "cyan",
         "pedagogyTip": "Can we check it, or is it a personal feeling?",
         "trajectoryLevel": "g1c-c11-05",
         "ageBand": [
@@ -26288,7 +26289,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "cyan",
         "pedagogyTip": "Check each report. Sometimes neither tells us.",
         "trajectoryLevel": "g1c-c11-06",
         "ageBand": [
@@ -26347,7 +26348,7 @@
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
-        "iconTone": "emerald",
+        "iconTone": "cyan",
         "pedagogyTip": "Check each clue.",
         "trajectoryLevel": "g1c-c11-06",
         "ageBand": [
@@ -33896,12 +33897,13 @@
   {
     "id": "grade1-science",
     "name": "Science Explorers",
-    "version": "0.2.0",
-    "description": "Investigate pushes, motion, time and magnets. Six lessons and one mixed practice, in English and Khmer.",
+    "version": "0.3.0",
+    "description": "Tip a balance, melt ice, move shadows, make rice jump and explore plants, animals, weather and the sky. Twelve units for ages six and seven.",
     "category": "core",
     "author": "Koda Learning Lab",
     "iconName": "FlaskConical",
-    "tagline": "Predict, test and explain.",
+    "tagline": "Guess, test and explain.",
+    "previousTagline": "Predict, test and explain.",
     "thumbnail": "/skills/grade1-science/thumbnail.webp",
     "grade": 1,
     "status": "draft",
@@ -33922,7 +33924,73 @@
       "g1s-travel-time",
       "g1s-stronger-push",
       "g1s-test-materials",
-      "g1s-turn-magnets"
+      "g1s-turn-magnets",
+      "g1s-both-clues",
+      "g1s-same-shape",
+      "g1s-rougher",
+      "g1s-which-is-heavier",
+      "g1s-soaks-more",
+      "g1s-build-it",
+      "g1s-is-it-solid",
+      "g1s-same-water",
+      "g1s-read-the-heat",
+      "g1s-which-melts-first",
+      "g1s-will-it-freeze",
+      "g1s-warm-it-cool-it",
+      "g1s-light-source",
+      "g1s-can-you-see",
+      "g1s-light-through",
+      "g1s-block-the-light",
+      "g1s-big-shadow",
+      "g1s-where-is-the-shadow",
+      "g1s-what-shakes",
+      "g1s-stop-the-sound",
+      "g1s-jumping-rice",
+      "g1s-copy-the-beat",
+      "g1s-send-a-message",
+      "g1s-pick-a-signal",
+      "g1s-is-it-alive",
+      "g1s-roots-find-water",
+      "g1s-plant-jobs",
+      "g1s-light-to-grow",
+      "g1s-from-seed-to-seed",
+      "g1s-little-plant-big-plant",
+      "g1s-useful-sense",
+      "g1s-body-jobs",
+      "g1s-who-is-my-parent",
+      "g1s-what-is-different",
+      "g1s-parents-help",
+      "g1s-growing-up",
+      "g1s-what-do-they-need",
+      "g1s-where-do-i-live",
+      "g1s-pond-or-desert",
+      "g1s-who-eats-what",
+      "g1s-who-made-this",
+      "g1s-lost-home",
+      "g1s-look-at-rocks",
+      "g1s-river-lake-sea",
+      "g1s-which-soil-drains",
+      "g1s-where-it-comes-from",
+      "g1s-make-less-waste",
+      "g1s-reuse-or-recycle",
+      "g1s-look-outside",
+      "g1s-what-falls",
+      "g1s-keep-a-chart",
+      "g1s-count-the-days",
+      "g1s-wetter-week",
+      "g1s-weather-news",
+      "g1s-day-or-night",
+      "g1s-moon-changes",
+      "g1s-sun-across-the-sky",
+      "g1s-find-the-sun",
+      "g1s-what-comes-next-in-the-sky",
+      "g1s-longer-day",
+      "g1s-goal-and-rule",
+      "g1s-join-the-track",
+      "g1s-ramp-height",
+      "g1s-better-shade",
+      "g1s-like-a-shell",
+      "g1s-change-one-thing"
     ],
     "requires": [],
     "features": [
@@ -34352,6 +34420,3592 @@
         "iconTone": "cyan",
         "pedagogyTip": "Ask your child to show you one test, and to guess before trying it.",
         "trajectoryLevel": "g1s-turn-magnets",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "both-clues",
+        "title": "Two Clues",
+        "concept": "Sort objects by two properties at once.",
+        "conceptKey": "g1s-both-clues",
+        "requires": [],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 8,
+          "question": {
+            "mode": "clues",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Materials at Work",
+            "shortDesc": "Sort objects by two properties at once.",
+            "targetObjective": "Sort objects by two properties at once.",
+            "stepByStep": [
+              "Look and listen.",
+              "Check the first clue. Then check the second.",
+              "Check your work."
+            ],
+            "kidTip": "Check the first clue. Then check the second.",
+            "audioPrompt": "Find two things that fit both clues."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Give two clues at home, like soft and round. Hunt for things that fit both.",
+        "trajectoryLevel": "g1s-both-clues",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "same-shape",
+        "title": "Same Shape, New Material",
+        "concept": "Tell what an object is made of, not only its shape.",
+        "conceptKey": "g1s-same-shape",
+        "requires": [
+          "g1s-both-clues"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 9,
+          "question": {
+            "mode": "made",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Materials at Work",
+            "shortDesc": "Tell what an object is made of, not only its shape.",
+            "targetObjective": "Tell what an object is made of, not only its shape.",
+            "stepByStep": [
+              "Look and listen.",
+              "Do not look at the shape. Look at the colour and the shine.",
+              "Check your work."
+            ],
+            "kidTip": "Do not look at the shape. Look at the colour and the shine.",
+            "audioPrompt": "Their shapes are the same. What is each one made of?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Find a metal spoon and a wooden spoon. Ask what is the same and what is different.",
+        "trajectoryLevel": "g1s-same-shape",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "rougher",
+        "title": "Rough or Smooth?",
+        "concept": "Compare how rough two surfaces are.",
+        "conceptKey": "g1s-rougher",
+        "requires": [
+          "g1s-same-shape"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 10,
+          "question": {
+            "mode": "rough",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Materials at Work",
+            "shortDesc": "Compare how rough two surfaces are.",
+            "targetObjective": "Compare how rough two surfaces are.",
+            "stepByStep": [
+              "Look and listen.",
+              "Look at the bumps under the glass. Big bumps feel rough.",
+              "Check your work."
+            ],
+            "kidTip": "Look at the bumps under the glass. Big bumps feel rough.",
+            "audioPrompt": "Look very closely. Which one is rougher?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Rub a towel, a spoon and tree bark. Put them in order from smooth to rough.",
+        "trajectoryLevel": "g1s-rougher",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "which-is-heavier",
+        "title": "Which Is Heavier?",
+        "concept": "Predict which object is heavier and test it on a balance.",
+        "conceptKey": "g1s-which-is-heavier",
+        "requires": [
+          "g1s-rougher"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 11,
+          "question": {
+            "mode": "balance",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Materials at Work",
+            "shortDesc": "Predict which object is heavier and test it on a balance.",
+            "targetObjective": "Predict which object is heavier and test it on a balance.",
+            "stepByStep": [
+              "Look and listen.",
+              "A big thing can be light. Think how it feels in your hand.",
+              "Check your work."
+            ],
+            "kidTip": "A big thing can be light. Think how it feels in your hand.",
+            "audioPrompt": "Which side is heavier?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Hold one thing in each hand. Guess which is heavier, then swap hands.",
+        "trajectoryLevel": "g1s-which-is-heavier",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "soaks-more",
+        "title": "Which Soaks Up More?",
+        "concept": "Test which material soaks up more water.",
+        "conceptKey": "g1s-soaks-more",
+        "requires": [
+          "g1s-which-is-heavier"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 12,
+          "question": {
+            "mode": "soak",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Materials at Work",
+            "shortDesc": "Test which material soaks up more water.",
+            "targetObjective": "Test which material soaks up more water.",
+            "stepByStep": [
+              "Look and listen.",
+              "Soft things with tiny holes hold water. Hard, shiny things do not.",
+              "Check your work."
+            ],
+            "kidTip": "Soft things with tiny holes hold water. Hard, shiny things do not.",
+            "audioPrompt": "Each one gets the same water. Which one will soak up more?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Spill a spoon of water twice. Wipe one with cloth and one with paper.",
+        "trajectoryLevel": "g1s-soaks-more",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "build-it",
+        "title": "Pick the Right Parts",
+        "concept": "Choose a material that does each job.",
+        "conceptKey": "g1s-build-it",
+        "requires": [
+          "g1s-soaks-more"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 13,
+          "question": {
+            "mode": "build",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Materials at Work",
+            "shortDesc": "Choose a material that does each job.",
+            "targetObjective": "Choose a material that does each job.",
+            "stepByStep": [
+              "Look and listen.",
+              "Read the job first. Which thing could do that?",
+              "Check your work."
+            ],
+            "kidTip": "Read the job first. Which thing could do that?",
+            "audioPrompt": "Let’s make a mop. Pick a part for each job."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Look at an umbrella. Ask what each part does and why it is made of that.",
+        "trajectoryLevel": "g1s-build-it",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "practice-materials",
+        "title": "Practice: Materials at Work",
+        "concept": "Use what you learned about materials at work.",
+        "conceptKey": "g1s-build-it",
+        "requires": [
+          "g1s-both-clues",
+          "g1s-same-shape",
+          "g1s-rougher",
+          "g1s-which-is-heavier",
+          "g1s-soaks-more",
+          "g1s-build-it"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 14,
+          "question": {
+            "practice": true,
+            "modes": [
+              "clues",
+              "made",
+              "rough",
+              "balance",
+              "soak",
+              "build"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Materials at Work",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Use what you learned about materials at work.",
+            "stepByStep": [
+              "Look and listen.",
+              "Check your prediction before you finish.",
+              "Check your work."
+            ],
+            "kidTip": "Check your prediction before you finish.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Ask your child to show you one test, and to guess before trying it.",
+        "trajectoryLevel": "g1s-build-it",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "is-it-solid",
+        "title": "Solid or Liquid?",
+        "concept": "Tell a solid from a liquid.",
+        "conceptKey": "g1s-is-it-solid",
+        "requires": [],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 15,
+          "question": {
+            "mode": "solid",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Matter and Change",
+            "shortDesc": "Tell a solid from a liquid.",
+            "targetObjective": "Tell a solid from a liquid.",
+            "stepByStep": [
+              "Look and listen.",
+              "A solid keeps its shape. A liquid takes the shape of the cup.",
+              "Check your work."
+            ],
+            "kidTip": "A solid keeps its shape. A liquid takes the shape of the cup.",
+            "audioPrompt": "Move each one to a new cup. Will it keep its shape?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Move a stone and some water between two cups. Watch which one changes shape.",
+        "trajectoryLevel": "g1s-is-it-solid",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "same-water",
+        "title": "Tall Glass, Wide Glass",
+        "concept": "See that the same water can look higher in a thin glass.",
+        "conceptKey": "g1s-same-water",
+        "requires": [
+          "g1s-is-it-solid"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 16,
+          "question": {
+            "mode": "pour",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Matter and Change",
+            "shortDesc": "See that the same water can look higher in a thin glass.",
+            "targetObjective": "See that the same water can look higher in a thin glass.",
+            "stepByStep": [
+              "Look and listen.",
+              "The water is the same. In a wide glass it spreads out.",
+              "Check your work."
+            ],
+            "kidTip": "The water is the same. In a wide glass it spreads out.",
+            "audioPrompt": "Each glass gets one full cup of water. In which glass will the water be higher?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Pour one cup of water into a tall glass, then a bowl. Ask if there is more water now.",
+        "trajectoryLevel": "g1s-same-water",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "read-the-heat",
+        "title": "Hotter or Colder?",
+        "concept": "Read and compare two thermometers.",
+        "conceptKey": "g1s-read-the-heat",
+        "requires": [
+          "g1s-same-water"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 17,
+          "question": {
+            "mode": "thermo",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Matter and Change",
+            "shortDesc": "Read and compare two thermometers.",
+            "targetObjective": "Read and compare two thermometers.",
+            "stepByStep": [
+              "Look and listen.",
+              "Find the end of each red line. Farther along means hotter.",
+              "Check your work."
+            ],
+            "kidTip": "Find the end of each red line. Farther along means hotter.",
+            "audioPrompt": "Read the red lines. Which place is hotter?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Look at today’s temperature together. Is it hotter or colder than yesterday?",
+        "trajectoryLevel": "g1s-read-the-heat",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "which-melts-first",
+        "title": "Which Ice Melts First?",
+        "concept": "Predict which ice cube melts faster.",
+        "conceptKey": "g1s-which-melts-first",
+        "requires": [
+          "g1s-read-the-heat"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 18,
+          "question": {
+            "mode": "melt",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Matter and Change",
+            "shortDesc": "Predict which ice cube melts faster.",
+            "targetObjective": "Predict which ice cube melts faster.",
+            "stepByStep": [
+              "Look and listen.",
+              "Heat melts ice. Which place is hotter?",
+              "Check your work."
+            ],
+            "kidTip": "Heat melts ice. Which place is hotter?",
+            "audioPrompt": "Both ice cubes are the same. Which one will melt first?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Put one ice cube in the sun and one in the shade. Guess first.",
+        "trajectoryLevel": "g1s-which-melts-first",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "will-it-freeze",
+        "title": "Will It Freeze?",
+        "concept": "Use temperature to predict if water will freeze.",
+        "conceptKey": "g1s-will-it-freeze",
+        "requires": [
+          "g1s-which-melts-first"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 19,
+          "question": {
+            "mode": "freeze",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Matter and Change",
+            "shortDesc": "Use temperature to predict if water will freeze.",
+            "targetObjective": "Use temperature to predict if water will freeze.",
+            "stepByStep": [
+              "Look and listen.",
+              "Water turns to ice when it is colder than zero. Look for the zero line.",
+              "Check your work."
+            ],
+            "kidTip": "Water turns to ice when it is colder than zero. Look for the zero line.",
+            "audioPrompt": "We leave the water here all night. Will it turn to ice?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Put a cup of water in the freezer. Look every hour and talk about what changed.",
+        "trajectoryLevel": "g1s-will-it-freeze",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "warm-it-cool-it",
+        "title": "Warm It, Cool It",
+        "concept": "Order a change that can go back again.",
+        "conceptKey": "g1s-warm-it-cool-it",
+        "requires": [
+          "g1s-will-it-freeze"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 20,
+          "question": {
+            "mode": "change",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Matter and Change",
+            "shortDesc": "Order a change that can go back again.",
+            "targetObjective": "Order a change that can go back again.",
+            "stepByStep": [
+              "Look and listen.",
+              "Heat makes it soft, then it flows. Cold makes it hard again.",
+              "Check your work."
+            ],
+            "kidTip": "Heat makes it soft, then it flows. Cold makes it hard again.",
+            "audioPrompt": "It gets warmer and warmer. Put the pictures in order."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Melt a little chocolate in a warm spoon. Let it cool and look again.",
+        "trajectoryLevel": "g1s-warm-it-cool-it",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "practice-matter",
+        "title": "Practice: Matter and Change",
+        "concept": "Use what you learned about matter and change.",
+        "conceptKey": "g1s-warm-it-cool-it",
+        "requires": [
+          "g1s-is-it-solid",
+          "g1s-same-water",
+          "g1s-read-the-heat",
+          "g1s-which-melts-first",
+          "g1s-will-it-freeze",
+          "g1s-warm-it-cool-it"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 21,
+          "question": {
+            "practice": true,
+            "modes": [
+              "solid",
+              "pour",
+              "thermo",
+              "melt",
+              "freeze",
+              "change"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Matter and Change",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Use what you learned about matter and change.",
+            "stepByStep": [
+              "Look and listen.",
+              "Check your prediction before you finish.",
+              "Check your work."
+            ],
+            "kidTip": "Check your prediction before you finish.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Ask your child to show you one test, and to guess before trying it.",
+        "trajectoryLevel": "g1s-warm-it-cool-it",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "light-source",
+        "title": "What Makes Light?",
+        "concept": "Find things that make their own light.",
+        "conceptKey": "g1s-light-source",
+        "requires": [],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 22,
+          "question": {
+            "mode": "source",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Light and Shadows",
+            "shortDesc": "Find things that make their own light.",
+            "targetObjective": "Find things that make their own light.",
+            "stepByStep": [
+              "Look and listen.",
+              "Would it still shine in a dark room, all alone? Some shiny things only send light back.",
+              "Check your work."
+            ],
+            "kidTip": "Would it still shine in a dark room, all alone? Some shiny things only send light back.",
+            "audioPrompt": "Find two things that make their own light."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "pink",
+        "pedagogyTip": "Look for things that shine at night. Ask which ones make light and which send it back.",
+        "trajectoryLevel": "g1s-light-source",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "can-you-see",
+        "title": "Can You See It?",
+        "concept": "Predict how well you can see with more or less light.",
+        "conceptKey": "g1s-can-you-see",
+        "requires": [
+          "g1s-light-source"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 23,
+          "question": {
+            "mode": "dark",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Light and Shadows",
+            "shortDesc": "Predict how well you can see with more or less light.",
+            "targetObjective": "Predict how well you can see with more or less light.",
+            "stepByStep": [
+              "Look and listen.",
+              "We need light to see. Look at each lamp.",
+              "Check your work."
+            ],
+            "kidTip": "We need light to see. Look at each lamp.",
+            "audioPrompt": "There is a toy in each box. How well will you see it?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "pink",
+        "pedagogyTip": "Look at a toy in a dark room. Open the curtain a little, then all the way.",
+        "trajectoryLevel": "g1s-can-you-see",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "light-through",
+        "title": "Does Light Get Through?",
+        "concept": "Test which materials let light through.",
+        "conceptKey": "g1s-light-through",
+        "requires": [
+          "g1s-can-you-see"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 24,
+          "question": {
+            "mode": "through",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Light and Shadows",
+            "shortDesc": "Test which materials let light through.",
+            "targetObjective": "Test which materials let light through.",
+            "stepByStep": [
+              "Look and listen.",
+              "Can you see your hand through it? Clearly, a little, or not at all?",
+              "Check your work."
+            ],
+            "kidTip": "Can you see your hand through it? Clearly, a little, or not at all?",
+            "audioPrompt": "Shine a light on each one. How much light will get through?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "pink",
+        "pedagogyTip": "Hold paper, a glass and a book in front of a lamp. Guess before each one.",
+        "trajectoryLevel": "g1s-light-through",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "block-the-light",
+        "title": "Block the Light",
+        "concept": "Stop a beam of light on its straight path.",
+        "conceptKey": "g1s-block-the-light",
+        "requires": [
+          "g1s-light-through"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 25,
+          "question": {
+            "mode": "beam",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Light and Shadows",
+            "shortDesc": "Stop a beam of light on its straight path.",
+            "targetObjective": "Stop a beam of light on its straight path.",
+            "stepByStep": [
+              "Look and listen.",
+              "Light goes straight. Follow a line from the lamp to the cat.",
+              "Check your work."
+            ],
+            "kidTip": "Light goes straight. Follow a line from the lamp to the cat.",
+            "audioPrompt": "The cat wants to sleep. Put the book where it stops the light."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "pink",
+        "pedagogyTip": "Shine a torch at the wall. Find all the places where your hand can block it.",
+        "trajectoryLevel": "g1s-block-the-light",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "big-shadow",
+        "title": "Bigger or Smaller Shadow?",
+        "concept": "Predict how a shadow changes when something moves.",
+        "conceptKey": "g1s-big-shadow",
+        "requires": [
+          "g1s-block-the-light"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 26,
+          "question": {
+            "mode": "shadowSize",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Light and Shadows",
+            "shortDesc": "Predict how a shadow changes when something moves.",
+            "targetObjective": "Predict how a shadow changes when something moves.",
+            "stepByStep": [
+              "Look and listen.",
+              "Closer to the lamp blocks more light. Farther away blocks less.",
+              "Check your work."
+            ],
+            "kidTip": "Closer to the lamp blocks more light. Farther away blocks less.",
+            "audioPrompt": "What will happen to the shadow?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "pink",
+        "pedagogyTip": "Make a hand shadow on the wall. Move your hand to the lamp and away again.",
+        "trajectoryLevel": "g1s-big-shadow",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "where-is-the-shadow",
+        "title": "Where Will the Shadow Go?",
+        "concept": "Predict the side and length of a shadow from the sun.",
+        "conceptKey": "g1s-where-is-the-shadow",
+        "requires": [
+          "g1s-big-shadow"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 27,
+          "question": {
+            "mode": "shadowSide",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Light and Shadows",
+            "shortDesc": "Predict the side and length of a shadow from the sun.",
+            "targetObjective": "Predict the side and length of a shadow from the sun.",
+            "stepByStep": [
+              "Look and listen.",
+              "A shadow is on the side away from the sun. A low sun makes it long.",
+              "Check your work."
+            ],
+            "kidTip": "A shadow is on the side away from the sun. A low sun makes it long.",
+            "audioPrompt": "Look at the sun. Where will the shadow be, and how long?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "pink",
+        "pedagogyTip": "Stand in the sun in the morning and at noon. Compare your two shadows.",
+        "trajectoryLevel": "g1s-where-is-the-shadow",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "practice-light",
+        "title": "Practice: Light and Shadows",
+        "concept": "Use what you learned about light and shadows.",
+        "conceptKey": "g1s-where-is-the-shadow",
+        "requires": [
+          "g1s-light-source",
+          "g1s-can-you-see",
+          "g1s-light-through",
+          "g1s-block-the-light",
+          "g1s-big-shadow",
+          "g1s-where-is-the-shadow"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 28,
+          "question": {
+            "practice": true,
+            "modes": [
+              "source",
+              "dark",
+              "through",
+              "beam",
+              "shadowSize",
+              "shadowSide"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Light and Shadows",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Use what you learned about light and shadows.",
+            "stepByStep": [
+              "Look and listen.",
+              "Check your prediction before you finish.",
+              "Check your work."
+            ],
+            "kidTip": "Check your prediction before you finish.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "pink",
+        "pedagogyTip": "Ask your child to show you one test, and to guess before trying it.",
+        "trajectoryLevel": "g1s-where-is-the-shadow",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "what-shakes",
+        "title": "What Shakes?",
+        "concept": "Find the part that shakes to make a sound.",
+        "conceptKey": "g1s-what-shakes",
+        "requires": [],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 29,
+          "question": {
+            "mode": "shakes",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sound and Signals",
+            "shortDesc": "Find the part that shakes to make a sound.",
+            "targetObjective": "Find the part that shakes to make a sound.",
+            "stepByStep": [
+              "Look and listen.",
+              "Sound starts when something shakes fast. Which part do you hit or pull?",
+              "Check your work."
+            ],
+            "kidTip": "Sound starts when something shakes fast. Which part do you hit or pull?",
+            "audioPrompt": "Play each one. Which part shakes to make the sound?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "indigo",
+        "pedagogyTip": "Hum with your fingers on your throat. Feel it shake.",
+        "trajectoryLevel": "g1s-what-shakes",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "stop-the-sound",
+        "title": "Start It, Stop It",
+        "concept": "Predict when something makes a sound and when it stops.",
+        "conceptKey": "g1s-stop-the-sound",
+        "requires": [
+          "g1s-what-shakes"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 30,
+          "question": {
+            "mode": "ring",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sound and Signals",
+            "shortDesc": "Predict when something makes a sound and when it stops.",
+            "targetObjective": "Predict when something makes a sound and when it stops.",
+            "stepByStep": [
+              "Look and listen.",
+              "If it still shakes, you still hear it. A hand can stop the shaking.",
+              "Check your work."
+            ],
+            "kidTip": "If it still shakes, you still hear it. A hand can stop the shaking.",
+            "audioPrompt": "Will you hear a sound at the end?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "indigo",
+        "pedagogyTip": "Tap a glass with a spoon. Tap again and hold the glass. What changed?",
+        "trajectoryLevel": "g1s-stop-the-sound",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "jumping-rice",
+        "title": "Jumping Rice",
+        "concept": "See that a louder sound moves things more.",
+        "conceptKey": "g1s-jumping-rice",
+        "requires": [
+          "g1s-stop-the-sound"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 31,
+          "question": {
+            "mode": "rice",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sound and Signals",
+            "shortDesc": "See that a louder sound moves things more.",
+            "targetObjective": "See that a louder sound moves things more.",
+            "stepByStep": [
+              "Look and listen.",
+              "Compare the two hits. A bigger hit shakes the drum more.",
+              "Check your work."
+            ],
+            "kidTip": "Compare the two hits. A bigger hit shakes the drum more.",
+            "audioPrompt": "There is rice on each drum. On which drum will the rice jump higher?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "indigo",
+        "pedagogyTip": "Put rice on a pot lid. Bang a pan near it and watch.",
+        "trajectoryLevel": "g1s-jumping-rice",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "copy-the-beat",
+        "title": "Copy the Beat",
+        "concept": "Copy a pattern of short and long signals.",
+        "conceptKey": "g1s-copy-the-beat",
+        "requires": [
+          "g1s-jumping-rice"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 32,
+          "question": {
+            "mode": "copy",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sound and Signals",
+            "shortDesc": "Copy a pattern of short and long signals.",
+            "targetObjective": "Copy a pattern of short and long signals.",
+            "stepByStep": [
+              "Look and listen.",
+              "Go one flash at a time, from left to right.",
+              "Check your work."
+            ],
+            "kidTip": "Go one flash at a time, from left to right.",
+            "audioPrompt": "Watch the light. Copy the short and long flashes."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "indigo",
+        "pedagogyTip": "Clap a short and long pattern. Let your child clap it back, then swap.",
+        "trajectoryLevel": "g1s-copy-the-beat",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "send-a-message",
+        "title": "Send a Message",
+        "concept": "Use a code to send a message with light.",
+        "conceptKey": "g1s-send-a-message",
+        "requires": [
+          "g1s-copy-the-beat"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 33,
+          "question": {
+            "mode": "send",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sound and Signals",
+            "shortDesc": "Use a code to send a message with light.",
+            "targetObjective": "Use a code to send a message with light.",
+            "stepByStep": [
+              "Look and listen.",
+              "Find the same picture in the code. Then copy its flashes.",
+              "Check your work."
+            ],
+            "kidTip": "Find the same picture in the code. Then copy its flashes.",
+            "audioPrompt": "Find the message in the code. Then send it with light."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "indigo",
+        "pedagogyTip": "Agree on a code: one knock means yes, two knocks mean no. Talk without words.",
+        "trajectoryLevel": "g1s-send-a-message",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "pick-a-signal",
+        "title": "Light or Sound?",
+        "concept": "Choose a signal that can reach a friend.",
+        "conceptKey": "g1s-pick-a-signal",
+        "requires": [
+          "g1s-send-a-message"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 34,
+          "question": {
+            "mode": "signal",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sound and Signals",
+            "shortDesc": "Choose a signal that can reach a friend.",
+            "targetObjective": "Choose a signal that can reach a friend.",
+            "stepByStep": [
+              "Look and listen.",
+              "Can your friend see you? Can your friend hear you?",
+              "Check your work."
+            ],
+            "kidTip": "Can your friend see you? Can your friend hear you?",
+            "audioPrompt": "Your friend must get your signal. Which one will work?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "indigo",
+        "pedagogyTip": "Stand behind a door. Try a torch, then a knock. Which one gets through?",
+        "trajectoryLevel": "g1s-pick-a-signal",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "practice-sound",
+        "title": "Practice: Sound and Signals",
+        "concept": "Use what you learned about sound and signals.",
+        "conceptKey": "g1s-pick-a-signal",
+        "requires": [
+          "g1s-what-shakes",
+          "g1s-stop-the-sound",
+          "g1s-jumping-rice",
+          "g1s-copy-the-beat",
+          "g1s-send-a-message",
+          "g1s-pick-a-signal"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 35,
+          "question": {
+            "practice": true,
+            "modes": [
+              "shakes",
+              "ring",
+              "rice",
+              "copy",
+              "send",
+              "signal"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sound and Signals",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Use what you learned about sound and signals.",
+            "stepByStep": [
+              "Look and listen.",
+              "Check your prediction before you finish.",
+              "Check your work."
+            ],
+            "kidTip": "Check your prediction before you finish.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "indigo",
+        "pedagogyTip": "Ask your child to show you one test, and to guess before trying it.",
+        "trajectoryLevel": "g1s-pick-a-signal",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "is-it-alive",
+        "title": "Is It Alive?",
+        "concept": "Use clues to decide if something is alive.",
+        "conceptKey": "g1s-is-it-alive",
+        "requires": [],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 36,
+          "question": {
+            "mode": "alive",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "How Plants Live",
+            "shortDesc": "Use clues to decide if something is alive.",
+            "targetObjective": "Use clues to decide if something is alive.",
+            "stepByStep": [
+              "Look and listen.",
+              "Living things grow, need food or water, and have young.",
+              "Check your work."
+            ],
+            "kidTip": "Living things grow, need food or water, and have young.",
+            "audioPrompt": "Does this clue show that it is alive?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look at a tree and a stone each week. Which one changes by itself?",
+        "trajectoryLevel": "g1s-is-it-alive",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "roots-find-water",
+        "title": "Roots Reach for Water",
+        "concept": "See how roots get water for a plant.",
+        "conceptKey": "g1s-roots-find-water",
+        "requires": [
+          "g1s-is-it-alive"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 37,
+          "question": {
+            "mode": "roots",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "How Plants Live",
+            "shortDesc": "See how roots get water for a plant.",
+            "targetObjective": "See how roots get water for a plant.",
+            "stepByStep": [
+              "Look and listen.",
+              "Roots drink the water. Do they touch it?",
+              "Check your work."
+            ],
+            "kidTip": "Roots drink the water. Do they touch it?",
+            "audioPrompt": "The water is deep in the ground. Which plant can drink?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Pull up a weed gently and look at its roots. Why are they so long?",
+        "trajectoryLevel": "g1s-roots-find-water",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "plant-jobs",
+        "title": "Every Part Has a Job",
+        "concept": "Match plant parts to their jobs.",
+        "conceptKey": "g1s-plant-jobs",
+        "requires": [
+          "g1s-roots-find-water"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 38,
+          "question": {
+            "mode": "jobs",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "How Plants Live",
+            "shortDesc": "Match plant parts to their jobs.",
+            "targetObjective": "Match plant parts to their jobs.",
+            "stepByStep": [
+              "Look and listen.",
+              "Where is the job done: under the ground, in the middle, or up in the sun?",
+              "Check your work."
+            ],
+            "kidTip": "Where is the job done: under the ground, in the middle, or up in the sun?",
+            "audioPrompt": "Which part does each job?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Eat a carrot, some leaves and a mango. Ask which part of the plant each one is.",
+        "trajectoryLevel": "g1s-plant-jobs",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "light-to-grow",
+        "title": "Plants Need Light",
+        "concept": "Test how light changes the way a plant grows.",
+        "conceptKey": "g1s-light-to-grow",
+        "requires": [
+          "g1s-plant-jobs"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 39,
+          "question": {
+            "mode": "grow",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "How Plants Live",
+            "shortDesc": "Test how light changes the way a plant grows.",
+            "targetObjective": "Test how light changes the way a plant grows.",
+            "stepByStep": [
+              "Look and listen.",
+              "Leaves use sunlight to make food. Count the suns.",
+              "Check your work."
+            ],
+            "kidTip": "Leaves use sunlight to make food. Count the suns.",
+            "audioPrompt": "Both get the same water. Which plant will grow better?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Put one small plant by the window and one in a dark corner. Water both. Look after a week.",
+        "trajectoryLevel": "g1s-light-to-grow",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "from-seed-to-seed",
+        "title": "What Comes Next?",
+        "concept": "Order the life cycle of a flowering plant.",
+        "conceptKey": "g1s-from-seed-to-seed",
+        "requires": [
+          "g1s-light-to-grow"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 40,
+          "question": {
+            "mode": "cycle",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "How Plants Live",
+            "shortDesc": "Order the life cycle of a flowering plant.",
+            "targetObjective": "Order the life cycle of a flowering plant.",
+            "stepByStep": [
+              "Look and listen.",
+              "Flowers come before fruit. Seeds hide inside the fruit, and it starts again.",
+              "Check your work."
+            ],
+            "kidTip": "Flowers come before fruit. Seeds hide inside the fruit, and it starts again.",
+            "audioPrompt": "What happens next? Put three pictures in order."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Save a mango seed. Plant it and draw it each week.",
+        "trajectoryLevel": "g1s-from-seed-to-seed",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "little-plant-big-plant",
+        "title": "Little Plant, Big Plant",
+        "concept": "Match a young plant to its grown plant.",
+        "conceptKey": "g1s-little-plant-big-plant",
+        "requires": [
+          "g1s-from-seed-to-seed"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 41,
+          "question": {
+            "mode": "adult",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "How Plants Live",
+            "shortDesc": "Match a young plant to its grown plant.",
+            "targetObjective": "Match a young plant to its grown plant.",
+            "stepByStep": [
+              "Look and listen.",
+              "Look at the shape of the leaves. Young plants look like their parents.",
+              "Check your work."
+            ],
+            "kidTip": "Look at the shape of the leaves. Young plants look like their parents.",
+            "audioPrompt": "What will each young plant grow into?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Find a small plant growing under a big one. Compare their leaves.",
+        "trajectoryLevel": "g1s-little-plant-big-plant",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "practice-plants",
+        "title": "Practice: How Plants Live",
+        "concept": "Use what you learned about how plants live.",
+        "conceptKey": "g1s-little-plant-big-plant",
+        "requires": [
+          "g1s-is-it-alive",
+          "g1s-roots-find-water",
+          "g1s-plant-jobs",
+          "g1s-light-to-grow",
+          "g1s-from-seed-to-seed",
+          "g1s-little-plant-big-plant"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 42,
+          "question": {
+            "practice": true,
+            "modes": [
+              "alive",
+              "roots",
+              "jobs",
+              "grow",
+              "cycle",
+              "adult"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "How Plants Live",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Use what you learned about how plants live.",
+            "stepByStep": [
+              "Look and listen.",
+              "Check your prediction before you finish.",
+              "Check your work."
+            ],
+            "kidTip": "Check your prediction before you finish.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Ask your child to show you one test, and to guess before trying it.",
+        "trajectoryLevel": "g1s-little-plant-big-plant",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "useful-sense",
+        "title": "Which Sense Helps?",
+        "concept": "Choose the sense that helps most.",
+        "conceptKey": "g1s-useful-sense",
+        "requires": [],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 43,
+          "question": {
+            "mode": "sense",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Animals and Survival",
+            "shortDesc": "Choose the sense that helps most.",
+            "targetObjective": "Choose the sense that helps most.",
+            "stepByStep": [
+              "Look and listen.",
+              "What can you not do here? Which sense still works?",
+              "Check your work."
+            ],
+            "kidTip": "What can you not do here? Which sense still works?",
+            "audioPrompt": "Which sense helps most here?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Close your eyes and guess a fruit by smell or touch.",
+        "trajectoryLevel": "g1s-useful-sense",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "body-jobs",
+        "title": "Built for the Job",
+        "concept": "Match animal body parts to what they do.",
+        "conceptKey": "g1s-body-jobs",
+        "requires": [
+          "g1s-useful-sense"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 44,
+          "question": {
+            "mode": "body",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Animals and Survival",
+            "shortDesc": "Match animal body parts to what they do.",
+            "targetObjective": "Match animal body parts to what they do.",
+            "stepByStep": [
+              "Look and listen.",
+              "Think of the animal doing it. Which part does it use?",
+              "Check your work."
+            ],
+            "kidTip": "Think of the animal doing it. Which part does it use?",
+            "audioPrompt": "Which body part is best for each job?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Watch a bird or a cat for two minutes. Ask which body part it uses most.",
+        "trajectoryLevel": "g1s-body-jobs",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "who-is-my-parent",
+        "title": "Who Is My Parent?",
+        "concept": "Match young animals to their parents.",
+        "conceptKey": "g1s-who-is-my-parent",
+        "requires": [
+          "g1s-body-jobs"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 45,
+          "question": {
+            "mode": "parent",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Animals and Survival",
+            "shortDesc": "Match young animals to their parents.",
+            "targetObjective": "Match young animals to their parents.",
+            "stepByStep": [
+              "Look and listen.",
+              "Look at the feet, ears and mouth. Some young change a lot as they grow.",
+              "Check your work."
+            ],
+            "kidTip": "Look at the feet, ears and mouth. Some young change a lot as they grow.",
+            "audioPrompt": "Find the parent of each young animal."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Look at family photos. What looks the same in you and your child?",
+        "trajectoryLevel": "g1s-who-is-my-parent",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "what-is-different",
+        "title": "Alike, Not the Same",
+        "concept": "Find how a young animal differs from its parent.",
+        "conceptKey": "g1s-what-is-different",
+        "requires": [
+          "g1s-who-is-my-parent"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 46,
+          "question": {
+            "mode": "family",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Animals and Survival",
+            "shortDesc": "Find how a young animal differs from its parent.",
+            "targetObjective": "Find how a young animal differs from its parent.",
+            "stepByStep": [
+              "Look and listen.",
+              "Check one thing at a time: the colour, the spots, then the ears.",
+              "Check your work."
+            ],
+            "kidTip": "Check one thing at a time: the colour, the spots, then the ears.",
+            "audioPrompt": "Look at the parent and its young. What is different?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Compare two people in your family. Find one thing alike and one thing different.",
+        "trajectoryLevel": "g1s-what-is-different",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "parents-help",
+        "title": "How Parents Help",
+        "concept": "Choose what a parent does to help its young.",
+        "conceptKey": "g1s-parents-help",
+        "requires": [
+          "g1s-what-is-different"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 47,
+          "question": {
+            "mode": "care",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Animals and Survival",
+            "shortDesc": "Choose what a parent does to help its young.",
+            "targetObjective": "Choose what a parent does to help its young.",
+            "stepByStep": [
+              "Look and listen.",
+              "What does the young animal need right now?",
+              "Check your work."
+            ],
+            "kidTip": "What does the young animal need right now?",
+            "audioPrompt": "What will the parent do to help?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Watch a hen with chicks, or a cat with kittens. What does the mother do?",
+        "trajectoryLevel": "g1s-parents-help",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "growing-up",
+        "title": "Growing Up",
+        "concept": "Order the life cycle of an animal.",
+        "conceptKey": "g1s-growing-up",
+        "requires": [
+          "g1s-parents-help"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 48,
+          "question": {
+            "mode": "acycle",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Animals and Survival",
+            "shortDesc": "Order the life cycle of an animal.",
+            "targetObjective": "Order the life cycle of an animal.",
+            "stepByStep": [
+              "Look and listen.",
+              "Which picture is youngest? When it is grown, it can have eggs.",
+              "Check your work."
+            ],
+            "kidTip": "Which picture is youngest? When it is grown, it can have eggs.",
+            "audioPrompt": "What happens next? Put three pictures in order."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Look for tadpoles or caterpillars after the rain. Draw how they change.",
+        "trajectoryLevel": "g1s-growing-up",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "practice-animals",
+        "title": "Practice: Animals and Survival",
+        "concept": "Use what you learned about animals and survival.",
+        "conceptKey": "g1s-growing-up",
+        "requires": [
+          "g1s-useful-sense",
+          "g1s-body-jobs",
+          "g1s-who-is-my-parent",
+          "g1s-what-is-different",
+          "g1s-parents-help",
+          "g1s-growing-up"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 49,
+          "question": {
+            "practice": true,
+            "modes": [
+              "sense",
+              "body",
+              "parent",
+              "family",
+              "care",
+              "acycle"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Animals and Survival",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Use what you learned about animals and survival.",
+            "stepByStep": [
+              "Look and listen.",
+              "Check your prediction before you finish.",
+              "Check your work."
+            ],
+            "kidTip": "Check your prediction before you finish.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Ask your child to show you one test, and to guess before trying it.",
+        "trajectoryLevel": "g1s-growing-up",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "what-do-they-need",
+        "title": "Who Needs It?",
+        "concept": "Compare what plants and animals need.",
+        "conceptKey": "g1s-what-do-they-need",
+        "requires": [],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 50,
+          "question": {
+            "mode": "needs",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Homes and Food",
+            "shortDesc": "Compare what plants and animals need.",
+            "targetObjective": "Compare what plants and animals need.",
+            "stepByStep": [
+              "Look and listen.",
+              "Can a plant eat? Can an animal make food from sunlight?",
+              "Check your work."
+            ],
+            "kidTip": "Can a plant eat? Can an animal make food from sunlight?",
+            "audioPrompt": "Who needs this: plants, animals, or both?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Care for a plant and a pet for a day. List what each one needed.",
+        "trajectoryLevel": "g1s-what-do-they-need",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "where-do-i-live",
+        "title": "Where Do I Live?",
+        "concept": "Match animals to the places where they live.",
+        "conceptKey": "g1s-where-do-i-live",
+        "requires": [
+          "g1s-what-do-they-need"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 51,
+          "question": {
+            "mode": "habitat",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Homes and Food",
+            "shortDesc": "Match animals to the places where they live.",
+            "targetObjective": "Match animals to the places where they live.",
+            "stepByStep": [
+              "Look and listen.",
+              "Think about its food and its body. Which place fits?",
+              "Check your work."
+            ],
+            "kidTip": "Think about its food and its body. Which place fits?",
+            "audioPrompt": "Where does each animal find what it needs?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Pick a small animal near home. Ask what it eats there and where it hides.",
+        "trajectoryLevel": "g1s-where-do-i-live",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "pond-or-desert",
+        "title": "Pond Plant, Desert Plant",
+        "concept": "Match a plant’s parts to a wet or dry place.",
+        "conceptKey": "g1s-pond-or-desert",
+        "requires": [
+          "g1s-where-do-i-live"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 52,
+          "question": {
+            "mode": "wetdryPlants",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Homes and Food",
+            "shortDesc": "Match a plant’s parts to a wet or dry place.",
+            "targetObjective": "Match a plant’s parts to a wet or dry place.",
+            "stepByStep": [
+              "Look and listen.",
+              "A desert is dry, so plants save water. A pond is full of water.",
+              "Check your work."
+            ],
+            "kidTip": "A desert is dry, so plants save water. A pond is full of water.",
+            "audioPrompt": "Is this plant part made for a pond or a desert?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Drop water on a lotus or banana leaf. Watch what the drops do.",
+        "trajectoryLevel": "g1s-pond-or-desert",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "who-eats-what",
+        "title": "Who Eats What?",
+        "concept": "Build a food chain from plant to animal.",
+        "conceptKey": "g1s-who-eats-what",
+        "requires": [
+          "g1s-pond-or-desert"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 53,
+          "question": {
+            "mode": "chain",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Homes and Food",
+            "shortDesc": "Build a food chain from plant to animal.",
+            "targetObjective": "Build a food chain from plant to animal.",
+            "stepByStep": [
+              "Look and listen.",
+              "Each arrow goes from the food to the animal that eats it.",
+              "Check your work."
+            ],
+            "kidTip": "Each arrow goes from the food to the animal that eats it.",
+            "audioPrompt": "Make a food chain. Start with what gets eaten first."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "At dinner, ask where each food came from and what that animal ate.",
+        "trajectoryLevel": "g1s-who-eats-what",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "who-made-this",
+        "title": "Who Did This?",
+        "concept": "Tell which animal changed a place.",
+        "conceptKey": "g1s-who-made-this",
+        "requires": [
+          "g1s-who-eats-what"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 54,
+          "question": {
+            "mode": "whodid",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Homes and Food",
+            "shortDesc": "Tell which animal changed a place.",
+            "targetObjective": "Tell which animal changed a place.",
+            "stepByStep": [
+              "Look and listen.",
+              "What did the animal need: food or a home?",
+              "Check your work."
+            ],
+            "kidTip": "What did the animal need: food or a home?",
+            "audioPrompt": "Something changed here. Which animal did it?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Look for holes in leaves, webs and nests. Guess who was there.",
+        "trajectoryLevel": "g1s-who-made-this",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "lost-home",
+        "title": "Who Needs Help?",
+        "concept": "Predict who is in trouble when a place changes.",
+        "conceptKey": "g1s-lost-home",
+        "requires": [
+          "g1s-who-made-this"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 55,
+          "question": {
+            "mode": "lose",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Homes and Food",
+            "shortDesc": "Predict who is in trouble when a place changes.",
+            "targetObjective": "Predict who is in trouble when a place changes.",
+            "stepByStep": [
+              "Look and listen.",
+              "Who lives there or eats there?",
+              "Check your work."
+            ],
+            "kidTip": "Who lives there or eats there?",
+            "audioPrompt": "The place changed. Who loses a home or food first?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Look at a tree near you. Name three living things that would miss it.",
+        "trajectoryLevel": "g1s-lost-home",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "practice-homes",
+        "title": "Practice: Homes and Food",
+        "concept": "Use what you learned about homes and food.",
+        "conceptKey": "g1s-lost-home",
+        "requires": [
+          "g1s-what-do-they-need",
+          "g1s-where-do-i-live",
+          "g1s-pond-or-desert",
+          "g1s-who-eats-what",
+          "g1s-who-made-this",
+          "g1s-lost-home"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 56,
+          "question": {
+            "practice": true,
+            "modes": [
+              "needs",
+              "habitat",
+              "wetdryPlants",
+              "chain",
+              "whodid",
+              "lose"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Homes and Food",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Use what you learned about homes and food.",
+            "stepByStep": [
+              "Look and listen.",
+              "Check your prediction before you finish.",
+              "Check your work."
+            ],
+            "kidTip": "Check your prediction before you finish.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "emerald",
+        "pedagogyTip": "Ask your child to show you one test, and to guess before trying it.",
+        "trajectoryLevel": "g1s-lost-home",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "look-at-rocks",
+        "title": "Rock Detective",
+        "concept": "Sort rocks by what you can see.",
+        "conceptKey": "g1s-look-at-rocks",
+        "requires": [],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 57,
+          "question": {
+            "mode": "rocks",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Earth and Resources",
+            "shortDesc": "Sort rocks by what you can see.",
+            "targetObjective": "Sort rocks by what you can see.",
+            "stepByStep": [
+              "Look and listen.",
+              "Colour can trick you. Look for the clue on both rocks.",
+              "Check your work."
+            ],
+            "kidTip": "Colour can trick you. Look for the clue on both rocks.",
+            "audioPrompt": "Find two rocks with stripes."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "pink",
+        "pedagogyTip": "Collect five stones. Sort them, then sort them another way.",
+        "trajectoryLevel": "g1s-look-at-rocks",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "river-lake-sea",
+        "title": "River, Lake or Sea?",
+        "concept": "Tell a river, a lake and the sea apart.",
+        "conceptKey": "g1s-river-lake-sea",
+        "requires": [
+          "g1s-look-at-rocks"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 58,
+          "question": {
+            "mode": "places",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Earth and Resources",
+            "shortDesc": "Tell a river, a lake and the sea apart.",
+            "targetObjective": "Tell a river, a lake and the sea apart.",
+            "stepByStep": [
+              "Look and listen.",
+              "Is the water moving along, sitting still, or salty and very big?",
+              "Check your work."
+            ],
+            "kidTip": "Is the water moving along, sitting still, or salty and very big?",
+            "audioPrompt": "Which water does each clue tell about?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "pink",
+        "pedagogyTip": "Find a river, a lake and the sea on a map of Cambodia.",
+        "trajectoryLevel": "g1s-river-lake-sea",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "which-soil-drains",
+        "title": "Water Through Soil",
+        "concept": "Test which soil lets water through faster.",
+        "conceptKey": "g1s-which-soil-drains",
+        "requires": [
+          "g1s-river-lake-sea"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 59,
+          "question": {
+            "mode": "drain",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Earth and Resources",
+            "shortDesc": "Test which soil lets water through faster.",
+            "targetObjective": "Test which soil lets water through faster.",
+            "stepByStep": [
+              "Look and listen.",
+              "Big pieces leave big gaps for water. Tiny pieces pack tight.",
+              "Check your work."
+            ],
+            "kidTip": "Big pieces leave big gaps for water. Tiny pieces pack tight.",
+            "audioPrompt": "Same soil, same water, same time. Which one will let more water through?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "pink",
+        "pedagogyTip": "Pour water on sand and on clay soil. Watch which puddle goes first.",
+        "trajectoryLevel": "g1s-which-soil-drains",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "where-it-comes-from",
+        "title": "Where Does It Come From?",
+        "concept": "Trace a thing back to nature.",
+        "conceptKey": "g1s-where-it-comes-from",
+        "requires": [
+          "g1s-which-soil-drains"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 60,
+          "question": {
+            "mode": "make",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Earth and Resources",
+            "shortDesc": "Trace a thing back to nature.",
+            "targetObjective": "Trace a thing back to nature.",
+            "stepByStep": [
+              "Look and listen.",
+              "What did it look like before people changed it?",
+              "Check your work."
+            ],
+            "kidTip": "What did it look like before people changed it?",
+            "audioPrompt": "How is it made? Start with nature."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "pink",
+        "pedagogyTip": "Pick one thing in the kitchen. Trace it back to a plant, an animal or the ground.",
+        "trajectoryLevel": "g1s-where-it-comes-from",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "make-less-waste",
+        "title": "Make Less Trash",
+        "concept": "Choose the way that wastes less.",
+        "conceptKey": "g1s-make-less-waste",
+        "requires": [
+          "g1s-where-it-comes-from"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 61,
+          "question": {
+            "mode": "less",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Earth and Resources",
+            "shortDesc": "Choose the way that wastes less.",
+            "targetObjective": "Choose the way that wastes less.",
+            "stepByStep": [
+              "Look and listen.",
+              "What gets used again? What gets thrown away or runs out?",
+              "Check your work."
+            ],
+            "kidTip": "What gets used again? What gets thrown away or runs out?",
+            "audioPrompt": "Which way wastes less?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "pink",
+        "pedagogyTip": "Pick one thing to waste less this week, like bags or water.",
+        "trajectoryLevel": "g1s-make-less-waste",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "reuse-or-recycle",
+        "title": "Reuse, Recycle or Compost?",
+        "concept": "Choose what to do with old things.",
+        "conceptKey": "g1s-reuse-or-recycle",
+        "requires": [
+          "g1s-make-less-waste"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 62,
+          "question": {
+            "mode": "bins",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Earth and Resources",
+            "shortDesc": "Choose what to do with old things.",
+            "targetObjective": "Choose what to do with old things.",
+            "stepByStep": [
+              "Look and listen.",
+              "Does it still work? Is it paper, metal or plastic? Or is it food?",
+              "Check your work."
+            ],
+            "kidTip": "Does it still work? Is it paper, metal or plastic? Or is it food?",
+            "audioPrompt": "Where should each old thing go?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "pink",
+        "pedagogyTip": "Sort one day’s trash into three piles: use again, recycle, compost.",
+        "trajectoryLevel": "g1s-reuse-or-recycle",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "practice-earth",
+        "title": "Practice: Earth and Resources",
+        "concept": "Use what you learned about earth and resources.",
+        "conceptKey": "g1s-reuse-or-recycle",
+        "requires": [
+          "g1s-look-at-rocks",
+          "g1s-river-lake-sea",
+          "g1s-which-soil-drains",
+          "g1s-where-it-comes-from",
+          "g1s-make-less-waste",
+          "g1s-reuse-or-recycle"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 63,
+          "question": {
+            "practice": true,
+            "modes": [
+              "rocks",
+              "places",
+              "drain",
+              "make",
+              "less",
+              "bins"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Earth and Resources",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Use what you learned about earth and resources.",
+            "stepByStep": [
+              "Look and listen.",
+              "Check your prediction before you finish.",
+              "Check your work."
+            ],
+            "kidTip": "Check your prediction before you finish.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "pink",
+        "pedagogyTip": "Ask your child to show you one test, and to guess before trying it.",
+        "trajectoryLevel": "g1s-reuse-or-recycle",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "look-outside",
+        "title": "Look Outside",
+        "concept": "Say what the sky and the wind are like.",
+        "conceptKey": "g1s-look-outside",
+        "requires": [],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 64,
+          "question": {
+            "mode": "look",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Weather Watch",
+            "shortDesc": "Say what the sky and the wind are like.",
+            "targetObjective": "Say what the sky and the wind are like.",
+            "stepByStep": [
+              "Look and listen.",
+              "Look up for the sky. Look at the flag for the wind.",
+              "Check your work."
+            ],
+            "kidTip": "Look up for the sky. Look at the flag for the wind.",
+            "audioPrompt": "Look out of the window. What is the sky like? Is there wind?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "indigo",
+        "pedagogyTip": "Look outside each morning. Say one thing about the sky and one about the wind.",
+        "trajectoryLevel": "g1s-look-outside",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "what-falls",
+        "title": "What Falls from the Sky?",
+        "concept": "Tell rain, snow and hail apart.",
+        "conceptKey": "g1s-what-falls",
+        "requires": [
+          "g1s-look-outside"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 65,
+          "question": {
+            "mode": "falls",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Weather Watch",
+            "shortDesc": "Tell rain, snow and hail apart.",
+            "targetObjective": "Tell rain, snow and hail apart.",
+            "stepByStep": [
+              "Look and listen.",
+              "Is it wet drops, soft flakes, or hard balls of ice?",
+              "Check your work."
+            ],
+            "kidTip": "Is it wet drops, soft flakes, or hard balls of ice?",
+            "audioPrompt": "What is falling from the cloud?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "indigo",
+        "pedagogyTip": "On a rainy day, put a cup outside. Measure how much rain fell.",
+        "trajectoryLevel": "g1s-what-falls",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "keep-a-chart",
+        "title": "Keep a Weather Chart",
+        "concept": "Record the weather, one mark for each day.",
+        "conceptKey": "g1s-keep-a-chart",
+        "requires": [
+          "g1s-what-falls"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 66,
+          "question": {
+            "mode": "record",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Weather Watch",
+            "shortDesc": "Record the weather, one mark for each day.",
+            "targetObjective": "Record the weather, one mark for each day.",
+            "stepByStep": [
+              "Look and listen.",
+              "Point to one day. What did people need that day?",
+              "Check your work."
+            ],
+            "kidTip": "Point to one day. What did people need that day?",
+            "audioPrompt": "Each picture tells about one day. Fill in the weather chart."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "indigo",
+        "pedagogyTip": "Make a chart for five days. Let your child draw the weather each day.",
+        "trajectoryLevel": "g1s-keep-a-chart",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "count-the-days",
+        "title": "Count the Weather",
+        "concept": "Read a weather chart.",
+        "conceptKey": "g1s-count-the-days",
+        "requires": [
+          "g1s-keep-a-chart"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 67,
+          "question": {
+            "mode": "week",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Weather Watch",
+            "shortDesc": "Read a weather chart.",
+            "targetObjective": "Read a weather chart.",
+            "stepByStep": [
+              "Look and listen.",
+              "Touch each day once. Count only the picture you need.",
+              "Check your work."
+            ],
+            "kidTip": "Touch each day once. Count only the picture you need.",
+            "audioPrompt": "How many sunny days are on the chart?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "indigo",
+        "pedagogyTip": "Ask a question about your own chart, like which weather came most.",
+        "trajectoryLevel": "g1s-count-the-days",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "wetter-week",
+        "title": "Which Week Was Wetter?",
+        "concept": "Compare rainy days in two weeks.",
+        "conceptKey": "g1s-wetter-week",
+        "requires": [
+          "g1s-count-the-days"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 68,
+          "question": {
+            "mode": "wet",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Weather Watch",
+            "shortDesc": "Compare rainy days in two weeks.",
+            "targetObjective": "Compare rainy days in two weeks.",
+            "stepByStep": [
+              "Look and listen.",
+              "Count the rainy days on top. Then count below.",
+              "Check your work."
+            ],
+            "kidTip": "Count the rainy days on top. Then count below.",
+            "audioPrompt": "Which week had more rainy days?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "indigo",
+        "pedagogyTip": "Talk about the rainy season and the dry season. What changes at home?",
+        "trajectoryLevel": "g1s-wetter-week",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "weather-news",
+        "title": "Weather News",
+        "concept": "Use a weather report to stay safe.",
+        "conceptKey": "g1s-weather-news",
+        "requires": [
+          "g1s-wetter-week"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 69,
+          "question": {
+            "mode": "news",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Weather Watch",
+            "shortDesc": "Use a weather report to stay safe.",
+            "targetObjective": "Use a weather report to stay safe.",
+            "stepByStep": [
+              "Look and listen.",
+              "Find the picture that is not a calm sky. Then think: how do we stay safe?",
+              "Check your work."
+            ],
+            "kidTip": "Find the picture that is not a calm sky. Then think: how do we stay safe?",
+            "audioPrompt": "Look at today’s weather news. When does it change, and what should we do?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "indigo",
+        "pedagogyTip": "Listen to the weather report together. Decide what to wear or bring.",
+        "trajectoryLevel": "g1s-weather-news",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "practice-weather",
+        "title": "Practice: Weather Watch",
+        "concept": "Use what you learned about weather watch.",
+        "conceptKey": "g1s-weather-news",
+        "requires": [
+          "g1s-look-outside",
+          "g1s-what-falls",
+          "g1s-keep-a-chart",
+          "g1s-count-the-days",
+          "g1s-wetter-week",
+          "g1s-weather-news"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 70,
+          "question": {
+            "practice": true,
+            "modes": [
+              "look",
+              "falls",
+              "record",
+              "week",
+              "wet",
+              "news"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Weather Watch",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Use what you learned about weather watch.",
+            "stepByStep": [
+              "Look and listen.",
+              "Check your prediction before you finish.",
+              "Check your work."
+            ],
+            "kidTip": "Check your prediction before you finish.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "indigo",
+        "pedagogyTip": "Ask your child to show you one test, and to guess before trying it.",
+        "trajectoryLevel": "g1s-weather-news",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "day-or-night",
+        "title": "Day Sky, Night Sky",
+        "concept": "Tell what we see by day, by night, or both.",
+        "conceptKey": "g1s-day-or-night",
+        "requires": [],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 71,
+          "question": {
+            "mode": "daynight",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sky Patterns",
+            "shortDesc": "Tell what we see by day, by night, or both.",
+            "targetObjective": "Tell what we see by day, by night, or both.",
+            "stepByStep": [
+              "Look and listen.",
+              "Think of the morning. Have you ever seen it then too?",
+              "Check your work."
+            ],
+            "kidTip": "Think of the morning. Have you ever seen it then too?",
+            "audioPrompt": "When can we see it in the sky?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look for the Moon in the daytime. Never look straight at the Sun.",
+        "trajectoryLevel": "g1s-day-or-night",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "moon-changes",
+        "title": "The Moon Changes",
+        "concept": "Use a pattern to find the missing Moon.",
+        "conceptKey": "g1s-moon-changes",
+        "requires": [
+          "g1s-day-or-night"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 72,
+          "question": {
+            "mode": "moon",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sky Patterns",
+            "shortDesc": "Use a pattern to find the missing Moon.",
+            "targetObjective": "Use a pattern to find the missing Moon.",
+            "stepByStep": [
+              "Look and listen.",
+              "Is the bright part growing or shrinking? Look at both sides of the gap.",
+              "Check your work."
+            ],
+            "kidTip": "Is the bright part growing or shrinking? Look at both sides of the gap.",
+            "audioPrompt": "These are some nights in order. Which Moon is missing?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Draw the Moon every few nights. Watch the bright part change.",
+        "trajectoryLevel": "g1s-moon-changes",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "sun-across-the-sky",
+        "title": "The Sun Across the Sky",
+        "concept": "Order where the Sun is from morning to evening.",
+        "conceptKey": "g1s-sun-across-the-sky",
+        "requires": [
+          "g1s-moon-changes"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 73,
+          "question": {
+            "mode": "sunpath",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sky Patterns",
+            "shortDesc": "Order where the Sun is from morning to evening.",
+            "targetObjective": "Order where the Sun is from morning to evening.",
+            "stepByStep": [
+              "Look and listen.",
+              "The Sun comes up in the east, goes high, and goes down in the west.",
+              "Check your work."
+            ],
+            "kidTip": "The Sun comes up in the east, goes high, and goes down in the west.",
+            "audioPrompt": "Put the pictures in order, from morning to evening."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Point to where the Sun comes up at home. Point again at sunset.",
+        "trajectoryLevel": "g1s-sun-across-the-sky",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "find-the-sun",
+        "title": "Find the Sun",
+        "concept": "Use a shadow to tell where the Sun is.",
+        "conceptKey": "g1s-find-the-sun",
+        "requires": [
+          "g1s-sun-across-the-sky"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 74,
+          "question": {
+            "mode": "findsun",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sky Patterns",
+            "shortDesc": "Use a shadow to tell where the Sun is.",
+            "targetObjective": "Use a shadow to tell where the Sun is.",
+            "stepByStep": [
+              "Look and listen.",
+              "The Sun is on the other side of the shadow. Long shadow, low Sun.",
+              "Check your work."
+            ],
+            "kidTip": "The Sun is on the other side of the shadow. Long shadow, low Sun.",
+            "audioPrompt": "Look at the shadow. Where is the Sun?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Put a stick in the ground. Mark its shadow in the morning and at noon.",
+        "trajectoryLevel": "g1s-find-the-sun",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "what-comes-next-in-the-sky",
+        "title": "What Will the Sky Do Next?",
+        "concept": "Predict the next part of a sky pattern.",
+        "conceptKey": "g1s-what-comes-next-in-the-sky",
+        "requires": [
+          "g1s-find-the-sun"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 75,
+          "question": {
+            "mode": "nextsky",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sky Patterns",
+            "shortDesc": "Predict the next part of a sky pattern.",
+            "targetObjective": "Predict the next part of a sky pattern.",
+            "stepByStep": [
+              "Look and listen.",
+              "Say the pattern out loud from the start. Where does it begin again?",
+              "Check your work."
+            ],
+            "kidTip": "Say the pattern out loud from the start. Where does it begin again?",
+            "audioPrompt": "The sky follows a pattern. What comes next?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Ask what the sky will look like at breakfast, at noon and at bedtime.",
+        "trajectoryLevel": "g1s-what-comes-next-in-the-sky",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "longer-day",
+        "title": "Which Day Is Longer?",
+        "concept": "Compare how long the Sun is up.",
+        "conceptKey": "g1s-longer-day",
+        "requires": [
+          "g1s-what-comes-next-in-the-sky"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 76,
+          "question": {
+            "mode": "longer",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sky Patterns",
+            "shortDesc": "Compare how long the Sun is up.",
+            "targetObjective": "Compare how long the Sun is up.",
+            "stepByStep": [
+              "Look and listen.",
+              "The light part shows when the Sun is up. Compare the light parts.",
+              "Check your work."
+            ],
+            "kidTip": "The light part shows when the Sun is up. Compare the light parts.",
+            "audioPrompt": "One place, two dates. Which day has more daylight?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Write down when it gets dark today. Check again next month.",
+        "trajectoryLevel": "g1s-longer-day",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "practice-sky",
+        "title": "Practice: Sky Patterns",
+        "concept": "Use what you learned about sky patterns.",
+        "conceptKey": "g1s-longer-day",
+        "requires": [
+          "g1s-day-or-night",
+          "g1s-moon-changes",
+          "g1s-sun-across-the-sky",
+          "g1s-find-the-sun",
+          "g1s-what-comes-next-in-the-sky",
+          "g1s-longer-day"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 77,
+          "question": {
+            "practice": true,
+            "modes": [
+              "daynight",
+              "moon",
+              "sunpath",
+              "findsun",
+              "nextsky",
+              "longer"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sky Patterns",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Use what you learned about sky patterns.",
+            "stepByStep": [
+              "Look and listen.",
+              "Check your prediction before you finish.",
+              "Check your work."
+            ],
+            "kidTip": "Check your prediction before you finish.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Ask your child to show you one test, and to guess before trying it.",
+        "trajectoryLevel": "g1s-longer-day",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "goal-and-rule",
+        "title": "Meet the Goal",
+        "concept": "Pick a design that meets a goal and a limit.",
+        "conceptKey": "g1s-goal-and-rule",
+        "requires": [],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 78,
+          "question": {
+            "mode": "goal",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Design and Improve",
+            "shortDesc": "Pick a design that meets a goal and a limit.",
+            "targetObjective": "Pick a design that meets a goal and a limit.",
+            "stepByStep": [
+              "Look and listen.",
+              "Cross out the ones that fail the test. Then count the blocks.",
+              "Check your work."
+            ],
+            "kidTip": "Cross out the ones that fail the test. Then count the blocks.",
+            "audioPrompt": "It must pass the test. It must not use too many blocks. Which design wins?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Build a tower as tall as a cup with only six blocks.",
+        "trajectoryLevel": "g1s-goal-and-rule",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "join-the-track",
+        "title": "Fix the Track",
+        "concept": "Choose pieces that join a track.",
+        "conceptKey": "g1s-join-the-track",
+        "requires": [
+          "g1s-goal-and-rule"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 79,
+          "question": {
+            "mode": "track",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Design and Improve",
+            "shortDesc": "Choose pieces that join a track.",
+            "targetObjective": "Choose pieces that join a track.",
+            "stepByStep": [
+              "Look and listen.",
+              "Find where the track comes in and where it goes out.",
+              "Check your work."
+            ],
+            "kidTip": "Find where the track comes in and where it goes out.",
+            "audioPrompt": "Two pieces are missing. Which ones join the track?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Make a track from books or boxes. Find the spot where the ball stops, and fix it.",
+        "trajectoryLevel": "g1s-join-the-track",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "ramp-height",
+        "title": "Higher Ramp",
+        "concept": "Test how the height of a ramp changes a roll.",
+        "conceptKey": "g1s-ramp-height",
+        "requires": [
+          "g1s-join-the-track"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 80,
+          "question": {
+            "mode": "ramp",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Design and Improve",
+            "shortDesc": "Test how the height of a ramp changes a roll.",
+            "targetObjective": "Test how the height of a ramp changes a roll.",
+            "stepByStep": [
+              "Look and listen.",
+              "Only the ramps are different. Which one is higher?",
+              "Check your work."
+            ],
+            "kidTip": "Only the ramps are different. Which one is higher?",
+            "audioPrompt": "The cars are the same. Which one will roll farther?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Roll a toy down a book on one box, then on two boxes.",
+        "trajectoryLevel": "g1s-ramp-height",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "better-shade",
+        "title": "Better Shade",
+        "concept": "Test which cover keeps a place cooler.",
+        "conceptKey": "g1s-better-shade",
+        "requires": [
+          "g1s-ramp-height"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 81,
+          "question": {
+            "mode": "cooler",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Design and Improve",
+            "shortDesc": "Test which cover keeps a place cooler.",
+            "targetObjective": "Test which cover keeps a place cooler.",
+            "stepByStep": [
+              "Look and listen.",
+              "Which cover blocks more sun?",
+              "Check your work."
+            ],
+            "kidTip": "Which cover blocks more sun?",
+            "audioPrompt": "The sun is the same. Which plant will stay cooler?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Touch the ground in the sun and in the shade. Which is cooler?",
+        "trajectoryLevel": "g1s-better-shade",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "like-a-shell",
+        "title": "Protect It Like a Shell",
+        "concept": "Test a cover that works like a shell.",
+        "conceptKey": "g1s-like-a-shell",
+        "requires": [
+          "g1s-better-shade"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 82,
+          "question": {
+            "mode": "drop",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Design and Improve",
+            "shortDesc": "Test a cover that works like a shell.",
+            "targetObjective": "Test a cover that works like a shell.",
+            "stepByStep": [
+              "Look and listen.",
+              "A turtle’s shell keeps it safe. Which egg has more layers around it?",
+              "Check your work."
+            ],
+            "kidTip": "A turtle’s shell keeps it safe. Which egg has more layers around it?",
+            "audioPrompt": "Both eggs fall from the same height. Which one is safer?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Wrap a biscuit in one tissue and another in five. Drop both and compare.",
+        "trajectoryLevel": "g1s-like-a-shell",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "change-one-thing",
+        "title": "Change One Thing",
+        "concept": "Choose a fair test that changes only one thing.",
+        "conceptKey": "g1s-change-one-thing",
+        "requires": [
+          "g1s-like-a-shell"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 83,
+          "question": {
+            "mode": "retest",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Design and Improve",
+            "shortDesc": "Choose a fair test that changes only one thing.",
+            "targetObjective": "Choose a fair test that changes only one thing.",
+            "stepByStep": [
+              "Look and listen.",
+              "Only the cover may change. The height and the toy must stay the same.",
+              "Check your work."
+            ],
+            "kidTip": "Only the cover may change. The height and the toy must stay the same.",
+            "audioPrompt": "We want to test a thicker cover. Which new test is fair?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Bounce a ball from two heights. Ask what you kept the same.",
+        "trajectoryLevel": "g1s-change-one-thing",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "practice-design",
+        "title": "Practice: Design and Improve",
+        "concept": "Use what you learned about design and improve.",
+        "conceptKey": "g1s-change-one-thing",
+        "requires": [
+          "g1s-goal-and-rule",
+          "g1s-join-the-track",
+          "g1s-ramp-height",
+          "g1s-better-shade",
+          "g1s-like-a-shell",
+          "g1s-change-one-thing"
+        ],
+        "activity": "grade1-science/lab",
+        "params": {
+          "level": 84,
+          "question": {
+            "practice": true,
+            "modes": [
+              "goal",
+              "track",
+              "ramp",
+              "cooler",
+              "drop",
+              "retest"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Design and Improve",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Use what you learned about design and improve.",
+            "stepByStep": [
+              "Look and listen.",
+              "Check your prediction before you finish.",
+              "Check your work."
+            ],
+            "kidTip": "Check your prediction before you finish.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "purple",
+        "pedagogyTip": "Ask your child to show you one test, and to guess before trying it.",
+        "trajectoryLevel": "g1s-change-one-thing",
         "ageBand": [
           6,
           7
