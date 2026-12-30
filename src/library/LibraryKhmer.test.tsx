@@ -139,12 +139,12 @@ describe("spelling a Khmer word", () => {
       await advance();
     }
     const units = spellingUnits(spells[2].word);
-    fireEvent.click(screen.getByRole("button", { name: "Hint (1 of 3)" }));
-    fireEvent.click(screen.getByRole("button", { name: "Hint (2 of 3)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hint (3 left)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hint (2 left)" }));
     expect(screen.getByText(new RegExp(`^Next: `)).textContent).toContain(units[0]);
     // The suggested tile is the first unit.
     expect(tile(units[0]).getAttribute("aria-label")).toMatch(/suggested/);
-    fireEvent.click(screen.getByRole("button", { name: "Hint (3 of 3)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hint (1 left)" }));
     expect(screen.getByText(/^The word is/).textContent).toContain(unitCue(units[1]));
   });
 });

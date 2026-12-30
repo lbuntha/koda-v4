@@ -56,6 +56,18 @@ export interface LetterWheelProps {
    * word chip always use the tile itself.
    */
   display?: (tile: string) => string;
+  /** False when the caller shows the trace itself (LetterSlots). */
+  chip?: boolean;
+  /** The buttons, in the child's language. */
+  words?: Partial<WheelWords>;
+}
+
+export interface WheelWords {
+  /** Take the last tile off. Not drawn without it. */
+  undo: string;
+  startOver: string;
+  check: string;
+  shuffle: string;
 }
 
 const COLOR = {
@@ -85,7 +97,7 @@ interface TileAnim {
 
 export function LetterWheel({
   tiles, script = "latin", onSubmit, onTraceChange, onStartOver, onShuffle,
-  minTiles = 2, autoSubmitAt, highlight = null, disabled = false, label = "Letter ring", tune: tuneIn, display = (t: string) => t,
+  minTiles = 2, autoSubmitAt, highlight = null, disabled = false, label = "Letter ring", tune: tuneIn, display = (t: string) => t, chip = true, words,
 }: LetterWheelProps) {
   const motionOK = !(useReducedMotion() ?? false);
   const tune = useMemo<Tune>(() => ({ ...TUNE, ...tuneIn }), [tuneIn]);
@@ -354,8 +366,8 @@ export function LetterWheel({
   const layout = layoutRing(n);
 
   return (
-    <div data-letter-wheel style={{ width: "100%", maxWidth: 440, margin: "0 auto" }}>
-      <div
+    <div data-letter-wheel style={{ width: "100%", maxWidth: "clamp(280px, 38dvh, 440px)", margin: "0 auto" }}>
+      {chip && <div
         aria-live="polite"
         data-wheel-chip
         style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: 44 }}
@@ -371,7 +383,7 @@ export function LetterWheel({
         >
           {chipText}
         </span>
-      </div>
+      </div>}
 
       <svg
         ref={svgRef}
@@ -395,7 +407,7 @@ export function LetterWheel({
           data-wheel-hub
           role="button"
           tabIndex={disabled ? -1 : 0}
-          aria-label="Shuffle the letters"
+          aria-label={words?.shuffle ?? "Shuffle the letters"}
           style={{ cursor: "pointer", outline: "none" }}
           onClick={shuffle}
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); shuffle(); } }}
@@ -464,9 +476,11 @@ export function LetterWheel({
       <div style={{ display: "flex", justifyContent: "center", gap: 10, minHeight: 48, marginTop: 4 }}>
         {picked.length > 0 && !dragging && (
           <>
-            <button type="button" onClick={startOver} disabled={disabled} style={btn(false)}>Start over</button>
-            {picked.length >= Math.max(1, minTiles) && (
-              <button type="button" onClick={submit} disabled={disabled} style={btn(true)}>Check</button>
+            <button type="button" onClick={startOver} disabled={disabled} style={btn(false)}>{words?.startOver ?? "Start over"}</button>
+            {words?.undo && <button type="button" onClick={() => { commit(backspace(pickedRef.current)); kick(); }} disabled={disabled} style={btn(false)}>{words.undo}</button>}
+            {/* A wheel that checks a full word by itself, beside boxes that show how many are left, needs no button for it. */}
+            {(chip || autoSubmitAt === undefined) && picked.length >= Math.max(1, minTiles) && (
+              <button type="button" onClick={submit} disabled={disabled} style={btn(true)}>{words?.check ?? "Check"}</button>
             )}
           </>
         )}
@@ -476,7 +490,7 @@ export function LetterWheel({
 }
 
 const btn = (primary: boolean): CSSProperties => ({
-  minHeight: 44, minWidth: 96, padding: "8px 18px", borderRadius: 999, font: "inherit", fontWeight: 800, cursor: "pointer",
+  minHeight: 48, minWidth: 96, padding: "8px 18px", borderRadius: 999, font: "inherit", fontWeight: 800, cursor: "pointer",
   border: `2px solid ${primary ? COLOR.picked : COLOR.line}`,
   background: primary ? COLOR.picked : COLOR.muted,
   color: primary ? "#fff" : COLOR.ink,

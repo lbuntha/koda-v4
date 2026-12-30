@@ -277,7 +277,7 @@ describe("a whole book, as a child plays it", () => {
     await advance();
 
     // Words: pictures, named for a screen reader.
-    expect(screen.getByRole("button", { name: "Hint (1 of 3)" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Hint (3 left)" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "banana" }));
     expect(playSound).toHaveBeenLastCalledWith("success");
     await advance();
@@ -286,7 +286,7 @@ describe("a whole book, as a child plays it", () => {
 
     // Spell: the story sentence with a gap, on the ring. One wrong trace first.
     expect(screen.getByText("Finish the sentence")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Hint (1 of 3)" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Hint (3 left)" })).toBeTruthy();
     traceWord(["M", "A", "R"]);
     expect(playSound).toHaveBeenLastCalledWith("error");
     traceWord(["M", "A", "R", "K", "E", "T"]);

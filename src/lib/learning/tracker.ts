@@ -138,6 +138,8 @@ export class LessonTracker {
   private context: LearningContext;
   private startedAt = 0;
   private open: OpenQuestion | null = null;
+  /** Questions left open for another one, waiting to be come back to. */
+  private parked = new Map<string, { question: OpenQuestion; at: number }>();
   private isOpen = false;
   private preview = false;
   // Keep a delayed answer or round summary from following a profile switch.
@@ -187,6 +189,7 @@ export class LessonTracker {
     this.firstAttempts = [];
     this.supportsThisLesson = 0;
     this.open = null;
+    this.parked.clear();
     this.emit({ type: "lesson_started", entry });
   }
 
@@ -199,6 +202,7 @@ export class LessonTracker {
     itemCount?: number;
   }) {
     if (this.owner !== activeLearnerId()) this.startLesson();
+    this.park();
     const uid = newId("q");
     this.open = {
       localId: question.questionId,
@@ -210,6 +214,26 @@ export class LessonTracker {
       supports: 0,
     };
     this.emit({ ...question, type: "question_presented", questionId: uid });
+  }
+
+  /**
+   * Back to a question left open for another one, its attempts and helps still
+   * counted. False when it was never on screen: then `present` it.
+   */
+  comeBack(questionId: string): boolean {
+    if (this.owner !== activeLearnerId()) return false;
+    if (this.open?.localId === questionId) return true;
+    const left = this.parked.get(questionId);
+    if (!left) return false;
+    this.park();
+    this.parked.delete(questionId);
+    // The time spent elsewhere is not time spent on this one.
+    this.open = { ...left.question, presentedAt: left.question.presentedAt + Date.now() - left.at };
+    return true;
+  }
+
+  private park() {
+    if (this.open) this.parked.set(this.open.localId, { question: this.open, at: Date.now() });
   }
 
   supportUsed(support: SupportKind, hintLevel?: number, teaching?: TeachingUse) {
@@ -273,6 +297,7 @@ export class LessonTracker {
     });
     this.isOpen = false;
     this.open = null;
+    this.parked.clear();
     return event;
   }
 
@@ -291,5 +316,6 @@ export class LessonTracker {
     });
     this.isOpen = false;
     this.open = null;
+    this.parked.clear();
   }
 }

@@ -1,11 +1,12 @@
 import type React from "react";
 import { ActivityDone } from "../lib/streak";
-import { memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { memo, createContext, useCallback, useContext, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { LANG_KEY, readLang } from "./lang";
 import { readPickFrom, useTodayContext } from "../components/learn/useToday";
 import { ArrowLeft, BookOpen, Check, ChevronDown, Globe, RotateCcw, Search, Star, Volume2, X } from "lucide-react";
 import { LetterWheel } from "../components/wheel/LetterWheel";
+import { LetterSlots } from "../components/wheel/LetterSlots";
 import { ScoringAPI } from "../lib/scoring";
 import { bookAges, noteFor, type Language, type Passage } from "./data/passage";
 import { ringOf } from "./data/spellingDeck";
@@ -735,17 +736,32 @@ const PART_ART: Record<QuizItem["part"], SvgAssetId> = {
 
 const answeredEarly = (item: QuizItem, early: readonly Outcome[]): boolean => item.part !== "spell" && early.some((o) => o.id === item.question.id);
 
+/** Hints for one book's questions, whichever they are spent on. */
+const hintsFor = (questions: number): number => (questions > 9 ? 5 : 3);
+const HintsLeft = createContext(3);
+const keyOf = (item: QuizItem): string => (item.part === "spell" ? item.word.id : item.question.id);
+
 export function Quiz({ book, onLeave, onFinish, preview = false, early = [] }: { book: Passage; onLeave(): void; onFinish(o: Outcome[]): void; preview?: boolean;
   /** Answered while reading: counted, and not asked again. */
   early?: readonly Outcome[] }) {
   const { t: tr } = useT();
   const quiz = useMemo(() => quizOf(book), [book]);
   const recorder = useMemo(() => new BookRecorder(book), [book]);
-  const [i, setI] = useState(0);
   /* Questions met in the story are not asked again, unless that would leave none to end the book with. */
   const [known] = useState(() => (quiz.some((q) => !answeredEarly(q, early)) ? [...early] : []));
   const ask = useMemo(() => quiz.filter((q) => !answeredEarly(q, known)), [quiz, known]);
   const [outcomes, setOutcomes] = useState<Outcome[]>(known);
+  /* The parts are played in any order the child likes. Each opened part keeps its question on the page,
+     so going away and back changes nothing: a wrong answer stays wrong, a hint stays used. */
+  const [active, setActive] = useState<QuizItem["part"] | undefined>(ask[0]?.part);
+  const [visited, setVisited] = useState<readonly QuizItem["part"][]>(ask[0] ? [ask[0].part] : []);
+  const waiting = (part: QuizItem["part"] | undefined, done = outcomes) => ask.find((q) => q.part === part && !done.some((o) => o.part === part && o.id === keyOf(q)));
+  const openPart = (part: QuizItem["part"]) => {
+    stop();
+    setActive(part);
+    if (!visited.includes(part)) setVisited([...visited, part]);
+  };
+  const [hintsLeft, setHintsLeft] = useState(() => hintsFor(quiz.length));
   const [reread, setReread] = useState<{ sentenceId: string | null; highlight: boolean } | null>(null);
   const rereadView = useRef<HTMLElement>(null);
   const rereadOpener = useRef<HTMLElement | null>(null);
@@ -755,8 +771,10 @@ export function Quiz({ book, onLeave, onFinish, preview = false, early = [] }: {
   const [flash, setFlash] = useState<"right" | "wrong" | null>(null);
   const advance = useRef<number | undefined>(undefined);
   const cur = useRef<Outcome | null>(null);
+  const begun = useRef(new Map<string, Outcome>());
   const finished = useRef(false);
-  const item = ask[i];
+  const item = waiting(active);
+  const itemKey = item && `${item.part}/${keyOf(item)}`;
   useLayoutEffect(() => {
     if (reread) {
       rereadView.current?.focus({ preventScroll: true });
@@ -775,7 +793,9 @@ export function Quiz({ book, onLeave, onFinish, preview = false, early = [] }: {
 
   useEffect(() => {
     if (!item) return;
-    cur.current = { part: item.part, id: item.part === "spell" ? item.word.id : item.question.id, word: item.part === "spell" ? item.word.word : item.part === "words" ? item.question.word : undefined, wrong: 0, hints: 0, reread: false };
+    const key = `${item.part}/${keyOf(item)}`;
+    if (!begun.current.has(key)) begun.current.set(key, { part: item.part, id: keyOf(item), word: item.part === "spell" ? item.word.word : item.part === "words" ? item.question.word : undefined, wrong: 0, hints: 0, reread: false });
+    cur.current = begun.current.get(key)!;
     recorder.present(item);
   }, [item, recorder]);
 
@@ -793,7 +813,10 @@ export function Quiz({ book, onLeave, onFinish, preview = false, early = [] }: {
   const correct = () => {
     const done = [...outcomes, cur.current!];
     setOutcomes(done);
-    if (i + 1 < ask.length) setI(i + 1);
+    // On with this part, then the next one not finished, round to those skipped.
+    const at = PARTS.indexOf(cur.current!.part);
+    const next = [...PARTS.slice(at), ...PARTS.slice(0, at)].find((part) => waiting(part, done));
+    if (next) openPart(next);
     else {
       finished.current = true;
       recorder.complete(starsForBook(done, quiz.length, ScoringAPI.current()));
@@ -813,17 +836,48 @@ export function Quiz({ book, onLeave, onFinish, preview = false, early = [] }: {
   const doneIn = (part: QuizItem["part"]) => outcomes.filter((o) => o.part === part).length;
   const parts = PARTS.map((p) => ({ p, n: quiz.filter((q) => q.part === p).length })).filter(({ p, n }) => n > 0 || !OPTIONAL_PARTS.has(p));
 
+  const hinted = (level: number) => {
+    cur.current!.hints = Math.max(cur.current!.hints, level);
+    recorder.support("hint", level);
+    setHintsLeft((left) => Math.max(0, left - 1));
+  };
+  const missed = (given: string) => { cur.current!.wrong++; recorder.answered(waiting(active)!, false, given); };
+  const questionFor = (q: QuizItem, host: HTMLElement | null) => {
+    const answer = { book, hintHost: host, onRight: (given: string) => { recorder.answered(q, true, given); right(); } };
+    const wrong = (given: string) => { missed(given); setFlash("wrong"); };
+    if (q.part === "spell") return <SpellQuestion key={keyOf(q)} item={q} {...answer} onWrong={wrong} onHint={hinted} />;
+    if (q.part === "understand" || q.part === "words") {
+      return (
+        <ChoiceQuestion key={keyOf(q)} item={q} {...answer} onWrong={wrong}
+          onHint={(level) => {
+            hinted(level);
+            if (level === 2 && q.part === "words" && q.question.audio) void playBookRecording(q.question.audio);
+          }} />
+      );
+    }
+    return (
+      // A missed pair is one step of the question, not an answer: the board
+      // shows it, and the pop-up waits for the question to be finished.
+      <MatchQuestionView key={keyOf(q)} item={q} {...answer} onWrong={missed}
+        onHint={(level) => {
+          hinted(level);
+          if (level === 2) readAgain();
+        }} />
+    );
+  };
+
   const questionView = (
     <div hidden={reread !== null}>
       <div className="mb-4">
         <UIQuizToolbar onBack={onLeave} onReadAgain={readAgain} hintHostRef={setHintHost} />
       </div>
       {/* The parts as steps: where the child is, what is done, what is next. */}
-      <ol className={`mb-4 grid gap-2 ${parts.length > 3 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`} aria-label={tr("library.progress")}>
+      <ol className={`mb-4 grid gap-2 ${parts.length === 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`} aria-label={tr("library.progress")}>
         {parts.map(({ p, n }) => {
           const state = item?.part === p ? "now" : doneIn(p) >= n ? "done" : "next";
           return (
-            <li key={p} className={themeSystem.quiz.step(state)} aria-current={state === "now" ? "step" : undefined}>
+            <li key={p} aria-current={state === "now" ? "step" : undefined}>
+              <button type="button" disabled={!waiting(p) || flash !== null} aria-pressed={state === "now"} onClick={() => openPart(p)} className={`${themeSystem.quiz.step(state)} h-full w-full`}>
               <span className="relative shrink-0">
                 <UIArtIcon id={PART_ART[p]} className="h-6 w-6 sm:h-7 sm:w-7" />
                 {state === "done" && (
@@ -836,65 +890,31 @@ export function Quiz({ book, onLeave, onFinish, preview = false, early = [] }: {
                 <span className={themeSystem.quiz.stepLabel}>{tr(`library.part.${p}`)}</span>
                 <span className={themeSystem.quiz.stepCount}>{doneIn(p)}/{n}</span>
               </span>
+              </button>
             </li>
           );
         })}
       </ol>
 
-      {item && (
-        <section className={themeSystem.quiz.card}>
-          <p className={themeSystem.quiz.eyebrow}>
-            {tr("library.questionOf", { n: doneIn(item.part) + 1, total: quiz.filter((q) => q.part === item.part).length })}
-          </p>
-      {item && (item.part === "match" || item.part === "opposite" || item.part === "reading") && (
-        <MatchQuestionView
-          key={i}
-          book={book}
-          item={item}
-          // A missed pair is one step of the question, not an answer: the board
-          // shows it, and the pop-up waits for the question to be finished.
-          onWrong={(given) => { cur.current!.wrong++; recorder.answered(item, false, given); }}
-          onRight={(given) => { recorder.answered(item, true, given); right(); }}
-          onHint={(level) => {
-            cur.current!.hints = Math.max(cur.current!.hints, level);
-            recorder.support("hint", level);
-            if (level === 2) readAgain();
-          }}
-          hintHost={hintHost}
-        />
-      )}
-      {item && (item.part === "understand" || item.part === "words") && (
-        <ChoiceQuestion
-          key={i}
-          book={book}
-          item={item}
-          onWrong={(given) => { cur.current!.wrong++; recorder.answered(item, false, given); setFlash("wrong"); }}
-          onRight={(given) => { recorder.answered(item, true, given); right(); }}
-          onHint={(level) => {
-            cur.current!.hints = Math.max(cur.current!.hints, level);
-            recorder.support("hint", level);
-            if (level === 2 && item.part === "words" && item.question.audio) void playBookRecording(item.question.audio);
-          }}
-          hintHost={hintHost}
-        />
-      )}
-      {item && item.part === "spell" && (
-        <SpellQuestion
-          key={i}
-          book={book}
-          item={item}
-          onWrong={(given) => { cur.current!.wrong++; recorder.answered(item, false, given); setFlash("wrong"); }}
-          onRight={(given) => { recorder.answered(item, true, given); right(); }}
-          onHint={(level) => { cur.current!.hints = Math.max(cur.current!.hints, level); recorder.support("hint", level); }}
-          hintHost={hintHost}
-        />
-      )}
-        </section>
-      )}
+      {hintsLeft === 0 && item && item.part !== "understand" && <p role="status" className="mb-4 rounded-2xl bg-violet-50 px-4 py-3 text-sm font-bold text-violet-900 dark:bg-violet-950 dark:text-violet-100">{tr("library.hint.usedUp")}</p>}
+
+      <HintsLeft.Provider value={hintsLeft}>
+        {visited.map((part) => {
+          const q = waiting(part);
+          return q && (
+            <section key={part} hidden={part !== active} className={themeSystem.quiz.card}>
+              <p className={themeSystem.quiz.eyebrow}>
+                {tr("library.questionOf", { n: doneIn(part) + 1, total: quiz.filter((each) => each.part === part).length })}
+              </p>
+              {questionFor(q, part === active ? hintHost : null)}
+            </section>
+          );
+        })}
+      </HintsLeft.Provider>
 
       {flash && (
         <UIAnswerFlash
-          key={`${flash}-${i}-${outcomes.length}`}
+          key={`${flash}-${itemKey}-${outcomes.length}`}
           tone={flash === "right" ? "correct" : "tryAgain"}
           title={tr(flash === "right" ? "library.feedback.right" : "library.feedback.notQuite")}
           message={flash === "wrong" ? tr(item?.part === "spell" ? "library.feedback.spellAgain" : "library.feedback.tryAnother") : undefined}
@@ -919,11 +939,14 @@ export function Quiz({ book, onLeave, onFinish, preview = false, early = [] }: {
 
 function HintBar({ text, level, onHint, host }: { text: string; level: number; onHint(): void; host: HTMLElement | null }) {
   const { t: tr } = useT();
-  const label = level >= 3 ? tr("library.hint.none") : tr("library.hint.button", { n: level + 1, total: 3 });
+  const left = useContext(HintsLeft);
+  const none = level >= 3 || left === 0;
+  const label = none ? tr("library.hint.none") : tr("library.hint.button", { count: left });
   const action = (
-    <button type="button" onClick={onHint} disabled={level >= 3} className={themeSystem.quiz.tool} aria-label={label} title={label}>
+    <button type="button" onClick={onHint} disabled={none} className={themeSystem.quiz.tool} aria-label={label} title={label}>
       <UIArtIcon id="kit-hint" className="h-7 w-7" />
       {tr("library.hint.title")}
+      <span className="grid h-6 min-w-6 place-items-center rounded-full bg-violet-100 px-1.5 text-sm font-extrabold tabular-nums text-violet-900 dark:bg-violet-900 dark:text-violet-100" aria-hidden="true">{left}</span>
     </button>
   );
   return (
@@ -1155,6 +1178,7 @@ function SpellQuestion({ book, item, onWrong, onRight, onHint, hintHost }: {
   const [hint, setHint] = useState(0);
   const [hintText, setHintText] = useState("");
   const [traced, setTraced] = useState<string[]>([]);
+  const [missed, setMissed] = useState<string[] | null>(null);
   const [coach, setCoach] = useState<string | null>(null);
   const km = book.language === "km";
   const [before, after] = w.gapped.split("___");
@@ -1197,7 +1221,7 @@ function SpellQuestion({ book, item, onWrong, onRight, onHint, hintHost }: {
   };
 
   return (
-    <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-start">
+    <div className="grid gap-1 md:gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-start">
       <div>
         <h2 className={`${themeSystem.quiz.question} !mt-1 !text-lg sm:!text-xl`}>{tr("library.finishSentence")}</h2>
         <p className={`mt-3 rounded-2xl bg-surface-muted px-4 py-3 text-xl sm:text-2xl leading-loose text-ink ${kh(book)}`}>
@@ -1223,16 +1247,25 @@ function SpellQuestion({ book, item, onWrong, onRight, onHint, hintHost }: {
           </span>
           {after}
         </p>
-        {/*
-          * The explanation's space is held whether or not there is anything to
-          * say yet. Only once the ring has a column of its own does letting the
-          * panel grow stop pushing it around.
-          */}
-        {km && !solved && (
-          <div className="mt-3 h-28 md:h-auto md:min-h-28" data-word-forming-slot>
-            {traced.length > 0 && <WordForming traced={traced} />}
+        <div className="mt-4">
+          <LetterSlots
+            answer={w.tiles}
+            traced={traced}
+            missed={missed}
+            solved={solved}
+            display={km ? unitLabel : undefined}
+            className={kh(book)}
+            label={tr("library.spell.slots", { done: solved ? w.tiles.length : Math.min(traced.length, w.tiles.length), total: w.tiles.length })}
+          />
+          {/* One line of help or, in Khmer, the word as it forms. Its space is held, so the ring never moves under a finger. */}
+          <div className={km ? "mt-2 h-24 md:h-auto" : "mt-2 min-h-6"} data-word-forming-slot={km || undefined}>
+            {km && !solved && traced.length > 0 ? <WordForming traced={traced} /> : (
+              <p aria-live="polite" className="text-center text-sm font-bold text-muted">
+                {!solved && !traced.length && tr(missed ? (missed.some((t, i) => t === w.tiles[i]) ? "library.spell.keepGreen" : "library.spell.tryAgain") : km ? "library.spell.howUnits" : "library.spell.how")}
+              </p>
+            )}
           </div>
-        )}
+        </div>
         <HintBar text={shownHint} level={hint} onHint={nextHint} host={hintHost} />
       </div>
       <LetterWheel
@@ -1244,11 +1277,13 @@ function SpellQuestion({ book, item, onWrong, onRight, onHint, hintHost }: {
         autoSubmitAt={w.tiles.length}
         highlight={hint >= 2 ? nextOnRing : null}
         disabled={solved}
+        chip={false}
+        words={{ undo: tr("library.spell.undo"), startOver: tr("library.spell.startOver"), shuffle: tr("library.spell.shuffle") }}
         onTraceChange={(labels) => {
           // A piece just chosen is named aloud, as a class spells: "ផ … ជើងស …".
           if (km && labels.length > traced.length) void sayUnit(labels[labels.length - 1]);
           setTraced(labels);
-          if (labels.length) setCoach(null);
+          if (labels.length) { setCoach(null); setMissed(null); }
         }}
         onSubmit={(labels) => {
           if (audio) stop();
@@ -1260,6 +1295,7 @@ function SpellQuestion({ book, item, onWrong, onRight, onHint, hintHost }: {
             return "correct";
           }
           playSound("error");
+          setMissed(labels);
           onWrong(given);
           // The right pieces in the drawn order: say the rule, not just ✕.
           if (km) setCoach(orderFeedback(w.tiles, labels));
@@ -1279,18 +1315,18 @@ function WordForming({ traced }: { traced: readonly string[] }) {
   const reduce = useReducedMotion() ?? false;
   const note = drawnLeftNote(traced);
   return (
-    <div data-word-forming aria-live="polite" className="h-full overflow-y-auto rounded-2xl border border-line bg-surface px-4 py-3 md:h-auto md:overflow-visible">
+    <div data-word-forming aria-live="polite" className="max-h-full overflow-y-auto rounded-2xl bg-surface-muted px-3 py-1.5 text-center md:h-auto md:overflow-visible">
       <motion.span
         key={traced.length}
         initial={reduce ? false : { scale: 1.12, opacity: 0.55 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: "spring", stiffness: 420, damping: 26 }}
-        className={`block origin-left text-4xl font-bold leading-snug text-ink ${KHMER}`}
+        className={`mr-2 inline-block align-middle text-2xl font-bold leading-snug text-ink ${KHMER}`}
       >
         {traced.join("")}
       </motion.span>
-      <span className={`mt-1 block text-sm text-muted ${KHMER}`}>{traced.map(unitCue).join(" · ")}</span>
-      {note && <span className={`mt-2 block rounded-xl bg-indigo-50 px-3 py-2 text-sm font-bold text-indigo-900 dark:bg-indigo-950 dark:text-indigo-100 ${KHMER}`}>{note}</span>}
+      <span className={`align-middle text-sm text-muted ${KHMER}`}>{traced.map(unitCue).join(" · ")}</span>
+      {note && <span className={`mt-1 block rounded-xl bg-indigo-50 px-2 py-1 text-sm font-bold text-indigo-900 dark:bg-indigo-950 dark:text-indigo-100 ${KHMER}`}>{note}</span>}
     </div>
   );
 }

@@ -496,11 +496,11 @@ export const themeSystem = {
    */
   quiz: {
     step: (state: QuizStepState) =>
-      "flex min-w-0 flex-col items-center gap-1 text-center sm:flex-row sm:gap-2 sm:text-left rounded-2xl border-2 px-1.5 py-1.5 sm:px-3 sm:py-2 transition-colors duration-300 motion-reduce:transition-none " +
+      "flex min-w-0 flex-col items-center gap-1 text-center sm:flex-row sm:gap-2 sm:text-left rounded-2xl border-2 px-1.5 py-1.5 sm:px-3 sm:py-2 transition-colors duration-300 enabled:active:scale-[.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 motion-reduce:transition-none " +
       {
         now: "border-indigo-300 bg-indigo-50 dark:border-indigo-700 dark:bg-indigo-950/50",
         done: "border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/40",
-        next: "border-line bg-surface opacity-80",
+        next: "border-line bg-surface enabled:hover:border-indigo-300 enabled:hover:bg-indigo-50/60 dark:enabled:hover:bg-indigo-950/40",
       }[state],
     stepLabel: "block truncate text-xs sm:text-sm font-extrabold text-ink",
     stepCount: "block text-[11px] font-bold tabular-nums text-muted",

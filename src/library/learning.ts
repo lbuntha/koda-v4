@@ -68,6 +68,7 @@ export class BookRecorder {
 
   present(item: QuizItem) {
     const p = this.passage;
+    if (this.tracker.comeBack(itemId(p, item))) return;
     this.tracker.present({
       questionId: itemId(p, item),
       index: this.index++,

@@ -1128,7 +1128,11 @@
     "hint": {
       "title": "Hint",
       "none": "No more hints",
-      "button": "Hint ({n} of {total})",
+      "button": {
+        "one": "Hint ({count} left)",
+        "other": "Hint ({count} left)"
+      },
+      "usedUp": "No hints left. Read the story again to find help.",
       "sayWord": "Say the word out loud. What does it look like?",
       "inStory": "The answer is in the story. Try Read again.",
       "listenWord": "Listen to the word again.",
@@ -1156,6 +1160,16 @@
     "spokenChoice": "Choice {letter}. {answer}",
     "notThisOne": "not this one",
     "right": "right",
+    "spell": {
+      "how": "Drag or tap the letters in order.",
+      "howUnits": "Drag or tap the pieces in order.",
+      "keepGreen": "The green ones are right. Try the others.",
+      "tryAgain": "Look at the sentence and try again.",
+      "undo": "Undo",
+      "startOver": "Start over",
+      "shuffle": "Mix the letters",
+      "slots": "{done} of {total} letters"
+    },
     "finishSentence": "Finish the sentence",
     "readSentenceToMe": "Read the sentence to me",
     "spellMissing": "Spell the missing word",
