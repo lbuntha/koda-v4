@@ -9,6 +9,7 @@ import courseJson from "./course.json";
 import { withLessonEdits } from "../lib/lessonContent";
 import { ChildSettingsAPI, type StartingPoint } from "../lib/childSettings";
 import { currentLanguage } from "../lib/i18n";
+import { localizeUnit } from "../lib/unitText";
 import { placementFor } from "../lib/learning/placement";
 
 export { isPracticeLesson };
@@ -174,7 +175,8 @@ function buildCourseUnits(viewer: Viewer): CourseUnit[] {
         .map((ref) => resolve(ref, ++level, viewer))
         .filter((l): l is ResolvedLesson => l !== undefined),
     }))
-    .filter((unit) => unit.lessons.length > 0);
+    .filter((unit) => unit.lessons.length > 0)
+    .map((unit) => localizeUnit(unit));
 }
 
 /** Every lesson in course order, flattened. */

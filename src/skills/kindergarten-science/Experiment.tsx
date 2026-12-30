@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Flag, Link2 } from 'lucide-react';
 import { Art, Card } from './Art';
-import { pictures, type Scene } from './questions';
+import { pictures, words, type Scene } from './questions';
 
 const first = (item: string) => pictures(item)[0];
 function Track({ scene, choice }: { scene: Scene; choice?: string }) {
@@ -77,7 +77,7 @@ function LightBench({ scene, choice, moveLamp }: TrialProps) {
           min={0}
           max={25}
           value={position}
-          aria-label="Move the lamp"
+          aria-label={words.moveLamp}
           onChange={(e) => setPosition(Number(e.target.value))}
           onPointerUp={(e) => {
             const n = Number(e.currentTarget.value);

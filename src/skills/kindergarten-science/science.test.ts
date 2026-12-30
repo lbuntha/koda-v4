@@ -1,10 +1,13 @@
-import { describe, expect, it } from 'vitest';
-import { describeSkillContract, describeActivitySmoke } from '../kit/testing';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { describeSkillContract, describeActivitySmoke, renderActivity } from '../kit/testing';
 import { PICTURES } from '../kit/early/Picture';
 import { createMixer } from '../kit/early/mixer';
 import course from '../../curriculum/course.json';
 import { skill } from '.';
 import lines from './lines.json';
+import { describeSkillLocales } from '../kit/testing/skillLocales';
+import { PreferencesAPI } from '../../lib/preferences';
+import { line, observation, promptFor, spokenFor, voiceLines } from './questions';
 import { bank, deck, label, labs, lines as spoken, pictures, type Params } from './questions';
 
 describeSkillContract(skill);
@@ -79,6 +82,41 @@ describe('Kindergarten Science', () => {
     for (const q of bank.daylight) {
       const spaces = (c: string) => Number(pictures(c)[0].slice(4));
       expect(spaces(q.answer) > spaces(q.others[0])).toBe(q.prompt.includes('more'));
+    }
+  });
+});
+
+describeSkillLocales('kindergarten-science', { complete: ['km'] });
+
+describe('in Khmer', () => {
+  beforeEach(() => PreferencesAPI.update({ language: 'km' }));
+  afterEach(() => PreferencesAPI.update({ language: null }));
+
+  it('shows, says and lists every question, card and result in Khmer', () => {
+    const listed = new Set(voiceLines('km').map((l) => l.text));
+    for (const text of listed) expect(text).not.toMatch(/[A-Za-z]/);
+    for (const [mode, scenes] of Object.entries(bank)) {
+      for (const item of scenes) {
+        const scene = { ...item, mode, choices: [item.answer, ...item.others] };
+        expect(promptFor(scene)).not.toMatch(/[A-Za-z]/);
+        for (const part of spokenFor(scene)) expect(listed.has(part), part).toBe(true);
+        for (const card of scene.choices) {
+          expect(listed.has(line(label(card))), card).toBe(true);
+          if (labs.includes(mode)) expect(listed.has(line(observation(scene, card))), card).toBe(true);
+        }
+        // Two different answers must not share a Khmer name.
+        expect(new Set(scene.choices.map((c) => line(label(c)))).size, item.prompt).toBe(scene.choices.length);
+      }
+    }
+  });
+
+  it('opens every lesson with nothing left in English', () => {
+    for (const lesson of skill.lessons) {
+      const h = renderActivity(skill.activities[lesson.activity.split('/')[1]], { params: lesson.params, features: { koda_first: false } });
+      const board = document.body.querySelector('.ks-board')!;
+      const shown = [board.textContent ?? '', ...[...board.querySelectorAll('[aria-label]')].map((e) => e.getAttribute('aria-label')!)];
+      for (const text of shown) expect(text, lesson.id).not.toMatch(/[A-Za-z]{2,}/);
+      h.unmount();
     }
   });
 });

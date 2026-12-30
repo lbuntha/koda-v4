@@ -6,6 +6,8 @@ import { buildSkillCatalog, type SkillCatalogSource } from "./skillCatalog";
 import { SkillRegistryAPI, useSkillRegistryVersion } from "./skillRegistryApi";
 import { skillTitle, useInstalledSkills } from "./skillStore";
 import { subjectForSkill, useSubjects } from "./subjects";
+import { useT } from "./i18n";
+import { skillAbout } from "./unitText";
 
 /**
  * One compact learner catalog resolver shared by Home and Learn.
@@ -23,6 +25,7 @@ export function useSkillCatalog(completedLevels: Record<number, number>, as?: Vi
   const installed = useInstalledSkills();
   const registryVersion = useSkillRegistryVersion();
   const subjects = useSubjects();
+  const { language } = useT();
 
   const skills = useMemo(() => {
     const lessonsBySkill = new Map<string, ResolvedLesson[]>();
@@ -47,7 +50,7 @@ export function useSkillCatalog(completedLevels: Record<number, number>, as?: Vi
         // learner sees reads the catalog, so this is where a rename lands.
         name: skillTitle(skill.manifest.name, listing),
         description: skill.manifest.description,
-        tagline: listing?.tagline ?? skill.manifest.tagline ?? skill.manifest.description,
+        tagline: skillAbout(skill.manifest.id, "tagline", listing?.tagline ?? skill.manifest.tagline ?? skill.manifest.description),
         thumbnail: listing?.thumbnail ?? skill.manifest.thumbnail,
         iconName: skill.manifest.iconName,
         author: skill.manifest.author,
@@ -66,7 +69,7 @@ export function useSkillCatalog(completedLevels: Record<number, number>, as?: Vi
       }];
     });
     return buildSkillCatalog(sources, completedLevels);
-  }, [completedLevels, installed, registryVersion, viewer, subjects]);
+  }, [completedLevels, installed, registryVersion, viewer, subjects, language]);
 
   return { skills, viewer };
 }

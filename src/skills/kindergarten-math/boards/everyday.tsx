@@ -2,6 +2,7 @@ import React from "react";
 import { Picture } from "../../kit/early/Picture";
 import { FRUIT } from "../internal/tapEveryday";
 import { Meadow, Numeral, times } from "./parts";
+import { words } from "../internal/say";
 import { valueOf, type Scene } from "./types";
 
 /** One picture, one square, so a taller column is always more. */
@@ -69,7 +70,7 @@ export const HourClock: Scene = ({ art: { n }, answer }) => (
       <path d="M100 100V60" stroke="#e11d48" strokeWidth="11" strokeLinecap="round" transform={`rotate(${n * 30} 100 100)`} />
       <circle cx="100" cy="100" r="8" fill="#1e1b4b" />
     </svg>
-    {answer && <p className="text-2xl font-bold">{valueOf(answer)} o’clock</p>}
+    {answer && <p className="text-2xl font-bold">{words.oclock.replace("{n}", valueOf(answer))}</p>}
   </Meadow>
 );
 

@@ -1,5 +1,5 @@
 import { pictureOf, type CutShape, type Drafts, type Whole } from "./draft";
-import { words } from "./say";
+import { nameOf, words } from "./say";
 
 const PAINTS = ["red", "blue", "green", "purple", "orange"];
 const WHOLES: Whole[] = ["square", "rectangle", "circle", "house"];
@@ -59,7 +59,7 @@ export const SHAPES_AND_PATTERNS = {
     const row = Array.from({ length: 7 }, (_, i) => things["ABC".indexOf(unit[i % unit.length])]);
     const answer = row[6];
     const others = [...new Set([...row, ...things])].filter((t) => t !== answer).slice(0, 2);
-    return { items: [...row.slice(0, 6), "?"], about: row.slice(0, 6).join(", "), options: [answer, ...others], draw: pictureOf };
+    return { items: [...row.slice(0, 6), "?"], about: row.slice(0, 6).map(nameOf).join(", "), options: [answer, ...others], draw: pictureOf };
   },
   fix: ({ mix }) => {
     const unit = mix.shuffle(mix.pick("kind", KINDS, 1)).slice(0, 3);

@@ -311,5 +311,54 @@
     "1000": "one thousand riel"
   },
   "howManyCents": "How many cents?",
-  "pennies": "Pennies"
+  "pennies": "Pennies",
+  "units": {
+    "u224": {
+      "title": "Same and Different",
+      "description": "What is the same, and what is not."
+    },
+    "u226": {
+      "description": "Names of colours and first shapes."
+    },
+    "u228": {
+      "description": "In, out, on, under, top, bottom and next to."
+    },
+    "u230": {
+      "description": "Big and small, long and short, tall and short, more and fewer."
+    },
+    "u232": {
+      "description": "Count out, name the numbers, one more and one less."
+    },
+    "u234": {
+      "description": "What goes together, and what comes next."
+    },
+    "u236": {
+      "description": "Day and night, first and last."
+    },
+    "u238": {
+      "description": "What comes next, first and second, bigger and smaller, and numbers to 20."
+    },
+    "u240": {
+      "description": "Above and below, in front and behind, left and right."
+    },
+    "u242": {
+      "description": "Sides and corners, and shapes you can hold."
+    },
+    "u244": {
+      "description": "Wide and narrow, heavy and light, holds more and holds less."
+    },
+    "u246": {
+      "description": "Put groups together, take some away, up to 10."
+    },
+    "u248": {
+      "description": "Riel notes and US coins."
+    },
+    "u225": {
+      "title": "Same and Different"
+    }
+  },
+  "about": {
+    "tagline": "Count, match and compare.",
+    "description": "Math for children before Grade 1: same and different, colours and shapes, where things are, comparing, numbers to 20, patterns, first adding and taking away, and money. Koda shows every move first, and says every question aloud."
+  }
 }

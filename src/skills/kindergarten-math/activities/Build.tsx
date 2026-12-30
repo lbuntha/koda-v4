@@ -9,7 +9,7 @@ import { Stall } from "../boards/frames";
 import { PencilRuler, PriceTag } from "../boards/everyday";
 import { Frames, Numeral, times } from "../boards/parts";
 import { buildQuestion, type BuildQuestion } from "../internal/buildQuestions";
-import { numberName, textOf, words } from "../internal/say";
+import { nameOf, numberName, textOf, words } from "../internal/say";
 import { roundOf, type Params } from "../internal/setup";
 
 const SIZE = 46;
@@ -67,7 +67,7 @@ export const Build: React.FC<ActivityProps<Params>> = ({ params, level, koda, on
     : { from: `piece-${mover}`, to: adding ? "box" : "tray", flight: flight(mover), carry: <SquarePicture name={thing} size={SIZE} /> };
 
   const piece = (id: number) => (
-    <DragPiece key={flight(id)} name={`piece-${id}`} flight={flight(id)} label={thing} disabled={!live}
+    <DragPiece key={flight(id)} name={`piece-${id}`} flight={flight(id)} label={nameOf(thing)} disabled={!live}
       carried={demo === "move" && id === mover} glowing={helping && id === mover}
       onTouch={early.touch} onDrop={(place) => put(id, place)} onPick={() => put(id, inBox.includes(id) ? "tray" : "box")} className="p-0.5">
       <SquarePicture name={thing} size={SIZE} />

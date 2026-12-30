@@ -1,5 +1,5 @@
 import { near, count, range, type Draft, type Drafts, type Tools } from "./draft";
-import { words } from "./say";
+import { scene, words } from "./say";
 
 /** Two groups of at least one, up to `most` in all. */
 function twoGroups({ pick, step, mix }: Tools, most = 4 + 2 * step): [number, number] {
@@ -28,18 +28,18 @@ export const TALES: Record<Tale, { thing: string; n: number; m: number }> = {
 function story(kind: "join" | "take", tools: Tools): Draft {
   const id = tools.mix.pick(kind, (Object.keys(TALES) as Tale[]).filter((k) => k.startsWith(kind)));
   const { thing, n, m } = TALES[id];
-  return { n, m, items: [thing, kind], line: words.tales[id], about: "The story picture", options: near(kind === "join" ? n + m : n - m, tools, 0, 12) };
+  return { n, m, items: [thing, kind], line: words.tales[id], about: scene("story"), options: near(kind === "join" ? n + m : n - m, tools, 0, 12) };
 }
 
 /** Units 6 and 7: put together, take apart. */
 export const ADD_AND_TAKE = {
-  join: (t) => { const [n, m] = twoGroups(t); return { ...count(n + m, "Two groups of ducks", t, 1, 12), n, m }; },
-  "match-sum": (t) => { const [n, m] = twoGroups(t); return { n, m, about: "Apples and oranges", options: sums(n, m, "+", t) }; },
+  join: (t) => { const [n, m] = twoGroups(t); return { ...count(n + m, scene("twoGroups"), t, 1, 12), n, m }; },
+  "match-sum": (t) => { const [n, m] = twoGroups(t); return { n, m, about: scene("fruit"), options: sums(n, m, "+", t) }; },
   "count-on": (t) => {
     const n = t.pick(3, 5 + t.step), m = t.mix.pick("on", [1, 2, 3], 1);
-    return { n, m, about: `${n}, and some more stars`, options: near(n + m, t, 0, 12) };
+    return { n, m, about: scene("more", { n }), options: near(n + m, t, 0, 12) };
   },
-  "add-zero": (t) => count(t.pick(1, 4 + t.step), "A plate of apples and an empty plate", t, 0, 10),
+  "add-zero": (t) => count(t.pick(1, 4 + t.step), scene("plates"), t, 0, 10),
   "turn-around": (t) => {
     const n = t.pick(1, 3 + t.step), m = t.mix.pick("turn", range(1, 5).filter((v) => v !== n));
     return { n, m, about: `${n} + ${m}`, options: sums(m, n, "+", t) };
@@ -47,11 +47,11 @@ export const ADD_AND_TAKE = {
   "join-story": (t) => story("join", t),
   take: (t) => {
     const n = t.pick(3, 5 + t.step), m = t.mix.pick("gone", range(1, Math.min(4, n - 1)), 1);
-    return { n, m, about: "Apples, some taken away", options: near(n - m, t, 0, 10) };
+    return { n, m, about: scene("taken"), options: near(n - m, t, 0, 10) };
   },
   "match-take": (t) => {
     const n = t.pick(3, 5 + t.step), m = t.mix.pick("gone", range(1, Math.min(4, n - 1)), 1);
-    return { n, m, about: "Ducks, some gone", options: sums(n, m, "−", t) };
+    return { n, m, about: scene("gone"), options: sums(n, m, "−", t) };
   },
   "back-take": (t) => {
     const n = t.pick(5, 7 + t.step), m = t.mix.pick("back", [1, 2, 3, 4], 1);
@@ -59,12 +59,12 @@ export const ADD_AND_TAKE = {
   },
   went: (t) => {
     const n = t.pick(3, 5 + t.step), m = t.mix.pick("gone", range(1, Math.min(4, n - 1)), 1);
-    return { n, m, about: `${n} before`, options: near(m, t, 0, n) };
+    return { n, m, about: scene("before", { n }), options: near(m, t, 0, n) };
   },
   "join-or-take": (t) => {
     const sign = t.mix.pick("sign", ["+", "−"], 1);
     const n = t.pick(2, 5), m = t.mix.pick("change", range(1, Math.min(2, n - 1)), 0);
-    return { n, m, items: [sign], about: "Before and after", options: sign === "+" ? ["+", "−"] : ["−", "+"] };
+    return { n, m, items: [sign], about: scene("change"), options: sign === "+" ? ["+", "−"] : ["−", "+"] };
   },
   "take-story": (t) => story("take", t),
 } satisfies Drafts;

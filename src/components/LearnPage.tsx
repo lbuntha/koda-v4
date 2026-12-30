@@ -48,6 +48,7 @@ import {
   UIArtIcon,
 } from "./ui";
 import { useT } from "../lib/i18n";
+import { skillAbout } from "../lib/unitText";
 import { useIsWide } from "../lib/useBreakpoint";
 
 export interface LearnPageProps {
@@ -102,7 +103,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
   onPlayTogether,
 }) => {
   const viewer = useAudienceViewer();
-  const { t, tNodes } = useT();
+  const { t, tNodes, language } = useT();
   const installed = useInstalledSkills();
   /* Subscribed, not read once: the padlocks below are drawn from the plan, and
      a family that upgrades in another tab has to see them open without
@@ -159,7 +160,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
           ),
         }))
         .filter((unit) => unit.lessons.length > 0),
-    [skillId, viewer, grade, inGrade],
+    [skillId, viewer, grade, inGrade, language],
   );
 
   /*
@@ -192,7 +193,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
       sets.forEach((set, i) => { path[i].practice = set.lessons; });
     }
     return { path, practice: sets.flatMap((set) => set.lessons) };
-  }, [units, viewer, skillId]);
+  }, [units, viewer, skillId, language]);
 
   /* "Where do I start?": offered to a child new to this skill, once. Read as a
      hook so Continue moves the moment a start is chosen. */
@@ -450,7 +451,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
       <UISkillCard
         size="lg"
         title={skillTitle(skill.manifest.name, listing)}
-        tagline={listing?.tagline ?? skill.manifest.tagline ?? skill.manifest.description}
+        tagline={skillAbout(skillId, "tagline", listing?.tagline ?? skill.manifest.tagline ?? skill.manifest.description)}
         thumbnail={listing?.thumbnail ?? skill.manifest.thumbnail}
         fallbackIconName={skill.manifest.iconName}
         category={category}
@@ -578,7 +579,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
 
       <section className="border-t-2 border-line pt-5">
         <h2 className="text-lg font-extrabold text-ink">{t("learn.forParents")}</h2>
-        <p className="mt-1 max-w-[68ch] text-base leading-relaxed text-body">{skill.manifest.description}</p>
+        <p className="mt-1 max-w-[68ch] text-base leading-relaxed text-body">{skillAbout(skillId, "description", skill.manifest.description)}</p>
       </section>
     </div>
   );

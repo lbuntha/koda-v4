@@ -1,6 +1,14 @@
 import { createMixer, type Mixer } from '../kit/early/mixer';
 import { bank, type Example } from './examples';
-import words from './locales/en.json';
+import english from './locales/en.json';
+import { BASE_LANGUAGE, currentLanguage, translate } from '../../lib/i18n';
+import { liveWords, skillLines } from '../kit/i18n';
+import type { VoiceLine } from '../types';
+
+/** Interface words, in the language on screen. */
+export const words = liveWords('kindergarten-science', english);
+/** One of the English lines below, in the language on screen. */
+export const line = skillLines('kindergarten-science');
 
 export const labs = [
   'bend',
@@ -124,24 +132,57 @@ export function deck(params: Params, m: Mixer = mix) {
   }
   return { build, total, practice, demonstration: () => build(0) };
 }
-export function promptFor(scene: Scene) {
+function questionParts(scene: Scene): string[] {
   // Always name unfamiliar test samples. No reading or color vocabulary is needed to play.
   if (
     ['bend', 'absorb', 'float', 'state', 'through', 'magnetic', 'material'].includes(scene.mode) &&
     !scene.prompt.toLowerCase().includes(label(scene.subject).toLowerCase())
   )
-    return label(scene.subject) + '. ' + scene.prompt;
-  if (scene.mode === 'push') return scene.prompt + ' Push or pull?';
-  return scene.prompt;
+    return [label(scene.subject), scene.prompt];
+  if (scene.mode === 'push') return [scene.prompt, 'Push or pull?'];
+  return [scene.prompt];
 }
-export function lines() {
-  const speech = new Set([words.watch, words.yourTurn, words.practice, words.tryIt, words.again]);
+const inEnglish = (parts: string[], mode: string) => parts.join(mode === 'push' ? ' ' : '. ');
+/** The question as it is written on screen. */
+export function promptFor(scene: Scene) {
+  const parts = questionParts(scene);
+  if (currentLanguage() === BASE_LANGUAGE) return inEnglish(parts, scene.mode);
+  return parts.map((part) => said(part)).join(scene.mode === 'push' ? ' ' : '៖ ');
+}
+/** The question as it is spoken. Outside English its parts are short recordings, one after another. */
+export function spokenFor(scene: Scene): string[] {
+  if (currentLanguage() === BASE_LANGUAGE) return [promptFor(scene)];
+  return questionParts(scene).map((part) => said(part));
+}
+const said = (part: string, lang?: string) =>
+  part === english.pushOrPull ? translate('skills.kindergarten-science.pushOrPull', undefined, lang) : line(part, lang);
+/** Every short line Koda says in another language, beside its English. */
+export function voiceLines(lang: string): VoiceLine[] {
+  const parts = new Set<string>();
   for (const [mode, list] of Object.entries(bank))
     for (const item of list) {
-      const spoken = promptFor({ ...item, mode, choices: [] });
+      for (const part of questionParts({ ...item, mode, choices: [] })) parts.add(part);
+      for (const card of [item.answer, ...item.others]) {
+        parts.add(label(card));
+        if (labs.includes(mode)) parts.add(observation({ ...item, mode }, card));
+      }
+      if (hands.includes(mode) && mode !== 'track' && item.subject) parts.add(label(item.subject));
+    }
+  const keys = ['watch', 'yourTurn', 'guess', 'tryIt', 'again'] as const;
+  return [
+    ...keys.map((key) => ({ text: translate('skills.kindergarten-science.' + key, undefined, lang), base: english[key] })),
+    ...[...parts].map((part) => ({ text: said(part, lang), base: part })),
+  ];
+}
+/** The English lines: whole sentences. */
+export function lines() {
+  const speech = new Set([english.watch, english.yourTurn, english.practice, english.tryIt, english.again]);
+  for (const [mode, list] of Object.entries(bank))
+    for (const item of list) {
+      const spoken = inEnglish(questionParts({ ...item, mode, choices: [] }), mode);
       speech.add(spoken);
       if (labs.includes(mode)) {
-        speech.add(words.guess + ' ' + spoken);
+        speech.add(english.guess + ' ' + spoken);
         for (const choice of [item.answer, ...item.others]) speech.add(observation({ ...item, mode }, choice));
       }
       if (hands.includes(mode) && mode !== 'track' && item.subject) speech.add(label(item.subject));

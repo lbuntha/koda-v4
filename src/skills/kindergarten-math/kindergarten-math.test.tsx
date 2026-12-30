@@ -1,5 +1,5 @@
 import { act, fireEvent, render } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { describeActivitySmoke, describeSkillContract, renderActivity } from "../kit/testing";
 import { createMixer } from "../kit/early";
 import { PICTURES } from "../kit/early/Picture";
@@ -13,6 +13,9 @@ import { sortQuestion } from "./internal/sortQuestions";
 import { TALES } from "./internal/tapAddTake";
 import { tapQuestion } from "./internal/tapQuestions";
 import { tapSheet } from "./internal/worksheets";
+import { describeSkillLocales } from "../kit/testing/skillLocales";
+import { PreferencesAPI } from "../../lib/preferences";
+import { textOf } from "./internal/say";
 import course from "../../curriculum/course.json";
 
 describeSkillContract(skill);
@@ -305,6 +308,41 @@ describe("Kindergarten Math", () => {
         const q = buildQuestion({ mode }, 1 + i % 3);
         expect(q.crate!.start + q.n).toBe(q.crate!.capacity);
       }
+    }
+  });
+});
+
+describeSkillLocales("kindergarten-math", { complete: ["km"] });
+
+describe("in Khmer", () => {
+  beforeEach(() => PreferencesAPI.update({ language: "km" }));
+  afterEach(() => PreferencesAPI.update({ language: null }));
+  /** Numbers and signs are the same in both; no English word may be left. */
+  const inKhmer = (text: string, from: string) => expect(text, from).not.toMatch(/[A-Za-z]/);
+
+  it("says, names and lists every question in Khmer", () => {
+    const listed = new Set(voiceLines("km").map((l) => l.text));
+    for (const text of listed) inKhmer(text, "voice");
+    for (let i = 1; i <= 40; i += 1) {
+      for (const mode of MODES) {
+        const q = tapQuestion({ mode }, i % 3 + 1);
+        expect(listed.has(textOf(q.line)), `${mode} ${q.line.key}`).toBe(true);
+        for (const label of [q.line, ...(q.model ? [q.model.label] : []), ...q.choices.map((c) => c.label)]) inKhmer(textOf(label), `${mode} ${label.key}`);
+      }
+      for (const mode of BUILDS) expect(listed.has(textOf(buildQuestion({ mode }, i % 3 + 1).line)), mode).toBe(true);
+      for (const mode of SORTS) {
+        const q = sortQuestion({ mode }, i % 3 + 1);
+        for (const line of [q.line, ...q.pieces.map((p) => p.label), ...q.bins.map((b) => b.label)]) expect(listed.has(textOf(line)), line.key).toBe(true);
+      }
+    }
+  });
+
+  it("opens every lesson with nothing left in English", () => {
+    for (const lesson of skill.lessons) {
+      const h = renderActivity(skill.activities[lesson.activity.split("/")[1]], { params: lesson.params, features: { koda_first: false } });
+      const shown = [document.body.textContent ?? "", ...[...document.body.querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label")!)];
+      for (const text of shown) inKhmer(text.replace(/Test lesson for [A-Za-z ]+|Learning streak|Koda|Math Builders/g, ""), lesson.id);
+      h.unmount();
     }
   });
 });

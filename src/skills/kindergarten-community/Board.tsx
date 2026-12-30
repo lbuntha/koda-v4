@@ -6,8 +6,17 @@ import { DragPiece, EarlyRoundView, Landed, useEarlyRound, type EarlyRound } fro
 import type { ActivityProps, WorksheetSource } from '../types';
 import { matching, questions, routes, sequences, type Params, type Question } from './questions';
 import { type Card } from './scenarios';
-import words from './locales/en.json';
+import english from './locales/en.json';
+import { liveWords, skillLines } from '../kit/i18n';
 import './board.css';
+
+const words = liveWords('kindergarten-community', english);
+/** An English line from the scenarios, in the language on screen. */
+const written = skillLines('kindergarten-community');
+const line = (text: string) => {
+  const road = /^Road (\d+)$/.exec(text);
+  return road ? words.road.replace('{n}', road[1]) : written(text);
+};
 
 function ImageTile({ name }: { name: string }) {
   return name === 'kit-calendar' || name === 'kit-camera' || name === 'kit-globe' ? (
@@ -27,7 +36,7 @@ function Tile({ item, caption = true }: { item: Card; caption?: boolean }) {
           <ImageTile key={i} name={name} />
         ))}
       </span>
-      {caption && <span>{item.label}</span>}
+      {caption && <span>{line(item.label)}</span>}
     </span>
   );
 }
@@ -173,7 +182,7 @@ function Board({
   const flight = q.id + '-piece';
   const read = (label: string) => {
     early?.touch();
-    void early?.say(label);
+    void early?.say(line(label));
   };
   const piece = <Evidence q={q} done={done} />;
   const saving = topic === 'save' && q.choices[q.path[0]].pictures[0] === 'jar';
@@ -237,7 +246,7 @@ function Board({
             ? !done && (
                 <DragPiece
                   name="piece"
-                  label={q.model.label}
+                  label={line(q.model.label)}
                   flight={flight}
                   onDrop={(s) => choose?.(Number(s))}
                   onPick={() => {
@@ -316,7 +325,7 @@ function Board({
           ].includes(topic);
           const art = (
             <>
-              {compass && <strong>{['N', 'W', 'E', 'S'][i]}</strong>}
+              {compass && <strong>{words.compass[(['N', 'W', 'E', 'S'] as const)[i]]}</strong>}
               {!c.road && <Tile item={reveal} caption={captions || !!(selected && label)} />}
               {selected && <span className="cc-badge">{q.path.length > 1 ? position + 1 : <Check size={20} />}</span>}
               {selected && drag && (
@@ -338,7 +347,7 @@ function Board({
                   data-early={i}
                   data-drop={drag ? i : undefined}
                   disabled={!live || selected}
-                  aria-label={c.label}
+                  aria-label={line(c.label)}
                   onClick={() => choose?.(i)}
                 >
                   {art}
@@ -351,7 +360,7 @@ function Board({
                   type="button"
                   className="cc-speak"
                   disabled={!live}
-                  aria-label={words.listen + ' — ' + c.label}
+                  aria-label={words.listen + ' — ' + line(c.label)}
                   onClick={() => read(c.label)}
                 >
                   <Volume2 size={20} />
@@ -389,7 +398,7 @@ export const Community: React.FC<ActivityProps<Params>> = ({ params, koda, level
     words,
     build: deck.build,
     demonstration: deck.demonstration,
-    sentence: (q) => q.prompt,
+    sentence: (q) => line(q.prompt),
     onComplete,
   });
   const q = early.question;
@@ -414,8 +423,8 @@ export const Community: React.FC<ActivityProps<Params>> = ({ params, koda, level
     setProgress({ id: q.id, steps: steps + 1 });
     if (steps + 1 < q.path.length) {
       early.step();
-      if (!q.choices[i].road) void early.say(label);
-    } else early.right(q.expected, q.legend?.find((p) => p.symbol === q.choices[i])?.place.label ?? label);
+      if (!q.choices[i].road) void early.say(line(label));
+    } else early.right(q.expected, line(q.legend?.find((p) => p.symbol === q.choices[i])?.place.label ?? label));
   };
   const move =
     matching.includes(q.taskKind) && !q.practice
@@ -438,8 +447,8 @@ export const Community: React.FC<ActivityProps<Params>> = ({ params, koda, level
       early={early}
       totalQuestions={deck.total}
       fallbackTitle="World Explorers"
-      prompt={q.prompt}
-      watching={q.prompt}
+      prompt={line(q.prompt)}
+      watching={line(q.prompt)}
       move={move}
     >
       <Board q={q} early={early} steps={steps} choose={choose} speech={koda.config.isEnabled('audio_speech', true)} />
@@ -449,7 +458,7 @@ export const Community: React.FC<ActivityProps<Params>> = ({ params, koda, level
 
 export const worksheet: WorksheetSource<Params> = {
   build: (params, index) => questions(params).build(index),
-  prompt: (q: Question) => q.prompt,
-  printed: (q: Question) => ({ text: q.prompt + ' ' + (q.path.length > 1 ? words.trace : words.print), answer: q.expected }),
+  prompt: (q: Question) => line(q.prompt),
+  printed: (q: Question) => ({ text: line(q.prompt) + ' ' + (q.path.length > 1 ? words.trace : words.print), answer: q.expected.split(' → ').map((label) => line(label)).join(' → ') }),
   figure: (q: Question) => <Board q={q} />,
 };

@@ -1,5 +1,5 @@
 import { act, fireEvent } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { describeSkillContract, describeActivitySmoke, renderActivity } from '../kit/testing';
 import { PICTURES } from '../kit/early/Picture';
 import { createMixer } from '../kit/early/mixer';
@@ -9,6 +9,9 @@ import { skill } from '.';
 import { examples } from './scenarios';
 import { prepare, questions, type Params } from './questions';
 import script from './lines.json';
+import { describeSkillLocales } from '../kit/testing/skillLocales';
+import { PreferencesAPI } from '../../lib/preferences';
+import { skillLines } from '../kit/i18n';
 import audio from './audio/manifest.json';
 import { clipUrl, clipUrlsFor } from '../../lib/voiceClips';
 
@@ -203,6 +206,34 @@ describe('Kindergarten Social Studies', () => {
       h.unmount();
       PracticeProgressAPI.clear(level);
       vi.useRealTimers();
+    }
+  });
+});
+
+describeSkillLocales('kindergarten-community', { complete: ['km'] });
+
+describe('in Khmer', () => {
+  beforeEach(() => PreferencesAPI.update({ language: 'km' }));
+  afterEach(() => PreferencesAPI.update({ language: null }));
+
+  it('has every line in Khmer, and no two answers with the same name', () => {
+    const line = skillLines('kindergarten-community');
+    const said = skill.voiceLines!('km');
+    expect(said.map((l) => l.base)).toEqual(script);
+    for (const { text, base } of said) expect(text, base).not.toMatch(/[A-Za-z]/);
+    for (const scene of Object.values(examples).flat())
+      expect(new Set(scene.choices.map((c) => line(c.label))).size, scene.prompt).toBe(scene.choices.length);
+  });
+
+  it('shows nothing in English, and keeps the answer in the log in English', () => {
+    for (const lesson of skill.lessons) {
+      const h = renderActivity(skill.activities[lesson.activity.split('/')[1]], { params: lesson.params, features: { koda_first: false } });
+      const board = document.querySelector('.cc-board')!;
+      expect(board.textContent, lesson.id).not.toMatch(/[A-Za-z]/);
+      for (const e of board.querySelectorAll('button[aria-label]')) expect(e.getAttribute('aria-label'), lesson.id).not.toMatch(/[A-Za-z]/);
+      expect((h.koda.only('learning.present')[0].args[0] as { expected: string }).expected).toMatch(/^[A-Z0-9]/);
+      h.unmount();
+      PracticeProgressAPI.clear(1);
     }
   });
 });

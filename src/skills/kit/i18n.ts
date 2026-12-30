@@ -106,3 +106,34 @@ export function skillLocales(skillId: string): SkillLocales {
       items.length <= 1 ? (items[0] ?? "") : t("listAnd", { a: items.slice(0, -1).join(", "), b: items[items.length - 1] }),
   };
 }
+
+/**
+ * A skill's English catalog as an object whose every line reads in the language
+ * on screen: `words.ask.quick`. For a skill whose questions are built from its
+ * catalog. Read a line when a question is built, never when a module loads.
+ */
+export function liveWords<T extends object>(skillId: string, english: T): T {
+  const live = (tree: object, path: string): object => {
+    const out = {};
+    for (const [key, value] of Object.entries(tree)) {
+      const at = `${path}.${key}`;
+      const nested = value && typeof value === "object" ? live(value, at) : undefined;
+      Object.defineProperty(out, key, { enumerable: true, get: () => nested ?? translate(at) });
+    }
+    return out;
+  };
+  return live(english, `skills.${skillId}`) as T;
+}
+
+/**
+ * For a skill whose questions are written as whole English sentences: the same
+ * sentence in the language on screen, from `lines` in its catalogs. English in,
+ * so the questions, the answers and the log stay as they are.
+ */
+export function skillLines(skillId: string): (english: string, language?: string) => string {
+  return (english, language) => {
+    const key = `skills.${skillId}.lines.${english}`;
+    const said = translate(key, undefined, language);
+    return said === key ? english : said;
+  };
+}

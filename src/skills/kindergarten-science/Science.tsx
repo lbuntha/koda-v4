@@ -4,8 +4,8 @@ import type { ActivityProps, WorksheetSource } from '../types';
 import { DragPiece, EarlyRoundView, useEarlyRound } from '../kit/early';
 import { Card } from './Art';
 import { Trial, type TrialProps } from './Experiment';
-import { deck, hands, label, labs, observation, promptFor, type Params, type Question } from './questions';
-import words from './locales/en.json';
+import { BASE_LANGUAGE, currentLanguage } from '../../lib/i18n';
+import { deck, hands, label, labs, line, observation, promptFor, spokenFor, words, type Params, type Question } from './questions';
 import './science.css';
 
 interface Step {
@@ -19,6 +19,15 @@ function prompt(q: Question, step: Step) {
   if (!q.trial || !exploring(q, step)) return promptFor(q);
   if (step.id !== q.id) return words.guess + ' ' + promptFor(q.trial);
   return step.phase === 'try' ? words.tryIt : words.again;
+}
+/** The same, as Koda says it. English is one recording for the whole sentence. */
+function speech(q: Question, step: Step): string[] {
+  if (!q.trial || !exploring(q, step)) return spokenFor(q);
+  if (step.id !== q.id) {
+    const parts = spokenFor(q.trial);
+    return currentLanguage() === BASE_LANGUAGE ? [words.guess + ' ' + parts[0]] : [words.guess, ...parts];
+  }
+  return [prompt(q, step)];
 }
 function Result({ scene, choice, marks, moveLamp }: TrialProps) {
   return (
@@ -42,7 +51,7 @@ export function Science({ koda, params, level, lesson, onComplete }: ActivityPro
     onComplete,
     demonstration: round.demonstration,
     build: round.build,
-    sentence: (q) => prompt(q, step),
+    sentence: (q) => speech(q, step),
     exploring: (q) => exploring(q, step),
     landingMs: 1550,
   });
@@ -112,16 +121,16 @@ export function Science({ koda, params, level, lesson, onComplete }: ActivityPro
     }
     if (q.mode === 'chart') setMarks((old) => [...old, value]);
     setStep({ id: q.id, phase: 'done', pick: value });
-    early.right(q.expected, observation(scene, value));
+    early.right(q.expected, line(observation(scene, value)));
   }
   function advance() {
     early.touch();
     if (phase === 'try') {
       setStep({ id: q.id, phase: 'watch', pick: selected });
-      void early.say(observation(scene, selected!));
+      void early.say(line(observation(scene, selected!)));
     } else if (observed) {
       setStep({ id: q.id, phase: 'answer' });
-      void early.say(promptFor(q));
+      void early.say(spokenFor(q));
     }
   }
   const board = (
@@ -136,7 +145,7 @@ export function Science({ koda, params, level, lesson, onComplete }: ActivityPro
       marks={early.demo ? (outcome ? [outcome] : []) : marks}
     />
   );
-  const speech = koda.config.isEnabled('audio_speech', true);
+  const audio = koda.config.isEnabled('audio_speech', true);
   const carry = (
     <span className="ks-carry">
       <Card value={scene.subject} />
@@ -174,13 +183,13 @@ export function Science({ koda, params, level, lesson, onComplete }: ActivityPro
             <DragPiece
               name="sample"
               flight={sceneKey}
-              label={label(scene.subject)}
+              label={line(label(scene.subject))}
               onTouch={early.touch}
               disabled={!live}
               picked={picked === sceneKey}
               onPick={() => {
                 setPicked(sceneKey);
-                void early.say(label(scene.subject));
+                void early.say(line(label(scene.subject)));
               }}
               onDrop={(name) => choose(Number(name))}
               carried={early.demo === 'move'}
@@ -212,21 +221,21 @@ export function Science({ koda, params, level, lesson, onComplete }: ActivityPro
                   data-early={i}
                   data-drop={drag ? i : undefined}
                   disabled={!live}
-                  aria-label={label(value)}
+                  aria-label={line(label(value))}
                   onClick={() => choose(i)}
                 >
                   <Card value={value} />
                   {right && <Check className="ks-tick" />}
                 </button>
-                {speech && (
+                {audio && (
                   <button
                     type="button"
                     disabled={!live}
                     className="ks-hear"
-                    aria-label={words.listen + ' ' + label(value)}
+                    aria-label={words.listen + ' ' + line(label(value))}
                     onClick={() => {
                       early.touch();
-                      void early.say(label(value));
+                      void early.say(line(label(value)));
                     }}
                   >
                     <Volume2 size={20} />
@@ -268,7 +277,7 @@ export const worksheet: WorksheetSource<Params> = {
   prompt: (q: Question) => promptFor(q),
   printed: (q: Question) => ({
     text: promptFor(q) + ' ' + (labs.includes(q.mode) ? words.paper : words.choose),
-    answer: q.expected,
+    answer: line(q.expected),
   }),
   figure: (q: Question) => (
     <div className="ks-board ks-paper">
@@ -277,7 +286,7 @@ export const worksheet: WorksheetSource<Params> = {
         {q.choices.map((value) => (
           <span className="ks-option" key={value}>
             <Card value={value} />
-            {label(value)}
+            {line(label(value))}
           </span>
         ))}
       </div>

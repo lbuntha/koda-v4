@@ -6,6 +6,8 @@ import manifest from './manifest.json';
 import lessons from './lessons.json';
 import voice from './voice.json';
 import lines from './lines.json';
+import { voiceLines } from './questions';
+import { BASE_LANGUAGE, currentLanguage } from '../../lib/i18n';
 import audio from './audio/manifest.json';
 
 const info = describeSkill(manifest, lessons);
@@ -24,7 +26,9 @@ const activity = (id: string, name: string, mode: string) => ({
 });
 export const skill: Skill = {
   ...info,
-  voiceLines: () => lines.map((text) => ({ text, base: text })),
+  // English is recorded as whole sentences; another language as short lines, joined as they are said.
+  voiceLines: (lang = currentLanguage()) =>
+    lang === BASE_LANGUAGE ? lines.map((text) => ({ text, base: text })) : voiceLines(lang),
   activities: {
     explore: activity('explore', 'Look and choose', 'texture'),
     match: activity('match', 'Move and match', 'material'),

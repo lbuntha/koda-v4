@@ -166,5 +166,26 @@
     "pig": "pig",
     "goat": "goat",
     "tree-middle": "tree"
+  },
+  "units": {
+    "u262": {
+      "description": "Mix paints, light and dark, warm and cool."
+    },
+    "u264": {
+      "description": "Straight, wavy, zigzag and round."
+    },
+    "u266": {
+      "description": "Build a house, a fish, a car, a cat and a flower."
+    },
+    "u268": {
+      "description": "Go on with a pattern, and make both sides the same."
+    },
+    "u270": {
+      "description": "Paint, make a face, dress Rabbit, make a place and draw."
+    }
+  },
+  "about": {
+    "tagline": "Mix, trace and create.",
+    "description": "Art for children before Grade 1: mixing colours, tracing lines, making pictures from shapes, patterns, and pictures of their own where nothing is wrong. Koda shows every move first, and says every question aloud."
   }
 }
