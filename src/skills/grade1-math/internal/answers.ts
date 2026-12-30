@@ -9,7 +9,7 @@ export interface Made {
   text: string;
   /** `build`: how many. `clock`: the minutes. */
   count: number;
-  /** `order`: the cards placed, in turn. `all`: the ones chosen. `pay`: the notes put down. `graph`: the height of each row. `sort`: the box of each card, or -1. */
+  /** `order`: the cards placed, in turn. `all`: the ones chosen. `pay`: the notes put down. `graph`: the height of each row. `pattern`: the pictures put in, in turn. `sort`: the box of each card, or -1. */
   list: number[];
   /** `sort`: the card picked up. */
   held: number;
@@ -44,7 +44,7 @@ export function judge(reply: Reply, made: Made): Verdict {
     case "order": return ok(same(made.list, reply.cards.map((_, i) => i)));
     case "sort": return ok(made.list.every((bin, i) => bin === reply.cards[i].bin));
     case "all": return ok(same(sorted(made.list), sorted(reply.right)));
-    case "graph": return ok(same(made.list, reply.want));
+    case "graph": case "pattern": return ok(same(made.list, reply.want));
     case "pay": {
       if (total(made.list) !== reply.want || (reply.count && made.list.length !== reply.count)) return "wrong";
       if (reply.ways === 1) return "right";
@@ -59,6 +59,7 @@ export function ready(reply: Reply, made: Made): boolean {
   switch (reply.type) {
     case "type": return made.text !== "";
     case "order": return made.list.length === reply.cards.length;
+    case "pattern": return made.list.length === reply.want.length;
     case "sort": return made.list.every((bin) => bin >= 0);
     case "all": case "pay": return made.list.length > 0;
     default: return true;
@@ -100,6 +101,7 @@ export function exampleOf(q: Question): { before: Made; tap: string; after: Made
       const list = reply.cards.map((c) => c.bin), at = list.length - 1;
       return { before: { ...start, list: [...list.slice(0, at), -1], held: at }, tap: `bin-${list[at]}`, after: { ...start, list, held: -1 } };
     }
+    case "pattern": return { before: { ...start, list: reply.want.slice(0, -1) }, tap: `put-${LAST(reply.want)}`, after: { ...start, list: reply.want } };
     case "all": return { before: { ...start, list: reply.right.slice(0, -1) }, tap: `card-${LAST(reply.right)}`, after: { ...start, list: reply.right } };
     case "graph": {
       const at = Math.max(0, reply.want.findIndex((n, i) => n > reply.begin[i]));

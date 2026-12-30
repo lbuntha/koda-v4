@@ -103,7 +103,7 @@ export const SHARES: Unit = {
 
 const token = (s: ShapeName, paint: Paint): Token => ({ shape: s, paint });
 const TOKENS = (["circle", "triangle", "square"] as ShapeName[]).flatMap((s) => PAINTS.map((p) => token(s, p)));
-const pattern = (places: PatternPlace[]): Art => ({ is: "pattern", places });
+const pattern = (places: PatternPlace[], beat?: number): Art => ({ is: "pattern", places, ...(beat && { beat }) });
 const three = ({ one, some }: Pick<Tools, "one" | "some">): string[] => some(one(PATTERN_SETS), 3);
 /** Every combination the child is asked to find, so each has its own sentence. */
 export const FINDS: [Paint, ShapeName][] = [["red", "triangle"], ["blue", "circle"], ["green", "square"], ["red", "circle"], ["blue", "square"], ["green", "triangle"]];
@@ -112,19 +112,21 @@ export const FINDS: [Paint, ShapeName][] = [["red", "triangle"], ["blue", "circl
 export const PATTERNS: Unit = {
   "repeating-part": ({ one, some, by }) => {
     const unit = one<string>(by<readonly string[]>(...BEATS)), from = three({ one, some });
-    const wrong = { AB: ["AAB", "ABB"], AAB: ["AB", "ABB"], ABB: ["AB", "AAB"], ABC: ["AB", "ABB"], AABB: ["AB", "AAB"] }[unit]!;
+    const wrong = { AB: ["AAB", "ABB"], AAB: ["AB", "ABB"], ABB: ["AB", "AAB"], ABC: ["AB", "ACB"], AABB: ["AB", "AAB"] }[unit]!;
     const times = unit.length > 3 ? 2 : 3;
-    return { art: pattern(playBeat(unit.repeat(times), from)), reply: wide(choose(pattern(playBeat(unit, from)), ...wrong.map((w) => pattern(playBeat(w, from))))) };
+    return { art: pattern(playBeat(unit.repeat(times), from), unit.length), reply: wide(choose(pattern(playBeat(unit, from)), ...wrong.map((w) => pattern(playBeat(w, from))))) };
   },
+  // The child makes the next part. The row may stop in the middle of one, so it cannot be copied from the start.
   "what-comes-next": ({ one, some, by, pick }) => {
-    const unit = one<string>(by<readonly string[]>(...BEATS)), from = three({ one, some }), long = unit.repeat(4), at = unit.length * 2 + pick(0, unit.length - 1);
-    const next = "ABC".indexOf(long[at]);
-    return { art: pattern([...playBeat(long.slice(0, at), from), null]), reply: choose(pattern([from[next]]), ...from.filter((_, i) => i !== next).map((t) => pattern([t]))) };
+    const unit = one<string>(by<readonly string[]>(...BEATS)), kinds = new Set(unit).size, from = three({ one, some }).slice(0, kinds);
+    const shown = unit.length * 2 + by(0, pick(0, 2), pick(1, 2)), long = unit.repeat(4);
+    return { reply: { type: "pattern", row: playBeat(long.slice(0, shown), from), beat: unit.length, from, want: [...long.slice(shown, shown + unit.length)].map((letter) => "ABC".indexOf(letter)) } };
   },
+  // Two together are missing, and every answer is made of pictures from the pattern.
   "mend-pattern": ({ one, some, by, pick }) => {
-    const unit = one<string>(by<readonly string[]>(...BEATS)), from = three({ one, some }), long = unit.repeat(3).slice(0, 9), at = pick(1, long.length - 2);
-    const lost = "ABC".indexOf(long[at]);
-    return { art: pattern(openAt(playBeat(long, from), at)), reply: choose(pattern([from[lost]]), ...from.filter((_, i) => i !== lost).map((t) => pattern([t]))) };
+    const unit = one<string>(by<readonly string[]>(...BEATS)), letters = [...new Set(unit)], from = three({ one, some }), long = unit.repeat(unit.length > 3 ? 2 : 3), at = pick(1, long.length - 3);
+    const lost = long.slice(at, at + 2), pairs = letters.flatMap((a) => letters.map((b) => a + b)).filter((pair) => pair !== lost);
+    return { art: pattern(openAt(playBeat(long, from), at, 2), unit.length), reply: choose(pattern(playBeat(lost, from)), ...some(pairs, 2).map((pair) => pattern(playBeat(pair, from)))) };
   },
   "growing-numbers": ({ one, pick, by }) => {
     const d = by(one([1, 2]), one([2, 5, 10]), one([3, -1, -2, -10])), from = d < 0 ? (d === -10 ? pick(5, 9) * 10 : pick(8, 18)) : d === 10 || d === 5 ? pick(0, 4) * d : pick(1, 6);

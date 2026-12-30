@@ -21,5 +21,5 @@ export const BEATS = [["AB"], ["AAB", "ABB"], ["ABC", "AABB"]] as const;
 /** The beat as things: "AAB" on apple and egg is apple, apple, egg. */
 export const playBeat = (beat: string, things: readonly string[]): string[] => [...beat].map((letter) => things["ABC".indexOf(letter)]);
 
-/** The same row with one place left open. */
-export const openAt = (row: readonly string[], at: number): PatternPlace[] => row.map((name, i) => (i === at ? null : name));
+/** The same row with a place, or a few together, left open. */
+export const openAt = (row: readonly string[], at: number, count = 1): PatternPlace[] => row.map((name, i) => (i >= at && i < at + count ? null : name));

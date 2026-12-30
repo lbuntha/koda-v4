@@ -12,7 +12,7 @@ const frames = (first: number, then = 0): Art => ({ is: "frames", first, then })
 const shape = (name: ShapeName, paint: Paint = "blue", turn = 0): Art => ({ is: "shapes", shapes: [{ shape: name, paint, ...(turn ? { turn } : {}) }] });
 const pieces = (a: ShapeName, b: ShapeName): Art => ({ is: "shapes", shapes: [{ shape: a, paint: "red" }, { shape: b, paint: "blue" }] });
 const parts = (cut: Cut, shaded = 0, whole: "circle" | "square" | "rectangle" = "square"): Art => ({ is: "parts", shape: whole, cut, paint: "purple", ...(shaded ? { shaded } : {}) });
-const [A, B, C] = ["apple", "egg", "leaf"];
+const [A, B] = ["apple", "egg"];
 const pattern = (...places: (string | null)[]): Art => ({ is: "pattern", places });
 const clock = (minutes: number): Art => ({ is: "clock", minutes });
 const notes = (...list: number[]): Art => ({ is: "notes", notes: list });
@@ -139,8 +139,8 @@ export const DEMOS: Record<string, Draft> = {
   "bigger-share": { reply: choose(parts("half-v", 1), parts("thirds", 1), parts("strips", 1)) },
 
   "repeating-part": { art: pattern(A, B, A, B, A, B), reply: wide(choose(pattern(A, B), pattern(A, A, B), pattern(A, B, B))) },
-  "what-comes-next": { art: pattern(A, B, A, B, A, null), reply: choose(pattern(B), pattern(A), pattern(C)) },
-  "mend-pattern": { art: pattern(A, B, A, null, A, B), reply: choose(pattern(B), pattern(A), pattern(C)) },
+  "what-comes-next": { reply: { type: "pattern", row: [A, B, A, B], beat: 2, from: [A, B], want: [0, 1] } },
+  "mend-pattern": { art: pattern(A, B, null, null, A, B), reply: choose(pattern(A, B), pattern(B, A), pattern(A, A)) },
   "growing-numbers": { art: text("+ 2"), reply: type(8, "2, 4, 6, □") },
   "two-rules": { reply: { type: "all", cards: [shape("circle", "purple"), shape("circle", "red"), shape("square", "purple"), shape("circle", "purple")], right: [0, 3] } },
   "both-rules": { art: { is: "venn", paint: "red", shape: "circle" }, reply: choose(shape("circle", "red"), shape("circle", "blue"), shape("square", "red")) },

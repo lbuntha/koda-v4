@@ -3,6 +3,7 @@ import { Delete, Minus, Plus } from "lucide-react";
 import { MatchedRow, GraphRow } from "../boards/art";
 import { ClockArt, Note } from "../boards/art/measures";
 import { CheckButton, Press, QUIET } from "../boards/buttons";
+import { PatternRow } from "../../kit/early/PatternRow";
 import { Picture } from "../../kit/early/Picture";
 import { MOVES, ready } from "../internal/answers";
 import { tx } from "../internal/i18n";
@@ -128,5 +129,23 @@ export const MakeGraph: React.FC<ReplyProps<"graph">> = ({ reply: { names }, mad
       ))}
     </div>
     <div className="flex"><CheckButton onClick={check} disabled={!live} shaking={shaking} /></div>
+  </div>
+);
+
+/** Keep a pattern going: each tap puts a picture in the next empty place. */
+export const KeepGoing: React.FC<ReplyProps<"pattern">> = ({ reply: { row, beat, from, want }, reply, made, live, shaking, solved, move, check }) => (
+  <div className="flex flex-col gap-3">
+    <div className={`${TRAY} ${edge(solved)}`} data-made={made.list.length}>
+      <PatternRow places={[...row, ...want.map((_, i) => from[made.list[i]] ?? null)]} beat={beat} mine={row.length} />
+    </div>
+    <div className="flex justify-center gap-2">
+      {from.map((name, i) => (
+        <Press key={name} name={`put-${i}`} label={tx("addOne")} onClick={() => move(MOVES.putDown(i, want.length))} disabled={!live || made.list.length === want.length} className={`grid min-w-20 place-items-center p-1 ${QUIET}`}>
+          <Picture name={name} className="size-14 object-contain" />
+        </Press>
+      ))}
+      <Press name="put-back" label={tx("rubOut")} onClick={() => move(MOVES.pickUp(made.list.length - 1))} disabled={!live || made.list.length === 0} className={`grid w-14 place-items-center ${QUIET}`}><Delete size={26} aria-hidden="true" /></Press>
+    </div>
+    <div className="flex"><CheckButton onClick={check} disabled={!live || !ready(reply, made)} shaking={shaking} /></div>
   </div>
 );

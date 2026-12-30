@@ -52,7 +52,7 @@ export type Art =
   | { is: "shapes"; shapes: Token[] }
   | { is: "tower"; solids: string[] }
   | { is: "parts"; shape: "circle" | "square" | "rectangle"; cut: Cut; paint: Paint; shaded?: number }
-  | { is: "pattern"; places: PatternPlace[] }
+  | { is: "pattern"; places: PatternPlace[]; beat?: number }
   | { is: "venn"; paint: Paint; shape: ShapeName }
   | { is: "tally"; count: number }
   | { is: "graph"; rows: Row[] }
@@ -73,7 +73,9 @@ export type Reply =
   /** Make an amount from notes or number cards; `ways` two asks for a second one. */
   | { type: "pay"; want: number; from: number[]; ways: 1 | 2; count?: number; look: "notes" | "cards" }
   | { type: "clock"; begin: number; want: number }
-  | { type: "graph"; names: string[]; begin: number[]; want: number[] };
+  | { type: "graph"; names: string[]; begin: number[]; want: number[] }
+  /** Keep a pattern going: `want` says which of `from` goes in each empty place. */
+  | { type: "pattern"; row: string[]; beat: number; from: string[]; want: number[] };
 
 export interface Draft {
   /** When it is not the lesson's own `ask`. */
@@ -141,6 +143,7 @@ export function expectedOf(reply: Reply): string {
     case "pay": return `${reply.want}${reply.ways === 2 ? ", two ways" : ""}`;
     case "clock": return timeText(reply.want);
     case "graph": return reply.want.join(", ");
+    case "pattern": return reply.want.map((i) => reply.from[i]).join(", ");
   }
 }
 
@@ -158,7 +161,7 @@ export function nameOf(art: Art): string {
 export const timeText = (minutes: number): string => `${Math.floor(minutes / 60) % 12 || 12}:${String(minutes % 60).padStart(2, "0")}`;
 
 /** What is on the board, whatever is said about it and whatever order the cards lie in. */
-export const boardOf = ({ art, reply }: Draft): string => JSON.stringify([art, expectedOf(reply), "sum" in reply && reply.sum]);
+export const boardOf = ({ art, reply }: Draft): string => JSON.stringify([art, expectedOf(reply), "sum" in reply && reply.sum, "row" in reply && reply.row]);
 /** What makes two questions the same one to a child. */
 export const signature = (d: Draft): string => JSON.stringify([d.ask, d.spoken, boardOf(d)]);
 

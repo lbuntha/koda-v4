@@ -133,8 +133,8 @@
     "another-way": "Which one shows fourths another way?",
     "name-share": "How much is coloured?",
     "repeating-part": "Which part repeats?",
-    "what-comes-next": "What comes next?",
-    "mend-pattern": "Which piece is missing?",
+    "what-comes-next": "What comes next? Fill the boxes.",
+    "mend-pattern": "Which two are missing?",
     "growing-numbers": "Follow the rule. What comes next?",
     "both-rules": "What goes in the middle, in both circles?",
     "count-votes": "Each picture is one vote. Fill the rows.",
@@ -258,8 +258,8 @@
     "name-share": "One of two equal parts is coloured. That is a half.",
     "bigger-share": "Only two parts, so each part is big.",
     "repeating-part": "Apple, egg, apple, egg. The part is apple, egg.",
-    "what-comes-next": "Apple, egg, apple, egg, apple. Next is an egg.",
-    "mend-pattern": "After each apple comes an egg.",
+    "what-comes-next": "Apple, egg, apple, egg. Next: apple, egg.",
+    "mend-pattern": "Apple, egg, then apple, egg again.",
     "growing-numbers": "Add 2 each time: 2, 4, 6, 8.",
     "two-rules": "Purple and a circle. Both rules must fit.",
     "both-rules": "It is red, and it is a circle. It fits both.",
@@ -560,7 +560,8 @@
     "all": "Circle every one that fits.",
     "pay": "Write the amounts you use.",
     "clock": "Draw the hands.",
-    "graph": "Draw one mark for each."
+    "graph": "Draw one mark for each.",
+    "pattern": "Write the letters that come next."
   },
   "help": "Help",
   "how": {

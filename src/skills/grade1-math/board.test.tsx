@@ -39,6 +39,7 @@ function tapsFor(reply: Reply): string[] {
     case "all": return reply.right.map((i) => `card-${i}`);
     case "clock": return Array(((reply.want - reply.begin + 720) % 720) / 30).fill("half");
     case "graph": return reply.want.flatMap((n, i) => Array(Math.abs(n - reply.begin[i])).fill(`${n > reply.begin[i] ? "more" : "less"}-${i}`));
+    case "pattern": return reply.want.map((i) => `put-${i}`);
     case "pay": return waysToPay(reply)[0].map((n) => `money-${n}`);
   }
 }
@@ -353,6 +354,19 @@ describe("Grade 1 board: a round", () => {
       expect(reply.begin.filter((n) => n === 0)).toHaveLength(1);
       const toFix = reply.begin.filter((n, row) => n !== reply.want[row]).length;
       expect([ask.key, toFix]).toEqual(step === 1 ? ["ask.finish-graph", 1] : ["ask.graph-fix", 2]);
+    }
+  });
+
+  it("makes a pattern only from its own pictures, and never breaks a part across two lines", () => {
+    for (const step of [1, 2, 3] as const) for (let i = 0; i < 40; i++) {
+      const { reply } = fresh("what-comes-next", step), gap = fresh("mend-pattern", step);
+      if (reply.type !== "pattern" || gap.reply.type !== "choose" || gap.art?.is !== "pattern") throw Error("not a pattern");
+      const whole = [...reply.row, ...reply.want.map((at) => reply.from[at])];
+      expect(whole.every((name, at) => at < reply.beat || name === whole[at - reply.beat])).toBe(true);
+      expect(new Set(reply.want).size).toBe(reply.from.length);
+      const row = gap.art.places, seen = new Set(row.filter(Boolean));
+      expect(row.filter((name) => name === null)).toHaveLength(2);
+      for (const option of gap.reply.options) if (option.is === "pattern") expect(option.places.every((name) => seen.has(name))).toBe(true);
     }
   });
 

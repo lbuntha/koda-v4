@@ -17,6 +17,16 @@ describe("a pattern", () => {
     }
   });
 
+  it("starts every line with a whole part", () => {
+    for (const [beat, length] of [[2, 10], [3, 11], [4, 14]]) {
+      const { container, unmount } = render(<PatternRow places={Array(length).fill("apple")} beat={beat} />);
+      const line = Number(container.querySelector("[data-line]")!.getAttribute("data-line"));
+      expect(line % beat).toBe(0);
+      expect(line).toBeLessThanOrEqual(8);
+      unmount();
+    }
+  });
+
   it("draws each thing in its place, and one gap", () => {
     const { container } = render(<PatternRow places={["apple", null, "apple"]} />);
     expect(container.querySelectorAll('[data-picture="apple"]')).toHaveLength(2);

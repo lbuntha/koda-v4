@@ -4,7 +4,7 @@ import { ArtView, said } from "../boards/art";
 import { waysToPay } from "./answers";
 import { questionFor } from "./ask";
 import { tx } from "./i18n";
-import { timeText, type Art, type Params, type Question, type Reply } from "./question";
+import { picture, timeText, type Art, type Params, type Question, type Reply } from "./question";
 
 const LETTERS = "ABCDEFGH";
 /** The cards of a question, as they are printed. */
@@ -12,6 +12,7 @@ function cardsOf(reply: Reply): Art[] {
   if (reply.type === "choose") return reply.options;
   if (reply.type === "order") return reply.shown.map((i) => reply.cards[i]);
   if (reply.type === "all") return reply.cards;
+  if (reply.type === "pattern") return reply.from.map(picture);
   return reply.type === "sort" ? reply.cards.map((c) => c.art) : [];
 }
 export function answerOf(reply: Reply): string {
@@ -24,6 +25,7 @@ export function answerOf(reply: Reply): string {
     case "sort": return reply.bins.map((_, bin) => letters(reply.cards.flatMap((c, i) => (c.bin === bin ? [i] : [])))).join(" / ");
     case "clock": return timeText(reply.want);
     case "graph": return reply.want.join(", ");
+    case "pattern": return letters(reply.want);
     // Any other way that makes the amount is right too.
     case "pay": return waysToPay(reply).slice(0, reply.ways).map((way) => way.join(" + ")).join(" / ");
   }
@@ -48,6 +50,7 @@ export const boardSheet: WorksheetSource<Params> = {
       <span className="flex flex-col items-start gap-3 text-slate-900 [&_.text-ink]:!text-slate-900">
         {art && <span className="block w-80 max-w-full"><ArtView art={art} /></span>}
         {reply.type === "build" && [...(reply.beside ?? []), { name: reply.name, count: reply.begin }].map((row, i) => <span key={i} className="block w-80"><ArtView art={{ is: "groups", groups: [row] }} /></span>)}
+        {reply.type === "pattern" && <span className="block w-96 max-w-full"><ArtView art={{ is: "pattern", places: [...reply.row, ...reply.want.map(() => null)], beat: reply.beat }} /></span>}
         {reply.type === "sort" && <span className="flex gap-3">{reply.bins.map((b, i) => <span key={i} className="flex flex-col font-bold">{said(b.line)}<Blank className="h-20 w-44" /></span>)}</span>}
         {cardsOf(reply).length > 0 && (
           <span className="flex flex-wrap gap-2">
@@ -57,7 +60,7 @@ export const boardSheet: WorksheetSource<Params> = {
         {reply.type === "type" ? <span className="flex items-center gap-2 text-2xl font-bold">{before}<Blank className="h-12 w-16" />{after}</span>
           : reply.type === "clock" ? <Blank className="size-32 !rounded-full" />
             : reply.type === "graph" ? reply.names.map((name) => <span key={name} className="flex items-center gap-2"><ArtView art={{ is: "picture", name }} small /><Blank className="h-12 w-64" /></span>)
-              : reply.type === "choose" || reply.type === "all" ? null : <Blank />}
+              : reply.type === "choose" || reply.type === "all" || reply.type === "pattern" ? null : <Blank />}
       </span>
     );
   },
