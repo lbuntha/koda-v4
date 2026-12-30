@@ -1,3 +1,4 @@
+import { translate } from '../../lib/i18n';
 import { createMixer } from '../kit/early/mixer';
 import type { RoundQuestion } from '../kit/round/useSkillRound';
 
@@ -13,43 +14,23 @@ export interface Params extends Setup {
   question?: Setup;
 }
 export const testing = (mode: Mode) => mode !== 'time' && mode !== 'path';
-export const labels = {
-  watchTest: 'Watch what happens.',
-  guess: 'Make a guess.',
-  try: 'Try it',
-  next: 'Guess again',
-  watch: 'Watch me.',
-  turn: 'Your turn!',
-  undo: 'Undo',
-  check: 'Check',
-  replay: 'Watch again',
-  help: 'Help',
-  fixed: 'You fixed my mistake!',
-  retry: 'You kept trying. You did it!',
-  fix: 'Oops! Fix my mistake.',
-  again: 'Now try a new one.',
-  mark: 'Tap both carts to mark where they stopped.',
-  change: 'Tap each curved arrow to turn a magnet.',
-};
-export const tips: Record<Mode, string> = {
-  push: 'Find the animal. A push moves the toy away. A pull brings it closer.',
-  path: 'Start at the toy. Follow one arrow at a time.',
-  time: 'Both go the same distance. Count one dot for each second.',
-  force: 'The carts are alike. Compare the push arrows on the two tracks.',
-  iron: 'Listen to each material. A magnet pulls iron. Test each object separately.',
-  poles: 'Turn the second bar. Compare the two ends facing each other.',
-};
+/** One of this skill's lines, by its name in `locales/en.json` and `locales/km.json`. */
+export const say = (key: string, vars?: Record<string, string | number>, lang?: string) =>
+  translate('skills.grade1-science.' + key, vars, lang);
+export const text = (keys: readonly string[]) => keys.map((key) => say(key)).join(' ');
+export const tip = (mode: Mode) => 'tip.' + mode;
+/** A picture and what it is made of (`word.*`). The first four are iron. */
 export const samples = [
-  ['bolt', 'Iron bolt'],
-  ['iron-ring', 'Iron ring'],
-  ['iron-ball', 'Iron ball'],
-  ['iron-nail', 'Iron nail'],
-  ['plank', 'Wood'],
-  ['paper', 'Paper'],
-  ['cloth', 'Cloth'],
-  ['glass', 'Glass'],
-  ['leaf', 'Leaf'],
-  ['cube-blue', 'Plastic cube'],
+  'bolt',
+  'iron-ring',
+  'iron-ball',
+  'iron-nail',
+  'plank',
+  'paper',
+  'cloth',
+  'glass',
+  'leaf',
+  'cube-blue',
 ] as const;
 const paths = [
   [6, 3, 4, 5],
@@ -75,7 +56,10 @@ export type Pair = [number, number];
 export interface Scene {
   mode: Mode;
   seed: number;
-  prompt: string;
+  /** The question, on screen and spoken. */
+  ask: string[];
+  /** Said after it: what the board already shows. */
+  words: string[];
   result: string;
   target: number[];
   values: number[];
@@ -138,7 +122,7 @@ const materials: Pair[] = [
 export const seeds = paths.map((_, i) => i).slice(1);
 export function scene(mode: Mode, seed: number): Scene {
   const toy = mode === 'force' ? vehicles[seed % 3] : vehicles[seed % vehicles.length];
-  const item = { mode, seed, toy };
+  const item = { mode, seed, toy, words: [] as string[] };
   switch (mode) {
     case 'push': {
       const pull = seed % 4 >= 2;
@@ -147,11 +131,11 @@ export function scene(mode: Mode, seed: number): Scene {
       const who = animals[seed % 3];
       return {
         ...item,
-        prompt: 'The ' + who + (pull ? ' pulls' : ' pushes') + ' each toy. Point where each toy will go.',
-        choices: ['Left', 'Right'],
+        ask: [(pull ? 'ask.pull.' : 'ask.push.') + who, 'ask.point'],
+        choices: ['left', 'right'],
         values,
         target: values.map((side) => (pull ? side : 1 - side)),
-        result: pull ? 'A pull brings the toy closer.' : 'A push moves the toy away.',
+        result: pull ? 'result.pull' : 'result.push',
       };
     }
     case 'path': {
@@ -161,14 +145,9 @@ export function scene(mode: Mode, seed: number): Scene {
         values: [route[0]],
         target: route.slice(1),
         choices: [],
-        prompt:
-          'Move ' +
-          route
-            .slice(1)
-            .map((cell, i) => direction(cell - route[i]))
-            .join(', ') +
-          '.',
-        result: 'You followed every turn!',
+        ask: ['ask.path'],
+        words: route.slice(1).map((cell, i) => 'word.' + direction(cell - route[i])),
+        result: 'result.path',
       };
     }
     case 'time':
@@ -176,28 +155,14 @@ export function scene(mode: Mode, seed: number): Scene {
       const force = mode === 'force',
         values = force ? pushes[seed] : times[seed];
       const more = seed % 4 < 2;
-      const question = force
-        ? more
-          ? 'Which cart will go farther?'
-          : 'Which cart will go a shorter way?'
-        : more
-          ? 'Which toy took longer?'
-          : 'Which toy was faster?';
-      const result =
-        values[0] === values[1]
-          ? force
-            ? 'Equal pushes moved the carts the same distance.'
-            : 'Both took the same time.'
-          : force
-            ? 'The stronger push moved the cart farther.'
-            : 'The faster toy took fewer seconds.';
+      const question = force ? (more ? 'farther' : 'nearer') : more ? 'longer' : 'faster';
       return {
         ...item,
         values,
-        choices: ['Top', 'Bottom', 'Same'],
+        choices: ['top', 'bottom', 'same'],
         target: [compare(...values, more)],
-        prompt: question + ' Tap the top, the bottom or the equal sign.',
-        result,
+        ask: ['ask.' + question],
+        result: 'result.' + mode + (values[0] === values[1] ? 'Same' : ''),
       };
     }
     case 'iron': {
@@ -206,9 +171,10 @@ export function scene(mode: Mode, seed: number): Scene {
         ...item,
         values,
         target: values.map((i) => Number(i < 4)),
-        choices: ['Stays', 'Moves'],
-        prompt: values.map((i) => samples[i][1]).join('. ') + '. Will each object stay still or move to the magnet?',
-        result: 'The magnet pulled the iron.',
+        choices: ['stays', 'moves'],
+        ask: ['ask.iron'],
+        words: values.map((i) => 'word.' + samples[i]),
+        result: 'result.iron',
       };
     }
     case 'poles': {
@@ -218,9 +184,9 @@ export function scene(mode: Mode, seed: number): Scene {
         ...item,
         values,
         target: values.map((pair) => Number(pair >> 1 === pair % 2)),
-        choices: ['Together', 'Apart'],
-        prompt: 'Turn each right magnet. Will each pair come together or move apart?',
-        result: 'Matching ends push apart. Different ends pull together.',
+        choices: ['together', 'apart'],
+        ask: ['ask.poles'],
+        result: 'result.poles',
       };
     }
   }
@@ -235,7 +201,7 @@ export interface Question extends RoundQuestion {
   expected: string;
 }
 export const answer = (s: Scene, parts: number[]) =>
-  parts.map((i) => (s.mode === 'path' ? String(i + 1) : s.choices[i])).join(', ');
+  parts.map((i) => (s.mode === 'path' ? String(i + 1) : say('choice.' + s.choices[i]))).join(', ');
 export const matches = (s: Scene, parts: number[]) =>
   parts.length === s.target.length && s.target.every((v, i) => parts[i] === v);
 export function question(main: Scene, fix = false, trial?: Scene): Question {
@@ -265,7 +231,7 @@ export function question(main: Scene, fix = false, trial?: Scene): Question {
     initial,
     taskKind: (fix ? 'fix-' : '') + mode,
     id: mode + '-' + seed + (fix ? '-fix' : ''),
-    prompt: (fix ? labels.fix + ' ' : '') + main.prompt,
+    prompt: text([...(fix ? ['fix'] : []), ...main.ask]),
     expected: answer(main, target),
   };
 }
@@ -285,33 +251,30 @@ export function deck(params: Params, mix = mixer) {
   };
 }
 export const demo = (mode: Mode) => question(scene(mode, 0));
-export const demoLine = (s: Scene) =>
-  ({
-    push: 'The fox pushes. I point away from the fox in each row.',
-    path: 'I start at the toy. I go up, right and right again.',
-    time: 'Two seconds on top. Five below. The bottom trip took longer.',
-    force: 'A longer arrow means a stronger push. I think the top cart will go farther.',
-    iron: 'Iron moves to the magnet. Wood stays still. I mark both rows.',
-    poles: 'I turn the bars on the right. Matching ends push apart. Different ends pull together.',
-  })[s.mode];
-export const observation = (s: Scene) => s.result + (s.mode === 'force' ? ' ' + labels.mark : '');
-export function voiceLines() {
-  const lines = new Set<string>([...Object.values(labels), ...Object.values(tips)]);
+/** Every line Koda says, once: a question is joined from these, so none is recorded twice. */
+export function voiceLines(lang: string) {
+  const keys = new Set<string>([
+    'watch',
+    'yourTurn',
+    'guess',
+    'again',
+    'watchTest',
+    'guessedRight',
+    'surprise',
+    'mark',
+    'fix',
+    'fixed',
+    'retry',
+  ]);
   for (const mode of modes) {
-    lines.add(demoLine(scene(mode, 0)));
-    for (const i of [0, ...seeds]) {
-      const s = scene(mode, i);
-      for (const text of [
-        s.prompt,
-        labels.guess + ' ' + s.prompt,
-        labels.fix + ' ' + s.prompt,
-        labels.again + ' ' + s.prompt,
-        observation(s),
-        s.result,
-        ...s.choices,
-      ])
-        lines.add(text);
+    keys.add(tip(mode)).add('demo.' + mode);
+    for (const seed of seeds) {
+      const s = scene(mode, seed);
+      [...s.ask, ...s.words, s.result].forEach((key) => keys.add(key));
     }
   }
-  return [...lines].map((text) => ({ text, base: text }));
+  return [...keys].map((key) => ({
+    text: say(key, undefined, lang),
+    base: say(key, undefined, 'en'),
+  }));
 }

@@ -45,5 +45,5 @@ export const UNIT_PICTURES: Readonly<Record<string, string>> = {
   // Grade 1
   u344: "ladder-big", u346: "tower-big", u348: "seesaw", u350: "basket", u352: "apple-bitten", u354: "number-20", u356: "frog",
   u358: "lock", u360: "book", u362: "number-12", u364: "pencil-big", u366: "clock", u368: "note-1000", u370: "cone-orange",
-  u372: "pizza", u374: "star", u376: "fish", u378: "key", u380: "letter-big-a",
+  u372: "pizza", u374: "star", u376: "fish", u378: "key", u380: "letter-big-a", u382: "magnet",
 };

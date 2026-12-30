@@ -3,19 +3,7 @@ import { ArrowRight, Check, LifeBuoy, Undo2, Play, RotateCcw } from 'lucide-reac
 import type { ActivityProps, WorksheetSource } from '../types';
 import { EarlyRoundView, useEarlyRound } from '../kit/early';
 import { Board, slot } from './Board';
-import {
-  deck,
-  demo,
-  demoLine,
-  observation,
-  labels,
-  matches,
-  tips,
-  answer,
-  type Question,
-  type Params,
-  type Scene,
-} from './questions';
+import { deck, demo, matches, say, text, tip, answer, type Question, type Params, type Scene } from './questions';
 import './science.css';
 
 type Phase = 'guess' | 'running' | 'observe' | 'answer' | 'done';
@@ -45,14 +33,23 @@ function example(s: Scene, done: boolean) {
   }
   return parts;
 }
+/** What Koda says now, as the names of its lines. */
 function line(q: Question, state: Work | null) {
-  if (q.id.endsWith('-0')) return demoLine(q.main);
-  if (!q.trial) return q.prompt;
-  const phase = state?.question === q ? state.phase : 'guess';
-  if (phase === 'guess') return labels.guess + ' ' + q.trial.prompt;
-  if (phase === 'running') return labels.watchTest;
-  if (phase === 'observe') return observation(q.trial);
-  return q.fix ? q.prompt : labels.again + ' ' + q.prompt;
+  if (q.id.endsWith('-0')) return ['demo.' + q.mode];
+  if (!q.trial) return [...(q.fix ? ['fix'] : []), ...q.main.ask];
+  const { phase, parts } = state?.question === q ? state : start(q);
+  if (phase === 'guess') return ['guess', ...q.trial.ask];
+  if (phase === 'running') return ['watchTest'];
+  if (phase === 'observe') return [matches(q.trial, parts) ? 'guessedRight' : 'surprise', q.trial.result];
+  return [q.fix ? 'fix' : 'again', ...q.main.ask];
+}
+/** The same, spoken: with the words the board shows, and what to do next. */
+function speech(q: Question, state: Work | null) {
+  const keys = line(q, state);
+  const asked = state?.question === q && ['answer', 'done'].includes(state.phase) ? q.main : (q.trial ?? q.main);
+  if (keys.includes(asked.ask[0])) keys.push(...asked.words);
+  if (keys.includes('result.force') || keys.includes('result.forceSame')) keys.push('mark');
+  return keys.map((key) => say(key));
 }
 
 export function Science({ params, level, koda, onComplete, lesson }: ActivityProps<Params>) {
@@ -77,15 +74,15 @@ export function Science({ params, level, koda, onComplete, lesson }: ActivityPro
     reactions: true,
     landingMs: 1850,
     demonstration: () => demo(setup.mode ?? 'push'),
-    sentence: (q) => line(q, current.current),
+    sentence: (q) => speech(q, current.current),
     exploring: (q) =>
       !!q.trial && (current.current?.question !== q || !['answer', 'done'].includes(current.current.phase)),
     explain: (q) => {
       const work = current.current?.question === q ? current.current : start(q);
-      update({ ...work, note: tips[q.mode] });
-      return tips[q.mode];
+      update({ ...work, note: say(tip(q.mode)) });
+      return say(tip(q.mode));
     },
-    words: { watch: labels.watch, yourTurn: labels.turn },
+    words: { watch: say('watch'), yourTurn: say('yourTurn') },
   });
   const { question: q, demo: showDemo, live, round } = early;
   const work = state?.question === q ? state : start(q);
@@ -97,7 +94,7 @@ export function Science({ params, level, koda, onComplete, lesson }: ActivityPro
   const canEdit = live && !watching && phase !== 'done';
   const ready = matchesShape(s, parts) && (s.mode !== 'poles' || turned.length === 2);
   const needFlags = s.mode === 'force' && flags.length < 2;
-  const prompt = line(q, state);
+  const prompt = text(line(q, state));
   const step = (patch: Partial<Work>) => {
     early.touch();
     update({ ...work, note: '', ...patch });
@@ -114,8 +111,9 @@ export function Science({ params, level, koda, onComplete, lesson }: ActivityPro
     const timer = window.setTimeout(
       () => {
         if (current.current !== state) return;
-        update({ ...state, phase: 'observe' });
-        void early.say(observation(state.question.trial!));
+        const next = { ...state, phase: 'observe' as const };
+        update(next);
+        void early.say(speech(next.question, next));
       },
       state.question.mode === 'force' ? 1550 : 850,
     );
@@ -128,7 +126,7 @@ export function Science({ params, level, koda, onComplete, lesson }: ActivityPro
       const next = { ...start(q), phase: 'answer' as const, parts: q.initial };
       early.touch();
       update(next);
-      void early.say(line(q, next));
+      void early.say(speech(q, next));
       return;
     }
     if (!ready) return;
@@ -137,14 +135,14 @@ export function Science({ params, level, koda, onComplete, lesson }: ActivityPro
       return;
     }
     if (q.fix && parts.every((p, i) => p === q.initial[i])) {
-      step({ note: labels.fix });
-      void early.say(labels.fix);
+      step({ note: say('fix') });
+      void early.say(say('fix'));
       return;
     }
     const given = answer(s, parts);
     early.touch();
     if (matches(s, parts)) {
-      const praise = q.fix ? labels.fixed : round.attempt > 1 ? labels.retry : s.result;
+      const praise = say(q.fix ? 'fixed' : round.attempt > 1 ? 'retry' : s.result);
       update({ ...work, phase: 'done', note: praise });
       early.right(given, praise);
     } else early.wrong('check', given);
@@ -155,10 +153,10 @@ export function Science({ params, level, koda, onComplete, lesson }: ActivityPro
       early.replayDemo();
       return;
     }
-    const text = tips[s.mode];
+    const hint = say(tip(s.mode));
     round.useSupport('hint', 1);
-    update({ ...work, note: text });
-    void early.say(text);
+    update({ ...work, note: hint });
+    void early.say(hint);
   };
   const locked = phase === 'running' || phase === 'done' || (phase === 'observe' ? needFlags : !ready);
   return (
@@ -188,10 +186,12 @@ export function Science({ params, level, koda, onComplete, lesson }: ActivityPro
         <div role="status" className="gs-message">
           {note ||
             (s.mode === 'poles' && turned.length < 2 && !showDemo
-              ? labels.change
-              : s.mode === 'path' && q.fix && canEdit
-                ? 'Use Undo to change the path.'
-                : '')}
+              ? say('change')
+              : phase === 'observe' && needFlags
+                ? say('mark')
+                : s.mode === 'path' && q.fix && canEdit
+                  ? say('useUndo')
+                  : '')}
         </div>
         <div className="gs-actions">
           {path && (
@@ -201,7 +201,7 @@ export function Science({ params, level, koda, onComplete, lesson }: ActivityPro
               onClick={() => step({ parts: parts.slice(0, -1) })}
             >
               <Undo2 size={19} />
-              {labels.undo}
+              {say('undo')}
             </button>
           )}
           {!practice && !watching && (
@@ -209,12 +209,12 @@ export function Science({ params, level, koda, onComplete, lesson }: ActivityPro
               {note && early.replayDemo ? (
                 <>
                   <RotateCcw size={18} />
-                  {labels.replay}
+                  {say('replay')}
                 </>
               ) : (
                 <>
                   <LifeBuoy size={18} />
-                  {labels.help}
+                  {say('help')}
                 </>
               )}
             </button>
@@ -223,17 +223,17 @@ export function Science({ params, level, koda, onComplete, lesson }: ActivityPro
             {phase === 'guess' || phase === 'running' ? (
               <>
                 <Play size={18} />
-                {labels.try}
+                {say('try')}
               </>
             ) : phase === 'observe' ? (
               <>
-                {labels.next}
+                {say('next')}
                 <ArrowRight size={18} />
               </>
             ) : (
               <>
                 <Check size={18} />
-                {labels.check}
+                {say('check')}
               </>
             )}
           </button>
@@ -253,13 +253,20 @@ export const worksheet: WorksheetSource<Params> = {
   },
   prompt: (q: Question) => q.prompt,
   printed: (q: Question) => ({
-    text: q.prompt + (q.mode === 'path' ? ' Draw the route.' : ' Circle your answers.'),
+    text: q.prompt + ' ' + say(q.mode === 'path' ? 'paper.route' : 'paper.circle'),
     answer:
       q.mode === 'path'
-        ? q.main.target.map((v) => 'row ' + (Math.floor(v / 3) + 1) + ', column ' + ((v % 3) + 1)).join(' / ')
+        ? q.main.target
+            .map((v) =>
+              say('paper.cell', {
+                row: Math.floor(v / 3) + 1,
+                column: (v % 3) + 1,
+              }),
+            )
+            .join(' / ')
         : q.expected,
   }),
-  method: (q: Question) => [tips[q.mode]],
+  method: (q: Question) => [say(tip(q.mode))],
   figure: (q: Question) => (
     <div className="gs-board gs-paper">
       <Board scene={q.main} parts={q.initial} turned={[]} flags={[]} show={false} />

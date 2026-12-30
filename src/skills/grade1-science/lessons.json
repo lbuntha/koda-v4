@@ -33,7 +33,7 @@
       "icon": "kit-hint",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "A push moves a toy away. A pull brings it closer. Ask what would happen if one thing changed.",
+      "pedagogyTip": "Push a door, then pull it. Ask your child which way it moves each time.",
       "trajectoryLevel": "g1s-push-or-pull",
       "ageBand": [
         6,
@@ -78,7 +78,7 @@
       "icon": "kit-hint",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Follow one arrow at a time. Ask what would happen if one thing changed.",
+      "pedagogyTip": "Give steps at home: two forward, one left. Let your child follow, then lead you.",
       "trajectoryLevel": "g1s-trace-motion",
       "ageBand": [
         6,
@@ -123,7 +123,7 @@
       "icon": "kit-hint",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Count one dot for each second. Ask what would happen if one thing changed.",
+      "pedagogyTip": "Walk, then run, to the same tree. Count the seconds together. Which took less time?",
       "trajectoryLevel": "g1s-travel-time",
       "ageBand": [
         6,
@@ -168,7 +168,7 @@
       "icon": "kit-hint",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Compare the arrows above the carts. Ask what would happen if one thing changed.",
+      "pedagogyTip": "Roll a ball gently, then harder. Ask your child to guess where it will stop.",
       "trajectoryLevel": "g1s-stronger-push",
       "ageBand": [
         6,
@@ -213,7 +213,7 @@
       "icon": "kit-hint",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Listen for what each object is made of. Ask what would happen if one thing changed.",
+      "pedagogyTip": "Hold a fridge magnet near a nail, a spoon and paper. Let your child guess first.",
       "trajectoryLevel": "g1s-test-materials",
       "ageBand": [
         6,
@@ -258,7 +258,7 @@
       "icon": "kit-hint",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Look at the two ends facing each other. Ask what would happen if one thing changed.",
+      "pedagogyTip": "Hold two magnets close, then turn one around. Ask what your child feels.",
       "trajectoryLevel": "g1s-turn-magnets",
       "ageBand": [
         6,
@@ -316,7 +316,7 @@
       "icon": "kit-hint",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Check your prediction before you finish. Ask what would happen if one thing changed.",
+      "pedagogyTip": "Ask your child to show you one test, and to guess before trying it.",
       "trajectoryLevel": "g1s-turn-magnets",
       "ageBand": [
         6,

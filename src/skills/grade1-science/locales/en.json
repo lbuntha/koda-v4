@@ -1,0 +1,108 @@
+{
+  "watch": "Watch me.",
+  "yourTurn": "Your turn!",
+  "undo": "Undo",
+  "check": "Check",
+  "replay": "Watch again",
+  "help": "Help",
+  "try": "Try it",
+  "next": "Guess again",
+  "guess": "Make a guess.",
+  "again": "Now try a new one.",
+  "watchTest": "Watch what happens.",
+  "guessedRight": "Your guess was right!",
+  "surprise": "Not what you guessed.",
+  "fix": "Oops! Fix my mistake.",
+  "fixed": "You fixed my mistake!",
+  "retry": "You kept trying. You did it!",
+  "mark": "Tap both carts to mark where they stopped.",
+  "change": "Tap each curved arrow to turn a magnet.",
+  "useUndo": "Use Undo to change the path.",
+  "seconds": "{n} s",
+  "aria": {
+    "square": "Square {n}",
+    "turn": "Turn the second magnet",
+    "flag": "Flag placed",
+    "mark": "Mark the stop",
+    "strength": "Push strength {n}"
+  },
+  "paper": {
+    "route": "Draw the route.",
+    "circle": "Circle your answers.",
+    "cell": "row {row}, column {column}"
+  },
+  "ask": {
+    "push": {
+      "fox": "The fox pushes each toy.",
+      "frog": "The frog pushes each toy.",
+      "rabbit": "The rabbit pushes each toy."
+    },
+    "pull": {
+      "fox": "The fox pulls each toy.",
+      "frog": "The frog pulls each toy.",
+      "rabbit": "The rabbit pulls each toy."
+    },
+    "point": "Which way will it go?",
+    "path": "Follow the arrows.",
+    "longer": "Which toy took longer?",
+    "faster": "Which toy was faster?",
+    "farther": "Which cart will go farther?",
+    "nearer": "Which cart will stop closer to the start?",
+    "iron": "Will each object stay still or move to the magnet?",
+    "poles": "Turn the magnets on the right. Will they come together or move apart?"
+  },
+  "word": {
+    "up": "Up",
+    "down": "Down",
+    "left": "Left",
+    "right": "Right",
+    "bolt": "Iron bolt",
+    "iron-ring": "Iron ring",
+    "iron-ball": "Iron ball",
+    "iron-nail": "Iron nail",
+    "plank": "Wood",
+    "paper": "Paper",
+    "cloth": "Cloth",
+    "glass": "Glass",
+    "leaf": "Leaf",
+    "cube-blue": "Plastic cube"
+  },
+  "choice": {
+    "left": "Left",
+    "right": "Right",
+    "top": "Top",
+    "bottom": "Bottom",
+    "same": "Same",
+    "stays": "Stays",
+    "moves": "Moves",
+    "together": "Together",
+    "apart": "Apart"
+  },
+  "result": {
+    "push": "A push moves the toy away.",
+    "pull": "A pull brings the toy closer.",
+    "path": "You followed every turn!",
+    "time": "The faster toy took fewer seconds.",
+    "timeSame": "Both took the same time.",
+    "force": "The stronger push moved the cart farther.",
+    "forceSame": "Equal pushes moved the carts the same distance.",
+    "iron": "The magnet pulled the iron.",
+    "poles": "Matching ends push apart. Different ends pull together."
+  },
+  "tip": {
+    "push": "Find the animal. A push moves the toy away. A pull brings it closer.",
+    "path": "Start at the toy. Follow one arrow at a time.",
+    "time": "Both go the same distance. Count one dot for each second.",
+    "force": "The carts are alike. Compare the push arrows on the two tracks.",
+    "iron": "What is each object made of? A magnet pulls iron.",
+    "poles": "Look at the two ends that face each other. Are they the same or different?"
+  },
+  "demo": {
+    "push": "The fox pushes. I point away from the fox in each row.",
+    "path": "I start at the toy. I go up, right and right again.",
+    "time": "Two seconds on top. Five below. The bottom trip took longer.",
+    "force": "A longer arrow means a stronger push. I think the top cart will go farther.",
+    "iron": "Iron moves to the magnet. Wood stays still. I mark both rows.",
+    "poles": "I turn the magnets on the right. Matching ends push apart. Different ends pull together."
+  }
+}

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { Flag, RotateCw } from 'lucide-react';
 import { Picture } from '../kit/early/Picture';
-import { arrow, distance, samples, animals, type Scene } from './questions';
+import { arrow, distance, samples, animals, say, type Scene } from './questions';
 
 interface Props {
   scene: Scene;
@@ -31,13 +31,13 @@ function options(p: Props, row: number) {
           type="button"
           data-early={slot(row, i)}
           key={name}
-          aria-label={name}
+          aria-label={say('choice.' + name)}
           aria-pressed={parts[row] === i}
           disabled={!choose}
           onClick={() => choose?.(row, i)}
         >
           <b aria-hidden>{symbols[s.mode][i]}</b>
-          <small>{name}</small>
+          <small>{say('choice.' + name)}</small>
         </button>
       ))}
     </div>
@@ -65,7 +65,9 @@ function PairRow(p: Props & { i: number }) {
           <Picture name={animals[s.seed % 3]} />
           <span
             className="gs-toy"
-            style={{ transform: show ? 'translateX(' + (s.target[i] ? 32 : -32) + 'px)' : 'none' }}
+            style={{
+              transform: show ? 'translateX(' + (s.target[i] ? 24 : -24) + 'px)' : 'none',
+            }}
           >
             <Picture name={i ? s.toy : 'box'} />
           </span>
@@ -73,10 +75,15 @@ function PairRow(p: Props & { i: number }) {
       ) : s.mode === 'iron' ? (
         <div className="gs-sample">
           <Picture name="magnet" />
-          <span className="gs-toy" style={{ transform: show && s.target[i] ? 'translateX(-65%)' : 'none' }}>
-            <Picture name={samples[n][0]} />
+          <span
+            className="gs-toy"
+            style={{
+              transform: show && s.target[i] ? 'translateX(-65%)' : 'none',
+            }}
+          >
+            <Picture name={samples[n]} />
           </span>
-          <small>{samples[n][1]}</small>
+          <small>{say('word.' + samples[n])}</small>
         </div>
       ) : (
         <div className="gs-pair" data-end={show ? s.target[i] : undefined}>
@@ -84,7 +91,7 @@ function PairRow(p: Props & { i: number }) {
           <button
             type="button"
             className="gs-flip"
-            aria-label="Turn the second magnet"
+            aria-label={say('aria.turn')}
             aria-pressed={flipped}
             disabled={!turn || flipped}
             onClick={() => turn?.(i)}
@@ -115,7 +122,9 @@ function Cart({
   const position = (t: number) => 10 + distance(force, t) * 18;
   useLayoutEffect(() => {
     if (!show || !ref.current || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const frames = Array.from({ length: 51 }, (_, i) => ({ left: position((i * force) / 50) + '%' }));
+    const frames = Array.from({ length: 51 }, (_, i) => ({
+      left: position((i * force) / 50) + '%',
+    }));
     const motion = ref.current.animate?.(frames, { duration: force * 440 });
     return () => motion?.cancel();
   }, [show, force]);
@@ -125,7 +134,7 @@ function Cart({
       className="gs-cart"
       ref={ref}
       disabled={!mark || flag}
-      aria-label={flag ? 'Flag placed' : 'Mark the stop'}
+      aria-label={say(flag ? 'aria.flag' : 'aria.mark')}
       style={{ left: position(show ? force : 0) + '%' }}
       onClick={mark}
     >
@@ -144,7 +153,7 @@ function Tracks(p: Props) {
           <div className="gs-track" key={i}>
             {force ? (
               <>
-                <div className="gs-power" aria-label={'Push strength ' + n}>
+                <div className="gs-power" aria-label={say('aria.strength', { n })}>
                   <i style={{ width: (n - 1) * 28 + '%' }} />
                 </div>
                 <Cart
@@ -161,11 +170,14 @@ function Tracks(p: Props) {
                   {Array.from({ length: n }, (_, j) => (
                     <i key={j} />
                   ))}
-                  <b>{n} s</b>
+                  <b>{say('seconds', { n })}</b>
                 </div>
                 <span
                   className="gs-racer"
-                  style={{ left: show ? '86%' : '10%', transitionDuration: show ? n * 260 + 'ms' : '0ms' }}
+                  style={{
+                    left: show ? '86%' : '10%',
+                    transitionDuration: show ? n * 260 + 'ms' : '0ms',
+                  }}
                 >
                   <Picture name={i ? 'bus' : 'car'} />
                 </span>
@@ -198,7 +210,7 @@ function Path({ scene: s, parts, choose }: Props) {
               type="button"
               key={i}
               data-early={slot(0, i)}
-              aria-label={'Square ' + (i + 1)}
+              aria-label={say('aria.square', { n: i + 1 })}
               disabled={!choose || !near || parts.length >= s.target.length || route.includes(i)}
               aria-pressed={route.includes(i)}
               onClick={() => choose?.(0, i)}

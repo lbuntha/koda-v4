@@ -1,8 +1,8 @@
 {
   "id": "grade1-science",
   "name": "Science Explorers",
-  "version": "0.1.0",
-  "description": "Investigate pushes, motion, time and magnets. Six lessons and one mixed practice in English.",
+  "version": "0.2.0",
+  "description": "Investigate pushes, motion, time and magnets. Six lessons and one mixed practice, in English and Khmer.",
   "category": "core",
   "author": "Koda Learning Lab",
   "iconName": "FlaskConical",

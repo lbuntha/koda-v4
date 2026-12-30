@@ -2,20 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { describeActivitySmoke, describeSkillContract } from '../kit/testing';
 import { createMixer } from '../kit/early/mixer';
 import { PICTURES } from '../kit/early/Picture';
+import en from './locales/en.json';
+import km from './locales/km.json';
 import { skill } from '.';
-import {
-  modes,
-  scene,
-  seeds,
-  question,
-  deck,
-  testing,
-  distance,
-  samples,
-  matches,
-  voiceLines,
-  labels,
-} from './questions';
+import { modes, scene, seeds, question, deck, testing, distance, samples, matches, voiceLines } from './questions';
 
 describeSkillContract(skill);
 describeActivitySmoke(skill);
@@ -64,7 +54,7 @@ describe('Grade 1 Science Explorers', () => {
     for (const seed of seeds) {
       const s = scene('force', seed);
       const [a, b] = s.values.map((f) => distance(f));
-      expect(s.target[0]).toEqual(a === b ? 2 : Number(s.prompt.includes('farther') ? b > a : b < a));
+      expect(s.target[0]).toEqual(a === b ? 2 : Number(s.ask.includes('ask.farther') ? b > a : b < a));
       for (const f of s.values) {
         expect(distance(f, 0)).toBe(0);
         expect(distance(f, 1)).toBeCloseTo((f - 1) / 2);
@@ -73,9 +63,22 @@ describe('Grade 1 Science Explorers', () => {
       }
     }
   });
+  it('says every line in English and Khmer, from short parts that are recorded once', () => {
+    for (const lang of ['en', 'km']) {
+      const lines = voiceLines(lang);
+      expect(lines.length).toBeLessThan(70);
+      expect(lines.every(({ text }) => text && !text.includes('skills.'))).toBe(true);
+      if (lang === 'km')
+        expect(lines.every(({ text }) => /[\u1780-\u17ff]/.test(text) && !/[a-z]/i.test(text))).toBe(true);
+    }
+    const keys = (tree: object): string[] =>
+      Object.entries(tree).flatMap(([k, v]) => (typeof v === 'string' ? [k] : keys(v).map((x) => k + '.' + x)));
+    const { lessons: translated, ...own } = km;
+    expect(keys(own).sort()).toEqual(keys(en).sort());
+    expect(Object.keys(translated).sort()).toEqual(skill.lessons.map((l) => l.id).sort());
+  });
   it('compares the facing ends after the turn, and uses real art and Studio prompts', () => {
-    const speech = new Set(voiceLines().map((x) => x.text));
-    for (const [picture] of samples) expect(PICTURES.has(picture)).toBe(true);
+    for (const picture of samples) expect(PICTURES.has(picture)).toBe(true);
     for (const seed of seeds) {
       const poles = scene('poles', seed);
       poles.values.forEach((n, i) => {
@@ -85,7 +88,6 @@ describe('Grade 1 Science Explorers', () => {
       });
       for (const mode of modes) {
         const s = scene(mode, seed);
-        expect(speech.has(labels.fix + ' ' + s.prompt)).toBe(true);
         expect(PICTURES.has(s.toy)).toBe(true);
       }
     }
