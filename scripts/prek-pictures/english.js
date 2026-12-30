@@ -344,5 +344,16 @@ export function english(brushes) {
       at(cast.frog(), -3.1, -0.75, 0.62, 0.3),
       at(things.apple(), 3.05, -0.75, 0.55, 0.3),
     );
+  figures['cover-grade1-english'] = () =>
+    group(
+      at(things.cat(), -2.58, -0.12, 1.34, 0.3),
+      ['c', 'a', 't'].map((c, i) => {
+        const x = -0.65 + i * 1.62, y = i === 1 ? 0.24 : -0.1;
+        return group(
+          box(1.48, 1.7, 0.42, 0.2, white, [x, y, 0]),
+          at(letterModel(brushes, c, [purple, blue, green][i]), x, y - 0.06, 0.45, 0.42),
+        );
+      }),
+    );
   return figures;
 }

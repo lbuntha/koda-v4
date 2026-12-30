@@ -702,7 +702,7 @@ for (const [name, make] of Object.entries(science({ ...brushes, day, cast }))) {
 }
 
 for (const [name, make] of Object.entries(english({ ...brushes, letterModel, cast }))) {
-  pictures[name] = name === "cover-english"
+  pictures[name] = name === "cover-english" || name === "cover-grade1-english"
     ? shot(make(), 800, 400, new THREE.Box3(new THREE.Vector3(-4, -2, 0), new THREE.Vector3(4, 2, 1)),
       [[0, "#c9c3ff"], [0.71, "#f1efff"], [0.72, "#b9e8f5"], [1, "#8fd3ec"]])
     : shot(make(), 224, 224);

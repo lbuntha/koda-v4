@@ -128,6 +128,10 @@ Start M1 with sets to 20. Introduce the paths to 50, 100 and 120 as the child be
 
 ### English Builders
 
+**Local draft · 30 December 2026.** [Words and Stories](../src/skills/grade1-english) pilots Build a Word, Fix My Word and Read and Understand, followed by five mixed questions. This is a cross-unit pilot within the planned scope. Keep the pilot IDs and progress when expanding E2 and E8–E10. The totals above describe the full proposed year.
+
+Try the [teaching method](TEACHING_METHOD.md) with a child. Watch for independent tile entry, finding one mistake, and reading a fresh line the next day. Check the shared correct and retry voices followed by the specific feedback. The [Studio line list](../src/skills/grade1-english/questions.ts) uses default speech until recorded. Review the pilot before expanding.
+
 Use listening, decoding and meaning as separate goals. Say the directions, then let the child read the target independently when reading is being measured. Offer read-aloud help and mark that attempt assisted. Alternate word lessons with short passages from the start. Return to earlier spellings in later texts.
 
 | Unit · IXL | Teaching lessons in order | Independent challenge | If the child gets stuck |

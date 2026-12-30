@@ -75,6 +75,7 @@ describe("grades", () => {
     const span = (id: string) => gradeSpan(getSkillLessons(id, { ...viewer, isDeveloper: true }));
     expect(span("kindergarten-community")).toEqual([KINDERGARTEN, KINDERGARTEN]);
     expect(span("kindergarten-science")).toEqual([KINDERGARTEN, KINDERGARTEN]);
+    expect(span("grade1-english")).toEqual([1, 1]);
     expect(span("kindergarten-english")).toEqual([KINDERGARTEN, KINDERGARTEN]);
     expect(span("kindergarten-math")).toEqual([KINDERGARTEN, KINDERGARTEN]);
     expect(span("prek-math")).toEqual([PRE_K, PRE_K]);

@@ -22502,6 +22502,339 @@
     ]
   },
   {
+    "id": "grade1-english",
+    "name": "English Builders",
+    "version": "0.1.0",
+    "description": "Build short-a words, change one letter and read two lines to find a detail. Three lessons and a mixed practice in English.",
+    "category": "core",
+    "author": "Koda Learning Lab",
+    "iconName": "BookOpen",
+    "tagline": "Make a word. Fix a word. Read a story.",
+    "thumbnail": "/skills/grade1-english/thumbnail.webp",
+    "grade": 1,
+    "status": "draft",
+    "audience": {
+      "ages": [
+        6,
+        7
+      ],
+      "category": "language"
+    },
+    "topics": [
+      "letters",
+      "words",
+      "reading"
+    ],
+    "teaches": [
+      "g1e-build-a-word",
+      "g1e-fix-my-word",
+      "g1e-read-and-understand"
+    ],
+    "requires": [],
+    "features": [
+      {
+        "id": "audio_speech",
+        "name": "Spoken voice",
+        "description": "Reads each question aloud, speaks along as the child works, and speaks every hint. Turn off for a silent lesson.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "sound_chimes",
+        "name": "Sound chimes",
+        "description": "Short sounds for taps, right answers and a finished round.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "haptic_feedback",
+        "name": "Haptic vibration",
+        "description": "A small vibration with taps and answers, on phones that support it.",
+        "isEnabled": true,
+        "tag": "Haptic"
+      },
+      {
+        "id": "guide_coach",
+        "name": "Smart guide",
+        "description": "Lets the Smart guide speak up on its own when a child stalls or drops the technique. Off, it waits to be asked: the Hint button opens the same guide.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "learn_together",
+        "name": "Learn together",
+        "description": "After a second wrong answer, Koda offers to work the question through with the child, one step at a time. Sooner for a child it has helped before. Never in practice rounds.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "adaptive_questions",
+        "name": "Adjust to the child",
+        "description": "Two right answers in a row bring slightly harder questions, two misses easier ones, always inside the lesson's own range. Never in a race.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is \"Free lessons\" on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
+      },
+      {
+        "id": "koda_first",
+        "name": "Koda goes first",
+        "description": "A hand demonstrates the first move. Tap to start your own turn.",
+        "isEnabled": true,
+        "tag": "Support"
+      }
+    ],
+    "settings": {
+      "speechRate": 0.9,
+      "coachIdleSeconds": 8,
+      "hapticIntensity": "crisp",
+      "freeLessons": 5
+    },
+    "settingsSchema": [
+      {
+        "key": "speechRate",
+        "label": "Speech rate",
+        "help": "How fast Koda speaks questions, counting and hints.",
+        "type": "number",
+        "min": 0.5,
+        "max": 2,
+        "step": 0.05,
+        "unit": "x"
+      },
+      {
+        "key": "coachIdleSeconds",
+        "label": "Idle time before a hint",
+        "help": "Seconds with no taps before the one hint appears. Only used by \"Once, after idle\".",
+        "type": "number",
+        "min": 3,
+        "max": 120,
+        "step": 1,
+        "unit": "s"
+      },
+      {
+        "key": "hapticIntensity",
+        "label": "Haptic intensity",
+        "help": "Strength of the vibration on each tap.",
+        "type": "choice",
+        "options": [
+          {
+            "value": "subtle",
+            "label": "Subtle"
+          },
+          {
+            "value": "crisp",
+            "label": "Crisp"
+          },
+          {
+            "value": "strong",
+            "label": "Strong"
+          }
+        ]
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while \"Charge for later lessons\" is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
+      }
+    ],
+    "lessons": [
+      {
+        "id": "build-a-word",
+        "title": "Build a Word",
+        "concept": "Spell a three-letter word with short a.",
+        "conceptKey": "g1e-build-a-word",
+        "requires": [],
+        "activity": "grade1-english/tiles",
+        "params": {
+          "level": 1,
+          "question": {
+            "mode": "build",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tiles",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Words and Stories",
+            "shortDesc": "Build the word.",
+            "targetObjective": "Spell a three-letter word with short a.",
+            "stepByStep": [
+              "Look and listen.",
+              "Say the word slowly. Put the sounds in order.",
+              "Check your work."
+            ],
+            "kidTip": "Say the word slowly. Put the sounds in order.",
+            "audioPrompt": "Build the word."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book-open",
+        "iconTone": "indigo",
+        "pedagogyTip": "Say the word slowly. Put the sounds in order. Try another example with a new word.",
+        "trajectoryLevel": "g1e-build-a-word",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "fix-my-word",
+        "title": "Fix My Word",
+        "concept": "Find and change one letter to make the word you hear.",
+        "conceptKey": "g1e-fix-my-word",
+        "requires": [
+          "g1e-build-a-word"
+        ],
+        "activity": "grade1-english/tiles",
+        "params": {
+          "level": 2,
+          "question": {
+            "mode": "repair",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tiles",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Words and Stories",
+            "shortDesc": "Change one letter.",
+            "targetObjective": "Find and change one letter to make the word you hear.",
+            "stepByStep": [
+              "Look and listen.",
+              "Check the beginning, middle and end.",
+              "Check your work."
+            ],
+            "kidTip": "Check the beginning, middle and end.",
+            "audioPrompt": "Change one letter."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book-open",
+        "iconTone": "indigo",
+        "pedagogyTip": "Check the beginning, middle and end. Try another example with a new word.",
+        "trajectoryLevel": "g1e-fix-my-word",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "read-and-understand",
+        "title": "Read and Understand",
+        "concept": "Read two lines and find the right pair of words.",
+        "conceptKey": "g1e-read-and-understand",
+        "requires": [
+          "g1e-fix-my-word"
+        ],
+        "activity": "grade1-english/tiles",
+        "params": {
+          "level": 3,
+          "question": {
+            "mode": "read",
+            "questionsPerRound": 3
+          },
+          "play": {
+            "mode": "tiles",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Words and Stories",
+            "shortDesc": "Read both lines and build your answer.",
+            "targetObjective": "Read two lines and find the right pair of words.",
+            "stepByStep": [
+              "Look and listen.",
+              "Find the name in the question. Read that line again.",
+              "Check your work."
+            ],
+            "kidTip": "Find the name in the question. Read that line again.",
+            "audioPrompt": "Read both lines and build your answer."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book-open",
+        "iconTone": "indigo",
+        "pedagogyTip": "Find the name in the question. Read that line again. Try another example with a new word.",
+        "trajectoryLevel": "g1e-read-and-understand",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "practice-words",
+        "title": "Practice: Words and Stories",
+        "concept": "Use spelling and reading together.",
+        "conceptKey": "g1e-read-and-understand",
+        "requires": [
+          "g1e-build-a-word",
+          "g1e-fix-my-word",
+          "g1e-read-and-understand"
+        ],
+        "activity": "grade1-english/tiles",
+        "params": {
+          "level": 4,
+          "question": {
+            "practice": true,
+            "modes": [
+              "build",
+              "repair",
+              "read"
+            ],
+            "questionsPerRound": 5
+          },
+          "play": {
+            "mode": "tiles",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Words and Stories",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Use spelling and reading together.",
+            "stepByStep": [
+              "Look and listen.",
+              "Read your answer back before you check.",
+              "Check your work."
+            ],
+            "kidTip": "Read your answer back before you check.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book-open",
+        "iconTone": "indigo",
+        "pedagogyTip": "Read your answer back before you check. Try another example with a new word.",
+        "trajectoryLevel": "g1e-read-and-understand",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      }
+    ]
+  },
+  {
     "id": "grade1-math",
     "name": "Math Builders",
     "version": "0.2.0",

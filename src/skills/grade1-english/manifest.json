@@ -1,0 +1,62 @@
+{
+  "id": "grade1-english",
+  "name": "English Builders",
+  "version": "0.1.0",
+  "description": "Build short-a words, change one letter and read two lines to find a detail. Three lessons and a mixed practice in English.",
+  "category": "core",
+  "author": "Koda Learning Lab",
+  "iconName": "BookOpen",
+  "tagline": "Make a word. Fix a word. Read a story.",
+  "thumbnail": "/skills/grade1-english/thumbnail.webp",
+  "grade": 1,
+  "status": "draft",
+  "audience": {
+    "ages": [
+      6,
+      7
+    ],
+    "category": "language"
+  },
+  "topics": [
+    "letters",
+    "words",
+    "reading"
+  ],
+  "teaches": [
+    "g1e-build-a-word",
+    "g1e-fix-my-word",
+    "g1e-read-and-understand"
+  ],
+  "requires": [],
+  "standard": {
+    "features": [
+      "audio_speech",
+      "sound_chimes",
+      "haptic_feedback",
+      "guide_coach",
+      "learn_together",
+      "premium_lessons",
+      "adaptive_questions"
+    ],
+    "settings": [
+      "speechRate",
+      "coachIdleSeconds",
+      "hapticIntensity",
+      "freeLessons"
+    ]
+  },
+  "features": [
+    {
+      "id": "koda_first",
+      "name": "Koda goes first",
+      "description": "A hand demonstrates the first move. Tap to start your own turn.",
+      "isEnabled": true,
+      "tag": "Support"
+    }
+  ],
+  "settings": {
+    "speechRate": 0.9,
+    "coachIdleSeconds": 8
+  },
+  "settingsSchema": []
+}

@@ -1,0 +1,189 @@
+{
+  "lessons": [
+    {
+      "id": "build-a-word",
+      "title": "Build a Word",
+      "concept": "Spell a three-letter word with short a.",
+      "conceptKey": "g1e-build-a-word",
+      "requires": [],
+      "activity": "grade1-english/tiles",
+      "params": {
+        "level": 1,
+        "question": {
+          "mode": "build",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tiles",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Words and Stories",
+          "shortDesc": "Build the word.",
+          "targetObjective": "Spell a three-letter word with short a.",
+          "stepByStep": [
+            "Look and listen.",
+            "Say the word slowly. Put the sounds in order.",
+            "Check your work."
+          ],
+          "kidTip": "Say the word slowly. Put the sounds in order.",
+          "audioPrompt": "Build the word."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "Say the word slowly. Put the sounds in order. Try another example with a new word.",
+      "trajectoryLevel": "g1e-build-a-word",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "fix-my-word",
+      "title": "Fix My Word",
+      "concept": "Find and change one letter to make the word you hear.",
+      "conceptKey": "g1e-fix-my-word",
+      "requires": [
+        "g1e-build-a-word"
+      ],
+      "activity": "grade1-english/tiles",
+      "params": {
+        "level": 2,
+        "question": {
+          "mode": "repair",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tiles",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Words and Stories",
+          "shortDesc": "Change one letter.",
+          "targetObjective": "Find and change one letter to make the word you hear.",
+          "stepByStep": [
+            "Look and listen.",
+            "Check the beginning, middle and end.",
+            "Check your work."
+          ],
+          "kidTip": "Check the beginning, middle and end.",
+          "audioPrompt": "Change one letter."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "Check the beginning, middle and end. Try another example with a new word.",
+      "trajectoryLevel": "g1e-fix-my-word",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "read-and-understand",
+      "title": "Read and Understand",
+      "concept": "Read two lines and find the right pair of words.",
+      "conceptKey": "g1e-read-and-understand",
+      "requires": [
+        "g1e-fix-my-word"
+      ],
+      "activity": "grade1-english/tiles",
+      "params": {
+        "level": 3,
+        "question": {
+          "mode": "read",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "mode": "tiles",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Words and Stories",
+          "shortDesc": "Read both lines and build your answer.",
+          "targetObjective": "Read two lines and find the right pair of words.",
+          "stepByStep": [
+            "Look and listen.",
+            "Find the name in the question. Read that line again.",
+            "Check your work."
+          ],
+          "kidTip": "Find the name in the question. Read that line again.",
+          "audioPrompt": "Read both lines and build your answer."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "Find the name in the question. Read that line again. Try another example with a new word.",
+      "trajectoryLevel": "g1e-read-and-understand",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "practice-words",
+      "title": "Practice: Words and Stories",
+      "concept": "Use spelling and reading together.",
+      "conceptKey": "g1e-read-and-understand",
+      "requires": [
+        "g1e-build-a-word",
+        "g1e-fix-my-word",
+        "g1e-read-and-understand"
+      ],
+      "activity": "grade1-english/tiles",
+      "params": {
+        "level": 4,
+        "question": {
+          "practice": true,
+          "modes": [
+            "build",
+            "repair",
+            "read"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "tiles",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Words and Stories",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Use spelling and reading together.",
+          "stepByStep": [
+            "Look and listen.",
+            "Read your answer back before you check.",
+            "Check your work."
+          ],
+          "kidTip": "Read your answer back before you check.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-letters",
+      "iconName": "book-open",
+      "iconTone": "indigo",
+      "pedagogyTip": "Read your answer back before you check. Try another example with a new word.",
+      "trajectoryLevel": "g1e-read-and-understand",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    }
+  ]
+}
