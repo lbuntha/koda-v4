@@ -15,6 +15,7 @@ beforeEach(() => sessionStorage.clear());
 describe("study hour", () => {
   it("is the parent's reminder hour when set", () => {
     expect(studyHourFor(settings({ reminderHour: 18 }), MONDAY)).toBe(18);
+    expect(studyHourFor(settings({ reminderHour: 18, reminderDays: [2] }), MONDAY)).toBeNull();
   });
   it("falls back to the school shift", () => {
     expect(studyHourFor(settings({ reminderHour: null, schoolShift: "morning" }), MONDAY)).toBe(14);

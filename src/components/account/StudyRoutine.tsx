@@ -4,7 +4,7 @@ import { themeSystem } from "../../lib/themeSystem";
 import { UIToggle, UIToggleRow, UIArtIcon } from "../ui";
 import { translate, useT } from "../../lib/i18n";
 import { Row, Choices } from "./SettingControls";
-import { useFreePlanMinutes, hourLabel, hourAllowed } from "../../lib/sessionTime";
+import { useFreePlanMinutes, hourLabel } from "../../lib/sessionTime";
 
 /** The caps a parent actually picks. The store still accepts anything sane. */
 const CAP_CHOICES: (number | null)[] = [null, 5, 10, 15, 20, 30, 45, 60];
@@ -101,8 +101,6 @@ function DayFields({
    * choices back at once.
    */
   const freeMinutes = useFreePlanMinutes();
-  const reminderOutside =
-    value.reminderHour != null && !hourAllowed(value.allowedHours, value.reminderHour);
 
   return (
     <fieldset className="space-y-3">
@@ -221,32 +219,6 @@ function DayFields({
           {value.allowedHours ? hoursSummary(value.allowedHours, who) : t("childSettings.hours.allDay")}
         </p>
       </Row>
-
-      <label className="block space-y-1">
-        <span className="koda-admin-label text-ink">{t("routine.reminder")}</span>
-        <select
-          className={themeSystem.field("sm", "w-full")}
-          value={value.reminderHour === null ? "off" : (value.reminderHour ?? "default")}
-          onChange={(e) => {
-            const hour = e.target.value;
-            onChange({ reminderHour: hour === "default" ? undefined : hour === "off" ? null : Number(hour) });
-          }}
-        >
-          <option value="default">{t("routine.account")}</option>
-          <option value="off">{t("routine.off")}</option>
-          {HOURS.map((hour) => (
-            <option key={hour} value={hour}>
-              {hourLabel(hour)}
-            </option>
-          ))}
-        </select>
-        <span className="block text-xs text-muted">{t("routine.reminderHint")}</span>
-        {reminderOutside && (
-          <span role="status" className="block text-sm text-rose-600">
-            {t("routine.outside")}
-          </span>
-        )}
-      </label>
     </fieldset>
   );
 }

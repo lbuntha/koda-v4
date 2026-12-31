@@ -27,7 +27,9 @@ from app.settings import settings
 log = logging.getLogger("koda.mail")
 
 
-def _compose(to: str, subject: str, body: str, headers: dict[str, str] | None = None) -> EmailMessage:
+def _compose(
+    to: str, subject: str, body: str, headers: dict[str, str] | None = None, image: str | None = None
+) -> EmailMessage:
     message = EmailMessage()
     message["From"] = settings().mail_from
     message["To"] = to
@@ -40,7 +42,7 @@ def _compose(to: str, subject: str, body: str, headers: dict[str, str] | None = 
     message.set_content(body)
     # The formatted twin, made from the same text, for clients that show HTML;
     # the text above stays the fallback and the source of truth.
-    message.add_alternative(email_html.render(body, subject, settings().app_base_url), subtype="html")
+    message.add_alternative(email_html.render(body, subject, settings().app_base_url, image), subtype="html")
     return message
 
 
@@ -60,7 +62,9 @@ def _send_smtp(message: EmailMessage) -> None:
         smtp.send_message(message)
 
 
-async def send(to: str, subject: str, body: str, headers: dict[str, str] | None = None) -> bool:
+async def send(
+    to: str, subject: str, body: str, headers: dict[str, str] | None = None, image: str | None = None
+) -> bool:
     """Send one message. Returns whether it went.
 
     Never raises. A caller here is a route that must not tell the world whether
@@ -76,7 +80,7 @@ async def send(to: str, subject: str, body: str, headers: dict[str, str] | None 
         return True
 
     try:
-        await asyncio.to_thread(_send_smtp, _compose(to, subject, body, headers))
+        await asyncio.to_thread(_send_smtp, _compose(to, subject, body, headers, image))
         return True
     except Exception:  # noqa: BLE001 — every failure here is the same failure
         log.exception("could not send mail to %s", to)

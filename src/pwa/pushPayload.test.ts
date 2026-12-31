@@ -117,3 +117,14 @@ describe("the envelope FCM puts the message in", () => {
     expect(payload.body).toBe("Still me");
   });
 });
+
+describe("the In 1 hour button", () => {
+  const read = (data: object) => safeParse(JSON.stringify({ data })).later;
+
+  it("comes with a signed link and its words, or not at all", () => {
+    expect(read({ later: "aa.bb.cc", laterLabel: "១ ម៉ោងទៀត" })).toEqual({ token: "aa.bb.cc", label: "១ ម៉ោងទៀត" });
+    expect(read({ later: "aa.bb.cc" })?.label).toBe("In 1 hour");
+    expect(read({ later: "https://evil.example/?a.b.c" })).toBeUndefined();
+    expect(read({ title: "Hi" })).toBeUndefined();
+  });
+});

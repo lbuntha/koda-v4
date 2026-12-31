@@ -44,6 +44,8 @@ PHRASES: dict[str, Any] = {
     "there": "there",
     "yourFamily": "your family",
     "rebusRelease": {"one": "{count} new Rebus puzzle", "other": "{count} new Rebus puzzles"},
+    "andMore": "{names} and {count} more",
+    "later": "In 1 hour",
     "approved": "approved",
     "summaryLine": "• {learner}: {practice} · {rounds} · {time}",
     "digestLine": "• {learner}: {rounds}, {time}",

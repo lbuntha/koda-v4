@@ -433,9 +433,9 @@ async def push_test(db: Db, p: CanOperate, body: TestSendIn | None = None) -> di
 RUNNABLE_JOBS = {
     "weekly-summary": "Sunday's summary, for whoever it is Sunday evening for.",
     "daily-reminders": "A nudge for a child who has not practised, at the hour their parent chose.",
-    "skill-announcements": "Tell every family about a skill published in the last two days.",
+    "skill-announcements": "The week's new skills, books and puzzles, as one message.",
     "absence-check": "Tell a parent once when a child has been away longer than the threshold.",
-    "daily-digest": "Email each parent who asked for one a note of their children's day.",
+    "daily-digest": "The day's report, for each parent who chose it daily.",
     "token-sweep": "Delete dead tokens, old notices and spent claims.",
 }
 

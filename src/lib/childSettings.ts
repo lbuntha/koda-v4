@@ -103,6 +103,8 @@ export const CURRICULA = ["national", "international", "bilingual", "other"] as 
 export const GOALS = ["read", "write", "color", "puzzle"] as const;
 
 export type ChildSettings = StudyDay & {
+  /** Days the reminder may come, Monday is 0 (as the server counts). Omitted means every day. */
+  reminderDays?: number[];
   weekend?: StudyDay;
   countAppTime?: boolean;
   schoolGrade?: number;
@@ -265,6 +267,10 @@ export function studyDay(settings: ChildSettings, now: Date): StudyDay {
   return settings.weekend && [0, 6].includes(now.getDay()) ? settings.weekend : settings;
 }
 
+/** Whether the parent wants the study reminder on this weekday. */
+export const reminderOn = (settings: ChildSettings, now: Date): boolean =>
+  !settings.reminderDays || settings.reminderDays.includes((now.getDay() + 6) % 7);
+
 function reminder(raw?: Partial<StudyDay> | null) {
   if (raw?.reminderHour === null) return { reminderHour: null };
   const hour = clampHour(raw?.reminderHour);
@@ -289,6 +295,10 @@ function extraSettings(raw: Partial<ChildSettings> | null) {
   if (curriculum && CURRICULA.includes(curriculum)) extra.curriculum = curriculum;
   if (Array.isArray(priorities) && priorities.length) extra.priorities = [...new Set(priorities.filter(id => typeof id === "string" && id.length <= 80))].slice(0,3);
   if (Array.isArray(goals) && goals.length) extra.goals = GOALS.filter(goal => goals.includes(goal));
+  if (Array.isArray(raw.reminderDays)) {
+    const days = [0, 1, 2, 3, 4, 5, 6].filter((day) => raw.reminderDays!.includes(day));
+    if (days.length > 0 && days.length < 7) extra.reminderDays = days;
+  }
   return { ...extra, ...reminder(raw) };
 }
 

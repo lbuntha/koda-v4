@@ -23,7 +23,7 @@ from app.deps import Db
 from app.errors import Forbidden
 from app.repos import notify_jobs
 from app.security.tasks import scheduler_only
-from app.services import rewards
+from app.services import news, rewards
 from app.services import tasks as task_service
 from app.settings import settings
 
@@ -93,6 +93,7 @@ async def daily_reminders(
         sub = await task_service.run_to_end(run, db, at=at)
         await notify_jobs.note_run(db, job, sub)
         report[job] = sub
+    report["news"] = await news.send_due(db, at=at)
     # Parent rewards: a careful day is only known once it is over.
     report["reward-goals"] = await rewards.sweep(db, at=at)
     return report
@@ -127,12 +128,10 @@ async def skill_announcements(
     db: Db,
     at: Annotated[datetime | None, Query()] = None,
 ) -> dict:
-    """Tell every family about a skill published in the last two days.
+    """The week's news, to whoever it is news hour for.
 
-    Hourly, and almost every call does nothing — a deployment publishes a skill
-    a few times a year. What the tick buys is that a family inside their quiet
-    hours when a skill went out is reached in the morning rather than missed,
-    without anything holding a thread open overnight.
+    Hourly for the reason the summary is: the day and hour are read on each
+    family's own clock, and a family inside quiet hours is reached after them.
 
     `at` is development-only for the reason the summary's is — see above.
     """

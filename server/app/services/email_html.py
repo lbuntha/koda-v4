@@ -154,7 +154,17 @@ def _header(app_link: str | None) -> str:
     )
 
 
-def render(text: str, subject: str, app_link: str | None = None) -> str:
+def _picture(image: str | None, app_link: str | None) -> str:
+    """The picture at the top of a news email: one of the app's own files, by its path."""
+    if not image or not app_link:
+        return ""
+    return (
+        f'<img src="{_e(app_link.rstrip("/") + image)}" width="540" alt="" '
+        'style="display:block;width:100%;height:auto;border:0;border-radius:12px;margin:0 0 20px">'
+    )
+
+
+def render(text: str, subject: str, app_link: str | None = None, image: str | None = None) -> str:
     """The HTML twin of a plain-text email."""
     body, _, footer = text.partition("\n---\n")
     blocks = [b for b in re.split(r"\n\s*\n", body.strip()) if b.strip()]
@@ -186,6 +196,7 @@ def render(text: str, subject: str, app_link: str | None = None) -> str:
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">'
         f'<tr><td style="padding:0 8px 20px">{_header(app_link)}</td></tr>'
         f'<tr><td style="background:#ffffff;border:1px solid {LINE};border-radius:16px;padding:32px 28px;font-family:{FONT}">'
+        + _picture(image, app_link)
         + (
             f'<h1 style="margin:0 0 20px;font-size:22px;line-height:1.3;font-weight:800;color:{INK};'
             f'letter-spacing:-0.2px">{_e(heading)}</h1>'

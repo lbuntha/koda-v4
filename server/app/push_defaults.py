@@ -47,6 +47,7 @@ SENDS: frozenset[str] = frozenset(
         "device.new_signin",
         "learn.goal_met",
         "learn.weekly_summary",
+        "learn.daily_digest",
         # Phase 4. Both ship *off* for families — the operator switch above
         # them says only that this deployment is willing — so appearing here
         # makes the switch visible, not the notification inevitable.
@@ -368,8 +369,8 @@ DEFAULT_KINDS: list[dict[str, Any]] = [
         "familyDefault": True,
     },
     {
-        # Email only — it is not in `SENDS`, so it never rings a phone. A note of
-        # the day at the hour a parent picks, and only on a day with practice.
+        # The progress report for a parent who chose "Daily" over "Weekly": a note
+        # of the day, at the digest hour, and only on a day with practice.
         "kindId": "learn.daily_digest",
         "title": "Today on Koda",
         "body": "{summary}",
@@ -383,7 +384,7 @@ DEFAULT_KINDS: list[dict[str, Any]] = [
         },
         "class": "courtesy",
         "label": "Daily digest",
-        "settingId": None,
+        "settingId": "push.dailyDigest",
         "familyDefault": False,
     },
     {

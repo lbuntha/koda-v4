@@ -206,6 +206,7 @@ async def send(
     family_id: str | None = None,
     user_ids: list[str | None] | None = None,
     path: str = "/",
+    image: str | None = None,
 ) -> int:
     """Email everyone this is addressed to who wants it. Returns how many went.
 
@@ -274,7 +275,7 @@ async def send(
                     "List-Unsubscribe": f"<{link}>",
                     "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
                 }
-            if await mail.send(user["email"], subject, text, headers=headers):
+            if await mail.send(user["email"], subject, text, headers=headers, **({"image": image} if image else {})):
                 sent += 1
             else:
                 failed += 1

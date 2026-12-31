@@ -46,6 +46,7 @@ import { InterestPicker } from "./learn/InterestPicker";
 import { StarterPicks } from "./learn/StarterPicks";
 import { useInterests } from "../lib/interests";
 import { MissionPlanCard } from "./learn/MissionPlanCard";
+import { StudyCall } from "./learn/StudyCall";
 import { ChildProgressCard, childStrengths, gradeLessons, useLearnerGrade } from "./learn/ChildLearning";
 import { ChildHomeHero } from "./learn/ChildHomeHero";
 import { useSubjects } from "../lib/subjects";
@@ -798,6 +799,17 @@ export const Home: React.FC<HomeProps> = ({
       />
     ) : null;
 
+  const studyCall = (
+    <StudyCall
+      key={planLearner}
+      learner={planLearner}
+      plan={plan}
+      done={planDone}
+      onStart={startStep}
+      titleOf={(step) => (step.ref ? planLabel(step.ref)?.title : step.kind === "puzzle" ? t("wordGuess.title") : step.title) ?? t("todayPlan.title")}
+    />
+  );
+
   const hasPlanCard = Boolean(planCard);
   React.useLayoutEffect(() => {
     const mascotPosition = dashboardMascotRef.current;
@@ -920,6 +932,7 @@ export const Home: React.FC<HomeProps> = ({
        band grows with the lesson count — Today is capped, and the subject list
        grows with the number of skills, which is a small number. */
     <div className={`w-full animate-fadeIn pb-6 grid items-start grid-cols-[minmax(0,1fr)] ${childLayout ? "gap-5 md:grid-cols-[minmax(0,1fr)_minmax(14rem,0.55fr)]" : isParent ? "mx-auto max-w-3xl" : "gap-6 lg:grid-cols-[minmax(0,1fr)_300px]"} ${kodaWalksIn ? "child-home-koda-entrance" : ""}`}>
+      {studyCall}
       {childHeader}
       {/*
        * `min-w-0`, and a `minmax(0,1fr)` column at every width — not only at

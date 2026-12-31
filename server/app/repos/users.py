@@ -323,6 +323,7 @@ async def delete_account(db: AsyncIOMotorDatabase, user_id: str) -> bool:
         await push_tokens.delete_for_user(db, user_id)
         await notify_prefs.forget_user(db, user_id)
         await notify_schedule.forget_user(db, user_id)
+        await db.notify_later.delete_many({"userId": user_id})
     return result.deleted_count == 1
 
 

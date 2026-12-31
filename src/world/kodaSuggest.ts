@@ -3,7 +3,7 @@ import { companionMemory, companionMoment } from "../lib/companion";
 import { learnerAge } from "../lib/childProfile";
 import { SessionAPI } from "../lib/sync/session";
 import { diaryKey, loadDiary } from "../lib/suggestionDiary";
-import { ChildSettingsAPI, studyDay, type AllowedHours, type ChildSettings } from "../lib/childSettings";
+import { ChildSettingsAPI, reminderOn, studyDay, type AllowedHours, type ChildSettings } from "../lib/childSettings";
 import { LearningLog, localDayOf } from "../lib/learning/learningLog";
 import { SessionTimeAPI, nextOpeningHour, studyGateNow, type StudyGate } from "../lib/sessionTime";
 import { STEP_MINUTES, planEventsSince, stepDoneAnywhere, storedPlanFor, type TodayPlan } from "../lib/todayPlan";
@@ -26,7 +26,7 @@ export const SHIFT_STUDY_HOUR = { morning: 14, afternoon: 8, fullDay: 17 } as co
 /** The hour study time starts today: the parent's reminder, else from the school shift. */
 export function studyHourFor(settings: ChildSettings, now: Date): number | null {
   const reminder = studyDay(settings, now).reminderHour;
-  if (typeof reminder === "number") return reminder;
+  if (typeof reminder === "number") return reminderOn(settings, now) ? reminder : null;
   const shift = settings.schoolShift;
   return shift && shift in SHIFT_STUDY_HOUR ? SHIFT_STUDY_HOUR[shift as keyof typeof SHIFT_STUDY_HOUR] : null;
 }

@@ -17,7 +17,7 @@
  */
 
 import { request } from "../sync/api";
-import { accessToken } from "../sync/session";
+import { accessToken, SessionAPI } from "../sync/session";
 import { firebaseConfig, pushSupport } from "./support";
 import { describeThisDevice } from "../thisDevice";
 
@@ -965,4 +965,133 @@ export async function sendTestEmail(kind?: string): Promise<TestEmailResult> {
     token: await accessToken(),
     body: { kind: kind ?? null, language: wordingLanguage },
   });
+}
+
+/* ---------- the four messages, as a parent and the owner see them ---------- */
+
+export type ReportEvery = "day" | "week" | "off";
+
+/** Everything a parent chooses. A message the owner switched off is null. */
+export interface NotifyChoices {
+  pushEnabled: boolean;
+  emailEnabled: boolean;
+  emailVerified: boolean;
+  emailAddress: string | null;
+  email: boolean;
+  reminder: boolean | null;
+  report: ReportEvery | null;
+  needs: boolean | null;
+  news: boolean | null;
+  /** Monday is 0. */
+  reportDay: number;
+  reportHour: number;
+  dailyHour: number;
+  reminderHour: number;
+  quietFrom: number;
+  quietTo: number;
+}
+
+export type NotifyChoicesPatch = Partial<Pick<NotifyChoices, "email" | "needs" | "news" | "reminder">> & { report?: ReportEvery };
+
+const CHOICES_KEY = "koda_notify_choices_v1";
+const choicesKey = (): string => `${CHOICES_KEY}__${SessionAPI.current()?.userId ?? ""}`;
+
+/** The last choices this device heard, to draw at once and without internet. */
+export function savedChoices(): NotifyChoices | null {
+  try {
+    return JSON.parse(localStorage.getItem(choicesKey()) ?? "null") as NotifyChoices | null;
+  } catch {
+    return null;
+  }
+}
+
+function keepChoices(choices: NotifyChoices): NotifyChoices {
+  try {
+    localStorage.setItem(choicesKey(), JSON.stringify(choices));
+  } catch {
+    // Without storage the page simply waits for the server.
+  }
+  return choices;
+}
+
+export async function notifyChoices(): Promise<NotifyChoices> {
+  return keepChoices(await request<NotifyChoices>("/push/choices", { token: await accessToken() }));
+}
+
+export async function setNotifyChoices(patch: NotifyChoicesPatch): Promise<NotifyChoices> {
+  return keepChoices(await request<NotifyChoices>("/push/choices", { method: "PUT", token: await accessToken(), body: patch }));
+}
+
+export type NotifyGroupId = "reminder" | "report" | "needs" | "news";
+
+export interface NotifyGroup {
+  id: NotifyGroupId;
+  on: boolean;
+  weekday: number | null;
+  hour: number | null;
+  dailyHour: number | null;
+  days: number | null;
+}
+
+export async function notifyGroups(): Promise<NotifyGroup[]> {
+  return request<NotifyGroup[]>("/system/notify/groups", { token: await accessToken() });
+}
+
+export async function setNotifyGroup(id: NotifyGroupId, patch: Partial<Omit<NotifyGroup, "id">>): Promise<NotifyGroup[]> {
+  return request<NotifyGroup[]>(`/system/notify/groups/${id}`, { method: "PATCH", token: await accessToken(), body: patch });
+}
+
+export interface SentMessage {
+  group: NotifyGroupId;
+  title: string;
+  at: string;
+  people: number;
+  opened: number;
+}
+
+export async function sentLately(): Promise<SentMessage[]> {
+  const offset = -new Date().getTimezoneOffset();
+  return request<SentMessage[]>(`/system/notify/sent?offset=${offset}`, { token: await accessToken() });
+}
+
+export interface NewsDraft {
+  title: string;
+  message: string;
+  km: { title: string; message: string } | null;
+  grades: number[] | null;
+  image: string | null;
+  /** An instant with its timezone; null sends it now. */
+  sendAt: string | null;
+}
+
+export interface NewsItem {
+  id: string;
+  title: string;
+  message: string;
+  grades: number[] | null;
+  status: "scheduled" | "sending" | "sent";
+  sendAt: string;
+  families: number;
+  people: number;
+}
+
+export async function waitingNews(): Promise<NewsItem[]> {
+  return request<NewsItem[]>("/system/notify/news", { token: await accessToken() });
+}
+
+export async function newsReach(draft: NewsDraft): Promise<{ families: number; people: number }> {
+  return request("/system/notify/news/reach", { method: "POST", token: await accessToken(), body: draft });
+}
+
+export async function testNews(draft: NewsDraft, language: "en" | "km"): Promise<{ rang: number; mailed: number }> {
+  return request(`/system/notify/news/test?language=${language}`, { method: "POST", token: await accessToken(), body: draft });
+}
+
+/** Sending now rings every phone before it answers, so it gets a longer wait. */
+export async function writeNews(draft: NewsDraft): Promise<NewsItem> {
+  return request<NewsItem>("/system/notify/news", { method: "POST", token: await accessToken(), body: draft, timeoutMs: 120_000 });
+}
+
+export async function cancelNews(id: string): Promise<void> {
+  await request(`/system/notify/news/${id}`, { method: "DELETE", token: await accessToken() });
 }

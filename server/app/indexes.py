@@ -84,6 +84,14 @@ INDEXES: dict[str, list[IndexModel]] = {
         # hour it is where they are.
         IndexModel([("tzOffsetMinutes", ASCENDING)], name="by_offset", sparse=True),
     ],
+    "notify_later": [
+        # "Remind me in 1 hour", read by parent and spent the same evening.
+        IndexModel([("userId", ASCENDING)], name="by_person"),
+        IndexModel([("at", ASCENDING)], expireAfterSeconds=2 * 24 * 3600, name="ttl_2d"),
+    ],
+    "notify_news": [
+        IndexModel([("status", ASCENDING), ("sendAt", ASCENDING)], name="by_due"),
+    ],
     "notify_prefs": [
         IndexModel([("userId", ASCENDING)], name="by_person"),
     ],

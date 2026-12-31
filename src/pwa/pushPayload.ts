@@ -27,6 +27,8 @@ export interface PushPayload {
   tag?: string;
   /** Which notification this is, for the app to act on if it is open. */
   kind?: string;
+  /** A study reminder's "In 1 hour" button: a signed link, and its words. */
+  later?: { token: string; label: string };
 }
 
 /** What a message says when the message itself said nothing useful. */
@@ -116,11 +118,15 @@ export function safeParse(raw: string | null | undefined): PushPayload {
     return trimmed ? trimmed.slice(0, 300) : fallback;
   };
 
+  // Three base64url parts, or it is not a token and there is no button.
+  const token = typeof data.later === "string" && /^[\w-]+\.[\w-]+\.[\w-]+$/.test(data.later) ? data.later : null;
+
   return {
     title: text(data.title, FALLBACK.title),
     body: text(data.body, FALLBACK.body),
     path: safePath(data.path),
     tag: typeof data.tag === "string" ? data.tag.slice(0, 120) : undefined,
     kind: typeof data.kind === "string" ? data.kind.slice(0, 60) : undefined,
+    later: token ? { token, label: text(data.laterLabel, "In 1 hour").slice(0, 40) } : undefined,
   };
 }

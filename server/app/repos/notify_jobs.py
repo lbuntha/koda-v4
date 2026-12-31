@@ -23,7 +23,7 @@ from app.models.common import now
 JOB_DEFAULTS: dict[str, dict[str, Any]] = {
     "weekly-summary": {"enabled": True, "weekday": 6, "hour": 18},
     "daily-reminders": {"enabled": True, "hour": 17},
-    "skill-announcements": {"enabled": True},
+    "skill-announcements": {"enabled": True, "weekday": 2, "hour": 18},
     # Phase 2. Both ride the hourly `daily-reminders` call, so neither needs a
     # Cloud Scheduler job of its own.
     "absence-check": {"enabled": True, "days": 7},
@@ -31,10 +31,10 @@ JOB_DEFAULTS: dict[str, dict[str, Any]] = {
     "token-sweep": {"enabled": True},
 }
 
-#: The jobs whose moment an operator can move. The others have no single time:
-#: reminders go at each parent's own hour, announcements as soon as there is a
-#: skill to announce, and the sweep at night when nothing notices it.
-TIMED = frozenset({"weekly-summary"})
+#: The jobs whose day and hour an operator can move: the weekly report and the
+#: weekly news. The others have no single time — reminders go at each family's
+#: own hour, and the sweep at night when nothing notices it.
+TIMED = frozenset({"weekly-summary", "skill-announcements"})
 
 #: The jobs whose hour is a *default*: each parent may pick their own hour, and
 #: this is the one used for every parent who never did. The admin sets it.

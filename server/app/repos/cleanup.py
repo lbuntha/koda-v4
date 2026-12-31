@@ -129,6 +129,7 @@ async def purge_user(db: AsyncIOMotorDatabase, user_id: str) -> dict[str, int]:
     await push_tokens.delete_for_user(db, user_id)
     await notify_prefs.forget_user(db, user_id)
     await notify_schedule.forget_user(db, user_id)
+    await db.notify_later.delete_many({"userId": user_id})
     totals["users"] = (await db.users.delete_one({"_id": user_id})).deleted_count
     return totals
 

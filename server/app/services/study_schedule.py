@@ -10,6 +10,12 @@ def study_day(body: dict, day: date) -> dict:
     return body
 
 
+def reminder_day(body: dict, day: date) -> bool:
+    """Whether the parent wants a reminder on this weekday (Monday is 0). No list means every day."""
+    days = body.get("reminderDays")
+    return not isinstance(days, list) or day.weekday() in days
+
+
 def reminder_due(rule: dict, account_hour: int, hour: int) -> bool:
     target = rule.get("reminderHour", account_hour)
     if type(target) is not int or target != hour:

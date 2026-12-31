@@ -27,6 +27,7 @@ from typing import Any
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
 from app import notify_i18n
+from app.notify_groups import BELL_ONLY
 from app.push_defaults import (
     BODY_MAX,
     BY_KIND,
@@ -164,6 +165,7 @@ async def send(
     body: str,
     path: str = "/",
     tag: str | None = None,
+    later: str | None = None,
 ) -> int:
     """Ring every live browser this recipient has. Returns how many went.
 
@@ -176,6 +178,9 @@ async def send(
     children reads one summary — the last to arrive — and never learns that two
     others were sent. Every per-child kind therefore passes `weekly:{learnerId}`
     and its neighbours.
+
+    `later` is a signed link (`remind_later`) that gives a study reminder its
+    "In 1 hour" button.
 
     Never raises.
     """
@@ -227,7 +232,7 @@ async def send(
         rows = await push_tokens.live_for_family(
             db, to.family_id, user_id=to.user_id, exclude_device_id=to.exclude_device_id
         )
-        wanted = set(people) - capped
+        wanted = set() if kind in BELL_ONLY else set(people) - capped
         rows = [row for row in rows if row.get("userId") in wanted]
         if not rows:
             # Nobody to ring is not nobody told: the records above stand, and
@@ -245,6 +250,10 @@ async def send(
             return 0
 
         message = {"title": title, "body": body, "path": path, "kind": kind, "tag": tag or kind}
+        if later:
+            message["later"] = later
+            language = await notify_i18n.language_of_family(db, to.family_id)
+            message["laterLabel"] = notify_i18n.phrase(language, "later")
 
         if cfg.push_driver == "console":
             # The whole message, so a developer can read it out of `make

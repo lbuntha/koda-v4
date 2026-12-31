@@ -354,6 +354,15 @@ DEFAULT_SETTINGS: list[dict] = [
         "order": 82,
     },
     {
+        "settingId": "push.dailyDigest",
+        "group": "Notifications",
+        "label": "Daily report",
+        "description": "The day's note for a parent who chose a daily report instead of the weekly one.",
+        "type": "bool",
+        "value": True,
+        "order": 82,
+    },
+    {
         "settingId": "push.skillPublished",
         "group": "Notifications",
         "label": "New skill published",

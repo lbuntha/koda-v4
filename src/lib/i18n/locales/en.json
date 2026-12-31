@@ -267,15 +267,10 @@
   "routine": {
     "toFinish": "About {count} min to finish",
     "reminderAt": "Reminder at {time}",
-    "outside": "This reminder falls outside allowed hours and will be skipped.",
     "everyDay": "Every day",
     "weekdays": "Monday to Friday",
     "weekend": "Saturday and Sunday",
     "custom": "Set different weekend hours and limits",
-    "reminder": "Study reminder",
-    "account": "Use account reminder time",
-    "off": "Off",
-    "reminderHint": "Sent to parents with reminders enabled, during allowed hours and outside quiet hours.",
     "goals": "Learning preferences",
     "subjects": "Prioritize up to 3 subjects",
     "practice": "Make time for",
@@ -3595,31 +3590,6 @@
       "kodaWillTellYouHereWhen": "Koda will tell you here when something happens on your account, or when one of your children reaches something worth hearing about.",
       "new": "New"
     },
-    "notificationsSettings": {
-      "notifications": "Notifications",
-      "notificationsOnThisDevice": "Notifications on this device",
-      "reminder": "Reminder",
-      "onceADayIfYouHave": "Once a day, if you have not practised.",
-      "theHourToBeRemindedAt": "The hour to be reminded at",
-      "quietHours": "Quiet hours",
-      "alertsCanArriveAnytime": "Alerts can arrive anytime.",
-      "noAlertsFromValueToValue2": "No alerts from {value} to {value2}.",
-      "quietHoursStart": "Quiet hours start",
-      "to": "to",
-      "quietHoursEnd": "Quiet hours end",
-      "testNotification": "Test notification",
-      "testNotificationsOnThisDevice": "Test notifications on this device.",
-      "send": "Send",
-      "emailUpdates": "Email updates",
-      "yourEmailAddress": "your email address",
-      "verifyValueToGetUpdatesBy": "Verify {value} to get updates by email.",
-      "kodaWonTEmailYouUpdates": "Koda won't email you updates. Account notices still arrive.",
-      "sentToAddress": "Sent to {address}.",
-      "labelEmails": "{label} emails",
-      "digestTime": "Digest time",
-      "aNoteOfTheDayOn": "A note of the day, on days anyone practised.",
-      "theHourTheDailyDigestIs": "The hour the daily digest is sent"
-    },
     "notifyEventsPanel": {
       "notSentOnThisChannel": "Not sent on this channel",
       "always": "Always",
@@ -4980,7 +4950,11 @@
         "title": "Phone tokens",
         "note": "For support, one row per browser"
       },
-      "subtitle": "What Koda tells parents, by phone and email."
+      "subtitle": "Sent for you, in each family's language.",
+      "advanced": {
+        "title": "Advanced",
+        "note": "Every switch, the wording, tests and history"
+      }
     },
     "history": {
       "title": "Change history",
@@ -7827,8 +7801,6 @@
   "khmerPath": {
     "title": "Learn Khmer"
   },
-
-
   "friends": {
     "onlineFriends": {
       "title": "Online friends",
@@ -9154,5 +9126,141 @@
       "other": "Free for {count} months"
     },
     "until": "Free until {date}"
+  },
+  "notify": {
+    "title": "Notifications",
+    "where": "Where to send",
+    "phone": "Phone",
+    "email": "Email",
+    "reminder": "Study reminder",
+    "reminderNote": "{days}, {time}",
+    "everyDay": "Every day",
+    "schoolDays": "Monday to Friday",
+    "daysAWeek": "{count} days a week",
+    "skipped": "Skipped if {name} has studied.",
+    "outside": "Outside {name}'s play hours. It won't be sent.",
+    "studyDays": "Study days",
+    "whichChild": "Which child",
+    "earlier": "Earlier",
+    "later": "Later",
+    "report": "Progress report",
+    "reportDay": "Study days, {time}",
+    "reportWeek": "{day}, {time}",
+    "howOften": "How often",
+    "every": {
+      "day": "Daily",
+      "week": "Weekly",
+      "off": "Off"
+    },
+    "needsOne": "When {name} needs you",
+    "needs": "When a child needs you",
+    "needsNote": "Help, rewards, friends",
+    "news": "News from Koda",
+    "newsNote": "Once a week at most",
+    "off": "Off",
+    "quiet": "Quiet {from} to {to}",
+    "noQuiet": "No quiet hours",
+    "safety": "Safety messages always arrive.",
+    "change": "Change",
+    "done": "Done",
+    "quietFrom": "From",
+    "quietTo": "To",
+    "test": "Send a test",
+    "testSent": "Sent. Look for it now.",
+    "testNone": "Nothing was sent. Try again soon.",
+    "notSaved": "Not saved. Check your internet.",
+    "nowhere": "Turn on Phone or Email to get these.",
+    "needsInstall": "On iPhone, add Koda to your Home Screen first.",
+    "blocked": "Your browser blocks Koda. Allow it in site settings.",
+    "phoneFailed": "Phone could not be turned on. Try again soon.",
+    "verify": "Confirm {email} to get emails.",
+    "day": {
+      "0": "Monday",
+      "1": "Tuesday",
+      "2": "Wednesday",
+      "3": "Thursday",
+      "4": "Friday",
+      "5": "Saturday",
+      "6": "Sunday"
+    },
+    "dayShort": {
+      "0": "M",
+      "1": "T",
+      "2": "W",
+      "3": "T",
+      "4": "F",
+      "5": "S",
+      "6": "S"
+    }
+  },
+  "notifyAdmin": {
+    "write": "Write news",
+    "schedule": "On schedule",
+    "waiting": "Waiting to go",
+    "sending": "Sending now",
+    "sent": "Sent lately",
+    "nothingSent": "Nothing in the last two weeks.",
+    "notLoaded": "Could not load. Check your internet.",
+    "counts": "{people} people, {opened} opened",
+    "both": "Phone and email",
+    "day": "Day",
+    "time": "Time",
+    "dailyTime": "Daily report time",
+    "away": "Tell parents after",
+    "days": "{count} days away",
+    "group": {
+      "reminder": "Study reminder",
+      "report": "Progress report",
+      "needs": "A child needs help",
+      "news": "News from Koda"
+    },
+    "who": {
+      "reminder": "Families who turn it on",
+      "report": "Every parent",
+      "needs": "Their parents",
+      "news": "Every parent"
+    },
+    "when": {
+      "title": "When?",
+      "reminder": "Each family's own time",
+      "needs": "Right away",
+      "weekly": "{day}, {time}",
+      "report": "{weekly}, or daily at {time}"
+    },
+    "whatNew": "What is new?",
+    "whyHelps": "Why it helps",
+    "kmHint": "Left empty, Khmer families get the English.",
+    "whoFor": "Who for?",
+    "everyFamily": "Every family",
+    "pickGrades": "Pick grades",
+    "picture": "Email picture",
+    "noPicture": "No picture",
+    "now": "Now",
+    "pickTime": "Pick a time",
+    "next": "Next",
+    "test": "Send me a test",
+    "testSent": "Test sent to you.",
+    "reach": "{people} people in {families} families",
+    "sendNow": "Send now",
+    "plan": "Schedule",
+    "planned": "Goes out {time}",
+    "done": "Sent to {count} people",
+    "nobody": "No family matches yet.",
+    "unsure": "No answer. Check Sent lately before trying again.",
+    "preview": "Preview",
+    "onPhone": "On the phone",
+    "inEmail": "In the email",
+    "openKoda": "Open Koda",
+    "retry": "Try again",
+    "back": "Back",
+    "language": "Language"
+  },
+  "studyCall": {
+    "title": "Study time!",
+    "titleName": "Study time, {name}!",
+    "one": "1 thing today",
+    "things": "{count} things today",
+    "start": "Start",
+    "later": "In {count} minutes"
   }
 }

@@ -20,7 +20,7 @@ from fastapi.responses import HTMLResponse
 from app.deps import Db
 from app.push_defaults import BY_KIND
 from app.repos import notify_prefs
-from app.services import email_notify
+from app.services import email_notify, remind_later
 from app.settings import settings
 
 router = APIRouter(prefix="/notifications", tags=["notifications"], include_in_schema=False)
@@ -120,3 +120,13 @@ async def unsubscribe(db: Db, token: Token = "", stop_all: StopAll = False) -> H
         "You're unsubscribed",
         f"{message} You can turn emails back on in Koda under Settings → Notifications.",
     )
+
+
+@router.post("/later", status_code=204)
+async def later(db: Db, token: Token = "") -> None:
+    """ "In 1 hour" on a study reminder, pressed on a lock screen.
+
+    The signed token is the whole of the authority, and a stale one is not an
+    error: there is no screen here to show it on.
+    """
+    await remind_later.snooze(db, token)

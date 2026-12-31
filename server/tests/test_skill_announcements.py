@@ -23,8 +23,8 @@ from app.system_defaults import DEFAULT_SETTINGS
 TOKEN = "e" * 140
 PLUS_TWO = 120
 
-#: Mid-morning for a family at UTC+2 — outside anybody's quiet hours.
-MORNING_UTC = datetime(2026, 8, 18, 8, 0, tzinfo=UTC)
+#: Wednesday 18:00 for a family at UTC+2: the hour the week's news goes out.
+NEWS_UTC = datetime(2026, 8, 19, 16, 0, tzinfo=UTC)
 
 
 @pytest.fixture
@@ -80,7 +80,7 @@ async def told(db) -> list[dict]:
 async def test_a_published_skill_reaches_a_family(db, family, seeded):
     await publish(db, "color-sweeper", "Colour Sweeper")
 
-    report = await task_service.skill_announcements(db, at=MORNING_UTC)
+    report = await task_service.skill_announcements(db, at=NEWS_UTC)
 
     assert report["skills"] == 1
     assert report["announcements"] == 1
@@ -89,79 +89,59 @@ async def test_a_published_skill_reaches_a_family(db, family, seeded):
     assert "Colour Sweeper" in rows[0]["body"]
 
 
-async def test_announcing_on_publish_reaches_a_family_and_leaves_the_tick_nothing(
-    db, family, seeded
-):
+async def test_news_waits_for_its_evening(db, family, seeded):
     await publish(db, "color-sweeper", "Colour Sweeper")
 
-    # Counted by what the parent can read rather than by `sent`, which is how
-    # many browsers FCM accepted — and is 0 wherever there is no real FCM.
-    await task_service.announce_new_skills(db, at=MORNING_UTC)
-    assert len(await told(db)) == 1
+    early = await task_service.skill_announcements(db, at=NEWS_UTC - timedelta(hours=8))
 
-    # The hourly tick shares the ledger, so the family is not told twice.
-    report = await task_service.skill_announcements(db, at=MORNING_UTC)
-    assert report["announcements"] == 0
-    assert len(await told(db)) == 1
+    assert early["announcements"] == 0
+    assert await told(db) == []
 
 
-async def test_announcing_on_publish_reads_every_page(db, family, seeded, monkeypatch):
-    calls: list[str | None] = []
-    real = task_service.skill_announcements
-
-    async def counted(db, *, at=None, cursor=None, limit=task_service.FAMILY_PAGE, preview=False):
-        calls.append(cursor)
-        return await real(db, at=at, cursor=cursor, limit=1, preview=preview)
-
-    monkeypatch.setattr(task_service, "skill_announcements", counted)
+async def test_what_is_published_after_the_news_waits_a_week(db, family, seeded):
     await publish(db, "color-sweeper", "Colour Sweeper")
+    await task_service.skill_announcements(db, at=NEWS_UTC)
+    await publish(db, "bottle-sort", "Bottle Sort", at=NEWS_UTC + timedelta(minutes=30))
 
-    await task_service.announce_new_skills(db, at=MORNING_UTC)
+    same_evening = await task_service.skill_announcements(db, at=NEWS_UTC + timedelta(hours=1))
+    next_week = await task_service.skill_announcements(db, at=NEWS_UTC + timedelta(days=7))
 
-    # One family fills a page of one, so the run must ask again with its cursor.
-    assert len(calls) == 2
-    assert calls[1] is not None
-    assert len(await told(db)) == 1
-
-
-async def test_announcing_on_publish_never_raises(db, monkeypatch):
-    async def broken(*args, **kwargs):
-        raise RuntimeError("mongo went away")
-
-    monkeypatch.setattr(task_service, "skill_announcements", broken)
-
-    assert await task_service.announce_new_skills(db) == 0
+    assert same_evening["announcements"] == 0
+    assert next_week["announcements"] == 1
+    last = (await told(db))[-1]
+    assert "Bottle Sort" in last["body"]
+    assert "Colour Sweeper" not in last["body"]
 
 
 async def test_a_second_run_says_nothing(db, family, seeded):
     """The hourly tick has to be harmless, and the ledger is what makes it so."""
     await publish(db, "color-sweeper", "Colour Sweeper")
 
-    first = await task_service.skill_announcements(db, at=MORNING_UTC)
-    second = await task_service.skill_announcements(db, at=MORNING_UTC + timedelta(hours=1))
+    first = await task_service.skill_announcements(db, at=NEWS_UTC)
+    second = await task_service.skill_announcements(db, at=NEWS_UTC + timedelta(hours=1))
 
     assert first["announcements"] == 1
     assert second["announcements"] == 0
     assert len(await told(db)) == 1
 
 
-async def test_two_skills_released_together_are_two_notifications(db, family, seeded):
-    """Tagged per skill, so the second does not replace the first on a phone."""
-    await publish(db, "color-sweeper", "Colour Sweeper")
-    await publish(db, "bottle-sort", "Bottle Sort")
+async def test_a_busy_week_is_one_message(db, family, seeded):
+    for n in range(5):
+        await publish(db, f"skill-{n}", f"Skill {n}")
 
-    report = await task_service.skill_announcements(db, at=MORNING_UTC)
+    report = await task_service.skill_announcements(db, at=NEWS_UTC)
 
-    assert report["announcements"] == 2
-    assert {row["title"] for row in await told(db)} == {"New on Koda"}
-    assert len(await told(db)) == 2
+    assert report["announcements"] == 1
+    rows = await told(db)
+    assert [row["title"] for row in rows] == ["New on Koda"]
+    assert "Skill 0, Skill 1, Skill 2 and 2 more" in rows[0]["body"]
 
 
 async def test_last_months_skill_is_not_news(db, family, seeded):
     """Or the first run after this job ships announces the whole back catalogue."""
-    await publish(db, "counting", "Counting", at=MORNING_UTC - timedelta(days=30))
+    await publish(db, "counting", "Counting", at=NEWS_UTC - timedelta(days=30))
 
-    report = await task_service.skill_announcements(db, at=MORNING_UTC)
+    report = await task_service.skill_announcements(db, at=NEWS_UTC)
 
     assert report["skills"] == 0
     assert report["announcements"] == 0
@@ -175,11 +155,11 @@ async def test_a_draft_is_not_announced(db, family, seeded):
             "title": "Half Built",
             "status": "draft",
             "deletedAt": None,
-            "publishedAt": MORNING_UTC,
+            "publishedAt": NEWS_UTC,
         }
     )
 
-    report = await task_service.skill_announcements(db, at=MORNING_UTC)
+    report = await task_service.skill_announcements(db, at=NEWS_UTC)
 
     assert report["announcements"] == 0
 
@@ -192,7 +172,7 @@ async def test_the_operator_switch_stops_every_announcement(db, family, seeded):
     await system_repo.set_value(db, "push.skillPublished", False, "u_admin")
     await system_repo.set_value(db, "email.skillPublished", False, "u_admin")
 
-    report = await task_service.skill_announcements(db, at=MORNING_UTC)
+    report = await task_service.skill_announcements(db, at=NEWS_UTC)
 
     assert report["announcements"] == 0
     assert "does not announce" in report["skipped"]
@@ -204,7 +184,7 @@ async def test_a_family_that_switched_it_off_is_not_told(db, family, seeded):
     await publish(db, "color-sweeper", "Colour Sweeper")
     await notify_prefs.set_pref(db, family["userId"], "learn.skill_published", False)
 
-    report = await task_service.skill_announcements(db, at=MORNING_UTC)
+    report = await task_service.skill_announcements(db, at=NEWS_UTC)
 
     # Composed and claimed — the job decided to tell this household — and then
     # `push.send` found nobody in it who wanted telling. Two different numbers
@@ -217,10 +197,10 @@ async def test_a_family_that_switched_it_off_is_not_told(db, family, seeded):
 async def test_the_middle_of_the_night_waits_for_morning(db, family, seeded):
     await publish(db, "color-sweeper", "Colour Sweeper")
     # 23:00 for a family at UTC+2, inside the default 21:00–07:00 window.
-    night = datetime(2026, 8, 18, 21, 0, tzinfo=UTC)
+    night = datetime(2026, 8, 19, 21, 0, tzinfo=UTC)
 
     at_night = await task_service.skill_announcements(db, at=night)
-    in_the_morning = await task_service.skill_announcements(db, at=MORNING_UTC + timedelta(days=1))
+    in_the_morning = await task_service.skill_announcements(db, at=NEWS_UTC + timedelta(hours=13))
 
     assert at_night["announcements"] == 0
     assert in_the_morning["announcements"] == 1
@@ -230,7 +210,7 @@ async def test_a_household_that_never_sleeps_is_still_reached(db, family, seeded
     """Quiet hours are a preference, and an equal window means none."""
     await publish(db, "color-sweeper", "Colour Sweeper")
     await notify_schedule.save(db, family["userId"], quiet_from=0, quiet_to=0)
-    night = datetime(2026, 8, 18, 21, 0, tzinfo=UTC)
+    night = datetime(2026, 8, 19, 21, 0, tzinfo=UTC)
 
     report = await task_service.skill_announcements(db, at=night)
 
@@ -240,7 +220,7 @@ async def test_a_household_that_never_sleeps_is_still_reached(db, family, seeded
 async def test_a_preview_shows_the_wording_without_spending_the_claim(db, family, seeded):
     await publish(db, "color-sweeper", "Colour Sweeper")
 
-    preview = await task_service.skill_announcements(db, at=MORNING_UTC, preview=True)
+    preview = await task_service.skill_announcements(db, at=NEWS_UTC, preview=True)
 
     assert preview["announcements"] == 1
     assert preview["sent"] == 0
@@ -251,12 +231,12 @@ async def test_a_preview_shows_the_wording_without_spending_the_claim(db, family
     assert await told(db) == []
 
     # …and the real run that follows it still has something to do.
-    real = await task_service.skill_announcements(db, at=MORNING_UTC)
+    real = await task_service.skill_announcements(db, at=NEWS_UTC)
     assert real["announcements"] == 1
 
 
 async def test_a_deployment_with_nothing_new_says_so(db, family, seeded):
-    report = await task_service.skill_announcements(db, at=MORNING_UTC)
+    report = await task_service.skill_announcements(db, at=NEWS_UTC)
 
     assert report["announcements"] == 0
     assert "nothing has been published" in report["skipped"]
@@ -275,17 +255,16 @@ async def test_a_published_book_and_a_rebus_release_are_announced_once(db, famil
         {"number": 3, "at": published, "puzzleIds": ["c"], "rolledBack": True},
     ])
 
-    first = await task_service.skill_announcements(db, at=MORNING_UTC)
+    first = await task_service.skill_announcements(db, at=NEWS_UTC)
     # A republished book is the same news, not a second piece of it.
-    await db.library_books.update_one({"id": "market"}, {"$set": {"publishedAt": MORNING_UTC}})
-    second = await task_service.skill_announcements(db, at=MORNING_UTC + timedelta(hours=1))
+    await db.library_books.update_one({"id": "market"}, {"$set": {"publishedAt": NEWS_UTC}})
+    second = await task_service.skill_announcements(db, at=NEWS_UTC + timedelta(hours=1))
 
-    assert first["announcements"] == 2
+    assert first["announcements"] == 1
     assert second["announcements"] == 0
-    bodies = sorted(row["body"] for row in await told(db))
-    assert len(bodies) == 2
-    assert any("The Market" in body for body in bodies)
-    assert any("2 new Rebus puzzles" in body for body in bodies)
+    (row,) = await told(db)
+    assert "The Market" in row["body"]
+    assert "2 new Rebus puzzles" in row["body"]
 
 
 def test_new_content_is_emailed_unless_a_parent_turned_it_off():
@@ -315,13 +294,13 @@ async def test_an_age_ranged_skill_skips_a_family_whose_children_are_outside_it(
          "published": {"title": "The Market", "ages": [5, 7]}}
     )
 
-    report = await task_service.skill_announcements(db, at=MORNING_UTC)
+    report = await task_service.skill_announcements(db, at=NEWS_UTC)
 
     assert report["announcements"] == 1
     assert ["The Market" in row["body"] for row in await told(db)] == [True]
     # Not claimed, so a matching child added later still hears about it.
     await add_child(db, family["familyId"], 2026 - 12)
-    later = await task_service.skill_announcements(db, at=MORNING_UTC + timedelta(hours=1))
+    later = await task_service.skill_announcements(db, at=NEWS_UTC + timedelta(days=7))
     assert later["announcements"] == 1
 
 

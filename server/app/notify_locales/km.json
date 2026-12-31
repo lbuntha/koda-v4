@@ -17,6 +17,8 @@
     "there": "លោកអ្នក",
     "yourFamily": "គ្រួសាររបស់អ្នក",
     "rebusRelease": "ល្បែងផ្គុំរូប Rebus ថ្មី {count}",
+    "later": "១ ម៉ោងទៀត",
+    "andMore": "{names} និង {count} ទៀត",
     "approved": "ត្រូវបានយល់ព្រម",
     "summaryLine": "• {learner}៖ {practice} · {rounds} · {time}",
     "digestLine": "• {learner}៖ {rounds}, {time}",

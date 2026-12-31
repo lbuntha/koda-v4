@@ -27,6 +27,8 @@ import { ExpirationPlugin } from "workbox-expiration";
 import { CacheableResponsePlugin } from "workbox-cacheable-response";
 import { safeParse } from "./pushPayload";
 
+const API_BASE: string = import.meta.env.VITE_API_BASE ?? "/v1";
+
 // File-scoped, because this module has imports: it shadows the global `self`
 // with the worker type rather than colliding with it.
 declare let self: ServiceWorkerGlobalScope & {
@@ -190,8 +192,10 @@ self.addEventListener("push", (event) => {
         // until it is dealt with, which is right for an alarm and wrong for
         // every kind here — a parent should be able to ignore all of these.
         requireInteraction: false,
-        data: { path: payload.path, kind: payload.kind },
-      });
+        data: { path: payload.path, kind: payload.kind, later: payload.later?.token },
+        // `actions` is in the standard and missing from TypeScript's own type.
+        ...(payload.later ? { actions: [{ action: "later", title: payload.later.label }] } : {}),
+      } as NotificationOptions);
 
       // If the app is open, tell it — a summary that just arrived is a reason
       // to refresh the screen behind the notification.
@@ -205,7 +209,14 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const data = event.notification.data as { path?: string; kind?: string } | undefined;
+  const data = event.notification.data as { path?: string; kind?: string; later?: string } | undefined;
+  // "In 1 hour": the signed link is the whole request, and Koda stays closed.
+  if (event.action === "later" && data?.later) {
+    event.waitUntil(
+      fetch(`${API_BASE}/notifications/later?token=${encodeURIComponent(data.later)}`, { method: "POST" }).catch(() => undefined),
+    );
+    return;
+  }
   // The page reports the tap, not the worker.
   //
   // The worker has no access token — it is not signed in to anything — and

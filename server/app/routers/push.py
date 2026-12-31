@@ -18,8 +18,9 @@ from app.deps import AUTHENTICATED, CurrentPrincipal, Db
 from app.errors import Forbidden, NotFound
 from app.models.auth import Principal
 from app.models.common import Model
-from app.push_defaults import DEFAULT_KINDS, EMAIL_MASTER, MASTER, SENDS
-from app.repos import notify_prefs, notify_schedule, push_tokens
+from app.notify_groups import DAILY, GROUPS, JOBS, WEEKLY
+from app.push_defaults import BY_KIND, DEFAULT_KINDS, EMAIL_MASTER, MASTER, SENDS
+from app.repos import notify_jobs, notify_prefs, notify_schedule, push_tokens
 from app.repos import system as system_repo
 from app.repos import users as users_repo
 from app.security.rate_limit import PUSH_TEST_PER_ACCOUNT, limiter
@@ -325,6 +326,124 @@ async def set_schedule(body: ScheduleIn, db: Db, p: CurrentPrincipal) -> Schedul
             digest_hour=body.digest_hour,
         )
     )
+
+
+Report = Literal["day", "week", "off"]
+
+
+class ChoicesOut(Model):
+    """Everything a parent chooses about notifications: four messages, two places, one quiet time.
+
+    A message the operator has switched off is None, and the screen leaves it out.
+    """
+
+    push_enabled: bool = Field(alias="pushEnabled")
+    email_enabled: bool = Field(alias="emailEnabled")
+    email_verified: bool = Field(alias="emailVerified")
+    email_address: str | None = Field(alias="emailAddress")
+    #: Whether this parent lets Koda email them.
+    email: bool
+    reminder: bool | None
+    report: Report | None
+    needs: bool | None
+    news: bool | None
+    #: When the reports go: the week's day (Monday is 0) and hour, and the day's hour.
+    report_day: int = Field(alias="reportDay")
+    report_hour: int = Field(alias="reportHour")
+    daily_hour: int = Field(alias="dailyHour")
+    reminder_hour: int = Field(alias="reminderHour")
+    quiet_from: int = Field(alias="quietFrom")
+    quiet_to: int = Field(alias="quietTo")
+
+
+class ChoicesIn(Model):
+    """One change at a time, so two browsers never undo each other."""
+
+    email: bool | None = None
+    reminder: bool | None = None
+    report: Report | None = None
+    needs: bool | None = None
+    news: bool | None = None
+
+
+async def _choices(db, p: Principal) -> ChoicesOut:
+    by_push = await notify_prefs.for_user(db, p.subject_id)
+    by_email = await notify_prefs.for_user(db, p.subject_id, channel=email_notify.CHANNEL)
+    # "Stop all" is the Email switch above the rows; it must not make a row read as off.
+    mailed = {kind: on for kind, on in by_email.items() if kind != email_notify.STOP_ALL}
+    jobs = {row["id"]: row for row in await notify_jobs.all_jobs(db)}
+
+    async def allowed(kind: str) -> bool:
+        return await push_service.deployment_allows(db, kind) or await email_notify.deployment_allows(db, kind)
+
+    def wanted(kind: str) -> bool:
+        return push_service.wanted_by(kind, by_push) or email_notify.wanted_by(kind, mailed)
+
+    async def group(name: str) -> bool | None:
+        ran = JOBS.get(name)
+        if ran and not any(jobs[job]["enabled"] for job in ran):
+            return None
+        kinds = [kind for kind in GROUPS[name] if await allowed(kind)]
+        return any(wanted(kind) for kind in kinds) if kinds else None
+
+    report: Report | None = None
+    if await group("report") is not None:
+        report = "day" if wanted(DAILY) else "week" if wanted(WEEKLY) else "off"
+
+    user = await users_repo.by_id(db, p.subject_id) or {}
+    schedule = await notify_schedule.for_user(db, p.subject_id)
+    return ChoicesOut(
+        pushEnabled=bool(await system_repo.value_of(db, MASTER, True)),
+        emailEnabled=bool(await system_repo.value_of(db, EMAIL_MASTER, True)),
+        emailVerified=bool(user.get("emailVerifiedAt")),
+        emailAddress=user.get("email"),
+        email=by_email.get(email_notify.STOP_ALL) is not False,
+        reminder=await group("reminder"),
+        report=report,
+        needs=await group("needs"),
+        news=await group("news"),
+        reportDay=jobs["weekly-summary"]["weekday"],
+        reportHour=jobs["weekly-summary"]["hour"],
+        dailyHour=schedule["digestHour"],
+        reminderHour=schedule["reminderHour"],
+        quietFrom=schedule["quietFrom"],
+        quietTo=schedule["quietTo"],
+    )
+
+
+async def _set_kind(db, user_id: str, kind: str, on: bool) -> None:
+    """One kind on every channel it has: phone or email is chosen once, above the rows."""
+    if kind in SENDS:
+        await notify_prefs.set_pref(db, user_id, kind, on)
+    if BY_KIND[kind].get("email"):
+        await notify_prefs.set_pref(db, user_id, kind, on, channel=email_notify.CHANNEL)
+
+
+@router.get("/choices")
+async def choices(db: Db, p: CurrentPrincipal) -> ChoicesOut:
+    _adult(p)
+    return await _choices(db, p)
+
+
+@router.put("/choices")
+async def set_choices(body: ChoicesIn, db: Db, p: CurrentPrincipal) -> ChoicesOut:
+    _adult(p)
+    user_id = p.subject_id
+    if body.email is not None:
+        await notify_prefs.set_pref(db, user_id, email_notify.STOP_ALL, body.email, channel=email_notify.CHANNEL)
+    if body.reminder is not None:
+        # The streak warning is retired from the screen: off with the reminder, and never on.
+        await _set_kind(db, user_id, "learn.practice_reminder", body.reminder)
+        await _set_kind(db, user_id, "learn.streak_ending", False)
+    if body.report is not None:
+        await _set_kind(db, user_id, WEEKLY, body.report == "week")
+        await _set_kind(db, user_id, DAILY, body.report == "day")
+    for name in ("needs", "news"):
+        on = getattr(body, name)
+        if on is not None:
+            for kind in GROUPS[name]:
+                await _set_kind(db, user_id, kind, on)
+    return await _choices(db, p)
 
 
 @router.post("/test", status_code=200)

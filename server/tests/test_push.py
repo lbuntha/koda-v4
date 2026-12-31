@@ -258,7 +258,7 @@ async def test_the_console_driver_reports_what_left_the_process(client, parent, 
     family_id = (await db.push_tokens.find_one({"token": TOKEN}))["familyId"]
 
     sent = await push.send(
-        db, to=push.Recipient(family_id=family_id), kind="learn.goal_met", title="Hi", body="There"
+        db, to=push.Recipient(family_id=family_id), kind="learn.stuck", title="Hi", body="There"
     )
 
     assert sent == 0
@@ -309,7 +309,7 @@ async def test_an_unregistered_token_is_deleted_not_disabled(db, fcm_driver, mon
     family_id = await _one_token(db)
     monkeypatch.setattr(fcm, "_post", _fcm_says(404, "UNREGISTERED"))
 
-    sent = await push.send(db, to=push.Recipient(family_id=family_id), kind="learn.goal_met", title="a", body="b")
+    sent = await push.send(db, to=push.Recipient(family_id=family_id), kind="learn.stuck", title="a", body="b")
 
     assert sent == 0
     assert await db.push_tokens.count_documents({}) == 0, "it will never work again"
@@ -320,7 +320,7 @@ async def test_three_soft_failures_retire_a_token(db, fcm_driver, monkeypatch):
     monkeypatch.setattr(fcm, "_post", _fcm_says(503, "UNAVAILABLE"))
 
     for _ in range(3):
-        await push.send(db, to=push.Recipient(family_id=family_id), kind="learn.goal_met", title="a", body="b")
+        await push.send(db, to=push.Recipient(family_id=family_id), kind="learn.stuck", title="a", body="b")
 
     row = await db.push_tokens.find_one({"token": TOKEN})
     assert row is not None, "a bad afternoon at Google is not the parent's fault"
@@ -332,7 +332,7 @@ async def test_a_quota_refusal_leaves_the_token_alone(db, fcm_driver, monkeypatc
     family_id = await _one_token(db)
     monkeypatch.setattr(fcm, "_post", _fcm_says(429, "QUOTA_EXCEEDED"))
 
-    await push.send(db, to=push.Recipient(family_id=family_id), kind="learn.goal_met", title="a", body="b")
+    await push.send(db, to=push.Recipient(family_id=family_id), kind="learn.stuck", title="a", body="b")
 
     row = await db.push_tokens.find_one({"token": TOKEN})
     assert row["failures"] == 0, "the deployment is at fault, not the phone"
@@ -342,7 +342,7 @@ async def test_a_delivered_message_is_counted(db, fcm_driver, monkeypatch):
     family_id = await _one_token(db)
     monkeypatch.setattr(fcm, "_post", lambda url, body: (200, {"name": "projects/x/messages/1"}))
 
-    sent = await push.send(db, to=push.Recipient(family_id=family_id), kind="learn.goal_met", title="a", body="b")
+    sent = await push.send(db, to=push.Recipient(family_id=family_id), kind="learn.stuck", title="a", body="b")
 
     assert sent == 1
 
@@ -393,6 +393,8 @@ async def test_only_kinds_with_a_sender_are_offered(client, parent, seeded):
     offered = {kind["id"] for kind in body["kinds"]}
     assert offered == {
         "learn.weekly_summary",
+        # The same report for a parent who chose it daily.
+        "learn.daily_digest",
         "learn.goal_met",
         "learn.practice_reminder",
         "learn.streak_ending",
@@ -607,11 +609,11 @@ async def test_a_send_asks_each_adult_separately(db, fcm_driver, monkeypatch, se
 
     await push_tokens.save(db, token=TOKEN, family_id="f_1", user_id="u_keen", device_id="d_1")
     await push_tokens.save(db, token=OTHER, family_id="f_1", user_id="u_quiet", device_id="d_2")
-    await notify_prefs.set_pref(db, "u_quiet", "learn.goal_met", False)
+    await notify_prefs.set_pref(db, "u_quiet", "learn.stuck", False)
     rung: list[str] = []
     monkeypatch.setattr(fcm, "_post", lambda url, body: (rung.append(body["message"]["token"]), (200, {}))[1])
 
-    sent = await push.send(db, to=push.Recipient(family_id="f_1"), kind="learn.goal_met", title="a", body="b")
+    sent = await push.send(db, to=push.Recipient(family_id="f_1"), kind="learn.stuck", title="a", body="b")
 
     assert sent == 1
     assert rung == [TOKEN], "the parent who switched it off is not rung"

@@ -44,8 +44,8 @@ from app.repos import (
     push_tokens,
 )
 from app.repos import users as users_repo
-from app.services import email_notify, mastery, milestones, push, streaks
-from app.services.study_schedule import reminder_due, study_day
+from app.services import email_notify, mastery, milestones, push, remind_later, streaks
+from app.services.study_schedule import reminder_day, reminder_due, study_day
 
 log = logging.getLogger("koda.tasks")
 
@@ -429,12 +429,13 @@ SKILL_PUBLISHED = "learn.skill_published"
 
 #: How far back a run will look for something to announce.
 #:
-#: Two days, and the number is doing one job: it stops the first run after this
-#: job ships from announcing every skill the deployment has ever published. The
-#: claim ledger is what stops a *second* announcement of the same skill, so this
-#: only has to be long enough that a skill published at eleven at night is still
-#: announced the following evening when the quiet hours have lifted.
-ANNOUNCE_WINDOW = timedelta(days=2)
+#: Two weeks: the news goes out once a week, so a family who missed one message,
+#: or added a child after it, still hears in the next. The claim ledger is what
+#: stops the same item being announced twice.
+ANNOUNCE_WINDOW = timedelta(days=14)
+
+#: Names in one news message: these fit, and "and 4 more" counts the rest.
+NEWS_ITEMS = 3
 
 
 async def _recently_published(db: AsyncIOMotorDatabase, since: datetime) -> list[dict[str, Any]]:
@@ -519,23 +520,15 @@ async def skill_announcements(
     limit: int = FAMILY_PAGE,
     preview: bool = False,
 ) -> dict[str, Any]:
-    """Tell every family when a skill, a book or a Rebus release is published. Once each, per family.
+    """The week's new skills, books and Rebus releases, as one message a family.
 
-    **A job rather than the publish that causes it.** Announcing to every family
-    on the deployment is exactly the shape §7 refuses to do inside a request:
-    the work grows with the number of accounts, and an operator pressing
-    Publish should not be waiting on it — or find that a timeout halfway through
-    told a third of the deployment and left the rest.
+    **One a week, however much was published.** The operator picks the day and
+    hour (Wednesday 18:00 as shipped), read on each family's own clock. A family
+    inside quiet hours is reached on the first tick after them, within the day.
 
-    **Once, and provably.** The claim is per family and per skill rather than
-    per day, so the ledger says "this household has been told about Colour
-    Sweeper" for as long as it is kept. That is what makes the hourly tick
-    harmless: almost every run claims nothing and sends nothing.
-
-    **Quiet hours are the only clock.** There is no hour to choose here — a new
-    subject is news, not a routine — so a family is told on the first tick that
-    is not inside somebody's night. A skill published at eleven reaches them in
-    the morning, which is the whole of the scheduling.
+    **Once, and provably.** One claim for the week, so a family never gets two,
+    and one per item, so nothing is news twice. What is published just after the
+    message went waits for the next one.
     """
     at = at or utc_now()
     report: dict[str, Any] = {
@@ -548,7 +541,8 @@ async def skill_announcements(
         "cursor": None,
     }
 
-    if not preview and not (await notify_jobs.get(db, "skill-announcements"))["enabled"]:
+    job = await notify_jobs.get(db, "skill-announcements")
+    if not preview and not job["enabled"]:
         report["skipped"] = JOB_OFF
         return report
 
@@ -561,8 +555,8 @@ async def skill_announcements(
     published = await _recently_published(db, at - ANNOUNCE_WINDOW)
     report["skills"] = len(published)
     if not published:
-        # Said rather than left as a row of zeroes: "nothing was published in
-        # the last two days" and "nobody was reachable" are different answers to
+        # Said rather than left as a row of zeroes: "nothing was published
+        # this week" and "nobody was reachable" are different answers to
         # an operator pressing Run now, and only one of them is a problem.
         report["skipped"] = "nothing has been published recently"
         return report
@@ -592,6 +586,9 @@ async def skill_announcements(
             continue
 
         local = _local(at, offset)
+        since = _hours_since_summary_evening(local, job["weekday"], job["hour"])
+        if not preview and since >= 24:
+            continue
         # One person outside their own night is enough. `push.send` decides who
         # in the household actually wants this kind; what this settles is
         # whether *now* is a time to ring the house at all.
@@ -605,83 +602,67 @@ async def skill_announcements(
 
         children = await _children_ages(db, family_id, at.year)
         language = await notify_i18n.language_of_family(db, family_id)
+        news: list[dict[str, Any]] = []
         for item in published:
-            skill_id = item["key"]
-            name = item["name"] or notify_i18n.phrase(language, "rebusRelease", count=item["count"])
             if not _for_family(item["ages"], children):
                 continue
-
-            already = await push_runs.was_claimed(
-                db, kind=SKILL_PUBLISHED, recipient_id=family_id, date_key=skill_id
+            told = await push_runs.was_claimed(
+                db, kind=SKILL_PUBLISHED, recipient_id=family_id, date_key=item["key"]
             )
-            # `claim` is the decision and `was_claimed` is only ever a report —
-            # a preview must not take the right to send the thing it describes.
-            if not preview and not await push_runs.claim(
-                db, kind=SKILL_PUBLISHED, recipient_id=family_id, date_key=skill_id
-            ):
-                continue
+            if preview or not told:
+                news.append({**item, "told": told})
+        if not news:
+            continue
 
-            title, body = await push.wording(db, SKILL_PUBLISHED, {"skill": name}, family_id=family_id)
-            report["announcements"] += 1
+        week = (local - timedelta(hours=since)).date().isoformat()
+        if not preview and not await push_runs.claim(
+            db, kind=f"{SKILL_PUBLISHED}:week", recipient_id=family_id, date_key=week
+        ):
+            continue
 
-            if preview:
-                report.setdefault("would_send", []).append(
-                    {
-                        "familyId": family_id,
-                        "skillId": skill_id,
-                        "skill": name,
-                        "title": title,
-                        "body": body,
-                        "alreadySent": already,
-                        "theirLocalHour": local.hour,
-                    }
-                )
-                continue
+        names = [
+            item["name"] or notify_i18n.phrase(language, "rebusRelease", count=item["count"]) for item in news
+        ]
+        rest = len(names) - NEWS_ITEMS
+        listed = (
+            notify_i18n.phrase(language, "andMore", names=", ".join(names[:NEWS_ITEMS]), count=rest)
+            if rest > 0
+            else notify_i18n.join_names(names, language)
+        )
+        title, body = await push.wording(db, SKILL_PUBLISHED, {"skill": listed}, family_id=family_id)
+        report["announcements"] += 1
 
-            report["sent"] += await push.send(
-                db,
-                to=push.Recipient(family_id=family_id),
-                kind=SKILL_PUBLISHED,
-                title=title,
-                body=body,
-                # The catalogue, where the thing being announced actually is.
-                path="/learn",
-                # Per skill, so two released together are two notifications
-                # rather than the second replacing the first.
-                tag=f"skill:{skill_id}",
+        if preview:
+            report.setdefault("would_send", []).append(
+                {
+                    "familyId": family_id,
+                    "skillId": news[0]["key"],
+                    "skill": listed,
+                    "title": title,
+                    "body": body,
+                    "alreadySent": all(item["told"] for item in news),
+                    "theirLocalHour": local.hour,
+                }
             )
-            # Under the same claim, so a family is told once on both channels.
-            report["emailed"] = report.get("emailed", 0) + await email_notify.send(
-                db, kind=SKILL_PUBLISHED, values={"skill": name}, family_id=family_id, path="/learn"
-            )
+            continue
+
+        for item in news:
+            await push_runs.claim(db, kind=SKILL_PUBLISHED, recipient_id=family_id, date_key=item["key"])
+        report["sent"] += await push.send(
+            db,
+            to=push.Recipient(family_id=family_id),
+            kind=SKILL_PUBLISHED,
+            title=title,
+            body=body,
+            # The catalogue, where the thing being announced actually is.
+            path="/learn",
+            tag="news",
+        )
+        report["emailed"] = report.get("emailed", 0) + await email_notify.send(
+            db, kind=SKILL_PUBLISHED, values={"skill": listed}, family_id=family_id, path="/learn"
+        )
 
     return report
-
-
-async def announce_new_skills(db: AsyncIOMotorDatabase, *, at: datetime | None = None) -> int:
-    """Run `skill_announcements` to the end, straight after an operator publishes.
-
-    The hourly tick is still the promise; this is only so a family who is awake
-    hears within seconds rather than at the top of the hour. It shares the
-    ledger with the tick, so whichever of the two reaches a family first is the
-    one that tells them, and a family inside their quiet hours is left for the
-    tick exactly as before.
-
-    Never raises. It runs after the publish has already answered, and there is
-    nobody left to show an error to — the hourly tick is the retry.
-    """
-    sent = 0
-    cursor: str | None = None
-    try:
-        while True:
-            report = await skill_announcements(db, at=at, cursor=cursor)
-            sent += report["sent"]
-            cursor = report["cursor"]
-            if not cursor:
-                return sent
-    except Exception:
-        log.exception("announcing a newly published skill failed; the hourly tick will retry")
-        return sent
 
 
 ANNOUNCEMENT = "system.announcement"
@@ -1078,10 +1059,9 @@ async def daily_digest(
     limit: int = FAMILY_PAGE,
     preview: bool = False,
 ) -> dict[str, Any]:
-    """Email a parent who asked for one a note of their children's day.
+    """The progress report for a parent who chose it daily, by phone and email.
 
-    Email only, at the digest hour each parent chose, and only on a day with
-    something in it: a digest that says nobody practised is the nag §1 rules
+    At the digest hour each parent chose, and only on a day with something in it: a digest that says nobody practised is the nag §1 rules
     out, and the absence message is already the one that speaks to a gap.
     """
     at = at or utc_now()
@@ -1099,7 +1079,9 @@ async def daily_digest(
     if not preview and not (await notify_jobs.get(db, "daily-digest"))["enabled"]:
         report["skipped"] = JOB_OFF
         return report
-    if not await email_notify.deployment_allows(db, DAILY_DIGEST):
+    emailing = await email_notify.deployment_allows(db, DAILY_DIGEST)
+    pushing = await push.deployment_allows(db, DAILY_DIGEST)
+    if not (emailing or pushing):
         report["skipped"] = "the deployment does not send a daily digest"
         return report
 
@@ -1112,8 +1094,14 @@ async def daily_digest(
         people = await push.adults_of(db, family_id)
         if not people:
             continue
-        chosen = await notify_prefs.for_users(db, people, channel=email_notify.CHANNEL)
-        wanting = [user_id for user_id in people if email_notify.wanted_by(DAILY_DIGEST, chosen.get(user_id))]
+        by_email = await notify_prefs.for_users(db, people, channel=email_notify.CHANNEL)
+        by_push = await notify_prefs.for_users(db, people)
+        wanting = [
+            user_id
+            for user_id in people
+            if (emailing and email_notify.wanted_by(DAILY_DIGEST, by_email.get(user_id)))
+            or (pushing and push.wanted_by(DAILY_DIGEST, by_push.get(user_id)))
+        ]
         if not wanting:
             continue
         schedules = await notify_schedule.for_users(db, wanting)
@@ -1133,6 +1121,9 @@ async def daily_digest(
         report["due"] += 1
 
         lines: list[str] = []
+        # A lock screen shows about two lines, so the phone gets the count and
+        # the time, and the email adds what changed.
+        short: list[str] = []
         language = await notify_i18n.language_of_family(db, family_id)
         for learner in await learners_repo.for_family(db, family_id):
             rounds, spent_ms = await events_repo.rounds_and_time(db, family_id, learner["_id"], [today])
@@ -1145,6 +1136,7 @@ async def daily_digest(
                 rounds=_rounds_text(rounds, language),
                 time=_time_text(spent_ms, language),
             )
+            short.append(line)
             if rounds >= await milestones.goal_for(db, family_id, learner["_id"]):
                 line += notify_i18n.phrase(language, "goalMetToday")
             line += await _progress_suffix(
@@ -1165,6 +1157,18 @@ async def daily_digest(
         for user_id in due_now:
             if not await push_runs.claim(db, kind=DAILY_DIGEST, recipient_id=user_id, date_key=today):
                 continue
+            title, body = await push.wording(
+                db, DAILY_DIGEST, {"summary": "\n".join(short)}, language=language
+            )
+            if pushing and not notify_schedule.is_quiet(schedules[user_id], local.hour):
+                report["sent"] += await push.send(
+                    db,
+                    to=push.Recipient(family_id=family_id, user_id=user_id),
+                    kind=DAILY_DIGEST,
+                    title=title,
+                    body=body,
+                    path="/children",
+                )
             report["emailed"] += await email_notify.send(
                 db, kind=DAILY_DIGEST, values={"summary": summary}, family_id=family_id, user_ids=[user_id]
             )
@@ -1340,8 +1344,9 @@ async def daily_reminders(
         ]
         if not preview and not eligible:
             continue
-        rules = {
-            doc["key"]: study_day(doc.get("body") or {}, local.date())
+        again = await remind_later.due(db, eligible, day=today, hour=local.hour)
+        settings_of = {
+            doc["key"]: doc.get("body") or {}
             async for doc in db.docs.find(
                 {"familyId": family_id, "kind": "childSettings", "deletedAt": None},
                 {"key": 1, "body": 1},
@@ -1350,10 +1355,16 @@ async def daily_reminders(
         counted_family = False
         for learner in await learners_repo.for_family(db, family_id):
             learner_id = learner["_id"]
-            rule = rules.get(learner_id, {})
+            body = settings_of.get(learner_id, {})
+            rule = study_day(body, local.date())
+            asked = {user_id for user_id in eligible if (user_id, learner_id) in again}
             due_now = [
                 user_id for user_id in eligible
-                if reminder_due(rule, schedules[user_id]["reminderHour"], local.hour)
+                if user_id in asked
+                or (
+                    reminder_day(body, local.date())
+                    and reminder_due(rule, schedules[user_id]["reminderHour"], local.hour)
+                )
             ]
             if not preview and not due_now:
                 continue
@@ -1399,8 +1410,11 @@ async def daily_reminders(
             for user_id in due_now:
                 if not push.wanted_by(kind, prefs.get(user_id)):
                     continue
+                # "In 1 hour" is a second reminder the parent asked for, so it
+                # has a claim of its own.
+                date_key = f"{today}:later" if user_id in asked else today
                 if not await push_runs.claim(
-                    db, kind=kind, recipient_id=f"{learner_id}:{user_id}", date_key=today
+                    db, kind=kind, recipient_id=f"{learner_id}:{user_id}", date_key=date_key
                 ):
                     continue
 
@@ -1411,8 +1425,10 @@ async def daily_reminders(
                     kind=kind,
                     title=title,
                     body=body,
-                    path=f"/children/{learner_id}",
+                    # The page with the button that hands the device to the child.
+                    path="/children",
                     tag=f"{'streak' if kind == STREAK_ENDING else 'remind'}:{learner_id}",
+                    later=None if user_id in asked else remind_later.token(user_id, learner_id, offset),
                 )
 
     return report
