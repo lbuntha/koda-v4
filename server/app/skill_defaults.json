@@ -44530,7 +44530,7 @@
               "record",
               "mental"
             ],
-            "questionsPerRound": 5
+            "questionsPerRound": 8
           },
           "play": {
             "mode": "add",

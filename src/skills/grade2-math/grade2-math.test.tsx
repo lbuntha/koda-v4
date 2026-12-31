@@ -90,9 +90,10 @@ describe("two-digit addition: the questions", () => {
 
   it("mixes every core lesson in practice, with the challenge last, and gives a race the same questions", () => {
     const practice = skill.lessons.find((l) => l.id === "m07-practice")!.params as Params;
-    const asked = [1, 2, 3, 4, 5].map((i) => addQuestion(practice, i));
-    expect(asked.map((q) => q.mode)).toEqual(["combine", "exchange", "record", "mental", "exchange"]);
-    expect(CHALLENGES.map(keyOf)).toContain(keyOf([asked[4].a, asked[4].b]));
+    const asked = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => addQuestion(practice, i));
+    expect(asked.map((q) => q.mode)).toEqual(["combine", "exchange", "record", "mental", "combine", "exchange", "record", "exchange"]);
+    expect(CHALLENGES.map(keyOf)).toContain(keyOf([asked[7].a, asked[7].b]));
+    expect(new Set(asked.map((q) => keyOf([q.a, q.b]))).size).toBe(8);
     expect(asked.every((q) => !q.fix && !q.hop && !q.drawn)).toBe(true);
     const raced = () => [1, 2, 3, 4, 5].map((i) => addQuestion({ mode: "record", seed: "room" }, i)).map((q) => `${q.a}+${q.b}`);
     expect(raced()).toEqual(raced());
@@ -103,11 +104,11 @@ describe("two-digit addition: the questions", () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it("is on the path once, practice in a unit of its own, two to five questions each", () => {
+  it("is on the path once, practice in a unit of its own, five questions a lesson and eight in practice", () => {
     const refs = course.units.map((u) => u.lessons.filter((id) => id.startsWith("grade2-math/"))).filter((l) => l.length);
     expect(refs.map((l) => l.length)).toEqual([6, 1]);
     expect(refs.flat()).toEqual(skill.lessons.map((l) => `grade2-math/${l.id}`));
-    for (const l of skill.lessons) expect(setupOf(l.params as Params).questionsPerRound).toBe(5);
+    for (const l of skill.lessons) expect(setupOf(l.params as Params).questionsPerRound, l.id).toBe(l.id === "m07-practice" ? 8 : 5);
   });
 });
 
