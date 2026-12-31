@@ -20,6 +20,7 @@ export const cues = [
   'proof',
   'fair',
   'order',
+  'gap',
   'choose',
   'mix',
 ];

@@ -6,6 +6,8 @@ import { isPractice } from '../kit/practice';
 import { useT } from '../../lib/i18n';
 import { deck, t, type Question, type Params } from './round';
 import { Evidence, Results } from './Evidence';
+import { Picture } from '../kit/early/Picture';
+import { picturesOf } from './pictures';
 import './science.css';
 
 interface Work {
@@ -45,6 +47,7 @@ const say = (q: Question) => [
   ...(q.repair ? [t('fix')] : []),
   q.prompt,
   ...(q.kind === 'water' ? [t('fair')] : []),
+  ...(q.gap ? [t('gap')] : []),
   ...(q.ordered ? [t('order')] : []),
   ...(q.kind === 'class' ? [t('choose')] : []),
   ...(q.trial ? [t('guess')] : []),
@@ -65,6 +68,7 @@ const printedFor = (q: Question) => ({
     q.kind === 'bridge' && withSheets(q, 1).clue,
     q.trial && t('paper'),
     q.trial?.second,
+    q.gap && t('gap'),
     q.ordered && t('order'),
   ]
     .filter(Boolean)
@@ -128,6 +132,7 @@ export function Science({ params, koda, level, onComplete, lesson }: ActivityPro
   const secondGuess = trial && !proof && q.kind === 'water' && w.ran;
   const locked = !live || solved;
   const choices = first ? trial.names : q.choices;
+  const shown = q.numeric && !first ? undefined : picturesOf(q.topic, choices);
   const direction = first
     ? t('guess')
     : q.trial
@@ -136,7 +141,9 @@ export function Science({ params, koda, level, onComplete, lesson }: ActivityPro
         ? t('order')
         : q.repair
           ? t('fix')
-          : '';
+          : q.gap
+            ? t('gap')
+            : '';
   const ready = first
     ? !!w.guess && (q.kind !== 'bridge' || !!w.sheets)
     : (q.kind === 'class' ? w.picks.length > 0 : w.picks.length === q.solution.length) &&
@@ -285,12 +292,13 @@ export function Science({ params, koda, level, onComplete, lesson }: ActivityPro
             {choices.map((v, i) => (
               <Press
                 key={v}
-                className="sci-choice"
+                className={'sci-choice' + (shown ? ' sci-picture' : '')}
                 name={'choice-' + i}
                 disabled={locked}
                 pressed={first ? w.guess === v : w.picks.includes(v)}
                 onClick={() => toggle(v)}
               >
+                {shown && <Picture name={shown[i]} className="mx-auto h-16 w-16 object-contain" />}
                 {v}
               </Press>
             ))}

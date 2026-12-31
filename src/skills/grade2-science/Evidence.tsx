@@ -1,5 +1,6 @@
 import { Picture } from '../kit/early/Picture';
 import { type Question, t } from './round';
+import { pictureOf, picturesOf } from './pictures';
 
 function Diagram({ q }: { q: Question }) {
   const [a, b] = q.diagram;
@@ -104,10 +105,13 @@ function Diagram({ q }: { q: Question }) {
 export function Evidence({ q }: { q: Question }) {
   const groups =
     q.kind === 'diverse' ? [q.items.slice(0, q.diagram[0]), q.items.slice(q.diagram[0])] : [q.items];
+  // The clue's own picture; or none, when the answers bring theirs.
+  const pic = pictureOf(q.topic, q.clue) ?? (!q.trial && picturesOf(q.topic, q.choices) ? '' : q.pic);
+  if (!pic && !q.clue && !q.diagram.length && !q.items.length && !q.rows.length) return null;
   return (
     <div className="sci-evidence">
-      {!q.diagram.length && !q.items.length && (
-        <Picture name={q.pic} className="mx-auto h-16 w-16 object-contain" />
+      {pic && !q.diagram.length && !q.items.length && (
+        <Picture name={pic} className="mx-auto h-20 w-20 object-contain" />
       )}
       {q.clue && <p className="whitespace-pre-wrap">{q.clue}</p>}
       <Diagram q={q} />
@@ -196,7 +200,10 @@ function Model({ q, value, index }: { q: Question; value: number; index: number 
     return (
       <div className="relative flex h-14 items-center justify-between">
         <div className="sci-run" style={{ width: value ? 'calc(100% - 4rem)' : '0%' }}>
-          <div className="relative left-full h-5 w-5 rounded-full bg-slate-500" />
+          <Picture
+            name={pictureOf(q.topic, q.trial!.names[index]) ?? 'iron-ball'}
+            className="relative left-full h-9 w-9 max-w-none object-contain"
+          />
         </div>
         <Picture name="magnet" className="h-11 w-11" />
       </div>

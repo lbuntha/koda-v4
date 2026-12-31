@@ -5,6 +5,7 @@ import { deck } from './round';
 import { correct } from './Science';
 import lessons from './lessons.json';
 import course from '../../curriculum/course.json';
+import { picturesOf } from './pictures';
 import { easierRef } from '../../curriculum/ladder';
 
 describeSkillContract(skill);
@@ -48,5 +49,28 @@ describe('Science Explorers • Grade 2', () => {
     for (const guess of ['A', 'B']) expect(correct(q, { ...w, guess })).toBe(true);
     expect(correct(q, { ...w, ran: false })).toBe(false);
     expect(correct(q, { ...w, proof: 1 - w.proof })).toBe(false);
+  });
+  it('teaches the facts the right way round', () => {
+    const winner = (mode: string) => {
+      const { names, results } = deck({ mode, seed: 'facts' })(4).trial!;
+      return names[results.indexOf(Math.max(...results))];
+    };
+    expect(winner('s02-04')).toBe('Thin paper');
+    expect(winner('s14-02')).toBe('Cardboard');
+    expect(winner('s14-04')).toBe('White card');
+    expect(winner('s07-03')).toBe('Enough water');
+    expect(winner('s16-02')).toBe('Ice cold');
+  });
+  it('never leaves a stage out of a journey', () => {
+    for (const mode of ['s08-01', 's08-02', 's12-06', 's15-04', 's15-06', 's16-03']) {
+      const draw = deck({ mode, seed: 'journey' });
+      const cards = [0, 1, 2, 3, 4, 5].map((i) => draw(i));
+      expect(cards.some((q) => q.gap) && cards.some((q) => q.ordered), mode).toBe(true);
+      for (const q of cards) expect(q.gap ? q.choices.length : q.solution.length, mode).toBe(q.gap ? 3 : 5);
+    }
+  });
+  it('shows a picture on every answer or on none', () => {
+    expect(picturesOf('s06-03', ['egg', 'tadpole', 'frog'])).toEqual(['frog-eggs', 'tadpole', 'frog']);
+    expect(picturesOf('s01-02', ['ruler', 'clock'])).toBeUndefined();
   });
 });

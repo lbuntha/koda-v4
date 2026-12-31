@@ -42,6 +42,8 @@ export interface Question extends RoundQuestion {
   ordered: boolean;
   trial?: Trial;
   repair: boolean;
+  /** One stage of a journey is hidden: the child finds it. */
+  gap?: boolean;
   diagram: number[];
 }
 const catalog: Record<string, { kind: string; pic: string }> = activities;
@@ -162,7 +164,7 @@ export function deck(params: Params, paper = false) {
         }
       } else if (['trial', 'lowTrial'].includes(kind)) {
         const labels = t('conditions.' + topic).split(';');
-        const firstHigher = ['s04-03', 's04-05', 's14-04'].includes(topic);
+        const firstHigher = ['s02-04', 's04-03', 's04-05', 's14-04'].includes(topic);
         const lower = topic === 's04-03' ? 0 : a;
         const samples = shuffle(
           labels.map((name, i) => ({ name, value: (i === 0) === firstHigher ? b : lower })),
@@ -234,9 +236,17 @@ export function deck(params: Params, paper = false) {
       single(value, [value, ...options]);
     } else if (kind === 'order' || kind === 'cycle') {
       const stages = pick(pool).split('>');
-      // Show a different subset but keep the starting stage for the instruction.
-      const omit = [1, 2, 3, 4, -1][row % 5];
-      order(kind === 'cycle' ? stages.filter((_, i) => i !== omit) : stages);
+      // A journey is ordered whole: leaving a stage out would teach a wrong one.
+      // Between those, one stage is hidden between its two neighbours.
+      if (kind === 'cycle' && row % 3 > 0) {
+        const at = 1 + ((row - Math.floor(row / 3) - 1) % (stages.length - 2));
+        q.gap = true;
+        q.clue = stages[at - 1] + ' → ? → ' + stages[at + 1];
+        single(
+          stages[at],
+          stages.filter((_, i) => Math.abs(i - at) !== 1),
+        );
+      } else order(stages);
     } else if (kind === 'scale' || kind === 'profile') {
       const base = kind === 'profile' ? 10 * n() : kind === 'scale' && pool[0] === '°C' ? 20 : 0;
       const mark = 1 + (row % 9);
@@ -244,7 +254,9 @@ export function deck(params: Params, paper = false) {
       q.clue = pool[0];
       write(base + mark);
     } else if (kind === 'gap' || kind === 'loss') {
-      q.rows = [[t('before'), t('after')], (kind === 'loss' ? [c, a] : [a, c]).map(String)];
+      // Ten seconds of heartbeats at rest is about 12.
+      const rest = topic === 's15-03' ? 9 : 0;
+      q.rows = [[t('before'), t('after')], (kind === 'loss' ? [c, a] : [a + rest, c + rest]).map(String)];
       q.clue = pool[0];
       write(c - a);
     } else if (kind === 'fold') {

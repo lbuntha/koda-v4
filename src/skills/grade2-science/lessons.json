@@ -2,7 +2,7 @@
   "lessons": [
     {
       "id": "s01-01",
-      "title": "Separate observations from guesses",
+      "title": "Seen or Guessed?",
       "concept": "Separate observations from guesses",
       "conceptKey": "g2-s01-01",
       "requires": [],
@@ -46,7 +46,7 @@
     },
     {
       "id": "s01-02",
-      "title": "Extra · Match tool to property",
+      "title": "Extra · Pick the Right Tool",
       "concept": "Match tool to property",
       "conceptKey": "g2-s01-02",
       "requires": [],
@@ -92,7 +92,7 @@
     },
     {
       "id": "s01-03",
-      "title": "Read whole-unit scale marks",
+      "title": "Read the Ruler",
       "concept": "Read whole-unit scale marks",
       "conceptKey": "g2-s01-03",
       "requires": [],
@@ -136,7 +136,7 @@
     },
     {
       "id": "s01-04",
-      "title": "Extra · Record repeated observations",
+      "title": "Extra · Count the Birds Each Day",
       "concept": "Record repeated observations",
       "conceptKey": "g2-s01-04",
       "requires": [],
@@ -153,22 +153,22 @@
           "tier": "beginner",
           "difficultyColor": "emerald",
           "category": "Measure like a scientist",
-          "shortDesc": "Record the count for the marked day.",
+          "shortDesc": "How many birds on this day?",
           "targetObjective": "Record repeated observations",
           "stepByStep": [
-            "Record the count for the marked day.",
-            "Write what you see each time, even if it changes.",
+            "How many birds on this day?",
+            "Find the day, then read the number.",
             "Check"
           ],
-          "kidTip": "Write what you see each time, even if it changes.",
-          "audioPrompt": "Record the count for the marked day."
+          "kidTip": "Find the day, then read the number.",
+          "audioPrompt": "How many birds on this day?"
         }
       },
       "difficulty": "Easy",
       "icon": "kit-hint",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Write what you see each time, even if it changes.",
+      "pedagogyTip": "Find the day, then read the number.",
       "trajectoryLevel": "g2-s01-04",
       "ageBand": [
         7,
@@ -180,7 +180,7 @@
     },
     {
       "id": "s01-05",
-      "title": "Identify what stayed the same",
+      "title": "What Stayed the Same?",
       "concept": "Identify what stayed the same",
       "conceptKey": "g2-s01-05",
       "requires": [],
@@ -224,7 +224,7 @@
     },
     {
       "id": "s01-06",
-      "title": "Plan a one-change test",
+      "title": "Change Just One Thing",
       "concept": "Plan a one-change test",
       "conceptKey": "g2-s01-06",
       "requires": [],
@@ -241,15 +241,15 @@
           "tier": "beginner",
           "difficultyColor": "emerald",
           "category": "Measure like a scientist",
-          "shortDesc": "Pick a test changing only the marked factor.",
+          "shortDesc": "Look at A. Which test changes only the marked thing?",
           "targetObjective": "Plan a one-change test",
           "stepByStep": [
-            "Pick a test changing only the marked factor.",
+            "Look at A. Which test changes only the marked thing?",
             "Change one thing. Keep the rest.",
             "Check"
           ],
           "kidTip": "Change one thing. Keep the rest.",
-          "audioPrompt": "Pick a test changing only the marked factor."
+          "audioPrompt": "Look at A. Which test changes only the marked thing?"
         }
       },
       "difficulty": "Easy",
@@ -301,10 +301,10 @@
           "targetObjective": "Practice — Measure like a scientist",
           "stepByStep": [
             "Test two paper shapes. What changed and which flew farther?",
-            "Use the evidence on your own.",
+            "Compare the shape and the distance.",
             "Check"
           ],
-          "kidTip": "Use the evidence on your own.",
+          "kidTip": "Compare the shape and the distance.",
           "audioPrompt": "Test two paper shapes. What changed and which flew farther?"
         }
       },
@@ -312,7 +312,7 @@
       "icon": "kit-target",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Use the evidence on your own.",
+      "pedagogyTip": "Compare the shape and the distance.",
       "trajectoryLevel": "g2-s01-practice",
       "ageBand": [
         7,
@@ -324,7 +324,7 @@
     },
     {
       "id": "s02-01",
-      "title": "Sort by flexibility",
+      "title": "Which Bends More?",
       "concept": "Sort by flexibility",
       "conceptKey": "g2-s02-01",
       "requires": [],
@@ -370,7 +370,7 @@
     },
     {
       "id": "s02-02",
-      "title": "Extra · Compare textures from descriptions",
+      "title": "Extra · Rough or Smooth?",
       "concept": "Compare textures from descriptions",
       "conceptKey": "g2-s02-02",
       "requires": [],
@@ -414,7 +414,7 @@
     },
     {
       "id": "s02-03",
-      "title": "Compare water absorption",
+      "title": "Which Soaks Up More?",
       "concept": "Compare water absorption",
       "conceptKey": "g2-s02-03",
       "requires": [],
@@ -458,7 +458,7 @@
     },
     {
       "id": "s02-04",
-      "title": "Test how much light passes",
+      "title": "Let the Light Through",
       "concept": "Test how much light passes",
       "conceptKey": "g2-s02-04",
       "requires": [],
@@ -479,10 +479,10 @@
           "targetObjective": "Test how much light passes",
           "stepByStep": [
             "Same lamp and distance. Which lets more light through?",
-            "Look at the wall behind it. How bright is it?",
+            "Compare the light that comes through.",
             "Check"
           ],
-          "kidTip": "Look at the wall behind it. How bright is it?",
+          "kidTip": "Compare the light that comes through.",
           "audioPrompt": "Same lamp and distance. Which lets more light through?"
         }
       },
@@ -490,7 +490,7 @@
       "icon": "kit-hint",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Look at the wall behind it. How bright is it?",
+      "pedagogyTip": "Compare the light that comes through.",
       "trajectoryLevel": "g2-s02-04",
       "ageBand": [
         7,
@@ -502,7 +502,7 @@
     },
     {
       "id": "s02-05",
-      "title": "Extra · Combine small parts into a structure",
+      "title": "Extra · Two Parts Make One",
       "concept": "Combine small parts into a structure",
       "conceptKey": "g2-s02-05",
       "requires": [],
@@ -519,22 +519,22 @@
           "tier": "beginner",
           "difficultyColor": "emerald",
           "category": "Materials for a purpose",
-          "shortDesc": "Build a span with exactly this many blocks.",
+          "shortDesc": "Which two parts make this many blocks?",
           "targetObjective": "Combine small parts into a structure",
           "stepByStep": [
-            "Build a span with exactly this many blocks.",
-            "Which parts can hold each other up?",
+            "Which two parts make this many blocks?",
+            "Add the two numbers.",
             "Check"
           ],
-          "kidTip": "Which parts can hold each other up?",
-          "audioPrompt": "Build a span with exactly this many blocks."
+          "kidTip": "Add the two numbers.",
+          "audioPrompt": "Which two parts make this many blocks?"
         }
       },
       "difficulty": "Easy",
       "icon": "kit-hint",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Which parts can hold each other up?",
+      "pedagogyTip": "Add the two numbers.",
       "trajectoryLevel": "g2-s02-05",
       "ageBand": [
         7,
@@ -546,7 +546,7 @@
     },
     {
       "id": "s02-06",
-      "title": "Select a material meeting two criteria",
+      "title": "Pick a Good Cover",
       "concept": "Select a material meeting two criteria",
       "conceptKey": "g2-s02-06",
       "requires": [],
@@ -623,10 +623,10 @@
           "targetObjective": "Practice — Materials for a purpose",
           "stepByStep": [
             "Pick a rain cover that passes both tests.",
-            "Use the evidence on your own.",
+            "Check the leak, then the bend.",
             "Check"
           ],
-          "kidTip": "Use the evidence on your own.",
+          "kidTip": "Check the leak, then the bend.",
           "audioPrompt": "Pick a rain cover that passes both tests."
         }
       },
@@ -634,7 +634,7 @@
       "icon": "kit-target",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Use the evidence on your own.",
+      "pedagogyTip": "Check the leak, then the bend.",
       "trajectoryLevel": "g2-s02-practice",
       "ageBand": [
         7,
@@ -646,7 +646,7 @@
     },
     {
       "id": "s03-01",
-      "title": "Identify solid pieces that keep shape",
+      "title": "Does It Keep Its Shape?",
       "concept": "Identify solid pieces that keep shape",
       "conceptKey": "g2-s03-01",
       "requires": [],
@@ -690,7 +690,7 @@
     },
     {
       "id": "s03-02",
-      "title": "Pour equal liquid into different containers",
+      "title": "Pour It in a Wide Cup",
       "concept": "Pour equal liquid into different containers",
       "conceptKey": "g2-s03-02",
       "requires": [],
@@ -734,7 +734,7 @@
     },
     {
       "id": "s03-03",
-      "title": "Infer trapped air from a model",
+      "title": "Air Takes Up Space",
       "concept": "Infer trapped air from a model",
       "conceptKey": "g2-s03-03",
       "requires": [],
@@ -778,7 +778,7 @@
     },
     {
       "id": "s03-04",
-      "title": "Trace melting and freezing",
+      "title": "Melt or Freeze?",
       "concept": "Trace melting and freezing",
       "conceptKey": "g2-s03-04",
       "requires": [],
@@ -822,7 +822,7 @@
     },
     {
       "id": "s03-05",
-      "title": "Extra · Read temperature change",
+      "title": "Extra · How Much Warmer?",
       "concept": "Read temperature change",
       "conceptKey": "g2-s03-05",
       "requires": [],
@@ -866,7 +866,7 @@
     },
     {
       "id": "s03-06",
-      "title": "Extra · Compare insulation over equal time",
+      "title": "Extra · Keep It Hot",
       "concept": "Compare insulation over equal time",
       "conceptKey": "g2-s03-06",
       "requires": [],
@@ -943,10 +943,10 @@
           "targetObjective": "Practice — Solids, liquids and gases",
           "stepByStep": [
             "Which record shows freezing?",
-            "Use the evidence on your own.",
+            "Look at before and after.",
             "Check"
           ],
-          "kidTip": "Use the evidence on your own.",
+          "kidTip": "Look at before and after.",
           "audioPrompt": "Which record shows freezing?"
         }
       },
@@ -954,7 +954,7 @@
       "icon": "kit-target",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Use the evidence on your own.",
+      "pedagogyTip": "Look at before and after.",
       "trajectoryLevel": "g2-s03-practice",
       "ageBand": [
         7,
@@ -966,7 +966,7 @@
     },
     {
       "id": "s04-01",
-      "title": "Extra · Sequence folding and unfolding",
+      "title": "Extra · Fold and Unfold",
       "concept": "Sequence folding and unfolding",
       "conceptKey": "g2-s04-01",
       "requires": [],
@@ -1010,7 +1010,7 @@
     },
     {
       "id": "s04-02",
-      "title": "Classify changes by a stated reversal test",
+      "title": "Can It Go Back?",
       "concept": "Classify changes by a stated reversal test",
       "conceptKey": "g2-s04-02",
       "requires": [],
@@ -1027,22 +1027,22 @@
           "tier": "beginner",
           "difficultyColor": "emerald",
           "category": "Changes and mixtures",
-          "shortDesc": "Which action restores the starting state?",
+          "shortDesc": "Which can go back to how it was?",
           "targetObjective": "Classify changes by a stated reversal test",
           "stepByStep": [
-            "Which action restores the starting state?",
-            "Use the test on the card. Does it go back?",
+            "Which can go back to how it was?",
+            "Think: can you undo it?",
             "Check"
           ],
-          "kidTip": "Use the test on the card. Does it go back?",
-          "audioPrompt": "Which action restores the starting state?"
+          "kidTip": "Think: can you undo it?",
+          "audioPrompt": "Which can go back to how it was?"
         }
       },
       "difficulty": "Easy",
       "icon": "kit-hint",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Use the test on the card. Does it go back?",
+      "pedagogyTip": "Think: can you undo it?",
       "trajectoryLevel": "g2-s04-02",
       "ageBand": [
         7,
@@ -1054,7 +1054,7 @@
     },
     {
       "id": "s04-03",
-      "title": "Compare dissolving and settling",
+      "title": "What Sinks to the Bottom?",
       "concept": "Compare dissolving and settling",
       "conceptKey": "g2-s04-03",
       "requires": [],
@@ -1071,15 +1071,15 @@
           "tier": "beginner",
           "difficultyColor": "emerald",
           "category": "Changes and mixtures",
-          "shortDesc": "Stir and wait. Which mix has more settled grains?",
+          "shortDesc": "Stir and wait. Which cup has more grains at the bottom?",
           "targetObjective": "Compare dissolving and settling",
           "stepByStep": [
-            "Stir and wait. Which mix has more settled grains?",
+            "Stir and wait. Which cup has more grains at the bottom?",
             "Leave it still. What do you see at the bottom?",
             "Check"
           ],
           "kidTip": "Leave it still. What do you see at the bottom?",
-          "audioPrompt": "Stir and wait. Which mix has more settled grains?"
+          "audioPrompt": "Stir and wait. Which cup has more grains at the bottom?"
         }
       },
       "difficulty": "Easy",
@@ -1098,7 +1098,7 @@
     },
     {
       "id": "s04-04",
-      "title": "Choose a sieve by particle size",
+      "title": "Pick the Sieve",
       "concept": "Choose a sieve by particle size",
       "conceptKey": "g2-s04-04",
       "requires": [],
@@ -1142,7 +1142,7 @@
     },
     {
       "id": "s04-05",
-      "title": "Extra · Compare two separation methods",
+      "title": "Extra · Which Filter Catches More?",
       "concept": "Compare two separation methods",
       "conceptKey": "g2-s04-05",
       "requires": [],
@@ -1186,7 +1186,7 @@
     },
     {
       "id": "s04-06",
-      "title": "Distinguish evidence of new material from a shape change",
+      "title": "Is It Something New?",
       "concept": "Distinguish evidence of new material from a shape change",
       "conceptKey": "g2-s04-06",
       "requires": [],
@@ -1263,10 +1263,10 @@
           "targetObjective": "Practice — Changes and mixtures",
           "stepByStep": [
             "Separate sand from pebbles. Dissolved salt passes all these holes.",
-            "Use the evidence on your own.",
+            "Compare the sizes.",
             "Check"
           ],
-          "kidTip": "Use the evidence on your own.",
+          "kidTip": "Compare the sizes.",
           "audioPrompt": "Separate sand from pebbles. Dissolved salt passes all these holes."
         }
       },
@@ -1274,7 +1274,7 @@
       "icon": "kit-target",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Use the evidence on your own.",
+      "pedagogyTip": "Compare the sizes.",
       "trajectoryLevel": "g2-s04-practice",
       "ageBand": [
         7,
@@ -1286,7 +1286,7 @@
     },
     {
       "id": "s05-01",
-      "title": "Mark push direction",
+      "title": "Which Way Will It Roll?",
       "concept": "Mark push direction",
       "conceptKey": "g2-s05-01",
       "requires": [],
@@ -1330,7 +1330,7 @@
     },
     {
       "id": "s05-02",
-      "title": "Extra · Measure distance travelled",
+      "title": "Extra · How Far Did It Go?",
       "concept": "Measure distance travelled",
       "conceptKey": "g2-s05-02",
       "requires": [],
@@ -1374,7 +1374,7 @@
     },
     {
       "id": "s05-03",
-      "title": "Compare equal carts under two pushes",
+      "title": "Gentle Push, Strong Push",
       "concept": "Compare equal carts under two pushes",
       "conceptKey": "g2-s05-03",
       "requires": [],
@@ -1418,7 +1418,7 @@
     },
     {
       "id": "s05-04",
-      "title": "Change surface on a fixed ramp",
+      "title": "Rug or Tile?",
       "concept": "Change surface on a fixed ramp",
       "conceptKey": "g2-s05-04",
       "requires": [],
@@ -1462,7 +1462,7 @@
     },
     {
       "id": "s05-05",
-      "title": "Test objects with a magnet",
+      "title": "What Does a Magnet Pull?",
       "concept": "Test objects with a magnet",
       "conceptKey": "g2-s05-05",
       "requires": [],
@@ -1506,7 +1506,7 @@
     },
     {
       "id": "s05-06",
-      "title": "Extra · Predict attraction or repulsion from tested poles",
+      "title": "Extra · Pull or Push Apart?",
       "concept": "Predict attraction or repulsion from tested poles",
       "conceptKey": "g2-s05-06",
       "requires": [],
@@ -1583,10 +1583,10 @@
           "targetObjective": "Practice — Motion and forces",
           "stepByStep": [
             "Test the surface only. Pick a fair partner.",
-            "Use the evidence on your own.",
+            "Keep the ramp and the cart the same.",
             "Check"
           ],
-          "kidTip": "Use the evidence on your own.",
+          "kidTip": "Keep the ramp and the cart the same.",
           "audioPrompt": "Test the surface only. Pick a fair partner."
         }
       },
@@ -1594,7 +1594,7 @@
       "icon": "kit-target",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Use the evidence on your own.",
+      "pedagogyTip": "Keep the ramp and the cart the same.",
       "trajectoryLevel": "g2-s05-practice",
       "ageBand": [
         7,
@@ -1606,7 +1606,7 @@
     },
     {
       "id": "s06-01",
-      "title": "Build a two-feature classification",
+      "title": "Two Clues, One Animal",
       "concept": "Build a two-feature classification",
       "conceptKey": "g2-s06-01",
       "requires": [],
@@ -1650,7 +1650,7 @@
     },
     {
       "id": "s06-02",
-      "title": "Extra · Separate living, once-living and never-living examples",
+      "title": "Extra · Is It Alive?",
       "concept": "Separate living, once-living and never-living examples",
       "conceptKey": "g2-s06-02",
       "requires": [],
@@ -1694,7 +1694,7 @@
     },
     {
       "id": "s06-03",
-      "title": "Trace an animal life cycle",
+      "title": "How Animals Grow",
       "concept": "Trace an animal life cycle",
       "conceptKey": "g2-s06-03",
       "requires": [],
@@ -1738,7 +1738,7 @@
     },
     {
       "id": "s06-04",
-      "title": "Link a body part to a task",
+      "title": "What Is It For?",
       "concept": "Link a body part to a task",
       "conceptKey": "g2-s06-04",
       "requires": [],
@@ -1782,7 +1782,7 @@
     },
     {
       "id": "s06-05",
-      "title": "Extra · Compare traits within a family",
+      "title": "Extra · Like the Parent",
       "concept": "Compare traits within a family",
       "conceptKey": "g2-s06-05",
       "requires": [],
@@ -1826,7 +1826,7 @@
     },
     {
       "id": "s06-06",
-      "title": "Record variation across a group",
+      "title": "Count the Patterns",
       "concept": "Record variation across a group",
       "conceptKey": "g2-s06-06",
       "requires": [],
@@ -1903,10 +1903,10 @@
           "targetObjective": "Practice — Living things and traits",
           "stepByStep": [
             "Which trait is shared by both animals?",
-            "Use the evidence on your own.",
+            "Find the one that is the same in both.",
             "Check"
           ],
-          "kidTip": "Use the evidence on your own.",
+          "kidTip": "Find the one that is the same in both.",
           "audioPrompt": "Which trait is shared by both animals?"
         }
       },
@@ -1914,7 +1914,7 @@
       "icon": "kit-target",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Use the evidence on your own.",
+      "pedagogyTip": "Find the one that is the same in both.",
       "trajectoryLevel": "g2-s06-practice",
       "ageBand": [
         7,
@@ -1926,7 +1926,7 @@
     },
     {
       "id": "s07-01",
-      "title": "Label parts of a flowering plant",
+      "title": "Parts of a Plant",
       "concept": "Label parts of a flowering plant",
       "conceptKey": "g2-s07-01",
       "requires": [],
@@ -1970,7 +1970,7 @@
     },
     {
       "id": "s07-02",
-      "title": "Match each part to a function",
+      "title": "What Each Part Does",
       "concept": "Match each part to a function",
       "conceptKey": "g2-s07-02",
       "requires": [],
@@ -2014,7 +2014,7 @@
     },
     {
       "id": "s07-03",
-      "title": "Compare seedlings with different water amounts",
+      "title": "A Little Water or Enough?",
       "concept": "Compare seedlings with different water amounts",
       "conceptKey": "g2-s07-03",
       "requires": [],
@@ -2058,7 +2058,7 @@
     },
     {
       "id": "s07-04",
-      "title": "Compare light in otherwise matched trials",
+      "title": "Plants Need Light",
       "concept": "Compare light in otherwise matched trials",
       "conceptKey": "g2-s07-04",
       "requires": [],
@@ -2102,7 +2102,7 @@
     },
     {
       "id": "s07-05",
-      "title": "Extra · Plot height over days",
+      "title": "Extra · How Tall Each Day?",
       "concept": "Plot height over days",
       "conceptKey": "g2-s07-05",
       "requires": [],
@@ -2119,22 +2119,22 @@
           "tier": "intermediate",
           "difficultyColor": "sky",
           "category": "Investigate plant growth",
-          "shortDesc": "Record the plant height on the marked day in cm.",
+          "shortDesc": "How tall was the plant on this day?",
           "targetObjective": "Plot height over days",
           "stepByStep": [
-            "Record the plant height on the marked day in cm.",
-            "Find the day, then go up to the height.",
+            "How tall was the plant on this day?",
+            "Find the day, then read the height.",
             "Check"
           ],
-          "kidTip": "Find the day, then go up to the height.",
-          "audioPrompt": "Record the plant height on the marked day in cm."
+          "kidTip": "Find the day, then read the height.",
+          "audioPrompt": "How tall was the plant on this day?"
         }
       },
       "difficulty": "Medium",
       "icon": "kit-hint",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Find the day, then go up to the height.",
+      "pedagogyTip": "Find the day, then read the height.",
       "trajectoryLevel": "g2-s07-05",
       "ageBand": [
         7,
@@ -2146,7 +2146,7 @@
     },
     {
       "id": "s07-06",
-      "title": "Extra · Use more than height to judge growth",
+      "title": "Extra · Find the Healthy Plant",
       "concept": "Use more than height to judge growth",
       "conceptKey": "g2-s07-06",
       "requires": [],
@@ -2223,10 +2223,10 @@
           "targetObjective": "Practice — Investigate plant growth",
           "stepByStep": [
             "Test light alone. Pick the matching pot.",
-            "Use the evidence on your own.",
+            "Keep the soil and the water the same.",
             "Check"
           ],
-          "kidTip": "Use the evidence on your own.",
+          "kidTip": "Keep the soil and the water the same.",
           "audioPrompt": "Test light alone. Pick the matching pot."
         }
       },
@@ -2234,7 +2234,7 @@
       "icon": "kit-target",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Use the evidence on your own.",
+      "pedagogyTip": "Keep the soil and the water the same.",
       "trajectoryLevel": "g2-s07-practice",
       "ageBand": [
         7,
@@ -2246,7 +2246,7 @@
     },
     {
       "id": "s08-01",
-      "title": "Order a flowering plant cycle",
+      "title": "From Seed to Fruit",
       "concept": "Order a flowering plant cycle",
       "conceptKey": "g2-s08-01",
       "requires": [],
@@ -2290,7 +2290,7 @@
     },
     {
       "id": "s08-02",
-      "title": "Trace pollen movement",
+      "title": "The Bee Carries Pollen",
       "concept": "Trace pollen movement",
       "conceptKey": "g2-s08-02",
       "requires": [],
@@ -2334,7 +2334,7 @@
     },
     {
       "id": "s08-03",
-      "title": "Link a flower to fruit development",
+      "title": "From Flower to Fruit",
       "concept": "Link a flower to fruit development",
       "conceptKey": "g2-s08-03",
       "requires": [],
@@ -2378,7 +2378,7 @@
     },
     {
       "id": "s08-04",
-      "title": "Extra · Group seeds by structure",
+      "title": "Extra · How Seeds Travel",
       "concept": "Group seeds by structure",
       "conceptKey": "g2-s08-04",
       "requires": [],
@@ -2400,11 +2400,11 @@
           "shortDesc": "How could this seed travel?",
           "targetObjective": "Group seeds by structure",
           "stepByStep": [
-            "How could this seed travel?",
-            "How could this seed travel?",
+            "Look for wings, fluff or hooks.",
+            "Look for wings, fluff or hooks.",
             "Check"
           ],
-          "kidTip": "How could this seed travel?",
+          "kidTip": "Look for wings, fluff or hooks.",
           "audioPrompt": "How could this seed travel?"
         }
       },
@@ -2412,7 +2412,7 @@
       "icon": "kit-hint",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "How could this seed travel?",
+      "pedagogyTip": "Look for wings, fluff or hooks.",
       "trajectoryLevel": "g2-s08-04",
       "ageBand": [
         7,
@@ -2424,7 +2424,7 @@
     },
     {
       "id": "s08-05",
-      "title": "Test model seed dispersal",
+      "title": "Which Seed Floats Longer?",
       "concept": "Test model seed dispersal",
       "conceptKey": "g2-s08-05",
       "requires": [],
@@ -2468,7 +2468,7 @@
     },
     {
       "id": "s08-06",
-      "title": "Extra · Compare two animal roles",
+      "title": "Extra · Pollen or Seed?",
       "concept": "Compare two animal roles",
       "conceptKey": "g2-s08-06",
       "requires": [],
@@ -2545,10 +2545,10 @@
           "targetObjective": "Practice — Flowers, seeds and helpers",
           "stepByStep": [
             "Drop winged models together. Which lands last?",
-            "Use the evidence on your own.",
+            "Compare the times.",
             "Check"
           ],
-          "kidTip": "Use the evidence on your own.",
+          "kidTip": "Compare the times.",
           "audioPrompt": "Drop winged models together. Which lands last?"
         }
       },
@@ -2556,7 +2556,7 @@
       "icon": "kit-target",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Use the evidence on your own.",
+      "pedagogyTip": "Compare the times.",
       "trajectoryLevel": "g2-s08-practice",
       "ageBand": [
         7,
@@ -2568,7 +2568,7 @@
     },
     {
       "id": "s09-01",
-      "title": "Compare two habitats",
+      "title": "Where Is This Place?",
       "concept": "Compare two habitats",
       "conceptKey": "g2-s09-01",
       "requires": [],
@@ -2612,7 +2612,7 @@
     },
     {
       "id": "s09-02",
-      "title": "Locate food, water and shelter",
+      "title": "Food, Water or Shelter?",
       "concept": "Locate food, water and shelter",
       "conceptKey": "g2-s09-02",
       "requires": [],
@@ -2656,7 +2656,7 @@
     },
     {
       "id": "s09-03",
-      "title": "Connect a simple feeding chain",
+      "title": "Who Eats What?",
       "concept": "Connect a simple feeding chain",
       "conceptKey": "g2-s09-03",
       "requires": [],
@@ -2700,7 +2700,7 @@
     },
     {
       "id": "s09-04",
-      "title": "Extra · Explain a group behavior",
+      "title": "Extra · Better Together",
       "concept": "Explain a group behavior",
       "conceptKey": "g2-s09-04",
       "requires": [],
@@ -2744,7 +2744,7 @@
     },
     {
       "id": "s09-05",
-      "title": "Compare counts of distinct kinds",
+      "title": "Count the Kinds",
       "concept": "Compare counts of distinct kinds",
       "conceptKey": "g2-s09-05",
       "requires": [],
@@ -2788,7 +2788,7 @@
     },
     {
       "id": "s09-06",
-      "title": "Extra · Predict a consequence of lost shelter",
+      "title": "Extra · A Home Is Lost",
       "concept": "Predict a consequence of lost shelter",
       "conceptKey": "g2-s09-06",
       "requires": [],
@@ -2865,10 +2865,10 @@
           "targetObjective": "Practice — Habitats and relationships",
           "stepByStep": [
             "Same area. Which site has more kinds?",
-            "Use the evidence on your own.",
+            "Count each kind once.",
             "Check"
           ],
-          "kidTip": "Use the evidence on your own.",
+          "kidTip": "Count each kind once.",
           "audioPrompt": "Same area. Which site has more kinds?"
         }
       },
@@ -2876,7 +2876,7 @@
       "icon": "kit-target",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Use the evidence on your own.",
+      "pedagogyTip": "Count each kind once.",
       "trajectoryLevel": "g2-s09-practice",
       "ageBand": [
         7,
@@ -2888,7 +2888,7 @@
     },
     {
       "id": "s10-01",
-      "title": "Extra · Group rocks by visible features",
+      "title": "Extra · Match the Rock",
       "concept": "Group rocks by visible features",
       "conceptKey": "g2-s10-01",
       "requires": [],
@@ -2934,7 +2934,7 @@
     },
     {
       "id": "s10-02",
-      "title": "Distinguish landforms",
+      "title": "High, Flat or Low?",
       "concept": "Distinguish landforms",
       "conceptKey": "g2-s10-02",
       "requires": [],
@@ -2978,7 +2978,7 @@
     },
     {
       "id": "s10-03",
-      "title": "Map fresh and salt water",
+      "title": "Fresh or Salty?",
       "concept": "Map fresh and salt water",
       "conceptKey": "g2-s10-03",
       "requires": [],
@@ -2999,10 +2999,10 @@
           "targetObjective": "Map fresh and salt water",
           "stepByStep": [
             "Which water label belongs here?",
-            "Use the key. Which water is salty?",
+            "The sea is salty. Most rivers and lakes are fresh.",
             "Check"
           ],
-          "kidTip": "Use the key. Which water is salty?",
+          "kidTip": "The sea is salty. Most rivers and lakes are fresh.",
           "audioPrompt": "Which water label belongs here?"
         }
       },
@@ -3010,7 +3010,7 @@
       "icon": "kit-hint",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Use the key. Which water is salty?",
+      "pedagogyTip": "The sea is salty. Most rivers and lakes are fresh.",
       "trajectoryLevel": "g2-s10-03",
       "ageBand": [
         7,
@@ -3022,7 +3022,7 @@
     },
     {
       "id": "s10-04",
-      "title": "Trace surface runoff",
+      "title": "Water Runs Downhill",
       "concept": "Trace surface runoff",
       "conceptKey": "g2-s10-04",
       "requires": [],
@@ -3066,7 +3066,7 @@
     },
     {
       "id": "s10-05",
-      "title": "Read a land profile",
+      "title": "How High Is the Hill?",
       "concept": "Read a land profile",
       "conceptKey": "g2-s10-05",
       "requires": [],
@@ -3110,7 +3110,7 @@
     },
     {
       "id": "s10-06",
-      "title": "Extra · Match a water source to the evidence",
+      "title": "Extra · Where Is the Water From?",
       "concept": "Match a water source to the evidence",
       "conceptKey": "g2-s10-06",
       "requires": [],
@@ -3187,10 +3187,10 @@
           "targetObjective": "Practice — Rocks, land and water",
           "stepByStep": [
             "Follow the slope down to fresh water.",
-            "Use the evidence on your own.",
+            "Check the height and the kind of water.",
             "Check"
           ],
-          "kidTip": "Use the evidence on your own.",
+          "kidTip": "Check the height and the kind of water.",
           "audioPrompt": "Follow the slope down to fresh water."
         }
       },
@@ -3198,7 +3198,7 @@
       "icon": "kit-target",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Use the evidence on your own.",
+      "pedagogyTip": "Check the height and the kind of water.",
       "trajectoryLevel": "g2-s10-practice",
       "ageBand": [
         7,
@@ -3210,7 +3210,7 @@
     },
     {
       "id": "s11-01",
-      "title": "Distinguish sudden events from slow change",
+      "title": "Fast or Slow Change?",
       "concept": "Distinguish sudden events from slow change",
       "conceptKey": "g2-s11-01",
       "requires": [],
@@ -3254,7 +3254,7 @@
     },
     {
       "id": "s11-02",
-      "title": "Compare runoff on model slopes",
+      "title": "Gentle or Steep Slope?",
       "concept": "Compare runoff on model slopes",
       "conceptKey": "g2-s11-02",
       "requires": [],
@@ -3271,15 +3271,15 @@
           "tier": "intermediate",
           "difficultyColor": "sky",
           "category": "Earth changes and choices",
-          "shortDesc": "Same rain and soil. Which slope sheds more water?",
+          "shortDesc": "Same rain and soil. Which slope lets more water run off?",
           "targetObjective": "Compare runoff on model slopes",
           "stepByStep": [
-            "Same rain and soil. Which slope sheds more water?",
+            "Same rain and soil. Which slope lets more water run off?",
             "Which slope is steeper? Watch the water.",
             "Check"
           ],
           "kidTip": "Which slope is steeper? Watch the water.",
-          "audioPrompt": "Same rain and soil. Which slope sheds more water?"
+          "audioPrompt": "Same rain and soil. Which slope lets more water run off?"
         }
       },
       "difficulty": "Medium",
@@ -3298,7 +3298,7 @@
     },
     {
       "id": "s11-03",
-      "title": "Measure material carried away",
+      "title": "Soil Washed Away",
       "concept": "Measure material carried away",
       "conceptKey": "g2-s11-03",
       "requires": [],
@@ -3342,7 +3342,7 @@
     },
     {
       "id": "s11-04",
-      "title": "Evaluate two erosion barriers",
+      "title": "Save the Soil",
       "concept": "Evaluate two erosion barriers",
       "conceptKey": "g2-s11-04",
       "requires": [],
@@ -3359,22 +3359,22 @@
           "tier": "intermediate",
           "difficultyColor": "sky",
           "category": "Earth changes and choices",
-          "shortDesc": "Same slope and rain. Which barrier saves more soil?",
+          "shortDesc": "Same slope and rain. Which ground loses less soil?",
           "targetObjective": "Evaluate two erosion barriers",
           "stepByStep": [
-            "Same slope and rain. Which barrier saves more soil?",
-            "Look at how much soil each one kept.",
+            "Same slope and rain. Which ground loses less soil?",
+            "Find where less soil washed away.",
             "Check"
           ],
-          "kidTip": "Look at how much soil each one kept.",
-          "audioPrompt": "Same slope and rain. Which barrier saves more soil?"
+          "kidTip": "Find where less soil washed away.",
+          "audioPrompt": "Same slope and rain. Which ground loses less soil?"
         }
       },
       "difficulty": "Medium",
       "icon": "kit-hint",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Look at how much soil each one kept.",
+      "pedagogyTip": "Find where less soil washed away.",
       "trajectoryLevel": "g2-s11-04",
       "ageBand": [
         7,
@@ -3386,7 +3386,7 @@
     },
     {
       "id": "s11-05",
-      "title": "Extra · Trace a resource from nature to use",
+      "title": "Extra · What Was It Made From?",
       "concept": "Trace a resource from nature to use",
       "conceptKey": "g2-s11-05",
       "requires": [],
@@ -3430,7 +3430,7 @@
     },
     {
       "id": "s11-06",
-      "title": "Extra · Redesign to reduce waste",
+      "title": "Extra · Waste Less",
       "concept": "Redesign to reduce waste",
       "conceptKey": "g2-s11-06",
       "requires": [],
@@ -3507,10 +3507,10 @@
           "targetObjective": "Practice — Earth changes and choices",
           "stepByStep": [
             "Pick a barrier within budget that saves enough soil.",
-            "Use the evidence on your own.",
+            "Check the cost and the soil saved.",
             "Check"
           ],
-          "kidTip": "Use the evidence on your own.",
+          "kidTip": "Check the cost and the soil saved.",
           "audioPrompt": "Pick a barrier within budget that saves enough soil."
         }
       },
@@ -3518,7 +3518,7 @@
       "icon": "kit-target",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Use the evidence on your own.",
+      "pedagogyTip": "Check the cost and the soil saved.",
       "trajectoryLevel": "g2-s11-practice",
       "ageBand": [
         7,
@@ -3530,7 +3530,7 @@
     },
     {
       "id": "s12-01",
-      "title": "Record cloud, wind and rain",
+      "title": "Write Down the Weather",
       "concept": "Record cloud, wind and rain",
       "conceptKey": "g2-s12-01",
       "requires": [],
@@ -3574,7 +3574,7 @@
     },
     {
       "id": "s12-02",
-      "title": "Extra · Read a temperature scale",
+      "title": "Extra · Read the Thermometer",
       "concept": "Read a temperature scale",
       "conceptKey": "g2-s12-02",
       "requires": [],
@@ -3618,7 +3618,7 @@
     },
     {
       "id": "s12-03",
-      "title": "Compare rainfall across weeks",
+      "title": "Which Week Was Wetter?",
       "concept": "Compare rainfall across weeks",
       "conceptKey": "g2-s12-03",
       "requires": [],
@@ -3662,7 +3662,7 @@
     },
     {
       "id": "s12-04",
-      "title": "Distinguish one day from a seasonal pattern",
+      "title": "One Day or a Season?",
       "concept": "Distinguish one day from a seasonal pattern",
       "conceptKey": "g2-s12-04",
       "requires": [],
@@ -3706,7 +3706,7 @@
     },
     {
       "id": "s12-05",
-      "title": "Extra · Order shadow observations",
+      "title": "Extra · Shadows Get Shorter",
       "concept": "Order shadow observations",
       "conceptKey": "g2-s12-05",
       "requires": [],
@@ -3750,7 +3750,7 @@
     },
     {
       "id": "s12-06",
-      "title": "Identify a repeating sky pattern",
+      "title": "The Moon Changes",
       "concept": "Identify a repeating sky pattern",
       "conceptKey": "g2-s12-06",
       "requires": [],
@@ -3823,22 +3823,22 @@
           "tier": "advanced",
           "difficultyColor": "violet",
           "category": "Weather and sky patterns",
-          "shortDesc": "Same number of days. Which month suggests better outdoor drying odds?",
+          "shortDesc": "Same number of days. Which month is better for drying clothes outside?",
           "targetObjective": "Practice — Weather and sky patterns",
           "stepByStep": [
-            "Same number of days. Which month suggests better outdoor drying odds?",
-            "Use the evidence on your own.",
+            "Same number of days. Which month is better for drying clothes outside?",
+            "Fewer rainy days means more dry days.",
             "Check"
           ],
-          "kidTip": "Use the evidence on your own.",
-          "audioPrompt": "Same number of days. Which month suggests better outdoor drying odds?"
+          "kidTip": "Fewer rainy days means more dry days.",
+          "audioPrompt": "Same number of days. Which month is better for drying clothes outside?"
         }
       },
       "difficulty": "Hard",
       "icon": "kit-target",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Use the evidence on your own.",
+      "pedagogyTip": "Fewer rainy days means more dry days.",
       "trajectoryLevel": "g2-s12-practice",
       "ageBand": [
         7,
@@ -4147,10 +4147,10 @@
           "targetObjective": "Practice — Light and sound investigations",
           "stepByStep": [
             "Choose a signal that uses little power and travels far enough.",
-            "Use the evidence on your own.",
+            "Check both the power and the distance.",
             "Check"
           ],
-          "kidTip": "Use the evidence on your own.",
+          "kidTip": "Check both the power and the distance.",
           "audioPrompt": "Choose a signal that uses little power and travels far enough."
         }
       },
@@ -4158,7 +4158,7 @@
       "icon": "kit-target",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Use the evidence on your own.",
+      "pedagogyTip": "Check both the power and the distance.",
       "trajectoryLevel": "g2-s14-practice",
       "ageBand": [
         7,
@@ -4467,10 +4467,10 @@
           "targetObjective": "Practice — Body and health",
           "stepByStep": [
             "Which record has more heartbeats in the same time?",
-            "Use the evidence on your own.",
+            "Compare the counts.",
             "Check"
           ],
-          "kidTip": "Use the evidence on your own.",
+          "kidTip": "Compare the counts.",
           "audioPrompt": "Which record has more heartbeats in the same time?"
         }
       },
@@ -4478,7 +4478,7 @@
       "icon": "kit-target",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Use the evidence on your own.",
+      "pedagogyTip": "Compare the counts.",
       "trajectoryLevel": "g2-s15-practice",
       "ageBand": [
         7,
@@ -4787,10 +4787,10 @@
           "targetObjective": "Practice — Water and the environment",
           "stepByStep": [
             "Same garden. Which watering plan loses less water?",
-            "Use the evidence on your own.",
+            "Find how much water is lost.",
             "Check"
           ],
-          "kidTip": "Use the evidence on your own.",
+          "kidTip": "Find how much water is lost.",
           "audioPrompt": "Same garden. Which watering plan loses less water?"
         }
       },
@@ -4798,7 +4798,7 @@
       "icon": "kit-target",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Use the evidence on your own.",
+      "pedagogyTip": "Find how much water is lost.",
       "trajectoryLevel": "g2-s16-practice",
       "ageBand": [
         7,
@@ -4810,7 +4810,7 @@
     },
     {
       "id": "s13-01",
-      "title": "Define a measurable goal",
+      "title": "A Goal You Can Measure",
       "concept": "Define a measurable goal",
       "conceptKey": "g2-s13-01",
       "requires": [],
@@ -4854,7 +4854,7 @@
     },
     {
       "id": "s13-02",
-      "title": "Choose parts within a limit",
+      "title": "Use Just Enough Pieces",
       "concept": "Choose parts within a limit",
       "conceptKey": "g2-s13-02",
       "requires": [],
@@ -4898,7 +4898,7 @@
     },
     {
       "id": "s13-03",
-      "title": "Test the first design",
+      "title": "Test the Bridge",
       "concept": "Test the first design",
       "conceptKey": "g2-s13-03",
       "requires": [],
@@ -4942,7 +4942,7 @@
     },
     {
       "id": "s13-04",
-      "title": "Extra · Record a failure point",
+      "title": "Extra · Where Did It Break?",
       "concept": "Record a failure point",
       "conceptKey": "g2-s13-04",
       "requires": [],
@@ -4986,7 +4986,7 @@
     },
     {
       "id": "s13-05",
-      "title": "Revise one feature",
+      "title": "Fix One Part",
       "concept": "Revise one feature",
       "conceptKey": "g2-s13-05",
       "requires": [],
@@ -5003,22 +5003,22 @@
           "tier": "advanced",
           "difficultyColor": "violet",
           "category": "Design, test and improve",
-          "shortDesc": "Change only the marked feature to fix the bridge.",
+          "shortDesc": "Look at bridge A. Which one changes only the marked part?",
           "targetObjective": "Revise one feature",
           "stepByStep": [
-            "Change only the marked feature to fix the bridge.",
-            "Change one thing that broke.",
+            "Look at bridge A. Which one changes only the marked part?",
+            "Keep the other two the same.",
             "Check"
           ],
-          "kidTip": "Change one thing that broke.",
-          "audioPrompt": "Change only the marked feature to fix the bridge."
+          "kidTip": "Keep the other two the same.",
+          "audioPrompt": "Look at bridge A. Which one changes only the marked part?"
         }
       },
       "difficulty": "Hard",
       "icon": "kit-hint",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Change one thing that broke.",
+      "pedagogyTip": "Keep the other two the same.",
       "trajectoryLevel": "g2-s13-05",
       "ageBand": [
         7,
@@ -5030,7 +5030,7 @@
     },
     {
       "id": "s13-06",
-      "title": "Retest and justify the choice",
+      "title": "Test It Again",
       "concept": "Retest and justify the choice",
       "conceptKey": "g2-s13-06",
       "requires": [],
@@ -5109,10 +5109,10 @@
           "targetObjective": "Practice — Design, test and improve",
           "stepByStep": [
             "Build and retest a bridge with up to three sheets.",
-            "Use the evidence on your own.",
+            "Look at the coins and the sheets.",
             "Check"
           ],
-          "kidTip": "Use the evidence on your own.",
+          "kidTip": "Look at the coins and the sheets.",
           "audioPrompt": "Build and retest a bridge with up to three sheets."
         }
       },
@@ -5120,7 +5120,7 @@
       "icon": "kit-target",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Use the evidence on your own.",
+      "pedagogyTip": "Look at the coins and the sheets.",
       "trajectoryLevel": "g2-s13-practice",
       "ageBand": [
         7,

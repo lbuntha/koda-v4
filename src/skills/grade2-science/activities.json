@@ -5,7 +5,7 @@
   },
   "s01-02": {
     "kind": "pair",
-    "pic": "book"
+    "pic": "clock"
   },
   "s01-03": {
     "kind": "scale",
@@ -13,27 +13,27 @@
   },
   "s01-04": {
     "kind": "read",
-    "pic": "pencil-big"
+    "pic": "bird"
   },
   "s01-05": {
     "kind": "same",
-    "pic": "pencil-big"
+    "pic": "seedling"
   },
   "s01-06": {
     "kind": "change",
-    "pic": "pencil-big"
+    "pic": "seedling"
   },
   "s01-practice": {
     "kind": "two",
-    "pic": "pencil-big"
+    "pic": "paper"
   },
   "s02-01": {
     "kind": "high",
-    "pic": "sponge"
+    "pic": "stick"
   },
   "s02-02": {
     "kind": "class",
-    "pic": "sponge"
+    "pic": "hand"
   },
   "s02-03": {
     "kind": "water",
@@ -45,15 +45,15 @@
   },
   "s02-05": {
     "kind": "build",
-    "pic": "sponge"
+    "pic": "stack-3"
   },
   "s02-06": {
     "kind": "limit",
-    "pic": "sponge"
+    "pic": "umbrella"
   },
   "s02-practice": {
     "kind": "limit",
-    "pic": "sponge"
+    "pic": "umbrella"
   },
   "s03-01": {
     "kind": "class",
@@ -77,7 +77,7 @@
   },
   "s03-06": {
     "kind": "lowTrial",
-    "pic": "ice"
+    "pic": "cup"
   },
   "s03-practice": {
     "kind": "class",
@@ -93,7 +93,7 @@
   },
   "s04-03": {
     "kind": "trial",
-    "pic": "cup"
+    "pic": "sand"
   },
   "s04-04": {
     "kind": "sieve",
@@ -101,7 +101,7 @@
   },
   "s04-05": {
     "kind": "trial",
-    "pic": "cup"
+    "pic": "net"
   },
   "s04-06": {
     "kind": "class",
@@ -109,7 +109,7 @@
   },
   "s04-practice": {
     "kind": "sieve",
-    "pic": "cup"
+    "pic": "sand"
   },
   "s05-01": {
     "kind": "arrow",
@@ -153,11 +153,11 @@
   },
   "s06-04": {
     "kind": "pair",
-    "pic": "frog"
+    "pic": "boy"
   },
   "s06-05": {
     "kind": "same",
-    "pic": "frog"
+    "pic": "butterfly"
   },
   "s06-06": {
     "kind": "count",
@@ -165,7 +165,7 @@
   },
   "s06-practice": {
     "kind": "same",
-    "pic": "frog"
+    "pic": "butterfly"
   },
   "s07-01": {
     "kind": "plant",
@@ -209,7 +209,7 @@
   },
   "s08-04": {
     "kind": "pair",
-    "pic": "flower"
+    "pic": "seed"
   },
   "s08-05": {
     "kind": "trial",
@@ -221,7 +221,7 @@
   },
   "s08-practice": {
     "kind": "trial",
-    "pic": "flower"
+    "pic": "seed"
   },
   "s09-01": {
     "kind": "pair",
@@ -237,7 +237,7 @@
   },
   "s09-04": {
     "kind": "pair",
-    "pic": "nest"
+    "pic": "penguin"
   },
   "s09-05": {
     "kind": "kinds",
@@ -257,11 +257,11 @@
   },
   "s10-02": {
     "kind": "pair",
-    "pic": "mountain"
+    "pic": "map"
   },
   "s10-03": {
     "kind": "pair",
-    "pic": "mountain"
+    "pic": "map"
   },
   "s10-04": {
     "kind": "down",
@@ -273,7 +273,7 @@
   },
   "s10-06": {
     "kind": "pair",
-    "pic": "mountain"
+    "pic": "water"
   },
   "s10-practice": {
     "kind": "route",
@@ -281,19 +281,19 @@
   },
   "s11-01": {
     "kind": "pair",
-    "pic": "rock"
+    "pic": "hill"
   },
   "s11-02": {
     "kind": "trial",
-    "pic": "rock"
+    "pic": "rain"
   },
   "s11-03": {
     "kind": "loss",
-    "pic": "rock"
+    "pic": "soil"
   },
   "s11-04": {
     "kind": "lowTrial",
-    "pic": "rock"
+    "pic": "grass"
   },
   "s11-05": {
     "kind": "pair",
@@ -301,11 +301,11 @@
   },
   "s11-06": {
     "kind": "low",
-    "pic": "rock"
+    "pic": "paper"
   },
   "s11-practice": {
     "kind": "limit",
-    "pic": "rock"
+    "pic": "soil"
   },
   "s12-01": {
     "kind": "pair",
@@ -317,15 +317,15 @@
   },
   "s12-03": {
     "kind": "sum",
-    "pic": "cloud"
+    "pic": "rain"
   },
   "s12-04": {
     "kind": "class",
-    "pic": "cloud"
+    "pic": "rain"
   },
   "s12-05": {
     "kind": "shadow",
-    "pic": "cloud"
+    "pic": "sun"
   },
   "s12-06": {
     "kind": "cycle",
@@ -333,7 +333,7 @@
   },
   "s12-practice": {
     "kind": "low",
-    "pic": "cloud"
+    "pic": "umbrella"
   },
   "s14-01": {
     "kind": "class",
@@ -353,11 +353,11 @@
   },
   "s14-05": {
     "kind": "high",
-    "pic": "drum"
+    "pic": "guitar"
   },
   "s14-06": {
     "kind": "signal",
-    "pic": "drum"
+    "pic": "torch"
   },
   "s14-practice": {
     "kind": "limit",
@@ -365,11 +365,11 @@
   },
   "s15-01": {
     "kind": "pair",
-    "pic": "heart"
+    "pic": "boy"
   },
   "s15-02": {
     "kind": "sum",
-    "pic": "heart"
+    "pic": "girl"
   },
   "s15-03": {
     "kind": "gap",
@@ -377,7 +377,7 @@
   },
   "s15-04": {
     "kind": "cycle",
-    "pic": "heart"
+    "pic": "eat"
   },
   "s15-05": {
     "kind": "pair",
@@ -385,7 +385,7 @@
   },
   "s15-06": {
     "kind": "cycle",
-    "pic": "heart"
+    "pic": "soap"
   },
   "s15-practice": {
     "kind": "high",
@@ -393,11 +393,11 @@
   },
   "s16-01": {
     "kind": "loss",
-    "pic": "water"
+    "pic": "puddle"
   },
   "s16-02": {
     "kind": "trial",
-    "pic": "water"
+    "pic": "cup-glass"
   },
   "s16-03": {
     "kind": "cycle",
@@ -409,42 +409,42 @@
   },
   "s16-05": {
     "kind": "low",
-    "pic": "water"
+    "pic": "tap-on"
   },
   "s16-06": {
     "kind": "limit",
-    "pic": "water"
+    "pic": "bottle"
   },
   "s16-practice": {
     "kind": "lowTrial",
-    "pic": "water"
+    "pic": "garden"
   },
   "s13-01": {
     "kind": "class",
-    "pic": "book"
+    "pic": "plank"
   },
   "s13-02": {
     "kind": "build",
-    "pic": "book"
+    "pic": "plank"
   },
   "s13-03": {
     "kind": "trial",
-    "pic": "book"
+    "pic": "coin"
   },
   "s13-04": {
     "kind": "low",
-    "pic": "book"
+    "pic": "coin"
   },
   "s13-05": {
     "kind": "change",
-    "pic": "book"
+    "pic": "plank"
   },
   "s13-06": {
     "kind": "trial",
-    "pic": "book"
+    "pic": "plank"
   },
   "s13-practice": {
     "kind": "bridge",
-    "pic": "book"
+    "pic": "paper"
   }
 }

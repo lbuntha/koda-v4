@@ -401,7 +401,7 @@
     "s04-05": "Fine mesh;Wide mesh",
     "s05-03": "Gentle;Strong",
     "s05-04": "Rug;Tile",
-    "s07-03": "No water;Enough water",
+    "s07-03": "A little water;Enough water",
     "s07-04": "Dark;Daylight",
     "s08-05": "Small wing;Wide wing",
     "s08-practice": "Narrow wing;Broad wing",
@@ -418,5 +418,10 @@
   "countBlocks": "Choose two parts.",
   "source": "The model starts here.",
   "arrow": "Push straight in from the dot.",
-  "repeatChoice": "Which one next time?"
+  "repeatChoice": "Which one next time?",
+  "gap": "What goes in the gap?",
+  "about": {
+    "tagline": "Predict, test and explain with evidence.",
+    "description": "Try model tests with materials, living things, the Earth, light and water. In English and Khmer."
+  }
 }
