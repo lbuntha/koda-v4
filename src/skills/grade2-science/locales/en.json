@@ -1,0 +1,422 @@
+{
+  "watch": "Watch this example.",
+  "turn": "Your turn!",
+  "help": "Help",
+  "check": "Check",
+  "try": "Run test",
+  "replay": "Replay",
+  "undo": "Undo",
+  "praise": "You found the evidence!",
+  "retry": "You checked again and got it!",
+  "guess": "Predict first. Either guess is fine.",
+  "again": "Predict again for the same test.",
+  "proof": "Tap the result that supports your answer.",
+  "model": "Model results",
+  "fair": "Equal samples, 10 mL each. Same soak and drain time. No spills.",
+  "held": "Held",
+  "drained": "Drained",
+  "pour": "No water spilled or added.",
+  "before": "Before",
+  "after": "After",
+  "day": "Day",
+  "choose": "Choose all that fit.",
+  "order": "Tap in order.",
+  "mix": "Use the evidence on your own.",
+  "record": "Record your result.",
+  "fix": "Check and fix this choice.",
+  "answer": "Your answer",
+  "minimum": "At least",
+  "maximum": "At most",
+  "repeat": "Repeat result",
+  "paper": "Make a prediction before uncovering the results.",
+  "mark": "Which factor changed?",
+  "drip": "How many mL drained from B?",
+  "both": "Record the mL held by A and B.",
+  "transfer": "Select all samples holding at least 5 mL.",
+  "compare": "Which sample held more?",
+  "flat": "Flat",
+  "folded": "Folded",
+  "sheets": "Sheets",
+  "bridge": "Try both shapes. Pick one that holds the load.",
+  "distance": "Lamp distance in cm",
+  "predict": "Predict the amount in the second cup.",
+  "height": "Height",
+  "same": "Equal",
+  "different": "Different",
+  "cards": {
+    "s01-01": {
+      "0": "3 leaves;2 holes;wet sand;red petals;5 ants;6 eggs;broken shell",
+      "1": "hungry ants;maybe rain;it will grow;perhaps lost;probably sweet"
+    },
+    "s01-02": {
+      "0": "length:ruler;time:clock;mass:balance;temperature:thermometer;rainfall:rain gauge;wind direction:wind vane"
+    },
+    "s01-03": {
+      "0": "cm"
+    },
+    "s01-04": {
+      "0": "Birds"
+    },
+    "s01-05": {
+      "0": "Light;Water;Time"
+    },
+    "s01-06": {
+      "0": "Light;Water;Time"
+    },
+    "s01-practice": {
+      "0": "Shape;Mass;Height;Distance"
+    },
+    "s02-01": {
+      "0": "Bend in cm"
+    },
+    "s02-02": {
+      "0": "gritty sand;bumps;sharp ridges;coarse bark;deep scratches",
+      "1": "polished glass;silk;smooth tile;polished stone;glazed bowl"
+    },
+    "s02-03": {
+      "0": "Water held"
+    },
+    "s02-04": {
+      "0": "Light level"
+    },
+    "s02-05": {
+      "0": "Blocks"
+    },
+    "s02-06": {
+      "0": "Leak;Bend"
+    },
+    "s02-practice": {
+      "0": "Leak;Bend"
+    },
+    "s03-01": {
+      "0": "rock;ice cube;glass bead;coin;grain of sand;wood block",
+      "1": "water;milk;juice;oil;liquid honey"
+    },
+    "s03-02": {
+      "0": "Water"
+    },
+    "s03-03": {
+      "0": "puffed balloon;air bubble;inflated tyre;bag full of air;air pocket in water",
+      "1": "melting ice;falling rock;bending wire;broken cup"
+    },
+    "s03-04": {
+      "0": "ice → water:melting;water → ice:freezing;wax → liquid:melting;juice → ice pop:freezing;solid butter → liquid:melting;liquid wax → solid:freezing"
+    },
+    "s03-05": {
+      "0": "°C"
+    },
+    "s03-06": {
+      "0": "Temperature drop"
+    },
+    "s03-practice": {
+      "0": "water → ice;juice → ice pop;rain → frozen drops;liquid → solid;pond → ice",
+      "1": "ice → water;water → vapour;ice → crushed ice"
+    },
+    "s04-01": {
+      "0": "Creases"
+    },
+    "s04-02": {
+      "0": "unfold paper;refreeze melted ice;uncoil string;rejoin blocks;untie knot",
+      "1": "cool cooked egg;wet ashes;cool toast;stir broken shells"
+    },
+    "s04-03": {
+      "0": "Grains on bottom"
+    },
+    "s04-04": {
+      "0": "mm"
+    },
+    "s04-05": {
+      "0": "Grains caught"
+    },
+    "s04-06": {
+      "0": "rust on iron;ash after burning;rotting fruit;milk turning sour;baked dough",
+      "1": "torn cloth;cut wood;crushed ice;folded foil"
+    },
+    "s04-practice": {
+      "0": "mm"
+    },
+    "s05-01": {
+      "0": "•"
+    },
+    "s05-02": {
+      "0": "cm"
+    },
+    "s05-03": {
+      "0": "Distance in cm"
+    },
+    "s05-04": {
+      "0": "Distance in cm"
+    },
+    "s05-05": {
+      "0": "iron nail;iron key;iron pin;iron ring;iron ball;iron screw",
+      "1": "wood;glass;rubber;copper;paper"
+    },
+    "s05-06": {
+      "0": "Pull;Push apart"
+    },
+    "s05-practice": {
+      "0": "Surface;Ramp;Cart"
+    },
+    "s06-01": {
+      "0": "feathers + a flat bill:duck;fur + long ears:rabbit;scales + gills:fish;8 legs + silk:spider;6 legs + scaly wings:butterfly;hard shell + four legs:turtle"
+    },
+    "s06-02": {
+      "0": "frog:living;growing tree:living;dead leaf:once living;dead insect:once living;granite:never alive;water:never alive"
+    },
+    "s06-03": {
+      "0": "egg>tadpole>froglet>frog;egg>caterpillar>pupa>butterfly;egg>chick>hen;egg>duckling>duck;calf>young cow>adult cow"
+    },
+    "s06-04": {
+      "0": "gills:breathe in water;webbed feet:paddle;wings of a bee:fly;eyes:see;ears:hear;sharp front teeth:gnaw"
+    },
+    "s06-05": {
+      "0": "Spots;Stripes;Colour code"
+    },
+    "s06-06": {
+      "0": "●;◆;▲"
+    },
+    "s06-practice": {
+      "0": "Legs;Spots;Stripes"
+    },
+    "s07-01": {
+      "0": "Roots;Stem;Leaf;Flower;Fruit"
+    },
+    "s07-02": {
+      "0": "takes water from soil:roots;supports leaves:stem;makes food in sunlight:leaf;makes pollen:flower;holds seeds in a mango:fruit;starts a new bean plant:seed"
+    },
+    "s07-03": {
+      "0": "New leaves"
+    },
+    "s07-04": {
+      "0": "Green leaves"
+    },
+    "s07-05": {
+      "0": "Height in cm"
+    },
+    "s07-06": {
+      "0": "Wilted;Green"
+    },
+    "s07-practice": {
+      "0": "Light;Soil;Water"
+    },
+    "s08-01": {
+      "0": "seed>sprout>young plant>first flower>fruit"
+    },
+    "s08-02": {
+      "0": "land on flower>pick up pollen>fly away>visit new flower>leave pollen"
+    },
+    "s08-03": {
+      "0": "mango blossom:mango;tomato blossom:tomato;bean flower:bean pod;pumpkin flower:pumpkin;lime blossom:lime"
+    },
+    "s08-04": {
+      "0": "fluffy tuft:wind;thin wing:wind;hooks on fur:animal;swallowed fruit:animal;floating husk:water;bursting pod:flung out"
+    },
+    "s08-05": {
+      "0": "Seconds"
+    },
+    "s08-06": {
+      "0": "bee between flowers:pollen;butterfly on blossoms:pollen;bird drops a pit:seed;squirrel buries a nut:seed;burr on fur:seed;nectar bat visits blossoms:pollen"
+    },
+    "s08-practice": {
+      "0": "Seconds"
+    },
+    "s09-01": {
+      "0": "salt water and coral:sea;still fresh water and lilies:pond;very little rain and cactus:desert;many tall trees:forest;flowing fresh water:river"
+    },
+    "s09-02": {
+      "0": "eating seeds:food;drinking rain:water;hiding in a burrow:shelter;catching insects to eat:food;resting inside a hollow tree:shelter;drinking at a pond:water"
+    },
+    "s09-03": {
+      "0": "grass>rabbit>fox;rice>mouse>owl;leaf>caterpillar>bird;grass>grasshopper>frog;algae>small fish>heron"
+    },
+    "s09-04": {
+      "0": "huddle in cold:keep warm;many ants lift food:carry heavy loads;alarm calls:warn others;surround young:protect young;wolves chase together:catch prey"
+    },
+    "s09-05": {
+      "0": "ant;bee;bird;frog;snail;butterfly"
+    },
+    "s09-06": {
+      "0": "hollow tree cut:tree hole;pond drained:aquatic cover;grass mown:long grass;burrow filled:underground den;nest blown away:bird nest"
+    },
+    "s09-practice": {
+      "0": "ant;bee;bird;frog;snail;butterfly"
+    },
+    "s10-01": {
+      "0": "Grey spots;Grey stripes;Pink spots;Red stripes;Smooth black;Smooth white"
+    },
+    "s10-02": {
+      "0": "low between hills:valley;high peak:mountain;wide flat lowland:plain;land surrounded by water:island;high flat land:plateau"
+    },
+    "s10-03": {
+      "0": "upper Mekong:fresh;Tonlé Sap lake:fresh;open ocean:salt;Gulf of Thailand:salt;rain puddle:fresh;Pacific Ocean:salt"
+    },
+    "s10-04": {
+      "0": "m"
+    },
+    "s10-05": {
+      "0": "m"
+    },
+    "s10-06": {
+      "0": "drawn up a shaft:well;falls from clouds:rain;flows in a channel:river;seeps out of hillside:spring;large salty waves:sea"
+    },
+    "s10-practice": {
+      "0": "Fresh;Salt"
+    },
+    "s11-01": {
+      "0": "earthquake shaking:sudden;cliff collapse:sudden;valley cut over ages:slow;rock wears smooth:slow;tsunami arriving:sudden;soil forms from rock:slow"
+    },
+    "s11-02": {
+      "0": "Runoff in mL"
+    },
+    "s11-03": {
+      "0": "g"
+    },
+    "s11-04": {
+      "0": "Soil lost in g"
+    },
+    "s11-05": {
+      "0": "wooden chair:tree;cotton shirt:cotton plant;clay pot:clay;wool scarf:sheep fleece;silk cloth:silkworm cocoon"
+    },
+    "s11-06": {
+      "0": "Scraps discarded"
+    },
+    "s11-practice": {
+      "0": "Cost;Soil saved"
+    },
+    "s12-01": {
+      "0": "branches sway:wind;drops fall from clouds:rain;sky covered in cloud:overcast;no clouds:clear;cloud near ground:fog"
+    },
+    "s12-02": {
+      "0": "°C"
+    },
+    "s12-03": {
+      "0": "mm"
+    },
+    "s12-04": {
+      "0": "monthly rain for 5 years;10 years of daily heat;rainy days each month for 8 years;monthly wind for 6 years;cloud counts every month for 9 years",
+      "1": "one wet day;this morning;yesterday’s wind;one storm"
+    },
+    "s12-05": {
+      "0": "cm"
+    },
+    "s12-06": {
+      "0": "new moon>waxing crescent>first quarter>full moon>last quarter"
+    },
+    "s12-practice": {
+      "0": "Rainy days"
+    },
+    "s14-01": {
+      "0": "Sun;lit candle;lit bulb;lightning;glowing firefly",
+      "1": "Moon;mirror;white paper;shiny spoon"
+    },
+    "s14-02": {
+      "0": "Light blocked"
+    },
+    "s14-03": {
+      "0": "Shadow in cm"
+    },
+    "s14-04": {
+      "0": "Reflected light"
+    },
+    "s14-05": {
+      "0": "Vibrations"
+    },
+    "s14-06": {
+      "0": "●;━"
+    },
+    "s14-practice": {
+      "0": "Power;Range"
+    },
+    "s15-01": {
+      "0": "pump blood:heart;take oxygen into blood:lungs;chew food:teeth;support body:bones;protect outside:skin;think:brain"
+    },
+    "s15-02": {
+      "0": "Breaths"
+    },
+    "s15-03": {
+      "0": "Beats"
+    },
+    "s15-04": {
+      "0": "mouth>food pipe>stomach>small intestine>large intestine"
+    },
+    "s15-05": {
+      "0": "rice:grain;oats:grain;mango:fruit;banana:fruit;carrot:vegetable;cabbage:vegetable"
+    },
+    "s15-06": {
+      "0": "wet hands>apply soap>scrub 20 seconds>rinse>dry"
+    },
+    "s15-practice": {
+      "0": "Beats"
+    },
+    "s16-01": {
+      "0": "mL"
+    },
+    "s16-02": {
+      "0": "Drops"
+    },
+    "s16-03": {
+      "0": "sea water>evaporation>cloud droplets>rain on land>river runoff"
+    },
+    "s16-04": {
+      "0": "spilled fuel;plastic bags;paint waste;sewage;excess fertiliser",
+      "1": "collecting litter;repairing leaks;reusing bags;sorting cans"
+    },
+    "s16-05": {
+      "0": "L"
+    },
+    "s16-06": {
+      "0": "Waste;People"
+    },
+    "s16-practice": {
+      "0": "Water lost in L"
+    },
+    "s13-01": {
+      "0": "hold 5 coins;span 20 cm;float 1 minute;carry 4 books;stop 10 mL;use 3 sheets",
+      "1": "look nice;be amazing;feel right;be interesting"
+    },
+    "s13-02": {
+      "0": "Pieces"
+    },
+    "s13-03": {
+      "0": "Coins held"
+    },
+    "s13-04": {
+      "0": "Coins at failure"
+    },
+    "s13-05": {
+      "0": "Folds;Layers;Supports"
+    },
+    "s13-06": {
+      "0": "Load in g"
+    },
+    "s13-practice": {
+      "0": "Coins"
+    }
+  },
+  "predictWater": "Predict again. Which will hold more next time?",
+  "conditions": {
+    "s02-04": "Thin paper;Thick paper",
+    "s03-06": "One layer;Three layers",
+    "s04-03": "Sand;Dissolved salt",
+    "s04-05": "Fine mesh;Wide mesh",
+    "s05-03": "Gentle;Strong",
+    "s05-04": "Rug;Tile",
+    "s07-03": "No water;Enough water",
+    "s07-04": "Dark;Daylight",
+    "s08-05": "Small wing;Wide wing",
+    "s08-practice": "Narrow wing;Broad wing",
+    "s11-02": "Gentle slope;Steep slope",
+    "s11-04": "Grass;Bare soil",
+    "s13-03": "Flat;Folded",
+    "s13-06": "Thin beam;Thick beam",
+    "s14-02": "Clear film;Cardboard",
+    "s14-04": "White card;Black card",
+    "s16-02": "Cool;Ice cold",
+    "s16-practice": "Covered soil;Bare soil"
+  },
+  "plan": "Build two paper bridges with the same number of sheets.",
+  "countBlocks": "Choose two parts.",
+  "source": "The model starts here.",
+  "arrow": "Push straight in from the dot.",
+  "repeatChoice": "Which one next time?"
+}

@@ -151,6 +151,7 @@ export default defineConfig(() => {
             'skills/grade2-math/*.webp',
             'skills/grade1-english/*.webp',
             'skills/grade2-english/*.webp',
+            'skills/grade2-science/*.webp',
             'skills/grade1-science/*.webp',
             'skills/grade1-community/*.webp',
             'skills/kindergarten-community/*.webp',

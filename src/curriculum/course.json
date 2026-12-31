@@ -6949,6 +6949,406 @@
       "lessons": [
         "grade2-english/e18-practice"
       ]
+    },
+    {
+      "id": "u498",
+      "unitNumber": 542,
+      "title": "Unit 542: Grade 2 — Measure like a scientist",
+      "description": "Which is an observation?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade2-science/s01-01",
+        "grade2-science/s01-02",
+        "grade2-science/s01-03",
+        "grade2-science/s01-04",
+        "grade2-science/s01-05",
+        "grade2-science/s01-06"
+      ]
+    },
+    {
+      "id": "u499",
+      "unitNumber": 543,
+      "title": "Unit 543: Practice — Measure like a scientist",
+      "description": "Test two paper shapes. What changed and which flew farther?",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-science/s01-practice"
+      ]
+    },
+    {
+      "id": "u500",
+      "unitNumber": 544,
+      "title": "Unit 544: Grade 2 — Materials for a purpose",
+      "description": "Same push. Which bent more without breaking?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade2-science/s02-01",
+        "grade2-science/s02-02",
+        "grade2-science/s02-03",
+        "grade2-science/s02-04",
+        "grade2-science/s02-05",
+        "grade2-science/s02-06"
+      ]
+    },
+    {
+      "id": "u501",
+      "unitNumber": 545,
+      "title": "Unit 545: Practice — Materials for a purpose",
+      "description": "Pick a rain cover that passes both tests.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-science/s02-practice"
+      ]
+    },
+    {
+      "id": "u502",
+      "unitNumber": 546,
+      "title": "Unit 546: Grade 2 — Solids, liquids and gases",
+      "description": "Which keeps its own shape in a bowl?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade2-science/s03-01",
+        "grade2-science/s03-02",
+        "grade2-science/s03-03",
+        "grade2-science/s03-04",
+        "grade2-science/s03-05",
+        "grade2-science/s03-06"
+      ]
+    },
+    {
+      "id": "u503",
+      "unitNumber": 547,
+      "title": "Unit 547: Practice — Solids, liquids and gases",
+      "description": "Which record shows freezing?",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-science/s03-practice"
+      ]
+    },
+    {
+      "id": "u504",
+      "unitNumber": 548,
+      "title": "Unit 548: Grade 2 — Changes and mixtures",
+      "description": "Unfold the paper. How many equal panels?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade2-science/s04-01",
+        "grade2-science/s04-02",
+        "grade2-science/s04-03",
+        "grade2-science/s04-04",
+        "grade2-science/s04-05",
+        "grade2-science/s04-06"
+      ]
+    },
+    {
+      "id": "u505",
+      "unitNumber": 549,
+      "title": "Unit 549: Practice — Changes and mixtures",
+      "description": "Separate sand from pebbles. Dissolved salt passes all these holes.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-science/s04-practice"
+      ]
+    },
+    {
+      "id": "u506",
+      "unitNumber": 550,
+      "title": "Unit 550: Grade 2 — Motion and forces",
+      "description": "Push from the dot. Which way will it roll?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade2-science/s05-01",
+        "grade2-science/s05-02",
+        "grade2-science/s05-03",
+        "grade2-science/s05-04",
+        "grade2-science/s05-05",
+        "grade2-science/s05-06"
+      ]
+    },
+    {
+      "id": "u507",
+      "unitNumber": 551,
+      "title": "Unit 551: Practice — Motion and forces",
+      "description": "Test the surface only. Pick a fair partner.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-science/s05-practice"
+      ]
+    },
+    {
+      "id": "u508",
+      "unitNumber": 552,
+      "title": "Unit 552: Grade 2 — Living things and traits",
+      "description": "Which animal fits both clues?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade2-science/s06-01",
+        "grade2-science/s06-02",
+        "grade2-science/s06-03",
+        "grade2-science/s06-04",
+        "grade2-science/s06-05",
+        "grade2-science/s06-06"
+      ]
+    },
+    {
+      "id": "u509",
+      "unitNumber": 553,
+      "title": "Unit 553: Practice — Living things and traits",
+      "description": "Which trait is shared by both animals?",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-science/s06-practice"
+      ]
+    },
+    {
+      "id": "u510",
+      "unitNumber": 554,
+      "title": "Unit 554: Grade 2 — Investigate plant growth",
+      "description": "Label the marked part.",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade2-science/s07-01",
+        "grade2-science/s07-02",
+        "grade2-science/s07-03",
+        "grade2-science/s07-04",
+        "grade2-science/s07-05",
+        "grade2-science/s07-06"
+      ]
+    },
+    {
+      "id": "u511",
+      "unitNumber": 555,
+      "title": "Unit 555: Practice — Investigate plant growth",
+      "description": "Test light alone. Pick the matching pot.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-science/s07-practice"
+      ]
+    },
+    {
+      "id": "u512",
+      "unitNumber": 556,
+      "title": "Unit 556: Grade 2 — Flowers, seeds and helpers",
+      "description": "Start with the seed. Put the stages in order.",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade2-science/s08-01",
+        "grade2-science/s08-02",
+        "grade2-science/s08-03",
+        "grade2-science/s08-04",
+        "grade2-science/s08-05",
+        "grade2-science/s08-06"
+      ]
+    },
+    {
+      "id": "u513",
+      "unitNumber": 557,
+      "title": "Unit 557: Practice — Flowers, seeds and helpers",
+      "description": "Drop winged models together. Which lands last?",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-science/s08-practice"
+      ]
+    },
+    {
+      "id": "u514",
+      "unitNumber": 558,
+      "title": "Unit 558: Grade 2 — Habitats and relationships",
+      "description": "Which habitat fits the clues?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade2-science/s09-01",
+        "grade2-science/s09-02",
+        "grade2-science/s09-03",
+        "grade2-science/s09-04",
+        "grade2-science/s09-05",
+        "grade2-science/s09-06"
+      ]
+    },
+    {
+      "id": "u515",
+      "unitNumber": 559,
+      "title": "Unit 559: Practice — Habitats and relationships",
+      "description": "Same area. Which site has more kinds?",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-science/s09-practice"
+      ]
+    },
+    {
+      "id": "u516",
+      "unitNumber": 560,
+      "title": "Unit 560: Grade 2 — Rocks, land and water",
+      "description": "Find the matching rock.",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade2-science/s10-01",
+        "grade2-science/s10-02",
+        "grade2-science/s10-03",
+        "grade2-science/s10-04",
+        "grade2-science/s10-05",
+        "grade2-science/s10-06"
+      ]
+    },
+    {
+      "id": "u517",
+      "unitNumber": 561,
+      "title": "Unit 561: Practice — Rocks, land and water",
+      "description": "Follow the slope down to fresh water.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-science/s10-practice"
+      ]
+    },
+    {
+      "id": "u518",
+      "unitNumber": 562,
+      "title": "Unit 562: Grade 2 — Earth changes and choices",
+      "description": "Sudden event or slow change?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade2-science/s11-01",
+        "grade2-science/s11-02",
+        "grade2-science/s11-03",
+        "grade2-science/s11-04",
+        "grade2-science/s11-05",
+        "grade2-science/s11-06"
+      ]
+    },
+    {
+      "id": "u519",
+      "unitNumber": 563,
+      "title": "Unit 563: Practice — Earth changes and choices",
+      "description": "Pick a barrier within budget that saves enough soil.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-science/s11-practice"
+      ]
+    },
+    {
+      "id": "u520",
+      "unitNumber": 564,
+      "title": "Unit 564: Grade 2 — Weather and sky patterns",
+      "description": "What should you record?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade2-science/s12-01",
+        "grade2-science/s12-02",
+        "grade2-science/s12-03",
+        "grade2-science/s12-04",
+        "grade2-science/s12-05",
+        "grade2-science/s12-06"
+      ]
+    },
+    {
+      "id": "u521",
+      "unitNumber": 565,
+      "title": "Unit 565: Practice — Weather and sky patterns",
+      "description": "Same number of days. Which month suggests better outdoor drying odds?",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-science/s12-practice"
+      ]
+    },
+    {
+      "id": "u522",
+      "unitNumber": 566,
+      "title": "Unit 566: Grade 2 — Light and sound investigations",
+      "description": "Which makes its own light?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade2-science/s14-01",
+        "grade2-science/s14-02",
+        "grade2-science/s14-03",
+        "grade2-science/s14-04",
+        "grade2-science/s14-05",
+        "grade2-science/s14-06"
+      ]
+    },
+    {
+      "id": "u523",
+      "unitNumber": 567,
+      "title": "Unit 567: Practice — Light and sound investigations",
+      "description": "Choose a signal that uses little power and travels far enough.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-science/s14-practice"
+      ]
+    },
+    {
+      "id": "u524",
+      "unitNumber": 568,
+      "title": "Unit 568: Grade 2 — Body and health",
+      "description": "Which body part helps?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade2-science/s15-01",
+        "grade2-science/s15-02",
+        "grade2-science/s15-03",
+        "grade2-science/s15-04",
+        "grade2-science/s15-05",
+        "grade2-science/s15-06"
+      ]
+    },
+    {
+      "id": "u525",
+      "unitNumber": 569,
+      "title": "Unit 569: Practice — Body and health",
+      "description": "Which record has more heartbeats in the same time?",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-science/s15-practice"
+      ]
+    },
+    {
+      "id": "u526",
+      "unitNumber": 570,
+      "title": "Unit 570: Grade 2 — Water and the environment",
+      "description": "No spills. How many mL evaporated?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade2-science/s16-01",
+        "grade2-science/s16-02",
+        "grade2-science/s16-03",
+        "grade2-science/s16-04",
+        "grade2-science/s16-05",
+        "grade2-science/s16-06"
+      ]
+    },
+    {
+      "id": "u527",
+      "unitNumber": 571,
+      "title": "Unit 571: Practice — Water and the environment",
+      "description": "Same garden. Which watering plan loses less water?",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-science/s16-practice"
+      ]
+    },
+    {
+      "id": "u528",
+      "unitNumber": 572,
+      "title": "Unit 572: Grade 2 — Design, test and improve",
+      "description": "Which goal can you measure?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade2-science/s13-01",
+        "grade2-science/s13-02",
+        "grade2-science/s13-03",
+        "grade2-science/s13-04",
+        "grade2-science/s13-05",
+        "grade2-science/s13-06"
+      ]
+    },
+    {
+      "id": "u529",
+      "unitNumber": 573,
+      "title": "Unit 573: Practice — Design, test and improve",
+      "description": "Build and retest a bridge with up to three sheets.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-science/s13-practice"
+      ]
     }
   ]
 }

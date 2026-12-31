@@ -29,6 +29,7 @@ const SKILL_IDS = [
   "grade1-community",
   "grade2-math",
   "grade2-english",
+  "grade2-science",
 ] as const;
 
 /*

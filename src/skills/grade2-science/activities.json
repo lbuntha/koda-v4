@@ -1,0 +1,450 @@
+{
+  "s01-01": {
+    "kind": "class",
+    "pic": "book"
+  },
+  "s01-02": {
+    "kind": "pair",
+    "pic": "book"
+  },
+  "s01-03": {
+    "kind": "scale",
+    "pic": "pencil-big"
+  },
+  "s01-04": {
+    "kind": "read",
+    "pic": "pencil-big"
+  },
+  "s01-05": {
+    "kind": "same",
+    "pic": "pencil-big"
+  },
+  "s01-06": {
+    "kind": "change",
+    "pic": "pencil-big"
+  },
+  "s01-practice": {
+    "kind": "two",
+    "pic": "pencil-big"
+  },
+  "s02-01": {
+    "kind": "high",
+    "pic": "sponge"
+  },
+  "s02-02": {
+    "kind": "class",
+    "pic": "sponge"
+  },
+  "s02-03": {
+    "kind": "water",
+    "pic": "sponge"
+  },
+  "s02-04": {
+    "kind": "trial",
+    "pic": "lamp-on"
+  },
+  "s02-05": {
+    "kind": "build",
+    "pic": "sponge"
+  },
+  "s02-06": {
+    "kind": "limit",
+    "pic": "sponge"
+  },
+  "s02-practice": {
+    "kind": "limit",
+    "pic": "sponge"
+  },
+  "s03-01": {
+    "kind": "class",
+    "pic": "ice"
+  },
+  "s03-02": {
+    "kind": "pour",
+    "pic": "cup"
+  },
+  "s03-03": {
+    "kind": "class",
+    "pic": "ice"
+  },
+  "s03-04": {
+    "kind": "pair",
+    "pic": "ice"
+  },
+  "s03-05": {
+    "kind": "gap",
+    "pic": "ice"
+  },
+  "s03-06": {
+    "kind": "lowTrial",
+    "pic": "ice"
+  },
+  "s03-practice": {
+    "kind": "class",
+    "pic": "ice"
+  },
+  "s04-01": {
+    "kind": "fold",
+    "pic": "cup"
+  },
+  "s04-02": {
+    "kind": "class",
+    "pic": "cup"
+  },
+  "s04-03": {
+    "kind": "trial",
+    "pic": "cup"
+  },
+  "s04-04": {
+    "kind": "sieve",
+    "pic": "sand"
+  },
+  "s04-05": {
+    "kind": "trial",
+    "pic": "cup"
+  },
+  "s04-06": {
+    "kind": "class",
+    "pic": "cup"
+  },
+  "s04-practice": {
+    "kind": "sieve",
+    "pic": "cup"
+  },
+  "s05-01": {
+    "kind": "arrow",
+    "pic": "ball"
+  },
+  "s05-02": {
+    "kind": "gap",
+    "pic": "car"
+  },
+  "s05-03": {
+    "kind": "trial",
+    "pic": "car"
+  },
+  "s05-04": {
+    "kind": "trial",
+    "pic": "car"
+  },
+  "s05-05": {
+    "kind": "magnet",
+    "pic": "magnet"
+  },
+  "s05-06": {
+    "kind": "poles",
+    "pic": "magnet"
+  },
+  "s05-practice": {
+    "kind": "change",
+    "pic": "car"
+  },
+  "s06-01": {
+    "kind": "pair",
+    "pic": "frog"
+  },
+  "s06-02": {
+    "kind": "pair",
+    "pic": "frog"
+  },
+  "s06-03": {
+    "kind": "order",
+    "pic": "frog"
+  },
+  "s06-04": {
+    "kind": "pair",
+    "pic": "frog"
+  },
+  "s06-05": {
+    "kind": "same",
+    "pic": "frog"
+  },
+  "s06-06": {
+    "kind": "count",
+    "pic": "frog"
+  },
+  "s06-practice": {
+    "kind": "same",
+    "pic": "frog"
+  },
+  "s07-01": {
+    "kind": "plant",
+    "pic": "seedling"
+  },
+  "s07-02": {
+    "kind": "pair",
+    "pic": "seedling"
+  },
+  "s07-03": {
+    "kind": "trial",
+    "pic": "seedling"
+  },
+  "s07-04": {
+    "kind": "trial",
+    "pic": "seedling"
+  },
+  "s07-05": {
+    "kind": "read",
+    "pic": "seedling"
+  },
+  "s07-06": {
+    "kind": "limit",
+    "pic": "flower-wilted"
+  },
+  "s07-practice": {
+    "kind": "change",
+    "pic": "seedling"
+  },
+  "s08-01": {
+    "kind": "cycle",
+    "pic": "flower"
+  },
+  "s08-02": {
+    "kind": "cycle",
+    "pic": "bee"
+  },
+  "s08-03": {
+    "kind": "pair",
+    "pic": "flower"
+  },
+  "s08-04": {
+    "kind": "pair",
+    "pic": "flower"
+  },
+  "s08-05": {
+    "kind": "trial",
+    "pic": "seed"
+  },
+  "s08-06": {
+    "kind": "pair",
+    "pic": "flower"
+  },
+  "s08-practice": {
+    "kind": "trial",
+    "pic": "flower"
+  },
+  "s09-01": {
+    "kind": "pair",
+    "pic": "nest"
+  },
+  "s09-02": {
+    "kind": "pair",
+    "pic": "nest"
+  },
+  "s09-03": {
+    "kind": "order",
+    "pic": "leaf"
+  },
+  "s09-04": {
+    "kind": "pair",
+    "pic": "nest"
+  },
+  "s09-05": {
+    "kind": "kinds",
+    "pic": "nest"
+  },
+  "s09-06": {
+    "kind": "pair",
+    "pic": "nest"
+  },
+  "s09-practice": {
+    "kind": "diverse",
+    "pic": "nest"
+  },
+  "s10-01": {
+    "kind": "rocks",
+    "pic": "rock"
+  },
+  "s10-02": {
+    "kind": "pair",
+    "pic": "mountain"
+  },
+  "s10-03": {
+    "kind": "pair",
+    "pic": "mountain"
+  },
+  "s10-04": {
+    "kind": "down",
+    "pic": "mountain"
+  },
+  "s10-05": {
+    "kind": "profile",
+    "pic": "mountain"
+  },
+  "s10-06": {
+    "kind": "pair",
+    "pic": "mountain"
+  },
+  "s10-practice": {
+    "kind": "route",
+    "pic": "mountain"
+  },
+  "s11-01": {
+    "kind": "pair",
+    "pic": "rock"
+  },
+  "s11-02": {
+    "kind": "trial",
+    "pic": "rock"
+  },
+  "s11-03": {
+    "kind": "loss",
+    "pic": "rock"
+  },
+  "s11-04": {
+    "kind": "lowTrial",
+    "pic": "rock"
+  },
+  "s11-05": {
+    "kind": "pair",
+    "pic": "rock"
+  },
+  "s11-06": {
+    "kind": "low",
+    "pic": "rock"
+  },
+  "s11-practice": {
+    "kind": "limit",
+    "pic": "rock"
+  },
+  "s12-01": {
+    "kind": "pair",
+    "pic": "cloud"
+  },
+  "s12-02": {
+    "kind": "scale",
+    "pic": "cloud"
+  },
+  "s12-03": {
+    "kind": "sum",
+    "pic": "cloud"
+  },
+  "s12-04": {
+    "kind": "class",
+    "pic": "cloud"
+  },
+  "s12-05": {
+    "kind": "shadow",
+    "pic": "cloud"
+  },
+  "s12-06": {
+    "kind": "cycle",
+    "pic": "moon"
+  },
+  "s12-practice": {
+    "kind": "low",
+    "pic": "cloud"
+  },
+  "s14-01": {
+    "kind": "class",
+    "pic": "lamp-on"
+  },
+  "s14-02": {
+    "kind": "trial",
+    "pic": "lamp-on"
+  },
+  "s14-03": {
+    "kind": "shadowTest",
+    "pic": "lamp-on"
+  },
+  "s14-04": {
+    "kind": "trial",
+    "pic": "lamp-on"
+  },
+  "s14-05": {
+    "kind": "high",
+    "pic": "drum"
+  },
+  "s14-06": {
+    "kind": "signal",
+    "pic": "drum"
+  },
+  "s14-practice": {
+    "kind": "limit",
+    "pic": "lamp-on"
+  },
+  "s15-01": {
+    "kind": "pair",
+    "pic": "heart"
+  },
+  "s15-02": {
+    "kind": "sum",
+    "pic": "heart"
+  },
+  "s15-03": {
+    "kind": "gap",
+    "pic": "heart"
+  },
+  "s15-04": {
+    "kind": "cycle",
+    "pic": "heart"
+  },
+  "s15-05": {
+    "kind": "pair",
+    "pic": "bowl"
+  },
+  "s15-06": {
+    "kind": "cycle",
+    "pic": "heart"
+  },
+  "s15-practice": {
+    "kind": "high",
+    "pic": "heart"
+  },
+  "s16-01": {
+    "kind": "loss",
+    "pic": "water"
+  },
+  "s16-02": {
+    "kind": "trial",
+    "pic": "water"
+  },
+  "s16-03": {
+    "kind": "cycle",
+    "pic": "rain"
+  },
+  "s16-04": {
+    "kind": "class",
+    "pic": "water"
+  },
+  "s16-05": {
+    "kind": "low",
+    "pic": "water"
+  },
+  "s16-06": {
+    "kind": "limit",
+    "pic": "water"
+  },
+  "s16-practice": {
+    "kind": "lowTrial",
+    "pic": "water"
+  },
+  "s13-01": {
+    "kind": "class",
+    "pic": "book"
+  },
+  "s13-02": {
+    "kind": "build",
+    "pic": "book"
+  },
+  "s13-03": {
+    "kind": "trial",
+    "pic": "book"
+  },
+  "s13-04": {
+    "kind": "low",
+    "pic": "book"
+  },
+  "s13-05": {
+    "kind": "change",
+    "pic": "book"
+  },
+  "s13-06": {
+    "kind": "trial",
+    "pic": "book"
+  },
+  "s13-practice": {
+    "kind": "bridge",
+    "pic": "book"
+  }
+}

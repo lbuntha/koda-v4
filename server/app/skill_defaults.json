@@ -58194,6 +58194,5399 @@
     ]
   },
   {
+    "id": "grade2-science",
+    "name": "Science Explorers",
+    "version": "0.1.0",
+    "description": "Run model experiments, read measurements and use evidence to design a paper bridge.",
+    "category": "core",
+    "author": "Koda Learning Lab",
+    "iconName": "FlaskConical",
+    "tagline": "Predict, test and explain with evidence.",
+    "thumbnail": "/skills/grade2-science/thumbnail.webp",
+    "grade": 2,
+    "status": "draft",
+    "audience": {
+      "ages": [
+        7,
+        8
+      ],
+      "category": "science"
+    },
+    "topics": [
+      "nature",
+      "measurement"
+    ],
+    "teaches": [
+      "g2-s01-01",
+      "g2-s01-02",
+      "g2-s01-03",
+      "g2-s01-04",
+      "g2-s01-05",
+      "g2-s01-06",
+      "g2-s01-practice",
+      "g2-s02-01",
+      "g2-s02-02",
+      "g2-s02-03",
+      "g2-s02-04",
+      "g2-s02-05",
+      "g2-s02-06",
+      "g2-s02-practice",
+      "g2-s03-01",
+      "g2-s03-02",
+      "g2-s03-03",
+      "g2-s03-04",
+      "g2-s03-05",
+      "g2-s03-06",
+      "g2-s03-practice",
+      "g2-s04-01",
+      "g2-s04-02",
+      "g2-s04-03",
+      "g2-s04-04",
+      "g2-s04-05",
+      "g2-s04-06",
+      "g2-s04-practice",
+      "g2-s05-01",
+      "g2-s05-02",
+      "g2-s05-03",
+      "g2-s05-04",
+      "g2-s05-05",
+      "g2-s05-06",
+      "g2-s05-practice",
+      "g2-s06-01",
+      "g2-s06-02",
+      "g2-s06-03",
+      "g2-s06-04",
+      "g2-s06-05",
+      "g2-s06-06",
+      "g2-s06-practice",
+      "g2-s07-01",
+      "g2-s07-02",
+      "g2-s07-03",
+      "g2-s07-04",
+      "g2-s07-05",
+      "g2-s07-06",
+      "g2-s07-practice",
+      "g2-s08-01",
+      "g2-s08-02",
+      "g2-s08-03",
+      "g2-s08-04",
+      "g2-s08-05",
+      "g2-s08-06",
+      "g2-s08-practice",
+      "g2-s09-01",
+      "g2-s09-02",
+      "g2-s09-03",
+      "g2-s09-04",
+      "g2-s09-05",
+      "g2-s09-06",
+      "g2-s09-practice",
+      "g2-s10-01",
+      "g2-s10-02",
+      "g2-s10-03",
+      "g2-s10-04",
+      "g2-s10-05",
+      "g2-s10-06",
+      "g2-s10-practice",
+      "g2-s11-01",
+      "g2-s11-02",
+      "g2-s11-03",
+      "g2-s11-04",
+      "g2-s11-05",
+      "g2-s11-06",
+      "g2-s11-practice",
+      "g2-s12-01",
+      "g2-s12-02",
+      "g2-s12-03",
+      "g2-s12-04",
+      "g2-s12-05",
+      "g2-s12-06",
+      "g2-s12-practice",
+      "g2-s14-01",
+      "g2-s14-02",
+      "g2-s14-03",
+      "g2-s14-04",
+      "g2-s14-05",
+      "g2-s14-06",
+      "g2-s14-practice",
+      "g2-s15-01",
+      "g2-s15-02",
+      "g2-s15-03",
+      "g2-s15-04",
+      "g2-s15-05",
+      "g2-s15-06",
+      "g2-s15-practice",
+      "g2-s16-01",
+      "g2-s16-02",
+      "g2-s16-03",
+      "g2-s16-04",
+      "g2-s16-05",
+      "g2-s16-06",
+      "g2-s16-practice",
+      "g2-s13-01",
+      "g2-s13-02",
+      "g2-s13-03",
+      "g2-s13-04",
+      "g2-s13-05",
+      "g2-s13-06",
+      "g2-s13-practice"
+    ],
+    "requires": [],
+    "features": [
+      {
+        "id": "audio_speech",
+        "name": "Spoken voice",
+        "description": "Reads each question aloud, speaks along as the child works, and speaks every hint. Turn off for a silent lesson.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "sound_chimes",
+        "name": "Sound chimes",
+        "description": "Short sounds for taps, right answers and a finished round.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "haptic_feedback",
+        "name": "Haptic vibration",
+        "description": "A small vibration with taps and answers, on phones that support it.",
+        "isEnabled": true,
+        "tag": "Haptic"
+      },
+      {
+        "id": "guide_coach",
+        "name": "Smart guide",
+        "description": "Lets the Smart guide speak up on its own when a child stalls or drops the technique. Off, it waits to be asked: the Hint button opens the same guide.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "learn_together",
+        "name": "Learn together",
+        "description": "After a second wrong answer, Koda offers to work the question through with the child, one step at a time. Sooner for a child it has helped before. Never in practice rounds.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "adaptive_questions",
+        "name": "Adjust to the child",
+        "description": "Two right answers in a row bring slightly harder questions, two misses easier ones, always inside the lesson's own range. Never in a race.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "follow_interests",
+        "name": "Follow interests",
+        "description": "Pictures of things the child said they like come up more often, about two questions in three.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is \"Free lessons\" on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
+      },
+      {
+        "id": "koda_first",
+        "name": "Koda goes first",
+        "description": "A hand demonstrates the first move. Tap to start your own turn.",
+        "isEnabled": true,
+        "tag": "Support"
+      }
+    ],
+    "settings": {
+      "speechRate": 0.9,
+      "coachIdleSeconds": 8,
+      "hapticIntensity": "crisp",
+      "freeLessons": 5
+    },
+    "settingsSchema": [
+      {
+        "key": "speechRate",
+        "label": "Speech rate",
+        "help": "How fast Koda speaks questions, counting and hints.",
+        "type": "number",
+        "min": 0.5,
+        "max": 2,
+        "step": 0.05,
+        "unit": "x"
+      },
+      {
+        "key": "coachIdleSeconds",
+        "label": "Idle time before a hint",
+        "help": "Seconds with no taps before the one hint appears. Only used by \"Once, after idle\".",
+        "type": "number",
+        "min": 3,
+        "max": 120,
+        "step": 1,
+        "unit": "s"
+      },
+      {
+        "key": "hapticIntensity",
+        "label": "Haptic intensity",
+        "help": "Strength of the vibration on each tap.",
+        "type": "choice",
+        "options": [
+          {
+            "value": "subtle",
+            "label": "Subtle"
+          },
+          {
+            "value": "crisp",
+            "label": "Crisp"
+          },
+          {
+            "value": "strong",
+            "label": "Strong"
+          }
+        ]
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while \"Charge for later lessons\" is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
+      }
+    ],
+    "lessons": [
+      {
+        "id": "s01-01",
+        "title": "Separate observations from guesses",
+        "concept": "Separate observations from guesses",
+        "conceptKey": "g2-s01-01",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 1,
+          "question": {
+            "mode": "s01-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Measure like a scientist",
+            "shortDesc": "Which notes are observations?",
+            "targetObjective": "Separate observations from guesses",
+            "stepByStep": [
+              "Which notes are observations?",
+              "Did you see it, or do you think it?",
+              "Check"
+            ],
+            "kidTip": "Did you see it, or do you think it?",
+            "audioPrompt": "Which notes are observations?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Did you see it, or do you think it?",
+        "trajectoryLevel": "g2-s01-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s01-02",
+        "title": "Extra · Match tool to property",
+        "concept": "Match tool to property",
+        "conceptKey": "g2-s01-02",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 2,
+          "question": {
+            "mode": "s01-02",
+            "questionsPerRound": 5,
+            "path": "extra",
+            "finishEarly": true,
+            "slot4Role": "repeat"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Measure like a scientist",
+            "shortDesc": "Which tool will help?",
+            "targetObjective": "Match tool to property",
+            "stepByStep": [
+              "Which tool will help?",
+              "What do you want to find out: how long, how hot or how heavy?",
+              "Check"
+            ],
+            "kidTip": "What do you want to find out: how long, how hot or how heavy?",
+            "audioPrompt": "Which tool will help?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "What do you want to find out: how long, how hot or how heavy?",
+        "trajectoryLevel": "g2-s01-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s01-03",
+        "title": "Read whole-unit scale marks",
+        "concept": "Read whole-unit scale marks",
+        "conceptKey": "g2-s01-03",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 3,
+          "question": {
+            "mode": "s01-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Measure like a scientist",
+            "shortDesc": "Read the mark in cm.",
+            "targetObjective": "Read whole-unit scale marks",
+            "stepByStep": [
+              "Read the mark in cm.",
+              "Look at the line it touches.",
+              "Check"
+            ],
+            "kidTip": "Look at the line it touches.",
+            "audioPrompt": "Read the mark in cm."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look at the line it touches.",
+        "trajectoryLevel": "g2-s01-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s01-04",
+        "title": "Extra · Record repeated observations",
+        "concept": "Record repeated observations",
+        "conceptKey": "g2-s01-04",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 4,
+          "question": {
+            "mode": "s01-04",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Measure like a scientist",
+            "shortDesc": "Record the count for the marked day.",
+            "targetObjective": "Record repeated observations",
+            "stepByStep": [
+              "Record the count for the marked day.",
+              "Write what you see each time, even if it changes.",
+              "Check"
+            ],
+            "kidTip": "Write what you see each time, even if it changes.",
+            "audioPrompt": "Record the count for the marked day."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Write what you see each time, even if it changes.",
+        "trajectoryLevel": "g2-s01-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s01-05",
+        "title": "Identify what stayed the same",
+        "concept": "Identify what stayed the same",
+        "conceptKey": "g2-s01-05",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 5,
+          "question": {
+            "mode": "s01-05",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Measure like a scientist",
+            "shortDesc": "What stayed the same in both tests?",
+            "targetObjective": "Identify what stayed the same",
+            "stepByStep": [
+              "What stayed the same in both tests?",
+              "Look at both tests. What is just the same?",
+              "Check"
+            ],
+            "kidTip": "Look at both tests. What is just the same?",
+            "audioPrompt": "What stayed the same in both tests?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look at both tests. What is just the same?",
+        "trajectoryLevel": "g2-s01-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s01-06",
+        "title": "Plan a one-change test",
+        "concept": "Plan a one-change test",
+        "conceptKey": "g2-s01-06",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 6,
+          "question": {
+            "mode": "s01-06",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Measure like a scientist",
+            "shortDesc": "Pick a test changing only the marked factor.",
+            "targetObjective": "Plan a one-change test",
+            "stepByStep": [
+              "Pick a test changing only the marked factor.",
+              "Change one thing. Keep the rest.",
+              "Check"
+            ],
+            "kidTip": "Change one thing. Keep the rest.",
+            "audioPrompt": "Pick a test changing only the marked factor."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Change one thing. Keep the rest.",
+        "trajectoryLevel": "g2-s01-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s01-practice",
+        "title": "Practice — Measure like a scientist",
+        "concept": "Practice — Measure like a scientist",
+        "conceptKey": "g2-s01-practice",
+        "requires": [
+          "g2-s01-01",
+          "g2-s01-03",
+          "g2-s01-05",
+          "g2-s01-06"
+        ],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 7,
+          "question": {
+            "mode": "s01-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s01-01",
+              "s01-03",
+              "s01-05",
+              "s01-06"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Measure like a scientist",
+            "shortDesc": "Test two paper shapes. What changed and which flew farther?",
+            "targetObjective": "Practice — Measure like a scientist",
+            "stepByStep": [
+              "Test two paper shapes. What changed and which flew farther?",
+              "Use the evidence on your own.",
+              "Check"
+            ],
+            "kidTip": "Use the evidence on your own.",
+            "audioPrompt": "Test two paper shapes. What changed and which flew farther?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Use the evidence on your own.",
+        "trajectoryLevel": "g2-s01-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s02-01",
+        "title": "Sort by flexibility",
+        "concept": "Sort by flexibility",
+        "conceptKey": "g2-s02-01",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 8,
+          "question": {
+            "mode": "s02-01",
+            "questionsPerRound": 5,
+            "path": "core",
+            "finishEarly": true,
+            "slot4Role": "repeat"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Materials for a purpose",
+            "shortDesc": "Same push. Which bent more without breaking?",
+            "targetObjective": "Sort by flexibility",
+            "stepByStep": [
+              "Same push. Which bent more without breaking?",
+              "Try to bend it. What happens?",
+              "Check"
+            ],
+            "kidTip": "Try to bend it. What happens?",
+            "audioPrompt": "Same push. Which bent more without breaking?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Try to bend it. What happens?",
+        "trajectoryLevel": "g2-s02-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s02-02",
+        "title": "Extra · Compare textures from descriptions",
+        "concept": "Compare textures from descriptions",
+        "conceptKey": "g2-s02-02",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 9,
+          "question": {
+            "mode": "s02-02",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Materials for a purpose",
+            "shortDesc": "Which surface feels rough?",
+            "targetObjective": "Compare textures from descriptions",
+            "stepByStep": [
+              "Which surface feels rough?",
+              "Read how it feels. Smooth or rough?",
+              "Check"
+            ],
+            "kidTip": "Read how it feels. Smooth or rough?",
+            "audioPrompt": "Which surface feels rough?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Read how it feels. Smooth or rough?",
+        "trajectoryLevel": "g2-s02-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s02-03",
+        "title": "Compare water absorption",
+        "concept": "Compare water absorption",
+        "conceptKey": "g2-s02-03",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 10,
+          "question": {
+            "mode": "s02-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Materials for a purpose",
+            "shortDesc": "Which sample will hold more water?",
+            "targetObjective": "Compare water absorption",
+            "stepByStep": [
+              "Which sample will hold more water?",
+              "Blue squares show water held. Grey squares show drips.",
+              "Check"
+            ],
+            "kidTip": "Blue squares show water held. Grey squares show drips.",
+            "audioPrompt": "Which sample will hold more water?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Blue squares show water held. Grey squares show drips.",
+        "trajectoryLevel": "g2-s02-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s02-04",
+        "title": "Test how much light passes",
+        "concept": "Test how much light passes",
+        "conceptKey": "g2-s02-04",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 11,
+          "question": {
+            "mode": "s02-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Materials for a purpose",
+            "shortDesc": "Same lamp and distance. Which lets more light through?",
+            "targetObjective": "Test how much light passes",
+            "stepByStep": [
+              "Same lamp and distance. Which lets more light through?",
+              "Look at the wall behind it. How bright is it?",
+              "Check"
+            ],
+            "kidTip": "Look at the wall behind it. How bright is it?",
+            "audioPrompt": "Same lamp and distance. Which lets more light through?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look at the wall behind it. How bright is it?",
+        "trajectoryLevel": "g2-s02-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s02-05",
+        "title": "Extra · Combine small parts into a structure",
+        "concept": "Combine small parts into a structure",
+        "conceptKey": "g2-s02-05",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 12,
+          "question": {
+            "mode": "s02-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Materials for a purpose",
+            "shortDesc": "Build a span with exactly this many blocks.",
+            "targetObjective": "Combine small parts into a structure",
+            "stepByStep": [
+              "Build a span with exactly this many blocks.",
+              "Which parts can hold each other up?",
+              "Check"
+            ],
+            "kidTip": "Which parts can hold each other up?",
+            "audioPrompt": "Build a span with exactly this many blocks."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Which parts can hold each other up?",
+        "trajectoryLevel": "g2-s02-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s02-06",
+        "title": "Select a material meeting two criteria",
+        "concept": "Select a material meeting two criteria",
+        "conceptKey": "g2-s02-06",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 13,
+          "question": {
+            "mode": "s02-06",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Materials for a purpose",
+            "shortDesc": "Which cover leaks little and bends enough?",
+            "targetObjective": "Select a material meeting two criteria",
+            "stepByStep": [
+              "Which cover leaks little and bends enough?",
+              "Check the first need. Then check the second.",
+              "Check"
+            ],
+            "kidTip": "Check the first need. Then check the second.",
+            "audioPrompt": "Which cover leaks little and bends enough?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Check the first need. Then check the second.",
+        "trajectoryLevel": "g2-s02-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s02-practice",
+        "title": "Practice — Materials for a purpose",
+        "concept": "Practice — Materials for a purpose",
+        "conceptKey": "g2-s02-practice",
+        "requires": [
+          "g2-s02-01",
+          "g2-s02-03",
+          "g2-s02-04",
+          "g2-s02-06"
+        ],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 14,
+          "question": {
+            "mode": "s02-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s02-01",
+              "s02-03",
+              "s02-04",
+              "s02-06"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Materials for a purpose",
+            "shortDesc": "Pick a rain cover that passes both tests.",
+            "targetObjective": "Practice — Materials for a purpose",
+            "stepByStep": [
+              "Pick a rain cover that passes both tests.",
+              "Use the evidence on your own.",
+              "Check"
+            ],
+            "kidTip": "Use the evidence on your own.",
+            "audioPrompt": "Pick a rain cover that passes both tests."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Use the evidence on your own.",
+        "trajectoryLevel": "g2-s02-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s03-01",
+        "title": "Identify solid pieces that keep shape",
+        "concept": "Identify solid pieces that keep shape",
+        "conceptKey": "g2-s03-01",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 15,
+          "question": {
+            "mode": "s03-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Solids, liquids and gases",
+            "shortDesc": "Which keeps its own shape in a bowl?",
+            "targetObjective": "Identify solid pieces that keep shape",
+            "stepByStep": [
+              "Which keeps its own shape in a bowl?",
+              "Move it to a new cup. Does each piece keep its shape?",
+              "Check"
+            ],
+            "kidTip": "Move it to a new cup. Does each piece keep its shape?",
+            "audioPrompt": "Which keeps its own shape in a bowl?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Move it to a new cup. Does each piece keep its shape?",
+        "trajectoryLevel": "g2-s03-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s03-02",
+        "title": "Pour equal liquid into different containers",
+        "concept": "Pour equal liquid into different containers",
+        "conceptKey": "g2-s03-02",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 16,
+          "question": {
+            "mode": "s03-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Solids, liquids and gases",
+            "shortDesc": "Pour into a wider cup. How many mL now?",
+            "targetObjective": "Pour equal liquid into different containers",
+            "stepByStep": [
+              "Pour into a wider cup. How many mL now?",
+              "Did any water come or go when you poured?",
+              "Check"
+            ],
+            "kidTip": "Did any water come or go when you poured?",
+            "audioPrompt": "Pour into a wider cup. How many mL now?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Did any water come or go when you poured?",
+        "trajectoryLevel": "g2-s03-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s03-03",
+        "title": "Infer trapped air from a model",
+        "concept": "Infer trapped air from a model",
+        "conceptKey": "g2-s03-03",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 17,
+          "question": {
+            "mode": "s03-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Solids, liquids and gases",
+            "shortDesc": "Which shows air taking up space?",
+            "targetObjective": "Infer trapped air from a model",
+            "stepByStep": [
+              "Which shows air taking up space?",
+              "What is taking up the space?",
+              "Check"
+            ],
+            "kidTip": "What is taking up the space?",
+            "audioPrompt": "Which shows air taking up space?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "What is taking up the space?",
+        "trajectoryLevel": "g2-s03-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s03-04",
+        "title": "Trace melting and freezing",
+        "concept": "Trace melting and freezing",
+        "conceptKey": "g2-s03-04",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 18,
+          "question": {
+            "mode": "s03-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Solids, liquids and gases",
+            "shortDesc": "What change happened?",
+            "targetObjective": "Trace melting and freezing",
+            "stepByStep": [
+              "What change happened?",
+              "Is it getting warmer or colder?",
+              "Check"
+            ],
+            "kidTip": "Is it getting warmer or colder?",
+            "audioPrompt": "What change happened?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Is it getting warmer or colder?",
+        "trajectoryLevel": "g2-s03-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s03-05",
+        "title": "Extra · Read temperature change",
+        "concept": "Read temperature change",
+        "conceptKey": "g2-s03-05",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 19,
+          "question": {
+            "mode": "s03-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Solids, liquids and gases",
+            "shortDesc": "How many degrees warmer?",
+            "targetObjective": "Read temperature change",
+            "stepByStep": [
+              "How many degrees warmer?",
+              "Where was the line before? Where is it now?",
+              "Check"
+            ],
+            "kidTip": "Where was the line before? Where is it now?",
+            "audioPrompt": "How many degrees warmer?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Where was the line before? Where is it now?",
+        "trajectoryLevel": "g2-s03-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s03-06",
+        "title": "Extra · Compare insulation over equal time",
+        "concept": "Compare insulation over equal time",
+        "conceptKey": "g2-s03-06",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 20,
+          "question": {
+            "mode": "s03-06",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Solids, liquids and gases",
+            "shortDesc": "Same hot water and time. Which wrap kept more heat?",
+            "targetObjective": "Compare insulation over equal time",
+            "stepByStep": [
+              "Same hot water and time. Which wrap kept more heat?",
+              "Look at the start and the end for each cup.",
+              "Check"
+            ],
+            "kidTip": "Look at the start and the end for each cup.",
+            "audioPrompt": "Same hot water and time. Which wrap kept more heat?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look at the start and the end for each cup.",
+        "trajectoryLevel": "g2-s03-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s03-practice",
+        "title": "Practice — Solids, liquids and gases",
+        "concept": "Practice — Solids, liquids and gases",
+        "conceptKey": "g2-s03-practice",
+        "requires": [
+          "g2-s03-01",
+          "g2-s03-02",
+          "g2-s03-03",
+          "g2-s03-04"
+        ],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 21,
+          "question": {
+            "mode": "s03-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s03-01",
+              "s03-02",
+              "s03-03",
+              "s03-04"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Solids, liquids and gases",
+            "shortDesc": "Which record shows freezing?",
+            "targetObjective": "Practice — Solids, liquids and gases",
+            "stepByStep": [
+              "Which record shows freezing?",
+              "Use the evidence on your own.",
+              "Check"
+            ],
+            "kidTip": "Use the evidence on your own.",
+            "audioPrompt": "Which record shows freezing?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Use the evidence on your own.",
+        "trajectoryLevel": "g2-s03-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s04-01",
+        "title": "Extra · Sequence folding and unfolding",
+        "concept": "Sequence folding and unfolding",
+        "conceptKey": "g2-s04-01",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 22,
+          "question": {
+            "mode": "s04-01",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Changes and mixtures",
+            "shortDesc": "Unfold the paper. How many equal panels?",
+            "targetObjective": "Sequence folding and unfolding",
+            "stepByStep": [
+              "Unfold the paper. How many equal panels?",
+              "What does it look like at each step?",
+              "Check"
+            ],
+            "kidTip": "What does it look like at each step?",
+            "audioPrompt": "Unfold the paper. How many equal panels?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "What does it look like at each step?",
+        "trajectoryLevel": "g2-s04-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s04-02",
+        "title": "Classify changes by a stated reversal test",
+        "concept": "Classify changes by a stated reversal test",
+        "conceptKey": "g2-s04-02",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 23,
+          "question": {
+            "mode": "s04-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Changes and mixtures",
+            "shortDesc": "Which action restores the starting state?",
+            "targetObjective": "Classify changes by a stated reversal test",
+            "stepByStep": [
+              "Which action restores the starting state?",
+              "Use the test on the card. Does it go back?",
+              "Check"
+            ],
+            "kidTip": "Use the test on the card. Does it go back?",
+            "audioPrompt": "Which action restores the starting state?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Use the test on the card. Does it go back?",
+        "trajectoryLevel": "g2-s04-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s04-03",
+        "title": "Compare dissolving and settling",
+        "concept": "Compare dissolving and settling",
+        "conceptKey": "g2-s04-03",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 24,
+          "question": {
+            "mode": "s04-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Changes and mixtures",
+            "shortDesc": "Stir and wait. Which mix has more settled grains?",
+            "targetObjective": "Compare dissolving and settling",
+            "stepByStep": [
+              "Stir and wait. Which mix has more settled grains?",
+              "Leave it still. What do you see at the bottom?",
+              "Check"
+            ],
+            "kidTip": "Leave it still. What do you see at the bottom?",
+            "audioPrompt": "Stir and wait. Which mix has more settled grains?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Leave it still. What do you see at the bottom?",
+        "trajectoryLevel": "g2-s04-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s04-04",
+        "title": "Choose a sieve by particle size",
+        "concept": "Choose a sieve by particle size",
+        "conceptKey": "g2-s04-04",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 25,
+          "question": {
+            "mode": "s04-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Changes and mixtures",
+            "shortDesc": "Pick a hole size that passes small beads only.",
+            "targetObjective": "Choose a sieve by particle size",
+            "stepByStep": [
+              "Pick a hole size that passes small beads only.",
+              "Which is bigger, the hole or the piece?",
+              "Check"
+            ],
+            "kidTip": "Which is bigger, the hole or the piece?",
+            "audioPrompt": "Pick a hole size that passes small beads only."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Which is bigger, the hole or the piece?",
+        "trajectoryLevel": "g2-s04-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s04-05",
+        "title": "Extra · Compare two separation methods",
+        "concept": "Compare two separation methods",
+        "conceptKey": "g2-s04-05",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 26,
+          "question": {
+            "mode": "s04-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Changes and mixtures",
+            "shortDesc": "Same mixture. Which filter caught more grains?",
+            "targetObjective": "Compare two separation methods",
+            "stepByStep": [
+              "Same mixture. Which filter caught more grains?",
+              "What is left behind each time?",
+              "Check"
+            ],
+            "kidTip": "What is left behind each time?",
+            "audioPrompt": "Same mixture. Which filter caught more grains?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "What is left behind each time?",
+        "trajectoryLevel": "g2-s04-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s04-06",
+        "title": "Distinguish evidence of new material from a shape change",
+        "concept": "Distinguish evidence of new material from a shape change",
+        "conceptKey": "g2-s04-06",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 27,
+          "question": {
+            "mode": "s04-06",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Changes and mixtures",
+            "shortDesc": "Which is evidence of a new material?",
+            "targetObjective": "Distinguish evidence of new material from a shape change",
+            "stepByStep": [
+              "Which is evidence of a new material?",
+              "Is it the same stuff in a new shape?",
+              "Check"
+            ],
+            "kidTip": "Is it the same stuff in a new shape?",
+            "audioPrompt": "Which is evidence of a new material?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Is it the same stuff in a new shape?",
+        "trajectoryLevel": "g2-s04-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s04-practice",
+        "title": "Practice — Changes and mixtures",
+        "concept": "Practice — Changes and mixtures",
+        "conceptKey": "g2-s04-practice",
+        "requires": [
+          "g2-s04-02",
+          "g2-s04-03",
+          "g2-s04-04",
+          "g2-s04-06"
+        ],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 28,
+          "question": {
+            "mode": "s04-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s04-02",
+              "s04-03",
+              "s04-04",
+              "s04-06"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Changes and mixtures",
+            "shortDesc": "Separate sand from pebbles. Dissolved salt passes all these holes.",
+            "targetObjective": "Practice — Changes and mixtures",
+            "stepByStep": [
+              "Separate sand from pebbles. Dissolved salt passes all these holes.",
+              "Use the evidence on your own.",
+              "Check"
+            ],
+            "kidTip": "Use the evidence on your own.",
+            "audioPrompt": "Separate sand from pebbles. Dissolved salt passes all these holes."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Use the evidence on your own.",
+        "trajectoryLevel": "g2-s04-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s05-01",
+        "title": "Mark push direction",
+        "concept": "Mark push direction",
+        "conceptKey": "g2-s05-01",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 29,
+          "question": {
+            "mode": "s05-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Motion and forces",
+            "shortDesc": "Push from the dot. Which way will it roll?",
+            "targetObjective": "Mark push direction",
+            "stepByStep": [
+              "Push from the dot. Which way will it roll?",
+              "Which way does it go when you let go?",
+              "Check"
+            ],
+            "kidTip": "Which way does it go when you let go?",
+            "audioPrompt": "Push from the dot. Which way will it roll?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Which way does it go when you let go?",
+        "trajectoryLevel": "g2-s05-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s05-02",
+        "title": "Extra · Measure distance travelled",
+        "concept": "Measure distance travelled",
+        "conceptKey": "g2-s05-02",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 30,
+          "question": {
+            "mode": "s05-02",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Motion and forces",
+            "shortDesc": "How far did the car roll in cm?",
+            "targetObjective": "Measure distance travelled",
+            "stepByStep": [
+              "How far did the car roll in cm?",
+              "Count from the start line to where it stops.",
+              "Check"
+            ],
+            "kidTip": "Count from the start line to where it stops.",
+            "audioPrompt": "How far did the car roll in cm?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Count from the start line to where it stops.",
+        "trajectoryLevel": "g2-s05-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s05-03",
+        "title": "Compare equal carts under two pushes",
+        "concept": "Compare equal carts under two pushes",
+        "conceptKey": "g2-s05-03",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 31,
+          "question": {
+            "mode": "s05-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Motion and forces",
+            "shortDesc": "Same cart and track. Which push sends it farther?",
+            "targetObjective": "Compare equal carts under two pushes",
+            "stepByStep": [
+              "Same cart and track. Which push sends it farther?",
+              "Only the push is different. Look at how far each goes.",
+              "Check"
+            ],
+            "kidTip": "Only the push is different. Look at how far each goes.",
+            "audioPrompt": "Same cart and track. Which push sends it farther?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Only the push is different. Look at how far each goes.",
+        "trajectoryLevel": "g2-s05-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s05-04",
+        "title": "Change surface on a fixed ramp",
+        "concept": "Change surface on a fixed ramp",
+        "conceptKey": "g2-s05-04",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 32,
+          "question": {
+            "mode": "s05-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Motion and forces",
+            "shortDesc": "Same ramp. On which surface does the car roll farther?",
+            "targetObjective": "Change surface on a fixed ramp",
+            "stepByStep": [
+              "Same ramp. On which surface does the car roll farther?",
+              "Only the floor is different. Look at how far each goes.",
+              "Check"
+            ],
+            "kidTip": "Only the floor is different. Look at how far each goes.",
+            "audioPrompt": "Same ramp. On which surface does the car roll farther?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Only the floor is different. Look at how far each goes.",
+        "trajectoryLevel": "g2-s05-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s05-05",
+        "title": "Test objects with a magnet",
+        "concept": "Test objects with a magnet",
+        "conceptKey": "g2-s05-05",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 33,
+          "question": {
+            "mode": "s05-05",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Motion and forces",
+            "shortDesc": "Which object will a magnet pull?",
+            "targetObjective": "Test objects with a magnet",
+            "stepByStep": [
+              "Which object will a magnet pull?",
+              "Bring the magnet near. Does it move?",
+              "Check"
+            ],
+            "kidTip": "Bring the magnet near. Does it move?",
+            "audioPrompt": "Which object will a magnet pull?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Bring the magnet near. Does it move?",
+        "trajectoryLevel": "g2-s05-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s05-06",
+        "title": "Extra · Predict attraction or repulsion from tested poles",
+        "concept": "Predict attraction or repulsion from tested poles",
+        "conceptKey": "g2-s05-06",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 34,
+          "question": {
+            "mode": "s05-06",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Motion and forces",
+            "shortDesc": "Will the facing poles pull or push apart?",
+            "targetObjective": "Predict attraction or repulsion from tested poles",
+            "stepByStep": [
+              "Will the facing poles pull or push apart?",
+              "Look at the letters on the ends that meet.",
+              "Check"
+            ],
+            "kidTip": "Look at the letters on the ends that meet.",
+            "audioPrompt": "Will the facing poles pull or push apart?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look at the letters on the ends that meet.",
+        "trajectoryLevel": "g2-s05-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s05-practice",
+        "title": "Practice — Motion and forces",
+        "concept": "Practice — Motion and forces",
+        "conceptKey": "g2-s05-practice",
+        "requires": [
+          "g2-s05-01",
+          "g2-s05-03",
+          "g2-s05-04",
+          "g2-s05-05"
+        ],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 35,
+          "question": {
+            "mode": "s05-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s05-01",
+              "s05-03",
+              "s05-04",
+              "s05-05"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Motion and forces",
+            "shortDesc": "Test the surface only. Pick a fair partner.",
+            "targetObjective": "Practice — Motion and forces",
+            "stepByStep": [
+              "Test the surface only. Pick a fair partner.",
+              "Use the evidence on your own.",
+              "Check"
+            ],
+            "kidTip": "Use the evidence on your own.",
+            "audioPrompt": "Test the surface only. Pick a fair partner."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Use the evidence on your own.",
+        "trajectoryLevel": "g2-s05-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s06-01",
+        "title": "Build a two-feature classification",
+        "concept": "Build a two-feature classification",
+        "conceptKey": "g2-s06-01",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 36,
+          "question": {
+            "mode": "s06-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Living things and traits",
+            "shortDesc": "Which animal fits both clues?",
+            "targetObjective": "Build a two-feature classification",
+            "stepByStep": [
+              "Which animal fits both clues?",
+              "It must fit both clues.",
+              "Check"
+            ],
+            "kidTip": "It must fit both clues.",
+            "audioPrompt": "Which animal fits both clues?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "It must fit both clues.",
+        "trajectoryLevel": "g2-s06-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s06-02",
+        "title": "Extra · Separate living, once-living and never-living examples",
+        "concept": "Separate living, once-living and never-living examples",
+        "conceptKey": "g2-s06-02",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 37,
+          "question": {
+            "mode": "s06-02",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Living things and traits",
+            "shortDesc": "Living, once living or never alive?",
+            "targetObjective": "Separate living, once-living and never-living examples",
+            "stepByStep": [
+              "Living, once living or never alive?",
+              "Did it ever grow, eat or need water?",
+              "Check"
+            ],
+            "kidTip": "Did it ever grow, eat or need water?",
+            "audioPrompt": "Living, once living or never alive?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Did it ever grow, eat or need water?",
+        "trajectoryLevel": "g2-s06-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s06-03",
+        "title": "Trace an animal life cycle",
+        "concept": "Trace an animal life cycle",
+        "conceptKey": "g2-s06-03",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 38,
+          "question": {
+            "mode": "s06-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Living things and traits",
+            "shortDesc": "Arrange the stages from youngest to oldest.",
+            "targetObjective": "Trace an animal life cycle",
+            "stepByStep": [
+              "Arrange the stages from youngest to oldest.",
+              "How does it start? What does it grow into?",
+              "Check"
+            ],
+            "kidTip": "How does it start? What does it grow into?",
+            "audioPrompt": "Arrange the stages from youngest to oldest."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "How does it start? What does it grow into?",
+        "trajectoryLevel": "g2-s06-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s06-04",
+        "title": "Link a body part to a task",
+        "concept": "Link a body part to a task",
+        "conceptKey": "g2-s06-04",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 39,
+          "question": {
+            "mode": "s06-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Living things and traits",
+            "shortDesc": "How does this body part help?",
+            "targetObjective": "Link a body part to a task",
+            "stepByStep": [
+              "How does this body part help?",
+              "What does the animal do with this part?",
+              "Check"
+            ],
+            "kidTip": "What does the animal do with this part?",
+            "audioPrompt": "How does this body part help?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "What does the animal do with this part?",
+        "trajectoryLevel": "g2-s06-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s06-05",
+        "title": "Extra · Compare traits within a family",
+        "concept": "Compare traits within a family",
+        "conceptKey": "g2-s06-05",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 40,
+          "question": {
+            "mode": "s06-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Living things and traits",
+            "shortDesc": "Which trait matches the parent?",
+            "targetObjective": "Compare traits within a family",
+            "stepByStep": [
+              "Which trait matches the parent?",
+              "What is the same? What is a little different?",
+              "Check"
+            ],
+            "kidTip": "What is the same? What is a little different?",
+            "audioPrompt": "Which trait matches the parent?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "What is the same? What is a little different?",
+        "trajectoryLevel": "g2-s06-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s06-06",
+        "title": "Record variation across a group",
+        "concept": "Record variation across a group",
+        "conceptKey": "g2-s06-06",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 41,
+          "question": {
+            "mode": "s06-06",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Living things and traits",
+            "shortDesc": "How many beetles have the marked pattern?",
+            "targetObjective": "Record variation across a group",
+            "stepByStep": [
+              "How many beetles have the marked pattern?",
+              "Count how many have each kind.",
+              "Check"
+            ],
+            "kidTip": "Count how many have each kind.",
+            "audioPrompt": "How many beetles have the marked pattern?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Count how many have each kind.",
+        "trajectoryLevel": "g2-s06-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s06-practice",
+        "title": "Practice — Living things and traits",
+        "concept": "Practice — Living things and traits",
+        "conceptKey": "g2-s06-practice",
+        "requires": [
+          "g2-s06-01",
+          "g2-s06-03",
+          "g2-s06-04",
+          "g2-s06-06"
+        ],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 42,
+          "question": {
+            "mode": "s06-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s06-01",
+              "s06-03",
+              "s06-04",
+              "s06-06"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Living things and traits",
+            "shortDesc": "Which trait is shared by both animals?",
+            "targetObjective": "Practice — Living things and traits",
+            "stepByStep": [
+              "Which trait is shared by both animals?",
+              "Use the evidence on your own.",
+              "Check"
+            ],
+            "kidTip": "Use the evidence on your own.",
+            "audioPrompt": "Which trait is shared by both animals?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Use the evidence on your own.",
+        "trajectoryLevel": "g2-s06-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s07-01",
+        "title": "Label parts of a flowering plant",
+        "concept": "Label parts of a flowering plant",
+        "conceptKey": "g2-s07-01",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 43,
+          "question": {
+            "mode": "s07-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Investigate plant growth",
+            "shortDesc": "Label the marked part.",
+            "targetObjective": "Label parts of a flowering plant",
+            "stepByStep": [
+              "Label the marked part.",
+              "Which part is under the soil? Which holds it up?",
+              "Check"
+            ],
+            "kidTip": "Which part is under the soil? Which holds it up?",
+            "audioPrompt": "Label the marked part."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Which part is under the soil? Which holds it up?",
+        "trajectoryLevel": "g2-s07-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s07-02",
+        "title": "Match each part to a function",
+        "concept": "Match each part to a function",
+        "conceptKey": "g2-s07-02",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 44,
+          "question": {
+            "mode": "s07-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Investigate plant growth",
+            "shortDesc": "Which part does this job?",
+            "targetObjective": "Match each part to a function",
+            "stepByStep": [
+              "Which part does this job?",
+              "What would the plant miss without this part?",
+              "Check"
+            ],
+            "kidTip": "What would the plant miss without this part?",
+            "audioPrompt": "Which part does this job?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "What would the plant miss without this part?",
+        "trajectoryLevel": "g2-s07-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s07-03",
+        "title": "Compare seedlings with different water amounts",
+        "concept": "Compare seedlings with different water amounts",
+        "conceptKey": "g2-s07-03",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 45,
+          "question": {
+            "mode": "s07-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Investigate plant growth",
+            "shortDesc": "Only water changes. Which group grows more new leaves?",
+            "targetObjective": "Compare seedlings with different water amounts",
+            "stepByStep": [
+              "Only water changes. Which group grows more new leaves?",
+              "Only the water is different. What do you see?",
+              "Check"
+            ],
+            "kidTip": "Only the water is different. What do you see?",
+            "audioPrompt": "Only water changes. Which group grows more new leaves?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Only the water is different. What do you see?",
+        "trajectoryLevel": "g2-s07-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s07-04",
+        "title": "Compare light in otherwise matched trials",
+        "concept": "Compare light in otherwise matched trials",
+        "conceptKey": "g2-s07-04",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 46,
+          "question": {
+            "mode": "s07-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Investigate plant growth",
+            "shortDesc": "Only light changes. Which group keeps more green leaves?",
+            "targetObjective": "Compare light in otherwise matched trials",
+            "stepByStep": [
+              "Only light changes. Which group keeps more green leaves?",
+              "Only the light is different. What do you see?",
+              "Check"
+            ],
+            "kidTip": "Only the light is different. What do you see?",
+            "audioPrompt": "Only light changes. Which group keeps more green leaves?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Only the light is different. What do you see?",
+        "trajectoryLevel": "g2-s07-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s07-05",
+        "title": "Extra · Plot height over days",
+        "concept": "Plot height over days",
+        "conceptKey": "g2-s07-05",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 47,
+          "question": {
+            "mode": "s07-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Investigate plant growth",
+            "shortDesc": "Record the plant height on the marked day in cm.",
+            "targetObjective": "Plot height over days",
+            "stepByStep": [
+              "Record the plant height on the marked day in cm.",
+              "Find the day, then go up to the height.",
+              "Check"
+            ],
+            "kidTip": "Find the day, then go up to the height.",
+            "audioPrompt": "Record the plant height on the marked day in cm."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Find the day, then go up to the height.",
+        "trajectoryLevel": "g2-s07-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s07-06",
+        "title": "Extra · Use more than height to judge growth",
+        "concept": "Use more than height to judge growth",
+        "conceptKey": "g2-s07-06",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 48,
+          "question": {
+            "mode": "s07-06",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Investigate plant growth",
+            "shortDesc": "Choose a plant with few wilted leaves and enough green ones.",
+            "targetObjective": "Use more than height to judge growth",
+            "stepByStep": [
+              "Choose a plant with few wilted leaves and enough green ones.",
+              "Look at the colour and the leaves too.",
+              "Check"
+            ],
+            "kidTip": "Look at the colour and the leaves too.",
+            "audioPrompt": "Choose a plant with few wilted leaves and enough green ones."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look at the colour and the leaves too.",
+        "trajectoryLevel": "g2-s07-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s07-practice",
+        "title": "Practice — Investigate plant growth",
+        "concept": "Practice — Investigate plant growth",
+        "conceptKey": "g2-s07-practice",
+        "requires": [
+          "g2-s07-01",
+          "g2-s07-02",
+          "g2-s07-03",
+          "g2-s07-04"
+        ],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 49,
+          "question": {
+            "mode": "s07-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s07-01",
+              "s07-02",
+              "s07-03",
+              "s07-04"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Investigate plant growth",
+            "shortDesc": "Test light alone. Pick the matching pot.",
+            "targetObjective": "Practice — Investigate plant growth",
+            "stepByStep": [
+              "Test light alone. Pick the matching pot.",
+              "Use the evidence on your own.",
+              "Check"
+            ],
+            "kidTip": "Use the evidence on your own.",
+            "audioPrompt": "Test light alone. Pick the matching pot."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Use the evidence on your own.",
+        "trajectoryLevel": "g2-s07-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s08-01",
+        "title": "Order a flowering plant cycle",
+        "concept": "Order a flowering plant cycle",
+        "conceptKey": "g2-s08-01",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 50,
+          "question": {
+            "mode": "s08-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Flowers, seeds and helpers",
+            "shortDesc": "Start with the seed. Put the stages in order.",
+            "targetObjective": "Order a flowering plant cycle",
+            "stepByStep": [
+              "Start with the seed. Put the stages in order.",
+              "What has to grow before a fruit can?",
+              "Check"
+            ],
+            "kidTip": "What has to grow before a fruit can?",
+            "audioPrompt": "Start with the seed. Put the stages in order."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "What has to grow before a fruit can?",
+        "trajectoryLevel": "g2-s08-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s08-02",
+        "title": "Trace pollen movement",
+        "concept": "Trace pollen movement",
+        "conceptKey": "g2-s08-02",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 51,
+          "question": {
+            "mode": "s08-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Flowers, seeds and helpers",
+            "shortDesc": "Show how a bee carries pollen to another flower.",
+            "targetObjective": "Trace pollen movement",
+            "stepByStep": [
+              "Show how a bee carries pollen to another flower.",
+              "Where does the bee go next? What goes with it?",
+              "Check"
+            ],
+            "kidTip": "Where does the bee go next? What goes with it?",
+            "audioPrompt": "Show how a bee carries pollen to another flower."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Where does the bee go next? What goes with it?",
+        "trajectoryLevel": "g2-s08-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s08-03",
+        "title": "Link a flower to fruit development",
+        "concept": "Link a flower to fruit development",
+        "conceptKey": "g2-s08-03",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 52,
+          "question": {
+            "mode": "s08-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Flowers, seeds and helpers",
+            "shortDesc": "Which fruit can grow from this flower?",
+            "targetObjective": "Link a flower to fruit development",
+            "stepByStep": [
+              "Which fruit can grow from this flower?",
+              "Look at the flower before and after.",
+              "Check"
+            ],
+            "kidTip": "Look at the flower before and after.",
+            "audioPrompt": "Which fruit can grow from this flower?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look at the flower before and after.",
+        "trajectoryLevel": "g2-s08-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s08-04",
+        "title": "Extra · Group seeds by structure",
+        "concept": "Group seeds by structure",
+        "conceptKey": "g2-s08-04",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 53,
+          "question": {
+            "mode": "s08-04",
+            "questionsPerRound": 5,
+            "path": "extra",
+            "finishEarly": true,
+            "slot4Role": "repeat"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Flowers, seeds and helpers",
+            "shortDesc": "How could this seed travel?",
+            "targetObjective": "Group seeds by structure",
+            "stepByStep": [
+              "How could this seed travel?",
+              "How could this seed travel?",
+              "Check"
+            ],
+            "kidTip": "How could this seed travel?",
+            "audioPrompt": "How could this seed travel?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "How could this seed travel?",
+        "trajectoryLevel": "g2-s08-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s08-05",
+        "title": "Test model seed dispersal",
+        "concept": "Test model seed dispersal",
+        "conceptKey": "g2-s08-05",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 54,
+          "question": {
+            "mode": "s08-05",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Flowers, seeds and helpers",
+            "shortDesc": "Same drop height. Which seed model stays up longer?",
+            "targetObjective": "Test model seed dispersal",
+            "stepByStep": [
+              "Same drop height. Which seed model stays up longer?",
+              "Drop them from the same height. Which stays up longer?",
+              "Check"
+            ],
+            "kidTip": "Drop them from the same height. Which stays up longer?",
+            "audioPrompt": "Same drop height. Which seed model stays up longer?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Drop them from the same height. Which stays up longer?",
+        "trajectoryLevel": "g2-s08-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s08-06",
+        "title": "Extra · Compare two animal roles",
+        "concept": "Compare two animal roles",
+        "conceptKey": "g2-s08-06",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 55,
+          "question": {
+            "mode": "s08-06",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Flowers, seeds and helpers",
+            "shortDesc": "What does the animal move?",
+            "targetObjective": "Compare two animal roles",
+            "stepByStep": [
+              "What does the animal move?",
+              "What does each animal carry or move?",
+              "Check"
+            ],
+            "kidTip": "What does each animal carry or move?",
+            "audioPrompt": "What does the animal move?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "What does each animal carry or move?",
+        "trajectoryLevel": "g2-s08-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s08-practice",
+        "title": "Practice — Flowers, seeds and helpers",
+        "concept": "Practice — Flowers, seeds and helpers",
+        "conceptKey": "g2-s08-practice",
+        "requires": [
+          "g2-s08-01",
+          "g2-s08-02",
+          "g2-s08-03",
+          "g2-s08-05"
+        ],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 56,
+          "question": {
+            "mode": "s08-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s08-01",
+              "s08-02",
+              "s08-03",
+              "s08-05"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Flowers, seeds and helpers",
+            "shortDesc": "Drop winged models together. Which lands last?",
+            "targetObjective": "Practice — Flowers, seeds and helpers",
+            "stepByStep": [
+              "Drop winged models together. Which lands last?",
+              "Use the evidence on your own.",
+              "Check"
+            ],
+            "kidTip": "Use the evidence on your own.",
+            "audioPrompt": "Drop winged models together. Which lands last?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Use the evidence on your own.",
+        "trajectoryLevel": "g2-s08-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s09-01",
+        "title": "Compare two habitats",
+        "concept": "Compare two habitats",
+        "conceptKey": "g2-s09-01",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 57,
+          "question": {
+            "mode": "s09-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Habitats and relationships",
+            "shortDesc": "Which habitat fits the clues?",
+            "targetObjective": "Compare two habitats",
+            "stepByStep": [
+              "Which habitat fits the clues?",
+              "What is it like there: wet, dry, hot or cold?",
+              "Check"
+            ],
+            "kidTip": "What is it like there: wet, dry, hot or cold?",
+            "audioPrompt": "Which habitat fits the clues?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "What is it like there: wet, dry, hot or cold?",
+        "trajectoryLevel": "g2-s09-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s09-02",
+        "title": "Locate food, water and shelter",
+        "concept": "Locate food, water and shelter",
+        "conceptKey": "g2-s09-02",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 58,
+          "question": {
+            "mode": "s09-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Habitats and relationships",
+            "shortDesc": "Which need is met?",
+            "targetObjective": "Locate food, water and shelter",
+            "stepByStep": [
+              "Which need is met?",
+              "What does the animal need every day?",
+              "Check"
+            ],
+            "kidTip": "What does the animal need every day?",
+            "audioPrompt": "Which need is met?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "What does the animal need every day?",
+        "trajectoryLevel": "g2-s09-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s09-03",
+        "title": "Connect a simple feeding chain",
+        "concept": "Connect a simple feeding chain",
+        "conceptKey": "g2-s09-03",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 59,
+          "question": {
+            "mode": "s09-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Habitats and relationships",
+            "shortDesc": "Build a chain from plant to eater to next eater.",
+            "targetObjective": "Connect a simple feeding chain",
+            "stepByStep": [
+              "Build a chain from plant to eater to next eater.",
+              "Who eats this? Point the arrow to the eater.",
+              "Check"
+            ],
+            "kidTip": "Who eats this? Point the arrow to the eater.",
+            "audioPrompt": "Build a chain from plant to eater to next eater."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Who eats this? Point the arrow to the eater.",
+        "trajectoryLevel": "g2-s09-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s09-04",
+        "title": "Extra · Explain a group behavior",
+        "concept": "Explain a group behavior",
+        "conceptKey": "g2-s09-04",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 60,
+          "question": {
+            "mode": "s09-04",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Habitats and relationships",
+            "shortDesc": "How does the group help?",
+            "targetObjective": "Explain a group behavior",
+            "stepByStep": [
+              "How does the group help?",
+              "What can a group do that one cannot?",
+              "Check"
+            ],
+            "kidTip": "What can a group do that one cannot?",
+            "audioPrompt": "How does the group help?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "What can a group do that one cannot?",
+        "trajectoryLevel": "g2-s09-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s09-05",
+        "title": "Compare counts of distinct kinds",
+        "concept": "Compare counts of distinct kinds",
+        "conceptKey": "g2-s09-05",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 61,
+          "question": {
+            "mode": "s09-05",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Habitats and relationships",
+            "shortDesc": "How many different kinds were seen?",
+            "targetObjective": "Compare counts of distinct kinds",
+            "stepByStep": [
+              "How many different kinds were seen?",
+              "Count the kinds, not how many of each.",
+              "Check"
+            ],
+            "kidTip": "Count the kinds, not how many of each.",
+            "audioPrompt": "How many different kinds were seen?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Count the kinds, not how many of each.",
+        "trajectoryLevel": "g2-s09-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s09-06",
+        "title": "Extra · Predict a consequence of lost shelter",
+        "concept": "Predict a consequence of lost shelter",
+        "conceptKey": "g2-s09-06",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 62,
+          "question": {
+            "mode": "s09-06",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Habitats and relationships",
+            "shortDesc": "What shelter was lost?",
+            "targetObjective": "Predict a consequence of lost shelter",
+            "stepByStep": [
+              "What shelter was lost?",
+              "What did the animal use it for?",
+              "Check"
+            ],
+            "kidTip": "What did the animal use it for?",
+            "audioPrompt": "What shelter was lost?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "What did the animal use it for?",
+        "trajectoryLevel": "g2-s09-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s09-practice",
+        "title": "Practice — Habitats and relationships",
+        "concept": "Practice — Habitats and relationships",
+        "conceptKey": "g2-s09-practice",
+        "requires": [
+          "g2-s09-01",
+          "g2-s09-02",
+          "g2-s09-03",
+          "g2-s09-05"
+        ],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 63,
+          "question": {
+            "mode": "s09-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s09-01",
+              "s09-02",
+              "s09-03",
+              "s09-05"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Habitats and relationships",
+            "shortDesc": "Same area. Which site has more kinds?",
+            "targetObjective": "Practice — Habitats and relationships",
+            "stepByStep": [
+              "Same area. Which site has more kinds?",
+              "Use the evidence on your own.",
+              "Check"
+            ],
+            "kidTip": "Use the evidence on your own.",
+            "audioPrompt": "Same area. Which site has more kinds?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Use the evidence on your own.",
+        "trajectoryLevel": "g2-s09-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s10-01",
+        "title": "Extra · Group rocks by visible features",
+        "concept": "Group rocks by visible features",
+        "conceptKey": "g2-s10-01",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 64,
+          "question": {
+            "mode": "s10-01",
+            "questionsPerRound": 5,
+            "path": "extra",
+            "finishEarly": true,
+            "slot4Role": "repeat"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Rocks, land and water",
+            "shortDesc": "Find the matching rock.",
+            "targetObjective": "Group rocks by visible features",
+            "stepByStep": [
+              "Find the matching rock.",
+              "Look at the colour, grains and layers.",
+              "Check"
+            ],
+            "kidTip": "Look at the colour, grains and layers.",
+            "audioPrompt": "Find the matching rock."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look at the colour, grains and layers.",
+        "trajectoryLevel": "g2-s10-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s10-02",
+        "title": "Distinguish landforms",
+        "concept": "Distinguish landforms",
+        "conceptKey": "g2-s10-02",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 65,
+          "question": {
+            "mode": "s10-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Rocks, land and water",
+            "shortDesc": "Which landform fits?",
+            "targetObjective": "Distinguish landforms",
+            "stepByStep": [
+              "Which landform fits?",
+              "Is it high, flat or low?",
+              "Check"
+            ],
+            "kidTip": "Is it high, flat or low?",
+            "audioPrompt": "Which landform fits?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Is it high, flat or low?",
+        "trajectoryLevel": "g2-s10-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s10-03",
+        "title": "Map fresh and salt water",
+        "concept": "Map fresh and salt water",
+        "conceptKey": "g2-s10-03",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 66,
+          "question": {
+            "mode": "s10-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Rocks, land and water",
+            "shortDesc": "Which water label belongs here?",
+            "targetObjective": "Map fresh and salt water",
+            "stepByStep": [
+              "Which water label belongs here?",
+              "Use the key. Which water is salty?",
+              "Check"
+            ],
+            "kidTip": "Use the key. Which water is salty?",
+            "audioPrompt": "Which water label belongs here?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Use the key. Which water is salty?",
+        "trajectoryLevel": "g2-s10-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s10-04",
+        "title": "Trace surface runoff",
+        "concept": "Trace surface runoff",
+        "conceptKey": "g2-s10-04",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 67,
+          "question": {
+            "mode": "s10-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Rocks, land and water",
+            "shortDesc": "Route runoff from highest to lowest.",
+            "targetObjective": "Trace surface runoff",
+            "stepByStep": [
+              "Route runoff from highest to lowest.",
+              "Water goes downhill. Where does it start?",
+              "Check"
+            ],
+            "kidTip": "Water goes downhill. Where does it start?",
+            "audioPrompt": "Route runoff from highest to lowest."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Water goes downhill. Where does it start?",
+        "trajectoryLevel": "g2-s10-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s10-05",
+        "title": "Read a land profile",
+        "concept": "Read a land profile",
+        "conceptKey": "g2-s10-05",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 68,
+          "question": {
+            "mode": "s10-05",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Rocks, land and water",
+            "shortDesc": "Read the height of the marked hill in metres.",
+            "targetObjective": "Read a land profile",
+            "stepByStep": [
+              "Read the height of the marked hill in metres.",
+              "Follow the line. Where does it rise?",
+              "Check"
+            ],
+            "kidTip": "Follow the line. Where does it rise?",
+            "audioPrompt": "Read the height of the marked hill in metres."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Follow the line. Where does it rise?",
+        "trajectoryLevel": "g2-s10-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s10-06",
+        "title": "Extra · Match a water source to the evidence",
+        "concept": "Match a water source to the evidence",
+        "conceptKey": "g2-s10-06",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 69,
+          "question": {
+            "mode": "s10-06",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Rocks, land and water",
+            "shortDesc": "Which water source fits?",
+            "targetObjective": "Match a water source to the evidence",
+            "stepByStep": [
+              "Which water source fits?",
+              "Read the clues. Which place fits them all?",
+              "Check"
+            ],
+            "kidTip": "Read the clues. Which place fits them all?",
+            "audioPrompt": "Which water source fits?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Read the clues. Which place fits them all?",
+        "trajectoryLevel": "g2-s10-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s10-practice",
+        "title": "Practice — Rocks, land and water",
+        "concept": "Practice — Rocks, land and water",
+        "conceptKey": "g2-s10-practice",
+        "requires": [
+          "g2-s10-02",
+          "g2-s10-03",
+          "g2-s10-04",
+          "g2-s10-05"
+        ],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 70,
+          "question": {
+            "mode": "s10-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s10-02",
+              "s10-03",
+              "s10-04",
+              "s10-05"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Rocks, land and water",
+            "shortDesc": "Follow the slope down to fresh water.",
+            "targetObjective": "Practice — Rocks, land and water",
+            "stepByStep": [
+              "Follow the slope down to fresh water.",
+              "Use the evidence on your own.",
+              "Check"
+            ],
+            "kidTip": "Use the evidence on your own.",
+            "audioPrompt": "Follow the slope down to fresh water."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Use the evidence on your own.",
+        "trajectoryLevel": "g2-s10-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s11-01",
+        "title": "Distinguish sudden events from slow change",
+        "concept": "Distinguish sudden events from slow change",
+        "conceptKey": "g2-s11-01",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 71,
+          "question": {
+            "mode": "s11-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Earth changes and choices",
+            "shortDesc": "Sudden event or slow change?",
+            "targetObjective": "Distinguish sudden events from slow change",
+            "stepByStep": [
+              "Sudden event or slow change?",
+              "Did it take a moment or many years?",
+              "Check"
+            ],
+            "kidTip": "Did it take a moment or many years?",
+            "audioPrompt": "Sudden event or slow change?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Did it take a moment or many years?",
+        "trajectoryLevel": "g2-s11-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s11-02",
+        "title": "Compare runoff on model slopes",
+        "concept": "Compare runoff on model slopes",
+        "conceptKey": "g2-s11-02",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 72,
+          "question": {
+            "mode": "s11-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Earth changes and choices",
+            "shortDesc": "Same rain and soil. Which slope sheds more water?",
+            "targetObjective": "Compare runoff on model slopes",
+            "stepByStep": [
+              "Same rain and soil. Which slope sheds more water?",
+              "Which slope is steeper? Watch the water.",
+              "Check"
+            ],
+            "kidTip": "Which slope is steeper? Watch the water.",
+            "audioPrompt": "Same rain and soil. Which slope sheds more water?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Which slope is steeper? Watch the water.",
+        "trajectoryLevel": "g2-s11-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s11-03",
+        "title": "Measure material carried away",
+        "concept": "Measure material carried away",
+        "conceptKey": "g2-s11-03",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 73,
+          "question": {
+            "mode": "s11-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Earth changes and choices",
+            "shortDesc": "How many grams of soil washed away?",
+            "targetObjective": "Measure material carried away",
+            "stepByStep": [
+              "How many grams of soil washed away?",
+              "How much soil was there at the start? How much is left?",
+              "Check"
+            ],
+            "kidTip": "How much soil was there at the start? How much is left?",
+            "audioPrompt": "How many grams of soil washed away?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "How much soil was there at the start? How much is left?",
+        "trajectoryLevel": "g2-s11-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s11-04",
+        "title": "Evaluate two erosion barriers",
+        "concept": "Evaluate two erosion barriers",
+        "conceptKey": "g2-s11-04",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 74,
+          "question": {
+            "mode": "s11-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Earth changes and choices",
+            "shortDesc": "Same slope and rain. Which barrier saves more soil?",
+            "targetObjective": "Evaluate two erosion barriers",
+            "stepByStep": [
+              "Same slope and rain. Which barrier saves more soil?",
+              "Look at how much soil each one kept.",
+              "Check"
+            ],
+            "kidTip": "Look at how much soil each one kept.",
+            "audioPrompt": "Same slope and rain. Which barrier saves more soil?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look at how much soil each one kept.",
+        "trajectoryLevel": "g2-s11-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s11-05",
+        "title": "Extra · Trace a resource from nature to use",
+        "concept": "Trace a resource from nature to use",
+        "conceptKey": "g2-s11-05",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 75,
+          "question": {
+            "mode": "s11-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Earth changes and choices",
+            "shortDesc": "Which natural resource was used?",
+            "targetObjective": "Trace a resource from nature to use",
+            "stepByStep": [
+              "Which natural resource was used?",
+              "What was it before people made it?",
+              "Check"
+            ],
+            "kidTip": "What was it before people made it?",
+            "audioPrompt": "Which natural resource was used?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "What was it before people made it?",
+        "trajectoryLevel": "g2-s11-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s11-06",
+        "title": "Extra · Redesign to reduce waste",
+        "concept": "Redesign to reduce waste",
+        "conceptKey": "g2-s11-06",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 76,
+          "question": {
+            "mode": "s11-06",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Earth changes and choices",
+            "shortDesc": "Same job. Which plan wastes less material?",
+            "targetObjective": "Redesign to reduce waste",
+            "stepByStep": [
+              "Same job. Which plan wastes less material?",
+              "Which part could you use less of, or use again?",
+              "Check"
+            ],
+            "kidTip": "Which part could you use less of, or use again?",
+            "audioPrompt": "Same job. Which plan wastes less material?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Which part could you use less of, or use again?",
+        "trajectoryLevel": "g2-s11-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s11-practice",
+        "title": "Practice — Earth changes and choices",
+        "concept": "Practice — Earth changes and choices",
+        "conceptKey": "g2-s11-practice",
+        "requires": [
+          "g2-s11-01",
+          "g2-s11-02",
+          "g2-s11-03",
+          "g2-s11-04"
+        ],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 77,
+          "question": {
+            "mode": "s11-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s11-01",
+              "s11-02",
+              "s11-03",
+              "s11-04"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Earth changes and choices",
+            "shortDesc": "Pick a barrier within budget that saves enough soil.",
+            "targetObjective": "Practice — Earth changes and choices",
+            "stepByStep": [
+              "Pick a barrier within budget that saves enough soil.",
+              "Use the evidence on your own.",
+              "Check"
+            ],
+            "kidTip": "Use the evidence on your own.",
+            "audioPrompt": "Pick a barrier within budget that saves enough soil."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Use the evidence on your own.",
+        "trajectoryLevel": "g2-s11-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s12-01",
+        "title": "Record cloud, wind and rain",
+        "concept": "Record cloud, wind and rain",
+        "conceptKey": "g2-s12-01",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 78,
+          "question": {
+            "mode": "s12-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Weather and sky patterns",
+            "shortDesc": "What should you record?",
+            "targetObjective": "Record cloud, wind and rain",
+            "stepByStep": [
+              "What should you record?",
+              "Look at the sky, then at the trees.",
+              "Check"
+            ],
+            "kidTip": "Look at the sky, then at the trees.",
+            "audioPrompt": "What should you record?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look at the sky, then at the trees.",
+        "trajectoryLevel": "g2-s12-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s12-02",
+        "title": "Extra · Read a temperature scale",
+        "concept": "Read a temperature scale",
+        "conceptKey": "g2-s12-02",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 79,
+          "question": {
+            "mode": "s12-02",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Weather and sky patterns",
+            "shortDesc": "Read the thermometer in degrees Celsius.",
+            "targetObjective": "Read a temperature scale",
+            "stepByStep": [
+              "Read the thermometer in degrees Celsius.",
+              "Look at the top of the red line.",
+              "Check"
+            ],
+            "kidTip": "Look at the top of the red line.",
+            "audioPrompt": "Read the thermometer in degrees Celsius."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look at the top of the red line.",
+        "trajectoryLevel": "g2-s12-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s12-03",
+        "title": "Compare rainfall across weeks",
+        "concept": "Compare rainfall across weeks",
+        "conceptKey": "g2-s12-03",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 80,
+          "question": {
+            "mode": "s12-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Weather and sky patterns",
+            "shortDesc": "Which week had more rain? Other days were dry.",
+            "targetObjective": "Compare rainfall across weeks",
+            "stepByStep": [
+              "Which week had more rain? Other days were dry.",
+              "Add up the rain for each week.",
+              "Check"
+            ],
+            "kidTip": "Add up the rain for each week.",
+            "audioPrompt": "Which week had more rain? Other days were dry."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Add up the rain for each week.",
+        "trajectoryLevel": "g2-s12-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s12-04",
+        "title": "Distinguish one day from a seasonal pattern",
+        "concept": "Distinguish one day from a seasonal pattern",
+        "conceptKey": "g2-s12-04",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 81,
+          "question": {
+            "mode": "s12-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Weather and sky patterns",
+            "shortDesc": "Which record can show a seasonal pattern?",
+            "targetObjective": "Distinguish one day from a seasonal pattern",
+            "stepByStep": [
+              "Which record can show a seasonal pattern?",
+              "Is this one day, or many days?",
+              "Check"
+            ],
+            "kidTip": "Is this one day, or many days?",
+            "audioPrompt": "Which record can show a seasonal pattern?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Is this one day, or many days?",
+        "trajectoryLevel": "g2-s12-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s12-05",
+        "title": "Extra · Order shadow observations",
+        "concept": "Order shadow observations",
+        "conceptKey": "g2-s12-05",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 82,
+          "question": {
+            "mode": "s12-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Weather and sky patterns",
+            "shortDesc": "Order these morning shadows as the sun rises.",
+            "targetObjective": "Order shadow observations",
+            "stepByStep": [
+              "Order these morning shadows as the sun rises.",
+              "Where is the sun when the shadow is long?",
+              "Check"
+            ],
+            "kidTip": "Where is the sun when the shadow is long?",
+            "audioPrompt": "Order these morning shadows as the sun rises."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Where is the sun when the shadow is long?",
+        "trajectoryLevel": "g2-s12-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s12-06",
+        "title": "Identify a repeating sky pattern",
+        "concept": "Identify a repeating sky pattern",
+        "conceptKey": "g2-s12-06",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 83,
+          "question": {
+            "mode": "s12-06",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Weather and sky patterns",
+            "shortDesc": "Put the Moon phases in order from new Moon.",
+            "targetObjective": "Identify a repeating sky pattern",
+            "stepByStep": [
+              "Put the Moon phases in order from new Moon.",
+              "Look for the part that comes again.",
+              "Check"
+            ],
+            "kidTip": "Look for the part that comes again.",
+            "audioPrompt": "Put the Moon phases in order from new Moon."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look for the part that comes again.",
+        "trajectoryLevel": "g2-s12-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s12-practice",
+        "title": "Practice — Weather and sky patterns",
+        "concept": "Practice — Weather and sky patterns",
+        "conceptKey": "g2-s12-practice",
+        "requires": [
+          "g2-s12-01",
+          "g2-s12-03",
+          "g2-s12-04",
+          "g2-s12-06"
+        ],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 84,
+          "question": {
+            "mode": "s12-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s12-01",
+              "s12-03",
+              "s12-04",
+              "s12-06"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Weather and sky patterns",
+            "shortDesc": "Same number of days. Which month suggests better outdoor drying odds?",
+            "targetObjective": "Practice — Weather and sky patterns",
+            "stepByStep": [
+              "Same number of days. Which month suggests better outdoor drying odds?",
+              "Use the evidence on your own.",
+              "Check"
+            ],
+            "kidTip": "Use the evidence on your own.",
+            "audioPrompt": "Same number of days. Which month suggests better outdoor drying odds?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Use the evidence on your own.",
+        "trajectoryLevel": "g2-s12-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s14-01",
+        "title": "Light sources",
+        "concept": "Light sources",
+        "conceptKey": "g2-s14-01",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 85,
+          "question": {
+            "mode": "s14-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Light and sound investigations",
+            "shortDesc": "Which makes its own light?",
+            "targetObjective": "Light sources",
+            "stepByStep": [
+              "Which makes its own light?",
+              "Look for a source, not a reflection.",
+              "Check"
+            ],
+            "kidTip": "Look for a source, not a reflection.",
+            "audioPrompt": "Which makes its own light?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look for a source, not a reflection.",
+        "trajectoryLevel": "g2-s14-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s14-02",
+        "title": "Extra · Light blockers",
+        "concept": "Light blockers",
+        "conceptKey": "g2-s14-02",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 86,
+          "question": {
+            "mode": "s14-02",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Light and sound investigations",
+            "shortDesc": "Same torch. Which sheet blocks more light?",
+            "targetObjective": "Light blockers",
+            "stepByStep": [
+              "Same torch. Which sheet blocks more light?",
+              "Compare how much light is blocked.",
+              "Check"
+            ],
+            "kidTip": "Compare how much light is blocked.",
+            "audioPrompt": "Same torch. Which sheet blocks more light?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Compare how much light is blocked.",
+        "trajectoryLevel": "g2-s14-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s14-03",
+        "title": "Changing shadows",
+        "concept": "Changing shadows",
+        "conceptKey": "g2-s14-03",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 87,
+          "question": {
+            "mode": "s14-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Light and sound investigations",
+            "shortDesc": "Move the card. Which position makes a longer shadow?",
+            "targetObjective": "Changing shadows",
+            "stepByStep": [
+              "Move the card. Which position makes a longer shadow?",
+              "Compare distances from the lamp.",
+              "Check"
+            ],
+            "kidTip": "Compare distances from the lamp.",
+            "audioPrompt": "Move the card. Which position makes a longer shadow?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Compare distances from the lamp.",
+        "trajectoryLevel": "g2-s14-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s14-04",
+        "title": "Reflected light",
+        "concept": "Reflected light",
+        "conceptKey": "g2-s14-04",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 88,
+          "question": {
+            "mode": "s14-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Light and sound investigations",
+            "shortDesc": "Same light. Which surface reflects more toward the sensor?",
+            "targetObjective": "Reflected light",
+            "stepByStep": [
+              "Same light. Which surface reflects more toward the sensor?",
+              "Compare the sensor readings.",
+              "Check"
+            ],
+            "kidTip": "Compare the sensor readings.",
+            "audioPrompt": "Same light. Which surface reflects more toward the sensor?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Compare the sensor readings.",
+        "trajectoryLevel": "g2-s14-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s14-05",
+        "title": "Vibration and pitch",
+        "concept": "Vibration and pitch",
+        "conceptKey": "g2-s14-05",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 89,
+          "question": {
+            "mode": "s14-05",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Light and sound investigations",
+            "shortDesc": "Same time. Which string vibrates faster and sounds higher?",
+            "targetObjective": "Vibration and pitch",
+            "stepByStep": [
+              "Same time. Which string vibrates faster and sounds higher?",
+              "Count vibrations in the same time.",
+              "Check"
+            ],
+            "kidTip": "Count vibrations in the same time.",
+            "audioPrompt": "Same time. Which string vibrates faster and sounds higher?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Count vibrations in the same time.",
+        "trajectoryLevel": "g2-s14-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s14-06",
+        "title": "Extra · Send a signal",
+        "concept": "Send a signal",
+        "conceptKey": "g2-s14-06",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 90,
+          "question": {
+            "mode": "s14-06",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Light and sound investigations",
+            "shortDesc": "Copy the long and short signals.",
+            "targetObjective": "Send a signal",
+            "stepByStep": [
+              "Copy the long and short signals.",
+              "Read the pattern from left to right.",
+              "Check"
+            ],
+            "kidTip": "Read the pattern from left to right.",
+            "audioPrompt": "Copy the long and short signals."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Read the pattern from left to right.",
+        "trajectoryLevel": "g2-s14-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s14-practice",
+        "title": "Practice — Light and sound investigations",
+        "concept": "Practice — Light and sound investigations",
+        "conceptKey": "g2-s14-practice",
+        "requires": [
+          "g2-s14-01",
+          "g2-s14-03",
+          "g2-s14-04",
+          "g2-s14-05"
+        ],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 91,
+          "question": {
+            "mode": "s14-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s14-01",
+              "s14-03",
+              "s14-04",
+              "s14-05"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Light and sound investigations",
+            "shortDesc": "Choose a signal that uses little power and travels far enough.",
+            "targetObjective": "Practice — Light and sound investigations",
+            "stepByStep": [
+              "Choose a signal that uses little power and travels far enough.",
+              "Use the evidence on your own.",
+              "Check"
+            ],
+            "kidTip": "Use the evidence on your own.",
+            "audioPrompt": "Choose a signal that uses little power and travels far enough."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Use the evidence on your own.",
+        "trajectoryLevel": "g2-s14-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s15-01",
+        "title": "Body parts and jobs",
+        "concept": "Body parts and jobs",
+        "conceptKey": "g2-s15-01",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 92,
+          "question": {
+            "mode": "s15-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Body and health",
+            "shortDesc": "Which body part helps?",
+            "targetObjective": "Body parts and jobs",
+            "stepByStep": [
+              "Which body part helps?",
+              "Match each job to a part.",
+              "Check"
+            ],
+            "kidTip": "Match each job to a part.",
+            "audioPrompt": "Which body part helps?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Match each job to a part.",
+        "trajectoryLevel": "g2-s15-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s15-02",
+        "title": "Extra · Compare breathing counts",
+        "concept": "Compare breathing counts",
+        "conceptKey": "g2-s15-02",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 93,
+          "question": {
+            "mode": "s15-02",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Body and health",
+            "shortDesc": "Equal times. When were there more breaths?",
+            "targetObjective": "Compare breathing counts",
+            "stepByStep": [
+              "Equal times. When were there more breaths?",
+              "Add both counts for each time.",
+              "Check"
+            ],
+            "kidTip": "Add both counts for each time.",
+            "audioPrompt": "Equal times. When were there more breaths?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Add both counts for each time.",
+        "trajectoryLevel": "g2-s15-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s15-03",
+        "title": "Heartbeats after a walk",
+        "concept": "Heartbeats after a walk",
+        "conceptKey": "g2-s15-03",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 94,
+          "question": {
+            "mode": "s15-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Body and health",
+            "shortDesc": "How many more beats after a walk in the same time?",
+            "targetObjective": "Heartbeats after a walk",
+            "stepByStep": [
+              "How many more beats after a walk in the same time?",
+              "Find the difference between the counts.",
+              "Check"
+            ],
+            "kidTip": "Find the difference between the counts.",
+            "audioPrompt": "How many more beats after a walk in the same time?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Find the difference between the counts.",
+        "trajectoryLevel": "g2-s15-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s15-04",
+        "title": "The journey of food",
+        "concept": "The journey of food",
+        "conceptKey": "g2-s15-04",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 95,
+          "question": {
+            "mode": "s15-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Body and health",
+            "shortDesc": "Trace food from the mouth.",
+            "targetObjective": "The journey of food",
+            "stepByStep": [
+              "Trace food from the mouth.",
+              "Follow food after swallowing.",
+              "Check"
+            ],
+            "kidTip": "Follow food after swallowing.",
+            "audioPrompt": "Trace food from the mouth."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Follow food after swallowing.",
+        "trajectoryLevel": "g2-s15-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s15-05",
+        "title": "Food groups",
+        "concept": "Food groups",
+        "conceptKey": "g2-s15-05",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 96,
+          "question": {
+            "mode": "s15-05",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Body and health",
+            "shortDesc": "Which food group fits?",
+            "targetObjective": "Food groups",
+            "stepByStep": [
+              "Which food group fits?",
+              "Think where the food came from.",
+              "Check"
+            ],
+            "kidTip": "Think where the food came from.",
+            "audioPrompt": "Which food group fits?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Think where the food came from.",
+        "trajectoryLevel": "g2-s15-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s15-06",
+        "title": "Extra · Wash hands in order",
+        "concept": "Wash hands in order",
+        "conceptKey": "g2-s15-06",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 97,
+          "question": {
+            "mode": "s15-06",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Body and health",
+            "shortDesc": "Order the handwashing steps.",
+            "targetObjective": "Wash hands in order",
+            "stepByStep": [
+              "Order the handwashing steps.",
+              "Scrub before rinsing.",
+              "Check"
+            ],
+            "kidTip": "Scrub before rinsing.",
+            "audioPrompt": "Order the handwashing steps."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Scrub before rinsing.",
+        "trajectoryLevel": "g2-s15-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s15-practice",
+        "title": "Practice — Body and health",
+        "concept": "Practice — Body and health",
+        "conceptKey": "g2-s15-practice",
+        "requires": [
+          "g2-s15-01",
+          "g2-s15-03",
+          "g2-s15-04",
+          "g2-s15-05"
+        ],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 98,
+          "question": {
+            "mode": "s15-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s15-01",
+              "s15-03",
+              "s15-04",
+              "s15-05"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Body and health",
+            "shortDesc": "Which record has more heartbeats in the same time?",
+            "targetObjective": "Practice — Body and health",
+            "stepByStep": [
+              "Which record has more heartbeats in the same time?",
+              "Use the evidence on your own.",
+              "Check"
+            ],
+            "kidTip": "Use the evidence on your own.",
+            "audioPrompt": "Which record has more heartbeats in the same time?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Use the evidence on your own.",
+        "trajectoryLevel": "g2-s15-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s16-01",
+        "title": "Evaporation",
+        "concept": "Evaporation",
+        "conceptKey": "g2-s16-01",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 99,
+          "question": {
+            "mode": "s16-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Water and the environment",
+            "shortDesc": "No spills. How many mL evaporated?",
+            "targetObjective": "Evaporation",
+            "stepByStep": [
+              "No spills. How many mL evaporated?",
+              "Compare the starting and ending amounts.",
+              "Check"
+            ],
+            "kidTip": "Compare the starting and ending amounts.",
+            "audioPrompt": "No spills. How many mL evaporated?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Compare the starting and ending amounts.",
+        "trajectoryLevel": "g2-s16-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s16-02",
+        "title": "Extra · Condensation",
+        "concept": "Condensation",
+        "conceptKey": "g2-s16-02",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 100,
+          "question": {
+            "mode": "s16-02",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Water and the environment",
+            "shortDesc": "Same air. Which cold surface collects more drops?",
+            "targetObjective": "Condensation",
+            "stepByStep": [
+              "Same air. Which cold surface collects more drops?",
+              "Look at the outside of the cold surface.",
+              "Check"
+            ],
+            "kidTip": "Look at the outside of the cold surface.",
+            "audioPrompt": "Same air. Which cold surface collects more drops?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look at the outside of the cold surface.",
+        "trajectoryLevel": "g2-s16-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s16-03",
+        "title": "Follow the water cycle",
+        "concept": "Follow the water cycle",
+        "conceptKey": "g2-s16-03",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 101,
+          "question": {
+            "mode": "s16-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Water and the environment",
+            "shortDesc": "Trace one water journey from the sea.",
+            "targetObjective": "Follow the water cycle",
+            "stepByStep": [
+              "Trace one water journey from the sea.",
+              "Cooling vapour forms drops.",
+              "Check"
+            ],
+            "kidTip": "Cooling vapour forms drops.",
+            "audioPrompt": "Trace one water journey from the sea."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Cooling vapour forms drops.",
+        "trajectoryLevel": "g2-s16-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s16-04",
+        "title": "Stream pollution",
+        "concept": "Stream pollution",
+        "conceptKey": "g2-s16-04",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 102,
+          "question": {
+            "mode": "s16-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Water and the environment",
+            "shortDesc": "What could pollute the stream?",
+            "targetObjective": "Stream pollution",
+            "stepByStep": [
+              "What could pollute the stream?",
+              "Think about what enters the water.",
+              "Check"
+            ],
+            "kidTip": "Think about what enters the water.",
+            "audioPrompt": "What could pollute the stream?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Think about what enters the water.",
+        "trajectoryLevel": "g2-s16-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s16-05",
+        "title": "Save water",
+        "concept": "Save water",
+        "conceptKey": "g2-s16-05",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 103,
+          "question": {
+            "mode": "s16-05",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Water and the environment",
+            "shortDesc": "Same task. Which plan uses less water?",
+            "targetObjective": "Save water",
+            "stepByStep": [
+              "Same task. Which plan uses less water?",
+              "Compare the litres used.",
+              "Check"
+            ],
+            "kidTip": "Compare the litres used.",
+            "audioPrompt": "Same task. Which plan uses less water?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Compare the litres used.",
+        "trajectoryLevel": "g2-s16-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s16-06",
+        "title": "Extra · Refill and reuse",
+        "concept": "Refill and reuse",
+        "conceptKey": "g2-s16-06",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 104,
+          "question": {
+            "mode": "s16-06",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Water and the environment",
+            "shortDesc": "Choose a refill plan that cuts waste and serves enough people.",
+            "targetObjective": "Refill and reuse",
+            "stepByStep": [
+              "Choose a refill plan that cuts waste and serves enough people.",
+              "Check both waste and people served.",
+              "Check"
+            ],
+            "kidTip": "Check both waste and people served.",
+            "audioPrompt": "Choose a refill plan that cuts waste and serves enough people."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Check both waste and people served.",
+        "trajectoryLevel": "g2-s16-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s16-practice",
+        "title": "Practice — Water and the environment",
+        "concept": "Practice — Water and the environment",
+        "conceptKey": "g2-s16-practice",
+        "requires": [
+          "g2-s16-01",
+          "g2-s16-03",
+          "g2-s16-04",
+          "g2-s16-05"
+        ],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 105,
+          "question": {
+            "mode": "s16-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s16-01",
+              "s16-03",
+              "s16-04",
+              "s16-05"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Water and the environment",
+            "shortDesc": "Same garden. Which watering plan loses less water?",
+            "targetObjective": "Practice — Water and the environment",
+            "stepByStep": [
+              "Same garden. Which watering plan loses less water?",
+              "Use the evidence on your own.",
+              "Check"
+            ],
+            "kidTip": "Use the evidence on your own.",
+            "audioPrompt": "Same garden. Which watering plan loses less water?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Use the evidence on your own.",
+        "trajectoryLevel": "g2-s16-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s13-01",
+        "title": "Define a measurable goal",
+        "concept": "Define a measurable goal",
+        "conceptKey": "g2-s13-01",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 106,
+          "question": {
+            "mode": "s13-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Design, test and improve",
+            "shortDesc": "Which goal can you measure?",
+            "targetObjective": "Define a measurable goal",
+            "stepByStep": [
+              "Which goal can you measure?",
+              "How will you know that it works?",
+              "Check"
+            ],
+            "kidTip": "How will you know that it works?",
+            "audioPrompt": "Which goal can you measure?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "How will you know that it works?",
+        "trajectoryLevel": "g2-s13-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s13-02",
+        "title": "Choose parts within a limit",
+        "concept": "Choose parts within a limit",
+        "conceptKey": "g2-s13-02",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 107,
+          "question": {
+            "mode": "s13-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Design, test and improve",
+            "shortDesc": "Build the bridge with exactly this many pieces.",
+            "targetObjective": "Choose parts within a limit",
+            "stepByStep": [
+              "Build the bridge with exactly this many pieces.",
+              "Count what you may use before you build.",
+              "Check"
+            ],
+            "kidTip": "Count what you may use before you build.",
+            "audioPrompt": "Build the bridge with exactly this many pieces."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Count what you may use before you build.",
+        "trajectoryLevel": "g2-s13-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s13-03",
+        "title": "Test the first design",
+        "concept": "Test the first design",
+        "conceptKey": "g2-s13-03",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 108,
+          "question": {
+            "mode": "s13-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Design, test and improve",
+            "shortDesc": "Same span. Which bridge holds more coins?",
+            "targetObjective": "Test the first design",
+            "stepByStep": [
+              "Same span. Which bridge holds more coins?",
+              "Do the same test each time. Write what happens.",
+              "Check"
+            ],
+            "kidTip": "Do the same test each time. Write what happens.",
+            "audioPrompt": "Same span. Which bridge holds more coins?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Do the same test each time. Write what happens.",
+        "trajectoryLevel": "g2-s13-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s13-04",
+        "title": "Extra · Record a failure point",
+        "concept": "Record a failure point",
+        "conceptKey": "g2-s13-04",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 109,
+          "question": {
+            "mode": "s13-04",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Design, test and improve",
+            "shortDesc": "Which joint broke first as coins were added?",
+            "targetObjective": "Record a failure point",
+            "stepByStep": [
+              "Which joint broke first as coins were added?",
+              "Where did it bend or break first?",
+              "Check"
+            ],
+            "kidTip": "Where did it bend or break first?",
+            "audioPrompt": "Which joint broke first as coins were added?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Where did it bend or break first?",
+        "trajectoryLevel": "g2-s13-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s13-05",
+        "title": "Revise one feature",
+        "concept": "Revise one feature",
+        "conceptKey": "g2-s13-05",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 110,
+          "question": {
+            "mode": "s13-05",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Design, test and improve",
+            "shortDesc": "Change only the marked feature to fix the bridge.",
+            "targetObjective": "Revise one feature",
+            "stepByStep": [
+              "Change only the marked feature to fix the bridge.",
+              "Change one thing that broke.",
+              "Check"
+            ],
+            "kidTip": "Change one thing that broke.",
+            "audioPrompt": "Change only the marked feature to fix the bridge."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Change one thing that broke.",
+        "trajectoryLevel": "g2-s13-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s13-06",
+        "title": "Retest and justify the choice",
+        "concept": "Retest and justify the choice",
+        "conceptKey": "g2-s13-06",
+        "requires": [],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 111,
+          "question": {
+            "mode": "s13-06",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Design, test and improve",
+            "shortDesc": "Retest both designs. Which holds more weight?",
+            "targetObjective": "Retest and justify the choice",
+            "stepByStep": [
+              "Retest both designs. Which holds more weight?",
+              "Put both results side by side.",
+              "Check"
+            ],
+            "kidTip": "Put both results side by side.",
+            "audioPrompt": "Retest both designs. Which holds more weight?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Put both results side by side.",
+        "trajectoryLevel": "g2-s13-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "s13-practice",
+        "title": "Practice — Design, test and improve",
+        "concept": "Practice — Design, test and improve",
+        "conceptKey": "g2-s13-practice",
+        "requires": [
+          "g2-s13-01",
+          "g2-s13-02",
+          "g2-s13-03",
+          "g2-s13-05",
+          "g2-s13-06"
+        ],
+        "activity": "grade2-science/lab",
+        "params": {
+          "level": 112,
+          "question": {
+            "mode": "s13-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s13-01",
+              "s13-02",
+              "s13-03",
+              "s13-05",
+              "s13-06"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Design, test and improve",
+            "shortDesc": "Build and retest a bridge with up to three sheets.",
+            "targetObjective": "Practice — Design, test and improve",
+            "stepByStep": [
+              "Build and retest a bridge with up to three sheets.",
+              "Use the evidence on your own.",
+              "Check"
+            ],
+            "kidTip": "Use the evidence on your own.",
+            "audioPrompt": "Build and retest a bridge with up to three sheets."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Use the evidence on your own.",
+        "trajectoryLevel": "g2-s13-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      }
+    ]
+  },
+  {
     "id": "kindergarten-community",
     "name": "World Explorers",
     "version": "0.1.0",
