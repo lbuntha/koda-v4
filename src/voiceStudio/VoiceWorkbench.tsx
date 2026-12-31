@@ -1,3 +1,5 @@
+import { useVoxReader } from './useVoxReader';
+import { voxVoice } from '../library/voxApi';
 import { artVoiceLines } from './artLines';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -77,6 +79,16 @@ export function VoiceWorkbench({ skillId, art = false }: { skillId: string; art?
   const [prefs] = useVoicePrefs();
   const { autoApprove, upToGrade } = prefs;
   const lang = voiceLanguageFor(prefs.lang, skillId);
+  const vox = useVoxReader(lang);
+  const needsReader = vox.enabled && !vox.selected;
+  const [progress, setProgress] = useState<string>('');
+  const [batchError, setBatchError] = useState('');
+  const batch = useRef<AbortController | null>(null);
+  useEffect(() => {
+    setProgress('');
+    setBatchError('');
+    return () => batch.current?.abort();
+  }, [skillId, lang, vox.enabled, vox.selected?.id]);
   const voice = actorFor(prefs, lang);
   const [skill, setSkill] = useState<VoiceSource | null>(null);
   const [rows, setRows] = useState<SavedLine[] | null>(null);
@@ -220,7 +232,7 @@ export function VoiceWorkbench({ skillId, art = false }: { skillId: string; art?
   };
 
   /** Keep a new recording for a line: uploaded, saved, and heard at once. */
-  const keep = async (line: StudioLine, blob: Blob) => {
+  const keep = async (line: StudioLine, blob: Blob, listen = true) => {
     const clipId = await uploadRecording(blob);
     const row = await saveLine(skillId, lang, {
       text: line.text,
@@ -231,13 +243,42 @@ export function VoiceWorkbench({ skillId, art = false }: { skillId: string; art?
     });
     replaceRow(row, line.text);
     if (line.source === 'heard') forgetHeardLines(skillId, lang, line.text);
-    play(`saved:${line.text}`, await savedClipUrl(clipId));
+    if (listen) play(`saved:${line.text}`, await savedClipUrl(clipId));
   };
 
+  const synthesize = async (line: StudioLine, signal?: AbortSignal) => {
+    if (!vox.enabled) return geminiLine(line.text, lang, voice);
+    if (!vox.selected) throw new Error(t('studio.voice.chooseVoxFirst'));
+    if (line.text.trim().length > 400) throw new Error(t('voiceStudio.voxLong'));
+    return voxVoice(line.text, vox.selected.id, signal);
+  };
   const generate = (line: StudioLine) =>
-    run(line, 'gemini', async () =>
-      keep(line, await geminiLine(line.text, lang, voice)),
-    );
+    run(line, 'generating', async () => keep(line, await synthesize(line)));
+
+  const makeVoxMissing = async () => {
+    if (needsReader || batch.current) return;
+    const controller = new AbortController();
+    batch.current = controller;
+    const missing = inGrades.filter((line) => line.status === 'missing');
+    setBatchError('');
+    stop();
+    try {
+      for (const [i, line] of missing.entries()) {
+        if (controller.signal.aborted) break;
+        setProgress(`${i + 1} / ${missing.length}`);
+        const blob = await synthesize(line, controller.signal);
+        if (controller.signal.aborted) break;
+        await keep(line, blob, false);
+      }
+    } catch (err) {
+      if (!controller.signal.aborted) setBatchError(err instanceof Error ? err.message : String(err));
+    } finally {
+      if (batch.current === controller) {
+        batch.current = null;
+        setProgress('');
+      }
+    }
+  };
   const record = (line: StudioLine) => {
     if (recorder.recording === line.text) {
       recorder.stop();
@@ -305,7 +346,16 @@ export function VoiceWorkbench({ skillId, art = false }: { skillId: string; art?
   return (
     <div className="space-y-4">
       <section className="space-y-4 rounded-2xl border-2 border-line bg-surface p-3 sm:p-4">
-        <VoiceSettings skillId={skillId} />
+        <fieldset className="min-w-0 space-y-3" disabled={!!progress || Object.keys(busy).length > 0 || recorder.recording !== null || job.running || job.sending}>
+          {vox.controls}
+          <VoiceSettings skillId={skillId} hideActor={vox.enabled} />
+        </fieldset>
+        {batchError && <p role="alert">{batchError}</p>}
+        {progress && <div className="flex items-center gap-3">
+          <span role="status">VoxCPM · {progress}</span>
+          <button type="button" className={themeSystem.button('secondary', 'sm')}
+            onClick={() => batch.current?.abort()}>{t('voiceStudio.stopRecording')}</button>
+        </div>}
         <div className="flex flex-col gap-3 border-t-2 border-line pt-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-muted">
             {t('voiceStudio.scope', {
@@ -318,16 +368,16 @@ export function VoiceWorkbench({ skillId, art = false }: { skillId: string; art?
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              disabled={!counts.missing || !rows || job.running || job.sending}
-              onClick={() => void makeAllMissing()}
+              disabled={needsReader || !!progress || recorder.recording !== null || Object.keys(busy).length > 0 || !counts.missing || !rows || job.running || job.sending}
+              onClick={() => void (vox.enabled ? makeVoxMissing() : makeAllMissing())}
               className={themeSystem.button('primary', 'md')}
             >
               <Sparkles className="h-4 w-4" aria-hidden />{' '}
-              {t('voiceStudio.makeAllMissing', { count: counts.missing })}
+              {t('voiceStudio.makeAllMissing', { provider: vox.provider, count: counts.missing })}
             </button>
             <button
               type="button"
-              disabled={!counts.draft && !counts.approved}
+              disabled={!!progress || (!counts.draft && !counts.approved)}
               aria-pressed={reviewing}
               onClick={() => {
                 stop();
@@ -344,7 +394,7 @@ export function VoiceWorkbench({ skillId, art = false }: { skillId: string; art?
             </button>
             <button
               type="button"
-              disabled={!counts.draft || job.running}
+              disabled={!!progress || !counts.draft || job.running}
               onClick={() => void approveAll()}
               className={themeSystem.button('secondary', 'md')}
             >
@@ -363,8 +413,9 @@ export function VoiceWorkbench({ skillId, art = false }: { skillId: string; art?
         onResume={() => void job.resume()}
       />
 
-      {reviewing && rows && skill ? (
+      {progress ? null : reviewing && rows && skill ? (
         <VoiceReview
+          provider={vox.provider} needsReader={needsReader}
           lines={inGrades}
           lang={lang}
           dir={dir}
@@ -472,6 +523,7 @@ export function VoiceWorkbench({ skillId, art = false }: { skillId: string; art?
             <ul className="space-y-3">
               {visible.slice(0, shown).map((line) => (
                 <LineRow
+                  provider={vox.provider} needsReader={needsReader}
                   key={line.text}
                   line={line}
                   lang={lang}
@@ -528,6 +580,8 @@ export function VoiceWorkbench({ skillId, art = false }: { skillId: string; art?
 }
 
 function LineRow(props: {
+  provider: string;
+  needsReader: boolean;
   line: StudioLine;
   lang: string;
   dir: 'ltr' | 'rtl';
@@ -645,16 +699,16 @@ function LineRow(props: {
         )}
         <button
           type="button"
-          disabled={locked}
+          disabled={locked || props.needsReader}
           onClick={props.onGenerate}
           className={icon}
         >
           <Sparkles className="h-4 w-4" aria-hidden />{' '}
-          {busy === 'gemini'
+          {busy === 'generating'
             ? t('voiceStudio.making')
             : line.saved
-              ? t('voiceStudio.remake')
-              : t('voiceStudio.make')}
+              ? t('voiceStudio.remake', { provider: props.provider })
+              : props.provider}
         </button>
         <button
           type="button"
@@ -726,7 +780,7 @@ function LineRow(props: {
           </>
         )}
       </div>
-      {busy && busy !== 'gemini' && (
+      {busy && busy !== 'generating' && (
         <p className="mt-2 text-xs text-muted">{t('voiceStudio.saving')}</p>
       )}
       {props.error && (

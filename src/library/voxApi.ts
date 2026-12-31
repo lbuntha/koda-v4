@@ -36,9 +36,10 @@ export async function fetchVoxVoices(): Promise<VoxVoice[]> {
 }
 
 /** One line read in a Koda Voice voice, as a WAV. Throws the server's reason when it cannot. */
-export async function voxVoice(text: string, voiceId: string): Promise<Blob> {
+export async function voxVoice(text: string, voiceId: string, signal?: AbortSignal): Promise<Blob> {
   const res = await fetch("/api/library/voice/vox", {
     method: "POST",
+    signal,
     headers: await tutorHeaders(),
     body: JSON.stringify({ text, voiceId }),
   });

@@ -39,9 +39,11 @@ function Field({
  */
 export function VoiceSettings({
   compact = false,
+  hideActor = false,
   skillId,
 }: {
   compact?: boolean;
+  hideActor?: boolean;
   skillId?: string;
 }) {
   const { t } = useT();
@@ -80,7 +82,7 @@ export function VoiceSettings({
             ))}
           </UISelect>
         </Field>
-        {!compact && (
+        {!compact && !hideActor && (
           <Field label={t('voiceStudio.actor')}>
             <UISelect
               value={actorFor(prefs, lang)}

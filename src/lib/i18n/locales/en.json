@@ -7702,7 +7702,9 @@
     "language": "Language",
     "actor": "Voice actor",
     "autoApprove": "Approve new recordings right away",
-    "makeAllMissing": "Make {count} missing with Gemini",
+    "voxBatch": "Keep Voice Studio open while VoxCPM records missing lines. Stop at any time and resume by making the remaining lines.",
+    "voxLong": "VoxCPM supports up to 400 characters per line. Use the microphone or upload audio for longer lines.",
+    "makeAllMissing": "Make {count} missing with {provider}",
     "approveAll": "Approve {count} drafts",
     "search": "Search lines",
     "show": "Show",
@@ -7736,7 +7738,7 @@
     "playEnglish": "Play the English",
     "play": "Play",
     "make": "Gemini",
-    "remake": "Gemini again",
+    "remake": "{provider} again",
     "making": "Making…",
     "record": "Record",
     "reRecord": "Re-record",
@@ -7772,7 +7774,7 @@
       "skip": "Skip",
       "next": "Next",
       "approve": "Approve",
-      "keys": "Keys: Enter approve · → skip · ← back · Space play again · R Gemini again · M record · Esc close"
+      "keys": "Keys: Enter approve · → skip · ← back · Space play again · R {provider} again · M record · Esc close"
     },
     "overview": {
       "tab": "Skills",

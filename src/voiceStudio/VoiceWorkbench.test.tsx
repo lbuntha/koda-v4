@@ -123,6 +123,33 @@ describe('VoiceWorkbench', () => {
     expect(screen.getByRole('tab', { name: /^Missing \d+/ })).toBeTruthy();
   });
 
+  it('uses a selected VoxCPM reader for a Khmer draft without calling Gemini', async () => {
+    await open();
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
+      if (url === '/api/library/voices') return Response.json({
+        voices: [{ id: 'reader', name: 'Reader_kh', group: 'saved' }],
+      });
+      if (url === '/api/library/voice/vox') return new Response('clip', { headers: { 'Content-Type': 'audio/wav' } });
+      throw new Error(String(url));
+    });
+    try {
+      fireEvent.click(screen.getByRole('button', { name: 'VoxCPM' }));
+      const row = within(rowOf(INTRO_KM));
+      expect(row.getByRole('button', { name: 'VoxCPM' })).toHaveProperty('disabled', true);
+      const picker = await screen.findByRole('combobox', { name: /Voice actor/ });
+      fireEvent.change(picker, { target: { value: 'reader' } });
+      fireEvent.click(row.getByRole('button', { name: 'VoxCPM' }));
+      await waitFor(() => expect(api.saveLine).toHaveBeenCalledWith(
+        'counting', 'km', expect.objectContaining({ text: INTRO_KM, status: 'draft' }),
+      ));
+      const call = fetchMock.mock.calls.find(([url]) => url === '/api/library/voice/vox');
+      expect(JSON.parse(String(call?.[1]?.body))).toEqual({ text: INTRO_KM, voiceId: 'reader' });
+      expect(api.geminiLine).not.toHaveBeenCalled();
+    } finally {
+      fetchMock.mockRestore();
+    }
+  });
+
   it('makes a line with Gemini as a draft, then approves it', async () => {
     await open();
     fireEvent.click(

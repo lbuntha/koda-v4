@@ -54,6 +54,8 @@ interface Props {
   onStop: () => void;
   onApprove: (line: StudioLine) => Promise<void> | void;
   onUnapprove: (line: StudioLine) => Promise<void> | void;
+  provider?: string;
+  needsReader?: boolean;
   onGenerate: (line: StudioLine) => Promise<void> | void;
   onRecord: (line: StudioLine) => void;
   onUpload: (line: StudioLine, file: File | undefined) => void;
@@ -152,7 +154,7 @@ export function VoiceReview(props: Props) {
       else if (key === 'arrowright') go(1);
       else if (key === 'arrowleft') go(-1);
       else if (key === ' ') void playSaved();
-      else if (key === 'r') void props.onGenerate(line);
+      else if (key === 'r' && !props.needsReader) void props.onGenerate(line);
       else if (key === 'm') props.onRecord(line);
       else return;
       e.preventDefault();
@@ -338,14 +340,14 @@ export function VoiceReview(props: Props) {
               </span>
               <button
                 type="button"
-                disabled={Boolean(working) || recording !== null}
+                disabled={props.needsReader || Boolean(working) || recording !== null}
                 onClick={() => void props.onGenerate(line)}
                 className={themeSystem.button('secondary', 'sm')}
               >
                 <Sparkles className="h-4 w-4" aria-hidden />{' '}
-                {working === 'gemini'
+                {working === 'generating'
                   ? t('voiceStudio.making')
-                  : t('voiceStudio.remake')}
+                  : t('voiceStudio.remake', { provider: props.provider ?? 'Gemini' })}
               </button>
               <button
                 type="button"
@@ -442,7 +444,7 @@ export function VoiceReview(props: Props) {
           </div>
 
           <p className="hidden text-xs text-muted sm:block">
-            {t('voiceStudio.review.keys')}
+            {t('voiceStudio.review.keys', { provider: props.provider ?? 'Gemini' })}
           </p>
         </div>
       )}
