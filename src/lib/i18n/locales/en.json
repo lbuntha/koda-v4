@@ -1665,7 +1665,7 @@
     "voice": {
       "intro": "Choose a recorded or Gemini voice for each sentence, or make one with VoxCPM or ChatGPT. Saved audio works online or offline. Children can tap Read once every sentence on that page has audio.",
       "loading": "Loading voices…",
-      "voxSetup": "Save your personal Koda Voice key to load VoxCPM voices for this book.",
+      "voxSetup": "Save your personal Koda Voice key to load VoxCPM voices.",
       "listenFirst": "Select the voice name beside a sentence to listen before saving. “Voice for the rest” saves missing sentences automatically.",
       "voxEmpty": "Koda Voice has no voices yet.",
       "readyVox": "Ready-made",

@@ -133,7 +133,7 @@ describe('VoiceWorkbench', () => {
       throw new Error(String(url));
     });
     try {
-      fireEvent.click(screen.getByRole('button', { name: 'VoxCPM' }));
+      fireEvent.click(screen.getByRole('button', { name: 'VoxCPM voices' }));
       const row = within(rowOf(INTRO_KM));
       expect(row.getByRole('button', { name: 'VoxCPM' })).toHaveProperty('disabled', true);
       const picker = await screen.findByRole('combobox', { name: /Voice actor/ });
