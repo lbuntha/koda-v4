@@ -1,5 +1,11 @@
 import React from "react";
-import type { Art, Cut, Paint, ShapeName, Token } from "../../internal/question";
+
+export type Paint = "red" | "blue" | "green" | "purple";
+export type ShapeName = "triangle" | "square" | "rectangle" | "circle" | "pentagon" | "hexagon" | "half" | "slope" | "house" | "cone";
+export interface Token { shape: ShapeName; paint: Paint; turn?: number }
+/** How a shape is cut. The `bad` ones have unequal parts. */
+export type Cut = "none" | "half-v" | "half-h" | "half-d" | "bad-half" | "thirds" | "cross" | "strips" | "x" | "bad-strips" | "bad-cross";
+export interface Parts { shape: "circle" | "square" | "rectangle"; cut: Cut; paint: Paint; shaded?: number }
 
 /** Strong colours that stay readable on light and dark, and never yellow. */
 export const FILL: Record<Paint, string> = { red: "#e11d48", blue: "#0284c7", green: "#059669", purple: "#7c3aed" };
@@ -26,7 +32,6 @@ export const Shape: React.FC<{ token: Token; className?: string; /** Only its ou
   );
 };
 
-type Parts = Extract<Art, { is: "parts" }>;
 /** The box each whole fills. */
 const BOX: Record<Parts["shape"], [x: number, y: number, w: number, h: number]> = { circle: [6, 6, 88, 88], square: [8, 8, 84, 84], rectangle: [2, 20, 96, 60] };
 type Point = [number, number];

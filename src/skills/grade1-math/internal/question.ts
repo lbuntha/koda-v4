@@ -1,5 +1,6 @@
 import type { RoundQuestion } from "../../kit";
 import { nextId, type Mixer, type PatternPlace } from "../../kit/early";
+import type { Cut, Paint, Parts, ShapeName, Token } from "../../kit/early/drawn/shapes";
 
 /*
  * What every Grade 1 question outside Tens and Ones is made of: a line, a picture above, and a
@@ -9,11 +10,7 @@ import { nextId, type Mixer, type PatternPlace } from "../../kit/early";
 /** A sentence from `../locales`, by its key. */
 export interface Line { key: string; vars?: Record<string, string | number> }
 
-export type Paint = "red" | "blue" | "green" | "purple";
-export type ShapeName = "triangle" | "square" | "rectangle" | "circle" | "pentagon" | "hexagon" | "half" | "slope" | "house" | "cone";
-export interface Token { shape: ShapeName; paint: Paint; turn?: number }
-/** How a shape is cut. The `bad` ones have unequal parts. */
-export type Cut = "none" | "half-v" | "half-h" | "half-d" | "bad-half" | "thirds" | "cross" | "strips" | "x" | "bad-strips" | "bad-cross";
+export type { Cut, Paint, ShapeName, Token };
 export interface Row { name: string; count: number }
 
 export type Art =
@@ -51,7 +48,7 @@ export type Art =
   | { is: "shop"; have?: number; items: { name: string; price: number }[] }
   | { is: "shapes"; shapes: Token[] }
   | { is: "tower"; solids: string[] }
-  | { is: "parts"; shape: "circle" | "square" | "rectangle"; cut: Cut; paint: Paint; shaded?: number }
+  | ({ is: "parts" } & Parts)
   | { is: "pattern"; places: PatternPlace[]; beat?: number }
   | { is: "venn"; paint: Paint; shape: ShapeName }
   | { is: "tally"; count: number }

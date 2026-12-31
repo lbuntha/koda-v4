@@ -6,8 +6,10 @@ import lessons from "./lessons.json";
 import audio from "./audio/manifest.json";
 import voice from "./voice.json";
 import { Add } from "./activities/Add";
-import { voiceLines } from "./internal/lines";
+import { Board } from "./activities/Board";
+import { boardSheet } from "./internal/boardSheet";
 import { addSheet } from "./internal/sheet";
+import { voiceLines } from "./internal/spoken";
 
 const info = describeSkill(manifest, lessons);
 
@@ -24,5 +26,6 @@ export const skill: Skill = {
   opensWithQuestion: true,
   activities: {
     add: { id: "add", name: "Adding mat", defaultParams: { mode: "exchange", questionsPerRound: 5 }, component: Add, worksheet: addSheet },
+    board: { id: "board", name: "Work board", defaultParams: { mode: "m01-02", questionsPerRound: 5 }, component: Board, worksheet: boardSheet },
   },
 };

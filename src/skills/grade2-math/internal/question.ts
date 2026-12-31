@@ -1,0 +1,242 @@
+import type { RoundQuestion } from "../../kit";
+import { nextId, type Mixer } from "../../kit/early";
+import type { Paint, Parts } from "../../kit/early/drawn/shapes";
+
+/*
+ * What every Grade 2 question outside two-digit addition is made of: a line, a picture above, and
+ * a way to answer. A lesson is a maker that returns one of these; nothing here is drawn.
+ */
+
+/** A sentence from `../locales`, by its key. */
+export interface Line { key: string; vars?: Record<string, string | number> }
+/** Hundreds, tens and ones, as blocks. */
+export type Places = [hundreds: number, tens: number, ones: number];
+export type PolyName = "triangle" | "right-triangle" | "square" | "rectangle" | "trapezoid" | "lean" | "kite" | "pentagon" | "hexagon" | "house";
+/** How a chart shows its counts. */
+export type Look = "pictures" | "tally" | "bars";
+/** A thing with a number or a word under it. */
+export interface Card { name?: string; label?: string; line?: Line }
+
+export type Art =
+  /** Big maths writing. `off` is crossed out. */
+  | { is: "text"; text: string; off?: boolean }
+  | { is: "words"; line: Line }
+  /** A number in words, or in Khmer digits. */
+  | { is: "numeral"; n: number; as: "words" | "khmer"; riel?: boolean }
+  | { is: "picture"; name: string }
+  /** Things in a row with their numbers, and a sign between each two. */
+  | { is: "cards"; cards: Card[]; signs?: string[] }
+  | { is: "blocks"; sets: Places[] }
+  /** Ten frames: `first` of one colour, then `then` of another. */
+  | { is: "frames"; first: number; then: number }
+  /** A number line. Only the numbers in `named` are written; `ask` is where the ? goes. */
+  | { is: "line"; from: number; to: number; by: number; named: number[]; marks?: number[]; ask?: number[] }
+  | { is: "groups"; name: string; counts: number[] }
+  | { is: "array"; name: string; rows: number; cols: number; split?: number }
+  /** A whole over its parts; the one without a number is a ?. */
+  | { is: "whole"; whole: number; part: number }
+  /** Two bars from the same edge: which has more, and by how much. */
+  | { is: "gap"; rows: [Card & { n: number }, Card & { n: number }] }
+  | { is: "notes"; notes: number[] }
+  /** What is in the purse, and what is bought. */
+  | { is: "bill"; have?: number; items: { name: string; price: number }[] }
+  | { is: "sum"; a: number; b: number; op: "+" | "−"; shift?: number }
+  | { is: "dial"; kg: number; max: number }
+  /** Water in a jug, in half litres. */
+  | { is: "jug"; halves: number; max: number }
+  | { is: "both"; kg: number; halves: number }
+  | { is: "clock"; minutes: number; hourAt?: number }
+  | { is: "clocks"; from: number; to: number }
+  | { is: "calendar"; first: number; days: number; mark?: number; tail?: boolean }
+  /** Ribbons lying on a ruler. */
+  | { is: "tape"; ribbons: { from: number; length: number; paint: Paint }[]; ruler: boolean }
+  | { is: "poly"; name: PolyName; paint: Paint; turn?: number }
+  | ({ is: "parts" } & Parts)
+  /** Squares side by side; `edge` draws the outside line. */
+  | { is: "grids"; sizes: [cols: number, rows: number][]; bite?: number; edge?: boolean }
+  /** Tiles laid on a sheet, right or with a fault. */
+  | { is: "tiles"; cols: number; rows: number; fault?: "gap" | "overlap" }
+  | { is: "chart"; names: string[]; counts: number[]; each: number; look: Look }
+  /** Two columns: a picture and its number. */
+  | { is: "table"; names: string[]; counts: number[] }
+  | { is: "scatter"; things: string[]; seed: number }
+  /** "Mangoes have more votes than eggs", with pictures for the names. */
+  | { is: "claim"; chart: Extract<Art, { is: "chart" }>; a: string; b: string; line: Line };
+
+export type Reply =
+  /** Type into the boxes, written □. `verdict` asks as well whether Koda is right. */
+  | { type: "write"; lines: string[]; want: string[]; slip?: string[]; khmer?: boolean; verdict?: boolean; unit?: string }
+  /** Look at it, guess, and only then read it. */
+  | { type: "guess"; options: number[]; kg: number; max: number }
+  /** A sum in columns, with a little box over each column that changes. */
+  | { type: "column"; a: number; b: number; op: "+" | "−" }
+  /** Put word tiles in a row; some are not needed. */
+  | { type: "tiles"; n: number; tiles: string[]; want: string[] }
+  /** Tap one. The first option is right; `keep` leaves them in this order when the place matters. */
+  | { type: "choose"; options: Art[]; right: number; keep?: boolean; wide?: boolean }
+  /** Tap the cards into order. `cards` are in the right order; `shown` is how they lie. */
+  | { type: "order"; cards: Art[]; shown: number[] }
+  | { type: "sort"; bins: Line[]; cards: { art: Art; bin: number }[] }
+  | { type: "pay"; want: number; from: number[]; ways: 1 | 2 }
+  /** Blocks on a mat. `goal` is where they should end up. */
+  | { type: "blocks"; goal: "build" | "trade" | "other" | "take"; start: Places; n: number; take?: Places; total?: number }
+  /** Put the flag on a tick, or draw to it. */
+  | { type: "mark"; from: number; to: number; by: number; named: number[]; want: number; look: "line" | "ruler" | "seats" }
+  /** Jump along a line, then write a number. */
+  | { type: "hop"; start: number; from: number; to: number; hop: number; hops: number; line: string; want: number }
+  | { type: "clock"; begin: number; want: number; steps: number[] }
+  /** Things to deal out: onto `plates` plates, or into as many groups of `each` as it takes. */
+  | { type: "share"; name: string; things: number; each: number; plates?: number; total?: number }
+  /** Rows and columns: make `rows` by `cols`, turn it, or make another with the same number of squares. */
+  | { type: "array"; name?: string; goal: "make" | "turn" | "same"; begin: [number, number]; want: [number, number]; total?: number }
+  | { type: "chart"; names: string[]; want: number[]; each: number; look: Look }
+  /** Cut a strip so its parts are equal. */
+  | { type: "cut"; width: number; parts: number; look: Paint }
+  /** Colour squares, the same number of each colour. */
+  | { type: "paint"; cols: number; rows: number; colours: number; each: number }
+  /** Join dots into a shape with four sides. `begin` is the first side, already drawn. */
+  | { type: "dots"; begin: number[] }
+  /** Tap every edge you would walk round. */
+  | { type: "edges"; cols: number; rows: number; bite: number }
+  | { type: "turn"; puzzle: number; begin: number }
+  /** Pair things up, then say odd or even. */
+  | { type: "pairs"; name: string; n: number }
+  /** Counters on two ten frames: move some over to fill the ten, or take some away. */
+  | { type: "frames"; a: number; b: number; op: "+" | "−" }
+  /** Pour cups into a bottle until it is full. */
+  | { type: "fill"; cups: number; litres: number };
+
+export interface Draft {
+  /** When it is not the lesson's own `ask`. */
+  ask?: Line;
+  art?: Art;
+  reply: Reply;
+}
+export interface Question extends RoundQuestion, Draft {
+  mode: string;
+  ask: Line;
+  /** Koda did it, with a mistake to put right. */
+  slip?: boolean;
+  /** Koda's own example. */
+  demo?: boolean;
+}
+
+export interface Tools {
+  /** 1 to 5: a first success, one small change, Koda's mistake, one more, and somewhere new. */
+  step: number;
+  /** How big the numbers are: 0 to 2. */
+  size: 0 | 1 | 2;
+  /** The last one: a new setting. */
+  last: boolean;
+  /** A whole number between the two. */
+  pick(lo: number, hi: number): number;
+  one<T>(items: readonly T[]): T;
+  /** Some of them, in a random order. */
+  some<T>(items: readonly T[], count: number): T[];
+  /** The one for this size. */
+  by<T>(...sizes: [T, T, T]): T;
+}
+export type Maker = (tools: Tools) => Draft;
+export type Unit = Record<string, Maker>;
+
+export function toolsFor(step: number, size: 0 | 1 | 2, mix: Pick<Mixer, "random" | "shuffle">): Tools {
+  const pick = (lo: number, hi: number) => lo + Math.floor(mix.random() * (hi - lo + 1));
+  return { step, size, last: step === 5, pick, one: (items) => items[pick(0, items.length - 1)], some: (items, count) => mix.shuffle(items).slice(0, count), by: (...sizes) => sizes[size] };
+}
+
+/* ---- the few shapes most drafts take */
+
+export const text = (value: string | number, off?: boolean): Art => ({ is: "text", text: String(value), ...(off ? { off } : {}) });
+export const words = (key: string, vars?: Line["vars"]): Art => ({ is: "words", line: { key, ...(vars ? { vars } : {}) } });
+export const picture = (name: string): Art => ({ is: "picture", name });
+/** One line with one or more boxes; the numbers that go in them, in turn. */
+export const write = (line: string | string[], want: number | number[], more: Partial<Extract<Reply, { type: "write" }>> = {}): Reply => ({ type: "write", lines: [line].flat(), want: [want].flat().map(String), ...more });
+/** The right one first, then the others. */
+export const choose = (right: Art, ...others: Art[]): Reply => ({ type: "choose", options: [right, ...others], right: 0 });
+/** One above another, for pictures or sentences that need the width. */
+export const wide = (reply: Reply): Reply => ({ ...reply, wide: true }) as Reply;
+/** One of a row whose order means something. */
+export const inPlace = (options: Art[], right: number): Reply => ({ type: "choose", options, right, keep: true });
+export const order = (cards: Art[]): Reply => ({ type: "order", cards, shown: [] });
+export const placesOf = (n: number): Places => [Math.floor(n / 100), Math.floor(n / 10) % 10, n % 10];
+export const worth = ([h, t, o]: readonly number[]) => h * 100 + t * 10 + o;
+/** 9:05 for 545 minutes, on a twelve-hour clock. */
+export const timeText = (minutes: number): string => `${Math.floor(minutes / 60) % 12 || 12}:${String(minutes % 60).padStart(2, "0")}`;
+export const grouped = (n: number) => n.toLocaleString("en-US");
+
+/** A short stable name for the learning log. */
+export function nameOf(art: Art): string {
+  if (art.is === "text") return art.text;
+  if (art.is === "words") return [art.line.key, ...Object.values(art.line.vars ?? {})].join(" ");
+  if (art.is === "picture" || art.is === "poly") return art.name;
+  if (art.is === "numeral") return String(art.n);
+  if (art.is === "clock") return timeText(art.minutes);
+  const { is, ...rest } = art;
+  return `${is} ${JSON.stringify(rest).replace(/["{}[\]]/g, "")}`;
+}
+
+export function expectedOf(reply: Reply): string {
+  switch (reply.type) {
+    case "write": return [...reply.want, ...(reply.verdict === undefined ? [] : [reply.verdict ? "right" : "not right"])].join(", ");
+    case "guess": return String(reply.kg);
+    case "column": return String(reply.op === "+" ? reply.a + reply.b : reply.a - reply.b);
+    case "tiles": return reply.want.join(" ");
+    case "choose": return nameOf(reply.options[reply.right]);
+    case "order": return reply.cards.map(nameOf).join(", ");
+    case "sort": return reply.cards.map((c) => `${nameOf(c.art)}:${c.bin}`).join(", ");
+    case "pay": return `${reply.want}${reply.ways === 2 ? ", two ways" : ""}`;
+    case "blocks": return String(reply.goal === "take" ? reply.n - worth(reply.take!) : reply.n);
+    case "mark": case "hop": return String(reply.want);
+    case "clock": return timeText(reply.want);
+    case "share": return `${reply.things / reply.each} groups of ${reply.each}`;
+    case "array": return reply.goal === "same" ? `${reply.want[0] * reply.want[1]} squares` : reply.want.join(" by ");
+    case "chart": return reply.want.join(", ");
+    case "cut": return `${reply.parts} equal parts`;
+    case "paint": return `${reply.each} of each`;
+    case "dots": return "four sides";
+    case "edges": return "all round";
+    case "turn": return "it fits";
+    case "pairs": return reply.n % 2 ? "odd" : "even";
+    case "frames": return String(reply.op === "+" ? reply.a + reply.b : reply.a - reply.b);
+    case "fill": return String(reply.cups);
+  }
+}
+
+/** What makes two questions the same one to a child, whatever order the cards lie in. */
+export const signature = ({ ask, art, reply }: Draft): string => {
+  const { shown: _, slip: __, tiles: ___, options, cards, ...rest } = reply as Record<string, unknown>;
+  const list = (options ?? cards) as unknown[] | undefined;
+  return JSON.stringify([ask, art, rest.right === undefined ? rest : { ...rest, right: 0 }, reply.type === "sort" ? 0 : expectedOf(reply), list && list.map((o) => JSON.stringify(o)).sort()]);
+};
+
+/** A draft made ready: mixed up, named and numbered. */
+export function finish(mode: string, draft: Draft, mix: Pick<Mixer, "random" | "shuffle">, more: Partial<Question> = {}): Question {
+  let { reply } = draft;
+  if (reply.type === "choose" && !reply.keep) {
+    const right = reply.options[reply.right], options = mix.shuffle(reply.options);
+    reply = { ...reply, options, right: options.indexOf(right) };
+  }
+  if (reply.type === "order") {
+    let shown = mix.shuffle(reply.cards.map((_, i) => i));
+    // Never lying in the right order already.
+    if (shown.every((v, i) => v === i)) shown = [...shown.slice(1), shown[0]];
+    reply = { ...reply, shown };
+  }
+  if (reply.type === "sort") reply = { ...reply, cards: mix.shuffle(reply.cards) };
+  if (reply.type === "tiles") reply = { ...reply, tiles: mix.shuffle(reply.tiles) };
+  return { id: nextId(mode), taskKind: `g2_${mode}`, expected: expectedOf(reply), ...draft, ask: draft.ask ?? { key: `ask.${mode}` }, mode, reply, ...more };
+}
+
+export interface Setup {
+  mode?: string; modes?: string[]; practice?: boolean; questionsPerRound?: number;
+  /** The unit's challenge, asked last in practice. */
+  challenge?: string;
+  /** The fourth question repeats what the first three have shown, so a clean start may leave it out. */
+  repeats?: boolean;
+  /** A group race: everybody gets the same questions. */
+  seed?: string;
+  path?: "core" | "extra";
+}
+/** A lesson's settings: authored under `question`, or flat from the activity's defaults. */
+export interface Params extends Setup { question?: Setup }
+export const setupOf = (params: Params): Setup => ({ ...params, ...params.question });

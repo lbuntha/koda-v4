@@ -16,7 +16,7 @@ import { voiceLines } from "./internal/spoken";
 import { aloud } from "./internal/aloud";
 import { ENDS_WITH, FIXES, MAKERS } from "./internal/units";
 import { ReplyBoard } from "./replies";
-import { PIECES } from "./boards/art/shapes";
+import { PIECES } from "../kit/early/drawn/shapes";
 import en from "./locales/en.json";
 
 const MODES = Object.keys(MAKERS);

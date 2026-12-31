@@ -2,8 +2,8 @@ import React from "react";
 import { Picture } from "../../../kit/early/Picture";
 import type { Art } from "../../internal/question";
 import { tx } from "../../internal/i18n";
-import { FILL } from "./shapes";
-import { Block, INK, Note, Pencil, Ribbon, Scale, Twine } from "./objects";
+import { FILL } from "../../../kit/early/drawn/shapes";
+import { Block, Clock, INK, Note, Pencil, Ribbon, Scale, Twine } from "../../../kit/early/drawn/objects";
 
 export { Note };
 
@@ -132,21 +132,8 @@ export const JarsArt: React.FC<{ cups: [number, number] }> = ({ cups }) => (
   </div>
 );
 
-/** A clock whose hour hand moves on with the minutes. */
-export const ClockArt: React.FC<{ minutes: number; className?: string }> = ({ minutes, className = "size-full" }) => {
-  const hand = (turn: number, length: number, width: number, colour: string, name: string) => <path d={`M50 54V${50 - length}`} stroke={colour} strokeWidth={width} strokeLinecap="round" transform={`rotate(${turn} 50 50)`} data-hand={name} data-turn={turn} />;
-  return (
-    <svg viewBox="0 0 100 100" className={className} role="img" aria-label={tx("clock")}>
-      <circle cx={50} cy={50} r={46} fill="#ffffff" stroke={FILL.purple} strokeWidth={5} />
-      {span(12).map((i) => {
-        const n = i + 1, a = (n * Math.PI) / 6;
-        return <text key={n} x={50 + 35 * Math.sin(a)} y={50 - 35 * Math.cos(a) + 3.8} textAnchor="middle" fontSize={11} fontWeight={800} fill={INK}>{n}</text>;
-      })}
-      {hand((minutes / 2) % 360, 18, 5.5, FILL.red, "hour")}{hand((minutes % 60) * 6, 28, 3.4, INK, "minute")}
-      <circle cx={50} cy={50} r={3.6} fill={INK} />
-    </svg>
-  );
-};
+/** The kit's clock, named in the child's language. */
+export const ClockArt: React.FC<{ minutes: number; className?: string }> = (props) => <Clock {...props} label={tx("clock")} />;
 
 /** A month of thirty days. */
 export const CalendarArt: React.FC<{ art: Of<"calendar"> }> = ({ art: { first, mark } }) => (

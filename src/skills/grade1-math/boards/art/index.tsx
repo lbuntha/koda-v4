@@ -7,7 +7,7 @@ import { model } from "../../internal/tens";
 import { tx } from "../../internal/i18n";
 import { Model } from "../models";
 import { BalanceArt, BarsArt, CalendarArt, ChartArt, ClockArt, JarsArt, LetterArt, LineArt, Note, RulerArt, ShopArt, StringArt, TallyArt, UnitsArt } from "./measures";
-import { FILL, PartsArt, Shape } from "./shapes";
+import { FILL, PartsArt, Shape } from "../../../kit/early/drawn/shapes";
 
 const span = (n: number) => Array.from({ length: n }, (_, i) => i);
 export const said = (line: Line): string => tx(line.key, line.vars);

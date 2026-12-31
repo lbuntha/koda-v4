@@ -40,7 +40,7 @@ const CATEGORY_PICTURES: Record<string, readonly string[]> = {
   "prek-art": ["heart", "pencil-big", "home-float", "kite", "fox"],
   "kindergarten-math": ["number-5", "carrot-big", "mango", "number-11", "frog", "duck", "cake", "triangle-blue", "star", "clock"],
   "grade1-math": ["number-20", "seedling", "seesaw", "stack-3", "egg-cracked", "dice", "balloon", "box", "book", "stack-5", "pencil-big", "clock", "note-1000", "cube-green", "pizza", "web", "tray", "flag"],
-  "grade2-math": ["basket"],
+  "grade2-math": ["ladder-big", "box", "magnet", "egg", "apple-bitten", "note-1000", "seesaw", "basket", "frog", "book", "balloon", "car", "kite", "home-stilts", "home-float", "plate", "pizza", "pencil-big", "bucket", "clock", "cube-green", "flag", "home-tent"],
   "grade2-english": ["ear", "kite", "moon", "drum", "sun", "read", "fox", "boat", "book", "owl", "key", "pencil-big", "clock", "pen", "letter", "kite", "lamp", "heart"],
   "kindergarten-english": ["letter-big-a", "drum", "letter-small-m", "cube-blue", "cat", "ship", "read", "dog", "pen", "book-front"],
   "kindergarten-science": ["sponge", "ice", "magnet", "lamp-on", "seedling", "nest", "mountain", "umbrella"],

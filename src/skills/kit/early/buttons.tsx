@@ -39,9 +39,9 @@ export const CheckButton: React.FC<Pick<PressProps, "onClick" | "disabled" | "sh
 
 const DIGITS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
 
-/** Ten digits and a rubber, in two rows, with room for one more button. */
-export const Keypad: React.FC<{ live: boolean; rubOut: string; onDigit(digit: string): void; onRubOut(): void; children?: React.ReactNode }> = ({ live, rubOut, onDigit, onRubOut, children }) => {
-  const key = (digit: string) => <Press key={digit} name={`key-${digit}`} onClick={() => onDigit(digit)} disabled={!live} className={`text-2xl font-bold tabular-nums ${QUIET}`}>{digit}</Press>;
+/** Ten digits and a rubber, in two rows, with room for one more button. `face` writes the digits another way, such as in Khmer. */
+export const Keypad: React.FC<{ live: boolean; rubOut: string; onDigit(digit: string): void; onRubOut(): void; face?(digit: string): string; children?: React.ReactNode }> = ({ live, rubOut, onDigit, onRubOut, face = (d) => d, children }) => {
+  const key = (digit: string) => <Press key={digit} name={`key-${digit}`} onClick={() => onDigit(digit)} disabled={!live} className={`text-2xl font-bold tabular-nums ${QUIET}`}>{face(digit)}</Press>;
   return (
     <div className="grid grid-cols-6 gap-2">
       {DIGITS.slice(0, 5).map(key)}

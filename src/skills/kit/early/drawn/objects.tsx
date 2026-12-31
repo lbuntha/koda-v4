@@ -116,3 +116,20 @@ export const Note: React.FC<{ value: number }> = ({ value }) => (
     <span className="relative flex items-center">{value.toLocaleString("en-US")}<span className="ml-1 text-2xl leading-none">៛</span></span>
   </span>
 );
+
+/** A clock whose hour hand moves on with the minutes. `hourAt` puts that hand somewhere else; `ticks` draws the minutes. */
+export const Clock: React.FC<{ minutes: number; label: string; hourAt?: number; ticks?: boolean; className?: string }> = ({ minutes, label, hourAt = minutes, ticks, className = "size-full" }) => {
+  const hand = (turn: number, length: number, width: number, colour: string, name: string) => <path d={`M50 54V${50 - length}`} stroke={colour} strokeWidth={width} strokeLinecap="round" transform={`rotate(${turn} 50 50)`} data-hand={name} data-turn={turn} />;
+  return (
+    <svg viewBox="0 0 100 100" className={className} role="img" aria-label={label}>
+      <circle cx={50} cy={50} r={46} fill="#ffffff" stroke={FILL.purple} strokeWidth={5} />
+      {ticks && Array.from({ length: 60 }, (_, i) => <path key={i} d={`M50 ${i % 5 ? 7.6 : 7}V${i % 5 ? 8.6 : 10}`} stroke={INK} strokeWidth={i % 5 ? 0.7 : 1.3} transform={`rotate(${i * 6} 50 50)`} />)}
+      {Array.from({ length: 12 }, (_, i) => {
+        const n = i + 1, a = (n * Math.PI) / 6;
+        return <text key={n} x={50 + 35 * Math.sin(a)} y={50 - 35 * Math.cos(a) + 3.8} textAnchor="middle" fontSize={11} fontWeight={800} fill={INK}>{n}</text>;
+      })}
+      {hand((hourAt / 2) % 360, 18, 5.5, FILL.red, "hour")}{hand((minutes % 60) * 6, 28, 3.4, INK, "minute")}
+      <circle cx={50} cy={50} r={3.6} fill={INK} />
+    </svg>
+  );
+};

@@ -5926,6 +5926,181 @@
       ]
     },
     {
+      "id": "u498",
+      "unitNumber": 498,
+      "title": "Unit 498: Grade 2 — Across a Hundred",
+      "description": "Count on and back past 100, 200 and more, and find a place on a line.",
+      "icon": "counting-hops",
+      "lessons": [
+        "grade2-math/m01-01",
+        "grade2-math/m01-02",
+        "grade2-math/m01-03",
+        "grade2-math/m01-04",
+        "grade2-math/m01-05",
+        "grade2-math/m01-06"
+      ]
+    },
+    {
+      "id": "u499",
+      "unitNumber": 499,
+      "title": "Unit 499: Practice — Across a Hundred",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-math/m01-practice"
+      ]
+    },
+    {
+      "id": "u500",
+      "unitNumber": 500,
+      "title": "Unit 500: Grade 2 — Hundreds, Tens and Ones",
+      "description": "Build, read, write and split numbers up to 1,000.",
+      "icon": "counting-ten-rod",
+      "lessons": [
+        "grade2-math/m02-01",
+        "grade2-math/m02-02",
+        "grade2-math/m02-03",
+        "grade2-math/m02-04",
+        "grade2-math/m02-05",
+        "grade2-math/m02-06"
+      ]
+    },
+    {
+      "id": "u501",
+      "unitNumber": 501,
+      "title": "Unit 501: Practice — Hundreds, Tens and Ones",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-math/m02-practice"
+      ]
+    },
+    {
+      "id": "u502",
+      "unitNumber": 502,
+      "title": "Unit 502: Grade 2 — Order and Patterns",
+      "description": "Compare and order numbers, count in steps, and tell odd from even.",
+      "icon": "counting-compare",
+      "lessons": [
+        "grade2-math/m03-01",
+        "grade2-math/m03-02",
+        "grade2-math/m03-03",
+        "grade2-math/m03-04",
+        "grade2-math/m03-05",
+        "grade2-math/m03-06"
+      ]
+    },
+    {
+      "id": "u503",
+      "unitNumber": 503,
+      "title": "Unit 503: Practice — Order and Patterns",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-math/m03-practice"
+      ]
+    },
+    {
+      "id": "u504",
+      "unitNumber": 504,
+      "title": "Unit 504: Grade 2 — Sums to 20",
+      "description": "Make ten, use doubles, and add three numbers.",
+      "icon": "number-merge-bonds",
+      "lessons": [
+        "grade2-math/m04-01",
+        "grade2-math/m04-02",
+        "grade2-math/m04-03",
+        "grade2-math/m04-04",
+        "grade2-math/m04-05",
+        "grade2-math/m04-06"
+      ]
+    },
+    {
+      "id": "u505",
+      "unitNumber": 505,
+      "title": "Unit 505: Practice — Sums to 20",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-math/m04-practice"
+      ]
+    },
+    {
+      "id": "u506",
+      "unitNumber": 506,
+      "title": "Unit 506: Grade 2 — Differences to 20",
+      "description": "Take away through ten, find the gap, and use fact families.",
+      "icon": "number-merge-difference",
+      "lessons": [
+        "grade2-math/m05-01",
+        "grade2-math/m05-02",
+        "grade2-math/m05-03",
+        "grade2-math/m05-04",
+        "grade2-math/m05-05",
+        "grade2-math/m05-06"
+      ]
+    },
+    {
+      "id": "u507",
+      "unitNumber": 507,
+      "title": "Unit 507: Practice — Differences to 20",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-math/m05-practice"
+      ]
+    },
+    {
+      "id": "u508",
+      "unitNumber": 508,
+      "title": "Unit 508: Grade 2 — Riel at the Market",
+      "description": "Read prices, pay with notes and find your change.",
+      "icon": "market-day-wallet",
+      "lessons": [
+        "grade2-math/m16-01",
+        "grade2-math/m16-02",
+        "grade2-math/m16-03",
+        "grade2-math/m16-04",
+        "grade2-math/m16-05",
+        "grade2-math/m16-06"
+      ]
+    },
+    {
+      "id": "u509",
+      "unitNumber": 509,
+      "title": "Unit 509: Practice — Riel at the Market",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-math/m16-practice"
+      ]
+    },
+    {
+      "id": "u510",
+      "unitNumber": 510,
+      "title": "Unit 510: Grade 2 — Both Sides Equal",
+      "description": "Balance two sides, find a missing number and work backwards.",
+      "icon": "number-merge-bundle",
+      "lessons": [
+        "grade2-math/m06-01",
+        "grade2-math/m06-02",
+        "grade2-math/m06-03",
+        "grade2-math/m06-04",
+        "grade2-math/m06-05",
+        "grade2-math/m06-06"
+      ]
+    },
+    {
+      "id": "u511",
+      "unitNumber": 511,
+      "title": "Unit 511: Practice — Both Sides Equal",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-math/m06-practice"
+      ]
+    },
+    {
       "id": "u460",
       "unitNumber": 460,
       "title": "Unit 460: Grade 2 — Two-Digit Addition",
@@ -5948,6 +6123,381 @@
       "icon": "kit-target",
       "lessons": [
         "grade2-math/m07-practice"
+      ]
+    },
+    {
+      "id": "u512",
+      "unitNumber": 512,
+      "title": "Unit 512: Grade 2 — Two-Digit Subtraction",
+      "description": "Open a ten when the ones are short, and check by adding.",
+      "icon": "counting-compare",
+      "lessons": [
+        "grade2-math/m08-01",
+        "grade2-math/m08-02",
+        "grade2-math/m08-03",
+        "grade2-math/m08-04",
+        "grade2-math/m08-05",
+        "grade2-math/m08-06"
+      ]
+    },
+    {
+      "id": "u513",
+      "unitNumber": 513,
+      "title": "Unit 513: Practice — Two-Digit Subtraction",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-math/m08-practice"
+      ]
+    },
+    {
+      "id": "u514",
+      "unitNumber": 514,
+      "title": "Unit 514: Grade 2 — Story Problems",
+      "description": "Read a story, see what changed and answer it.",
+      "icon": "measurement-story",
+      "lessons": [
+        "grade2-math/m09-01",
+        "grade2-math/m09-02",
+        "grade2-math/m09-03",
+        "grade2-math/m09-04",
+        "grade2-math/m09-05",
+        "grade2-math/m09-06"
+      ]
+    },
+    {
+      "id": "u515",
+      "unitNumber": 515,
+      "title": "Unit 515: Practice — Story Problems",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-math/m09-practice"
+      ]
+    },
+    {
+      "id": "u516",
+      "unitNumber": 516,
+      "title": "Unit 516: Grade 2 — Equal Groups",
+      "description": "See equal groups and rows, and write them with ×.",
+      "icon": "number-merge-bundle",
+      "lessons": [
+        "grade2-math/m13-01",
+        "grade2-math/m13-02",
+        "grade2-math/m13-03",
+        "grade2-math/m13-04",
+        "grade2-math/m13-05",
+        "grade2-math/m13-06"
+      ]
+    },
+    {
+      "id": "u517",
+      "unitNumber": 517,
+      "title": "Unit 517: Practice — Equal Groups",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-math/m13-practice"
+      ]
+    },
+    {
+      "id": "u518",
+      "unitNumber": 518,
+      "title": "Unit 518: Grade 2 — Times Tables",
+      "description": "Learn the 2, 3, 4, 5 and 10 times tables, with a reason for each.",
+      "icon": "counting-hops",
+      "lessons": [
+        "grade2-math/m21-01",
+        "grade2-math/m21-02",
+        "grade2-math/m21-03",
+        "grade2-math/m21-04",
+        "grade2-math/m21-05",
+        "grade2-math/m21-06"
+      ]
+    },
+    {
+      "id": "u519",
+      "unitNumber": 519,
+      "title": "Unit 519: Practice — Times Tables",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-math/m21-practice"
+      ]
+    },
+    {
+      "id": "u520",
+      "unitNumber": 520,
+      "title": "Unit 520: Grade 2 — Does It Make Sense?",
+      "description": "Round, estimate and check an answer.",
+      "icon": "counting-missing",
+      "lessons": [
+        "grade2-math/m12-01",
+        "grade2-math/m12-02",
+        "grade2-math/m12-03",
+        "grade2-math/m12-04",
+        "grade2-math/m12-05",
+        "grade2-math/m12-06"
+      ]
+    },
+    {
+      "id": "u521",
+      "unitNumber": 521,
+      "title": "Unit 521: Practice — Does It Make Sense?",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-math/m12-practice"
+      ]
+    },
+    {
+      "id": "u522",
+      "unitNumber": 522,
+      "title": "Unit 522: Grade 2 — Three-Digit Addition",
+      "description": "Add hundreds, tens and ones, and trade when a column is full.",
+      "icon": "counting-ten-rod",
+      "lessons": [
+        "grade2-math/m10-01",
+        "grade2-math/m10-02",
+        "grade2-math/m10-03",
+        "grade2-math/m10-04",
+        "grade2-math/m10-05",
+        "grade2-math/m10-06"
+      ]
+    },
+    {
+      "id": "u523",
+      "unitNumber": 523,
+      "title": "Unit 523: Practice — Three-Digit Addition",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-math/m10-practice"
+      ]
+    },
+    {
+      "id": "u524",
+      "unitNumber": 524,
+      "title": "Unit 524: Grade 2 — Three-Digit Subtraction",
+      "description": "Open a hundred or a ten when a column is short.",
+      "icon": "counting-compare",
+      "lessons": [
+        "grade2-math/m11-01",
+        "grade2-math/m11-02",
+        "grade2-math/m11-03",
+        "grade2-math/m11-04",
+        "grade2-math/m11-05",
+        "grade2-math/m11-06"
+      ]
+    },
+    {
+      "id": "u525",
+      "unitNumber": 525,
+      "title": "Unit 525: Practice — Three-Digit Subtraction",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-math/m11-practice"
+      ]
+    },
+    {
+      "id": "u526",
+      "unitNumber": 526,
+      "title": "Unit 526: Grade 2 — Sharing and Division",
+      "description": "Share equally, make groups and write it with ÷.",
+      "icon": "prek-math-put-together",
+      "lessons": [
+        "grade2-math/m22-01",
+        "grade2-math/m22-02",
+        "grade2-math/m22-03",
+        "grade2-math/m22-04",
+        "grade2-math/m22-05",
+        "grade2-math/m22-06"
+      ]
+    },
+    {
+      "id": "u527",
+      "unitNumber": 527,
+      "title": "Unit 527: Practice — Sharing and Division",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-math/m22-practice"
+      ]
+    },
+    {
+      "id": "u528",
+      "unitNumber": 528,
+      "title": "Unit 528: Grade 2 — Equal Parts",
+      "description": "Cut a whole into halves, thirds and fourths, and write ½, ¼ and ¾.",
+      "icon": "number-merge-fraction",
+      "lessons": [
+        "grade2-math/m18-01",
+        "grade2-math/m18-02",
+        "grade2-math/m18-03",
+        "grade2-math/m18-04",
+        "grade2-math/m18-05",
+        "grade2-math/m18-06"
+      ]
+    },
+    {
+      "id": "u529",
+      "unitNumber": 529,
+      "title": "Unit 529: Practice — Equal Parts",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-math/m18-practice"
+      ]
+    },
+    {
+      "id": "u530",
+      "unitNumber": 530,
+      "title": "Unit 530: Grade 2 — How Long Is It?",
+      "description": "Measure in centimetres and metres, and compare lengths.",
+      "icon": "measurement-ruler",
+      "lessons": [
+        "grade2-math/m14-01",
+        "grade2-math/m14-02",
+        "grade2-math/m14-03",
+        "grade2-math/m14-04",
+        "grade2-math/m14-05",
+        "grade2-math/m14-06"
+      ]
+    },
+    {
+      "id": "u531",
+      "unitNumber": 531,
+      "title": "Unit 531: Practice — How Long Is It?",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-math/m14-practice"
+      ]
+    },
+    {
+      "id": "u532",
+      "unitNumber": 532,
+      "title": "Unit 532: Grade 2 — Kilograms and Litres",
+      "description": "Weigh things, fill bottles and read the scale.",
+      "icon": "prek-math-put-together",
+      "lessons": [
+        "grade2-math/m23-01",
+        "grade2-math/m23-02",
+        "grade2-math/m23-03",
+        "grade2-math/m23-04",
+        "grade2-math/m23-05",
+        "grade2-math/m23-06"
+      ]
+    },
+    {
+      "id": "u533",
+      "unitNumber": 533,
+      "title": "Unit 533: Practice — Kilograms and Litres",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-math/m23-practice"
+      ]
+    },
+    {
+      "id": "u534",
+      "unitNumber": 534,
+      "title": "Unit 534: Grade 2 — Time and Calendars",
+      "description": "Order the months, use a calendar and count hours.",
+      "icon": "prek-math-my-day",
+      "lessons": [
+        "grade2-math/m15-01",
+        "grade2-math/m15-02",
+        "grade2-math/m15-03",
+        "grade2-math/m15-04",
+        "grade2-math/m15-05",
+        "grade2-math/m15-06"
+      ]
+    },
+    {
+      "id": "u535",
+      "unitNumber": 535,
+      "title": "Unit 535: Practice — Time and Calendars",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-math/m15-practice"
+      ]
+    },
+    {
+      "id": "u536",
+      "unitNumber": 536,
+      "title": "Unit 536: Grade 2 — Shapes and Solids",
+      "description": "Count sides, find square corners and fit shapes together.",
+      "icon": "prek-math-solid-shapes",
+      "lessons": [
+        "grade2-math/m17-01",
+        "grade2-math/m17-02",
+        "grade2-math/m17-03",
+        "grade2-math/m17-04",
+        "grade2-math/m17-05",
+        "grade2-math/m17-06"
+      ]
+    },
+    {
+      "id": "u537",
+      "unitNumber": 537,
+      "title": "Unit 537: Practice — Shapes and Solids",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-math/m17-practice"
+      ]
+    },
+    {
+      "id": "u538",
+      "unitNumber": 538,
+      "title": "Unit 538: Grade 2 — Data and Graphs",
+      "description": "Tally, build graphs, read the key and check a claim.",
+      "icon": "counting-count-row",
+      "lessons": [
+        "grade2-math/m20-01",
+        "grade2-math/m20-02",
+        "grade2-math/m20-03",
+        "grade2-math/m20-04",
+        "grade2-math/m20-05",
+        "grade2-math/m20-06"
+      ]
+    },
+    {
+      "id": "u539",
+      "unitNumber": 539,
+      "title": "Unit 539: Practice — Data and Graphs",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-math/m20-practice"
+      ]
+    },
+    {
+      "id": "u540",
+      "unitNumber": 540,
+      "title": "Unit 540: Grade 2 — Area and Edges",
+      "description": "Cover a shape with squares and walk round its edge.",
+      "icon": "measurement-ruler",
+      "lessons": [
+        "grade2-math/m19-01",
+        "grade2-math/m19-02",
+        "grade2-math/m19-03",
+        "grade2-math/m19-04",
+        "grade2-math/m19-05",
+        "grade2-math/m19-06"
+      ]
+    },
+    {
+      "id": "u541",
+      "unitNumber": 541,
+      "title": "Unit 541: Practice — Area and Edges",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-math/m19-practice"
       ]
     },
     {

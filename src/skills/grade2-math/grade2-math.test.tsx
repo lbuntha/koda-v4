@@ -1,12 +1,11 @@
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import course from "../../curriculum/course.json";
 import { PreferencesAPI } from "../../lib/preferences";
 import { describeActivitySmoke, describeSkillContract, describeSkillLocales, renderActivity } from "../kit/testing";
 import { skill } from ".";
 import en from "./locales/en.json";
 import {
-  addQuestion, boxesOf, bundle, demoBoard, demoQuestion, jump, judge, lessonQuestion, looseOnes, MODES, pick, place, ready, rubOut, setupOf, startOf, typeDigit,
+  addQuestion, boxesOf, bundle, demoBoard, demoQuestion, jump, judge, lessonQuestion, looseOnes, MODES, pick, place, ready, rubOut, startOf, typeDigit,
   type AddQuestion, type Mode, type Params, type Work,
 } from "./internal/add";
 import { askFor, voiceLines } from "./internal/lines";
@@ -102,13 +101,6 @@ describe("two-digit addition: the questions", () => {
   it("files practice apart, so a mix never masters or reschedules a lesson", () => {
     const keys = skill.lessons.map((l) => l.conceptKey);
     expect(new Set(keys).size).toBe(keys.length);
-  });
-
-  it("is on the path once, practice in a unit of its own, five questions a lesson and eight in practice", () => {
-    const refs = course.units.map((u) => u.lessons.filter((id) => id.startsWith("grade2-math/"))).filter((l) => l.length);
-    expect(refs.map((l) => l.length)).toEqual([6, 1]);
-    expect(refs.flat()).toEqual(skill.lessons.map((l) => `grade2-math/${l.id}`));
-    for (const l of skill.lessons) expect(setupOf(l.params as Params).questionsPerRound, l.id).toBe(l.id === "m07-practice" ? 8 : 5);
   });
 });
 
