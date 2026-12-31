@@ -90,7 +90,7 @@ const TAKING: Unit = {
   "m11-04": (tools) => { const [a, b] = zero(tools); return { art: sum(a, b, "−"), reply: takeOnMat(a, b) }; },
   "m11-05": (tools) => { const [a, b] = tools.last ? zero(tools) : taking(tools, true, true); return { reply: { type: "column", a, b, op: "−" } }; },
   "m11-06": (tools) => {
-    const [a, b] = taking(tools, true, false), { step, one } = tools, good = step === 1 ? true : step === 2 ? false : one([true, false]), said = a - b + (good ? 0 : one([-10, 10, a < 900 ? 100 : -1]));
+    const [a, b] = taking(tools, true, false), { step, one } = tools, good = step === 1 ? true : step === 2 ? false : one([true, false]), said = a - b + (good ? 0 : one([-10, a < 990 ? 10 : -10, a < 900 ? 100 : -1]));
     return { art: text(`${a} − ${b} = ${said}`), reply: write(`${said} + ${b} = □`, said + b, { verdict: good }) };
   },
   "m11-challenge": ({ pick }) => { const a = pick(2, 5) * 100 + pick(3, 8) * 10 + pick(1, 4), b = pick(1, 2) * 10 + pick(5, 9); return { art: sum(a, b, "−"), reply: takeOnMat(a, b) }; },

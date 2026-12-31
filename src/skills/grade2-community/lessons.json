@@ -1117,10 +1117,10 @@
           "targetObjective": "Assign duties in a fictional council",
           "stepByStep": [
             "Assign the request to the town team.",
-            "Read the job card. Who can do it?",
+            "Read the job. Who can do it?",
             "Check"
           ],
-          "kidTip": "Read the job card. Who can do it?",
+          "kidTip": "Read the job. Who can do it?",
           "audioPrompt": "Assign the request to the town team."
         }
       },
@@ -1128,7 +1128,7 @@
       "icon": "kit-globe",
       "iconName": "globe",
       "iconTone": "cyan",
-      "pedagogyTip": "Read the job card. Who can do it?",
+      "pedagogyTip": "Read the job. Who can do it?",
       "trajectoryLevel": "g2-c04-04",
       "ageBand": [
         7,

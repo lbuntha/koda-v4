@@ -70,7 +70,7 @@ Follow the [early finish rule](teaching-guide.md#finish-early) and the sheet’s
 | 1 | Distinguish household, school and public tasks | `sort` | core | Who would do this job: a family, a school or everyone? |
 | 2 | Identify the purpose of a rule | `evidence` | core | What could go wrong without this rule? |
 | 3 | Match a service to a need | `evidence` | core | What does this person need? |
-| 4 | Assign duties in a fictional council | `model` | extra | Read the job card. Who can do it? |
+| 4 | Assign duties in a fictional council | `model` | extra | Read the job. Who can do it? |
 | 5 | Allocate limited service tokens | `record` | extra | You have only so many. Who needs one first? |
 | 6 | Check a proposal against a public rule | `evidence` | core | Read the rule. Does the idea fit it? |
 

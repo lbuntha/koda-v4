@@ -28,7 +28,7 @@ Draft for ages 7–8. A dash means no direct Grade 1 match or independent practi
 |c04-01 · Distinguish household, school and public tasks|Who would do this job: a family, a school or everyone?|c04-01|Whose responsibility is this?|
 |c04-02 · Identify the purpose of a rule|What could go wrong without this rule?|c04-01|What is this rule for?|
 |c04-03 · Match a service to a need|What does this person need?|c04-04|Which service can help?|
-|c04-04 · Assign duties in a fictional council|Read the job card. Who can do it?|c04-03|Assign the request to the town team.|
+|c04-04 · Assign duties in a fictional council|Read the job. Who can do it?|c04-03|Assign the request to the town team.|
 |c04-05 · Allocate limited service tokens|You have only so many. Who needs one first?|c07-02|Share tokens to meet both needs exactly.|
 |c04-06 · Check a proposal against a public rule|Read the rule. Does the idea fit it?|c04-02|Which plan stays within both public limits?|
 |c04-practice · Practice — Public decisions|Use the evidence on your own.|—|Choose both teams in request order.|
