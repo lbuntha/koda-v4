@@ -5949,6 +5949,456 @@
       "lessons": [
         "grade2-math/m07-practice"
       ]
+    },
+    {
+      "id": "u462",
+      "unitNumber": 462,
+      "title": "Unit 462: Grade 2 — Sounds into print",
+      "description": "Blend three sounds.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade2-english/e01-01",
+        "grade2-english/e01-02",
+        "grade2-english/e01-03",
+        "grade2-english/e01-04",
+        "grade2-english/e01-05",
+        "grade2-english/e01-06"
+      ]
+    },
+    {
+      "id": "u463",
+      "unitNumber": 463,
+      "title": "Unit 463: Practice — Sounds into print",
+      "description": "Apply the core skills independently.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-english/e01-practice"
+      ]
+    },
+    {
+      "id": "u464",
+      "unitNumber": 464,
+      "title": "Unit 464: Grade 2 — Long vowels and teams",
+      "description": "Read short-vowel words.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade2-english/e02-01",
+        "grade2-english/e02-02",
+        "grade2-english/e02-03",
+        "grade2-english/e02-04",
+        "grade2-english/e02-05",
+        "grade2-english/e02-06"
+      ]
+    },
+    {
+      "id": "u465",
+      "unitNumber": 465,
+      "title": "Unit 465: Practice — Long vowels and teams",
+      "description": "Apply the core skills independently.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-english/e02-practice"
+      ]
+    },
+    {
+      "id": "u466",
+      "unitNumber": 466,
+      "title": "Unit 466: Grade 2 — Tricky vowel patterns",
+      "description": "Read a familiar vowel team.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade2-english/e03-01",
+        "grade2-english/e03-02",
+        "grade2-english/e03-03",
+        "grade2-english/e03-04",
+        "grade2-english/e03-05",
+        "grade2-english/e03-06"
+      ]
+    },
+    {
+      "id": "u467",
+      "unitNumber": 467,
+      "title": "Unit 467: Practice — Tricky vowel patterns",
+      "description": "Apply the core skills independently.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-english/e03-practice"
+      ]
+    },
+    {
+      "id": "u468",
+      "unitNumber": 468,
+      "title": "Unit 468: Grade 2 — Longer words",
+      "description": "Blend a one-syllable word.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade2-english/e04-01",
+        "grade2-english/e04-02",
+        "grade2-english/e04-03",
+        "grade2-english/e04-04",
+        "grade2-english/e04-05",
+        "grade2-english/e04-06"
+      ]
+    },
+    {
+      "id": "u469",
+      "unitNumber": 469,
+      "title": "Unit 469: Practice — Longer words",
+      "description": "Apply the core skills independently.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-english/e04-practice"
+      ]
+    },
+    {
+      "id": "u470",
+      "unitNumber": 470,
+      "title": "Unit 470: Grade 2 — Word parts and spelling",
+      "description": "Read two syllables.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade2-english/e05-01",
+        "grade2-english/e05-02",
+        "grade2-english/e05-03",
+        "grade2-english/e05-04",
+        "grade2-english/e05-05",
+        "grade2-english/e05-06"
+      ]
+    },
+    {
+      "id": "u471",
+      "unitNumber": 471,
+      "title": "Unit 471: Practice — Word parts and spelling",
+      "description": "Apply the core skills independently.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-english/e05-practice"
+      ]
+    },
+    {
+      "id": "u472",
+      "unitNumber": 472,
+      "title": "Unit 472: Grade 2 — Read connected English",
+      "description": "Read a short decodable sentence.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade2-english/e06-01",
+        "grade2-english/e06-02",
+        "grade2-english/e06-03",
+        "grade2-english/e06-04",
+        "grade2-english/e06-05",
+        "grade2-english/e06-06"
+      ]
+    },
+    {
+      "id": "u473",
+      "unitNumber": 473,
+      "title": "Unit 473: Practice — Read connected English",
+      "description": "Apply the core skills independently.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-english/e06-practice"
+      ]
+    },
+    {
+      "id": "u474",
+      "unitNumber": 474,
+      "title": "Unit 474: Grade 2 — Characters and setting",
+      "description": "Locate an explicit detail.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade2-english/e07-01",
+        "grade2-english/e07-02",
+        "grade2-english/e07-03",
+        "grade2-english/e07-04",
+        "grade2-english/e07-05",
+        "grade2-english/e07-06"
+      ]
+    },
+    {
+      "id": "u475",
+      "unitNumber": 475,
+      "title": "Unit 475: Practice — Characters and setting",
+      "description": "Apply the core skills independently.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-english/e07-practice"
+      ]
+    },
+    {
+      "id": "u476",
+      "unitNumber": 476,
+      "title": "Unit 476: Grade 2 — Story structure",
+      "description": "Retell events in order.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade2-english/e08-01",
+        "grade2-english/e08-02",
+        "grade2-english/e08-03",
+        "grade2-english/e08-04",
+        "grade2-english/e08-05",
+        "grade2-english/e08-06"
+      ]
+    },
+    {
+      "id": "u477",
+      "unitNumber": 477,
+      "title": "Unit 477: Practice — Story structure",
+      "description": "Apply the core skills independently.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-english/e08-practice"
+      ]
+    },
+    {
+      "id": "u478",
+      "unitNumber": 478,
+      "title": "Unit 478: Grade 2 — Find the main idea",
+      "description": "Read two related facts.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade2-english/e09-01",
+        "grade2-english/e09-02",
+        "grade2-english/e09-03",
+        "grade2-english/e09-04",
+        "grade2-english/e09-05",
+        "grade2-english/e09-06"
+      ]
+    },
+    {
+      "id": "u479",
+      "unitNumber": 479,
+      "title": "Unit 479: Practice — Find the main idea",
+      "description": "Apply the core skills independently.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-english/e09-practice"
+      ]
+    },
+    {
+      "id": "u480",
+      "unitNumber": 480,
+      "title": "Unit 480: Grade 2 — Read for information",
+      "description": "Use headings.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade2-english/e10-01",
+        "grade2-english/e10-02",
+        "grade2-english/e10-03",
+        "grade2-english/e10-04",
+        "grade2-english/e10-05",
+        "grade2-english/e10-06"
+      ]
+    },
+    {
+      "id": "u481",
+      "unitNumber": 481,
+      "title": "Unit 481: Practice — Read for information",
+      "description": "Apply the core skills independently.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-english/e10-practice"
+      ]
+    },
+    {
+      "id": "u482",
+      "unitNumber": 482,
+      "title": "Unit 482: Grade 2 — Vocabulary in context",
+      "description": "Understand a short sentence.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade2-english/e11-01",
+        "grade2-english/e11-02",
+        "grade2-english/e11-03",
+        "grade2-english/e11-04",
+        "grade2-english/e11-05",
+        "grade2-english/e11-06"
+      ]
+    },
+    {
+      "id": "u483",
+      "unitNumber": 483,
+      "title": "Unit 483: Practice — Vocabulary in context",
+      "description": "Apply the core skills independently.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-english/e11-practice"
+      ]
+    },
+    {
+      "id": "u484",
+      "unitNumber": 484,
+      "title": "Unit 484: Grade 2 — Build a complete sentence",
+      "description": "Know a noun and action.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade2-english/e12-01",
+        "grade2-english/e12-02",
+        "grade2-english/e12-03",
+        "grade2-english/e12-04",
+        "grade2-english/e12-05",
+        "grade2-english/e12-06"
+      ]
+    },
+    {
+      "id": "u485",
+      "unitNumber": 485,
+      "title": "Unit 485: Practice — Build a complete sentence",
+      "description": "Apply the core skills independently.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-english/e12-practice"
+      ]
+    },
+    {
+      "id": "u486",
+      "unitNumber": 486,
+      "title": "Unit 486: Grade 2 — Verbs and time",
+      "description": "Identify a subject.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade2-english/e13-01",
+        "grade2-english/e13-02",
+        "grade2-english/e13-03",
+        "grade2-english/e13-04",
+        "grade2-english/e13-05",
+        "grade2-english/e13-06"
+      ]
+    },
+    {
+      "id": "u487",
+      "unitNumber": 487,
+      "title": "Unit 487: Practice — Verbs and time",
+      "description": "Apply the core skills independently.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-english/e13-practice"
+      ]
+    },
+    {
+      "id": "u488",
+      "unitNumber": 488,
+      "title": "Unit 488: Grade 2 — Precise sentences",
+      "description": "Build a complete sentence.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade2-english/e14-01",
+        "grade2-english/e14-02",
+        "grade2-english/e14-03",
+        "grade2-english/e14-04",
+        "grade2-english/e14-05",
+        "grade2-english/e14-06"
+      ]
+    },
+    {
+      "id": "u489",
+      "unitNumber": 489,
+      "title": "Unit 489: Practice — Precise sentences",
+      "description": "Apply the core skills independently.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-english/e14-practice"
+      ]
+    },
+    {
+      "id": "u490",
+      "unitNumber": 490,
+      "title": "Unit 490: Grade 2 — Editing and reference",
+      "description": "Read a short paragraph.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade2-english/e15-01",
+        "grade2-english/e15-02",
+        "grade2-english/e15-03",
+        "grade2-english/e15-04",
+        "grade2-english/e15-05",
+        "grade2-english/e15-06"
+      ]
+    },
+    {
+      "id": "u491",
+      "unitNumber": 491,
+      "title": "Unit 491: Practice — Editing and reference",
+      "description": "Apply the core skills independently.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-english/e15-practice"
+      ]
+    },
+    {
+      "id": "u492",
+      "unitNumber": 492,
+      "title": "Unit 492: Grade 2 — Write a small story",
+      "description": "Sequence three events.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade2-english/e16-01",
+        "grade2-english/e16-02",
+        "grade2-english/e16-03",
+        "grade2-english/e16-04",
+        "grade2-english/e16-05",
+        "grade2-english/e16-06"
+      ]
+    },
+    {
+      "id": "u493",
+      "unitNumber": 493,
+      "title": "Unit 493: Practice — Write a small story",
+      "description": "Apply the core skills independently.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-english/e16-practice"
+      ]
+    },
+    {
+      "id": "u494",
+      "unitNumber": 494,
+      "title": "Unit 494: Grade 2 — Explain a topic",
+      "description": "Find a main idea.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade2-english/e17-01",
+        "grade2-english/e17-02",
+        "grade2-english/e17-03",
+        "grade2-english/e17-04",
+        "grade2-english/e17-05",
+        "grade2-english/e17-06"
+      ]
+    },
+    {
+      "id": "u495",
+      "unitNumber": 495,
+      "title": "Unit 495: Practice — Explain a topic",
+      "description": "Apply the core skills independently.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-english/e17-practice"
+      ]
+    },
+    {
+      "id": "u496",
+      "unitNumber": 496,
+      "title": "Unit 496: Grade 2 — Opinion with reasons",
+      "description": "Give a relevant reason.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade2-english/e18-01",
+        "grade2-english/e18-02",
+        "grade2-english/e18-03",
+        "grade2-english/e18-04",
+        "grade2-english/e18-05",
+        "grade2-english/e18-06"
+      ]
+    },
+    {
+      "id": "u497",
+      "unitNumber": 497,
+      "title": "Unit 497: Practice — Opinion with reasons",
+      "description": "Apply the core skills independently.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-english/e18-practice"
+      ]
     }
   ]
 }

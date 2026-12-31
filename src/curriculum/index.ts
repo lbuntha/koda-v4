@@ -14,6 +14,11 @@ import { placementFor } from "../lib/learning/placement";
 
 export { isPracticeLesson };
 
+/** Optional enrichment stays selectable and keeps its own progress, without
+ * blocking the core sequence. Older lessons have no path flag. */
+export const isExtraLesson = (lesson: Lesson): boolean =>
+  (lesson.params?.question as { path?: string } | undefined)?.path === "extra";
+
 /**
  * The course — what is taught, in what order.
  *
@@ -231,7 +236,7 @@ export function nextSkillLesson(
 ): ResolvedLesson | undefined {
   const path = skillPathLessons(lesson, viewer);
   const at = path.findIndex((candidate) => candidate.ref === lesson.ref);
-  return at < 0 ? undefined : path[at + 1];
+  return at < 0 ? undefined : path.slice(at + 1).find((next) => !isExtraLesson(next));
 }
 
 /**
@@ -560,7 +565,7 @@ export function blockedFrom(
 ): ResolvedLesson | undefined {
   if (resumeLesson(lessons, completed, viewer, startingPoint)) return undefined;
 
-  const taught = lessons.filter((lesson) => !isPracticeLesson(lesson));
+  const taught = lessons.filter((lesson) => !isPracticeLesson(lesson) && !isExtraLesson(lesson));
   const wall = taught.find(
     (lesson) =>
       (completed[lesson.levelNumber] ?? 0) === 0 &&
@@ -609,7 +614,7 @@ export function resumeLesson(
   viewer?: Viewer,
   startingPoint?: number | null,
 ): ResolvedLesson | undefined {
-  const taught = lessons.filter((lesson) => !isPracticeLesson(lesson));
+  const taught = lessons.filter((lesson) => !isPracticeLesson(lesson) && !isExtraLesson(lesson));
   const played = (lesson: ResolvedLesson) => (completed[lesson.levelNumber] ?? 0) > 0;
   const open = (lesson: ResolvedLesson) =>
     !played(lesson) &&

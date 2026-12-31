@@ -1,5 +1,5 @@
 import type { Catalog, CatalogLesson, CatalogSkill } from "../lib/learning/recommend";
-import { getCourseLessons, isPracticeLesson } from "../curriculum";
+import { getCourseLessons, isExtraLesson, isPracticeLesson } from "../curriculum";
 import { visibleSkills } from "./registry";
 import type { Viewer } from "./viewer";
 
@@ -30,7 +30,7 @@ export function buildCatalog(viewer: Viewer): Catalog {
      * A run left half-finished is a different matter, and Home offers that
      * directly from `practiceProgress` rather than through the ladder.
      */
-    .filter((l) => !isPracticeLesson(l))
+    .filter((l) => !isPracticeLesson(l) && !isExtraLesson(l))
     .map((l) => ({
       ref: `${l.skillId}/${l.id}`,
       skillId: l.skillId,

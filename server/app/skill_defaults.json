@@ -44094,6 +44094,6209 @@
     ]
   },
   {
+    "id": "grade2-english",
+    "name": "English Builders",
+    "version": "0.1.0",
+    "description": "Build words, read for evidence and write stories, explanations and opinions. English tasks with English or Khmer directions.",
+    "category": "core",
+    "author": "Koda Learning Lab",
+    "iconName": "BookOpen",
+    "tagline": "Find the clues. Build your own story.",
+    "thumbnail": "/skills/grade2-english/thumbnail.webp",
+    "grade": 2,
+    "status": "draft",
+    "audience": {
+      "ages": [
+        7,
+        8
+      ],
+      "category": "language"
+    },
+    "topics": [
+      "letters",
+      "words",
+      "reading"
+    ],
+    "teaches": [
+      "g2-e01-01",
+      "g2-e01-02",
+      "g2-e01-03",
+      "g2-e01-04",
+      "g2-e01-05",
+      "g2-e01-06",
+      "g2-e01-practice",
+      "g2-e02-01",
+      "g2-e02-02",
+      "g2-e02-03",
+      "g2-e02-04",
+      "g2-e02-05",
+      "g2-e02-06",
+      "g2-e02-practice",
+      "g2-e03-01",
+      "g2-e03-02",
+      "g2-e03-03",
+      "g2-e03-04",
+      "g2-e03-05",
+      "g2-e03-06",
+      "g2-e03-practice",
+      "g2-e04-01",
+      "g2-e04-02",
+      "g2-e04-03",
+      "g2-e04-04",
+      "g2-e04-05",
+      "g2-e04-06",
+      "g2-e04-practice",
+      "g2-e05-01",
+      "g2-e05-02",
+      "g2-e05-03",
+      "g2-e05-04",
+      "g2-e05-05",
+      "g2-e05-06",
+      "g2-e05-practice",
+      "g2-e06-01",
+      "g2-e06-02",
+      "g2-e06-03",
+      "g2-e06-04",
+      "g2-e06-05",
+      "g2-e06-06",
+      "g2-e06-practice",
+      "g2-e07-01",
+      "g2-e07-02",
+      "g2-e07-03",
+      "g2-e07-04",
+      "g2-e07-05",
+      "g2-e07-06",
+      "g2-e07-practice",
+      "g2-e08-01",
+      "g2-e08-02",
+      "g2-e08-03",
+      "g2-e08-04",
+      "g2-e08-05",
+      "g2-e08-06",
+      "g2-e08-practice",
+      "g2-e09-01",
+      "g2-e09-02",
+      "g2-e09-03",
+      "g2-e09-04",
+      "g2-e09-05",
+      "g2-e09-06",
+      "g2-e09-practice",
+      "g2-e10-01",
+      "g2-e10-02",
+      "g2-e10-03",
+      "g2-e10-04",
+      "g2-e10-05",
+      "g2-e10-06",
+      "g2-e10-practice",
+      "g2-e11-01",
+      "g2-e11-02",
+      "g2-e11-03",
+      "g2-e11-04",
+      "g2-e11-05",
+      "g2-e11-06",
+      "g2-e11-practice",
+      "g2-e12-01",
+      "g2-e12-02",
+      "g2-e12-03",
+      "g2-e12-04",
+      "g2-e12-05",
+      "g2-e12-06",
+      "g2-e12-practice",
+      "g2-e13-01",
+      "g2-e13-02",
+      "g2-e13-03",
+      "g2-e13-04",
+      "g2-e13-05",
+      "g2-e13-06",
+      "g2-e13-practice",
+      "g2-e14-01",
+      "g2-e14-02",
+      "g2-e14-03",
+      "g2-e14-04",
+      "g2-e14-05",
+      "g2-e14-06",
+      "g2-e14-practice",
+      "g2-e15-01",
+      "g2-e15-02",
+      "g2-e15-03",
+      "g2-e15-04",
+      "g2-e15-05",
+      "g2-e15-06",
+      "g2-e15-practice",
+      "g2-e16-01",
+      "g2-e16-02",
+      "g2-e16-03",
+      "g2-e16-04",
+      "g2-e16-05",
+      "g2-e16-06",
+      "g2-e16-practice",
+      "g2-e17-01",
+      "g2-e17-02",
+      "g2-e17-03",
+      "g2-e17-04",
+      "g2-e17-05",
+      "g2-e17-06",
+      "g2-e17-practice",
+      "g2-e18-01",
+      "g2-e18-02",
+      "g2-e18-03",
+      "g2-e18-04",
+      "g2-e18-05",
+      "g2-e18-06",
+      "g2-e18-practice"
+    ],
+    "requires": [],
+    "features": [
+      {
+        "id": "audio_speech",
+        "name": "Spoken voice",
+        "description": "Reads each question aloud, speaks along as the child works, and speaks every hint. Turn off for a silent lesson.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "sound_chimes",
+        "name": "Sound chimes",
+        "description": "Short sounds for taps, right answers and a finished round.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "haptic_feedback",
+        "name": "Haptic vibration",
+        "description": "A small vibration with taps and answers, on phones that support it.",
+        "isEnabled": true,
+        "tag": "Haptic"
+      },
+      {
+        "id": "guide_coach",
+        "name": "Smart guide",
+        "description": "Lets the Smart guide speak up on its own when a child stalls or drops the technique. Off, it waits to be asked: the Hint button opens the same guide.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "learn_together",
+        "name": "Learn together",
+        "description": "After a second wrong answer, Koda offers to work the question through with the child, one step at a time. Sooner for a child it has helped before. Never in practice rounds.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "adaptive_questions",
+        "name": "Adjust to the child",
+        "description": "Two right answers in a row bring slightly harder questions, two misses easier ones, always inside the lesson's own range. Never in a race.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is \"Free lessons\" on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
+      },
+      {
+        "id": "koda_first",
+        "name": "Koda goes first",
+        "description": "A hand demonstrates the first move. Tap to start your own turn.",
+        "isEnabled": true,
+        "tag": "Support"
+      }
+    ],
+    "settings": {
+      "speechRate": 0.9,
+      "coachIdleSeconds": 8,
+      "hapticIntensity": "crisp",
+      "freeLessons": 5
+    },
+    "settingsSchema": [
+      {
+        "key": "speechRate",
+        "label": "Speech rate",
+        "help": "How fast Koda speaks questions, counting and hints.",
+        "type": "number",
+        "min": 0.5,
+        "max": 2,
+        "step": 0.05,
+        "unit": "x"
+      },
+      {
+        "key": "coachIdleSeconds",
+        "label": "Idle time before a hint",
+        "help": "Seconds with no taps before the one hint appears. Only used by \"Once, after idle\".",
+        "type": "number",
+        "min": 3,
+        "max": 120,
+        "step": 1,
+        "unit": "s"
+      },
+      {
+        "key": "hapticIntensity",
+        "label": "Haptic intensity",
+        "help": "Strength of the vibration on each tap.",
+        "type": "choice",
+        "options": [
+          {
+            "value": "subtle",
+            "label": "Subtle"
+          },
+          {
+            "value": "crisp",
+            "label": "Crisp"
+          },
+          {
+            "value": "strong",
+            "label": "Strong"
+          }
+        ]
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while \"Charge for later lessons\" is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
+      }
+    ],
+    "lessons": [
+      {
+        "id": "e01-01",
+        "title": "Extra · Match a spoken rhyme",
+        "concept": "Match a spoken rhyme",
+        "conceptKey": "g2-e01-01",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 1,
+          "question": {
+            "mode": "e01-01",
+            "questionsPerRound": 5,
+            "path": "extra",
+            "finishEarly": true
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sounds into print",
+            "shortDesc": "Find the rhyme.",
+            "targetObjective": "Match a spoken rhyme",
+            "stepByStep": [
+              "Read each task.",
+              "Listen to the end of each word.",
+              "Check your work."
+            ],
+            "kidTip": "Listen to the end of each word.",
+            "audioPrompt": "Find the rhyme."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Listen to the end of each word.",
+        "trajectoryLevel": "g2-e01-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e01-02",
+        "title": "Extra · Remove an initial sound",
+        "concept": "Remove an initial sound",
+        "conceptKey": "g2-e01-02",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 2,
+          "question": {
+            "mode": "e01-02",
+            "questionsPerRound": 5,
+            "path": "extra",
+            "finishEarly": true
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sounds into print",
+            "shortDesc": "Drop the first sound.",
+            "targetObjective": "Remove an initial sound",
+            "stepByStep": [
+              "Read each task.",
+              "Say the word slowly. Leave off the first sound.",
+              "Check your work."
+            ],
+            "kidTip": "Say the word slowly. Leave off the first sound.",
+            "audioPrompt": "Drop the first sound."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Say the word slowly. Leave off the first sound.",
+        "trajectoryLevel": "g2-e01-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e01-03",
+        "title": "Substitute a final sound",
+        "concept": "Substitute a final sound",
+        "conceptKey": "g2-e01-03",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 3,
+          "question": {
+            "mode": "e01-03",
+            "questionsPerRound": 5,
+            "path": "core",
+            "finishEarly": true
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sounds into print",
+            "shortDesc": "Change the last sound. Spell the new word.",
+            "targetObjective": "Substitute a final sound",
+            "stepByStep": [
+              "Read each task.",
+              "Keep the start. Change only the last sound.",
+              "Check your work."
+            ],
+            "kidTip": "Keep the start. Change only the last sound.",
+            "audioPrompt": "Change the last sound. Spell the new word."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Keep the start. Change only the last sound.",
+        "trajectoryLevel": "g2-e01-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e01-04",
+        "title": "Build short-vowel words",
+        "concept": "Build short-vowel words",
+        "conceptKey": "g2-e01-04",
+        "requires": [
+          "g2-e01-03"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 4,
+          "question": {
+            "mode": "e01-04",
+            "questionsPerRound": 5,
+            "path": "core",
+            "finishEarly": true
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sounds into print",
+            "shortDesc": "Spell the word you hear.",
+            "targetObjective": "Build short-vowel words",
+            "stepByStep": [
+              "Read each task.",
+              "Say each sound. Put down one letter for each.",
+              "Check your work."
+            ],
+            "kidTip": "Say each sound. Put down one letter for each.",
+            "audioPrompt": "Spell the word you hear."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Say each sound. Put down one letter for each.",
+        "trajectoryLevel": "g2-e01-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e01-05",
+        "title": "Distinguish blends and digraphs",
+        "concept": "Distinguish blends and digraphs",
+        "conceptKey": "g2-e01-05",
+        "requires": [
+          "g2-e01-04"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 5,
+          "question": {
+            "mode": "e01-05",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sounds into print",
+            "shortDesc": "One sound or two at the start?",
+            "targetObjective": "Distinguish blends and digraphs",
+            "stepByStep": [
+              "Read each task.",
+              "Do you hear two sounds, or one new sound?",
+              "Check your work."
+            ],
+            "kidTip": "Do you hear two sounds, or one new sound?",
+            "audioPrompt": "Listen to the first two letters. One sound or two?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Do you hear two sounds, or one new sound?",
+        "trajectoryLevel": "g2-e01-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e01-06",
+        "title": "Spell a final consonant cluster",
+        "concept": "Spell a final consonant cluster",
+        "conceptKey": "g2-e01-06",
+        "requires": [
+          "g2-e01-05"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 6,
+          "question": {
+            "mode": "e01-06",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sounds into print",
+            "shortDesc": "Spell both ending sounds.",
+            "targetObjective": "Spell a final consonant cluster",
+            "stepByStep": [
+              "Read each task.",
+              "Stretch the end of the word. What do you hear last?",
+              "Check your work."
+            ],
+            "kidTip": "Stretch the end of the word. What do you hear last?",
+            "audioPrompt": "Spell the whole word. Listen for both ending sounds."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Stretch the end of the word. What do you hear last?",
+        "trajectoryLevel": "g2-e01-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e01-practice",
+        "title": "Practice — Sounds into print",
+        "concept": "Practice — Sounds into print",
+        "conceptKey": "g2-e01-practice",
+        "requires": [
+          "g2-e01-03",
+          "g2-e01-04",
+          "g2-e01-05",
+          "g2-e01-06"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 7,
+          "question": {
+            "mode": "e01-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e01-03",
+              "e01-04",
+              "e01-05",
+              "e01-06"
+            ]
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Sounds into print",
+            "shortDesc": "Use what you learned.",
+            "targetObjective": "Practice — Sounds into print",
+            "stepByStep": [
+              "Read each task.",
+              "Use what you learned.",
+              "Check your work."
+            ],
+            "kidTip": "No hints in independent practice",
+            "audioPrompt": "Use what you learned."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "No hints in independent practice",
+        "trajectoryLevel": "g2-e01-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e02-01",
+        "title": "Extra · Contrast kit and kite",
+        "concept": "Contrast kit and kite",
+        "conceptKey": "g2-e02-01",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 8,
+          "question": {
+            "mode": "e02-01",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Long vowels and teams",
+            "shortDesc": "Which word did you hear?",
+            "targetObjective": "Contrast kit and kite",
+            "stepByStep": [
+              "Read each task.",
+              "Say both words. Which vowel says its name?",
+              "Check your work."
+            ],
+            "kidTip": "Say both words. Which vowel says its name?",
+            "audioPrompt": "Which word did you hear?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Say both words. Which vowel says its name?",
+        "trajectoryLevel": "g2-e02-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e02-02",
+        "title": "Add silent e when it fits",
+        "concept": "Add silent e when it fits",
+        "conceptKey": "g2-e02-02",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 9,
+          "question": {
+            "mode": "e02-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Long vowels and teams",
+            "shortDesc": "Add a quiet e only if needed.",
+            "targetObjective": "Add silent e when it fits",
+            "stepByStep": [
+              "Read each task.",
+              "Say the word with the short sound first. What changes?",
+              "Check your work."
+            ],
+            "kidTip": "Say the word with the short sound first. What changes?",
+            "audioPrompt": "Add a quiet e only if needed."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Say the word with the short sound first. What changes?",
+        "trajectoryLevel": "g2-e02-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e02-03",
+        "title": "Sort ai and ay words",
+        "concept": "Sort ai and ay words",
+        "conceptKey": "g2-e02-03",
+        "requires": [
+          "g2-e02-02"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 10,
+          "question": {
+            "mode": "e02-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Long vowels and teams",
+            "shortDesc": "Fill in ai or ay.",
+            "targetObjective": "Sort ai and ay words",
+            "stepByStep": [
+              "Read each task.",
+              "Is the sound in the middle or at the end?",
+              "Check your work."
+            ],
+            "kidTip": "Is the sound in the middle or at the end?",
+            "audioPrompt": "Fill in ai or ay."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Is the sound in the middle or at the end?",
+        "trajectoryLevel": "g2-e02-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e02-04",
+        "title": "Build oa and ow words",
+        "concept": "Build oa and ow words",
+        "conceptKey": "g2-e02-04",
+        "requires": [
+          "g2-e02-03"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 11,
+          "question": {
+            "mode": "e02-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Long vowels and teams",
+            "shortDesc": "Fill in oa or ow.",
+            "targetObjective": "Build oa and ow words",
+            "stepByStep": [
+              "Read each task.",
+              "Is the sound in the middle or at the end?",
+              "Check your work."
+            ],
+            "kidTip": "Is the sound in the middle or at the end?",
+            "audioPrompt": "Fill in oa or ow."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Is the sound in the middle or at the end?",
+        "trajectoryLevel": "g2-e02-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e02-05",
+        "title": "Spell ee and ea examples",
+        "concept": "Spell ee and ea examples",
+        "conceptKey": "g2-e02-05",
+        "requires": [
+          "g2-e02-04"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 12,
+          "question": {
+            "mode": "e02-05",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Long vowels and teams",
+            "shortDesc": "Spell the word with ee or ea.",
+            "targetObjective": "Spell ee and ea examples",
+            "stepByStep": [
+              "Read each task.",
+              "Say the word. Then remember how it looks in a book.",
+              "Check your work."
+            ],
+            "kidTip": "Say the word. Then remember how it looks in a book.",
+            "audioPrompt": "Spell the word with ee or ea."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Say the word. Then remember how it looks in a book.",
+        "trajectoryLevel": "g2-e02-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e02-06",
+        "title": "Extra · Find a vowel team in a new sentence",
+        "concept": "Find a vowel team in a new sentence",
+        "conceptKey": "g2-e02-06",
+        "requires": [
+          "g2-e02-05"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 13,
+          "question": {
+            "mode": "e02-06",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Long vowels and teams",
+            "shortDesc": "Mark the word with a vowel team.",
+            "targetObjective": "Find a vowel team in a new sentence",
+            "stepByStep": [
+              "Read each task.",
+              "Look for two vowels side by side.",
+              "Check your work."
+            ],
+            "kidTip": "Look for two vowels side by side.",
+            "audioPrompt": "Mark the word with a vowel team."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Look for two vowels side by side.",
+        "trajectoryLevel": "g2-e02-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e02-practice",
+        "title": "Practice — Long vowels and teams",
+        "concept": "Practice — Long vowels and teams",
+        "conceptKey": "g2-e02-practice",
+        "requires": [
+          "g2-e02-02",
+          "g2-e02-03",
+          "g2-e02-04",
+          "g2-e02-05"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 14,
+          "question": {
+            "mode": "e02-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e02-02",
+              "e02-03",
+              "e02-04",
+              "e02-05"
+            ]
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Long vowels and teams",
+            "shortDesc": "Use what you learned.",
+            "targetObjective": "Practice — Long vowels and teams",
+            "stepByStep": [
+              "Read each task.",
+              "Use what you learned.",
+              "Check your work."
+            ],
+            "kidTip": "No hints in independent practice",
+            "audioPrompt": "Use what you learned."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "No hints in independent practice",
+        "trajectoryLevel": "g2-e02-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e03-01",
+        "title": "Build ar and or words",
+        "concept": "Build ar and or words",
+        "conceptKey": "g2-e03-01",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 15,
+          "question": {
+            "mode": "e03-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Tricky vowel patterns",
+            "shortDesc": "Fill in ar or or.",
+            "targetObjective": "Build ar and or words",
+            "stepByStep": [
+              "Read each task.",
+              "Listen after the first sound. Is it like car or like fork?",
+              "Check your work."
+            ],
+            "kidTip": "Listen after the first sound. Is it like car or like fork?",
+            "audioPrompt": "Fill in ar or or."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Listen after the first sound. Is it like car or like fork?",
+        "trajectoryLevel": "g2-e03-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e03-02",
+        "title": "Group er, ir and ur examples",
+        "concept": "Group er, ir and ur examples",
+        "conceptKey": "g2-e03-02",
+        "requires": [
+          "g2-e03-01"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 16,
+          "question": {
+            "mode": "e03-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Tricky vowel patterns",
+            "shortDesc": "Which letters make the middle sound?",
+            "targetObjective": "Group er, ir and ur examples",
+            "stepByStep": [
+              "Read each task.",
+              "They sound the same. Look at the letters.",
+              "Check your work."
+            ],
+            "kidTip": "They sound the same. Look at the letters.",
+            "audioPrompt": "Which letters make the middle sound?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "They sound the same. Look at the letters.",
+        "trajectoryLevel": "g2-e03-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e03-03",
+        "title": "Complete oi and oy words",
+        "concept": "Complete oi and oy words",
+        "conceptKey": "g2-e03-03",
+        "requires": [
+          "g2-e03-02"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 17,
+          "question": {
+            "mode": "e03-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Tricky vowel patterns",
+            "shortDesc": "Fill in oi or oy.",
+            "targetObjective": "Complete oi and oy words",
+            "stepByStep": [
+              "Read each task.",
+              "Is the sound in the middle or at the end?",
+              "Check your work."
+            ],
+            "kidTip": "Is the sound in the middle or at the end?",
+            "audioPrompt": "Fill in oi or oy."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Is the sound in the middle or at the end?",
+        "trajectoryLevel": "g2-e03-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e03-04",
+        "title": "Choose ou or ow in known words",
+        "concept": "Choose ou or ow in known words",
+        "conceptKey": "g2-e03-04",
+        "requires": [
+          "g2-e03-03"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 18,
+          "question": {
+            "mode": "e03-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Tricky vowel patterns",
+            "shortDesc": "Fill in ou or ow.",
+            "targetObjective": "Choose ou or ow in known words",
+            "stepByStep": [
+              "Read each task.",
+              "Say the word. Which spelling have you seen before?",
+              "Check your work."
+            ],
+            "kidTip": "Say the word. Which spelling have you seen before?",
+            "audioPrompt": "Fill in ou or ow."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Say the word. Which spelling have you seen before?",
+        "trajectoryLevel": "g2-e03-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e03-05",
+        "title": "Extra · Compare the sounds in book and moon",
+        "concept": "Compare the sounds in book and moon",
+        "conceptKey": "g2-e03-05",
+        "requires": [
+          "g2-e03-04"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 19,
+          "question": {
+            "mode": "e03-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Tricky vowel patterns",
+            "shortDesc": "Which word has the same vowel sound?",
+            "targetObjective": "Compare the sounds in book and moon",
+            "stepByStep": [
+              "Read each task.",
+              "Say both words slowly. Is the middle long or short?",
+              "Check your work."
+            ],
+            "kidTip": "Say both words slowly. Is the middle long or short?",
+            "audioPrompt": "Which word has the same vowel sound?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Say both words slowly. Is the middle long or short?",
+        "trajectoryLevel": "g2-e03-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e03-06",
+        "title": "Extra · Sort hard and soft c and g examples",
+        "concept": "Sort hard and soft c and g examples",
+        "conceptKey": "g2-e03-06",
+        "requires": [
+          "g2-e03-04"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 20,
+          "question": {
+            "mode": "e03-06",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Tricky vowel patterns",
+            "shortDesc": "Is the first sound hard or soft?",
+            "targetObjective": "Sort hard and soft c and g examples",
+            "stepByStep": [
+              "Read each task.",
+              "Look at the letter that comes next.",
+              "Check your work."
+            ],
+            "kidTip": "Look at the letter that comes next.",
+            "audioPrompt": "Is the first sound hard or soft?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Look at the letter that comes next.",
+        "trajectoryLevel": "g2-e03-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e03-practice",
+        "title": "Practice — Tricky vowel patterns",
+        "concept": "Practice — Tricky vowel patterns",
+        "conceptKey": "g2-e03-practice",
+        "requires": [
+          "g2-e03-01",
+          "g2-e03-02",
+          "g2-e03-03",
+          "g2-e03-04"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 21,
+          "question": {
+            "mode": "e03-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e03-01",
+              "e03-02",
+              "e03-03",
+              "e03-04"
+            ]
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Tricky vowel patterns",
+            "shortDesc": "Use what you learned.",
+            "targetObjective": "Practice — Tricky vowel patterns",
+            "stepByStep": [
+              "Read each task.",
+              "Use what you learned.",
+              "Check your work."
+            ],
+            "kidTip": "No hints in independent practice",
+            "audioPrompt": "Use what you learned."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "No hints in independent practice",
+        "trajectoryLevel": "g2-e03-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e04-01",
+        "title": "Extra · Count spoken syllables",
+        "concept": "Count spoken syllables",
+        "conceptKey": "g2-e04-01",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 22,
+          "question": {
+            "mode": "e04-01",
+            "questionsPerRound": 5,
+            "path": "extra",
+            "finishEarly": true
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Longer words",
+            "shortDesc": "Count the beats you hear.",
+            "targetObjective": "Count spoken syllables",
+            "stepByStep": [
+              "Read each task.",
+              "Clap once for each beat.",
+              "Check your work."
+            ],
+            "kidTip": "Clap once for each beat.",
+            "audioPrompt": "Count the beats you hear."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Clap once for each beat.",
+        "trajectoryLevel": "g2-e04-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e04-02",
+        "title": "Join two closed syllables",
+        "concept": "Join two closed syllables",
+        "conceptKey": "g2-e04-02",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 23,
+          "question": {
+            "mode": "e04-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Longer words",
+            "shortDesc": "Join the two syllables.",
+            "targetObjective": "Join two closed syllables",
+            "stepByStep": [
+              "Read each task.",
+              "Read the first part. Read the next. Say them together.",
+              "Check your work."
+            ],
+            "kidTip": "Read the first part. Read the next. Say them together.",
+            "audioPrompt": "Join the two syllables."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Read the first part. Read the next. Say them together.",
+        "trajectoryLevel": "g2-e04-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e04-03",
+        "title": "Contrast open and closed syllables",
+        "concept": "Contrast open and closed syllables",
+        "conceptKey": "g2-e04-03",
+        "requires": [
+          "g2-e04-02"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 24,
+          "question": {
+            "mode": "e04-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Longer words",
+            "shortDesc": "Is the first syllable open or closed?",
+            "targetObjective": "Contrast open and closed syllables",
+            "stepByStep": [
+              "Read each task.",
+              "Does the first part end in a vowel or a consonant?",
+              "Check your work."
+            ],
+            "kidTip": "Does the first part end in a vowel or a consonant?",
+            "audioPrompt": "Is the first syllable open or closed?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Does the first part end in a vowel or a consonant?",
+        "trajectoryLevel": "g2-e04-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e04-04",
+        "title": "Build words ending in consonant plus le",
+        "concept": "Build words ending in consonant plus le",
+        "conceptKey": "g2-e04-04",
+        "requires": [
+          "g2-e04-03"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 25,
+          "question": {
+            "mode": "e04-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Longer words",
+            "shortDesc": "Build the word ending in le.",
+            "targetObjective": "Build words ending in consonant plus le",
+            "stepByStep": [
+              "Read each task.",
+              "Find the ending you know. What comes before it?",
+              "Check your work."
+            ],
+            "kidTip": "Find the ending you know. What comes before it?",
+            "audioPrompt": "Build the word ending in le."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Find the ending you know. What comes before it?",
+        "trajectoryLevel": "g2-e04-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e04-05",
+        "title": "Extra · Read a silent-letter pattern",
+        "concept": "Read a silent-letter pattern",
+        "conceptKey": "g2-e04-05",
+        "requires": [
+          "g2-e04-04"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 26,
+          "question": {
+            "mode": "e04-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Longer words",
+            "shortDesc": "Which letter is silent?",
+            "targetObjective": "Read a silent-letter pattern",
+            "stepByStep": [
+              "Read each task.",
+              "One letter is quiet. Which one?",
+              "Check your work."
+            ],
+            "kidTip": "One letter is quiet. Which one?",
+            "audioPrompt": "Which letter is silent?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "One letter is quiet. Which one?",
+        "trajectoryLevel": "g2-e04-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e04-06",
+        "title": "Rebuild a multisyllable word from chunks",
+        "concept": "Rebuild a multisyllable word from chunks",
+        "conceptKey": "g2-e04-06",
+        "requires": [
+          "g2-e04-04"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 27,
+          "question": {
+            "mode": "e04-06",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Longer words",
+            "shortDesc": "Put the word parts in order.",
+            "targetObjective": "Rebuild a multisyllable word from chunks",
+            "stepByStep": [
+              "Read each task.",
+              "Say the beats in order. Which part comes first?",
+              "Check your work."
+            ],
+            "kidTip": "Say the beats in order. Which part comes first?",
+            "audioPrompt": "Put the word parts in order."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Say the beats in order. Which part comes first?",
+        "trajectoryLevel": "g2-e04-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e04-practice",
+        "title": "Practice — Longer words",
+        "concept": "Practice — Longer words",
+        "conceptKey": "g2-e04-practice",
+        "requires": [
+          "g2-e04-02",
+          "g2-e04-03",
+          "g2-e04-04",
+          "g2-e04-06"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 28,
+          "question": {
+            "mode": "e04-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e04-02",
+              "e04-03",
+              "e04-04",
+              "e04-06"
+            ]
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Longer words",
+            "shortDesc": "Use what you learned.",
+            "targetObjective": "Practice — Longer words",
+            "stepByStep": [
+              "Read each task.",
+              "Use what you learned.",
+              "Check your work."
+            ],
+            "kidTip": "No hints in independent practice",
+            "audioPrompt": "Use what you learned."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "No hints in independent practice",
+        "trajectoryLevel": "g2-e04-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e05-01",
+        "title": "Extra · Split compound words",
+        "concept": "Split compound words",
+        "conceptKey": "g2-e05-01",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 29,
+          "question": {
+            "mode": "e05-01",
+            "questionsPerRound": 5,
+            "path": "extra",
+            "finishEarly": true
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Word parts and spelling",
+            "shortDesc": "Type the two words with a space.",
+            "targetObjective": "Split compound words",
+            "stepByStep": [
+              "Read each task.",
+              "Can you see two small words?",
+              "Check your work."
+            ],
+            "kidTip": "Can you see two small words?",
+            "audioPrompt": "Type the two words with a space."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Can you see two small words?",
+        "trajectoryLevel": "g2-e05-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e05-02",
+        "title": "Read un- and re- with a base",
+        "concept": "Read un- and re- with a base",
+        "conceptKey": "g2-e05-02",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 30,
+          "question": {
+            "mode": "e05-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Word parts and spelling",
+            "shortDesc": "Type the base word.",
+            "targetObjective": "Read un- and re- with a base",
+            "stepByStep": [
+              "Read each task.",
+              "Cover the first part. What word is left?",
+              "Check your work."
+            ],
+            "kidTip": "Cover the first part. What word is left?",
+            "audioPrompt": "Type the base word."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Cover the first part. What word is left?",
+        "trajectoryLevel": "g2-e05-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e05-03",
+        "title": "Build words ending in -ful or -less",
+        "concept": "Build words ending in -ful or -less",
+        "conceptKey": "g2-e05-03",
+        "requires": [
+          "g2-e05-02"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 31,
+          "question": {
+            "mode": "e05-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Word parts and spelling",
+            "shortDesc": "Build a word with ful or less.",
+            "targetObjective": "Build words ending in -ful or -less",
+            "stepByStep": [
+              "Read each task.",
+              "Full of it, or without it?",
+              "Check your work."
+            ],
+            "kidTip": "Full of it, or without it?",
+            "audioPrompt": "Build a word with ful or less."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Full of it, or without it?",
+        "trajectoryLevel": "g2-e05-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e05-04",
+        "title": "Add -ed or -ing with a spelling change",
+        "concept": "Add -ed or -ing with a spelling change",
+        "conceptKey": "g2-e05-04",
+        "requires": [
+          "g2-e05-03"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 32,
+          "question": {
+            "mode": "e05-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Word parts and spelling",
+            "shortDesc": "Add the ending. Fix the spelling.",
+            "targetObjective": "Add -ed or -ing with a spelling change",
+            "stepByStep": [
+              "Read each task.",
+              "Look at the end of the base word before you add.",
+              "Check your work."
+            ],
+            "kidTip": "Look at the end of the base word before you add.",
+            "audioPrompt": "Add the ending. Fix the spelling."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Look at the end of the base word before you add.",
+        "trajectoryLevel": "g2-e05-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e05-05",
+        "title": "Recall an irregular word from dictation",
+        "concept": "Recall an irregular word from dictation",
+        "conceptKey": "g2-e05-05",
+        "requires": [
+          "g2-e05-04"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 33,
+          "question": {
+            "mode": "e05-05",
+            "questionsPerRound": 5,
+            "path": "core",
+            "finishEarly": true
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Word parts and spelling",
+            "shortDesc": "Listen and spell the whole word.",
+            "targetObjective": "Recall an irregular word from dictation",
+            "stepByStep": [
+              "Read each task.",
+              "Picture the word. Which part is tricky?",
+              "Check your work."
+            ],
+            "kidTip": "Picture the word. Which part is tricky?",
+            "audioPrompt": "Listen and spell the whole word."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Picture the word. Which part is tricky?",
+        "trajectoryLevel": "g2-e05-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e05-06",
+        "title": "Extra · Edit a misspelling in context",
+        "concept": "Edit a misspelling in context",
+        "conceptKey": "g2-e05-06",
+        "requires": [
+          "g2-e05-05"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 34,
+          "question": {
+            "mode": "e05-06",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Word parts and spelling",
+            "shortDesc": "Type the corrected word only.",
+            "targetObjective": "Edit a misspelling in context",
+            "stepByStep": [
+              "Read each task.",
+              "Read the sentence. Which word looks strange?",
+              "Check your work."
+            ],
+            "kidTip": "Read the sentence. Which word looks strange?",
+            "audioPrompt": "Type the corrected word only."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Read the sentence. Which word looks strange?",
+        "trajectoryLevel": "g2-e05-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e05-practice",
+        "title": "Practice — Word parts and spelling",
+        "concept": "Practice — Word parts and spelling",
+        "conceptKey": "g2-e05-practice",
+        "requires": [
+          "g2-e05-02",
+          "g2-e05-03",
+          "g2-e05-04",
+          "g2-e05-05"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 35,
+          "question": {
+            "mode": "e05-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e05-02",
+              "e05-03",
+              "e05-04",
+              "e05-05"
+            ]
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Word parts and spelling",
+            "shortDesc": "Use what you learned.",
+            "targetObjective": "Practice — Word parts and spelling",
+            "stepByStep": [
+              "Read each task.",
+              "Use what you learned.",
+              "Check your work."
+            ],
+            "kidTip": "No hints in independent practice",
+            "audioPrompt": "Use what you learned."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "No hints in independent practice",
+        "trajectoryLevel": "g2-e05-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e06-01",
+        "title": "Fill an irregular word in context",
+        "concept": "Fill an irregular word in context",
+        "conceptKey": "g2-e06-01",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 36,
+          "question": {
+            "mode": "e06-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Read connected English",
+            "shortDesc": "Which word fits?",
+            "targetObjective": "Fill an irregular word in context",
+            "stepByStep": [
+              "Read each task.",
+              "Read to the end. Which word makes sense?",
+              "Check your work."
+            ],
+            "kidTip": "Read to the end. Which word makes sense?",
+            "audioPrompt": "Which word fits?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Read to the end. Which word makes sense?",
+        "trajectoryLevel": "g2-e06-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e06-02",
+        "title": "Extra · Follow print across a line break",
+        "concept": "Follow print across a line break",
+        "conceptKey": "g2-e06-02",
+        "requires": [
+          "g2-e06-01"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 37,
+          "question": {
+            "mode": "e06-02",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Read connected English",
+            "shortDesc": "Which word comes next on the new line?",
+            "targetObjective": "Follow print across a line break",
+            "stepByStep": [
+              "Read each task.",
+              "At the end of a line, go to the start of the next.",
+              "Check your work."
+            ],
+            "kidTip": "At the end of a line, go to the start of the next.",
+            "audioPrompt": "Which word comes next on the new line?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "At the end of a line, go to the start of the next.",
+        "trajectoryLevel": "g2-e06-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e06-03",
+        "title": "Match a sentence to its event",
+        "concept": "Match a sentence to its event",
+        "conceptKey": "g2-e06-03",
+        "requires": [
+          "g2-e06-01"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 38,
+          "question": {
+            "mode": "e06-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Read connected English",
+            "shortDesc": "Which event matches?",
+            "targetObjective": "Match a sentence to its event",
+            "stepByStep": [
+              "Read each task.",
+              "Who is in the sentence? What do they do?",
+              "Check your work."
+            ],
+            "kidTip": "Who is in the sentence? What do they do?",
+            "audioPrompt": "Which event matches?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Who is in the sentence? What do they do?",
+        "trajectoryLevel": "g2-e06-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e06-04",
+        "title": "Group words into phrases",
+        "concept": "Group words into phrases",
+        "conceptKey": "g2-e06-04",
+        "requires": [
+          "g2-e06-03"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 39,
+          "question": {
+            "mode": "e06-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Read connected English",
+            "shortDesc": "Rebuild the sentence in phrases.",
+            "targetObjective": "Group words into phrases",
+            "stepByStep": [
+              "Read each task.",
+              "Which words belong together when you say them?",
+              "Check your work."
+            ],
+            "kidTip": "Which words belong together when you say them?",
+            "audioPrompt": "Rebuild the sentence in phrases."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Which words belong together when you say them?",
+        "trajectoryLevel": "g2-e06-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e06-05",
+        "title": "Extra · Reread with punctuation",
+        "concept": "Reread with punctuation",
+        "conceptKey": "g2-e06-05",
+        "requires": [
+          "g2-e06-04"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 40,
+          "question": {
+            "mode": "e06-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Read connected English",
+            "shortDesc": "Read aloud. What does the mark tell you?",
+            "targetObjective": "Reread with punctuation",
+            "stepByStep": [
+              "Read each task.",
+              "Look at the mark at the end. How should it sound?",
+              "Check your work."
+            ],
+            "kidTip": "Look at the mark at the end. How should it sound?",
+            "audioPrompt": "Read aloud. What does the mark tell you?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Look at the mark at the end. How should it sound?",
+        "trajectoryLevel": "g2-e06-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e06-06",
+        "title": "Read a new passage and retell it",
+        "concept": "Read a new passage and retell it",
+        "conceptKey": "g2-e06-06",
+        "requires": [
+          "g2-e06-04"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 41,
+          "question": {
+            "mode": "e06-06",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Read connected English",
+            "shortDesc": "Retell it. Then order the events.",
+            "targetObjective": "Read a new passage and retell it",
+            "stepByStep": [
+              "Read each task.",
+              "What happened first? What happened last?",
+              "Check your work."
+            ],
+            "kidTip": "What happened first? What happened last?",
+            "audioPrompt": "Retell it. Then order the events."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "What happened first? What happened last?",
+        "trajectoryLevel": "g2-e06-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e06-practice",
+        "title": "Practice — Read connected English",
+        "concept": "Practice — Read connected English",
+        "conceptKey": "g2-e06-practice",
+        "requires": [
+          "g2-e06-01",
+          "g2-e06-03",
+          "g2-e06-04",
+          "g2-e06-06"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 42,
+          "question": {
+            "mode": "e06-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e06-01",
+              "e06-03",
+              "e06-04",
+              "e06-06"
+            ]
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Read connected English",
+            "shortDesc": "Use what you learned.",
+            "targetObjective": "Practice — Read connected English",
+            "stepByStep": [
+              "Read each task.",
+              "Use what you learned.",
+              "Check your work."
+            ],
+            "kidTip": "No hints in independent practice",
+            "audioPrompt": "Use what you learned."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "No hints in independent practice",
+        "trajectoryLevel": "g2-e06-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e07-01",
+        "title": "Extra · Identify who is speaking",
+        "concept": "Identify who is speaking",
+        "conceptKey": "g2-e07-01",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 43,
+          "question": {
+            "mode": "e07-01",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Characters and setting",
+            "shortDesc": "Who is speaking?",
+            "targetObjective": "Identify who is speaking",
+            "stepByStep": [
+              "Read each task.",
+              "Look next to the speech marks.",
+              "Check your work."
+            ],
+            "kidTip": "Look next to the speech marks.",
+            "audioPrompt": "Who is speaking?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Look next to the speech marks.",
+        "trajectoryLevel": "g2-e07-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e07-02",
+        "title": "Find a place clue",
+        "concept": "Find a place clue",
+        "conceptKey": "g2-e07-02",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 44,
+          "question": {
+            "mode": "e07-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Characters and setting",
+            "shortDesc": "Mark the place clue.",
+            "targetObjective": "Find a place clue",
+            "stepByStep": [
+              "Read each task.",
+              "Look for words that name a place.",
+              "Check your work."
+            ],
+            "kidTip": "Look for words that name a place.",
+            "audioPrompt": "Mark the place clue."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Look for words that name a place.",
+        "trajectoryLevel": "g2-e07-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e07-03",
+        "title": "Extra · Infer when a scene occurs",
+        "concept": "Infer when a scene occurs",
+        "conceptKey": "g2-e07-03",
+        "requires": [
+          "g2-e07-02"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 45,
+          "question": {
+            "mode": "e07-03",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Characters and setting",
+            "shortDesc": "When does this happen?",
+            "targetObjective": "Infer when a scene occurs",
+            "stepByStep": [
+              "Read each task.",
+              "Look for clues such as light, food or clothes.",
+              "Check your work."
+            ],
+            "kidTip": "Look for clues such as light, food or clothes.",
+            "audioPrompt": "When does this happen?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Look for clues such as light, food or clothes.",
+        "trajectoryLevel": "g2-e07-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e07-04",
+        "title": "Link an action to a feeling",
+        "concept": "Link an action to a feeling",
+        "conceptKey": "g2-e07-04",
+        "requires": [
+          "g2-e07-02"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 46,
+          "question": {
+            "mode": "e07-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Characters and setting",
+            "shortDesc": "How might the person feel?",
+            "targetObjective": "Link an action to a feeling",
+            "stepByStep": [
+              "Read each task.",
+              "What did they do? Why might someone do that?",
+              "Check your work."
+            ],
+            "kidTip": "What did they do? Why might someone do that?",
+            "audioPrompt": "How might the person feel?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "What did they do? Why might someone do that?",
+        "trajectoryLevel": "g2-e07-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e07-05",
+        "title": "Compare a character before and after",
+        "concept": "Compare a character before and after",
+        "conceptKey": "g2-e07-05",
+        "requires": [
+          "g2-e07-04"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 47,
+          "question": {
+            "mode": "e07-05",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Characters and setting",
+            "shortDesc": "How did the character change?",
+            "targetObjective": "Compare a character before and after",
+            "stepByStep": [
+              "Read each task.",
+              "Read one line from the start and one from the end.",
+              "Check your work."
+            ],
+            "kidTip": "Read one line from the start and one from the end.",
+            "audioPrompt": "How did the character change?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Read one line from the start and one from the end.",
+        "trajectoryLevel": "g2-e07-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e07-06",
+        "title": "Explain a change with a line",
+        "concept": "Explain a change with a line",
+        "conceptKey": "g2-e07-06",
+        "requires": [
+          "g2-e07-05"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 48,
+          "question": {
+            "mode": "e07-06",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Characters and setting",
+            "shortDesc": "Explain the change. Mark the proof.",
+            "targetObjective": "Explain a change with a line",
+            "stepByStep": [
+              "Read each task.",
+              "Find the line where something becomes different.",
+              "Check your work."
+            ],
+            "kidTip": "Find the line where something becomes different.",
+            "audioPrompt": "Explain the change. Mark the proof."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Find the line where something becomes different.",
+        "trajectoryLevel": "g2-e07-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e07-practice",
+        "title": "Practice — Characters and setting",
+        "concept": "Practice — Characters and setting",
+        "conceptKey": "g2-e07-practice",
+        "requires": [
+          "g2-e07-02",
+          "g2-e07-04",
+          "g2-e07-05",
+          "g2-e07-06"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 49,
+          "question": {
+            "mode": "e07-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e07-02",
+              "e07-04",
+              "e07-05",
+              "e07-06"
+            ]
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Characters and setting",
+            "shortDesc": "Use what you learned.",
+            "targetObjective": "Practice — Characters and setting",
+            "stepByStep": [
+              "Read each task.",
+              "Use what you learned.",
+              "Check your work."
+            ],
+            "kidTip": "No hints in independent practice",
+            "audioPrompt": "Use what you learned."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "No hints in independent practice",
+        "trajectoryLevel": "g2-e07-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e08-01",
+        "title": "Sequence events",
+        "concept": "Sequence events",
+        "conceptKey": "g2-e08-01",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 50,
+          "question": {
+            "mode": "e08-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Story structure",
+            "shortDesc": "Put the events in order.",
+            "targetObjective": "Sequence events",
+            "stepByStep": [
+              "Read each task.",
+              "What had to happen before this?",
+              "Check your work."
+            ],
+            "kidTip": "What had to happen before this?",
+            "audioPrompt": "Put the events in order."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "What had to happen before this?",
+        "trajectoryLevel": "g2-e08-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e08-02",
+        "title": "Locate the problem",
+        "concept": "Locate the problem",
+        "conceptKey": "g2-e08-02",
+        "requires": [
+          "g2-e08-01"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 51,
+          "question": {
+            "mode": "e08-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Story structure",
+            "shortDesc": "Mark the problem.",
+            "targetObjective": "Locate the problem",
+            "stepByStep": [
+              "Read each task.",
+              "What does someone want? What stops them?",
+              "Check your work."
+            ],
+            "kidTip": "What does someone want? What stops them?",
+            "audioPrompt": "Mark the problem."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "What does someone want? What stops them?",
+        "trajectoryLevel": "g2-e08-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e08-03",
+        "title": "Extra · Match an action to its consequence",
+        "concept": "Match an action to its consequence",
+        "conceptKey": "g2-e08-03",
+        "requires": [
+          "g2-e08-02"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 52,
+          "question": {
+            "mode": "e08-03",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Story structure",
+            "shortDesc": "What is the result?",
+            "targetObjective": "Match an action to its consequence",
+            "stepByStep": [
+              "Read each task.",
+              "What happened because they did that?",
+              "Check your work."
+            ],
+            "kidTip": "What happened because they did that?",
+            "audioPrompt": "What is the result?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "What happened because they did that?",
+        "trajectoryLevel": "g2-e08-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e08-04",
+        "title": "Distinguish cause from next event",
+        "concept": "Distinguish cause from next event",
+        "conceptKey": "g2-e08-04",
+        "requires": [
+          "g2-e08-02"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 53,
+          "question": {
+            "mode": "e08-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Story structure",
+            "shortDesc": "Mark the cause.",
+            "targetObjective": "Distinguish cause from next event",
+            "stepByStep": [
+              "Read each task.",
+              "Would it still happen without the first event?",
+              "Check your work."
+            ],
+            "kidTip": "Would it still happen without the first event?",
+            "audioPrompt": "Mark the cause."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Would it still happen without the first event?",
+        "trajectoryLevel": "g2-e08-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e08-05",
+        "title": "Find the resolution",
+        "concept": "Find the resolution",
+        "conceptKey": "g2-e08-05",
+        "requires": [
+          "g2-e08-04"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 54,
+          "question": {
+            "mode": "e08-05",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Story structure",
+            "shortDesc": "Mark the resolution.",
+            "targetObjective": "Find the resolution",
+            "stepByStep": [
+              "Read each task.",
+              "Find where the problem goes away.",
+              "Check your work."
+            ],
+            "kidTip": "Find where the problem goes away.",
+            "audioPrompt": "Mark the resolution."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Find where the problem goes away.",
+        "trajectoryLevel": "g2-e08-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e08-06",
+        "title": "Extra · Compare two possible themes with evidence",
+        "concept": "Compare two possible themes with evidence",
+        "conceptKey": "g2-e08-06",
+        "requires": [
+          "g2-e08-05"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 55,
+          "question": {
+            "mode": "e08-06",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Story structure",
+            "shortDesc": "Mark a lesson and its proof.",
+            "targetObjective": "Compare two possible themes with evidence",
+            "stepByStep": [
+              "Read each task.",
+              "Which idea has a line in the story to prove it?",
+              "Check your work."
+            ],
+            "kidTip": "Which idea has a line in the story to prove it?",
+            "audioPrompt": "Mark a lesson and its proof."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Which idea has a line in the story to prove it?",
+        "trajectoryLevel": "g2-e08-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e08-practice",
+        "title": "Practice — Story structure",
+        "concept": "Practice — Story structure",
+        "conceptKey": "g2-e08-practice",
+        "requires": [
+          "g2-e08-01",
+          "g2-e08-02",
+          "g2-e08-04",
+          "g2-e08-05"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 56,
+          "question": {
+            "mode": "e08-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e08-01",
+              "e08-02",
+              "e08-04",
+              "e08-05"
+            ]
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Story structure",
+            "shortDesc": "Use what you learned.",
+            "targetObjective": "Practice — Story structure",
+            "stepByStep": [
+              "Read each task.",
+              "Use what you learned.",
+              "Check your work."
+            ],
+            "kidTip": "No hints in independent practice",
+            "audioPrompt": "Use what you learned."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "No hints in independent practice",
+        "trajectoryLevel": "g2-e08-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e09-01",
+        "title": "Name the topic",
+        "concept": "Name the topic",
+        "conceptKey": "g2-e09-01",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 57,
+          "question": {
+            "mode": "e09-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Find the main idea",
+            "shortDesc": "What is the topic?",
+            "targetObjective": "Name the topic",
+            "stepByStep": [
+              "Read each task.",
+              "What is every sentence about?",
+              "Check your work."
+            ],
+            "kidTip": "What is every sentence about?",
+            "audioPrompt": "What is the topic?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "What is every sentence about?",
+        "trajectoryLevel": "g2-e09-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e09-02",
+        "title": "Choose a statement covering the paragraph",
+        "concept": "Choose a statement covering the paragraph",
+        "conceptKey": "g2-e09-02",
+        "requires": [
+          "g2-e09-01"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 58,
+          "question": {
+            "mode": "e09-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Find the main idea",
+            "shortDesc": "Which idea covers the whole text?",
+            "targetObjective": "Choose a statement covering the paragraph",
+            "stepByStep": [
+              "Read each task.",
+              "Does it fit all the sentences, or only one?",
+              "Check your work."
+            ],
+            "kidTip": "Does it fit all the sentences, or only one?",
+            "audioPrompt": "Which idea covers the whole text?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Does it fit all the sentences, or only one?",
+        "trajectoryLevel": "g2-e09-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e09-03",
+        "title": "Mark two supporting details",
+        "concept": "Mark two supporting details",
+        "conceptKey": "g2-e09-03",
+        "requires": [
+          "g2-e09-02"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 59,
+          "question": {
+            "mode": "e09-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Find the main idea",
+            "shortDesc": "Mark two sentences that support the idea.",
+            "targetObjective": "Mark two supporting details",
+            "stepByStep": [
+              "Read each task.",
+              "Which two lines tell about the idea?",
+              "Check your work."
+            ],
+            "kidTip": "Which two lines tell about the idea?",
+            "audioPrompt": "Mark two sentences that support the idea."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Which two lines tell about the idea?",
+        "trajectoryLevel": "g2-e09-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e09-04",
+        "title": "Extra · Reject an interesting unrelated fact",
+        "concept": "Reject an interesting unrelated fact",
+        "conceptKey": "g2-e09-04",
+        "requires": [
+          "g2-e09-03"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 60,
+          "question": {
+            "mode": "e09-04",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Find the main idea",
+            "shortDesc": "Which line does not belong?",
+            "targetObjective": "Reject an interesting unrelated fact",
+            "stepByStep": [
+              "Read each task.",
+              "Which line would you not miss?",
+              "Check your work."
+            ],
+            "kidTip": "Which line would you not miss?",
+            "audioPrompt": "Which line does not belong?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Which line would you not miss?",
+        "trajectoryLevel": "g2-e09-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e09-05",
+        "title": "Extra · Identify the writer’s purpose",
+        "concept": "Identify the writer’s purpose",
+        "conceptKey": "g2-e09-05",
+        "requires": [
+          "g2-e09-03"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 61,
+          "question": {
+            "mode": "e09-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Find the main idea",
+            "shortDesc": "Why did the writer write this?",
+            "targetObjective": "Identify the writer’s purpose",
+            "stepByStep": [
+              "Read each task.",
+              "Does the writer want to tell, teach or ask you to do something?",
+              "Check your work."
+            ],
+            "kidTip": "Does the writer want to tell, teach or ask you to do something?",
+            "audioPrompt": "Why did the writer write this?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Does the writer want to tell, teach or ask you to do something?",
+        "trajectoryLevel": "g2-e09-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e09-06",
+        "title": "Give a one-sentence summary",
+        "concept": "Give a one-sentence summary",
+        "conceptKey": "g2-e09-06",
+        "requires": [
+          "g2-e09-03"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 62,
+          "question": {
+            "mode": "e09-06",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Find the main idea",
+            "shortDesc": "Summarize it. Pick the best match.",
+            "targetObjective": "Give a one-sentence summary",
+            "stepByStep": [
+              "Read each task.",
+              "Say who or what, then the most important thing.",
+              "Check your work."
+            ],
+            "kidTip": "Say who or what, then the most important thing.",
+            "audioPrompt": "Summarize it. Pick the best match."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Say who or what, then the most important thing.",
+        "trajectoryLevel": "g2-e09-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e09-practice",
+        "title": "Practice — Find the main idea",
+        "concept": "Practice — Find the main idea",
+        "conceptKey": "g2-e09-practice",
+        "requires": [
+          "g2-e09-01",
+          "g2-e09-02",
+          "g2-e09-03",
+          "g2-e09-06"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 63,
+          "question": {
+            "mode": "e09-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e09-01",
+              "e09-02",
+              "e09-03",
+              "e09-06"
+            ]
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Find the main idea",
+            "shortDesc": "Use what you learned.",
+            "targetObjective": "Practice — Find the main idea",
+            "stepByStep": [
+              "Read each task.",
+              "Use what you learned.",
+              "Check your work."
+            ],
+            "kidTip": "No hints in independent practice",
+            "audioPrompt": "Use what you learned."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "No hints in independent practice",
+        "trajectoryLevel": "g2-e09-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e10-01",
+        "title": "Navigate using a heading",
+        "concept": "Navigate using a heading",
+        "conceptKey": "g2-e10-01",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 64,
+          "question": {
+            "mode": "e10-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Read for information",
+            "shortDesc": "Which heading should you use?",
+            "targetObjective": "Navigate using a heading",
+            "stepByStep": [
+              "Read each task.",
+              "Which heading would hold this answer?",
+              "Check your work."
+            ],
+            "kidTip": "Which heading would hold this answer?",
+            "audioPrompt": "Which heading should you use?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Which heading would hold this answer?",
+        "trajectoryLevel": "g2-e10-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e10-02",
+        "title": "Read a caption",
+        "concept": "Read a caption",
+        "conceptKey": "g2-e10-02",
+        "requires": [
+          "g2-e10-01"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 65,
+          "question": {
+            "mode": "e10-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Read for information",
+            "shortDesc": "Which part does the caption describe?",
+            "targetObjective": "Read a caption",
+            "stepByStep": [
+              "Read each task.",
+              "Which part of the picture do these words tell about?",
+              "Check your work."
+            ],
+            "kidTip": "Which part of the picture do these words tell about?",
+            "audioPrompt": "Which part does the caption describe?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Which part of the picture do these words tell about?",
+        "trajectoryLevel": "g2-e10-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e10-03",
+        "title": "Combine a diagram with a sentence",
+        "concept": "Combine a diagram with a sentence",
+        "conceptKey": "g2-e10-03",
+        "requires": [
+          "g2-e10-02"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 66,
+          "question": {
+            "mode": "e10-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Read for information",
+            "shortDesc": "Mark a label and the matching fact.",
+            "targetObjective": "Combine a diagram with a sentence",
+            "stepByStep": [
+              "Read each task.",
+              "Read the sentence. Then find that part in the picture.",
+              "Check your work."
+            ],
+            "kidTip": "Read the sentence. Then find that part in the picture.",
+            "audioPrompt": "Mark a label and the matching fact."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Read the sentence. Then find that part in the picture.",
+        "trajectoryLevel": "g2-e10-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e10-04",
+        "title": "Extra · Use a glossary entry",
+        "concept": "Use a glossary entry",
+        "conceptKey": "g2-e10-04",
+        "requires": [
+          "g2-e10-03"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 67,
+          "question": {
+            "mode": "e10-04",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Read for information",
+            "shortDesc": "Use the glossary to find the meaning.",
+            "targetObjective": "Use a glossary entry",
+            "stepByStep": [
+              "Read each task.",
+              "Find the word in the list. Then go back to the page.",
+              "Check your work."
+            ],
+            "kidTip": "Find the word in the list. Then go back to the page.",
+            "audioPrompt": "Use the glossary to find the meaning."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Find the word in the list. Then go back to the page.",
+        "trajectoryLevel": "g2-e10-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e10-05",
+        "title": "Compare facts in a table",
+        "concept": "Compare facts in a table",
+        "conceptKey": "g2-e10-05",
+        "requires": [
+          "g2-e10-03"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 68,
+          "question": {
+            "mode": "e10-05",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Read for information",
+            "shortDesc": "Compare the counts in the table.",
+            "targetObjective": "Compare facts in a table",
+            "stepByStep": [
+              "Read each task.",
+              "Go along the row, then down the column.",
+              "Check your work."
+            ],
+            "kidTip": "Go along the row, then down the column.",
+            "audioPrompt": "Compare the counts in the table."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Go along the row, then down the column.",
+        "trajectoryLevel": "g2-e10-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e10-06",
+        "title": "Extra · Reconcile two short sources",
+        "concept": "Reconcile two short sources",
+        "conceptKey": "g2-e10-06",
+        "requires": [
+          "g2-e10-05"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 69,
+          "question": {
+            "mode": "e10-06",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Read for information",
+            "shortDesc": "What do both sources say?",
+            "targetObjective": "Reconcile two short sources",
+            "stepByStep": [
+              "Read each task.",
+              "What do both say? What does only one say?",
+              "Check your work."
+            ],
+            "kidTip": "What do both say? What does only one say?",
+            "audioPrompt": "What do both sources say?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "What do both say? What does only one say?",
+        "trajectoryLevel": "g2-e10-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e10-practice",
+        "title": "Practice — Read for information",
+        "concept": "Practice — Read for information",
+        "conceptKey": "g2-e10-practice",
+        "requires": [
+          "g2-e10-01",
+          "g2-e10-02",
+          "g2-e10-03",
+          "g2-e10-05"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 70,
+          "question": {
+            "mode": "e10-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e10-01",
+              "e10-02",
+              "e10-03",
+              "e10-05"
+            ]
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Read for information",
+            "shortDesc": "Use what you learned.",
+            "targetObjective": "Practice — Read for information",
+            "stepByStep": [
+              "Read each task.",
+              "Use what you learned.",
+              "Check your work."
+            ],
+            "kidTip": "No hints in independent practice",
+            "audioPrompt": "Use what you learned."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "No hints in independent practice",
+        "trajectoryLevel": "g2-e10-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e11-01",
+        "title": "Extra · Group by meaning",
+        "concept": "Group by meaning",
+        "conceptKey": "g2-e11-01",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 71,
+          "question": {
+            "mode": "e11-01",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Vocabulary in context",
+            "shortDesc": "Which word belongs with these?",
+            "targetObjective": "Group by meaning",
+            "stepByStep": [
+              "Read each task.",
+              "What do these words have in common?",
+              "Check your work."
+            ],
+            "kidTip": "What do these words have in common?",
+            "audioPrompt": "Which word belongs with these?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "What do these words have in common?",
+        "trajectoryLevel": "g2-e11-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e11-02",
+        "title": "Replace a word with a synonym",
+        "concept": "Replace a word with a synonym",
+        "conceptKey": "g2-e11-02",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 72,
+          "question": {
+            "mode": "e11-02",
+            "questionsPerRound": 5,
+            "path": "core",
+            "finishEarly": true
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Vocabulary in context",
+            "shortDesc": "Choose a word with a similar meaning.",
+            "targetObjective": "Replace a word with a synonym",
+            "stepByStep": [
+              "Read each task.",
+              "Put the new word in. Does it still mean the same?",
+              "Check your work."
+            ],
+            "kidTip": "Put the new word in. Does it still mean the same?",
+            "audioPrompt": "Choose a word with a similar meaning."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Put the new word in. Does it still mean the same?",
+        "trajectoryLevel": "g2-e11-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e11-03",
+        "title": "Use an antonym in context",
+        "concept": "Use an antonym in context",
+        "conceptKey": "g2-e11-03",
+        "requires": [
+          "g2-e11-02"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 73,
+          "question": {
+            "mode": "e11-03",
+            "questionsPerRound": 5,
+            "path": "core",
+            "finishEarly": true
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Vocabulary in context",
+            "shortDesc": "Choose the opposite.",
+            "targetObjective": "Use an antonym in context",
+            "stepByStep": [
+              "Read each task.",
+              "Which word turns the meaning round?",
+              "Check your work."
+            ],
+            "kidTip": "Which word turns the meaning round?",
+            "audioPrompt": "Choose the opposite."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Which word turns the meaning round?",
+        "trajectoryLevel": "g2-e11-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e11-04",
+        "title": "Resolve a homophone",
+        "concept": "Resolve a homophone",
+        "conceptKey": "g2-e11-04",
+        "requires": [
+          "g2-e11-03"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 74,
+          "question": {
+            "mode": "e11-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Vocabulary in context",
+            "shortDesc": "Which spelling fits this sentence?",
+            "targetObjective": "Resolve a homophone",
+            "stepByStep": [
+              "Read each task.",
+              "They sound the same. What does each one mean?",
+              "Check your work."
+            ],
+            "kidTip": "They sound the same. What does each one mean?",
+            "audioPrompt": "Which spelling fits this sentence?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "They sound the same. What does each one mean?",
+        "trajectoryLevel": "g2-e11-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e11-05",
+        "title": "Choose a meaning from context",
+        "concept": "Choose a meaning from context",
+        "conceptKey": "g2-e11-05",
+        "requires": [
+          "g2-e11-04"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 75,
+          "question": {
+            "mode": "e11-05",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Vocabulary in context",
+            "shortDesc": "What does the word mean here?",
+            "targetObjective": "Choose a meaning from context",
+            "stepByStep": [
+              "Read each task.",
+              "Read the words before and after it.",
+              "Check your work."
+            ],
+            "kidTip": "Read the words before and after it.",
+            "audioPrompt": "What does the word mean here?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Read the words before and after it.",
+        "trajectoryLevel": "g2-e11-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e11-06",
+        "title": "Extra · Order words by intensity",
+        "concept": "Order words by intensity",
+        "conceptKey": "g2-e11-06",
+        "requires": [
+          "g2-e11-05"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 76,
+          "question": {
+            "mode": "e11-06",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Vocabulary in context",
+            "shortDesc": "Order from weakest to strongest.",
+            "targetObjective": "Order words by intensity",
+            "stepByStep": [
+              "Read each task.",
+              "Which one is the weakest? Which is the strongest?",
+              "Check your work."
+            ],
+            "kidTip": "Which one is the weakest? Which is the strongest?",
+            "audioPrompt": "Order from weakest to strongest."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Which one is the weakest? Which is the strongest?",
+        "trajectoryLevel": "g2-e11-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e11-practice",
+        "title": "Practice — Vocabulary in context",
+        "concept": "Practice — Vocabulary in context",
+        "conceptKey": "g2-e11-practice",
+        "requires": [
+          "g2-e11-02",
+          "g2-e11-03",
+          "g2-e11-04",
+          "g2-e11-05"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 77,
+          "question": {
+            "mode": "e11-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e11-02",
+              "e11-03",
+              "e11-04",
+              "e11-05"
+            ]
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Vocabulary in context",
+            "shortDesc": "Use what you learned.",
+            "targetObjective": "Practice — Vocabulary in context",
+            "stepByStep": [
+              "Read each task.",
+              "Use what you learned.",
+              "Check your work."
+            ],
+            "kidTip": "No hints in independent practice",
+            "audioPrompt": "Use what you learned."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "No hints in independent practice",
+        "trajectoryLevel": "g2-e11-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e12-01",
+        "title": "Extra · Sort common and proper nouns",
+        "concept": "Sort common and proper nouns",
+        "conceptKey": "g2-e12-01",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 78,
+          "question": {
+            "mode": "e12-01",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Build a complete sentence",
+            "shortDesc": "Common noun or proper name?",
+            "targetObjective": "Sort common and proper nouns",
+            "stepByStep": [
+              "Read each task.",
+              "Is it any one, or a name?",
+              "Check your work."
+            ],
+            "kidTip": "Is it any one, or a name?",
+            "audioPrompt": "Common noun or proper name?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Is it any one, or a name?",
+        "trajectoryLevel": "g2-e12-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e12-02",
+        "title": "Make regular and irregular plurals",
+        "concept": "Make regular and irregular plurals",
+        "conceptKey": "g2-e12-02",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 79,
+          "question": {
+            "mode": "e12-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Build a complete sentence",
+            "shortDesc": "Write the plural.",
+            "targetObjective": "Make regular and irregular plurals",
+            "stepByStep": [
+              "Read each task.",
+              "One or more than one? Say it aloud.",
+              "Check your work."
+            ],
+            "kidTip": "One or more than one? Say it aloud.",
+            "audioPrompt": "Write the plural."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "One or more than one? Say it aloud.",
+        "trajectoryLevel": "g2-e12-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e12-03",
+        "title": "Replace a repeated noun with a pronoun",
+        "concept": "Replace a repeated noun with a pronoun",
+        "conceptKey": "g2-e12-03",
+        "requires": [
+          "g2-e12-02"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 80,
+          "question": {
+            "mode": "e12-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Build a complete sentence",
+            "shortDesc": "Replace the noun with a pronoun.",
+            "targetObjective": "Replace a repeated noun with a pronoun",
+            "stepByStep": [
+              "Read each task.",
+              "Who does the small word stand for?",
+              "Check your work."
+            ],
+            "kidTip": "Who does the small word stand for?",
+            "audioPrompt": "Replace the noun with a pronoun."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Who does the small word stand for?",
+        "trajectoryLevel": "g2-e12-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e12-04",
+        "title": "Match subject to predicate",
+        "concept": "Match subject to predicate",
+        "conceptKey": "g2-e12-04",
+        "requires": [
+          "g2-e12-03"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 81,
+          "question": {
+            "mode": "e12-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Build a complete sentence",
+            "shortDesc": "Match the subject to the verb.",
+            "targetObjective": "Match subject to predicate",
+            "stepByStep": [
+              "Read each task.",
+              "Who or what is it about? What do they do?",
+              "Check your work."
+            ],
+            "kidTip": "Who or what is it about? What do they do?",
+            "audioPrompt": "Match the subject to the verb."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Who or what is it about? What do they do?",
+        "trajectoryLevel": "g2-e12-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e12-05",
+        "title": "Repair a sentence fragment",
+        "concept": "Repair a sentence fragment",
+        "conceptKey": "g2-e12-05",
+        "requires": [
+          "g2-e12-04"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 82,
+          "question": {
+            "mode": "e12-05",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Build a complete sentence",
+            "shortDesc": "Build a complete sentence.",
+            "targetObjective": "Repair a sentence fragment",
+            "stepByStep": [
+              "Read each task.",
+              "Is someone missing, or an action?",
+              "Check your work."
+            ],
+            "kidTip": "Is someone missing, or an action?",
+            "audioPrompt": "Build a complete sentence."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Is someone missing, or an action?",
+        "trajectoryLevel": "g2-e12-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e12-06",
+        "title": "Extra · Split a run-on sentence",
+        "concept": "Split a run-on sentence",
+        "conceptKey": "g2-e12-06",
+        "requires": [
+          "g2-e12-05"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 83,
+          "question": {
+            "mode": "e12-06",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Build a complete sentence",
+            "shortDesc": "Rewrite this as two sentences.",
+            "targetObjective": "Split a run-on sentence",
+            "stepByStep": [
+              "Read each task.",
+              "Find where one full idea stops.",
+              "Check your work."
+            ],
+            "kidTip": "Find where one full idea stops.",
+            "audioPrompt": "Rewrite this as two sentences."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Find where one full idea stops.",
+        "trajectoryLevel": "g2-e12-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e12-practice",
+        "title": "Practice — Build a complete sentence",
+        "concept": "Practice — Build a complete sentence",
+        "conceptKey": "g2-e12-practice",
+        "requires": [
+          "g2-e12-02",
+          "g2-e12-03",
+          "g2-e12-04",
+          "g2-e12-05"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 84,
+          "question": {
+            "mode": "e12-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e12-02",
+              "e12-03",
+              "e12-04",
+              "e12-05"
+            ]
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Build a complete sentence",
+            "shortDesc": "Use what you learned.",
+            "targetObjective": "Practice — Build a complete sentence",
+            "stepByStep": [
+              "Read each task.",
+              "Use what you learned.",
+              "Check your work."
+            ],
+            "kidTip": "No hints in independent practice",
+            "audioPrompt": "Use what you learned."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "No hints in independent practice",
+        "trajectoryLevel": "g2-e12-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e13-01",
+        "title": "Extra · Locate an action or linking verb",
+        "concept": "Locate an action or linking verb",
+        "conceptKey": "g2-e13-01",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 85,
+          "question": {
+            "mode": "e13-01",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Verbs and time",
+            "shortDesc": "Mark the verb.",
+            "targetObjective": "Locate an action or linking verb",
+            "stepByStep": [
+              "Read each task.",
+              "What does someone do, or what are they?",
+              "Check your work."
+            ],
+            "kidTip": "What does someone do, or what are they?",
+            "audioPrompt": "Mark the verb."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "What does someone do, or what are they?",
+        "trajectoryLevel": "g2-e13-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e13-02",
+        "title": "Match a singular subject and verb",
+        "concept": "Match a singular subject and verb",
+        "conceptKey": "g2-e13-02",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 86,
+          "question": {
+            "mode": "e13-02",
+            "questionsPerRound": 5,
+            "path": "core",
+            "finishEarly": true
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Verbs and time",
+            "shortDesc": "Choose a verb for one.",
+            "targetObjective": "Match a singular subject and verb",
+            "stepByStep": [
+              "Read each task.",
+              "Is it one? Say it aloud.",
+              "Check your work."
+            ],
+            "kidTip": "Is it one? Say it aloud.",
+            "audioPrompt": "Choose a verb for one."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Is it one? Say it aloud.",
+        "trajectoryLevel": "g2-e13-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e13-03",
+        "title": "Match a plural subject and verb",
+        "concept": "Match a plural subject and verb",
+        "conceptKey": "g2-e13-03",
+        "requires": [
+          "g2-e13-02"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 87,
+          "question": {
+            "mode": "e13-03",
+            "questionsPerRound": 5,
+            "path": "core",
+            "finishEarly": true
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Verbs and time",
+            "shortDesc": "Choose a verb for more than one.",
+            "targetObjective": "Match a plural subject and verb",
+            "stepByStep": [
+              "Read each task.",
+              "Is it more than one? Say it aloud.",
+              "Check your work."
+            ],
+            "kidTip": "Is it more than one? Say it aloud.",
+            "audioPrompt": "Choose a verb for more than one."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Is it more than one? Say it aloud.",
+        "trajectoryLevel": "g2-e13-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e13-04",
+        "title": "Change regular verbs to past tense",
+        "concept": "Change regular verbs to past tense",
+        "conceptKey": "g2-e13-04",
+        "requires": [
+          "g2-e13-03"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 88,
+          "question": {
+            "mode": "e13-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Verbs and time",
+            "shortDesc": "Write the regular past tense.",
+            "targetObjective": "Change regular verbs to past tense",
+            "stepByStep": [
+              "Read each task.",
+              "It already happened. What changes at the end?",
+              "Check your work."
+            ],
+            "kidTip": "It already happened. What changes at the end?",
+            "audioPrompt": "Write the regular past tense."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "It already happened. What changes at the end?",
+        "trajectoryLevel": "g2-e13-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e13-05",
+        "title": "Use an irregular past tense",
+        "concept": "Use an irregular past tense",
+        "conceptKey": "g2-e13-05",
+        "requires": [
+          "g2-e13-04"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 89,
+          "question": {
+            "mode": "e13-05",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Verbs and time",
+            "shortDesc": "Write the irregular past tense.",
+            "targetObjective": "Use an irregular past tense",
+            "stepByStep": [
+              "Read each task.",
+              "This word changes in its own way. Say it for yesterday.",
+              "Check your work."
+            ],
+            "kidTip": "This word changes in its own way. Say it for yesterday.",
+            "audioPrompt": "Write the irregular past tense."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "This word changes in its own way. Say it for yesterday.",
+        "trajectoryLevel": "g2-e13-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e13-06",
+        "title": "Extra · Keep a short account in one tense",
+        "concept": "Keep a short account in one tense",
+        "conceptKey": "g2-e13-06",
+        "requires": [
+          "g2-e13-05"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 90,
+          "question": {
+            "mode": "e13-06",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Verbs and time",
+            "shortDesc": "Keep the same time throughout.",
+            "targetObjective": "Keep a short account in one tense",
+            "stepByStep": [
+              "Read each task.",
+              "Look for time words. Do all the actions match?",
+              "Check your work."
+            ],
+            "kidTip": "Look for time words. Do all the actions match?",
+            "audioPrompt": "Keep the same time throughout."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Look for time words. Do all the actions match?",
+        "trajectoryLevel": "g2-e13-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e13-practice",
+        "title": "Practice — Verbs and time",
+        "concept": "Practice — Verbs and time",
+        "conceptKey": "g2-e13-practice",
+        "requires": [
+          "g2-e13-02",
+          "g2-e13-03",
+          "g2-e13-04",
+          "g2-e13-05"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 91,
+          "question": {
+            "mode": "e13-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e13-02",
+              "e13-03",
+              "e13-04",
+              "e13-05"
+            ]
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Verbs and time",
+            "shortDesc": "Use what you learned.",
+            "targetObjective": "Practice — Verbs and time",
+            "stepByStep": [
+              "Read each task.",
+              "Use what you learned.",
+              "Check your work."
+            ],
+            "kidTip": "No hints in independent practice",
+            "audioPrompt": "Use what you learned."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "No hints in independent practice",
+        "trajectoryLevel": "g2-e13-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e14-01",
+        "title": "Extra · Choose a or an by sound",
+        "concept": "Choose a or an by sound",
+        "conceptKey": "g2-e14-01",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 92,
+          "question": {
+            "mode": "e14-01",
+            "questionsPerRound": 5,
+            "path": "extra",
+            "finishEarly": true
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Precise sentences",
+            "shortDesc": "Choose a or an.",
+            "targetObjective": "Choose a or an by sound",
+            "stepByStep": [
+              "Read each task.",
+              "Listen to the first sound of the next word.",
+              "Check your work."
+            ],
+            "kidTip": "Listen to the first sound of the next word.",
+            "audioPrompt": "Choose a or an."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Listen to the first sound of the next word.",
+        "trajectoryLevel": "g2-e14-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e14-02",
+        "title": "Identify an adjective",
+        "concept": "Identify an adjective",
+        "conceptKey": "g2-e14-02",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 93,
+          "question": {
+            "mode": "e14-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Precise sentences",
+            "shortDesc": "Mark the adjective.",
+            "targetObjective": "Identify an adjective",
+            "stepByStep": [
+              "Read each task.",
+              "Which word tells what it is like?",
+              "Check your work."
+            ],
+            "kidTip": "Which word tells what it is like?",
+            "audioPrompt": "Mark the adjective."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Which word tells what it is like?",
+        "trajectoryLevel": "g2-e14-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e14-03",
+        "title": "Add an adverb to a verb",
+        "concept": "Add an adverb to a verb",
+        "conceptKey": "g2-e14-03",
+        "requires": [
+          "g2-e14-02"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 94,
+          "question": {
+            "mode": "e14-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Precise sentences",
+            "shortDesc": "Add a word that tells how.",
+            "targetObjective": "Add an adverb to a verb",
+            "stepByStep": [
+              "Read each task.",
+              "How does someone do it?",
+              "Check your work."
+            ],
+            "kidTip": "How does someone do it?",
+            "audioPrompt": "Add a word that tells how."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "How does someone do it?",
+        "trajectoryLevel": "g2-e14-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e14-04",
+        "title": "Place a prepositional phrase",
+        "concept": "Place a prepositional phrase",
+        "conceptKey": "g2-e14-04",
+        "requires": [
+          "g2-e14-03"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 95,
+          "question": {
+            "mode": "e14-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Precise sentences",
+            "shortDesc": "Build a sentence that tells where.",
+            "targetObjective": "Place a prepositional phrase",
+            "stepByStep": [
+              "Read each task.",
+              "Where is it? Put those words near the thing.",
+              "Check your work."
+            ],
+            "kidTip": "Where is it? Put those words near the thing.",
+            "audioPrompt": "Build a sentence that tells where."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Where is it? Put those words near the thing.",
+        "trajectoryLevel": "g2-e14-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e14-05",
+        "title": "Extra · Expand a contraction",
+        "concept": "Expand a contraction",
+        "conceptKey": "g2-e14-05",
+        "requires": [
+          "g2-e14-04"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 96,
+          "question": {
+            "mode": "e14-05",
+            "questionsPerRound": 5,
+            "path": "extra",
+            "finishEarly": true
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Precise sentences",
+            "shortDesc": "Write the full words.",
+            "targetObjective": "Expand a contraction",
+            "stepByStep": [
+              "Read each task.",
+              "Which two words were joined?",
+              "Check your work."
+            ],
+            "kidTip": "Which two words were joined?",
+            "audioPrompt": "Write the full words."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Which two words were joined?",
+        "trajectoryLevel": "g2-e14-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e14-06",
+        "title": "Combine related sentences",
+        "concept": "Combine related sentences",
+        "conceptKey": "g2-e14-06",
+        "requires": [
+          "g2-e14-04"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 97,
+          "question": {
+            "mode": "e14-06",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Precise sentences",
+            "shortDesc": "Join the sentences. Say the subject once.",
+            "targetObjective": "Combine related sentences",
+            "stepByStep": [
+              "Read each task.",
+              "What is the same in both? Say it once.",
+              "Check your work."
+            ],
+            "kidTip": "What is the same in both? Say it once.",
+            "audioPrompt": "Join the sentences. Say the subject once."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "What is the same in both? Say it once.",
+        "trajectoryLevel": "g2-e14-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e14-practice",
+        "title": "Practice — Precise sentences",
+        "concept": "Practice — Precise sentences",
+        "conceptKey": "g2-e14-practice",
+        "requires": [
+          "g2-e14-02",
+          "g2-e14-03",
+          "g2-e14-04",
+          "g2-e14-06"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 98,
+          "question": {
+            "mode": "e14-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e14-02",
+              "e14-03",
+              "e14-04",
+              "e14-06"
+            ]
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Precise sentences",
+            "shortDesc": "Use what you learned.",
+            "targetObjective": "Practice — Precise sentences",
+            "stepByStep": [
+              "Read each task.",
+              "Use what you learned.",
+              "Check your work."
+            ],
+            "kidTip": "No hints in independent practice",
+            "audioPrompt": "Use what you learned."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "No hints in independent practice",
+        "trajectoryLevel": "g2-e14-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e15-01",
+        "title": "Capitalize names, days and places",
+        "concept": "Capitalize names, days and places",
+        "conceptKey": "g2-e15-01",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 99,
+          "question": {
+            "mode": "e15-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Editing and reference",
+            "shortDesc": "Type the word that needs a capital.",
+            "targetObjective": "Capitalize names, days and places",
+            "stepByStep": [
+              "Read each task.",
+              "Is it a name, a day or the first word?",
+              "Check your work."
+            ],
+            "kidTip": "Is it a name, a day or the first word?",
+            "audioPrompt": "Type the word that needs a capital."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Is it a name, a day or the first word?",
+        "trajectoryLevel": "g2-e15-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e15-02",
+        "title": "Match sentence purpose to punctuation",
+        "concept": "Match sentence purpose to punctuation",
+        "conceptKey": "g2-e15-02",
+        "requires": [
+          "g2-e15-01"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 100,
+          "question": {
+            "mode": "e15-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Editing and reference",
+            "shortDesc": "Choose the ending mark.",
+            "targetObjective": "Match sentence purpose to punctuation",
+            "stepByStep": [
+              "Read each task.",
+              "Is it telling, asking or shouting?",
+              "Check your work."
+            ],
+            "kidTip": "Is it telling, asking or shouting?",
+            "audioPrompt": "Choose the ending mark."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Is it telling, asking or shouting?",
+        "trajectoryLevel": "g2-e15-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e15-03",
+        "title": "Separate list items with commas",
+        "concept": "Separate list items with commas",
+        "conceptKey": "g2-e15-03",
+        "requires": [
+          "g2-e15-02"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 101,
+          "question": {
+            "mode": "e15-03",
+            "questionsPerRound": 5,
+            "path": "core",
+            "finishEarly": true
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Editing and reference",
+            "shortDesc": "Which list uses commas correctly?",
+            "targetObjective": "Separate list items with commas",
+            "stepByStep": [
+              "Read each task.",
+              "Where would you take a tiny stop between things?",
+              "Check your work."
+            ],
+            "kidTip": "Where would you take a tiny stop between things?",
+            "audioPrompt": "Which list uses commas correctly?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Where would you take a tiny stop between things?",
+        "trajectoryLevel": "g2-e15-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e15-04",
+        "title": "Extra · Edit an apostrophe for possession",
+        "concept": "Edit an apostrophe for possession",
+        "conceptKey": "g2-e15-04",
+        "requires": [
+          "g2-e15-03"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 102,
+          "question": {
+            "mode": "e15-04",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Editing and reference",
+            "shortDesc": "Show who owns the bag.",
+            "targetObjective": "Edit an apostrophe for possession",
+            "stepByStep": [
+              "Read each task.",
+              "Who does it belong to?",
+              "Check your work."
+            ],
+            "kidTip": "Who does it belong to?",
+            "audioPrompt": "Show who owns the bag."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Who does it belong to?",
+        "trajectoryLevel": "g2-e15-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e15-05",
+        "title": "Alphabetize by the first two letters",
+        "concept": "Alphabetize by the first two letters",
+        "conceptKey": "g2-e15-05",
+        "requires": [
+          "g2-e15-03"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 103,
+          "question": {
+            "mode": "e15-05",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Editing and reference",
+            "shortDesc": "Put the words in ABC order.",
+            "targetObjective": "Alphabetize by the first two letters",
+            "stepByStep": [
+              "Read each task.",
+              "Same first letter? Look at the second.",
+              "Check your work."
+            ],
+            "kidTip": "Same first letter? Look at the second.",
+            "audioPrompt": "Put the words in ABC order."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Same first letter? Look at the second.",
+        "trajectoryLevel": "g2-e15-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e15-06",
+        "title": "Extra · Expand common abbreviations",
+        "concept": "Expand common abbreviations",
+        "conceptKey": "g2-e15-06",
+        "requires": [
+          "g2-e15-05"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 104,
+          "question": {
+            "mode": "e15-06",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Editing and reference",
+            "shortDesc": "Write the full name.",
+            "targetObjective": "Expand common abbreviations",
+            "stepByStep": [
+              "Read each task.",
+              "Say the long word it stands for.",
+              "Check your work."
+            ],
+            "kidTip": "Say the long word it stands for.",
+            "audioPrompt": "Write the full name."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Say the long word it stands for.",
+        "trajectoryLevel": "g2-e15-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e15-practice",
+        "title": "Practice — Editing and reference",
+        "concept": "Practice — Editing and reference",
+        "conceptKey": "g2-e15-practice",
+        "requires": [
+          "g2-e15-01",
+          "g2-e15-02",
+          "g2-e15-03",
+          "g2-e15-05"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 105,
+          "question": {
+            "mode": "e15-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e15-01",
+              "e15-02",
+              "e15-03",
+              "e15-05"
+            ]
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Editing and reference",
+            "shortDesc": "Use what you learned.",
+            "targetObjective": "Practice — Editing and reference",
+            "stepByStep": [
+              "Read each task.",
+              "Use what you learned.",
+              "Check your work."
+            ],
+            "kidTip": "No hints in independent practice",
+            "audioPrompt": "Use what you learned."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "No hints in independent practice",
+        "trajectoryLevel": "g2-e15-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e16-01",
+        "title": "Plan three events",
+        "concept": "Plan three events",
+        "conceptKey": "g2-e16-01",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 106,
+          "question": {
+            "mode": "e16-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Write a small story",
+            "shortDesc": "Plan a story in three steps.",
+            "targetObjective": "Plan three events",
+            "stepByStep": [
+              "Read each task.",
+              "What starts it? What goes wrong? How does it end?",
+              "Check your work."
+            ],
+            "kidTip": "What starts it? What goes wrong? How does it end?",
+            "audioPrompt": "Plan a story in three steps."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "What starts it? What goes wrong? How does it end?",
+        "trajectoryLevel": "g2-e16-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e16-02",
+        "title": "Write an opening with a setting",
+        "concept": "Write an opening with a setting",
+        "conceptKey": "g2-e16-02",
+        "requires": [
+          "g2-e16-01"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 107,
+          "question": {
+            "mode": "e16-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Write a small story",
+            "shortDesc": "Write an opening. Choose a place clue.",
+            "targetObjective": "Write an opening with a setting",
+            "stepByStep": [
+              "Read each task.",
+              "Where are we? Who is there?",
+              "Check your work."
+            ],
+            "kidTip": "Where are we? Who is there?",
+            "audioPrompt": "Write an opening. Choose a place clue."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Where are we? Who is there?",
+        "trajectoryLevel": "g2-e16-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e16-03",
+        "title": "Extra · Add a time connector",
+        "concept": "Add a time connector",
+        "conceptKey": "g2-e16-03",
+        "requires": [
+          "g2-e16-02"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 108,
+          "question": {
+            "mode": "e16-03",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Write a small story",
+            "shortDesc": "Add a time word.",
+            "targetObjective": "Add a time connector",
+            "stepByStep": [
+              "Read each task.",
+              "Did this happen before, after or at the same time?",
+              "Check your work."
+            ],
+            "kidTip": "Did this happen before, after or at the same time?",
+            "audioPrompt": "Add a time word."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Did this happen before, after or at the same time?",
+        "trajectoryLevel": "g2-e16-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e16-04",
+        "title": "Describe a problem",
+        "concept": "Describe a problem",
+        "conceptKey": "g2-e16-04",
+        "requires": [
+          "g2-e16-02"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 109,
+          "question": {
+            "mode": "e16-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Write a small story",
+            "shortDesc": "Describe the problem. Find the matching line.",
+            "targetObjective": "Describe a problem",
+            "stepByStep": [
+              "Read each task.",
+              "What does your character want that is hard to get?",
+              "Check your work."
+            ],
+            "kidTip": "What does your character want that is hard to get?",
+            "audioPrompt": "Describe the problem. Find the matching line."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "What does your character want that is hard to get?",
+        "trajectoryLevel": "g2-e16-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e16-05",
+        "title": "Write a matching ending",
+        "concept": "Write a matching ending",
+        "conceptKey": "g2-e16-05",
+        "requires": [
+          "g2-e16-04"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 110,
+          "question": {
+            "mode": "e16-05",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Write a small story",
+            "shortDesc": "Write an ending. Pick a solution.",
+            "targetObjective": "Write a matching ending",
+            "stepByStep": [
+              "Read each task.",
+              "Go back to the problem. What happens to it?",
+              "Check your work."
+            ],
+            "kidTip": "Go back to the problem. What happens to it?",
+            "audioPrompt": "Write an ending. Pick a solution."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Go back to the problem. What happens to it?",
+        "trajectoryLevel": "g2-e16-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e16-06",
+        "title": "Extra · Revise after reading aloud",
+        "concept": "Revise after reading aloud",
+        "conceptKey": "g2-e16-06",
+        "requires": [
+          "g2-e16-05"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 111,
+          "question": {
+            "mode": "e16-06",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Write a small story",
+            "shortDesc": "Read aloud and fix the repeated word.",
+            "targetObjective": "Revise after reading aloud",
+            "stepByStep": [
+              "Read each task.",
+              "Read it aloud. Where do you stop or trip?",
+              "Check your work."
+            ],
+            "kidTip": "Read it aloud. Where do you stop or trip?",
+            "audioPrompt": "Read aloud and fix the repeated word."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Read it aloud. Where do you stop or trip?",
+        "trajectoryLevel": "g2-e16-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e16-practice",
+        "title": "Practice — Write a small story",
+        "concept": "Practice — Write a small story",
+        "conceptKey": "g2-e16-practice",
+        "requires": [
+          "g2-e16-01",
+          "g2-e16-02",
+          "g2-e16-04",
+          "g2-e16-05"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 112,
+          "question": {
+            "mode": "e16-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e16-01",
+              "e16-02",
+              "e16-04",
+              "e16-05"
+            ]
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Write a small story",
+            "shortDesc": "Use what you learned.",
+            "targetObjective": "Practice — Write a small story",
+            "stepByStep": [
+              "Read each task.",
+              "Use what you learned.",
+              "Check your work."
+            ],
+            "kidTip": "No hints in independent practice",
+            "audioPrompt": "Use what you learned."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "No hints in independent practice",
+        "trajectoryLevel": "g2-e16-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e17-01",
+        "title": "Extra · Choose a focused topic",
+        "concept": "Choose a focused topic",
+        "conceptKey": "g2-e17-01",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 113,
+          "question": {
+            "mode": "e17-01",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Explain a topic",
+            "shortDesc": "Choose a focused topic.",
+            "targetObjective": "Choose a focused topic",
+            "stepByStep": [
+              "Read each task.",
+              "Can you tell it well in a few sentences?",
+              "Check your work."
+            ],
+            "kidTip": "Can you tell it well in a few sentences?",
+            "audioPrompt": "Choose a focused topic."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Can you tell it well in a few sentences?",
+        "trajectoryLevel": "g2-e17-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e17-02",
+        "title": "Select relevant notes",
+        "concept": "Select relevant notes",
+        "conceptKey": "g2-e17-02",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 114,
+          "question": {
+            "mode": "e17-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Explain a topic",
+            "shortDesc": "Mark two useful notes.",
+            "targetObjective": "Select relevant notes",
+            "stepByStep": [
+              "Read each task.",
+              "Does this note tell about your topic?",
+              "Check your work."
+            ],
+            "kidTip": "Does this note tell about your topic?",
+            "audioPrompt": "Mark two useful notes."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Does this note tell about your topic?",
+        "trajectoryLevel": "g2-e17-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e17-03",
+        "title": "Build a topic sentence",
+        "concept": "Build a topic sentence",
+        "conceptKey": "g2-e17-03",
+        "requires": [
+          "g2-e17-02"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 115,
+          "question": {
+            "mode": "e17-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Explain a topic",
+            "shortDesc": "Choose a topic sentence.",
+            "targetObjective": "Build a topic sentence",
+            "stepByStep": [
+              "Read each task.",
+              "What is it about, and what will you say?",
+              "Check your work."
+            ],
+            "kidTip": "What is it about, and what will you say?",
+            "audioPrompt": "Choose a topic sentence."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "What is it about, and what will you say?",
+        "trajectoryLevel": "g2-e17-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e17-04",
+        "title": "Put facts in a useful order",
+        "concept": "Put facts in a useful order",
+        "conceptKey": "g2-e17-04",
+        "requires": [
+          "g2-e17-03"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 116,
+          "question": {
+            "mode": "e17-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Explain a topic",
+            "shortDesc": "Order the steps to teach someone.",
+            "targetObjective": "Put facts in a useful order",
+            "stepByStep": [
+              "Read each task.",
+              "What does the reader need to know first?",
+              "Check your work."
+            ],
+            "kidTip": "What does the reader need to know first?",
+            "audioPrompt": "Order the steps to teach someone."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "What does the reader need to know first?",
+        "trajectoryLevel": "g2-e17-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e17-05",
+        "title": "Write a short explanation",
+        "concept": "Write a short explanation",
+        "conceptKey": "g2-e17-05",
+        "requires": [
+          "g2-e17-04"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 117,
+          "question": {
+            "mode": "e17-05",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Explain a topic",
+            "shortDesc": "Explain using two notes. Mark them.",
+            "targetObjective": "Write a short explanation",
+            "stepByStep": [
+              "Read each task.",
+              "Use your notes, but say it your own way.",
+              "Check your work."
+            ],
+            "kidTip": "Use your notes, but say it your own way.",
+            "audioPrompt": "Explain using two notes. Mark them."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Use your notes, but say it your own way.",
+        "trajectoryLevel": "g2-e17-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e17-06",
+        "title": "Extra · Add a closing sentence",
+        "concept": "Add a closing sentence",
+        "conceptKey": "g2-e17-06",
+        "requires": [
+          "g2-e17-05"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 118,
+          "question": {
+            "mode": "e17-06",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Explain a topic",
+            "shortDesc": "Write a closing line. Find the main idea.",
+            "targetObjective": "Add a closing sentence",
+            "stepByStep": [
+              "Read each task.",
+              "Remind the reader what it was about.",
+              "Check your work."
+            ],
+            "kidTip": "Remind the reader what it was about.",
+            "audioPrompt": "Write a closing line. Find the main idea."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Remind the reader what it was about.",
+        "trajectoryLevel": "g2-e17-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e17-practice",
+        "title": "Practice — Explain a topic",
+        "concept": "Practice — Explain a topic",
+        "conceptKey": "g2-e17-practice",
+        "requires": [
+          "g2-e17-02",
+          "g2-e17-03",
+          "g2-e17-04",
+          "g2-e17-05"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 119,
+          "question": {
+            "mode": "e17-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e17-02",
+              "e17-03",
+              "e17-04",
+              "e17-05"
+            ]
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Explain a topic",
+            "shortDesc": "Use what you learned.",
+            "targetObjective": "Practice — Explain a topic",
+            "stepByStep": [
+              "Read each task.",
+              "Use what you learned.",
+              "Check your work."
+            ],
+            "kidTip": "No hints in independent practice",
+            "audioPrompt": "Use what you learned."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "No hints in independent practice",
+        "trajectoryLevel": "g2-e17-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e18-01",
+        "title": "Separate fact and preference",
+        "concept": "Separate fact and preference",
+        "conceptKey": "g2-e18-01",
+        "requires": [],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 120,
+          "question": {
+            "mode": "e18-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Opinion with reasons",
+            "shortDesc": "Fact or opinion?",
+            "targetObjective": "Separate fact and preference",
+            "stepByStep": [
+              "Read each task.",
+              "Can you check it, or is it what someone likes?",
+              "Check your work."
+            ],
+            "kidTip": "Can you check it, or is it what someone likes?",
+            "audioPrompt": "Fact or opinion?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Can you check it, or is it what someone likes?",
+        "trajectoryLevel": "g2-e18-01",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e18-02",
+        "title": "Extra · Interpret a familiar saying in context",
+        "concept": "Interpret a familiar saying in context",
+        "conceptKey": "g2-e18-02",
+        "requires": [
+          "g2-e18-01"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 121,
+          "question": {
+            "mode": "e18-02",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Opinion with reasons",
+            "shortDesc": "What does the saying mean?",
+            "targetObjective": "Interpret a familiar saying in context",
+            "stepByStep": [
+              "Read each task.",
+              "Do the words mean just what they say here?",
+              "Check your work."
+            ],
+            "kidTip": "Do the words mean just what they say here?",
+            "audioPrompt": "What does the saying mean?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Do the words mean just what they say here?",
+        "trajectoryLevel": "g2-e18-02",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e18-03",
+        "title": "Match a reason to a claim",
+        "concept": "Match a reason to a claim",
+        "conceptKey": "g2-e18-03",
+        "requires": [
+          "g2-e18-01"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 122,
+          "question": {
+            "mode": "e18-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Opinion with reasons",
+            "shortDesc": "Which reason supports the idea?",
+            "targetObjective": "Match a reason to a claim",
+            "stepByStep": [
+              "Read each task.",
+              "Does it tell why?",
+              "Check your work."
+            ],
+            "kidTip": "Does it tell why?",
+            "audioPrompt": "Which reason supports the idea?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Does it tell why?",
+        "trajectoryLevel": "g2-e18-03",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e18-04",
+        "title": "Link a claim and reason with because",
+        "concept": "Link a claim and reason with because",
+        "conceptKey": "g2-e18-04",
+        "requires": [
+          "g2-e18-03"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 123,
+          "question": {
+            "mode": "e18-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Opinion with reasons",
+            "shortDesc": "Join an idea and a reason.",
+            "targetObjective": "Link a claim and reason with because",
+            "stepByStep": [
+              "Read each task.",
+              "Say the idea, then say why.",
+              "Check your work."
+            ],
+            "kidTip": "Say the idea, then say why.",
+            "audioPrompt": "Join an idea and a reason."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Say the idea, then say why.",
+        "trajectoryLevel": "g2-e18-04",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e18-05",
+        "title": "Present a view in three sentences",
+        "concept": "Present a view in three sentences",
+        "conceptKey": "g2-e18-05",
+        "requires": [
+          "g2-e18-04"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 124,
+          "question": {
+            "mode": "e18-05",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Opinion with reasons",
+            "shortDesc": "Write your view. Check a reason.",
+            "targetObjective": "Present a view in three sentences",
+            "stepByStep": [
+              "Read each task.",
+              "Say what you think, why, and one thing more.",
+              "Check your work."
+            ],
+            "kidTip": "Say what you think, why, and one thing more.",
+            "audioPrompt": "Write your view. Check a reason."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Say what you think, why, and one thing more.",
+        "trajectoryLevel": "g2-e18-05",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e18-06",
+        "title": "Extra · Revise for a different reader",
+        "concept": "Revise for a different reader",
+        "conceptKey": "g2-e18-06",
+        "requires": [
+          "g2-e18-05"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 125,
+          "question": {
+            "mode": "e18-06",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Opinion with reasons",
+            "shortDesc": "Rewrite for another reader.",
+            "targetObjective": "Revise for a different reader",
+            "stepByStep": [
+              "Read each task.",
+              "What does this reader care about?",
+              "Check your work."
+            ],
+            "kidTip": "What does this reader care about?",
+            "audioPrompt": "Rewrite for another reader."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "What does this reader care about?",
+        "trajectoryLevel": "g2-e18-06",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "e18-practice",
+        "title": "Practice — Opinion with reasons",
+        "concept": "Practice — Opinion with reasons",
+        "conceptKey": "g2-e18-practice",
+        "requires": [
+          "g2-e18-01",
+          "g2-e18-03",
+          "g2-e18-04",
+          "g2-e18-05"
+        ],
+        "activity": "grade2-english/workshop",
+        "params": {
+          "level": 126,
+          "question": {
+            "mode": "e18-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e18-01",
+              "e18-03",
+              "e18-04",
+              "e18-05"
+            ]
+          },
+          "play": {
+            "mode": "workshop",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Opinion with reasons",
+            "shortDesc": "Use what you learned.",
+            "targetObjective": "Practice — Opinion with reasons",
+            "stepByStep": [
+              "Read each task.",
+              "Use what you learned.",
+              "Check your work."
+            ],
+            "kidTip": "No hints in independent practice",
+            "audioPrompt": "Use what you learned."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "No hints in independent practice",
+        "trajectoryLevel": "g2-e18-practice",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      }
+    ]
+  },
+  {
     "id": "grade2-math",
     "name": "Math Builders",
     "version": "0.1.0",

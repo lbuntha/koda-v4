@@ -55,6 +55,25 @@ export const UNIT_PICTURES: Readonly<Record<string, string>> = {
   // Grade 1 English Builders
   u428: "ear", u430: "cat", u432: "ship", u434: "cake", u436: "goat", u438: "cow", u440: "butterfly", u442: "read",
   u444: "owl", u446: "key", u448: "whale", u450: "star", u452: "train", u454: "pencil-big", u456: "pen", u458: "letter",
+  // Grade 2 English
+  u462: "ear",
+  u464: "kite",
+  u466: "moon",
+  u468: "drum",
+  u470: "sun",
+  u472: "read",
+  u474: "fox",
+  u476: "boat",
+  u478: "book",
+  u480: "owl",
+  u482: "key",
+  u484: "pencil-big",
+  u486: "clock",
+  u488: "pen",
+  u490: "letter",
+  u492: "kite",
+  u494: "lamp",
+  u496: "heart",
   // Grade 2 Math
   u460: "basket",
 };

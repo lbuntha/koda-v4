@@ -1,0 +1,25 @@
+{
+  "watch": "Watch me.",
+  "turn": "Your turn!",
+  "check": "Check",
+  "undo": "Undo",
+  "help": "Help",
+  "listen": "Hear the word",
+  "fix": "Fix my mistake.",
+  "answer": "Your answer",
+  "write": "Write here or tell someone.",
+  "own": "I shared my work.",
+  "observe": "Only the question below is scored. Share your writing before you move on.",
+  "praise": "You found it!",
+  "proof": "You found the evidence!",
+  "build": "You put the parts together!",
+  "adult": "Ask an adult to read the sound prompt.",
+  "again": "Check the order.",
+  "both": "Look for all the clues.",
+  "mix": "Use what you learned.",
+  "challenge": "Try this in a new way.",
+  "about": {
+    "tagline": "Find the clues. Build your own story.",
+    "description": "Build words, read for evidence and write stories, explanations and opinions. English tasks with English or Khmer directions."
+  }
+}

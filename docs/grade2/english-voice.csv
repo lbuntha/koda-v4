@@ -1,0 +1,464 @@
+Lesson or adult cue,Purpose,English,Khmer interface
+shared,watch,Watch me.,មើលខ្ញុំធ្វើ។
+shared,turn,Your turn!,ដល់វេនអ្នកហើយ!
+shared,fix,Fix my mistake.,កែកំហុសរបស់ខ្ញុំ។
+shared,challenge,Try this in a new way.,សាកល្បងតាមរបៀបថ្មី។
+shared,praise,You found it!,រកឃើញហើយ!
+shared,proof,You found the evidence!,រកឃើញភស្តុតាងហើយ!
+shared,build,You put the parts together!,ផ្គុំបានត្រឹមត្រូវ!
+e01-01,audioPrompt,Find the rhyme.,រកពាក្យចួន។
+e01-01,kidTip,Listen to the end of each word.,ស្ដាប់សូរចុងពាក្យ។
+e01-02,audioPrompt,Drop the first sound.,ដកសូរដំបូងចេញ។
+e01-02,kidTip,Say the word slowly. Leave off the first sound.,និយាយយឺតៗ រួចរំលងសូរដំបូង។
+e01-03,audioPrompt,Change the last sound. Spell the new word.,ប្ដូរសូរចុងក្រោយ រួចសរសេរពាក្យថ្មី។
+e01-03,kidTip,Keep the start. Change only the last sound.,រក្សាសូរដើម ប្ដូរតែសូរចុង។
+e01-04,audioPrompt,Spell the word you hear.,សរសេរពាក្យស្រៈខ្លីដែលឮ។
+e01-04,kidTip,Say each sound. Put down one letter for each.,និយាយសូរម្ដងមួយៗ រួចសរសេរអក្សរ។
+e01-05,audioPrompt,Listen to the first two letters. One sound or two?,អក្សរពីរដំបូងមានសូរមួយ ឬពីរ?
+e01-05,kidTip,"Do you hear two sounds, or one new sound?",ផ្គូផ្គងអក្សរ រួចស្ដាប់សូរ។
+e01-06,audioPrompt,Spell the whole word. Listen for both ending sounds.,សរសេរពាក្យឱ្យគ្រប់សូរចុង។
+e01-06,kidTip,Stretch the end of the word. What do you hear last?,អូសសូរចុងពាក្យយឺតៗ។
+e02-01,audioPrompt,Which word did you hear?,តើបានឮពាក្យមួយណា?
+e02-01,kidTip,Say both words. Which vowel says its name?,ស្រៈណាមានសូរដូចឈ្មោះវា?
+e02-02,audioPrompt,Add a quiet e only if needed.,បន្ថែម e ឥតសូរបើចាំបាច់។
+e02-02,kidTip,Say the word with the short sound first. What changes?,ប្រៀបធៀបសូរស្រៈមុននិងក្រោយ។
+e02-03,audioPrompt,Fill in ai or ay.,បំពេញ ai ឬ ay។
+e02-03,kidTip,Is the sound in the middle or at the end?,សូរនៅកណ្ដាល ឬចុងពាក្យ?
+e02-04,audioPrompt,Fill in oa or ow.,បំពេញ oa ឬ ow។
+e02-04,kidTip,Is the sound in the middle or at the end?,មើលទីតាំងសូរស្រៈ។
+e02-05,audioPrompt,Spell the word with ee or ea.,សរសេរពាក្យដោយប្រើ ee ឬ ea។
+e02-05,kidTip,Say the word. Then remember how it looks in a book.,គិតពីរូបរាងពាក្យក្នុងសៀវភៅ។
+e02-06,audioPrompt,Mark the word with a vowel team.,ជ្រើសពាក្យមានគូស្រៈ។
+e02-06,kidTip,Look for two vowels side by side.,រកស្រៈពីរនៅជាប់គ្នា។
+e03-01,audioPrompt,Fill in ar or or.,បំពេញ ar ឬ or។
+e03-01,kidTip,Listen after the first sound. Is it like car or like fork?,ស្ដាប់សូរបន្ទាប់ពីសូរដំបូង។
+e03-02,audioPrompt,Which letters make the middle sound?,រើសអក្សរដែលបង្កើតសូរស្រៈ។
+e03-02,kidTip,They sound the same. Look at the letters.,សូរដូចគ្នា តែអក្សរផ្សេងគ្នា។
+e03-03,audioPrompt,Fill in oi or oy.,បំពេញ oi ឬ oy។
+e03-03,kidTip,Is the sound in the middle or at the end?,សូរនៅចុង ឬកណ្ដាល?
+e03-04,audioPrompt,Fill in ou or ow.,បំពេញ ou ឬ ow។
+e03-04,kidTip,Say the word. Which spelling have you seen before?,ពាក្យនេះធ្លាប់សរសេរយ៉ាងណា?
+e03-05,audioPrompt,Which word has the same vowel sound?,ស្រៈនេះមានសូរដូចពាក្យណា?
+e03-05,kidTip,Say both words slowly. Is the middle long or short?,និយាយពាក្យទាំងពីរយឺតៗ។
+e03-06,audioPrompt,Is the first sound hard or soft?,សូរដំបូងរឹង ឬទន់?
+e03-06,kidTip,Look at the letter that comes next.,មើលអក្សរបន្ទាប់។
+e04-01,audioPrompt,Count the beats you hear.,រាប់ព្យាង្គដែលឮ។
+e04-01,kidTip,Clap once for each beat.,ទះដៃម្ដងក្នុងមួយព្យាង្គ។
+e04-02,audioPrompt,Join the two syllables.,ភ្ជាប់ព្យាង្គទាំងពីរ។
+e04-02,kidTip,Read the first part. Read the next. Say them together.,អានម្ដងមួយ រួចអានរួមគ្នា។
+e04-03,audioPrompt,Is the first syllable open or closed?,ព្យាង្គដំបូងបើក ឬបិទ?
+e04-03,kidTip,Does the first part end in a vowel or a consonant?,មើលអក្សរចុងព្យាង្គដំបូង។
+e04-04,audioPrompt,Build the word ending in le.,ផ្គុំពាក្យបញ្ចប់ដោយ le។
+e04-04,kidTip,Find the ending you know. What comes before it?,រកផ្នែកចុង រួចគិតពីផ្នែកដើម។
+e04-05,audioPrompt,Which letter is silent?,អក្សរណាគ្មានសូរ?
+e04-05,kidTip,One letter is quiet. Which one?,អានយឺតៗ ហើយមើលអក្សរនីមួយៗ។
+e04-06,audioPrompt,Put the word parts in order.,រៀបព្យាង្គតាមលំដាប់។
+e04-06,kidTip,Say the beats in order. Which part comes first?,និយាយព្យាង្គតាមលំដាប់។
+e05-01,audioPrompt,Type the two words with a space.,សរសេរពាក្យពីរដោយដកឃ្លា។
+e05-01,kidTip,Can you see two small words?,រកពាក្យតូចពីរក្នុងពាក្យធំ។
+e05-02,audioPrompt,Type the base word.,សរសេរពាក្យដើម។
+e05-02,kidTip,Cover the first part. What word is left?,បិទផ្នែកខាងមុខសិន។
+e05-03,audioPrompt,Build a word with ful or less.,បង្កើតពាក្យដោយបន្ថែម ful ឬ less។
+e05-03,kidTip,"Full of it, or without it?",ពេញដោយ ឬគ្មាន?
+e05-04,audioPrompt,Add the ending. Fix the spelling.,បន្ថែមកន្ទុយពាក្យ ហើយកែអក្ខរាវិរុទ្ធ។
+e05-04,kidTip,Look at the end of the base word before you add.,មើលអក្សរចុងពាក្យដើម។
+e05-05,audioPrompt,Listen and spell the whole word.,ស្ដាប់ហើយសរសេរពាក្យទាំងមូល។
+e05-05,kidTip,Picture the word. Which part is tricky?,ស្រមៃរូបរាងពាក្យ។
+e05-06,audioPrompt,Type the corrected word only.,សរសេរតែពាក្យដែលកែរួច។
+e05-06,kidTip,Read the sentence. Which word looks strange?,អានប្រយោគ រកពាក្យខុស។
+e06-01,audioPrompt,Which word fits?,បំពេញពាក្យឱ្យត្រូវ។
+e06-01,kidTip,Read to the end. Which word makes sense?,អានដល់ចុងប្រយោគ។
+e06-02,audioPrompt,Which word comes next on the new line?,ពាក្យណាបន្តនៅបន្ទាត់ថ្មី?
+e06-02,kidTip,"At the end of a line, go to the start of the next.",តាមដានពីចុងបន្ទាត់ទៅដើមបន្ទាត់ក្រោយ។
+e06-03,audioPrompt,Which event matches?,ហេតុការណ៍ណាត្រូវនឹងប្រយោគ?
+e06-03,kidTip,Who is in the sentence? What do they do?,នរណាធ្វើអ្វី?
+e06-04,audioPrompt,Rebuild the sentence in phrases.,រៀបក្រុមពាក្យជាប្រយោគ។
+e06-04,kidTip,Which words belong together when you say them?,អានជាក្រុមពាក្យ។
+e06-05,audioPrompt,Read aloud. What does the mark tell you?,អានឮៗ។ សញ្ញាចុងប្រាប់អ្វី?
+e06-05,kidTip,Look at the mark at the end. How should it sound?,ផ្លាស់ប្ដូរសំឡេងតាមសញ្ញា។
+e06-06,audioPrompt,Retell it. Then order the events.,និទានឡើងវិញ រួចរៀបលំដាប់។
+e06-06,kidTip,What happened first? What happened last?,អ្វីកើតមុន និងក្រោយ?
+e07-01,audioPrompt,Who is speaking?,នរណាកំពុងនិយាយ?
+e07-01,kidTip,Look next to the speech marks.,មើលពាក្យក្បែរសញ្ញាសម្រង់។
+e07-02,audioPrompt,Mark the place clue.,សម្គាល់កន្លែង។
+e07-02,kidTip,Look for words that name a place.,រកពាក្យប្រាប់ទីកន្លែង។
+e07-03,audioPrompt,When does this happen?,កើតឡើងពេលណា?
+e07-03,kidTip,"Look for clues such as light, food or clothes.",រកតម្រុយពីពន្លឺ និងពេលញ៉ាំ។
+e07-04,audioPrompt,How might the person feel?,តើតួអង្គមានអារម្មណ៍បែបណា?
+e07-04,kidTip,What did they do? Why might someone do that?,មើលសកម្មភាពរបស់តួអង្គ។
+e07-05,audioPrompt,How did the character change?,តើតួអង្គប្រែប្រួលដូចម្ដេច?
+e07-05,kidTip,Read one line from the start and one from the end.,ប្រៀបធៀបដើម និងចុងរឿង។
+e07-06,audioPrompt,Explain the change. Mark the proof.,ពន្យល់ការផ្លាស់ប្ដូរ ហើយសម្គាល់ភស្តុតាង។
+e07-06,kidTip,Find the line where something becomes different.,រកឃ្លាដែលបង្ហាញការផ្លាស់ប្ដូរ។
+e08-01,audioPrompt,Put the events in order.,រៀបហេតុការណ៍តាមលំដាប់។
+e08-01,kidTip,What had to happen before this?,អ្វីត្រូវកើតមុន?
+e08-02,audioPrompt,Mark the problem.,សម្គាល់បញ្ហា។
+e08-02,kidTip,What does someone want? What stops them?,អ្វីរារាំងតួអង្គ?
+e08-03,audioPrompt,What is the result?,តើលទ្ធផលជាអ្វី?
+e08-03,kidTip,What happened because they did that?,គិតពីអ្វីដែលកើតដោយសារសកម្មភាពនេះ។
+e08-04,audioPrompt,Mark the cause.,សម្គាល់មូលហេតុ។
+e08-04,kidTip,Would it still happen without the first event?,បើគ្មានវា លទ្ធផលនេះនៅកើតទេ?
+e08-05,audioPrompt,Mark the resolution.,សម្គាល់ដំណោះស្រាយ។
+e08-05,kidTip,Find where the problem goes away.,រកកន្លែងដែលបញ្ហាបានបញ្ចប់។
+e08-06,audioPrompt,Mark a lesson and its proof.,ជ្រើសមេរៀន និងភស្តុតាង។
+e08-06,kidTip,Which idea has a line in the story to prove it?,គំនិតណាមានភស្តុតាងក្នុងរឿង?
+e09-01,audioPrompt,What is the topic?,តើប្រធានបទអ្វី?
+e09-01,kidTip,What is every sentence about?,គ្រប់ប្រយោគនិយាយពីអ្វី?
+e09-02,audioPrompt,Which idea covers the whole text?,គំនិតណាគ្របដណ្ដប់អត្ថបទទាំងមូល?
+e09-02,kidTip,"Does it fit all the sentences, or only one?",ផ្ទៀងផ្ទាត់ជាមួយគ្រប់ឃ្លា។
+e09-03,audioPrompt,Mark two sentences that support the idea.,ជ្រើសប្រយោគពីរដែលគាំទ្រគំនិតនេះ។
+e09-03,kidTip,Which two lines tell about the idea?,ឃ្លាណាពន្យល់គំនិតនេះ?
+e09-04,audioPrompt,Which line does not belong?,ឃ្លាណាមិនទាក់ទង?
+e09-04,kidTip,Which line would you not miss?,គ្មានឃ្លាណាក៏នៅយល់គំនិត?
+e09-05,audioPrompt,Why did the writer write this?,អ្នកនិពន្ធសរសេរដើម្បីអ្វី?
+e09-05,kidTip,"Does the writer want to tell, teach or ask you to do something?",ប្រាប់ បញ្ចុះបញ្ចូល ឬសួរ?
+e09-06,audioPrompt,Summarize it. Pick the best match.,សង្ខេប រួចជ្រើសឃ្លាសមស្រប។
+e09-06,kidTip,"Say who or what, then the most important thing.",និយាយពីប្រធានបទ និងគំនិតសំខាន់។
+e10-01,audioPrompt,Which heading should you use?,ជ្រើសចំណងជើងតូចត្រឹមត្រូវ។
+e10-01,kidTip,Which heading would hold this answer?,តើព័ត៌មាននេះស្ថិតក្រោមចំណងជើងណា?
+e10-02,audioPrompt,Which part does the caption describe?,ពាក្យក្រោមរូបពិពណ៌នាផ្នែកណា?
+e10-02,kidTip,Which part of the picture do these words tell about?,ភ្ជាប់ពាក្យទៅផ្នែកនៃរូប។
+e10-03,audioPrompt,Mark a label and the matching fact.,សម្គាល់ស្លាក និងព័ត៌មានដែលត្រូវគ្នា។
+e10-03,kidTip,Read the sentence. Then find that part in the picture.,អានរួចរកផ្នែកនោះលើរូប។
+e10-04,audioPrompt,Use the glossary to find the meaning.,រកន័យក្នុងបញ្ជីពាក្យ។
+e10-04,kidTip,Find the word in the list. Then go back to the page.,រកពាក្យ រួចអានន័យ។
+e10-05,audioPrompt,Compare the counts in the table.,ប្រៀបធៀបចំនួនក្នុងតារាង។
+e10-05,kidTip,"Go along the row, then down the column.",មើលជួរដេកនិងជួរឈរ។
+e10-06,audioPrompt,What do both sources say?,ប្រភពទាំងពីរប្រាប់អ្វីដូចគ្នា?
+e10-06,kidTip,What do both say? What does only one say?,រកព័ត៌មានដែលមានទាំងពីរ។
+e11-01,audioPrompt,Which word belongs with these?,ពាក្យណានៅក្រុមជាមួយគេ?
+e11-01,kidTip,What do these words have in common?,ពាក្យទាំងនេះមានអ្វីដូចគ្នា?
+e11-02,audioPrompt,Choose a word with a similar meaning.,រើសពាក្យន័យស្រដៀង។
+e11-02,kidTip,Put the new word in. Does it still mean the same?,សាកដាក់ពាក្យថ្មីជំនួស។
+e11-03,audioPrompt,Choose the opposite.,រើសពាក្យន័យផ្ទុយ។
+e11-03,kidTip,Which word turns the meaning round?,ពាក្យណាប្ដូរន័យទៅផ្ទុយ?
+e11-04,audioPrompt,Which spelling fits this sentence?,រើសពាក្យសូរដូចឱ្យត្រូវន័យ។
+e11-04,kidTip,They sound the same. What does each one mean?,គិតពីន័យពាក្យនីមួយៗ។
+e11-05,audioPrompt,What does the word mean here?,ពាក្យនេះមានន័យអ្វីនៅទីនេះ?
+e11-05,kidTip,Read the words before and after it.,អានពាក្យមុននិងក្រោយ។
+e11-06,audioPrompt,Order from weakest to strongest.,រៀបពីខ្សោយទៅខ្លាំង។
+e11-06,kidTip,Which one is the weakest? Which is the strongest?,រកពាក្យដែលខ្សោយជាងគេមុន។
+e12-01,audioPrompt,Common noun or proper name?,នាមទូទៅ ឬនាមអសាធារណ៍?
+e12-01,kidTip,"Is it any one, or a name?",ជាឈ្មោះពិសេស ឬជាពាក្យទូទៅ?
+e12-02,audioPrompt,Write the plural.,សរសេរជាពហុវចនៈ។
+e12-02,kidTip,One or more than one? Say it aloud.,និយាយពាក្យពេលមានច្រើន។
+e12-03,audioPrompt,Replace the noun with a pronoun.,ជំនួសនាមដោយសព្វនាម។
+e12-03,kidTip,Who does the small word stand for?,វាជំនួសនរណា ឬអ្វី?
+e12-04,audioPrompt,Match the subject to the verb.,ផ្គូផ្គងប្រធាននិងកិរិយាសព្ទ។
+e12-04,kidTip,Who or what is it about? What do they do?,មានមួយ ឬច្រើន?
+e12-05,audioPrompt,Build a complete sentence.,បង្កើតប្រយោគពេញលេញ។
+e12-05,kidTip,"Is someone missing, or an action?",ពិនិត្យថាមានអ្នកធ្វើ និងសកម្មភាព។
+e12-06,audioPrompt,Rewrite this as two sentences.,សរសេរជាប្រយោគពីរ។
+e12-06,kidTip,Find where one full idea stops.,រកកន្លែងបញ្ចប់គំនិតដំបូង។
+e13-01,audioPrompt,Mark the verb.,សម្គាល់កិរិយាសព្ទ។
+e13-01,kidTip,"What does someone do, or what are they?",រកពាក្យប្រាប់សកម្មភាព ឬសភាព។
+e13-02,audioPrompt,Choose a verb for one.,រើសកិរិយាសព្ទសម្រាប់មួយ។
+e13-02,kidTip,Is it one? Say it aloud.,អានជាមួយប្រធានមួយ។
+e13-03,audioPrompt,Choose a verb for more than one.,រើសកិរិយាសព្ទសម្រាប់ច្រើន។
+e13-03,kidTip,Is it more than one? Say it aloud.,អានជាមួយប្រធានច្រើន។
+e13-04,audioPrompt,Write the regular past tense.,សរសេរកិរិយាសព្ទទៀងទាត់ជាអតីតកាល។
+e13-04,kidTip,It already happened. What changes at the end?,ពិនិត្យកន្ទុយពាក្យ។
+e13-05,audioPrompt,Write the irregular past tense.,សរសេរកិរិយាសព្ទមិនទៀងទាត់ជាអតីតកាល។
+e13-05,kidTip,This word changes in its own way. Say it for yesterday.,គិតពីរបៀបនិយាយពីម្សិលមិញ។
+e13-06,audioPrompt,Keep the same time throughout.,រក្សាកាលឱ្យដូចគ្នា។
+e13-06,kidTip,Look for time words. Do all the actions match?,រកពាក្យប្រាប់ពេលវេលា។
+e14-01,audioPrompt,Choose a or an.,រើស a ឬ an។
+e14-01,kidTip,Listen to the first sound of the next word.,ស្ដាប់សូរដំបូងនៃពាក្យបន្ទាប់។
+e14-02,audioPrompt,Mark the adjective.,សម្គាល់គុណនាម។
+e14-02,kidTip,Which word tells what it is like?,រកពាក្យប្រាប់លក្ខណៈ។
+e14-03,audioPrompt,Add a word that tells how.,រើសពាក្យប្រាប់របៀបធ្វើ។
+e14-03,kidTip,How does someone do it?,ធ្វើដោយរបៀបណា?
+e14-04,audioPrompt,Build a sentence that tells where.,រៀបប្រយោគប្រាប់ទីតាំង។
+e14-04,kidTip,Where is it? Put those words near the thing.,ដាក់ក្រុមពាក្យទីតាំងឱ្យត្រូវកន្លែង។
+e14-05,audioPrompt,Write the full words.,សរសេរពាក្យពេញ។
+e14-05,kidTip,Which two words were joined?,រកពាក្យពីរដែលភ្ជាប់គ្នា។
+e14-06,audioPrompt,Join the sentences. Say the subject once.,ភ្ជាប់ប្រយោគ ប្រើប្រធានតែម្ដង។
+e14-06,kidTip,What is the same in both? Say it once.,រកផ្នែកដែលដូចគ្នា។
+e15-01,audioPrompt,Type the word that needs a capital.,សរសេរពាក្យដែលត្រូវប្រើអក្សរធំ។
+e15-01,kidTip,"Is it a name, a day or the first word?",រកឈ្មោះ និងថ្ងៃ។
+e15-02,audioPrompt,Choose the ending mark.,រើសសញ្ញាបញ្ចប់ប្រយោគ។
+e15-02,kidTip,"Is it telling, asking or shouting?",ប្រាប់ សួរ ឬឧទាន?
+e15-03,audioPrompt,Which list uses commas correctly?,បញ្ជីណាប្រើសញ្ញាក្បៀសត្រឹមត្រូវ?
+e15-03,kidTip,Where would you take a tiny stop between things?,រកកន្លែងបំបែករបស់នីមួយៗ។
+e15-04,audioPrompt,Show who owns the bag.,សរសេរបង្ហាញម្ចាស់កាបូប។
+e15-04,kidTip,Who does it belong to?,រកឈ្មោះម្ចាស់ជាមុន។
+e15-05,audioPrompt,Put the words in ABC order.,តម្រៀបតាមអក្ខរក្រម។
+e15-05,kidTip,Same first letter? Look at the second.,មើលអក្សរទីពីរបើដំបូងដូចគ្នា។
+e15-06,audioPrompt,Write the full name.,សរសេរឈ្មោះពេញ។
+e15-06,kidTip,Say the long word it stands for.,គិតពីពាក្យពេញនៃអក្សរកាត់។
+e16-01,audioPrompt,Plan a story in three steps.,គ្រោងរឿងជាបីជំហាន។
+e16-01,kidTip,What starts it? What goes wrong? How does it end?,រកដើមរឿង បញ្ហា និងចុងរឿង។
+e16-02,audioPrompt,Write an opening. Choose a place clue.,សរសេរដើមរឿង រួចរើសតម្រុយទីតាំង។
+e16-02,kidTip,Where are we? Who is there?,នរណានៅឯណា?
+e16-03,audioPrompt,Add a time word.,បន្ថែមពាក្យប្រាប់លំដាប់ពេល។
+e16-03,kidTip,"Did this happen before, after or at the same time?",អ្វីកើតបន្ទាប់?
+e16-04,audioPrompt,Describe the problem. Find the matching line.,ពិពណ៌នាបញ្ហា និងរើសឃ្លាត្រូវគ្នា។
+e16-04,kidTip,What does your character want that is hard to get?,អ្វីធ្វើឱ្យពិបាក?
+e16-05,audioPrompt,Write an ending. Pick a solution.,សរសេរចុងរឿង រួចជ្រើសដំណោះស្រាយ។
+e16-05,kidTip,Go back to the problem. What happens to it?,ដោះស្រាយបញ្ហាដើម។
+e16-06,audioPrompt,Read aloud and fix the repeated word.,អានឮៗ ហើយកែពាក្យដដែល។
+e16-06,kidTip,Read it aloud. Where do you stop or trip?,ស្ដាប់រកពាក្យដែលនិយាយពីរដង។
+e17-01,audioPrompt,Choose a focused topic.,ជ្រើសប្រធានបទជាក់លាក់។
+e17-01,kidTip,Can you tell it well in a few sentences?,អ្វីអាចពន្យល់បានខ្លីៗ?
+e17-02,audioPrompt,Mark two useful notes.,ជ្រើសកំណត់ត្រាមានប្រយោជន៍ពីរ។
+e17-02,kidTip,Does this note tell about your topic?,តើវាទាក់ទងប្រធានបទទេ?
+e17-03,audioPrompt,Choose a topic sentence.,រើសប្រយោគប្រធានបទ។
+e17-03,kidTip,"What is it about, and what will you say?",រកគំនិតរួមនៃព័ត៌មាន។
+e17-04,audioPrompt,Order the steps to teach someone.,រៀបជំហានសម្រាប់បង្រៀន។
+e17-04,kidTip,What does the reader need to know first?,អ្នកអានត្រូវដឹងអ្វីមុន?
+e17-05,audioPrompt,Explain using two notes. Mark them.,ពន្យល់ដោយប្រើកំណត់ត្រាពីរ ហើយសម្គាល់។
+e17-05,kidTip,"Use your notes, but say it your own way.",សរសេរតាមពាក្យរបស់ខ្លួន។
+e17-06,audioPrompt,Write a closing line. Find the main idea.,សរសេរឃ្លាបញ្ចប់ រួចរកគំនិតសំខាន់។
+e17-06,kidTip,Remind the reader what it was about.,រំឭកប្រធានបទដើម។
+e18-01,audioPrompt,Fact or opinion?,ការពិត ឬមតិ?
+e18-01,kidTip,"Can you check it, or is it what someone likes?",តើអាចផ្ទៀងផ្ទាត់បានទេ?
+e18-02,audioPrompt,What does the saying mean?,តើឃ្លានេះមានន័យអ្វី?
+e18-02,kidTip,Do the words mean just what they say here?,អានហេតុការណ៍ជុំវិញឃ្លា។
+e18-03,audioPrompt,Which reason supports the idea?,ហេតុផលណាគាំទ្រគំនិតនេះ?
+e18-03,kidTip,Does it tell why?,តើវាប្រាប់មូលហេតុទេ?
+e18-04,audioPrompt,Join an idea and a reason.,ភ្ជាប់មតិ និងហេតុផល។
+e18-04,kidTip,"Say the idea, then say why.",និយាយគំនិតមុន រួចប្រាប់មូលហេតុ។
+e18-05,audioPrompt,Write your view. Check a reason.,សរសេរមតិរបស់អ្នក ហើយពិនិត្យហេតុផល។
+e18-05,kidTip,"Say what you think, why, and one thing more.",ប្រាប់មតិ មូលហេតុ និងឧទាហរណ៍។
+e18-06,audioPrompt,Rewrite for another reader.,សរសេរឡើងវិញសម្រាប់អ្នកអានផ្សេង។
+e18-06,kidTip,What does this reader care about?,អ្នកអាននេះចាប់អារម្មណ៍លើអ្វី?
+e01-01.1,English stimulus,cat,cat
+e01-01.2,English stimulus,bell,bell
+e01-01.3,English stimulus,red,red
+e01-01.4,English stimulus,duck,duck
+e01-01.5,English stimulus,frog,frog
+e01-01.6,English stimulus,rain,rain
+e01-01.7,English stimulus,fish,fish
+e01-01.8,English stimulus,boat,boat
+e01-01.9,English stimulus,light,light
+e01-01.10,English stimulus,tree,tree
+e01-01.11,English stimulus,sock,sock
+e01-01.12,English stimulus,cake,cake
+e01-02.1,English stimulus,seat,seat
+e01-02.2,English stimulus,farm,farm
+e01-02.3,English stimulus,rice,rice
+e01-02.4,English stimulus,stop,stop
+e01-02.5,English stimulus,play,play
+e01-02.6,English stimulus,slip,slip
+e01-02.7,English stimulus,spin,spin
+e01-02.8,English stimulus,train,train
+e01-02.9,English stimulus,meat,meat
+e01-02.10,English stimulus,smile,smile
+e01-02.11,English stimulus,park,park
+e01-02.12,English stimulus,heat,heat
+e01-03.1,English stimulus,Change the last sound in cat to the first sound in pig.,Change the last sound in cat to the first sound in pig.
+e01-03.2,English stimulus,Change the last sound in fan to the first sound in top.,Change the last sound in fan to the first sound in top.
+e01-03.3,English stimulus,Change the last sound in bag to the first sound in toy.,Change the last sound in bag to the first sound in toy.
+e01-03.4,English stimulus,Change the last sound in run to the first sound in goat.,Change the last sound in run to the first sound in goat.
+e01-03.5,English stimulus,Change the last sound in bed to the first sound in lamp.,Change the last sound in bed to the first sound in lamp.
+e01-03.6,English stimulus,Change the last sound in sit to the first sound in pen.,Change the last sound in sit to the first sound in pen.
+e01-03.7,English stimulus,Change the last sound in dot to the first sound in gum.,Change the last sound in dot to the first sound in gum.
+e01-03.8,English stimulus,Change the last sound in map to the first sound in tree.,Change the last sound in map to the first sound in tree.
+e01-03.9,English stimulus,Change the last sound in fin to the first sound in toad.,Change the last sound in fin to the first sound in toad.
+e01-03.10,English stimulus,Change the last sound in cup to the first sound in tap.,Change the last sound in cup to the first sound in tap.
+e01-03.11,English stimulus,Change the last sound in pin to the first sound in gate.,Change the last sound in pin to the first sound in gate.
+e01-03.12,English stimulus,Change the last sound in mud to the first sound in gate.,Change the last sound in mud to the first sound in gate.
+e01-04.1,English stimulus,map,map
+e01-04.2,English stimulus,red,red
+e01-04.3,English stimulus,fin,fin
+e01-04.4,English stimulus,log,log
+e01-04.5,English stimulus,sun,sun
+e01-04.6,English stimulus,cup,cup
+e01-04.7,English stimulus,pat,pat
+e01-04.8,English stimulus,hen,hen
+e01-04.9,English stimulus,sit,sit
+e01-04.10,English stimulus,box,box
+e01-04.11,English stimulus,mud,mud
+e01-04.12,English stimulus,bug,bug
+e01-04.13,English stimulus,van,van
+e01-04.14,English stimulus,jet,jet
+e01-06.1,English stimulus,lamp,lamp
+e01-06.2,English stimulus,nest,nest
+e01-06.3,English stimulus,hand,hand
+e01-06.4,English stimulus,milk,milk
+e01-06.5,English stimulus,tent,tent
+e01-06.6,English stimulus,gift,gift
+e01-06.7,English stimulus,jump,jump
+e01-06.8,English stimulus,belt,belt
+e01-06.9,English stimulus,desk,desk
+e01-06.10,English stimulus,pond,pond
+e01-06.11,English stimulus,mask,mask
+e01-06.12,English stimulus,sand,sand
+e01-06.13,English stimulus,fast,fast
+e01-06.14,English stimulus,wind,wind
+e02-01.1,English stimulus,cap,cap
+e02-01.2,English stimulus,cape,cape
+e02-01.3,English stimulus,kit,kit
+e02-01.4,English stimulus,kite,kite
+e02-01.5,English stimulus,pin,pin
+e02-01.6,English stimulus,pine,pine
+e02-01.7,English stimulus,tap,tap
+e02-01.8,English stimulus,tape,tape
+e02-01.9,English stimulus,cub,cub
+e02-01.10,English stimulus,cube,cube
+e02-01.11,English stimulus,hop,hop
+e02-01.12,English stimulus,hope,hope
+e02-01.13,English stimulus,mad,mad
+e02-01.14,English stimulus,made,made
+e02-01.15,English stimulus,fin,fin
+e02-01.16,English stimulus,fine,fine
+e02-02.1,English stimulus,hate,hate
+e02-02.2,English stimulus,hat,hat
+e02-02.3,English stimulus,hope,hope
+e02-02.4,English stimulus,hop,hop
+e02-02.5,English stimulus,hide,hide
+e02-02.6,English stimulus,hid,hid
+e02-02.7,English stimulus,tube,tube
+e02-02.8,English stimulus,tub,tub
+e02-02.9,English stimulus,bite,bite
+e02-02.10,English stimulus,bit,bit
+e02-02.11,English stimulus,kite,kite
+e02-02.12,English stimulus,kit,kit
+e02-02.13,English stimulus,cape,cape
+e02-02.14,English stimulus,cap,cap
+e02-02.15,English stimulus,tape,tape
+e02-02.16,English stimulus,tap,tap
+e02-03.1,English stimulus,tail,tail
+e02-03.2,English stimulus,day,day
+e02-03.3,English stimulus,sail,sail
+e02-03.4,English stimulus,clay,clay
+e02-03.5,English stimulus,rain,rain
+e02-03.6,English stimulus,play,play
+e02-03.7,English stimulus,train,train
+e02-03.8,English stimulus,hay,hay
+e02-03.9,English stimulus,paint,paint
+e02-03.10,English stimulus,tray,tray
+e02-03.11,English stimulus,mail,mail
+e02-03.12,English stimulus,stay,stay
+e02-04.1,English stimulus,coat,coat
+e02-04.2,English stimulus,snow,snow
+e02-04.3,English stimulus,boat,boat
+e02-04.4,English stimulus,grow,grow
+e02-04.5,English stimulus,road,road
+e02-04.6,English stimulus,low,low
+e02-04.7,English stimulus,soap,soap
+e02-04.8,English stimulus,show,show
+e02-04.9,English stimulus,goat,goat
+e02-04.10,English stimulus,row,row
+e02-04.11,English stimulus,toast,toast
+e02-04.12,English stimulus,glow,glow
+e02-05.1,English stimulus,feet,feet
+e02-05.2,English stimulus,team,team
+e02-05.3,English stimulus,green,green
+e02-05.4,English stimulus,leaf,leaf
+e02-05.5,English stimulus,seed,seed
+e02-05.6,English stimulus,eat,eat
+e02-05.7,English stimulus,meet,meet
+e02-05.8,English stimulus,peach,peach
+e02-05.9,English stimulus,beach,beach
+e02-05.10,English stimulus,sheep,sheep
+e02-05.11,English stimulus,clean,clean
+e02-05.12,English stimulus,wheel,wheel
+e03-01.1,English stimulus,farm,farm
+e03-01.2,English stimulus,fork,fork
+e03-01.3,English stimulus,park,park
+e03-01.4,English stimulus,storm,storm
+e03-01.5,English stimulus,dark,dark
+e03-01.6,English stimulus,corn,corn
+e03-01.7,English stimulus,card,card
+e03-01.8,English stimulus,horn,horn
+e03-01.9,English stimulus,star,star
+e03-01.10,English stimulus,short,short
+e03-01.11,English stimulus,car,car
+e03-01.12,English stimulus,port,port
+e03-03.1,English stimulus,soil,soil
+e03-03.2,English stimulus,toy,toy
+e03-03.3,English stimulus,coin,coin
+e03-03.4,English stimulus,boy,boy
+e03-03.5,English stimulus,point,point
+e03-03.6,English stimulus,joy,joy
+e03-03.7,English stimulus,join,join
+e03-03.8,English stimulus,enjoy,enjoy
+e03-03.9,English stimulus,oil,oil
+e03-03.10,English stimulus,royal,royal
+e03-03.11,English stimulus,boil,boil
+e03-03.12,English stimulus,voice,voice
+e03-04.1,English stimulus,sound,sound
+e03-04.2,English stimulus,cow,cow
+e03-04.3,English stimulus,cloud,cloud
+e03-04.4,English stimulus,brown,brown
+e03-04.5,English stimulus,house,house
+e03-04.6,English stimulus,now,now
+e03-04.7,English stimulus,mouth,mouth
+e03-04.8,English stimulus,down,down
+e03-04.9,English stimulus,round,round
+e03-04.10,English stimulus,town,town
+e03-04.11,English stimulus,loud,loud
+e03-04.12,English stimulus,owl,owl
+e04-01.1,English stimulus,apple,apple
+e04-01.2,English stimulus,hat,hat
+e04-01.3,English stimulus,banana,banana
+e04-01.4,English stimulus,sun,sun
+e04-01.5,English stimulus,rabbit,rabbit
+e04-01.6,English stimulus,potato,potato
+e04-01.7,English stimulus,fish,fish
+e04-01.8,English stimulus,picnic,picnic
+e04-01.9,English stimulus,elephant,elephant
+e04-01.10,English stimulus,pencil,pencil
+e04-01.11,English stimulus,monkey,monkey
+e04-01.12,English stimulus,tomato,tomato
+e04-02.1,English stimulus,rabbit,rabbit
+e04-02.2,English stimulus,napkin,napkin
+e04-02.3,English stimulus,basket,basket
+e04-02.4,English stimulus,muffin,muffin
+e04-02.5,English stimulus,magnet,magnet
+e04-02.6,English stimulus,picnic,picnic
+e04-02.7,English stimulus,puppet,puppet
+e04-02.8,English stimulus,kitten,kitten
+e04-02.9,English stimulus,tennis,tennis
+e04-02.10,English stimulus,velvet,velvet
+e04-02.11,English stimulus,helmet,helmet
+e04-02.12,English stimulus,catnip,catnip
+e04-04.1,English stimulus,apple,apple
+e04-04.2,English stimulus,bottle,bottle
+e04-04.3,English stimulus,table,table
+e04-04.4,English stimulus,little,little
+e04-04.5,English stimulus,candle,candle
+e04-04.6,English stimulus,puzzle,puzzle
+e04-04.7,English stimulus,jungle,jungle
+e04-04.8,English stimulus,bubble,bubble
+e04-04.9,English stimulus,turtle,turtle
+e04-04.10,English stimulus,needle,needle
+e04-04.11,English stimulus,saddle,saddle
+e04-04.12,English stimulus,simple,simple
+e04-06.1,English stimulus,potato,potato
+e04-06.2,English stimulus,picnic,picnic
+e04-06.3,English stimulus,basketball,basketball
+e04-06.4,English stimulus,dinosaur,dinosaur
+e04-06.5,English stimulus,butterfly,butterfly
+e04-06.6,English stimulus,fantastic,fantastic
+e04-06.7,English stimulus,elephant,elephant
+e04-06.8,English stimulus,calendar,calendar
+e04-06.9,English stimulus,volcano,volcano
+e04-06.10,English stimulus,pencil,pencil
+e04-06.11,English stimulus,understand,understand
+e04-06.12,English stimulus,yesterday,yesterday
+e05-05.1,English stimulus,said,said
+e05-05.2,English stimulus,could,could
+e05-05.3,English stimulus,were,were
+e05-05.4,English stimulus,people,people
+e05-05.5,English stimulus,friend,friend
+e05-05.6,English stimulus,some,some
+e05-05.7,English stimulus,does,does
+e05-05.8,English stimulus,come,come
+e05-05.9,English stimulus,again,again
+e05-05.10,English stimulus,have,have
+e05-05.11,English stimulus,because,because
+e05-05.12,English stimulus,once,once
+e01.1,English stimulus,ship,ship
+e01.2,English stimulus,chip,chip
+e01.3,English stimulus,fish,fish
+e02.1,English stimulus,rain,rain
+e02.2,English stimulus,sleep,sleep
+e02.3,English stimulus,road,road
+e03.1,English stimulus,join,join
+e03.2,English stimulus,down,down
+e03.3,English stimulus,boil,boil
+e04.1,English stimulus,"sunset, table","sunset, table"
+e04.2,English stimulus,"picnic, apple","picnic, apple"
+e04.3,English stimulus,"napkin, candle","napkin, candle"

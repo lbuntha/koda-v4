@@ -40,6 +40,7 @@ const CATEGORY_PICTURES: Record<string, readonly string[]> = {
   "kindergarten-math": ["number-5", "carrot-big", "mango", "number-11", "frog", "duck", "cake", "triangle-blue", "star", "clock"],
   "grade1-math": ["number-20", "seedling", "seesaw", "stack-3", "egg-cracked", "dice", "balloon", "box", "book", "stack-5", "pencil-big", "clock", "note-1000", "cube-green", "pizza", "web", "tray", "flag"],
   "grade2-math": ["basket"],
+  "grade2-english": ["ear", "kite", "moon", "drum", "sun", "read", "fox", "boat", "book", "owl", "key", "pencil-big", "clock", "pen", "letter", "kite", "lamp", "heart"],
   "kindergarten-english": ["letter-big-a", "drum", "letter-small-m", "cube-blue", "cat", "ship", "read", "dog", "pen", "book-front"],
   "kindergarten-science": ["sponge", "ice", "magnet", "lamp-on", "seedling", "nest", "mountain", "umbrella"],
   "kindergarten-community": ["doctor", "school", "map", "river", "stall", "lantern", "flag", "phone"],

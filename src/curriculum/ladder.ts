@@ -2,7 +2,7 @@ import type { LessonCompletedEvent, LearningEvent } from "../lib/learning/events
 import { STRUGGLING_ACCURACY } from "../lib/learning/mastery";
 import type { Viewer } from "../skills/viewer";
 import { teachingRound } from "./challenge";
-import { getCourseLessons, isPracticeLesson, resumeLesson, type ResolvedLesson } from "./index";
+import { getCourseLessons, isExtraLesson, isPracticeLesson, resumeLesson, type ResolvedLesson } from "./index";
 
 /**
  * One subject, grade after grade.
@@ -13,7 +13,7 @@ import { getCourseLessons, isPracticeLesson, resumeLesson, type ResolvedLesson }
  * grade joins by adding its skill to its row, and its lessons to EASIER.
  */
 const COURSES: readonly (readonly string[])[] = [
-  ["prek-words", "kindergarten-english", "grade1-english"],
+  ["prek-words", "kindergarten-english", "grade1-english", "grade2-english"],
   ["prek-math", "kindergarten-math", "grade1-math", "grade2-math"],
   ["kindergarten-science", "grade1-science"],
   ["kindergarten-community", "grade1-community"],
@@ -170,6 +170,84 @@ export const EASIER: Readonly<Record<string, Readonly<Record<string, string>>>> 
     graph: "count-votes finish-graph",
     "read-graph": "compare-graph",
   },
+  "grade2-english": {
+    "hear-rhyme": "e01-01",
+    "hear-first": "e01-02 e04-05",
+    "hear-last": "e01-03",
+    "spelling-cvc": "e01-04",
+    "pairs-sh": "e01-05",
+    "pairs-ends": "e01-06",
+    "magic-kite": "e02-01",
+    "magic-cape": "e02-02",
+    "teams-ai": "e02-03",
+    "teams-oa": "e02-04",
+    "teams-ee": "e02-05",
+    "teams-line": "e02-06",
+    "sounds-ar": "e03-01",
+    "sounds-er": "e03-02",
+    "sounds-oi": "e03-03",
+    "sounds-ou": "e03-04",
+    "short-middle": "e03-05",
+    "short-letter": "e03-06",
+    "hear-beats": "e04-01",
+    "longer-join": "e04-02 e04-06",
+    "longer-split": "e04-03 e05-01",
+    "longer-two": "e04-04",
+    "longer-un": "e05-02",
+    "longer-mean": "e05-03",
+    "longer-ing": "e05-04 e13-04",
+    "spelling-dictate": "e05-05",
+    "spelling-check": "e05-06 e15-04",
+    "fluent-odd": "e06-01",
+    "fluent-page": "e06-02 e06-06",
+    "read-and-understand": "e06-03",
+    "fluent-phrase": "e06-04",
+    "fluent-voice": "e06-05",
+    "story-speaker": "e07-01",
+    "story-setting": "e07-02 e07-03 e16-02",
+    "story-feel": "e07-04",
+    "story-like": "e07-05",
+    "story-proof": "e07-06 e08-06",
+    "listen-order": "e08-01 e16-03",
+    "listen-problem": "e08-02 e16-04",
+    "story-why": "e08-03 e08-04",
+    "listen-fix": "e08-05 e16-05",
+    "facts-topic": "e09-01 e17-01",
+    "facts-main": "e09-02 e09-06 e10-06 e17-03",
+    "facts-proof": "e09-03 e09-04 e10-05 e17-02",
+    "facts-purpose": "e09-05",
+    "facts-heading": "e10-01",
+    "facts-caption": "e10-02",
+    "facts-diagram": "e10-03",
+    "power-twice": "e10-04 e11-04 e11-05 e18-02",
+    "power-group": "e11-01",
+    "power-same": "e11-02",
+    "power-opposite": "e11-03",
+    "power-strong": "e11-06",
+    "sentences-whole": "e12-01 e12-05",
+    "sentences-many": "e12-02",
+    "sentences-pronoun": "e12-03",
+    "grammar-match": "e12-04 e13-02 e13-03",
+    "spelling-space": "e12-06",
+    "sentences-action": "e13-01 e14-03",
+    "grammar-now": "e13-05 e13-06",
+    "sentences-article": "e14-01",
+    "sentences-describe": "e14-02",
+    "sentences-place": "e14-04",
+    "grammar-short": "e14-05",
+    "grammar-join": "e14-06 e18-04",
+    "grammar-capital": "e15-01",
+    "grammar-marks": "e15-02 e15-03",
+    "power-abc": "e15-05",
+    "fluent-tricky": "e15-06",
+    "write-plan": "e16-01",
+    "write-clear": "e16-06 e17-06",
+    "listen-steps": "e17-04",
+    "write-fact": "e17-05 e18-01",
+    "write-reason": "e18-03",
+    "write-opinion": "e18-05",
+    "write-send": "e18-06",
+  },
   "grade2-math": {
     "add-more-tens": "m07-01",
     "add-both": "m07-02",
@@ -296,7 +374,7 @@ export function nextCourseLesson(
   if (!next) return undefined;
   const course = getCourseLessons(viewer);
   const done = justPlayed === undefined ? completed : { ...completed, [justPlayed]: Math.max(1, completed[justPlayed] ?? 0) };
-  const taught = course.filter((l) => l.skillId === skillId && !isPracticeLesson(l));
+  const taught = course.filter((l) => l.skillId === skillId && !isPracticeLesson(l) && !isExtraLesson(l));
   if (!taught.length || taught.some((l) => !(done[l.levelNumber] > 0))) return undefined;
   return resumeLesson(course.filter((l) => l.skillId === next), done, viewer);
 }

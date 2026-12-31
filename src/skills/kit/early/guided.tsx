@@ -5,7 +5,7 @@ import { playChrome } from "../round/answerSound";
 import type { Pace } from "../round/pace";
 import type { RoundQuestion } from "../round/useSkillRound";
 import { EarlyRoundView } from "./EarlyRoundView";
-import { useEarlyRound, type EarlyRound } from "./useEarlyRound";
+import { useEarlyRound, type EarlyRound, type Speech } from "./useEarlyRound";
 
 interface Table<W> {
   id: string;
@@ -31,7 +31,7 @@ export interface GuidedOptions<Q extends RoundQuestion, W> {
   /** Koda's own example, one tap before the end and after it. */
   example(question: Q, finished: boolean): W;
   /** What Koda says for a question. */
-  say(question: Q): string;
+  say(question: Q): Speech;
   /** How to do it, without the answer. */
   how(question: Q): string;
   /** "Watch me." and "Your turn!", in the child's language. */
@@ -168,7 +168,8 @@ export interface GuidedViewProps<Q extends RoundQuestion, W> {
   helpLabel: string;
   /** The question on screen, and what Koda says for it when that is not the same. */
   prompt: string;
-  spoken?: string;
+  spoken?: Speech;
+  neutralReplay?: boolean;
   /** In Koda's example, the thing the hand taps. */
   tap: string;
   compact?: boolean;
@@ -176,11 +177,11 @@ export interface GuidedViewProps<Q extends RoundQuestion, W> {
 }
 
 /** The round's bar and cards, the Help button, and a board. */
-export function GuidedView<Q extends RoundQuestion, W>({ guided, lesson, title, helpLabel, prompt, spoken, tap, compact, children }: GuidedViewProps<Q, W>) {
+export function GuidedView<Q extends RoundQuestion, W>({ guided, lesson, title, helpLabel, prompt, spoken, tap, compact, children, neutralReplay }: GuidedViewProps<Q, W>) {
   const { early, koda, total, practising, live, note, help } = guided;
   return (
     <EarlyRoundView koda={koda} lesson={lesson} fallbackTitle={title} totalQuestions={total} compactPrompt={compact}
-      early={{ ...early, showHand: early.demo === "move" }} prompt={prompt} spoken={spoken} watching={prompt} move={{ from: tap }}>
+      early={{ ...early, showHand: early.demo === "move" }} prompt={prompt} spoken={spoken} neutralReplay={neutralReplay} watching={prompt} move={{ from: tap }}>
       <div className="flex flex-col gap-2 py-1">
         {/* Its room is always kept, so nothing jumps when a tip comes. */}
         <div className="mx-auto flex min-h-14 w-full max-w-md items-center gap-2">
