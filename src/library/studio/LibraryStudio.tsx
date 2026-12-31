@@ -1397,7 +1397,7 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
     setVoxVoiceIdState(id);
     remember(VOX_VOICE_KEY, id);
   };
-  const { controls, selected: chosenVox, enabled: usingVox, error: voxProblem } = useVoxReader(draft.language, {
+  const { sources, fields, notes, style: voxStyle, selected: chosenVox, enabled: usingVox, error: voxProblem } = useVoxReader(draft.language, {
     source, onSource: setSource, voiceId: voxVoiceId, onVoice: chooseVoxVoice, disabled: locked,
   });
   const usingOpenai = source === "openai";
@@ -1413,7 +1413,7 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
     if (usingOpenai) return { blob: await openaiVoice(text, openaiVoiceId, draft.language), cues: [] };
     if (!usingVox) return geminiVoice(text, words, draft.language, voiceCharacter);
     if (!chosenVox) throw voxProblem ?? new Error(t("studio.voice.chooseVoxFirst"));
-    return { blob: await voxVoice(text, chosenVox.id), cues: [] };
+    return { blob: await voxVoice(text, chosenVox.id, voxStyle), cues: [] };
   };
 
   const chooseVoiceCharacter = (character: VoiceCharacterId) => {
@@ -1536,7 +1536,14 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
       <p className="text-sm text-muted">
         {t("studio.voice.intro")}
       </p>
-      {controls}
+      {sources}
+      {usingVox && (
+        <fieldset className="min-w-0 space-y-3 rounded-2xl border border-line bg-surface p-3" disabled={locked}>
+          <legend className="koda-admin-card-title px-1">{t("studio.voice.chooseNamed", { name: SOURCE_NAME.vox })}</legend>
+          {fields && <div className="grid gap-3 sm:grid-cols-2">{fields}</div>}
+          {notes}
+        </fieldset>
+      )}
       {usingOpenai && (
         <fieldset className="rounded-2xl border border-line bg-surface p-3">
           <legend className="koda-admin-card-title px-1">{t("studio.voice.chooseNamed", { name: "ChatGPT" })}</legend>

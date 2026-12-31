@@ -1,9 +1,10 @@
 import { tutorHeaders } from "../lib/tutorApi";
 import type { Language } from "./data/passage";
 import { translate } from "../lib/i18n";
+import type { VoxStyle } from "./voxSpeech";
 
 /**
- * Koda Voice (VoxCPM at tts.learnwithkoda.tech), another source of voices for a book.
+ * Koda Voice (tts.learnwithkoda.tech), another source of voices for a book.
  *
  * Gemini has a handful of characters and no Khmer voice worth the name; Koda Voice is a
  * self-hosted service with the voices an author makes for themselves — a Khmer
@@ -28,20 +29,25 @@ async function voiceError(res: Response, fallback: string): Promise<Error> {
 
 export class VoxKeyRequired extends Error {}
 
-export async function fetchVoxVoices(): Promise<VoxVoice[]> {
-  const res = await fetch("/api/library/voices", { cache: "no-store", headers: await tutorHeaders() });
-  if (!res.ok) throw await voiceError(res, translate("studio.voice.voxLoadFailed"));
-  const body = (await res.json()) as { voices?: VoxVoice[] };
-  return body.voices ?? [];
+export interface VoxReaders {
+  voices: VoxVoice[];
+  styles: VoxStyle[];
 }
 
-/** One line read in a Koda Voice voice, as a WAV. Throws the server's reason when it cannot. */
-export async function voxVoice(text: string, voiceId: string, signal?: AbortSignal): Promise<Blob> {
+export async function fetchVoxReaders(): Promise<VoxReaders> {
+  const res = await fetch("/api/library/voices", { cache: "no-store", headers: await tutorHeaders() });
+  if (!res.ok) throw await voiceError(res, translate("studio.voice.voxLoadFailed"));
+  const body = (await res.json()) as Partial<VoxReaders>;
+  return { voices: body.voices ?? [], styles: body.styles ?? [] };
+}
+
+/** One line read in a Koda Voice voice and style, as a WAV. Throws the server's reason when it cannot. */
+export async function voxVoice(text: string, voiceId: string, style?: string, signal?: AbortSignal): Promise<Blob> {
   const res = await fetch("/api/library/voice/vox", {
     method: "POST",
     signal,
     headers: await tutorHeaders(),
-    body: JSON.stringify({ text, voiceId }),
+    body: JSON.stringify({ text, voiceId, style }),
   });
   if (!res.ok) throw await voiceError(res, translate("studio.voice.voxUnreachable"));
   const blob = await res.blob();

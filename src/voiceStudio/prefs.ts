@@ -18,6 +18,9 @@ export interface VoicePrefs {
   lang: string;
   /** Who speaks each language. */
   actors: Record<string, GeminiVoice>;
+  /** The Koda Voice reader of each language, and how they speak. */
+  voxVoices: Record<string, string>;
+  voxStyle: string;
   autoApprove: boolean;
   upToGrade: number;
 }
@@ -61,6 +64,8 @@ function read(): VoicePrefs {
           : [];
       }),
     ),
+    voxVoices: { ...raw.voxVoices },
+    voxStyle: typeof raw.voxStyle === 'string' ? raw.voxStyle : '',
     autoApprove: Boolean(raw.autoApprove),
     upToGrade: GRADE_CAPS.includes(raw.upToGrade as (typeof GRADE_CAPS)[number])
       ? (raw.upToGrade as number)

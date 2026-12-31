@@ -11,6 +11,7 @@ import { readBrief as readRebusBrief } from "./src/rebus/generate/prompt";
 import { savedProfiles, voiceCatalog, VOICE_ID } from "./src/library/voxCatalog";
 import { VOXCPM_URL } from "./src/library/voxProvider";
 import { voxReadinessError } from "./src/library/voxReadiness";
+import { PLAIN_STYLE, STYLE_ID, styledSpeech, voxStyles, VoxRefused } from "./src/library/voxSpeech";
 
 dotenv.config();
 
@@ -1078,7 +1079,7 @@ async function voxConfig(req: express.Request, res: express.Response): Promise<{
   return null;
 }
 
-/** The voices Koda Voice has, trimmed to what the studio shows. */
+/** The voices and styles Koda Voice has, trimmed to what the studio shows. */
 app.get("/api/library/voices", async (req, res) => {
   res.set("Cache-Control", "private, no-store");
   if (!(await libraryOperatorOnly(req, res))) return;
@@ -1091,9 +1092,9 @@ app.get("/api/library/voices", async (req, res) => {
     if (!reply.ok) return res.status(502).json({ error: { code: "vox_failed", message: `Koda Voice answered ${reply.status}.` } });
     const body = (await reply.json()) as { voices?: Array<Record<string, unknown>> };
     // /v1 includes profiles on newer servers. Merge Studio's list for older deployments.
-    const saved = await savedProfiles(vox.url, vox.key).catch(() => []);
+    const [saved, styles] = await Promise.all([savedProfiles(vox.url, vox.key).catch(() => []), voxStyles(vox.url)]);
     const voices = voiceCatalog(body.voices ?? [], saved);
-    res.json({ voices });
+    res.json({ voices, styles });
   } catch (error: any) {
     console.error("Error in /api/library/voices:", error);
     res.status(502).json({ error: { code: "vox_unreachable", message: error?.name === "AbortError" ? "Koda Voice took too long to answer." : "Koda Voice could not be reached." } });
@@ -1106,7 +1107,9 @@ app.get("/api/library/voices", async (req, res) => {
 app.post("/api/library/voice/vox", async (req, res) => {
   const text = String(req.body?.text ?? "").trim().slice(0, 400);
   const voiceId = String(req.body?.voiceId ?? "");
+  const style = String(req.body?.style ?? PLAIN_STYLE);
   if (!text) return res.status(400).json({ error: { code: "no_text", message: "Nothing to read." } });
+  if (!STYLE_ID.test(style)) return res.status(400).json({ error: { code: "bad_style", message: "Choose a style from the list." } });
   if (!VOICE_ID.test(voiceId)) return res.status(400).json({ error: { code: "bad_voice", message: "Choose a voice." } });
   if (!(await libraryOperatorOnly(req, res))) return;
   const vox = await voxConfig(req, res);
@@ -1114,7 +1117,7 @@ app.post("/api/library/voice/vox", async (req, res) => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), VOX_TIMEOUT_MS);
   try {
-    const reply = await fetch(`${vox.url}/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
+    const reply = style !== PLAIN_STYLE ? await styledSpeech(vox, { text, voiceId, style }, controller.signal) : await fetch(`${vox.url}/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
       method: "POST",
       redirect: "error", headers: { "X-API-Key": vox.key, "Content-Type": "application/json" },
       body: JSON.stringify({ text }),
@@ -1126,7 +1129,7 @@ app.post("/api/library/voice/vox", async (req, res) => {
     res.type(reply.headers.get("content-type") ?? "audio/wav").send(audio);
   } catch (error: any) {
     console.error("Error in /api/library/voice/vox:", error);
-    res.status(502).json({ error: { code: "vox_unreachable", message: error?.name === "AbortError" ? "Koda Voice took too long. Try a shorter line." : "Koda Voice could not be reached." } });
+    res.status(502).json({ error: { code: "vox_unreachable", message: error instanceof VoxRefused ? error.message : error?.name === "AbortError" ? "Koda Voice took too long. Try a shorter line." : "Koda Voice could not be reached." } });
   } finally {
     clearTimeout(timer);
   }

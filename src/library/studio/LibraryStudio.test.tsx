@@ -714,11 +714,11 @@ describe("Book Studio", () => {
     }
   });
 
-  it("previews a VoxCPM sentence and uploads only an accepted take", async () => {
+  it("previews a Koda Voice sentence in the chosen style and uploads only an accepted take", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
       if (url === "/api/library/voices") return Response.json({ voices: [
         { id: "story", name: "Storyteller", group: "ready", category: "Reader" },
-      ] });
+      ], styles: [{ id: "neutral", name: "Natural", nameKm: "ធម្មជាតិ" }, { id: "storyteller", name: "Storyteller", nameKm: "អ្នកនិទានរឿង" }] });
       if (url === "/api/library/voice/vox") return new Response("sample", { headers: { "Content-Type": "audio/wav" } });
       throw new Error(String(url));
     });
@@ -735,14 +735,15 @@ describe("Book Studio", () => {
         fireEvent.click(screen.getByRole("button", { name }));
       });
       await click(/Voice \(optional\)/);
-      await click("VoxCPM voices");
-      await click("VoxCPM voice for s1");
+      await click("Koda Voice");
+      fireEvent.change(screen.getByRole("combobox", { name: "Style" }), { target: { value: "storyteller" } });
+      await click("Read s1 with Koda Voice");
       expect(document.querySelector("audio[controls]")?.getAttribute("src")).toBe("blob:review");
       const request = fetchMock.mock.calls.find(([url]) => url === "/api/library/voice/vox");
-      expect(JSON.parse(String(request?.[1]?.body))).toMatchObject({ voiceId: "story" });
+      expect(JSON.parse(String(request?.[1]?.body))).toMatchObject({ voiceId: "story", style: "storyteller" });
       await click("Discard");
       expect(uploadClip).not.toHaveBeenCalled();
-      await click("VoxCPM voice for s1");
+      await click("Read s1 with Koda Voice");
       await click("Use recording");
       expect(uploadClip).toHaveBeenCalledTimes(1);
       expect(screen.getByText("1 of 4 recorded")).toBeTruthy();
@@ -764,7 +765,7 @@ describe("Book Studio", () => {
     expect(screen.getByRole("radio", { name: /Lila/ })).toHaveProperty("checked", true);
     fireEvent.click(screen.getByRole("radio", { name: /Milo/ }));
     expect(localStorage.getItem("koda_library_voice_character_v1")).toBe("milo");
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Gemini voice for s1" })); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Read s1 with Gemini" })); });
     expect(await screen.findByText("1 of 4 recorded")).toBeTruthy();
     expect(await screen.findByText("12 KB stored")).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith("/api/library/voice", expect.objectContaining({ method: "POST" }));
@@ -809,6 +810,6 @@ describe("Book Studio", () => {
     fireEvent.click(screen.getByRole("button", { name: /Voice \(optional\)/ }));
     expect(screen.getByText(/Choose a recorded or Gemini voice/)).toBeTruthy();
     expect(screen.getAllByRole("radio", { name: /Lila|Milo|Zara|Ari/ })).toHaveLength(4);
-    expect(screen.getByRole("button", { name: "Gemini voice for s1" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Read s1 with Gemini" })).toBeTruthy();
   });
 });

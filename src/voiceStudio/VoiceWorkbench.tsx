@@ -250,7 +250,7 @@ export function VoiceWorkbench({ skillId, art = false }: { skillId: string; art?
     if (!vox.enabled) return geminiLine(line.text, lang, voice);
     if (!vox.selected) throw new Error(t('studio.voice.chooseVoxFirst'));
     if (line.text.trim().length > 400) throw new Error(t('voiceStudio.voxLong'));
-    return voxVoice(line.text, vox.selected.id, signal);
+    return voxVoice(line.text, vox.selected.id, vox.style, signal);
   };
   const generate = (line: StudioLine) =>
     run(line, 'generating', async () => keep(line, await synthesize(line)));
@@ -347,12 +347,13 @@ export function VoiceWorkbench({ skillId, art = false }: { skillId: string; art?
     <div className="space-y-4">
       <section className="space-y-4 rounded-2xl border-2 border-line bg-surface p-3 sm:p-4">
         <fieldset className="min-w-0 space-y-3" disabled={!!progress || Object.keys(busy).length > 0 || recorder.recording !== null || job.running || job.sending}>
-          {vox.controls}
-          <VoiceSettings skillId={skillId} hideActor={vox.enabled} />
+          {vox.sources}
+          <VoiceSettings skillId={skillId} reader={vox.enabled ? vox.fields : undefined} />
+          {vox.notes}
         </fieldset>
         {batchError && <p role="alert">{batchError}</p>}
         {progress && <div className="flex items-center gap-3">
-          <span role="status">VoxCPM · {progress}</span>
+          <span role="status">{vox.provider} · {progress}</span>
           <button type="button" className={themeSystem.button('secondary', 'sm')}
             onClick={() => batch.current?.abort()}>{t('voiceStudio.stopRecording')}</button>
         </div>}

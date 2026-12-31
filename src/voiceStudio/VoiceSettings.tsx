@@ -18,7 +18,7 @@ export const gradeCapLabel = (
     ? t('voiceStudio.gradeAll')
     : gradesName(t, PRE_K, grade);
 
-function Field({
+export function Field({
   label,
   children,
 }: {
@@ -39,11 +39,12 @@ function Field({
  */
 export function VoiceSettings({
   compact = false,
-  hideActor = false,
+  reader,
   skillId,
 }: {
   compact?: boolean;
-  hideActor?: boolean;
+  /** Who reads, when it is not Gemini: goes where Gemini's actor does. */
+  reader?: React.ReactNode;
   skillId?: string;
 }) {
   const { t } = useT();
@@ -54,7 +55,7 @@ export function VoiceSettings({
   return (
     <div className="space-y-3">
       <div
-        className={`grid gap-3 ${compact ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}
+        className={`grid gap-3 ${compact || reader !== undefined ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}
       >
         <Field label={t('voiceStudio.language')}>
           <UISelect
@@ -82,7 +83,8 @@ export function VoiceSettings({
             ))}
           </UISelect>
         </Field>
-        {!compact && !hideActor && (
+        {!compact && reader}
+        {!compact && reader === undefined && (
           <Field label={t('voiceStudio.actor')}>
             <UISelect
               value={actorFor(prefs, lang)}

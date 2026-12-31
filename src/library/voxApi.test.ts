@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchVoxVoices, orderedFor, voiceLanguage, voxVoice, type VoxVoice } from "./voxApi";
+import { fetchVoxReaders, orderedFor, voiceLanguage, voxVoice, type VoxVoice } from "./voxApi";
 
 vi.mock("../lib/tutorApi", () => ({ tutorHeaders: async () => ({ Authorization: "Bearer t" }) }));
 
@@ -26,7 +26,7 @@ describe("Koda Voice voices", () => {
   it("asks this app's server, never Koda Voice itself, and never sends a key", async () => {
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ voices: [v("Koda")] })));
     vi.stubGlobal("fetch", fetchMock);
-    await fetchVoxVoices();
+    await fetchVoxReaders();
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("/api/library/voices");
     expect(init.cache).toBe("no-store");
