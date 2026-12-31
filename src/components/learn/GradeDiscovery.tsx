@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { UNIT_PICTURES } from "../../curriculum/unitPictures";
 import { Check, Download, Lock, Play } from "lucide-react";
 import { isPracticeLesson, isUnlocked, LEARNING_GRADES, practiceTitle, satisfiedConcepts, type LearningGrade, type ResolvedLesson } from "../../curriculum";
 import { currentCategory, lessonsOf, tally, type Category, type SubjectPlace, type Tally } from "../../lib/gradeCourse";
@@ -48,7 +49,7 @@ const CATEGORY_PICTURES: Record<string, readonly string[]> = {
 
 const categoryPicture = (category: Category): string => {
   const pictures = CATEGORY_PICTURES[category.skillId];
-  return pictures ? pictures[category.index % pictures.length] : "star";
+  return pictures ? pictures[category.index % pictures.length] : (UNIT_PICTURES[category.id] ?? "star");
 };
 
 /** "73 lessons · 239 questions". */
