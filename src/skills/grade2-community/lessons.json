@@ -1,0 +1,5128 @@
+{
+  "lessons": [
+    {
+      "id": "c01-01",
+      "title": "Extra · Design a legend",
+      "concept": "Design a legend",
+      "conceptKey": "g2-c01-01",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 1,
+        "question": {
+          "mode": "c01-01",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Make and use maps",
+          "shortDesc": "Complete the map key. Match the symbol to its place.",
+          "targetObjective": "Design a legend",
+          "stepByStep": [
+            "Complete the map key. Match the symbol to its place.",
+            "What should each little picture mean?",
+            "Check"
+          ],
+          "kidTip": "What should each little picture mean?",
+          "audioPrompt": "Complete the map key. Match the symbol to its place."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "What should each little picture mean?",
+      "trajectoryLevel": "g2-c01-01",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c01-02",
+      "title": "Extra · Place landmarks on a grid",
+      "concept": "Place landmarks on a grid",
+      "conceptKey": "g2-c01-02",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 2,
+        "question": {
+          "mode": "c01-02",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Make and use maps",
+          "shortDesc": "Put the school in the named square.",
+          "targetObjective": "Place landmarks on a grid",
+          "stepByStep": [
+            "Put the school in the named square.",
+            "Read the letter and the number for the square.",
+            "Check"
+          ],
+          "kidTip": "Read the letter and the number for the square.",
+          "audioPrompt": "Put the school in the named square."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Read the letter and the number for the square.",
+      "trajectoryLevel": "g2-c01-02",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c01-03",
+      "title": "Follow compass steps",
+      "concept": "Follow compass steps",
+      "conceptKey": "g2-c01-03",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 3,
+        "question": {
+          "mode": "c01-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Make and use maps",
+          "shortDesc": "Start at the house. Tap where you end.",
+          "targetObjective": "Follow compass steps",
+          "stepByStep": [
+            "Start at the house. Tap where you end.",
+            "Find north first. Then turn.",
+            "Check"
+          ],
+          "kidTip": "Find north first. Then turn.",
+          "audioPrompt": "Start at the house. Tap where you end."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Find north first. Then turn.",
+      "trajectoryLevel": "g2-c01-03",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c01-04",
+      "title": "Count distance in equal grid units",
+      "concept": "Count distance in equal grid units",
+      "conceptKey": "g2-c01-04",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 4,
+        "question": {
+          "mode": "c01-04",
+          "questionsPerRound": 5,
+          "path": "core",
+          "finishEarly": true,
+          "slot4Role": "repeat"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Make and use maps",
+          "shortDesc": "How many steps from home to school by the shortest path?",
+          "targetObjective": "Count distance in equal grid units",
+          "stepByStep": [
+            "How many steps from home to school by the shortest path?",
+            "Count the steps between squares, not the squares.",
+            "Check"
+          ],
+          "kidTip": "Count the steps between squares, not the squares.",
+          "audioPrompt": "How many steps from home to school by the shortest path?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Count the steps between squares, not the squares.",
+      "trajectoryLevel": "g2-c01-04",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c01-05",
+      "title": "Draw two legal routes",
+      "concept": "Draw two legal routes",
+      "conceptKey": "g2-c01-05",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 5,
+        "question": {
+          "mode": "c01-05",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Make and use maps",
+          "shortDesc": "Draw two different short routes to school.",
+          "targetObjective": "Draw two legal routes",
+          "stepByStep": [
+            "Draw two different short routes to school.",
+            "Stay on the paths. Is there another way?",
+            "Check"
+          ],
+          "kidTip": "Stay on the paths. Is there another way?",
+          "audioPrompt": "Draw two different short routes to school."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Stay on the paths. Is there another way?",
+      "trajectoryLevel": "g2-c01-05",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c01-06",
+      "title": "Choose a route under a closure",
+      "concept": "Choose a route under a closure",
+      "conceptKey": "g2-c01-06",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 6,
+        "question": {
+          "mode": "c01-06",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Make and use maps",
+          "shortDesc": "Reach school. Avoid the closed square.",
+          "targetObjective": "Choose a route under a closure",
+          "stepByStep": [
+            "Reach school. Avoid the closed square.",
+            "Find the closed road first. Which ways are left?",
+            "Check"
+          ],
+          "kidTip": "Find the closed road first. Which ways are left?",
+          "audioPrompt": "Reach school. Avoid the closed square."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Find the closed road first. Which ways are left?",
+      "trajectoryLevel": "g2-c01-06",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c01-practice",
+      "title": "Practice — Make and use maps",
+      "concept": "Practice — Make and use maps",
+      "conceptKey": "g2-c01-practice",
+      "requires": [
+        "g2-c01-03",
+        "g2-c01-04",
+        "g2-c01-05",
+        "g2-c01-06"
+      ],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 7,
+        "question": {
+          "mode": "c01-practice",
+          "questionsPerRound": 8,
+          "path": "core",
+          "practice": true,
+          "modes": [
+            "c01-03",
+            "c01-04",
+            "c01-05",
+            "c01-06"
+          ]
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Make and use maps",
+          "shortDesc": "Take the open bridge to the market.",
+          "targetObjective": "Practice — Make and use maps",
+          "stepByStep": [
+            "Take the open bridge to the market.",
+            "Use the evidence on your own.",
+            "Check"
+          ],
+          "kidTip": "Use the evidence on your own.",
+          "audioPrompt": "Take the open bridge to the market."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-target",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Use the evidence on your own.",
+      "trajectoryLevel": "g2-c01-practice",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c02-01",
+      "title": "Extra · Compare a physical map and a street map",
+      "concept": "Compare a physical map and a street map",
+      "conceptKey": "g2-c02-01",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 8,
+        "question": {
+          "mode": "c02-01",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Land, water and location",
+          "shortDesc": "Which map would you use?",
+          "targetObjective": "Compare a physical map and a street map",
+          "stepByStep": [
+            "Which map would you use?",
+            "Does it show hills and rivers, or roads and houses?",
+            "Check"
+          ],
+          "kidTip": "Does it show hills and rivers, or roads and houses?",
+          "audioPrompt": "Which map would you use?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Does it show hills and rivers, or roads and houses?",
+      "trajectoryLevel": "g2-c02-01",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c02-02",
+      "title": "Locate Cambodia on a regional inset",
+      "concept": "Locate Cambodia on a regional inset",
+      "conceptKey": "g2-c02-02",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 9,
+        "question": {
+          "mode": "c02-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Land, water and location",
+          "shortDesc": "Locate Cambodia on the regional diagram.",
+          "targetObjective": "Locate Cambodia on a regional inset",
+          "stepByStep": [
+            "Locate Cambodia on the regional diagram.",
+            "Find the sea and the countries next to it.",
+            "Check"
+          ],
+          "kidTip": "Find the sea and the countries next to it.",
+          "audioPrompt": "Locate Cambodia on the regional diagram."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Find the sea and the countries next to it.",
+      "trajectoryLevel": "g2-c02-02",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c02-03",
+      "title": "Trace a river to its mouth",
+      "concept": "Trace a river to its mouth",
+      "conceptKey": "g2-c02-03",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 10,
+        "question": {
+          "mode": "c02-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Land, water and location",
+          "shortDesc": "Trace the river to the sea.",
+          "targetObjective": "Trace a river to its mouth",
+          "stepByStep": [
+            "Trace the river to the sea.",
+            "Follow the blue line until it reaches the sea.",
+            "Check"
+          ],
+          "kidTip": "Follow the blue line until it reaches the sea.",
+          "audioPrompt": "Trace the river to the sea."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Follow the blue line until it reaches the sea.",
+      "trajectoryLevel": "g2-c02-03",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c02-04",
+      "title": "Distinguish island and peninsula",
+      "concept": "Distinguish island and peninsula",
+      "conceptKey": "g2-c02-04",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 11,
+        "question": {
+          "mode": "c02-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Land, water and location",
+          "shortDesc": "Island or peninsula?",
+          "targetObjective": "Distinguish island and peninsula",
+          "stepByStep": [
+            "Island or peninsula?",
+            "Is there water on every side?",
+            "Check"
+          ],
+          "kidTip": "Is there water on every side?",
+          "audioPrompt": "Island or peninsula?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Is there water on every side?",
+      "trajectoryLevel": "g2-c02-04",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c02-05",
+      "title": "Locate oceans and continents using a key",
+      "concept": "Locate oceans and continents using a key",
+      "conceptKey": "g2-c02-05",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 12,
+        "question": {
+          "mode": "c02-05",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Land, water and location",
+          "shortDesc": "Use the key. Find this place on the world map.",
+          "targetObjective": "Locate oceans and continents using a key",
+          "stepByStep": [
+            "Use the key. Find this place on the world map.",
+            "Find the colour or label in the key.",
+            "Check"
+          ],
+          "kidTip": "Find the colour or label in the key.",
+          "audioPrompt": "Use the key. Find this place on the world map."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Find the colour or label in the key.",
+      "trajectoryLevel": "g2-c02-05",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c02-06",
+      "title": "Extra · Use terrain to compare routes",
+      "concept": "Use terrain to compare routes",
+      "conceptKey": "g2-c02-06",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 13,
+        "question": {
+          "mode": "c02-06",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Land, water and location",
+          "shortDesc": "Which route crosses the fewest hills?",
+          "targetObjective": "Use terrain to compare routes",
+          "stepByStep": [
+            "Which route crosses the fewest hills?",
+            "Which way has fewer hills or rivers?",
+            "Check"
+          ],
+          "kidTip": "Which way has fewer hills or rivers?",
+          "audioPrompt": "Which route crosses the fewest hills?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Which way has fewer hills or rivers?",
+      "trajectoryLevel": "g2-c02-06",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c02-practice",
+      "title": "Practice — Land, water and location",
+      "concept": "Practice — Land, water and location",
+      "conceptKey": "g2-c02-practice",
+      "requires": [
+        "g2-c02-02",
+        "g2-c02-03",
+        "g2-c02-04",
+        "g2-c02-05"
+      ],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 14,
+        "question": {
+          "mode": "c02-practice",
+          "questionsPerRound": 8,
+          "path": "core",
+          "practice": true,
+          "modes": [
+            "c02-02",
+            "c02-03",
+            "c02-04",
+            "c02-05"
+          ]
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Land, water and location",
+          "shortDesc": "Tap where the peninsula joins the mainland.",
+          "targetObjective": "Practice — Land, water and location",
+          "stepByStep": [
+            "Tap where the peninsula joins the mainland.",
+            "Use the evidence on your own.",
+            "Check"
+          ],
+          "kidTip": "Use the evidence on your own.",
+          "audioPrompt": "Tap where the peninsula joins the mainland."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-target",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Use the evidence on your own.",
+      "trajectoryLevel": "g2-c02-practice",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c03-01",
+      "title": "Extra · Count mapped buildings in equal areas",
+      "concept": "Count mapped buildings in equal areas",
+      "conceptKey": "g2-c03-01",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 15,
+        "question": {
+          "mode": "c03-01",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Communities and change",
+          "shortDesc": "Count the houses in the marked area.",
+          "targetObjective": "Count mapped buildings in equal areas",
+          "stepByStep": [
+            "Count the houses in the marked area.",
+            "Count in one box, then in the same size box.",
+            "Check"
+          ],
+          "kidTip": "Count in one box, then in the same size box.",
+          "audioPrompt": "Count the houses in the marked area."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Count in one box, then in the same size box.",
+      "trajectoryLevel": "g2-c03-01",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c03-02",
+      "title": "Compare two settlements",
+      "concept": "Compare two settlements",
+      "conceptKey": "g2-c03-02",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 16,
+        "question": {
+          "mode": "c03-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Communities and change",
+          "shortDesc": "What do both neighbourhoods have?",
+          "targetObjective": "Compare two settlements",
+          "stepByStep": [
+            "What do both neighbourhoods have?",
+            "Look for one thing that is the same in both.",
+            "Check"
+          ],
+          "kidTip": "Look for one thing that is the same in both.",
+          "audioPrompt": "What do both neighbourhoods have?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Look for one thing that is the same in both.",
+      "trajectoryLevel": "g2-c03-02",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c03-03",
+      "title": "Link land use to a resource",
+      "concept": "Link land use to a resource",
+      "conceptKey": "g2-c03-03",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 17,
+        "question": {
+          "mode": "c03-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Communities and change",
+          "shortDesc": "Which resource supports this work?",
+          "targetObjective": "Link land use to a resource",
+          "stepByStep": [
+            "Which resource supports this work?",
+            "What is near this place that people need?",
+            "Check"
+          ],
+          "kidTip": "What is near this place that people need?",
+          "audioPrompt": "Which resource supports this work?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "What is near this place that people need?",
+      "trajectoryLevel": "g2-c03-03",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c03-04",
+      "title": "Map a delivery route",
+      "concept": "Map a delivery route",
+      "conceptKey": "g2-c03-04",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 18,
+        "question": {
+          "mode": "c03-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Communities and change",
+          "shortDesc": "Deliver at the shop before school.",
+          "targetObjective": "Map a delivery route",
+          "stepByStep": [
+            "Deliver at the shop before school.",
+            "Visit each stop. Try not to go back.",
+            "Check"
+          ],
+          "kidTip": "Visit each stop. Try not to go back.",
+          "audioPrompt": "Deliver at the shop before school."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Visit each stop. Try not to go back.",
+      "trajectoryLevel": "g2-c03-04",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c03-05",
+      "title": "Extra · Interpret a reason for moving",
+      "concept": "Interpret a reason for moving",
+      "conceptKey": "g2-c03-05",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 19,
+        "question": {
+          "mode": "c03-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Communities and change",
+          "shortDesc": "Why did this family move?",
+          "targetObjective": "Interpret a reason for moving",
+          "stepByStep": [
+            "Why did this family move?",
+            "Find the line that says why.",
+            "Check"
+          ],
+          "kidTip": "Find the line that says why.",
+          "audioPrompt": "Why did this family move?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Find the line that says why.",
+      "trajectoryLevel": "g2-c03-05",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c03-06",
+      "title": "Find a change and a continuity",
+      "concept": "Find a change and a continuity",
+      "conceptKey": "g2-c03-06",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 20,
+        "question": {
+          "mode": "c03-06",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Communities and change",
+          "shortDesc": "Pick what stayed and then what was added.",
+          "targetObjective": "Find a change and a continuity",
+          "stepByStep": [
+            "Pick what stayed and then what was added.",
+            "What is new? What is still there?",
+            "Check"
+          ],
+          "kidTip": "What is new? What is still there?",
+          "audioPrompt": "Pick what stayed and then what was added."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "What is new? What is still there?",
+      "trajectoryLevel": "g2-c03-06",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c03-practice",
+      "title": "Practice — Communities and change",
+      "concept": "Practice — Communities and change",
+      "conceptKey": "g2-c03-practice",
+      "requires": [
+        "g2-c03-02",
+        "g2-c03-03",
+        "g2-c03-04",
+        "g2-c03-06"
+      ],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 21,
+        "question": {
+          "mode": "c03-practice",
+          "questionsPerRound": 8,
+          "path": "core",
+          "practice": true,
+          "modes": [
+            "c03-02",
+            "c03-03",
+            "c03-04",
+            "c03-06"
+          ]
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Communities and change",
+          "shortDesc": "Choose a collection site close to both stops.",
+          "targetObjective": "Practice — Communities and change",
+          "stepByStep": [
+            "Choose a collection site close to both stops.",
+            "Use the evidence on your own.",
+            "Check"
+          ],
+          "kidTip": "Use the evidence on your own.",
+          "audioPrompt": "Choose a collection site close to both stops."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-target",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Use the evidence on your own.",
+      "trajectoryLevel": "g2-c03-practice",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c04-01",
+      "title": "Distinguish household, school and public tasks",
+      "concept": "Distinguish household, school and public tasks",
+      "conceptKey": "g2-c04-01",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 22,
+        "question": {
+          "mode": "c04-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Public decisions",
+          "shortDesc": "Whose responsibility is this?",
+          "targetObjective": "Distinguish household, school and public tasks",
+          "stepByStep": [
+            "Whose responsibility is this?",
+            "Who would do this job: a family, a school or everyone?",
+            "Check"
+          ],
+          "kidTip": "Who would do this job: a family, a school or everyone?",
+          "audioPrompt": "Whose responsibility is this?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Who would do this job: a family, a school or everyone?",
+      "trajectoryLevel": "g2-c04-01",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c04-02",
+      "title": "Identify the purpose of a rule",
+      "concept": "Identify the purpose of a rule",
+      "conceptKey": "g2-c04-02",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 23,
+        "question": {
+          "mode": "c04-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Public decisions",
+          "shortDesc": "What is this rule for?",
+          "targetObjective": "Identify the purpose of a rule",
+          "stepByStep": [
+            "What is this rule for?",
+            "What could go wrong without this rule?",
+            "Check"
+          ],
+          "kidTip": "What could go wrong without this rule?",
+          "audioPrompt": "What is this rule for?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "What could go wrong without this rule?",
+      "trajectoryLevel": "g2-c04-02",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c04-03",
+      "title": "Match a service to a need",
+      "concept": "Match a service to a need",
+      "conceptKey": "g2-c04-03",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 24,
+        "question": {
+          "mode": "c04-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Public decisions",
+          "shortDesc": "Which service can help?",
+          "targetObjective": "Match a service to a need",
+          "stepByStep": [
+            "Which service can help?",
+            "What does this person need?",
+            "Check"
+          ],
+          "kidTip": "What does this person need?",
+          "audioPrompt": "Which service can help?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "What does this person need?",
+      "trajectoryLevel": "g2-c04-03",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c04-04",
+      "title": "Extra · Assign duties in a fictional council",
+      "concept": "Assign duties in a fictional council",
+      "conceptKey": "g2-c04-04",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 25,
+        "question": {
+          "mode": "c04-04",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Public decisions",
+          "shortDesc": "Assign the request to the town team.",
+          "targetObjective": "Assign duties in a fictional council",
+          "stepByStep": [
+            "Assign the request to the town team.",
+            "Read the job card. Who can do it?",
+            "Check"
+          ],
+          "kidTip": "Read the job card. Who can do it?",
+          "audioPrompt": "Assign the request to the town team."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Read the job card. Who can do it?",
+      "trajectoryLevel": "g2-c04-04",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c04-05",
+      "title": "Extra · Allocate limited service tokens",
+      "concept": "Allocate limited service tokens",
+      "conceptKey": "g2-c04-05",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 26,
+        "question": {
+          "mode": "c04-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Public decisions",
+          "shortDesc": "Share tokens to meet both needs exactly.",
+          "targetObjective": "Allocate limited service tokens",
+          "stepByStep": [
+            "Share tokens to meet both needs exactly.",
+            "You have only so many. Who needs one first?",
+            "Check"
+          ],
+          "kidTip": "You have only so many. Who needs one first?",
+          "audioPrompt": "Share tokens to meet both needs exactly."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "You have only so many. Who needs one first?",
+      "trajectoryLevel": "g2-c04-05",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c04-06",
+      "title": "Check a proposal against a public rule",
+      "concept": "Check a proposal against a public rule",
+      "conceptKey": "g2-c04-06",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 27,
+        "question": {
+          "mode": "c04-06",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Public decisions",
+          "shortDesc": "Which plan stays within both public limits?",
+          "targetObjective": "Check a proposal against a public rule",
+          "stepByStep": [
+            "Which plan stays within both public limits?",
+            "Read the rule. Does the idea fit it?",
+            "Check"
+          ],
+          "kidTip": "Read the rule. Does the idea fit it?",
+          "audioPrompt": "Which plan stays within both public limits?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Read the rule. Does the idea fit it?",
+      "trajectoryLevel": "g2-c04-06",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c04-practice",
+      "title": "Practice — Public decisions",
+      "concept": "Practice — Public decisions",
+      "conceptKey": "g2-c04-practice",
+      "requires": [
+        "g2-c04-01",
+        "g2-c04-02",
+        "g2-c04-03",
+        "g2-c04-06"
+      ],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 28,
+        "question": {
+          "mode": "c04-practice",
+          "questionsPerRound": 8,
+          "path": "core",
+          "practice": true,
+          "modes": [
+            "c04-01",
+            "c04-02",
+            "c04-03",
+            "c04-06"
+          ]
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Public decisions",
+          "shortDesc": "Choose both teams in request order.",
+          "targetObjective": "Practice — Public decisions",
+          "stepByStep": [
+            "Choose both teams in request order.",
+            "Use the evidence on your own.",
+            "Check"
+          ],
+          "kidTip": "Use the evidence on your own.",
+          "audioPrompt": "Choose both teams in request order."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-target",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Use the evidence on your own.",
+      "trajectoryLevel": "g2-c04-practice",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c05-01",
+      "title": "Extra · Identify interests in two accounts",
+      "concept": "Identify interests in two accounts",
+      "conceptKey": "g2-c05-01",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 29,
+        "question": {
+          "mode": "c05-01",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Voice and fairness",
+          "shortDesc": "Which activity does only the first child want?",
+          "targetObjective": "Identify interests in two accounts",
+          "stepByStep": [
+            "Which activity does only the first child want?",
+            "What does each person want?",
+            "Check"
+          ],
+          "kidTip": "What does each person want?",
+          "audioPrompt": "Which activity does only the first child want?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "What does each person want?",
+      "trajectoryLevel": "g2-c05-01",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c05-02",
+      "title": "Find an agreed goal",
+      "concept": "Find an agreed goal",
+      "conceptKey": "g2-c05-02",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 30,
+        "question": {
+          "mode": "c05-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Voice and fairness",
+          "shortDesc": "Which goal do they share?",
+          "targetObjective": "Find an agreed goal",
+          "stepByStep": [
+            "Which goal do they share?",
+            "Find something they both say yes to.",
+            "Check"
+          ],
+          "kidTip": "Find something they both say yes to.",
+          "audioPrompt": "Which goal do they share?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Find something they both say yes to.",
+      "trajectoryLevel": "g2-c05-02",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c05-03",
+      "title": "Design a fair turn sequence",
+      "concept": "Design a fair turn sequence",
+      "conceptKey": "g2-c05-03",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 31,
+        "question": {
+          "mode": "c05-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Voice and fairness",
+          "shortDesc": "Give everyone one turn. Follow the starting rule.",
+          "targetObjective": "Design a fair turn sequence",
+          "stepByStep": [
+            "Give everyone one turn. Follow the starting rule.",
+            "Has everyone had the same number of turns?",
+            "Check"
+          ],
+          "kidTip": "Has everyone had the same number of turns?",
+          "audioPrompt": "Give everyone one turn. Follow the starting rule."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Has everyone had the same number of turns?",
+      "trajectoryLevel": "g2-c05-03",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c05-04",
+      "title": "Record a ballot",
+      "concept": "Record a ballot",
+      "conceptKey": "g2-c05-04",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 32,
+        "question": {
+          "mode": "c05-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Voice and fairness",
+          "shortDesc": "Record how many votes each choice received.",
+          "targetObjective": "Record a ballot",
+          "stepByStep": [
+            "Record how many votes each choice received.",
+            "Mark one vote for each person.",
+            "Check"
+          ],
+          "kidTip": "Mark one vote for each person.",
+          "audioPrompt": "Record how many votes each choice received."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Mark one vote for each person.",
+      "trajectoryLevel": "g2-c05-04",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c05-05",
+      "title": "Resolve a tie using a prior rule",
+      "concept": "Resolve a tie using a prior rule",
+      "conceptKey": "g2-c05-05",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 33,
+        "question": {
+          "mode": "c05-05",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Voice and fairness",
+          "shortDesc": "Use the tie rule agreed before voting.",
+          "targetObjective": "Resolve a tie using a prior rule",
+          "stepByStep": [
+            "Use the tie rule agreed before voting.",
+            "It is a tie. What did they agree to do?",
+            "Check"
+          ],
+          "kidTip": "It is a tie. What did they agree to do?",
+          "audioPrompt": "Use the tie rule agreed before voting."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "It is a tie. What did they agree to do?",
+      "trajectoryLevel": "g2-c05-05",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c05-06",
+      "title": "Extra · Explain a fair compromise",
+      "concept": "Explain a fair compromise",
+      "conceptKey": "g2-c05-06",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 34,
+        "question": {
+          "mode": "c05-06",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Voice and fairness",
+          "shortDesc": "Share the time equally. Explain the compromise.",
+          "targetObjective": "Explain a fair compromise",
+          "stepByStep": [
+            "Share the time equally. Explain the compromise.",
+            "What does each person get? What does each give up?",
+            "Check"
+          ],
+          "kidTip": "What does each person get? What does each give up?",
+          "audioPrompt": "Share the time equally. Explain the compromise."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "What does each person get? What does each give up?",
+      "trajectoryLevel": "g2-c05-06",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c05-practice",
+      "title": "Practice — Voice and fairness",
+      "concept": "Practice — Voice and fairness",
+      "conceptKey": "g2-c05-practice",
+      "requires": [
+        "g2-c05-02",
+        "g2-c05-03",
+        "g2-c05-04",
+        "g2-c05-05"
+      ],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 35,
+        "question": {
+          "mode": "c05-practice",
+          "questionsPerRound": 8,
+          "path": "core",
+          "practice": true,
+          "modes": [
+            "c05-02",
+            "c05-03",
+            "c05-04",
+            "c05-05"
+          ]
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Voice and fairness",
+          "shortDesc": "Apply the turn rule to this new tied vote.",
+          "targetObjective": "Practice — Voice and fairness",
+          "stepByStep": [
+            "Apply the turn rule to this new tied vote.",
+            "Use the evidence on your own.",
+            "Check"
+          ],
+          "kidTip": "Use the evidence on your own.",
+          "audioPrompt": "Apply the turn rule to this new tied vote."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-target",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Use the evidence on your own.",
+      "trajectoryLevel": "g2-c05-practice",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c06-01",
+      "title": "Separate natural resources, labor and tools",
+      "concept": "Separate natural resources, labor and tools",
+      "conceptKey": "g2-c06-01",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 36,
+        "question": {
+          "mode": "c06-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Resources and production",
+          "shortDesc": "Resource, work or tool?",
+          "targetObjective": "Separate natural resources, labor and tools",
+          "stepByStep": [
+            "Resource, work or tool?",
+            "Is it from nature, a person's work or a tool?",
+            "Check"
+          ],
+          "kidTip": "Is it from nature, a person's work or a tool?",
+          "audioPrompt": "Resource, work or tool?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Is it from nature, a person's work or a tool?",
+      "trajectoryLevel": "g2-c06-01",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c06-02",
+      "title": "Sequence a supply chain",
+      "concept": "Sequence a supply chain",
+      "conceptKey": "g2-c06-02",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 37,
+        "question": {
+          "mode": "c06-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Resources and production",
+          "shortDesc": "Order the steps from resource to customer.",
+          "targetObjective": "Sequence a supply chain",
+          "stepByStep": [
+            "Order the steps from resource to customer.",
+            "What must you have before you can make it?",
+            "Check"
+          ],
+          "kidTip": "What must you have before you can make it?",
+          "audioPrompt": "Order the steps from resource to customer."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "What must you have before you can make it?",
+      "trajectoryLevel": "g2-c06-02",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c06-03",
+      "title": "Match producers to customers",
+      "concept": "Match producers to customers",
+      "conceptKey": "g2-c06-03",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 38,
+        "question": {
+          "mode": "c06-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Resources and production",
+          "shortDesc": "Who makes what this customer needs?",
+          "targetObjective": "Match producers to customers",
+          "stepByStep": [
+            "Who makes what this customer needs?",
+            "Who made it? Who needs it?",
+            "Check"
+          ],
+          "kidTip": "Who made it? Who needs it?",
+          "audioPrompt": "Who makes what this customer needs?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Who made it? Who needs it?",
+      "trajectoryLevel": "g2-c06-03",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c06-04",
+      "title": "Extra · Connect goods and services",
+      "concept": "Connect goods and services",
+      "conceptKey": "g2-c06-04",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 39,
+        "question": {
+          "mode": "c06-04",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Resources and production",
+          "shortDesc": "Good or service?",
+          "targetObjective": "Connect goods and services",
+          "stepByStep": [
+            "Good or service?",
+            "Is it a thing, or something done for you?",
+            "Check"
+          ],
+          "kidTip": "Is it a thing, or something done for you?",
+          "audioPrompt": "Good or service?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Is it a thing, or something done for you?",
+      "trajectoryLevel": "g2-c06-04",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c06-05",
+      "title": "Identify a bottleneck",
+      "concept": "Identify a bottleneck",
+      "conceptKey": "g2-c06-05",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 40,
+        "question": {
+          "mode": "c06-05",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Resources and production",
+          "shortDesc": "Which step limits output per hour?",
+          "targetObjective": "Identify a bottleneck",
+          "stepByStep": [
+            "Which step limits output per hour?",
+            "Where is everything waiting?",
+            "Check"
+          ],
+          "kidTip": "Where is everything waiting?",
+          "audioPrompt": "Which step limits output per hour?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Where is everything waiting?",
+      "trajectoryLevel": "g2-c06-05",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c06-06",
+      "title": "Extra · Predict the effect of a missing input",
+      "concept": "Predict the effect of a missing input",
+      "conceptKey": "g2-c06-06",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 41,
+        "question": {
+          "mode": "c06-06",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Resources and production",
+          "shortDesc": "Which step stops without the missing input?",
+          "targetObjective": "Predict the effect of a missing input",
+          "stepByStep": [
+            "Which step stops without the missing input?",
+            "Which step needs the missing thing?",
+            "Check"
+          ],
+          "kidTip": "Which step needs the missing thing?",
+          "audioPrompt": "Which step stops without the missing input?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Which step needs the missing thing?",
+      "trajectoryLevel": "g2-c06-06",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c06-practice",
+      "title": "Practice — Resources and production",
+      "concept": "Practice — Resources and production",
+      "conceptKey": "g2-c06-practice",
+      "requires": [
+        "g2-c06-01",
+        "g2-c06-02",
+        "g2-c06-03",
+        "g2-c06-05"
+      ],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 42,
+        "question": {
+          "mode": "c06-practice",
+          "questionsPerRound": 8,
+          "path": "core",
+          "practice": true,
+          "modes": [
+            "c06-01",
+            "c06-02",
+            "c06-03",
+            "c06-05"
+          ]
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Resources and production",
+          "shortDesc": "Find the delayed step in the basket workshop.",
+          "targetObjective": "Practice — Resources and production",
+          "stepByStep": [
+            "Find the delayed step in the basket workshop.",
+            "Use the evidence on your own.",
+            "Check"
+          ],
+          "kidTip": "Use the evidence on your own.",
+          "audioPrompt": "Find the delayed step in the basket workshop."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Use the evidence on your own.",
+      "trajectoryLevel": "g2-c06-practice",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c07-01",
+      "title": "Identify a goal under scarcity",
+      "concept": "Identify a goal under scarcity",
+      "conceptKey": "g2-c07-01",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 43,
+        "question": {
+          "mode": "c07-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Choices, saving and exchange",
+          "shortDesc": "You can buy one thing. Meet the stated need.",
+          "targetObjective": "Identify a goal under scarcity",
+          "stepByStep": [
+            "You can buy one thing. Meet the stated need.",
+            "What do you need most?",
+            "Check"
+          ],
+          "kidTip": "What do you need most?",
+          "audioPrompt": "You can buy one thing. Meet the stated need."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "What do you need most?",
+      "trajectoryLevel": "g2-c07-01",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c07-02",
+      "title": "Compare two affordable options",
+      "concept": "Compare two affordable options",
+      "conceptKey": "g2-c07-02",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 44,
+        "question": {
+          "mode": "c07-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Choices, saving and exchange",
+          "shortDesc": "Buy the cheaper item. Make the change.",
+          "targetObjective": "Compare two affordable options",
+          "stepByStep": [
+            "Buy the cheaper item. Make the change.",
+            "Count up from the price. Use 100៛ notes for the last hundreds.",
+            "Check"
+          ],
+          "kidTip": "Count up from the price. Use 100៛ notes for the last hundreds.",
+          "audioPrompt": "Buy the cheaper item. Make the change."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Count up from the price. Use 100៛ notes for the last hundreds.",
+      "trajectoryLevel": "g2-c07-02",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c07-03",
+      "title": "Extra · Identify the forgone choice",
+      "concept": "Identify the forgone choice",
+      "conceptKey": "g2-c07-03",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 45,
+        "question": {
+          "mode": "c07-03",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Choices, saving and exchange",
+          "shortDesc": "You chose the marked item. What did you give up?",
+          "targetObjective": "Identify the forgone choice",
+          "stepByStep": [
+            "You chose the marked item. What did you give up?",
+            "You chose one. What did you not choose?",
+            "Check"
+          ],
+          "kidTip": "You chose one. What did you not choose?",
+          "audioPrompt": "You chose the marked item. What did you give up?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "You chose one. What did you not choose?",
+      "trajectoryLevel": "g2-c07-03",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c07-04",
+      "title": "Extra · Make an exchange meeting both needs",
+      "concept": "Make an exchange meeting both needs",
+      "conceptKey": "g2-c07-04",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 46,
+        "question": {
+          "mode": "c07-04",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Choices, saving and exchange",
+          "shortDesc": "Choose a trade that helps both friends.",
+          "targetObjective": "Make an exchange meeting both needs",
+          "stepByStep": [
+            "Choose a trade that helps both friends.",
+            "Does each friend get what they need?",
+            "Check"
+          ],
+          "kidTip": "Does each friend get what they need?",
+          "audioPrompt": "Choose a trade that helps both friends."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Does each friend get what they need?",
+      "trajectoryLevel": "g2-c07-04",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c07-05",
+      "title": "Build a savings table",
+      "concept": "Build a savings table",
+      "conceptKey": "g2-c07-05",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 47,
+        "question": {
+          "mode": "c07-05",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Choices, saving and exchange",
+          "shortDesc": "Complete the running savings totals in riel.",
+          "targetObjective": "Build a savings table",
+          "stepByStep": [
+            "Complete the running savings totals in riel.",
+            "Add the new savings to what was there.",
+            "Check"
+          ],
+          "kidTip": "Add the new savings to what was there.",
+          "audioPrompt": "Complete the running savings totals in riel."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Add the new savings to what was there.",
+      "trajectoryLevel": "g2-c07-05",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c07-06",
+      "title": "Meet two needs under a budget",
+      "concept": "Meet two needs under a budget",
+      "conceptKey": "g2-c07-06",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 48,
+        "question": {
+          "mode": "c07-06",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Choices, saving and exchange",
+          "shortDesc": "Buy a writing tool and something to write on.",
+          "targetObjective": "Meet two needs under a budget",
+          "stepByStep": [
+            "Buy a writing tool and something to write on.",
+            "Do you have one of each kind? Now add the prices.",
+            "Check"
+          ],
+          "kidTip": "Do you have one of each kind? Now add the prices.",
+          "audioPrompt": "Buy a writing tool and something to write on."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Do you have one of each kind? Now add the prices.",
+      "trajectoryLevel": "g2-c07-06",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c07-practice",
+      "title": "Practice — Choices, saving and exchange",
+      "concept": "Practice — Choices, saving and exchange",
+      "conceptKey": "g2-c07-practice",
+      "requires": [
+        "g2-c07-01",
+        "g2-c07-02",
+        "g2-c07-05",
+        "g2-c07-06"
+      ],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 49,
+        "question": {
+          "mode": "c07-practice",
+          "questionsPerRound": 8,
+          "path": "core",
+          "practice": true,
+          "modes": [
+            "c07-01",
+            "c07-02",
+            "c07-05",
+            "c07-06"
+          ]
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Choices, saving and exchange",
+          "shortDesc": "Find every snack and drink pair within budget.",
+          "targetObjective": "Practice — Choices, saving and exchange",
+          "stepByStep": [
+            "Find every snack and drink pair within budget.",
+            "Use the evidence on your own.",
+            "Check"
+          ],
+          "kidTip": "Use the evidence on your own.",
+          "audioPrompt": "Find every snack and drink pair within budget."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Use the evidence on your own.",
+      "trajectoryLevel": "g2-c07-practice",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c08-01",
+      "title": "Separate a sign from a national symbol",
+      "concept": "Separate a sign from a national symbol",
+      "conceptKey": "g2-c08-01",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 50,
+        "question": {
+          "mode": "c08-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Symbols and heritage",
+          "shortDesc": "Is it a public sign or a national symbol?",
+          "targetObjective": "Separate a sign from a national symbol",
+          "stepByStep": [
+            "Is it a public sign or a national symbol?",
+            "Does it tell you what to do, or stand for a country?",
+            "Check"
+          ],
+          "kidTip": "Does it tell you what to do, or stand for a country?",
+          "audioPrompt": "Is it a public sign or a national symbol?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Does it tell you what to do, or stand for a country?",
+      "trajectoryLevel": "g2-c08-01",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c08-02",
+      "title": "Read a symbol caption",
+      "concept": "Read a symbol caption",
+      "conceptKey": "g2-c08-02",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 51,
+        "question": {
+          "mode": "c08-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Symbols and heritage",
+          "shortDesc": "Use the caption. What does the symbol show?",
+          "targetObjective": "Read a symbol caption",
+          "stepByStep": [
+            "Use the caption. What does the symbol show?",
+            "Read the words under the picture.",
+            "Check"
+          ],
+          "kidTip": "Read the words under the picture.",
+          "audioPrompt": "Use the caption. What does the symbol show?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Read the words under the picture.",
+      "trajectoryLevel": "g2-c08-02",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c08-03",
+      "title": "Place a landmark on a sourced map",
+      "concept": "Place a landmark on a sourced map",
+      "conceptKey": "g2-c08-03",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 52,
+        "question": {
+          "mode": "c08-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Symbols and heritage",
+          "shortDesc": "Find the place named in the caption.",
+          "targetObjective": "Place a landmark on a sourced map",
+          "stepByStep": [
+            "Find the place named in the caption.",
+            "Find the name on the map. Then check the key.",
+            "Check"
+          ],
+          "kidTip": "Find the name on the map. Then check the key.",
+          "audioPrompt": "Find the place named in the caption."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Find the name on the map. Then check the key.",
+      "trajectoryLevel": "g2-c08-03",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c08-04",
+      "title": "Extra · Compare two flag designs",
+      "concept": "Compare two flag designs",
+      "conceptKey": "g2-c08-04",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 53,
+        "question": {
+          "mode": "c08-04",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Symbols and heritage",
+          "shortDesc": "Which symbol is on the named flag?",
+          "targetObjective": "Compare two flag designs",
+          "stepByStep": [
+            "Which symbol is on the named flag?",
+            "Look at the colours, then the shapes.",
+            "Check"
+          ],
+          "kidTip": "Look at the colours, then the shapes.",
+          "audioPrompt": "Which symbol is on the named flag?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Look at the colours, then the shapes.",
+      "trajectoryLevel": "g2-c08-04",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c08-05",
+      "title": "Match a landmark to a historical use",
+      "concept": "Match a landmark to a historical use",
+      "conceptKey": "g2-c08-05",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 54,
+        "question": {
+          "mode": "c08-05",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Symbols and heritage",
+          "shortDesc": "What was this place used for?",
+          "targetObjective": "Match a landmark to a historical use",
+          "stepByStep": [
+            "What was this place used for?",
+            "What did people do there long ago?",
+            "Check"
+          ],
+          "kidTip": "What did people do there long ago?",
+          "audioPrompt": "What was this place used for?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "What did people do there long ago?",
+      "trajectoryLevel": "g2-c08-05",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c08-06",
+      "title": "Extra · Explain why people preserve a site",
+      "concept": "Explain why people preserve a site",
+      "conceptKey": "g2-c08-06",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 55,
+        "question": {
+          "mode": "c08-06",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Symbols and heritage",
+          "shortDesc": "What would preserving it protect?",
+          "targetObjective": "Explain why people preserve a site",
+          "stepByStep": [
+            "What would preserving it protect?",
+            "What would people lose if it were gone?",
+            "Check"
+          ],
+          "kidTip": "What would people lose if it were gone?",
+          "audioPrompt": "What would preserving it protect?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "What would people lose if it were gone?",
+      "trajectoryLevel": "g2-c08-06",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c08-practice",
+      "title": "Practice — Symbols and heritage",
+      "concept": "Practice — Symbols and heritage",
+      "conceptKey": "g2-c08-practice",
+      "requires": [
+        "g2-c08-01",
+        "g2-c08-02",
+        "g2-c08-03",
+        "g2-c08-05"
+      ],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 56,
+        "question": {
+          "mode": "c08-practice",
+          "questionsPerRound": 8,
+          "path": "core",
+          "practice": true,
+          "modes": [
+            "c08-01",
+            "c08-02",
+            "c08-03",
+            "c08-05"
+          ]
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Symbols and heritage",
+          "shortDesc": "Use a second caption to locate a Cambodian site.",
+          "targetObjective": "Practice — Symbols and heritage",
+          "stepByStep": [
+            "Use a second caption to locate a Cambodian site.",
+            "Use the evidence on your own.",
+            "Check"
+          ],
+          "kidTip": "Use the evidence on your own.",
+          "audioPrompt": "Use a second caption to locate a Cambodian site."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Use the evidence on your own.",
+      "trajectoryLevel": "g2-c08-practice",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c09-01",
+      "title": "Place events on a calendar",
+      "concept": "Place events on a calendar",
+      "conceptKey": "g2-c09-01",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 57,
+        "question": {
+          "mode": "c09-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Celebrations and perspectives",
+          "shortDesc": "Put the family events in calendar order.",
+          "targetObjective": "Place events on a calendar",
+          "stepByStep": [
+            "Put the family events in calendar order.",
+            "Find the month, then the day.",
+            "Check"
+          ],
+          "kidTip": "Find the month, then the day.",
+          "audioPrompt": "Put the family events in calendar order."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Find the month, then the day.",
+      "trajectoryLevel": "g2-c09-01",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c09-02",
+      "title": "Identify who tells each account",
+      "concept": "Identify who tells each account",
+      "conceptKey": "g2-c09-02",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 58,
+        "question": {
+          "mode": "c09-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Celebrations and perspectives",
+          "shortDesc": "Who told this part of the story?",
+          "targetObjective": "Identify who tells each account",
+          "stepByStep": [
+            "Who told this part of the story?",
+            "Who says I or we in this story?",
+            "Check"
+          ],
+          "kidTip": "Who says I or we in this story?",
+          "audioPrompt": "Who told this part of the story?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Who says I or we in this story?",
+      "trajectoryLevel": "g2-c09-02",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c09-03",
+      "title": "Find a shared detail",
+      "concept": "Find a shared detail",
+      "conceptKey": "g2-c09-03",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 59,
+        "question": {
+          "mode": "c09-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Celebrations and perspectives",
+          "shortDesc": "Which detail appears in both stories?",
+          "targetObjective": "Find a shared detail",
+          "stepByStep": [
+            "Which detail appears in both stories?",
+            "Find something both people say.",
+            "Check"
+          ],
+          "kidTip": "Find something both people say.",
+          "audioPrompt": "Which detail appears in both stories?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Find something both people say.",
+      "trajectoryLevel": "g2-c09-03",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c09-04",
+      "title": "Find a difference",
+      "concept": "Find a difference",
+      "conceptKey": "g2-c09-04",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 60,
+        "question": {
+          "mode": "c09-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Celebrations and perspectives",
+          "shortDesc": "What did only the first speaker mention?",
+          "targetObjective": "Find a difference",
+          "stepByStep": [
+            "What did only the first speaker mention?",
+            "Find something only one person says.",
+            "Check"
+          ],
+          "kidTip": "Find something only one person says.",
+          "audioPrompt": "What did only the first speaker mention?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Find something only one person says.",
+      "trajectoryLevel": "g2-c09-04",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c09-05",
+      "title": "Extra · Separate a personal custom from a general claim",
+      "concept": "Separate a personal custom from a general claim",
+      "conceptKey": "g2-c09-05",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 61,
+        "question": {
+          "mode": "c09-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Celebrations and perspectives",
+          "shortDesc": "What can this family story tell us?",
+          "targetObjective": "Separate a personal custom from a general claim",
+          "stepByStep": [
+            "What can this family story tell us?",
+            "Is it one family, or everyone?",
+            "Check"
+          ],
+          "kidTip": "Is it one family, or everyone?",
+          "audioPrompt": "What can this family story tell us?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Is it one family, or everyone?",
+      "trajectoryLevel": "g2-c09-05",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c09-06",
+      "title": "Extra · Retell from another point of view",
+      "concept": "Retell from another point of view",
+      "conceptKey": "g2-c09-06",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 62,
+        "question": {
+          "mode": "c09-06",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Celebrations and perspectives",
+          "shortDesc": "Retell the second child’s story. Pick their detail.",
+          "targetObjective": "Retell from another point of view",
+          "stepByStep": [
+            "Retell the second child’s story. Pick their detail.",
+            "What did this person see and feel?",
+            "Check"
+          ],
+          "kidTip": "What did this person see and feel?",
+          "audioPrompt": "Retell the second child’s story. Pick their detail."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "What did this person see and feel?",
+      "trajectoryLevel": "g2-c09-06",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c09-practice",
+      "title": "Practice — Celebrations and perspectives",
+      "concept": "Practice — Celebrations and perspectives",
+      "conceptKey": "g2-c09-practice",
+      "requires": [
+        "g2-c09-01",
+        "g2-c09-02",
+        "g2-c09-03",
+        "g2-c09-04"
+      ],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 63,
+        "question": {
+          "mode": "c09-practice",
+          "questionsPerRound": 8,
+          "path": "core",
+          "practice": true,
+          "modes": [
+            "c09-01",
+            "c09-02",
+            "c09-03",
+            "c09-04"
+          ]
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Celebrations and perspectives",
+          "shortDesc": "Which detail is missing from both stories?",
+          "targetObjective": "Practice — Celebrations and perspectives",
+          "stepByStep": [
+            "Which detail is missing from both stories?",
+            "Use the evidence on your own.",
+            "Check"
+          ],
+          "kidTip": "Use the evidence on your own.",
+          "audioPrompt": "Which detail is missing from both stories?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Use the evidence on your own.",
+      "trajectoryLevel": "g2-c09-practice",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c10-01",
+      "title": "Order dated images",
+      "concept": "Order dated images",
+      "conceptKey": "g2-c10-01",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 64,
+        "question": {
+          "mode": "c10-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Chronology and cause",
+          "shortDesc": "Order the dated pictures from earliest to latest.",
+          "targetObjective": "Order dated images",
+          "stepByStep": [
+            "Order the dated pictures from earliest to latest.",
+            "Look at the year on each picture.",
+            "Check"
+          ],
+          "kidTip": "Look at the year on each picture.",
+          "audioPrompt": "Order the dated pictures from earliest to latest."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Look at the year on each picture.",
+      "trajectoryLevel": "g2-c10-01",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c10-02",
+      "title": "Place a missing event",
+      "concept": "Place a missing event",
+      "conceptKey": "g2-c10-02",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 65,
+        "question": {
+          "mode": "c10-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Chronology and cause",
+          "shortDesc": "Which event goes in the gap?",
+          "targetObjective": "Place a missing event",
+          "stepByStep": [
+            "Which event goes in the gap?",
+            "Which year comes before the gap? Which comes after?",
+            "Check"
+          ],
+          "kidTip": "Which year comes before the gap? Which comes after?",
+          "audioPrompt": "Which event goes in the gap?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Which year comes before the gap? Which comes after?",
+      "trajectoryLevel": "g2-c10-02",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c10-03",
+      "title": "Extra · Compare whole-year intervals",
+      "concept": "Compare whole-year intervals",
+      "conceptKey": "g2-c10-03",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 66,
+        "question": {
+          "mode": "c10-03",
+          "questionsPerRound": 5,
+          "path": "extra",
+          "finishEarly": true,
+          "slot4Role": "repeat"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Chronology and cause",
+          "shortDesc": "How many whole years passed?",
+          "targetObjective": "Compare whole-year intervals",
+          "stepByStep": [
+            "How many whole years passed?",
+            "Jump from the first year to the next.",
+            "Check"
+          ],
+          "kidTip": "Jump from the first year to the next.",
+          "audioPrompt": "How many whole years passed?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Jump from the first year to the next.",
+      "trajectoryLevel": "g2-c10-03",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c10-04",
+      "title": "Distinguish sequence from cause",
+      "concept": "Distinguish sequence from cause",
+      "conceptKey": "g2-c10-04",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 67,
+        "question": {
+          "mode": "c10-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Chronology and cause",
+          "shortDesc": "Does the account give a reason or only an order?",
+          "targetObjective": "Distinguish sequence from cause",
+          "stepByStep": [
+            "Does the account give a reason or only an order?",
+            "Does it only come next, or does it say why?",
+            "Check"
+          ],
+          "kidTip": "Does it only come next, or does it say why?",
+          "audioPrompt": "Does the account give a reason or only an order?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Does it only come next, or does it say why?",
+      "trajectoryLevel": "g2-c10-04",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c10-05",
+      "title": "Connect a stated cause and consequence",
+      "concept": "Connect a stated cause and consequence",
+      "conceptKey": "g2-c10-05",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 68,
+        "question": {
+          "mode": "c10-05",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Chronology and cause",
+          "shortDesc": "What caused the change in this story?",
+          "targetObjective": "Connect a stated cause and consequence",
+          "stepByStep": [
+            "What caused the change in this story?",
+            "Look for words such as because or so.",
+            "Check"
+          ],
+          "kidTip": "Look for words such as because or so.",
+          "audioPrompt": "What caused the change in this story?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Look for words such as because or so.",
+      "trajectoryLevel": "g2-c10-05",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c10-06",
+      "title": "Extra · Identify change alongside continuity",
+      "concept": "Identify change alongside continuity",
+      "conceptKey": "g2-c10-06",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 69,
+        "question": {
+          "mode": "c10-06",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Chronology and cause",
+          "shortDesc": "Pick the lasting feature and then the new one.",
+          "targetObjective": "Identify change alongside continuity",
+          "stepByStep": [
+            "Pick the lasting feature and then the new one.",
+            "What is new? What stayed the same?",
+            "Check"
+          ],
+          "kidTip": "What is new? What stayed the same?",
+          "audioPrompt": "Pick the lasting feature and then the new one."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "What is new? What stayed the same?",
+      "trajectoryLevel": "g2-c10-06",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c10-practice",
+      "title": "Practice — Chronology and cause",
+      "concept": "Practice — Chronology and cause",
+      "conceptKey": "g2-c10-practice",
+      "requires": [
+        "g2-c10-01",
+        "g2-c10-02",
+        "g2-c10-04",
+        "g2-c10-05"
+      ],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 70,
+        "question": {
+          "mode": "c10-practice",
+          "questionsPerRound": 8,
+          "path": "core",
+          "practice": true,
+          "modes": [
+            "c10-01",
+            "c10-02",
+            "c10-04",
+            "c10-05"
+          ]
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "Chronology and cause",
+          "shortDesc": "Order the records and pick the stated cause.",
+          "targetObjective": "Practice — Chronology and cause",
+          "stepByStep": [
+            "Order the records and pick the stated cause.",
+            "Use the evidence on your own.",
+            "Check"
+          ],
+          "kidTip": "Use the evidence on your own.",
+          "audioPrompt": "Order the records and pick the stated cause."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Use the evidence on your own.",
+      "trajectoryLevel": "g2-c10-practice",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c11-01",
+      "title": "Extra · Locate a person in time and place",
+      "concept": "Locate a person in time and place",
+      "conceptKey": "g2-c11-01",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 71,
+        "question": {
+          "mode": "c11-01",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "People and contributions",
+          "shortDesc": "Match the person to a year and place.",
+          "targetObjective": "Locate a person in time and place",
+          "stepByStep": [
+            "Match the person to a year and place.",
+            "Find the year and the place.",
+            "Check"
+          ],
+          "kidTip": "Find the year and the place.",
+          "audioPrompt": "Match the person to a year and place."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Find the year and the place.",
+      "trajectoryLevel": "g2-c11-01",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c11-02",
+      "title": "Identify a community problem",
+      "concept": "Identify a community problem",
+      "conceptKey": "g2-c11-02",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 72,
+        "question": {
+          "mode": "c11-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "People and contributions",
+          "shortDesc": "What problem needed solving?",
+          "targetObjective": "Identify a community problem",
+          "stepByStep": [
+            "What problem needed solving?",
+            "What was hard for people then?",
+            "Check"
+          ],
+          "kidTip": "What was hard for people then?",
+          "audioPrompt": "What problem needed solving?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "What was hard for people then?",
+      "trajectoryLevel": "g2-c11-02",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c11-03",
+      "title": "Sequence actions in a biography",
+      "concept": "Sequence actions in a biography",
+      "conceptKey": "g2-c11-03",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 73,
+        "question": {
+          "mode": "c11-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "People and contributions",
+          "shortDesc": "Order the need, the action and the result.",
+          "targetObjective": "Sequence actions in a biography",
+          "stepByStep": [
+            "Order the need, the action and the result.",
+            "What did they do first?",
+            "Check"
+          ],
+          "kidTip": "What did they do first?",
+          "audioPrompt": "Order the need, the action and the result."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "What did they do first?",
+      "trajectoryLevel": "g2-c11-03",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c11-04",
+      "title": "Link an action to a documented result",
+      "concept": "Link an action to a documented result",
+      "conceptKey": "g2-c11-04",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 74,
+        "question": {
+          "mode": "c11-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "People and contributions",
+          "shortDesc": "Which result followed the action?",
+          "targetObjective": "Link an action to a documented result",
+          "stepByStep": [
+            "Which result followed the action?",
+            "What was different after they did it?",
+            "Check"
+          ],
+          "kidTip": "What was different after they did it?",
+          "audioPrompt": "Which result followed the action?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "What was different after they did it?",
+      "trajectoryLevel": "g2-c11-04",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c11-05",
+      "title": "Extra · Compare a Cambodian and an international example",
+      "concept": "Compare a Cambodian and an international example",
+      "conceptKey": "g2-c11-05",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 75,
+        "question": {
+          "mode": "c11-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "People and contributions",
+          "shortDesc": "What did both people contribute?",
+          "targetObjective": "Compare a Cambodian and an international example",
+          "stepByStep": [
+            "What did both people contribute?",
+            "What did both people do for others?",
+            "Check"
+          ],
+          "kidTip": "What did both people do for others?",
+          "audioPrompt": "What did both people contribute?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "What did both people do for others?",
+      "trajectoryLevel": "g2-c11-05",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c11-06",
+      "title": "Explain a contribution using two facts",
+      "concept": "Explain a contribution using two facts",
+      "conceptKey": "g2-c11-06",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 76,
+        "question": {
+          "mode": "c11-06",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "People and contributions",
+          "shortDesc": "Choose the action and result. Explain the contribution.",
+          "targetObjective": "Explain a contribution using two facts",
+          "stepByStep": [
+            "Choose the action and result. Explain the contribution.",
+            "Pick one thing they did and what came from it.",
+            "Check"
+          ],
+          "kidTip": "Pick one thing they did and what came from it.",
+          "audioPrompt": "Choose the action and result. Explain the contribution."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Pick one thing they did and what came from it.",
+      "trajectoryLevel": "g2-c11-06",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c11-practice",
+      "title": "Practice — People and contributions",
+      "concept": "Practice — People and contributions",
+      "conceptKey": "g2-c11-practice",
+      "requires": [
+        "g2-c11-02",
+        "g2-c11-03",
+        "g2-c11-04",
+        "g2-c11-06"
+      ],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 77,
+        "question": {
+          "mode": "c11-practice",
+          "questionsPerRound": 8,
+          "path": "core",
+          "practice": true,
+          "modes": [
+            "c11-02",
+            "c11-03",
+            "c11-04",
+            "c11-06"
+          ]
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "intermediate",
+          "difficultyColor": "sky",
+          "category": "People and contributions",
+          "shortDesc": "Match each person to an action in source order.",
+          "targetObjective": "Practice — People and contributions",
+          "stepByStep": [
+            "Match each person to an action in source order.",
+            "Use the evidence on your own.",
+            "Check"
+          ],
+          "kidTip": "Use the evidence on your own.",
+          "audioPrompt": "Match each person to an action in source order."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Use the evidence on your own.",
+      "trajectoryLevel": "g2-c11-practice",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c13-01",
+      "title": "Places and provinces",
+      "concept": "Places and provinces",
+      "conceptKey": "g2-c13-01",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 78,
+        "question": {
+          "mode": "c13-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Explore Cambodia",
+          "shortDesc": "Which province contains this place?",
+          "targetObjective": "Places and provinces",
+          "stepByStep": [
+            "Which province contains this place?",
+            "Connect the place to its province.",
+            "Check"
+          ],
+          "kidTip": "Connect the place to its province.",
+          "audioPrompt": "Which province contains this place?"
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Connect the place to its province.",
+      "trajectoryLevel": "g2-c13-01",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c13-02",
+      "title": "Extra · Find Phnom Penh",
+      "concept": "Find Phnom Penh",
+      "conceptKey": "g2-c13-02",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 79,
+        "question": {
+          "mode": "c13-02",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Explore Cambodia",
+          "shortDesc": "Find Phnom Penh on this town map.",
+          "targetObjective": "Find Phnom Penh",
+          "stepByStep": [
+            "Find Phnom Penh on this town map.",
+            "Look near the meeting of the rivers.",
+            "Check"
+          ],
+          "kidTip": "Look near the meeting of the rivers.",
+          "audioPrompt": "Find Phnom Penh on this town map."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Look near the meeting of the rivers.",
+      "trajectoryLevel": "g2-c13-02",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c13-03",
+      "title": "Down the Mekong",
+      "concept": "Down the Mekong",
+      "conceptKey": "g2-c13-03",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 80,
+        "question": {
+          "mode": "c13-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Explore Cambodia",
+          "shortDesc": "Follow the Mekong downstream.",
+          "targetObjective": "Down the Mekong",
+          "stepByStep": [
+            "Follow the Mekong downstream.",
+            "Start upstream in the north.",
+            "Check"
+          ],
+          "kidTip": "Start upstream in the north.",
+          "audioPrompt": "Follow the Mekong downstream."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Start upstream in the north.",
+      "trajectoryLevel": "g2-c13-03",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c13-04",
+      "title": "Tonlé Sap water levels",
+      "concept": "Tonlé Sap water levels",
+      "conceptKey": "g2-c13-04",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 81,
+        "question": {
+          "mode": "c13-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Explore Cambodia",
+          "shortDesc": "Compare the lake records. How much did the level rise?",
+          "targetObjective": "Tonlé Sap water levels",
+          "stepByStep": [
+            "Compare the lake records. How much did the level rise?",
+            "Take the low reading from the high one.",
+            "Check"
+          ],
+          "kidTip": "Take the low reading from the high one.",
+          "audioPrompt": "Compare the lake records. How much did the level rise?"
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Take the low reading from the high one.",
+      "trajectoryLevel": "g2-c13-04",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c13-05",
+      "title": "Neighbours of Cambodia",
+      "concept": "Neighbours of Cambodia",
+      "conceptKey": "g2-c13-05",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 82,
+        "question": {
+          "mode": "c13-05",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Explore Cambodia",
+          "shortDesc": "Select all land neighbours of Cambodia shown.",
+          "targetObjective": "Neighbours of Cambodia",
+          "stepByStep": [
+            "Select all land neighbours of Cambodia shown.",
+            "Look for a shared land border.",
+            "Check"
+          ],
+          "kidTip": "Look for a shared land border.",
+          "audioPrompt": "Select all land neighbours of Cambodia shown."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Look for a shared land border.",
+      "trajectoryLevel": "g2-c13-05",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c13-06",
+      "title": "Extra · Local livelihoods",
+      "concept": "Local livelihoods",
+      "conceptKey": "g2-c13-06",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 83,
+        "question": {
+          "mode": "c13-06",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Explore Cambodia",
+          "shortDesc": "Which work fits the local resource?",
+          "targetObjective": "Local livelihoods",
+          "stepByStep": [
+            "Which work fits the local resource?",
+            "Match the resource to the job.",
+            "Check"
+          ],
+          "kidTip": "Match the resource to the job.",
+          "audioPrompt": "Which work fits the local resource?"
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Match the resource to the job.",
+      "trajectoryLevel": "g2-c13-06",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c13-practice",
+      "title": "Practice — Explore Cambodia",
+      "concept": "Practice — Explore Cambodia",
+      "conceptKey": "g2-c13-practice",
+      "requires": [
+        "g2-c13-01",
+        "g2-c13-03",
+        "g2-c13-04",
+        "g2-c13-05"
+      ],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 84,
+        "question": {
+          "mode": "c13-practice",
+          "questionsPerRound": 8,
+          "path": "core",
+          "practice": true,
+          "modes": [
+            "c13-01",
+            "c13-03",
+            "c13-04",
+            "c13-05"
+          ]
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Explore Cambodia",
+          "shortDesc": "Plan a visit. Find the place on the map.",
+          "targetObjective": "Practice — Explore Cambodia",
+          "stepByStep": [
+            "Plan a visit. Find the place on the map.",
+            "Use the evidence on your own.",
+            "Check"
+          ],
+          "kidTip": "Use the evidence on your own.",
+          "audioPrompt": "Plan a visit. Find the place on the map."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-target",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Use the evidence on your own.",
+      "trajectoryLevel": "g2-c13-practice",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c14-01",
+      "title": "Locate continents",
+      "concept": "Locate continents",
+      "conceptKey": "g2-c14-01",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 85,
+        "question": {
+          "mode": "c14-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Our connected world",
+          "shortDesc": "Locate the continent on the world map.",
+          "targetObjective": "Locate continents",
+          "stepByStep": [
+            "Locate the continent on the world map.",
+            "Use the marker on the land.",
+            "Check"
+          ],
+          "kidTip": "Use the marker on the land.",
+          "audioPrompt": "Locate the continent on the world map."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Use the marker on the land.",
+      "trajectoryLevel": "g2-c14-01",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c14-02",
+      "title": "Extra · Countries and capitals",
+      "concept": "Countries and capitals",
+      "conceptKey": "g2-c14-02",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 86,
+        "question": {
+          "mode": "c14-02",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Our connected world",
+          "shortDesc": "Choose the country for this capital.",
+          "targetObjective": "Countries and capitals",
+          "stepByStep": [
+            "Choose the country for this capital.",
+            "Match the city to its country.",
+            "Check"
+          ],
+          "kidTip": "Match the city to its country.",
+          "audioPrompt": "Choose the country for this capital."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Match the city to its country.",
+      "trajectoryLevel": "g2-c14-02",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c14-03",
+      "title": "World landmarks",
+      "concept": "World landmarks",
+      "conceptKey": "g2-c14-03",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 87,
+        "question": {
+          "mode": "c14-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Our connected world",
+          "shortDesc": "Which country is home to this landmark?",
+          "targetObjective": "World landmarks",
+          "stepByStep": [
+            "Which country is home to this landmark?",
+            "Think where people go to visit.",
+            "Check"
+          ],
+          "kidTip": "Think where people go to visit.",
+          "audioPrompt": "Which country is home to this landmark?"
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Think where people go to visit.",
+      "trajectoryLevel": "g2-c14-03",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c14-04",
+      "title": "Greetings across languages",
+      "concept": "Greetings across languages",
+      "conceptKey": "g2-c14-04",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 88,
+        "question": {
+          "mode": "c14-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Our connected world",
+          "shortDesc": "Match a greeting to its language.",
+          "targetObjective": "Greetings across languages",
+          "stepByStep": [
+            "Match a greeting to its language.",
+            "Listen for a familiar greeting.",
+            "Check"
+          ],
+          "kidTip": "Listen for a familiar greeting.",
+          "audioPrompt": "Match a greeting to its language."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Listen for a familiar greeting.",
+      "trajectoryLevel": "g2-c14-04",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c14-05",
+      "title": "Trade routes",
+      "concept": "Trade routes",
+      "conceptKey": "g2-c14-05",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 89,
+        "question": {
+          "mode": "c14-05",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Our connected world",
+          "shortDesc": "Trace the shipment from seller to buyer.",
+          "targetObjective": "Trade routes",
+          "stepByStep": [
+            "Trace the shipment from seller to buyer.",
+            "Start with the seller.",
+            "Check"
+          ],
+          "kidTip": "Start with the seller.",
+          "audioPrompt": "Trace the shipment from seller to buyer."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Start with the seller.",
+      "trajectoryLevel": "g2-c14-05",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c14-06",
+      "title": "Extra · Respect different customs",
+      "concept": "Respect different customs",
+      "conceptKey": "g2-c14-06",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 90,
+        "question": {
+          "mode": "c14-06",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Our connected world",
+          "shortDesc": "What can we say about this custom?",
+          "targetObjective": "Respect different customs",
+          "stepByStep": [
+            "What can we say about this custom?",
+            "One story tells us about one family.",
+            "Check"
+          ],
+          "kidTip": "One story tells us about one family.",
+          "audioPrompt": "What can we say about this custom?"
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "One story tells us about one family.",
+      "trajectoryLevel": "g2-c14-06",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c14-practice",
+      "title": "Practice — Our connected world",
+      "concept": "Practice — Our connected world",
+      "conceptKey": "g2-c14-practice",
+      "requires": [
+        "g2-c14-01",
+        "g2-c14-03",
+        "g2-c14-04",
+        "g2-c14-05"
+      ],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 91,
+        "question": {
+          "mode": "c14-practice",
+          "questionsPerRound": 8,
+          "path": "core",
+          "practice": true,
+          "modes": [
+            "c14-01",
+            "c14-03",
+            "c14-04",
+            "c14-05"
+          ]
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Our connected world",
+          "shortDesc": "Order the stops for an overseas delivery.",
+          "targetObjective": "Practice — Our connected world",
+          "stepByStep": [
+            "Order the stops for an overseas delivery.",
+            "Use the evidence on your own.",
+            "Check"
+          ],
+          "kidTip": "Use the evidence on your own.",
+          "audioPrompt": "Order the stops for an overseas delivery."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-target",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Use the evidence on your own.",
+      "trajectoryLevel": "g2-c14-practice",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c15-01",
+      "title": "Sort community waste",
+      "concept": "Sort community waste",
+      "conceptKey": "g2-c15-01",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 92,
+        "question": {
+          "mode": "c15-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "My environment and community",
+          "shortDesc": "Which bin fits the local sorting guide?",
+          "targetObjective": "Sort community waste",
+          "stepByStep": [
+            "Which bin fits the local sorting guide?",
+            "Check the material first.",
+            "Check"
+          ],
+          "kidTip": "Check the material first.",
+          "audioPrompt": "Which bin fits the local sorting guide?"
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Check the material first.",
+      "trajectoryLevel": "g2-c15-01",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c15-02",
+      "title": "Extra · Clean water and litter",
+      "concept": "Clean water and litter",
+      "conceptKey": "g2-c15-02",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 93,
+        "question": {
+          "mode": "c15-02",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "My environment and community",
+          "shortDesc": "Which clean-up left the least litter by the canal?",
+          "targetObjective": "Clean water and litter",
+          "stepByStep": [
+            "Which clean-up left the least litter by the canal?",
+            "Compare the remaining pieces.",
+            "Check"
+          ],
+          "kidTip": "Compare the remaining pieces.",
+          "audioPrompt": "Which clean-up left the least litter by the canal?"
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Compare the remaining pieces.",
+      "trajectoryLevel": "g2-c15-02",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c15-03",
+      "title": "Conserve water",
+      "concept": "Conserve water",
+      "conceptKey": "g2-c15-03",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 94,
+        "question": {
+          "mode": "c15-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "My environment and community",
+          "shortDesc": "How many litres did the new plan save?",
+          "targetObjective": "Conserve water",
+          "stepByStep": [
+            "How many litres did the new plan save?",
+            "Compare the old and new amounts.",
+            "Check"
+          ],
+          "kidTip": "Compare the old and new amounts.",
+          "audioPrompt": "How many litres did the new plan save?"
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Compare the old and new amounts.",
+      "trajectoryLevel": "g2-c15-03",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c15-04",
+      "title": "Local services",
+      "concept": "Local services",
+      "conceptKey": "g2-c15-04",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 95,
+        "question": {
+          "mode": "c15-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "My environment and community",
+          "shortDesc": "Who can help solve this local problem?",
+          "targetObjective": "Local services",
+          "stepByStep": [
+            "Who can help solve this local problem?",
+            "Look for the team with that job.",
+            "Check"
+          ],
+          "kidTip": "Look for the team with that job.",
+          "audioPrompt": "Who can help solve this local problem?"
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Look for the team with that job.",
+      "trajectoryLevel": "g2-c15-04",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c15-05",
+      "title": "Share resources",
+      "concept": "Share resources",
+      "conceptKey": "g2-c15-05",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 96,
+        "question": {
+          "mode": "c15-05",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "My environment and community",
+          "shortDesc": "Share the trees equally between two parks.",
+          "targetObjective": "Share resources",
+          "stepByStep": [
+            "Share the trees equally between two parks.",
+            "Make two equal groups.",
+            "Check"
+          ],
+          "kidTip": "Make two equal groups.",
+          "audioPrompt": "Share the trees equally between two parks."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Make two equal groups.",
+      "trajectoryLevel": "g2-c15-05",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c15-06",
+      "title": "Extra · Improve the park",
+      "concept": "Improve the park",
+      "conceptKey": "g2-c15-06",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 97,
+        "question": {
+          "mode": "c15-06",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "My environment and community",
+          "shortDesc": "Pick a park plan that meets both limits.",
+          "targetObjective": "Improve the park",
+          "stepByStep": [
+            "Pick a park plan that meets both limits.",
+            "Check days and supplies separately.",
+            "Check"
+          ],
+          "kidTip": "Check days and supplies separately.",
+          "audioPrompt": "Pick a park plan that meets both limits."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Check days and supplies separately.",
+      "trajectoryLevel": "g2-c15-06",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c15-practice",
+      "title": "Practice — My environment and community",
+      "concept": "Practice — My environment and community",
+      "conceptKey": "g2-c15-practice",
+      "requires": [
+        "g2-c15-01",
+        "g2-c15-03",
+        "g2-c15-04",
+        "g2-c15-05"
+      ],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 98,
+        "question": {
+          "mode": "c15-practice",
+          "questionsPerRound": 8,
+          "path": "core",
+          "practice": true,
+          "modes": [
+            "c15-01",
+            "c15-03",
+            "c15-04",
+            "c15-05"
+          ]
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "My environment and community",
+          "shortDesc": "Distribute supplies to both clean-up teams.",
+          "targetObjective": "Practice — My environment and community",
+          "stepByStep": [
+            "Distribute supplies to both clean-up teams.",
+            "Use the evidence on your own.",
+            "Check"
+          ],
+          "kidTip": "Use the evidence on your own.",
+          "audioPrompt": "Distribute supplies to both clean-up teams."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-target",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Use the evidence on your own.",
+      "trajectoryLevel": "g2-c15-practice",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c16-01",
+      "title": "Priorities for a class",
+      "concept": "Priorities for a class",
+      "conceptKey": "g2-c16-01",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 99,
+        "question": {
+          "mode": "c16-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Young decision makers",
+          "shortDesc": "Meet the class priority first.",
+          "targetObjective": "Priorities for a class",
+          "stepByStep": [
+            "Meet the class priority first.",
+            "Which item does the class need now?",
+            "Check"
+          ],
+          "kidTip": "Which item does the class need now?",
+          "audioPrompt": "Meet the class priority first."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Which item does the class need now?",
+      "trajectoryLevel": "g2-c16-01",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c16-02",
+      "title": "Extra · Actions and consequences",
+      "concept": "Actions and consequences",
+      "conceptKey": "g2-c16-02",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 100,
+        "question": {
+          "mode": "c16-02",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Young decision makers",
+          "shortDesc": "Which action led to this result?",
+          "targetObjective": "Actions and consequences",
+          "stepByStep": [
+            "Which action led to this result?",
+            "Find the stated reason.",
+            "Check"
+          ],
+          "kidTip": "Find the stated reason.",
+          "audioPrompt": "Which action led to this result?"
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Find the stated reason.",
+      "trajectoryLevel": "g2-c16-02",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c16-03",
+      "title": "Negotiate a choice",
+      "concept": "Negotiate a choice",
+      "conceptKey": "g2-c16-03",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 101,
+        "question": {
+          "mode": "c16-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Young decision makers",
+          "shortDesc": "Negotiate a choice both groups accept.",
+          "targetObjective": "Negotiate a choice",
+          "stepByStep": [
+            "Negotiate a choice both groups accept.",
+            "Compare both lists.",
+            "Check"
+          ],
+          "kidTip": "Compare both lists.",
+          "audioPrompt": "Negotiate a choice both groups accept."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Compare both lists.",
+      "trajectoryLevel": "g2-c16-03",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c16-04",
+      "title": "Assign a team",
+      "concept": "Assign a team",
+      "conceptKey": "g2-c16-04",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 102,
+        "question": {
+          "mode": "c16-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Young decision makers",
+          "shortDesc": "Assign each task to the right team.",
+          "targetObjective": "Assign a team",
+          "stepByStep": [
+            "Assign each task to the right team.",
+            "Read each team’s job.",
+            "Check"
+          ],
+          "kidTip": "Read each team’s job.",
+          "audioPrompt": "Assign each task to the right team."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Read each team’s job.",
+      "trajectoryLevel": "g2-c16-04",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c16-05",
+      "title": "Limited supplies",
+      "concept": "Limited supplies",
+      "conceptKey": "g2-c16-05",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 103,
+        "question": {
+          "mode": "c16-05",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Young decision makers",
+          "shortDesc": "Allocate the limited supplies.",
+          "targetObjective": "Limited supplies",
+          "stepByStep": [
+            "Allocate the limited supplies.",
+            "Count what is needed altogether.",
+            "Check"
+          ],
+          "kidTip": "Count what is needed altogether.",
+          "audioPrompt": "Allocate the limited supplies."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Count what is needed altogether.",
+      "trajectoryLevel": "g2-c16-05",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c16-06",
+      "title": "Extra · Plan a neighbourhood",
+      "concept": "Plan a neighbourhood",
+      "conceptKey": "g2-c16-06",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 104,
+        "question": {
+          "mode": "c16-06",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Young decision makers",
+          "shortDesc": "Place the clinic beside the school and the park.",
+          "targetObjective": "Plan a neighbourhood",
+          "stepByStep": [
+            "Place the clinic beside the school and the park.",
+            "Find a square sharing an edge with both places.",
+            "Check"
+          ],
+          "kidTip": "Find a square sharing an edge with both places.",
+          "audioPrompt": "Place the clinic beside the school and the park."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Find a square sharing an edge with both places.",
+      "trajectoryLevel": "g2-c16-06",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c16-practice",
+      "title": "Practice — Young decision makers",
+      "concept": "Practice — Young decision makers",
+      "conceptKey": "g2-c16-practice",
+      "requires": [
+        "g2-c16-01",
+        "g2-c16-03",
+        "g2-c16-04",
+        "g2-c16-05"
+      ],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 105,
+        "question": {
+          "mode": "c16-practice",
+          "questionsPerRound": 8,
+          "path": "core",
+          "practice": true,
+          "modes": [
+            "c16-01",
+            "c16-03",
+            "c16-04",
+            "c16-05"
+          ]
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Young decision makers",
+          "shortDesc": "Choose a site that serves both places.",
+          "targetObjective": "Practice — Young decision makers",
+          "stepByStep": [
+            "Choose a site that serves both places.",
+            "Use the evidence on your own.",
+            "Check"
+          ],
+          "kidTip": "Use the evidence on your own.",
+          "audioPrompt": "Choose a site that serves both places."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-target",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Use the evidence on your own.",
+      "trajectoryLevel": "g2-c16-practice",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c12-01",
+      "title": "Extra · Focus a question about a public place",
+      "concept": "Focus a question about a public place",
+      "conceptKey": "g2-c12-01",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 106,
+        "question": {
+          "mode": "c12-01",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Investigate a local question",
+          "shortDesc": "Pick a question we can check about this place.",
+          "targetObjective": "Focus a question about a public place",
+          "stepByStep": [
+            "Pick a question we can check about this place.",
+            "Which place? What do you want to know?",
+            "Check"
+          ],
+          "kidTip": "Which place? What do you want to know?",
+          "audioPrompt": "Pick a question we can check about this place."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Which place? What do you want to know?",
+      "trajectoryLevel": "g2-c12-01",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c12-02",
+      "title": "Select a map, photo or interview",
+      "concept": "Select a map, photo or interview",
+      "conceptKey": "g2-c12-02",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 107,
+        "question": {
+          "mode": "c12-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Investigate a local question",
+          "shortDesc": "Choose the best source for this question.",
+          "targetObjective": "Select a map, photo or interview",
+          "stepByStep": [
+            "Choose the best source for this question.",
+            "Who or what could tell you this?",
+            "Check"
+          ],
+          "kidTip": "Who or what could tell you this?",
+          "audioPrompt": "Choose the best source for this question."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Who or what could tell you this?",
+      "trajectoryLevel": "g2-c12-02",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c12-03",
+      "title": "Identify a source date and maker",
+      "concept": "Identify a source date and maker",
+      "conceptKey": "g2-c12-03",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 108,
+        "question": {
+          "mode": "c12-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Investigate a local question",
+          "shortDesc": "Choose the maker and year of the marked record.",
+          "targetObjective": "Identify a source date and maker",
+          "stepByStep": [
+            "Choose the maker and year of the marked record.",
+            "Look for a name and a date.",
+            "Check"
+          ],
+          "kidTip": "Look for a name and a date.",
+          "audioPrompt": "Choose the maker and year of the marked record."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Look for a name and a date.",
+      "trajectoryLevel": "g2-c12-03",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c12-04",
+      "title": "Compare conflicting reports",
+      "concept": "Compare conflicting reports",
+      "conceptKey": "g2-c12-04",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 109,
+        "question": {
+          "mode": "c12-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Investigate a local question",
+          "shortDesc": "Which detail do the reports disagree about?",
+          "targetObjective": "Compare conflicting reports",
+          "stepByStep": [
+            "Which detail do the reports disagree about?",
+            "Put both stories side by side. Where do they differ?",
+            "Check"
+          ],
+          "kidTip": "Put both stories side by side. Where do they differ?",
+          "audioPrompt": "Which detail do the reports disagree about?"
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Put both stories side by side. Where do they differ?",
+      "trajectoryLevel": "g2-c12-04",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c12-05",
+      "title": "Mark insufficient evidence",
+      "concept": "Mark insufficient evidence",
+      "conceptKey": "g2-c12-05",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 110,
+        "question": {
+          "mode": "c12-05",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Investigate a local question",
+          "shortDesc": "Can the record answer the question?",
+          "targetObjective": "Mark insufficient evidence",
+          "stepByStep": [
+            "Can the record answer the question?",
+            "Can you prove it, or do you need to know more?",
+            "Check"
+          ],
+          "kidTip": "Can you prove it, or do you need to know more?",
+          "audioPrompt": "Can the record answer the question?"
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Can you prove it, or do you need to know more?",
+      "trajectoryLevel": "g2-c12-05",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c12-06",
+      "title": "Extra · Present a claim with its source",
+      "concept": "Present a claim with its source",
+      "conceptKey": "g2-c12-06",
+      "requires": [],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 111,
+        "question": {
+          "mode": "c12-06",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Investigate a local question",
+          "shortDesc": "Give a finding and name the source.",
+          "targetObjective": "Present a claim with its source",
+          "stepByStep": [
+            "Give a finding and name the source.",
+            "Say what you found, and who told you.",
+            "Check"
+          ],
+          "kidTip": "Say what you found, and who told you.",
+          "audioPrompt": "Give a finding and name the source."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-globe",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Say what you found, and who told you.",
+      "trajectoryLevel": "g2-c12-06",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "c12-practice",
+      "title": "Practice — Investigate a local question",
+      "concept": "Practice — Investigate a local question",
+      "conceptKey": "g2-c12-practice",
+      "requires": [
+        "g2-c12-02",
+        "g2-c12-03",
+        "g2-c12-04",
+        "g2-c12-05"
+      ],
+      "activity": "grade2-community/atlas",
+      "params": {
+        "level": 112,
+        "question": {
+          "mode": "c12-practice",
+          "questionsPerRound": 8,
+          "path": "core",
+          "practice": true,
+          "modes": [
+            "c12-02",
+            "c12-03",
+            "c12-04",
+            "c12-05"
+          ]
+        },
+        "play": {
+          "mode": "atlas",
+          "tier": "advanced",
+          "difficultyColor": "violet",
+          "category": "Investigate a local question",
+          "shortDesc": "Which report supports the latest path status? Cite its year.",
+          "targetObjective": "Practice — Investigate a local question",
+          "stepByStep": [
+            "Which report supports the latest path status? Cite its year.",
+            "Use the evidence on your own.",
+            "Check"
+          ],
+          "kidTip": "Use the evidence on your own.",
+          "audioPrompt": "Which report supports the latest path status? Cite its year."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-target",
+      "iconName": "globe",
+      "iconTone": "cyan",
+      "pedagogyTip": "Use the evidence on your own.",
+      "trajectoryLevel": "g2-c12-practice",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    }
+  ]
+}

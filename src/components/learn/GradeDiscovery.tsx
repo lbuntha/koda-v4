@@ -41,6 +41,7 @@ const CATEGORY_PICTURES: Record<string, readonly string[]> = {
   "kindergarten-math": ["number-5", "carrot-big", "mango", "number-11", "frog", "duck", "cake", "triangle-blue", "star", "clock"],
   "grade1-math": ["number-20", "seedling", "seesaw", "stack-3", "egg-cracked", "dice", "balloon", "box", "book", "stack-5", "pencil-big", "clock", "note-1000", "cube-green", "pizza", "web", "tray", "flag"],
   "grade2-math": ["ladder-big", "box", "magnet", "egg", "apple-bitten", "note-1000", "seesaw", "basket", "frog", "book", "balloon", "car", "kite", "home-stilts", "home-float", "plate", "pizza", "pencil-big", "bucket", "clock", "cube-green", "flag", "home-tent"],
+  "grade2-community": ["map", "mountain", "city", "hospital", "hand", "basket", "jar", "angkor", "drum", "clock", "book", "cambodia", "boat", "bin-blue", "school", "pencil-big"],
   "grade2-science": ["pencil-big", "sponge", "ice", "cup", "car", "frog", "seedling", "flower", "nest", "mountain", "rock", "cloud", "lamp-on", "heart", "water", "book"],
   "grade2-english": ["ear", "kite", "moon", "drum", "sun", "read", "fox", "boat", "book", "owl", "key", "pencil-big", "clock", "pen", "letter", "kite", "lamp", "heart"],
   "kindergarten-english": ["letter-big-a", "drum", "letter-small-m", "cube-blue", "cat", "ship", "read", "dog", "pen", "book-front"],

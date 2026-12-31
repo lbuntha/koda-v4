@@ -1,0 +1,226 @@
+Lesson,Use,English,Khmer
+Atlas,watch,Watch this example.,មើលឧទាហរណ៍នេះ។
+Atlas,turn,Your turn!,ដល់វេនអ្នកហើយ!
+Atlas,praise,You worked it out!,អ្នករកចម្លើយបានហើយ!
+Atlas,retry,You checked again and got it!,អ្នកបានពិនិត្យម្ដងទៀតហើយធ្វើបាន!
+Atlas,order,Tap in order.,ប៉ះតាមលំដាប់។
+Atlas,all,Mark all that fit.,សម្គាល់ទាំងអស់ដែលសម។
+Atlas,one,Choose one pair. Enter the total.,ជ្រើសមួយគូ។ បញ្ចូលតម្លៃសរុប។
+Atlas,repair,Fix the over-budget pair by changing one item.,កែគូលើសថវិកាដោយប្ដូររបស់មួយ។
+Atlas,every,"Select every pair within budget, or choose “None fit”.",ជ្រើសគូទាំងអស់ដែលមិនលើសថវិកា ឬជ្រើស «គ្មានគូសមទេ»។
+Atlas,left,Choose a pair and enter the change.,ជ្រើសមួយគូហើយបញ្ចូលប្រាក់អាប់។
+Atlas,step,Step on adjacent squares. No diagonals.,ប៉ះក្រឡាជាប់គ្នា។ កុំដើរតាមអង្កត់ទ្រូង។
+Atlas,fix,Check and fix my choice.,ពិនិត្យនិងកែជម្រើសរបស់ខ្ញុំ។
+Atlas,nextRoute,Draw a different route from the same start.,គូរផ្លូវផ្សេងពីចំណុចចាប់ផ្ដើមដដែល។
+Atlas,routeTip,Try another turn before the blocked square.,សាកបត់មុនក្រឡាបិទ។
+Atlas,pairTip,Check each tool against both surfaces.,ពិនិត្យឧបករណ៍នីមួយៗជាមួយផ្ទៃសរសេរទាំងពីរ។
+Atlas,tools,Select both writing tools.,ជ្រើសឧបករណ៍សរសេរទាំងពីរ។
+Atlas,notes,Build the change with notes.,ផ្គុំក្រដាសប្រាក់ឱ្យបានប្រាក់អាប់។
+c01-01,audioPrompt,Complete the map key. Match the symbol to its place.,បំពេញសញ្ញាសម្គាល់ផែនទី។
+c01-01,kidTip,What should each little picture mean?,មើលសញ្ញាដែលនៅជាប់ទីកន្លែង។
+c01-02,audioPrompt,Put the school in the named square.,ដាក់សាលាក្នុងក្រឡាដែលបានប្រាប់។
+c01-02,kidTip,Read the letter and the number for the square.,អានអក្សររួចលេខ។
+c01-03,audioPrompt,Start at the house. Tap where you end.,ចាប់ពីផ្ទះ។ ប៉ះកន្លែងដែលអ្នកទៅដល់។
+c01-03,kidTip,Find north first. Then turn.,រកទិសជើងសិន។
+c01-04,audioPrompt,How many steps from home to school by the shortest path?,ពីផ្ទះទៅសាលាតាមផ្លូវខ្លីបំផុតប៉ុន្មានជំហាន?
+c01-04,kidTip,"Count the steps between squares, not the squares.",រាប់ជំហាន មិនរាប់ក្រឡាដើម។
+c01-05,audioPrompt,Draw two different short routes to school.,គូរផ្លូវខ្លីពីរផ្សេងគ្នាទៅសាលា។
+c01-05,kidTip,Stay on the paths. Is there another way?,ប្ដូរជំហានដំបូង។
+c01-06,audioPrompt,Reach school. Avoid the closed square.,ទៅសាលាដោយជៀសក្រឡាបិទ។
+c01-06,kidTip,Find the closed road first. Which ways are left?,រកផ្លូវដែលមិនបានបិទ។
+c01-practice,audioPrompt,Take the open bridge to the market.,ឆ្លងស្ពានបើកទៅផ្សារ។
+c02-01,audioPrompt,Which map would you use?,ត្រូវប្រើផែនទីណា?
+c02-01,kidTip,"Does it show hills and rivers, or roads and houses?",គិតពីផ្លូវឬទម្រង់ដី។
+c02-02,audioPrompt,Locate Cambodia on the regional diagram.,រកកម្ពុជាលើគំនូសតាងតំបន់។
+c02-02,kidTip,Find the sea and the countries next to it.,កម្ពុជានៅខាងត្បូងឡាវ ខាងលិចវៀតណាម។
+c02-03,audioPrompt,Trace the river to the sea.,តាមទន្លេទៅសមុទ្រ។
+c02-03,kidTip,Follow the blue line until it reaches the sea.,ដើរតាមខ្សែពណ៌ខៀវ។
+c02-04,audioPrompt,Island or peninsula?,កោះឬឧបទ្វីប?
+c02-04,kidTip,Is there water on every side?,តើទឹកព័ទ្ធជុំវិញឬទេ?
+c02-05,audioPrompt,Use the key. Find this place on the world map.,ប្រើសញ្ញាសម្គាល់ដើម្បីរកទីតាំងលើផែនទីពិភពលោក។
+c02-05,kidTip,Find the colour or label in the key.,មើលលេខនិងឈ្មោះ។
+c02-06,audioPrompt,Which route crosses the fewest hills?,ផ្លូវណាឆ្លងកាត់ភ្នំតិចបំផុត?
+c02-06,kidTip,Which way has fewer hills or rivers?,រាប់ភ្នំតាមផ្លូវនីមួយៗ។
+c02-practice,audioPrompt,Tap where the peninsula joins the mainland.,ប៉ះកន្លែងឧបទ្វីបភ្ជាប់ដីគោក។
+c03-01,audioPrompt,Count the houses in the marked area.,រាប់ផ្ទះក្នុងតំបន់សម្គាល់។
+c03-01,kidTip,"Count in one box, then in the same size box.",រាប់មួយជួរម្ដង។
+c03-02,audioPrompt,What do both neighbourhoods have?,សង្កាត់ទាំងពីរមានអ្វីដូចគ្នា?
+c03-02,kidTip,Look for one thing that is the same in both.,រកអ្វីដែលមាននៅទាំងពីរ។
+c03-03,audioPrompt,Which resource supports this work?,ធនធានណាជួយការងារនេះ?
+c03-03,kidTip,What is near this place that people need?,រកវត្ថុធាតុដែលត្រូវការ។
+c03-04,audioPrompt,Deliver at the shop before school.,ដឹកទំនិញទៅហាងមុនទៅសាលា។
+c03-04,kidTip,Visit each stop. Try not to go back.,ដើរកាត់ហាងសិន។
+c03-05,audioPrompt,Why did this family move?,គ្រួសារនេះផ្លាស់ទីដោយសារអ្វី?
+c03-05,kidTip,Find the line that says why.,អានមូលហេតុក្នុងរឿង។
+c03-06,audioPrompt,Pick what stayed and then what was added.,ជ្រើសអ្វីដែលនៅដដែល រួចអ្វីដែលបន្ថែម។
+c03-06,kidTip,What is new? What is still there?,ប្រៀបធៀបមុននិងក្រោយ។
+c03-practice,audioPrompt,Choose a collection site close to both stops.,ជ្រើសកន្លែងប្រមូលដែលជិតចំណតទាំងពីរ។
+c04-01,audioPrompt,Whose responsibility is this?,នេះជាភារកិច្ចរបស់អ្នកណា?
+c04-01,kidTip,"Who would do this job: a family, a school or everyone?",គិតពីផ្ទះ សាលា និងទីសាធារណៈ។
+c04-02,audioPrompt,What is this rule for?,ច្បាប់នេះមានគោលបំណងអ្វី?
+c04-02,kidTip,What could go wrong without this rule?,គិតថាបើគ្មានច្បាប់នេះអាចមានអ្វីកើតឡើង។
+c04-03,audioPrompt,Which service can help?,សេវាណាអាចជួយបាន?
+c04-03,kidTip,What does this person need?,រកក្រុមដែលដោះស្រាយបញ្ហានេះ។
+c04-04,audioPrompt,Assign the request to the town team.,បញ្ជូនសំណើទៅក្រុមក្រុង។
+c04-04,kidTip,Read the job card. Who can do it?,អានភារកិច្ចរបស់ក្រុម។
+c04-05,audioPrompt,Share tokens to meet both needs exactly.,ចែកថូខឹនតាមតម្រូវការទាំងពីរឱ្យគត់។
+c04-05,kidTip,You have only so many. Who needs one first?,ចែកមួយក្រុមម្ដង។
+c04-06,audioPrompt,Which plan stays within both public limits?,គម្រោងណាគោរពកម្រិតទាំងពីរ?
+c04-06,kidTip,Read the rule. Does the idea fit it?,ពិនិត្យច្បាប់ទាំងពីរ។
+c04-practice,audioPrompt,Choose both teams in request order.,ជ្រើសក្រុមទាំងពីរតាមលំដាប់សំណើ។
+c05-01,audioPrompt,Which activity does only the first child want?,សកម្មភាពណាដែលមានតែកុមារទីមួយចង់ធ្វើ?
+c05-01,kidTip,What does each person want?,មើលបញ្ជីម្នាក់ៗ។
+c05-02,audioPrompt,Which goal do they share?,ពួកគេមានគោលដៅរួមអ្វី?
+c05-02,kidTip,Find something they both say yes to.,រកអ្វីដែលអ្នកទាំងពីរចង់ធ្វើ។
+c05-03,audioPrompt,Give everyone one turn. Follow the starting rule.,ឱ្យម្នាក់មួយវេនតាមលំដាប់កំណត់។
+c05-03,kidTip,Has everyone had the same number of turns?,កុំឱ្យអ្នកណាបានពីរវេន។
+c05-04,audioPrompt,Record how many votes each choice received.,កត់ចំនួនសន្លឹកឆ្នោតសម្រាប់ជម្រើសនីមួយៗ។
+c05-04,kidTip,Mark one vote for each person.,រាប់មួយសំឡេងម្ដង។
+c05-05,audioPrompt,Use the tie rule agreed before voting.,ប្រើក្បួនស្មើសំឡេងដែលបានព្រមព្រៀង។
+c05-05,kidTip,It is a tie. What did they agree to do?,ពិនិត្យក្បួនមុនបោះឆ្នោត។
+c05-06,audioPrompt,Share the time equally. Explain the compromise.,ចែកពេលស្មើគ្នា ហើយពន្យល់ការសម្រុះសម្រួល។
+c05-06,kidTip,What does each person get? What does each give up?,គិតពីពេលដែលម្នាក់ៗទទួលបាន។
+c05-practice,audioPrompt,Apply the turn rule to this new tied vote.,ប្រើក្បួនវេនពេលសំឡេងស្មើគ្នា។
+c06-01,audioPrompt,"Resource, work or tool?",ធនធាន ការងារ ឬឧបករណ៍?
+c06-01,kidTip,"Is it from nature, a person's work or a tool?",គិតពីប្រភពនិងការប្រើប្រាស់។
+c06-02,audioPrompt,Order the steps from resource to customer.,តម្រៀបពីធនធានដល់អ្នកទិញ។
+c06-02,kidTip,What must you have before you can make it?,រកអ្វីដែលត្រូវមានមុន។
+c06-03,audioPrompt,Who makes what this customer needs?,តើអ្នកណាផលិតរបស់ដែលអតិថិជនត្រូវការ?
+c06-03,kidTip,Who made it? Who needs it?,រកអ្នកផលិត។
+c06-04,audioPrompt,Good or service?,ទំនិញឬសេវា?
+c06-04,kidTip,"Is it a thing, or something done for you?",វាជារបស់ឬការងារដែលធ្វើឱ្យអ្នក?
+c06-05,audioPrompt,Which step limits output per hour?,ជំហានណាកំណត់បរិមាណផលិតក្នុងមួយម៉ោង?
+c06-05,kidTip,Where is everything waiting?,រកជំហានដែលផលិតតិចបំផុត។
+c06-06,audioPrompt,Which step stops without the missing input?,ជំហានណាឈប់បើខ្វះវត្ថុនេះ?
+c06-06,kidTip,Which step needs the missing thing?,រកជំហានដែលប្រើវា។
+c06-practice,audioPrompt,Find the delayed step in the basket workshop.,រកជំហានយឺតក្នុងកន្លែងធ្វើកន្ត្រក។
+c07-01,audioPrompt,You can buy one thing. Meet the stated need.,ទិញបានតែមួយ។ បំពេញតម្រូវការ។
+c07-01,kidTip,What do you need most?,រករបស់ដែលចាំបាច់មុន។
+c07-02,audioPrompt,Buy the cheaper item. Make the change.,ទិញរបស់ថោកជាង។ ផ្គុំប្រាក់អាប់។
+c07-02,kidTip,Count up from the price. Use 100៛ notes for the last hundreds.,រាប់បន្ថែមពីតម្លៃទំនិញ។ ប្រើក្រដាសប្រាក់ 100៛ សម្រាប់ខ្ទង់រយ។
+c07-03,audioPrompt,You chose the marked item. What did you give up?,អ្នកបានជ្រើសរបស់សម្គាល់។ តើអ្នកលះបង់អ្វី?
+c07-03,kidTip,You chose one. What did you not choose?,គិតពីជម្រើសដែលមិនបានយក។
+c07-04,audioPrompt,Choose a trade that helps both friends.,ជ្រើសការដូរដែលជួយមិត្តទាំងពីរ។
+c07-04,kidTip,Does each friend get what they need?,មើលតម្រូវការរបស់ម្នាក់ៗ។
+c07-05,audioPrompt,Complete the running savings totals in riel.,បំពេញប្រាក់សន្សំសរុបជារៀល។
+c07-05,kidTip,Add the new savings to what was there.,បូកប្រាក់ថ្មីនឹងប្រាក់ចាស់។
+c07-06,audioPrompt,Buy a writing tool and something to write on.,ទិញឧបករណ៍សរសេរនិងរបស់សម្រាប់សរសេរលើ។
+c07-06,kidTip,Do you have one of each kind? Now add the prices.,យកមួយមុខពីក្រុមនីមួយៗ រួចបូកតម្លៃ។
+c07-practice,audioPrompt,Find every snack and drink pair within budget.,រកគូអាហារសម្រន់និងភេសជ្ជៈទាំងអស់តាមថវិកា។
+c08-01,audioPrompt,Is it a public sign or a national symbol?,ស្លាកសាធារណៈឬនិមិត្តសញ្ញាជាតិ?
+c08-01,kidTip,"Does it tell you what to do, or stand for a country?",មើលថាតំណាងឱ្យប្រទេសឬប្រាប់អ្វីត្រូវធ្វើ។
+c08-02,audioPrompt,Use the caption. What does the symbol show?,អានចំណងជើង។ និមិត្តសញ្ញាបង្ហាញអ្វី?
+c08-02,kidTip,Read the words under the picture.,រកពាក្យពណ៌នារូបភាព។
+c08-03,audioPrompt,Find the place named in the caption.,រកទីតាំងក្នុងចំណងជើង។
+c08-03,kidTip,Find the name on the map. Then check the key.,មើលសញ្ញាសម្គាល់ផែនទី។
+c08-04,audioPrompt,Which symbol is on the named flag?,ទង់ជាតិដែលបានប្រាប់មានរូបអ្វី?
+c08-04,kidTip,"Look at the colours, then the shapes.",ប្រៀបធៀបរាងកណ្ដាល។
+c08-05,audioPrompt,What was this place used for?,ទីនេះធ្លាប់ប្រើសម្រាប់អ្វី?
+c08-05,kidTip,What did people do there long ago?,អានតម្រុយពីអតីតកាល។
+c08-06,audioPrompt,What would preserving it protect?,ការថែរក្សាវាជួយការពារអ្វី?
+c08-06,kidTip,What would people lose if it were gone?,គិតពីអ្វីដែលមនុស្សជំនាន់ក្រោយអាចរៀន។
+c08-practice,audioPrompt,Use a second caption to locate a Cambodian site.,រកទីតាំងកម្ពុជាតាមចំណងជើងថ្មី។
+c09-01,audioPrompt,Put the family events in calendar order.,តម្រៀបព្រឹត្តិការណ៍គ្រួសារតាមប្រតិទិន។
+c09-01,kidTip,"Find the month, then the day.",មើលខែមុនថ្ងៃ។
+c09-02,audioPrompt,Who told this part of the story?,តើអ្នកណានិយាយរឿងនេះ?
+c09-02,kidTip,Who says I or we in this story?,អានឈ្មោះអ្នកនិយាយ។
+c09-03,audioPrompt,Which detail appears in both stories?,តើរឿងទាំងពីរមានអ្វីដូចគ្នា?
+c09-03,kidTip,Find something both people say.,រកព័ត៌មានដូចគ្នា។
+c09-04,audioPrompt,What did only the first speaker mention?,តើមានតែអ្នកទីមួយបានប្រាប់អំពីអ្វី?
+c09-04,kidTip,Find something only one person says.,រកចំណុចមិនដូចគ្នា។
+c09-05,audioPrompt,What can this family story tell us?,យើងអាចដឹងអ្វីពីរឿងគ្រួសារនេះ?
+c09-05,kidTip,"Is it one family, or everyone?",កុំសន្និដ្ឋានពីគ្រប់គ្រួសារ។
+c09-06,audioPrompt,Retell the second child’s story. Pick their detail.,និយាយរឿងកុមារទីពីរ ហើយជ្រើសព័ត៌មានរបស់គាត់។
+c09-06,kidTip,What did this person see and feel?,ប្រើតែអ្វីដែលគាត់បានប្រាប់។
+c09-practice,audioPrompt,Which detail is missing from both stories?,ព័ត៌មានណាដែលគ្មានក្នុងរឿងទាំងពីរ?
+c10-01,audioPrompt,Order the dated pictures from earliest to latest.,តម្រៀបរូបភាពពីមុនទៅក្រោយ។
+c10-01,kidTip,Look at the year on each picture.,មើលឆ្នាំនីមួយៗ។
+c10-02,audioPrompt,Which event goes in the gap?,ព្រឹត្តិការណ៍ណានៅចន្លោះនេះ?
+c10-02,kidTip,Which year comes before the gap? Which comes after?,រកឆ្នាំនៅចន្លោះ។
+c10-03,audioPrompt,How many whole years passed?,កន្លងផុតប៉ុន្មានឆ្នាំគត់?
+c10-03,kidTip,Jump from the first year to the next.,ដកឆ្នាំដំបូងពីឆ្នាំចុងក្រោយ។
+c10-04,audioPrompt,Does the account give a reason or only an order?,រឿងនេះប្រាប់ហេតុផលឬតែលំដាប់?
+c10-04,kidTip,"Does it only come next, or does it say why?",រកពាក្យដែលពន្យល់មូលហេតុ។
+c10-05,audioPrompt,What caused the change in this story?,អ្វីបណ្ដាលឱ្យប្រែប្រួលក្នុងរឿងនេះ?
+c10-05,kidTip,Look for words such as because or so.,រកពាក្យ ព្រោះ ឬ ដោយសារ។
+c10-06,audioPrompt,Pick the lasting feature and then the new one.,ជ្រើសអ្វីដែលនៅដដែល រួចអ្វីដែលថ្មី។
+c10-06,kidTip,What is new? What stayed the same?,មើលទាំងមុននិងក្រោយ។
+c10-practice,audioPrompt,Order the records and pick the stated cause.,តម្រៀបកំណត់ត្រា រួចរកមូលហេតុ។
+c11-01,audioPrompt,Match the person to a year and place.,ផ្គូផ្គងមនុស្សនឹងឆ្នាំនិងទីកន្លែង។
+c11-01,kidTip,Find the year and the place.,រកពេលនិងទីកន្លែង។
+c11-02,audioPrompt,What problem needed solving?,តើត្រូវដោះស្រាយបញ្ហាអ្វី?
+c11-02,kidTip,What was hard for people then?,រកអ្វីដែលខ្វះ។
+c11-03,audioPrompt,"Order the need, the action and the result.",តម្រៀបតម្រូវការ សកម្មភាព និងលទ្ធផល។
+c11-03,kidTip,What did they do first?,រកតម្រូវការមុន។
+c11-04,audioPrompt,Which result followed the action?,តើសកម្មភាពនាំឱ្យមានលទ្ធផលអ្វី?
+c11-04,kidTip,What was different after they did it?,អានលទ្ធផលដែលបានកត់ទុក។
+c11-05,audioPrompt,What did both people contribute?,តើអ្នកទាំងពីររួមចំណែកដូចគ្នាដូចម្ដេច?
+c11-05,kidTip,What did both people do for others?,មើលការងាររបស់អ្នកទាំងពីរ។
+c11-06,audioPrompt,Choose the action and result. Explain the contribution.,ជ្រើសសកម្មភាពនិងលទ្ធផល រួចពន្យល់ស្នាដៃ។
+c11-06,kidTip,Pick one thing they did and what came from it.,រកភស្តុតាងពីរ។
+c11-practice,audioPrompt,Match each person to an action in source order.,ផ្គូផ្គងមនុស្សនឹងសកម្មភាពតាមលំដាប់ប្រភព។
+c13-01,audioPrompt,Which province contains this place?,ទីនេះនៅខេត្តណា?
+c13-01,kidTip,Connect the place to its province.,គិតពីខេត្តនិងទីរួមខេត្ត។
+c13-02,audioPrompt,Find Phnom Penh on this town map.,រកភ្នំពេញលើផែនទីក្រុង។
+c13-02,kidTip,Look near the meeting of the rivers.,រករាជធានីក្បែរទន្លេមេគង្គ។
+c13-03,audioPrompt,Follow the Mekong downstream.,តម្រៀបតាមខ្សែទឹកមេគង្គ។
+c13-03,kidTip,Start upstream in the north.,ចាប់ពីភាគខាងជើង។
+c13-04,audioPrompt,Compare the lake records. How much did the level rise?,ប្រៀបធៀបកំណត់ត្រាបឹង។ ទឹកឡើងប៉ុន្មាន?
+c13-04,kidTip,Take the low reading from the high one.,ដកកម្រិតទាបពីកម្រិតខ្ពស់។
+c13-05,audioPrompt,Select all land neighbours of Cambodia shown.,ជ្រើសប្រទេសដែលមានព្រំដែនគោកជាប់កម្ពុជាទាំងអស់ក្នុងបញ្ជី។
+c13-05,kidTip,Look for a shared land border.,រកប្រទេសដែលមានព្រំដែនរួម។
+c13-06,audioPrompt,Which work fits the local resource?,ការងារណាសមនឹងធនធានក្នុងតំបន់?
+c13-06,kidTip,Match the resource to the job.,គិតពីទីកន្លែងនិងធនធាន។
+c13-practice,audioPrompt,Plan a visit. Find the place on the map.,រកទីតាំងដើម្បីរៀបគម្រោងទស្សនា។
+c14-01,audioPrompt,Locate the continent on the world map.,រកទ្វីបលើផែនទីពិភពលោក។
+c14-01,kidTip,Use the marker on the land.,មើលចំណុចសម្គាល់លើដី។
+c14-02,audioPrompt,Choose the country for this capital.,រាជធានីនេះនៅប្រទេសណា?
+c14-02,kidTip,Match the city to its country.,គិតពីឈ្មោះរាជធានីនិងប្រទេស។
+c14-03,audioPrompt,Which country is home to this landmark?,ទីតាំងនេះនៅប្រទេសណា?
+c14-03,kidTip,Think where people go to visit.,គិតពីទីតាំងល្បីៗ។
+c14-04,audioPrompt,Match a greeting to its language.,ផ្គូផ្គងពាក្យសួរស្ដីនឹងភាសា។
+c14-04,kidTip,Listen for a familiar greeting.,អានពាក្យស្វាគមន៍។
+c14-05,audioPrompt,Trace the shipment from seller to buyer.,តាមផ្លូវទំនិញពីអ្នកលក់ទៅអ្នកទិញ។
+c14-05,kidTip,Start with the seller.,ចាប់ពីប្រទេសដែលផ្ញើ។
+c14-06,audioPrompt,What can we say about this custom?,យើងអាចនិយាយអ្វីអំពីទម្លាប់នេះ?
+c14-06,kidTip,One story tells us about one family.,គ្រួសារមួយមិនតំណាងឱ្យទាំងអស់ទេ។
+c14-practice,audioPrompt,Order the stops for an overseas delivery.,តម្រៀបចំណតសម្រាប់ដឹកទំនិញទៅបរទេស។
+c15-01,audioPrompt,Which bin fits the local sorting guide?,តើត្រូវដាក់ធុងណាតាមការណែនាំ?
+c15-01,kidTip,Check the material first.,មើលសម្ភារៈនីមួយៗ។
+c15-02,audioPrompt,Which clean-up left the least litter by the canal?,ការសម្អាតណាទុកសំរាមតិចបំផុតក្បែរប្រឡាយ?
+c15-02,kidTip,Compare the remaining pieces.,ប្រៀបធៀបកាកសំណល់នៅសល់។
+c15-03,audioPrompt,How many litres did the new plan save?,ផែនការថ្មីសន្សំទឹកបានប៉ុន្មានលីត្រ?
+c15-03,kidTip,Compare the old and new amounts.,ប្រៀបធៀបបរិមាណពីមុននិងឥឡូវ។
+c15-04,audioPrompt,Who can help solve this local problem?,តើអ្នកណាអាចជួយដោះស្រាយបញ្ហាក្នុងសហគមន៍?
+c15-04,kidTip,Look for the team with that job.,មើលសេវាសមស្រប។
+c15-05,audioPrompt,Share the trees equally between two parks.,ចែកដើមឈើស្មើគ្នាទៅសួនពីរ។
+c15-05,kidTip,Make two equal groups.,មួយសួនទទួលពាក់កណ្ដាល។
+c15-06,audioPrompt,Pick a park plan that meets both limits.,ជ្រើសគម្រោងសួនតាមលក្ខខណ្ឌទាំងពីរ។
+c15-06,kidTip,Check days and supplies separately.,ពិនិត្យចំនួនថ្ងៃនិងធនធាន។
+c15-practice,audioPrompt,Distribute supplies to both clean-up teams.,បែងចែកសម្ភារៈឱ្យក្រុមសម្អាតពីរ។
+c16-01,audioPrompt,Meet the class priority first.,បំពេញតម្រូវការចម្បងរបស់ថ្នាក់មុន។
+c16-01,kidTip,Which item does the class need now?,រកអ្វីដែលចាំបាច់។
+c16-02,audioPrompt,Which action led to this result?,សកម្មភាពណានាំឱ្យមានលទ្ធផលនេះ?
+c16-02,kidTip,Find the stated reason.,រកទំនាក់ទំនងរវាងសកម្មភាពនិងលទ្ធផល។
+c16-03,audioPrompt,Negotiate a choice both groups accept.,ជ្រើសអ្វីដែលក្រុមទាំងពីរយល់ព្រម។
+c16-03,kidTip,Compare both lists.,រកអ្វីដែលមានក្នុងបញ្ជីទាំងពីរ។
+c16-04,audioPrompt,Assign each task to the right team.,ប្រគល់ការងារឱ្យក្រុមត្រឹមត្រូវ។
+c16-04,kidTip,Read each team’s job.,អានជំនាញក្រុមនីមួយៗ។
+c16-05,audioPrompt,Allocate the limited supplies.,បែងចែកសម្ភារៈដែលមានកំណត់។
+c16-05,kidTip,Count what is needed altogether.,រាប់ធនធានសរុបមុន។
+c16-06,audioPrompt,Place the clinic beside the school and the park.,ដាក់មណ្ឌលសុខភាពជាប់សាលានិងសួន។
+c16-06,kidTip,Find a square sharing an edge with both places.,រកក្រឡាដែលប៉ះទាំងពីរតាមជ្រុង។
+c16-practice,audioPrompt,Choose a site that serves both places.,រកទីតាំងដែលបម្រើកន្លែងទាំងពីរ។
+c12-01,audioPrompt,Pick a question we can check about this place.,ជ្រើសសំណួរអាចពិនិត្យបានអំពីទីនេះ។
+c12-01,kidTip,Which place? What do you want to know?,រកទីកន្លែងនិងអ្វីត្រូវរាប់។
+c12-02,audioPrompt,Choose the best source for this question.,ជ្រើសប្រភពសមស្របនឹងសំណួរ។
+c12-02,kidTip,Who or what could tell you this?,គិតថាអ្វីអាចផ្ដល់ចម្លើយ។
+c12-03,audioPrompt,Choose the maker and year of the marked record.,រកអ្នកកត់ត្រានិងឆ្នាំនៃឯកសារសម្គាល់។
+c12-03,kidTip,Look for a name and a date.,រកឈ្មោះនិងឆ្នាំ។
+c12-04,audioPrompt,Which detail do the reports disagree about?,របាយការណ៍មិនស្របគ្នាត្រង់ណា?
+c12-04,kidTip,Put both stories side by side. Where do they differ?,មើលព័ត៌មានខុសគ្នា។
+c12-05,audioPrompt,Can the record answer the question?,កំណត់ត្រាអាចឆ្លើយសំណួរនេះបានទេ?
+c12-05,kidTip,"Can you prove it, or do you need to know more?",កុំទាយបើគ្មានព័ត៌មាន។
+c12-06,audioPrompt,Give a finding and name the source.,និយាយអ្វីដែលរកឃើញនិងប្រាប់ប្រភព។
+c12-06,kidTip,"Say what you found, and who told you.",ផ្គូផ្គងព័ត៌មាននឹងឯកសារ។
+c12-practice,audioPrompt,Which report supports the latest path status? Cite its year.,របាយការណ៍ណាបង្ហាញស្ថានភាពផ្លូវចុងក្រោយ? ប្រាប់ឆ្នាំ។

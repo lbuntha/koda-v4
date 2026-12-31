@@ -1,8 +1,10 @@
 # World Explorers · Grade 2
 
-[Plan](../GRADE_2_SKILL_PLAN.md) · [Full developer sheet](lesson-map.csv) · [Response types](build-guide.md#response-types) · [Teaching routine](teaching-guide.md)
+[Plan](../GRADE_2_SKILL_PLAN.md) · [Original 12-unit sheet](lesson-map.csv) · [Response types](build-guide.md#response-types) · [Teaching routine](teaching-guide.md)
 
-12 units · 72 lessons (48 core, 24 extra) · 12 mixed practices.
+16 units · 96 lessons (64 core, 32 extra) · 16 mixed practices. The four extensions C13–C16 come before the final C12 investigation to preserve existing lesson IDs.
+
+[Grade 1 connections and return checks](community-progression.md) · [English and Khmer recording list](community-voice.csv)
 
 **Core** lessons are the child’s path. **Extra** lessons open for a child who is ready or wants more, and never hold up the path. Each lesson ends with a fresh use of that one skill and has its own hint. A hint says what to look at and never gives the answer. The unit challenge is the last item in practice and uses core lessons only. The entry check guides support and never locks a child out.
 
@@ -112,12 +114,14 @@ Follow the [early finish rule](teaching-guide.md#finish-early) and the sheet’s
 
 ## C07 · Choices, saving and exchange
 
+Use fictional prices from 500៛ upwards. In C07.02 children compare two prices, buy the cheaper item and tap notes to return the difference. The smallest teaching note is 100៛. For example, paying 2,000៛ for an 800៛ item leaves 1,200៛. Accept any combination of 100៛, 500៛ and 1,000៛ notes that totals 1,200៛.
+
 **Entry** · Read whole riel totals. **IXL reference** · F. **Inspect first** · `market-day/two-things-in-budget`.
 
 | # | Lesson | Answer | Path | Hint |
 |---:|---|---|---|---|
 | 1 | Identify a goal under scarcity | `evidence` | core | What do you need most? |
-| 2 | Compare two affordable options | `number` | core | Can you pay for each one? Then look at what you get. |
+| 2 | Compare two affordable options | `number` | core | Count up from the cheaper price to the amount paid. |
 | 3 | Identify the forgone choice | `evidence` | extra | You chose one. What did you not choose? |
 | 4 | Make an exchange meeting both needs | `model` | extra | Does each friend get what they need? |
 | 5 | Build a savings table | `record` | core | Add the new savings to what was there. |
@@ -195,6 +199,58 @@ Follow the [early finish rule](teaching-guide.md#finish-early) and the sheet’s
 
 **Independent challenge** · Use two new biographies to match each person to an action and a source.
 
+## C13 · Explore Cambodia
+
+| # | Lesson | Answer | Path | Hint |
+|---:|---|---|---|---|
+| 1 | Places and provinces | `match` | core | Connect the place to its province. |
+| 2 | Find Phnom Penh | `map` | extra | Look near the meeting of the rivers. |
+| 3 | Down the Mekong | `order` | core | Start upstream in the north. |
+| 4 | Tonlé Sap water levels | `number` | core | Take the low reading from the high one. |
+| 5 | Neighbours of Cambodia | `select` | core | Look for a shared land border. |
+| 6 | Local livelihoods | `match` | extra | Match the resource to the job. |
+
+**Independent challenge** · Plan a visit. Find the place on the map.
+
+## C14 · Our connected world
+
+| # | Lesson | Answer | Path | Hint |
+|---:|---|---|---|---|
+| 1 | Locate continents | `map` | core | Use the marker on the land. |
+| 2 | Countries and capitals | `match` | extra | Match the city to its country. |
+| 3 | World landmarks | `match` | core | Think where people go to visit. |
+| 4 | Greetings across languages | `match` | core | Listen for a familiar greeting. |
+| 5 | Trade routes | `order` | core | Start with the seller. |
+| 6 | Respect different customs | `evidence` | extra | One story tells us about one family. |
+
+**Independent challenge** · Order the stops for an overseas delivery.
+
+## C15 · My environment and community
+
+| # | Lesson | Answer | Path | Hint |
+|---:|---|---|---|---|
+| 1 | Sort community waste | `match` | core | Check the material first. |
+| 2 | Clean water and litter | `evidence` | extra | Compare the remaining pieces. |
+| 3 | Conserve water | `number` | core | Compare the old and new amounts. |
+| 4 | Local services | `match` | core | Look for the team with that job. |
+| 5 | Share resources | `number` | core | Make two equal groups. |
+| 6 | Improve the park | `evidence` | extra | Check days and supplies separately. |
+
+**Independent challenge** · Distribute supplies to both clean-up teams.
+
+## C16 · Young decision makers
+
+| # | Lesson | Answer | Path | Hint |
+|---:|---|---|---|---|
+| 1 | Priorities for a class | `evidence` | core | Which item does the class need now? |
+| 2 | Actions and consequences | `match` | extra | Find the stated reason. |
+| 3 | Negotiate a choice | `evidence` | core | Compare both lists. |
+| 4 | Assign a team | `order` | core | Read each team’s job. |
+| 5 | Limited supplies | `number` | core | Count what is needed altogether. |
+| 6 | Plan a neighbourhood | `map` | extra | Find a square sharing an edge with both places. |
+
+**Independent challenge** · Choose a site that serves both places.
+
 ## C12 · Investigate a local question
 
 **Entry** · Read two sources. **IXL reference** · A, I–J. **Inspect first** · `grade1-community/c11-06`.
@@ -211,3 +267,9 @@ Follow the [early finish rule](teaching-guide.md#finish-early) and the sheet’s
 **Coach** · If agreement is assumed, place dates and claims side by side.
 
 **Independent challenge** · Choose between two accounts of a changed path, cite the relevant date or say more evidence is needed.
+
+## Sources for review
+
+The simplified maps use public-domain [Natural Earth outlines](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/) and [river lines](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_10m_rivers_lake_centerlines.geojson). Check downstream order against the [Mekong River Commission](https://www.mrcmekong.org/geography/). Water levels, prices and classroom votes are invented practice records.
+
+For Cambodian sites and history, see [UNESCO’s Cambodia list](https://whc.unesco.org/en/statesparties/kh/), [Koh Ker](https://www.unesco.org/en/articles/unesco-commends-cambodia-inscription-koh-ker-world-heritage-list?hub=365) and the [Vann Molyvann Project’s stadium history](https://www.vannmolyvannproject.org/the-national-sports-complex). Spaceflight records draw on NASA’s [Katherine Johnson biography](https://www.nasa.gov/people-of-nasa/katherine-g-johnson/) and [Glenn flight record](https://www.nasa.gov/image-article/liftoff-of-john-glenns-friendship-7-feb-20-1962/).

@@ -7349,6 +7349,406 @@
       "lessons": [
         "grade2-science/s13-practice"
       ]
+    },
+    {
+      "id": "u530",
+      "unitNumber": 574,
+      "title": "Unit 574: Grade 2 — Make and use maps",
+      "description": "Complete the map key. Match the symbol to its place.",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade2-community/c01-01",
+        "grade2-community/c01-02",
+        "grade2-community/c01-03",
+        "grade2-community/c01-04",
+        "grade2-community/c01-05",
+        "grade2-community/c01-06"
+      ]
+    },
+    {
+      "id": "u531",
+      "unitNumber": 575,
+      "title": "Unit 575: Practice — Make and use maps",
+      "description": "Take the open bridge to the market.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-community/c01-practice"
+      ]
+    },
+    {
+      "id": "u532",
+      "unitNumber": 576,
+      "title": "Unit 576: Grade 2 — Land, water and location",
+      "description": "Which map would you use?",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade2-community/c02-01",
+        "grade2-community/c02-02",
+        "grade2-community/c02-03",
+        "grade2-community/c02-04",
+        "grade2-community/c02-05",
+        "grade2-community/c02-06"
+      ]
+    },
+    {
+      "id": "u533",
+      "unitNumber": 577,
+      "title": "Unit 577: Practice — Land, water and location",
+      "description": "Tap where the peninsula joins the mainland.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-community/c02-practice"
+      ]
+    },
+    {
+      "id": "u534",
+      "unitNumber": 578,
+      "title": "Unit 578: Grade 2 — Communities and change",
+      "description": "Count the houses in the marked area.",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade2-community/c03-01",
+        "grade2-community/c03-02",
+        "grade2-community/c03-03",
+        "grade2-community/c03-04",
+        "grade2-community/c03-05",
+        "grade2-community/c03-06"
+      ]
+    },
+    {
+      "id": "u535",
+      "unitNumber": 579,
+      "title": "Unit 579: Practice — Communities and change",
+      "description": "Choose a collection site close to both stops.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-community/c03-practice"
+      ]
+    },
+    {
+      "id": "u536",
+      "unitNumber": 580,
+      "title": "Unit 580: Grade 2 — Public decisions",
+      "description": "Whose responsibility is this?",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade2-community/c04-01",
+        "grade2-community/c04-02",
+        "grade2-community/c04-03",
+        "grade2-community/c04-04",
+        "grade2-community/c04-05",
+        "grade2-community/c04-06"
+      ]
+    },
+    {
+      "id": "u537",
+      "unitNumber": 581,
+      "title": "Unit 581: Practice — Public decisions",
+      "description": "Choose both teams in request order.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-community/c04-practice"
+      ]
+    },
+    {
+      "id": "u538",
+      "unitNumber": 582,
+      "title": "Unit 582: Grade 2 — Voice and fairness",
+      "description": "Which activity does only the first child want?",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade2-community/c05-01",
+        "grade2-community/c05-02",
+        "grade2-community/c05-03",
+        "grade2-community/c05-04",
+        "grade2-community/c05-05",
+        "grade2-community/c05-06"
+      ]
+    },
+    {
+      "id": "u539",
+      "unitNumber": 583,
+      "title": "Unit 583: Practice — Voice and fairness",
+      "description": "Apply the turn rule to this new tied vote.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-community/c05-practice"
+      ]
+    },
+    {
+      "id": "u540",
+      "unitNumber": 584,
+      "title": "Unit 584: Grade 2 — Resources and production",
+      "description": "Resource, work or tool?",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade2-community/c06-01",
+        "grade2-community/c06-02",
+        "grade2-community/c06-03",
+        "grade2-community/c06-04",
+        "grade2-community/c06-05",
+        "grade2-community/c06-06"
+      ]
+    },
+    {
+      "id": "u541",
+      "unitNumber": 585,
+      "title": "Unit 585: Practice — Resources and production",
+      "description": "Find the delayed step in the basket workshop.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-community/c06-practice"
+      ]
+    },
+    {
+      "id": "u542",
+      "unitNumber": 586,
+      "title": "Unit 586: Grade 2 — Choices, saving and exchange",
+      "description": "You can buy one thing. Meet the stated need.",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade2-community/c07-01",
+        "grade2-community/c07-02",
+        "grade2-community/c07-03",
+        "grade2-community/c07-04",
+        "grade2-community/c07-05",
+        "grade2-community/c07-06"
+      ]
+    },
+    {
+      "id": "u543",
+      "unitNumber": 587,
+      "title": "Unit 587: Practice — Choices, saving and exchange",
+      "description": "Find every snack and drink pair within budget.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-community/c07-practice"
+      ]
+    },
+    {
+      "id": "u544",
+      "unitNumber": 588,
+      "title": "Unit 588: Grade 2 — Symbols and heritage",
+      "description": "Is it a public sign or a national symbol?",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade2-community/c08-01",
+        "grade2-community/c08-02",
+        "grade2-community/c08-03",
+        "grade2-community/c08-04",
+        "grade2-community/c08-05",
+        "grade2-community/c08-06"
+      ]
+    },
+    {
+      "id": "u545",
+      "unitNumber": 589,
+      "title": "Unit 589: Practice — Symbols and heritage",
+      "description": "Use a second caption to locate a Cambodian site.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-community/c08-practice"
+      ]
+    },
+    {
+      "id": "u546",
+      "unitNumber": 590,
+      "title": "Unit 590: Grade 2 — Celebrations and perspectives",
+      "description": "Put the family events in calendar order.",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade2-community/c09-01",
+        "grade2-community/c09-02",
+        "grade2-community/c09-03",
+        "grade2-community/c09-04",
+        "grade2-community/c09-05",
+        "grade2-community/c09-06"
+      ]
+    },
+    {
+      "id": "u547",
+      "unitNumber": 591,
+      "title": "Unit 591: Practice — Celebrations and perspectives",
+      "description": "Which detail is missing from both stories?",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-community/c09-practice"
+      ]
+    },
+    {
+      "id": "u548",
+      "unitNumber": 592,
+      "title": "Unit 592: Grade 2 — Chronology and cause",
+      "description": "Order the dated pictures from earliest to latest.",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade2-community/c10-01",
+        "grade2-community/c10-02",
+        "grade2-community/c10-03",
+        "grade2-community/c10-04",
+        "grade2-community/c10-05",
+        "grade2-community/c10-06"
+      ]
+    },
+    {
+      "id": "u549",
+      "unitNumber": 593,
+      "title": "Unit 593: Practice — Chronology and cause",
+      "description": "Order the records and pick the stated cause.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-community/c10-practice"
+      ]
+    },
+    {
+      "id": "u550",
+      "unitNumber": 594,
+      "title": "Unit 594: Grade 2 — People and contributions",
+      "description": "Match the person to a year and place.",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade2-community/c11-01",
+        "grade2-community/c11-02",
+        "grade2-community/c11-03",
+        "grade2-community/c11-04",
+        "grade2-community/c11-05",
+        "grade2-community/c11-06"
+      ]
+    },
+    {
+      "id": "u551",
+      "unitNumber": 595,
+      "title": "Unit 595: Practice — People and contributions",
+      "description": "Match each person to an action in source order.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-community/c11-practice"
+      ]
+    },
+    {
+      "id": "u552",
+      "unitNumber": 596,
+      "title": "Unit 596: Grade 2 — Explore Cambodia",
+      "description": "Which province contains this place?",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade2-community/c13-01",
+        "grade2-community/c13-02",
+        "grade2-community/c13-03",
+        "grade2-community/c13-04",
+        "grade2-community/c13-05",
+        "grade2-community/c13-06"
+      ]
+    },
+    {
+      "id": "u553",
+      "unitNumber": 597,
+      "title": "Unit 597: Practice — Explore Cambodia",
+      "description": "Plan a visit. Find the place on the map.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-community/c13-practice"
+      ]
+    },
+    {
+      "id": "u554",
+      "unitNumber": 598,
+      "title": "Unit 598: Grade 2 — Our connected world",
+      "description": "Locate the continent on the world map.",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade2-community/c14-01",
+        "grade2-community/c14-02",
+        "grade2-community/c14-03",
+        "grade2-community/c14-04",
+        "grade2-community/c14-05",
+        "grade2-community/c14-06"
+      ]
+    },
+    {
+      "id": "u555",
+      "unitNumber": 599,
+      "title": "Unit 599: Practice — Our connected world",
+      "description": "Order the stops for an overseas delivery.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-community/c14-practice"
+      ]
+    },
+    {
+      "id": "u556",
+      "unitNumber": 600,
+      "title": "Unit 600: Grade 2 — My environment and community",
+      "description": "Which bin fits the local sorting guide?",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade2-community/c15-01",
+        "grade2-community/c15-02",
+        "grade2-community/c15-03",
+        "grade2-community/c15-04",
+        "grade2-community/c15-05",
+        "grade2-community/c15-06"
+      ]
+    },
+    {
+      "id": "u557",
+      "unitNumber": 601,
+      "title": "Unit 601: Practice — My environment and community",
+      "description": "Distribute supplies to both clean-up teams.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-community/c15-practice"
+      ]
+    },
+    {
+      "id": "u558",
+      "unitNumber": 602,
+      "title": "Unit 602: Grade 2 — Young decision makers",
+      "description": "Meet the class priority first.",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade2-community/c16-01",
+        "grade2-community/c16-02",
+        "grade2-community/c16-03",
+        "grade2-community/c16-04",
+        "grade2-community/c16-05",
+        "grade2-community/c16-06"
+      ]
+    },
+    {
+      "id": "u559",
+      "unitNumber": 603,
+      "title": "Unit 603: Practice — Young decision makers",
+      "description": "Choose a site that serves both places.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-community/c16-practice"
+      ]
+    },
+    {
+      "id": "u560",
+      "unitNumber": 604,
+      "title": "Unit 604: Grade 2 — Investigate a local question",
+      "description": "Pick a question we can check about this place.",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade2-community/c12-01",
+        "grade2-community/c12-02",
+        "grade2-community/c12-03",
+        "grade2-community/c12-04",
+        "grade2-community/c12-05",
+        "grade2-community/c12-06"
+      ]
+    },
+    {
+      "id": "u561",
+      "unitNumber": 605,
+      "title": "Unit 605: Practice — Investigate a local question",
+      "description": "Which report supports the latest path status? Cite its year.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-community/c12-practice"
+      ]
     }
   ]
 }

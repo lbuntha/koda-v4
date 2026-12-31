@@ -1,0 +1,456 @@
+{
+  "watch": "Watch this example.",
+  "turn": "Your turn!",
+  "help": "Help",
+  "check": "Check",
+  "undo": "Undo",
+  "clear": "Start over",
+  "praise": "You worked it out!",
+  "retry": "You checked again and got it!",
+  "order": "Tap in order.",
+  "all": "Mark all that fit.",
+  "answer": "Your answer",
+  "fix": "Check and fix my choice.",
+  "none": "None fit",
+  "one": "Choose one pair. Enter the total.",
+  "repair": "Fix the over-budget pair by changing one item.",
+  "every": "Select every pair within budget, or choose “None fit”.",
+  "left": "Choose a pair and enter the change.",
+  "budget": "Budget",
+  "total": "Total",
+  "change": "Change",
+  "save": "Saved",
+  "step": "Step on adjacent squares. No diagonals.",
+  "steps": "Steps",
+  "route": "Route",
+  "next": "Keep this route",
+  "north": "North",
+  "closed": "Closed",
+  "open": "Open",
+  "land": "Land",
+  "sea": "Sea",
+  "island": "Island",
+  "peninsula": "Peninsula",
+  "meet": "Choose a place that meets both limits.",
+  "before": "Before",
+  "after": "After",
+  "yes": "Enough evidence",
+  "no": "Need more evidence",
+  "why": "Gives a reason",
+  "when": "Order only",
+  "family": "This family",
+  "everyone": "Every family",
+  "rule": "Tie rule",
+  "first": "First turn",
+  "last": "Last turn",
+  "winner": "Next turn",
+  "need": "Needs",
+  "free": "Say why or write it here. Your words stay on this screen.",
+  "note": "Only the choices are scored.",
+  "month": "Month",
+  "day": "Day",
+  "year": "Year",
+  "example": "Model data",
+  "report": "Report",
+  "path": "Path",
+  "key": "Map key",
+  "limit": "Maximum",
+  "pairTip": "Check each tool against both surfaces.",
+  "routeTip": "Try another turn before the blocked square.",
+  "places": "School;Shop;Clinic;Park;Farm;Library;Bridge;Gate;Garden;Market",
+  "goods": "Pencil;Pen;Paper pack;Notebook;Banana;Bread;Water;Milk;Soap;Bag;Apple;Cake",
+  "needs": "Write with graphite;Write in ink;Loose sheets;Bound pages;A fruit to peel;A loaf;Plain drinking water;A dairy drink;Wash hands;Carry books",
+  "people": "Dara;Sokha;Maly;Bopha;Rith;Sophea",
+  "events": "Dance;Drums;Lanterns;Boat race;Songs;Family meal;Games;Flowers",
+  "jobs": "Broken road;Uncollected rubbish;Leaking pipe;Missing books;Fallen tree;Broken streetlamp",
+  "teams": "Road repair;Waste collection;Water supply;Library;Tree care;Lighting",
+  "chains": "Clay>Make pots>Sell pots;Cotton>Weave cloth>Sew shirts;Logs>Cut planks>Build tables;Wheat>Grind flour>Bake bread;Bamboo>Cut strips>Weave baskets;Fruit>Press juice>Fill bottles",
+  "supply": "Bamboo;Strips;Handles;Labels;Boxes;Truck",
+  "process": "Cut strips;Weave base;Attach handles;Mark price;Pack baskets;Deliver baskets",
+  "flags": "Cambodia;Japan;Vietnam",
+  "symbols": "Angkor Wat;Red sun disc;Five-pointed star",
+  "countries": "Cambodia;Thailand;Laos;Vietnam;Japan;India;France;Australia;China;Malaysia",
+  "continents": "Asia;Africa;Europe;South America;North America;Australia;Pacific Ocean;Atlantic Ocean;Indian Ocean",
+  "cities": "Phnom Penh;Battambang;Siem Reap;Kampot;Kratie;Stung Treng;Kampong Cham",
+  "sites": "Angkor Wat;Temple of Preah Vihear;Koh Ker;Sambor Prei Kuk;National Sports Complex",
+  "captions": "Near Siem Reap;Northern border temple;Former royal capital east of Angkor;Ancient temples in Kampong Thom;In Phnom Penh",
+  "lake": "Tonlé Sap · metres",
+  "shipping": "Seller;Port;Buyer",
+  "cause": "Heavy rain;New books;More pupils;Fallen tree;A broken pipe;Hot sun",
+  "effect": "Road flooded;Shelf filled;Class grew;Path blocked;Water leaked;Courtyard warmed",
+  "because": "because of",
+  "then": "then",
+  "bio": "Vann Molyvann;Katherine Johnson;Vann Molyvann;Katherine Johnson;Jayavarman IV",
+  "date": "1964 · Phnom Penh;1962 · USA;1962 · Phnom Penh;1961 · USA;928 · Koh Ker",
+  "problem": "City needs sports grounds;Flight numbers need checking;Games need a venue;A space flight needs a path;King seeks a royal centre",
+  "action": "Led the sports complex design;Checked Glenn’s orbit calculations;Planned a stadium with a team;Calculated Shepard’s flight path;Established a capital at Koh Ker",
+  "result": "Sports complex completed;Glenn had checked figures;Stadium construction began;Shepard flew into space;Koh Ker became a royal centre",
+  "both": "Helped a team plan;Worked on the same building;Flew the spacecraft;Lived in the same city",
+  "questions": "How many benches?;How many gates?;How many trees?;How many lamps?;How many paths?;How many bins?",
+  "vague": "Is it the best?;Is it lovely?;Is it perfect?",
+  "features": "Benches;Gates;Trees;Lights;Paths;Bins",
+  "cards": {
+    "c01-01": {
+      "0": "·"
+    },
+    "c01-02": {
+      "0": "·"
+    },
+    "c01-03": {
+      "0": "·"
+    },
+    "c01-04": {
+      "0": "·"
+    },
+    "c01-05": {
+      "0": "·"
+    },
+    "c01-06": {
+      "0": "·"
+    },
+    "c01-practice": {
+      "0": "·"
+    },
+    "c02-01": {
+      "0": "mountain height:physical;river valleys:physical;street names:street;bus stops:street;land elevation:physical;house numbers:street"
+    },
+    "c02-02": {
+      "0": "·"
+    },
+    "c02-03": {
+      "0": "·"
+    },
+    "c02-04": {
+      "0": "·"
+    },
+    "c02-05": {
+      "0": "·"
+    },
+    "c02-06": {
+      "0": "Hills"
+    },
+    "c02-practice": {
+      "0": "·"
+    },
+    "c03-01": {
+      "0": "·"
+    },
+    "c03-02": {
+      "0": "·"
+    },
+    "c03-03": {
+      "0": "fishing:lake;rice farming:fertile fields;pottery:clay;salt making:seawater;carving wood:timber"
+    },
+    "c03-04": {
+      "0": "·"
+    },
+    "c03-05": {
+      "0": "We moved to start a job.:work;We moved to study nearby.:school;We went to live with Grandma.:family;Our house flooded.:flood;We needed more rooms.:space"
+    },
+    "c03-06": {
+      "0": "·"
+    },
+    "c03-practice": {
+      "0": "School;Market"
+    },
+    "c04-01": {
+      "0": "wash our dishes:household;tidy our bedroom:household;set class times:school;lend class books:school;fix a public road:public works;repair streetlights:public works"
+    },
+    "c04-02": {
+      "0": "queue in order:fair turns;use bins:clean spaces;whisper in the library:quiet reading;walk on wet floors:avoid falls;return borrowed books:others can borrow"
+    },
+    "c04-03": {
+      "0": "·"
+    },
+    "c04-04": {
+      "0": "·"
+    },
+    "c04-05": {
+      "0": "·"
+    },
+    "c04-06": {
+      "0": "Cost tokens;Days"
+    },
+    "c04-practice": {
+      "0": "·"
+    },
+    "c05-01": {
+      "0": "·"
+    },
+    "c05-02": {
+      "0": "·"
+    },
+    "c05-03": {
+      "0": "·"
+    },
+    "c05-04": {
+      "0": "·"
+    },
+    "c05-05": {
+      "0": "·"
+    },
+    "c05-06": {
+      "0": "Minutes"
+    },
+    "c05-practice": {
+      "0": "·"
+    },
+    "c06-01": {
+      "0": "clay:resource;weaving:work;hammer:tool;cotton:resource;harvesting:work;saw:tool"
+    },
+    "c06-02": {
+      "0": "·"
+    },
+    "c06-03": {
+      "0": "bread:baker;clay bowl:potter;shirt:tailor;wooden desk:carpenter;woven mat:weaver"
+    },
+    "c06-04": {
+      "0": "bread:good;haircut:service;bus ride:service;desk:good;shoe repair:service;book:good"
+    },
+    "c06-05": {
+      "0": "Items per hour"
+    },
+    "c06-06": {
+      "0": "·"
+    },
+    "c06-practice": {
+      "0": "·"
+    },
+    "c07-01": {
+      "0": "·"
+    },
+    "c07-02": {
+      "0": "·"
+    },
+    "c07-03": {
+      "0": "·"
+    },
+    "c07-04": {
+      "0": "·"
+    },
+    "c07-05": {
+      "0": "·"
+    },
+    "c07-06": {
+      "0": "·"
+    },
+    "c07-practice": {
+      "0": "·"
+    },
+    "c08-01": {
+      "0": "stop sign:sign;Cambodian flag:national symbol;exit arrow:sign;Japanese flag:national symbol;no parking:sign;Vietnamese flag:national symbol"
+    },
+    "c08-02": {
+      "0": "·"
+    },
+    "c08-03": {
+      "0": "·"
+    },
+    "c08-04": {
+      "0": "·"
+    },
+    "c08-05": {
+      "0": "Koh Ker in 930:royal capital;Angkor Wat at its founding:temple;Preah Vihear temple:worship;ancient city of Ishanapura:royal capital;Phnom Penh sports complex:sport"
+    },
+    "c08-06": {
+      "0": "stone writing:old words;carved dance:dance poses;old city wall:city boundary;old recording:past voices;bridge plan:building method"
+    },
+    "c08-practice": {
+      "0": "·"
+    },
+    "c09-01": {
+      "0": "·"
+    },
+    "c09-02": {
+      "0": "·"
+    },
+    "c09-03": {
+      "0": "·"
+    },
+    "c09-04": {
+      "0": "·"
+    },
+    "c09-05": {
+      "0": "·"
+    },
+    "c09-06": {
+      "0": "·"
+    },
+    "c09-practice": {
+      "0": "·"
+    },
+    "c10-01": {
+      "0": "·"
+    },
+    "c10-02": {
+      "0": "·"
+    },
+    "c10-03": {
+      "0": "·"
+    },
+    "c10-04": {
+      "0": "·"
+    },
+    "c10-05": {
+      "0": "·"
+    },
+    "c10-06": {
+      "0": "·"
+    },
+    "c10-practice": {
+      "0": "·"
+    },
+    "c11-01": {
+      "0": "·"
+    },
+    "c11-02": {
+      "0": "·"
+    },
+    "c11-03": {
+      "0": "·"
+    },
+    "c11-04": {
+      "0": "·"
+    },
+    "c11-05": {
+      "0": "·"
+    },
+    "c11-06": {
+      "0": "·"
+    },
+    "c11-practice": {
+      "0": "·"
+    },
+    "c13-01": {
+      "0": "Angkor Wat:Siem Reap;Koh Ker:Preah Vihear;Sambor Prei Kuk:Kampong Thom;Bokor mountain:Kampot;Battambang city:Battambang"
+    },
+    "c13-02": {
+      "0": "·"
+    },
+    "c13-03": {
+      "0": "·"
+    },
+    "c13-04": {
+      "0": "·"
+    },
+    "c13-05": {
+      "0": "·"
+    },
+    "c13-06": {
+      "0": "lake fish:fishing;pepper vines:pepper farming;rice fields:rice growing;sea salt ponds:salt making;clay deposits:pottery"
+    },
+    "c13-practice": {
+      "0": "·"
+    },
+    "c14-01": {
+      "0": "·"
+    },
+    "c14-02": {
+      "0": "Phnom Penh:Cambodia;Tokyo:Japan;Hanoi:Vietnam;Bangkok:Thailand;Paris:France;Vientiane:Laos"
+    },
+    "c14-03": {
+      "0": "Angkor Wat:Cambodia;Eiffel Tower:France;Mount Fuji:Japan;Taj Mahal:India;Great Wall:China;Sydney Opera House:Australia"
+    },
+    "c14-04": {
+      "0": "សួស្តី:Khmer;Bonjour:French;Hola:Spanish;こんにちは:Japanese;Xin chào:Vietnamese"
+    },
+    "c14-05": {
+      "0": "·"
+    },
+    "c14-06": {
+      "0": "·"
+    },
+    "c14-practice": {
+      "0": "·"
+    },
+    "c15-01": {
+      "0": "banana peel:compost;apple core:compost;clean paper:paper;cardboard:paper;drink can:metal;tin lid:metal"
+    },
+    "c15-02": {
+      "0": "Litter left"
+    },
+    "c15-03": {
+      "0": "·"
+    },
+    "c15-04": {
+      "0": "·"
+    },
+    "c15-05": {
+      "0": "Trees"
+    },
+    "c15-06": {
+      "0": "Days;Tokens"
+    },
+    "c15-practice": {
+      "0": "·"
+    },
+    "c16-01": {
+      "0": "·"
+    },
+    "c16-02": {
+      "0": "·"
+    },
+    "c16-03": {
+      "0": "·"
+    },
+    "c16-04": {
+      "0": "·"
+    },
+    "c16-05": {
+      "0": "·"
+    },
+    "c16-06": {
+      "0": "·"
+    },
+    "c16-practice": {
+      "0": "·"
+    },
+    "c12-01": {
+      "0": "·"
+    },
+    "c12-02": {
+      "0": "Where is the gate?:map;What did the wall look like?:photo;How did the gardener feel?:interview;Which road connects the schools?:map;What colour was the bus?:colour photo"
+    },
+    "c12-03": {
+      "0": "·"
+    },
+    "c12-04": {
+      "0": "·"
+    },
+    "c12-05": {
+      "0": "·"
+    },
+    "c12-06": {
+      "0": "·"
+    },
+    "c12-practice": {
+      "0": "·"
+    }
+  },
+  "nextRoute": "Draw a different route from the same start.",
+  "tools": "Select both writing tools.",
+  "marked": "Chosen",
+  "task": "Task",
+  "place": "Place",
+  "lastTime": "Earlier",
+  "lastYear": "Most recent year",
+  "stand": "Park",
+  "neutral": "One family tells this story.",
+  "tieRule": "If the vote ties, the first name on the list goes next.",
+  "mapNote": "Simplified map",
+  "practice": "Practice",
+  "bothActions": "Use both records.",
+  "again": "Try another way.",
+  "about": {
+    "tagline": "Map a route. Make a choice. Check the evidence.",
+    "description": "Explore Cambodia, plan routes, make decisions with riel and investigate local history."
+  },
+  "notes": "Build the change with notes.",
+  "noteHint": "Count up from the price. Use 100៛ notes for the last hundreds.",
+  "paid": "Paid",
+  "modelNote": "Practice notes",
+  "payment": "Buy the cheaper item. Make the change.",
+  "tieLast": "If the vote ties, the last name on the list goes next.",
+  "inStory": "This family took part in",
+  "allStory": "Every family took part in"
+}

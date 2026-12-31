@@ -1,0 +1,450 @@
+{
+  "c01-01": {
+    "kind": "legend",
+    "pic": "map"
+  },
+  "c01-02": {
+    "kind": "grid",
+    "pic": "map"
+  },
+  "c01-03": {
+    "kind": "compass",
+    "pic": "map"
+  },
+  "c01-04": {
+    "kind": "distance",
+    "pic": "map"
+  },
+  "c01-05": {
+    "kind": "double",
+    "pic": "map"
+  },
+  "c01-06": {
+    "kind": "route",
+    "pic": "map"
+  },
+  "c01-practice": {
+    "kind": "bridge",
+    "pic": "map"
+  },
+  "c02-01": {
+    "kind": "pair",
+    "pic": "mountain"
+  },
+  "c02-02": {
+    "kind": "region",
+    "pic": "mountain"
+  },
+  "c02-03": {
+    "kind": "river",
+    "pic": "mountain"
+  },
+  "c02-04": {
+    "kind": "land",
+    "pic": "mountain"
+  },
+  "c02-05": {
+    "kind": "world",
+    "pic": "mountain"
+  },
+  "c02-06": {
+    "kind": "min",
+    "pic": "mountain"
+  },
+  "c02-practice": {
+    "kind": "neck",
+    "pic": "mountain"
+  },
+  "c03-01": {
+    "kind": "count",
+    "pic": "city"
+  },
+  "c03-02": {
+    "kind": "shared",
+    "pic": "city"
+  },
+  "c03-03": {
+    "kind": "pair",
+    "pic": "city"
+  },
+  "c03-04": {
+    "kind": "stop",
+    "pic": "city"
+  },
+  "c03-05": {
+    "kind": "pair",
+    "pic": "city"
+  },
+  "c03-06": {
+    "kind": "change",
+    "pic": "city"
+  },
+  "c03-practice": {
+    "kind": "site",
+    "pic": "city"
+  },
+  "c04-01": {
+    "kind": "pair",
+    "pic": "hospital"
+  },
+  "c04-02": {
+    "kind": "pair",
+    "pic": "hospital"
+  },
+  "c04-03": {
+    "kind": "service",
+    "pic": "hospital"
+  },
+  "c04-04": {
+    "kind": "service",
+    "pic": "hospital"
+  },
+  "c04-05": {
+    "kind": "allocate",
+    "pic": "hospital"
+  },
+  "c04-06": {
+    "kind": "site",
+    "pic": "hospital"
+  },
+  "c04-practice": {
+    "kind": "requests",
+    "pic": "hospital"
+  },
+  "c05-01": {
+    "kind": "different",
+    "pic": "hand"
+  },
+  "c05-02": {
+    "kind": "shared",
+    "pic": "hand"
+  },
+  "c05-03": {
+    "kind": "turns",
+    "pic": "hand"
+  },
+  "c05-04": {
+    "kind": "vote",
+    "pic": "hand"
+  },
+  "c05-05": {
+    "kind": "tie",
+    "pic": "hand"
+  },
+  "c05-06": {
+    "kind": "split",
+    "pic": "hand"
+  },
+  "c05-practice": {
+    "kind": "tie",
+    "pic": "hand"
+  },
+  "c06-01": {
+    "kind": "pair",
+    "pic": "basket"
+  },
+  "c06-02": {
+    "kind": "chain",
+    "pic": "basket"
+  },
+  "c06-03": {
+    "kind": "pair",
+    "pic": "basket"
+  },
+  "c06-04": {
+    "kind": "pair",
+    "pic": "basket"
+  },
+  "c06-05": {
+    "kind": "min",
+    "pic": "basket"
+  },
+  "c06-06": {
+    "kind": "missing",
+    "pic": "basket"
+  },
+  "c06-practice": {
+    "kind": "missing",
+    "pic": "basket"
+  },
+  "c07-01": {
+    "kind": "need",
+    "pic": "jar"
+  },
+  "c07-02": {
+    "kind": "changeMoney",
+    "pic": "jar"
+  },
+  "c07-03": {
+    "kind": "forgone",
+    "pic": "jar"
+  },
+  "c07-04": {
+    "kind": "swap",
+    "pic": "jar"
+  },
+  "c07-05": {
+    "kind": "saving",
+    "pic": "jar"
+  },
+  "c07-06": {
+    "kind": "market",
+    "pic": "jar"
+  },
+  "c07-practice": {
+    "kind": "market",
+    "pic": "jar"
+  },
+  "c08-01": {
+    "kind": "pair",
+    "pic": "angkor"
+  },
+  "c08-02": {
+    "kind": "caption",
+    "pic": "angkor"
+  },
+  "c08-03": {
+    "kind": "siteMap",
+    "pic": "angkor"
+  },
+  "c08-04": {
+    "kind": "flags",
+    "pic": "angkor"
+  },
+  "c08-05": {
+    "kind": "pair",
+    "pic": "angkor"
+  },
+  "c08-06": {
+    "kind": "pair",
+    "pic": "angkor"
+  },
+  "c08-practice": {
+    "kind": "siteMap",
+    "pic": "angkor"
+  },
+  "c09-01": {
+    "kind": "calendar",
+    "pic": "drum"
+  },
+  "c09-02": {
+    "kind": "speaker",
+    "pic": "drum"
+  },
+  "c09-03": {
+    "kind": "shared",
+    "pic": "drum"
+  },
+  "c09-04": {
+    "kind": "different",
+    "pic": "drum"
+  },
+  "c09-05": {
+    "kind": "scope",
+    "pic": "drum"
+  },
+  "c09-06": {
+    "kind": "retell",
+    "pic": "drum"
+  },
+  "c09-practice": {
+    "kind": "neither",
+    "pic": "drum"
+  },
+  "c10-01": {
+    "kind": "timeline",
+    "pic": "clock"
+  },
+  "c10-02": {
+    "kind": "between",
+    "pic": "clock"
+  },
+  "c10-03": {
+    "kind": "interval",
+    "pic": "clock"
+  },
+  "c10-04": {
+    "kind": "cause",
+    "pic": "clock"
+  },
+  "c10-05": {
+    "kind": "reason",
+    "pic": "clock"
+  },
+  "c10-06": {
+    "kind": "change",
+    "pic": "clock"
+  },
+  "c10-practice": {
+    "kind": "history",
+    "pic": "clock"
+  },
+  "c11-01": {
+    "kind": "bioDate",
+    "pic": "book"
+  },
+  "c11-02": {
+    "kind": "bioNeed",
+    "pic": "book"
+  },
+  "c11-03": {
+    "kind": "bioOrder",
+    "pic": "book"
+  },
+  "c11-04": {
+    "kind": "bioResult",
+    "pic": "book"
+  },
+  "c11-05": {
+    "kind": "bioBoth",
+    "pic": "book"
+  },
+  "c11-06": {
+    "kind": "bioFacts",
+    "pic": "book"
+  },
+  "c11-practice": {
+    "kind": "bioMatch",
+    "pic": "book"
+  },
+  "c13-01": {
+    "kind": "pair",
+    "pic": "cambodia"
+  },
+  "c13-02": {
+    "kind": "capital",
+    "pic": "cambodia"
+  },
+  "c13-03": {
+    "kind": "mekong",
+    "pic": "cambodia"
+  },
+  "c13-04": {
+    "kind": "lake",
+    "pic": "cambodia"
+  },
+  "c13-05": {
+    "kind": "border",
+    "pic": "cambodia"
+  },
+  "c13-06": {
+    "kind": "pair",
+    "pic": "cambodia"
+  },
+  "c13-practice": {
+    "kind": "siteMap",
+    "pic": "cambodia"
+  },
+  "c14-01": {
+    "kind": "world",
+    "pic": "boat"
+  },
+  "c14-02": {
+    "kind": "pair",
+    "pic": "boat"
+  },
+  "c14-03": {
+    "kind": "pair",
+    "pic": "boat"
+  },
+  "c14-04": {
+    "kind": "pair",
+    "pic": "boat"
+  },
+  "c14-05": {
+    "kind": "trade",
+    "pic": "boat"
+  },
+  "c14-06": {
+    "kind": "scope",
+    "pic": "boat"
+  },
+  "c14-practice": {
+    "kind": "trade",
+    "pic": "boat"
+  },
+  "c15-01": {
+    "kind": "pair",
+    "pic": "bin-blue"
+  },
+  "c15-02": {
+    "kind": "min",
+    "pic": "bin-blue"
+  },
+  "c15-03": {
+    "kind": "save",
+    "pic": "bin-blue"
+  },
+  "c15-04": {
+    "kind": "service",
+    "pic": "bin-blue"
+  },
+  "c15-05": {
+    "kind": "split",
+    "pic": "bin-blue"
+  },
+  "c15-06": {
+    "kind": "site",
+    "pic": "bin-blue"
+  },
+  "c15-practice": {
+    "kind": "allocate",
+    "pic": "bin-blue"
+  },
+  "c16-01": {
+    "kind": "need",
+    "pic": "school"
+  },
+  "c16-02": {
+    "kind": "reason",
+    "pic": "school"
+  },
+  "c16-03": {
+    "kind": "shared",
+    "pic": "school"
+  },
+  "c16-04": {
+    "kind": "requests",
+    "pic": "school"
+  },
+  "c16-05": {
+    "kind": "allocate",
+    "pic": "school"
+  },
+  "c16-06": {
+    "kind": "town",
+    "pic": "school"
+  },
+  "c16-practice": {
+    "kind": "town",
+    "pic": "school"
+  },
+  "c12-01": {
+    "kind": "focus",
+    "pic": "pencil-big"
+  },
+  "c12-02": {
+    "kind": "pair",
+    "pic": "pencil-big"
+  },
+  "c12-03": {
+    "kind": "source",
+    "pic": "pencil-big"
+  },
+  "c12-04": {
+    "kind": "conflict",
+    "pic": "pencil-big"
+  },
+  "c12-05": {
+    "kind": "unknown",
+    "pic": "pencil-big"
+  },
+  "c12-06": {
+    "kind": "claim",
+    "pic": "pencil-big"
+  },
+  "c12-practice": {
+    "kind": "latest",
+    "pic": "pencil-big"
+  }
+}

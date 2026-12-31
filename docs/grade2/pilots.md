@@ -92,20 +92,20 @@ Data for scoring, water levels, replay and the answer key must come from the sam
 
 ## C07.06 Meet two needs under a budget
 
-A classroom needs one writing tool and one item to write on. The budget is **900 riel**. Prices below are fictional. Keep cards visually equal and shuffle by ID. No automatic green pricing, disabled expensive choices or hints from option order.
+A classroom needs one writing tool and one item to write on. The budget is **2,500 riel**. Prices below are fictional. Keep cards visually equal and shuffle by ID. No automatic green pricing, disabled expensive choices or hints from option order.
 
 | Card | Category | Price |
 |---|---|---:|
-| Pencil | Writing tool | 300 |
-| Pen | Writing tool | 500 |
-| Paper pack | Writing surface | 400 |
-| Notebook | Writing surface | 600 |
+| Pencil | Writing tool | 500 |
+| Pen | Writing tool | 1,500 |
+| Paper pack | Writing surface | 1,000 |
+| Notebook | Writing surface | 2,000 |
 
 1. Mark the required categories. Two pencils alone miss the second need.
 2. Assemble a valid purchase and enter its cost. Accept any of the three valid pairs.
-3. Repair Koda’s pen and notebook purchase costing 1,100. Replacing either item with its cheaper alternative works.
-4. Find **all** affordable pairs. Accept the unordered set of pencil + paper (700), pencil + notebook (900), pen + paper (900). Reversed order is the same pair. Repeating a pair does not fill a new slot.
-5. Change the budget to 800 and shuffle the cards. Only pencil + paper fits. Enter 100 riel left. For a later transfer change the goods and prices as well.
+3. Repair Koda’s pen and notebook purchase costing 3,500. Replacing either item with its cheaper alternative works.
+4. Find **all** affordable pairs. Accept the unordered set of pencil + paper (1,500), pencil + notebook (2,500), pen + paper (2,500). Reversed order is the same pair. Repeating a pair does not fill a new slot.
+5. Change the budget to 2,000 and shuffle the cards. Only pencil + paper fits. Enter 500 riel left. For a later transfer change the goods and prices as well.
 
 The C07 practice also asks for every valid pair. Give it different goods and prices.
 
