@@ -1256,8 +1256,8 @@ html.theme-light,
   .child-home-mascot {
     width: 32%;
     right: 1%;
-    bottom: 50%;
-    transform: translateY(50%);
+    /* Koda stands above the counts, however wide they grow. */
+    bottom: 3.5rem;
   }
 }
 

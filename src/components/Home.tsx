@@ -915,11 +915,8 @@ export const Home: React.FC<HomeProps> = ({
           stars={starsEarned}
           mastered={totalMastered}
           greeting={{
-            title: (
-              <>
-                {learnerName ? t(`childLearning.${partOfDay}`, { name: learnerName }) : t("childLearning.hello")} <UIArtIcon id="kit-wave" className="size-6 sm:size-9" />
-              </>
-            ),
+            hello: learnerName ? t(`childLearning.${partOfDay}`) : null,
+            title: learnerName ? `${learnerName}!` : t("childLearning.hello"),
             line: greetingLine,
           }}
         />
