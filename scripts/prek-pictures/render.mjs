@@ -21,14 +21,14 @@ try {
   const found = stdout?.match(/<pre id="out">([^<]*)<\/pre>/)?.[1];
   if (!found) throw new Error(`Nothing was drawn.\n${stderr?.slice(-1500)}`);
   for (const folder of [OUT, "public/grades"]) mkdirSync(folder, { recursive: true });
-  for (const id of ["prek-math", "prek-words", "prek-art", "kindergarten-math", "grade1-math", "grade1-english", "grade1-science", "grade1-community", "kindergarten-community", "kindergarten-science", "kindergarten-english"]) mkdirSync(join(COVER, id), { recursive: true });
+  for (const id of ["prek-math", "prek-words", "prek-art", "kindergarten-math", "grade1-math", "grade2-math", "grade1-english", "grade1-science", "grade1-community", "kindergarten-community", "kindergarten-science", "kindergarten-english"]) mkdirSync(join(COVER, id), { recursive: true });
   const { pictures, widths } = JSON.parse(found);
   const selected = new Set(process.argv.slice(2).filter((n) => n !== "--explorers"));
   if (!selected.size) writeFileSync("src/skills/kit/early/letters.json", `${JSON.stringify(widths)}\n`);
   for (const [name, url] of Object.entries(pictures)) {
     if (selected.size && !selected.has(name)) continue;
     const bytes = Buffer.from(url.split(",")[1], "base64");
-    const shared = { "cover-grade1-community": "grade1-community/thumbnail.webp", "cover-grade1-science": "grade1-science/thumbnail.webp", "cover-grade1-english": "grade1-english/thumbnail.webp", "cover-english": "kindergarten-english/thumbnail.webp", "cover-science": "kindergarten-science/thumbnail.webp", "cover-community": "kindergarten-community/thumbnail.webp", "cover-kindergarten": "kindergarten-math/thumbnail.webp", "cover-grade1": "grade1-math/thumbnail.webp", cover: "prek-math/thumbnail.webp", "cover-words": "prek-words/thumbnail.webp", "cover-art": "prek-art/thumbnail.webp" }[name];
+    const shared = { "cover-grade1-community": "grade1-community/thumbnail.webp", "cover-grade1-science": "grade1-science/thumbnail.webp", "cover-grade1-english": "grade1-english/thumbnail.webp", "cover-english": "kindergarten-english/thumbnail.webp", "cover-science": "kindergarten-science/thumbnail.webp", "cover-community": "kindergarten-community/thumbnail.webp", "cover-kindergarten": "kindergarten-math/thumbnail.webp", "cover-grade1": "grade1-math/thumbnail.webp", "cover-grade2": "grade2-math/thumbnail.webp", cover: "prek-math/thumbnail.webp", "cover-words": "prek-words/thumbnail.webp", "cover-art": "prek-art/thumbnail.webp" }[name];
     if (name.startsWith("grade-")) writeFileSync(join("public/grades", `${name}.webp`), bytes);
     else writeFileSync(shared ? join(COVER, shared) : join(OUT, `prek-${name}.webp`), bytes);
     console.log(name, `${(bytes.length / 1024).toFixed(1)} KB`);

@@ -1,0 +1,324 @@
+{
+  "lessons": [
+    {
+      "id": "m07-01",
+      "title": "Jump by Tens",
+      "concept": "Add a number of tens",
+      "conceptKey": "g2-m07-01",
+      "requires": [],
+      "activity": "grade2-math/add",
+      "params": {
+        "level": 1,
+        "question": {
+          "mode": "jumps",
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "add",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Two-Digit Addition",
+          "shortDesc": "Jump by tens on a line.",
+          "targetObjective": "Jump by tens on a line.",
+          "stepByStep": [
+            "Watch and listen.",
+            "Jump ten at a time. The ones stay the same.",
+            "Write where you land, then tap Check."
+          ],
+          "kidTip": "Add a number of tens.",
+          "audioPrompt": "Jump by tens on a line."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "counting-skip-count",
+      "iconName": "shapes",
+      "iconTone": "cyan",
+      "pedagogyTip": "Say a number, such as 34. Ask for ten more, and ten more again.",
+      "trajectoryLevel": "g2-m07-01",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "m07-02",
+      "title": "Tens with Tens",
+      "concept": "Add tens to tens and ones to ones",
+      "conceptKey": "g2-m07-02",
+      "requires": [],
+      "activity": "grade2-math/add",
+      "params": {
+        "level": 2,
+        "question": {
+          "mode": "combine",
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "add",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Two-Digit Addition",
+          "shortDesc": "Put tens with tens, and ones with ones.",
+          "targetObjective": "Put tens with tens, and ones with ones.",
+          "stepByStep": [
+            "Watch and listen.",
+            "Put each pile in its column.",
+            "Write how many in all, then tap Check."
+          ],
+          "kidTip": "Add tens to tens and ones to ones.",
+          "audioPrompt": "Put tens with tens, and ones with ones."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "counting-ten-rod",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Ask: why do the tens go with the tens?",
+      "trajectoryLevel": "g2-m07-02",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "m07-03",
+      "title": "Make a New Ten",
+      "concept": "Ten ones make one new ten",
+      "conceptKey": "g2-m07-03",
+      "requires": [
+        "g2-m07-02"
+      ],
+      "activity": "grade2-math/add",
+      "params": {
+        "level": 3,
+        "question": {
+          "mode": "exchange",
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "add",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Two-Digit Addition",
+          "shortDesc": "Change ten ones into one new ten.",
+          "targetObjective": "Change ten ones into one new ten.",
+          "stepByStep": [
+            "Watch and listen.",
+            "Make a ten, then put it in its column.",
+            "Write how many in all, then tap Check."
+          ],
+          "kidTip": "Ten ones make one new ten.",
+          "audioPrompt": "Change ten ones into one new ten."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "counting-ten-rod",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "If 28 + 35 gives 53, ask where the ten from 13 went.",
+      "trajectoryLevel": "g2-m07-03",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "m07-04",
+      "title": "Write the New Ten",
+      "concept": "The new ten is written above the tens",
+      "conceptKey": "g2-m07-04",
+      "requires": [
+        "g2-m07-03"
+      ],
+      "activity": "grade2-math/add",
+      "params": {
+        "level": 4,
+        "question": {
+          "mode": "record",
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "add",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Two-Digit Addition",
+          "shortDesc": "Write the sum in columns and show the new ten.",
+          "targetObjective": "Write the sum in columns and show the new ten.",
+          "stepByStep": [
+            "Watch and listen.",
+            "Tap a box, then write a number.",
+            "Add the ones, then the tens. Tap Check."
+          ],
+          "kidTip": "The new ten is written above the tens.",
+          "audioPrompt": "Write the sum in columns and show the new ten."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "counting-ten-rod",
+      "iconName": "shapes",
+      "iconTone": "pink",
+      "pedagogyTip": "Point at the small 1 and ask: is this one, or ten?",
+      "trajectoryLevel": "g2-m07-04",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "m07-05",
+      "title": "Add in Your Head",
+      "concept": "Add the ones, the tens and any new ten",
+      "conceptKey": "g2-m07-05",
+      "requires": [
+        "g2-m07-04"
+      ],
+      "activity": "grade2-math/add",
+      "params": {
+        "level": 5,
+        "question": {
+          "mode": "mental",
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "add",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Two-Digit Addition",
+          "shortDesc": "Jump by fives, then add in your head.",
+          "targetObjective": "Jump by fives, then add in your head.",
+          "stepByStep": [
+            "Watch and listen.",
+            "Jump by fives, or add in your head.",
+            "Write the total, then tap Check."
+          ],
+          "kidTip": "Add the ones, the tens and any new ten.",
+          "audioPrompt": "Jump by fives, then add in your head."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-target",
+      "iconName": "shapes",
+      "iconTone": "emerald",
+      "pedagogyTip": "At the market, ask your child to add two prices in their head.",
+      "trajectoryLevel": "g2-m07-05",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "m07-06",
+      "title": "Check Koda's Sum",
+      "concept": "Take one part away to check a sum",
+      "conceptKey": "g2-m07-06",
+      "requires": [
+        "g2-m07-05"
+      ],
+      "activity": "grade2-math/add",
+      "params": {
+        "level": 6,
+        "question": {
+          "mode": "check",
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "add",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Two-Digit Addition",
+          "shortDesc": "Use subtraction to check a sum.",
+          "targetObjective": "Use subtraction to check a sum.",
+          "stepByStep": [
+            "Watch and listen.",
+            "Take one part away and write what is left.",
+            "Decide if Koda is right, then tap Check."
+          ],
+          "kidTip": "Take one part away to check a sum.",
+          "audioPrompt": "Use subtraction to check a sum."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "counting-compare",
+      "iconName": "shapes",
+      "iconTone": "cyan",
+      "pedagogyTip": "Ask: how do you know a sum is right without doing it again?",
+      "trajectoryLevel": "g2-m07-06",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "m07-practice",
+      "title": "Practice: Two-Digit Addition",
+      "concept": "Two-Digit Addition",
+      "conceptKey": "g2-m07-practice",
+      "requires": [
+        "g2-m07-02",
+        "g2-m07-03",
+        "g2-m07-04",
+        "g2-m07-05"
+      ],
+      "activity": "grade2-math/add",
+      "params": {
+        "level": 7,
+        "question": {
+          "practice": true,
+          "modes": [
+            "combine",
+            "exchange",
+            "record",
+            "mental"
+          ],
+          "questionsPerRound": 5
+        },
+        "play": {
+          "mode": "add",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Two-Digit Addition",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Try a mix on your own.",
+          "stepByStep": [
+            "Read or listen to each question.",
+            "Look for a new ten.",
+            "Check your work before you go on."
+          ],
+          "kidTip": "Look for a new ten.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-target",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+      "trajectoryLevel": "g2-m07-practice",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    }
+  ]
+}

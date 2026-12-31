@@ -34,7 +34,7 @@ export function EarlyRoundView<Q extends RoundQuestion>({
       lesson={lesson && { ...lesson, teachingBand: "early", loadGuidance: undefined }}
       fallbackTitle={fallbackTitle}
       round={round}
-      totalQuestions={totalQuestions}
+      totalQuestions={Math.min(totalQuestions, round.total)}
       prompt={demo ? watching : prompt}
       contextTag={null}
       compactPrompt={compactPrompt}

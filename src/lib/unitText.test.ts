@@ -10,7 +10,7 @@ const KHMER = /[ក-៿]/;
 
 describe("unit names", () => {
   it("are Khmer for every unit of a skill in Khmer, with the part in front kept", () => {
-    const found = of("prek-math", "prek-art", "grade1-math", "grade1-science");
+    const found = of("prek-math", "prek-art", "grade1-math", "grade1-science", "grade2-math");
     expect(found.length).toBeGreaterThan(70);
     for (const unit of found) {
       const [front, name] = localizeUnit(unit, "km").title.split("— ");

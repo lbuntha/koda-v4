@@ -14,7 +14,7 @@ import { getCourseLessons, isPracticeLesson, resumeLesson, type ResolvedLesson }
  */
 const COURSES: readonly (readonly string[])[] = [
   ["prek-words", "kindergarten-english", "grade1-english"],
-  ["prek-math", "kindergarten-math", "grade1-math"],
+  ["prek-math", "kindergarten-math", "grade1-math", "grade2-math"],
   ["kindergarten-science", "grade1-science"],
   ["kindergarten-community", "grade1-community"],
 ];
@@ -169,6 +169,12 @@ export const EASIER: Readonly<Record<string, Readonly<Record<string, string>>>> 
     "two-rules": "two-rules both-rules",
     graph: "count-votes finish-graph",
     "read-graph": "compare-graph",
+  },
+  "grade2-math": {
+    "add-more-tens": "m07-01",
+    "add-both": "m07-02",
+    "cross-ten": "m07-03 m07-04 m07-05",
+    "check-it": "m07-06",
   },
   "grade1-science": {
     push: "push-or-pull",

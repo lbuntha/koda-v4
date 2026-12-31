@@ -1,0 +1,65 @@
+{
+  "id": "grade2-math",
+  "name": "Math Builders",
+  "version": "0.1.0",
+  "description": "Grade 2 math, starting with two-digit addition: make a new ten, write it in columns, and add in your head. In English and Khmer.",
+  "category": "core",
+  "author": "Koda Learning Lab",
+  "iconName": "Shapes",
+  "tagline": "Add bigger numbers and see why.",
+  "thumbnail": "/skills/grade2-math/thumbnail.webp",
+  "grade": 2,
+  "status": "draft",
+  "audience": {
+    "ages": [
+      7,
+      8
+    ],
+    "category": "number-sense"
+  },
+  "topics": [
+    "numbers",
+    "addition"
+  ],
+  "teaches": [
+    "g2-m07-01",
+    "g2-m07-02",
+    "g2-m07-03",
+    "g2-m07-04",
+    "g2-m07-05",
+    "g2-m07-06",
+    "g2-m07-practice"
+  ],
+  "requires": [],
+  "standard": {
+    "features": [
+      "audio_speech",
+      "sound_chimes",
+      "haptic_feedback",
+      "guide_coach",
+      "learn_together",
+      "adaptive_questions",
+      "premium_lessons"
+    ],
+    "settings": [
+      "speechRate",
+      "coachIdleSeconds",
+      "hapticIntensity",
+      "freeLessons"
+    ]
+  },
+  "features": [
+    {
+      "id": "koda_first",
+      "name": "Koda goes first",
+      "description": "A hand demonstrates the first move. Tap to start your own turn.",
+      "isEnabled": true,
+      "tag": "Support"
+    }
+  ],
+  "settings": {
+    "speechRate": 0.9,
+    "coachIdleSeconds": 8
+  },
+  "settingsSchema": []
+}

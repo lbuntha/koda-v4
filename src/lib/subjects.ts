@@ -36,6 +36,7 @@ export const DEFAULT_SUBJECTS: SubjectCatalog = {
     "kindergarten-english": "english",
     "kindergarten-math": "math",
     "grade1-math": "math",
+    "grade2-math": "math",
     "grade1-english": "english",
     "grade1-science": "science",
     "grade1-community": "social-studies",

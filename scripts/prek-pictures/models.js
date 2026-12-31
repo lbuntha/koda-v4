@@ -691,6 +691,19 @@ lay(group(numerals("3", mat(PAINTS.orange, { roughness: 0.25, clearcoat: 0.8 }))
 lay(cast.fox(), -2.72, -0.5, 1, 0.95); lay(things.cat(), 2.82, -0.45, 1, 0.9);
 pictures["cover-grade1"] = shot(tens, 800, 400, new THREE.Box3(new THREE.Vector3(-4, -1.95, 0), new THREE.Vector3(4, 2, 1)), [[0, "#ccefff"], [0.74, "#fffae1"], [0.75, "#c5ed9d"], [1, "#94ddac"]]);
 
+// Grade 2: two rods and a new one, with loose blocks beside them.
+drawing = !window.ONLY || window.ONLY.includes("cover-grade2");
+if (drawing) {
+  const sums = new THREE.Group();
+  const put = (o, x, y, s) => { const g = new THREE.Group(); g.add(o); g.position.set(x, y, 1); g.scale.setScalar(s); sums.add(g); };
+  const block = (c, x, y) => { const o = unitBlock(c); o.rotation.set(0.28, -0.38, 0); put(o, x, y, 0.32); };
+  for (const [x, c] of [[-1.25, PAINTS.blue], [-0.8, PAINTS.purple], [-0.35, PAINTS.green]]) for (let i = 0; i < 10; i++) block(c, x, -1.5 + i * 0.3);
+  for (let i = 0; i < 4; i++) block(i < 2 ? PAINTS.blue : PAINTS.purple, 0.45 + (i % 2) * 0.42, -1.5 + Math.floor(i / 2) * 0.4);
+  put(group(numerals("34", mat(PAINTS.blue, { roughness: 0.25, clearcoat: 0.8 }))), 0.95, 0.75, 0.62);
+  put(cast.fox(), -2.75, -0.5, 0.95); put(things.cat(), 2.75, -0.45, 0.9);
+  pictures["cover-grade2"] = shot(sums, 800, 400, new THREE.Box3(new THREE.Vector3(-4, -1.95, 0), new THREE.Vector3(4, 2, 1)), [[0, "#d8d4ff"], [0.74, "#f4f0ff"], [0.75, "#b9e8f5"], [1, "#8fd3ec"]]);
+}
+
 for (const [name, make] of Object.entries(community({ ...brushes, starShape }))) {
   drawing = !window.ONLY || window.ONLY.includes(name);
   if (!drawing) continue;

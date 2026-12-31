@@ -1,0 +1,117 @@
+{
+  "watch": "Watch me.",
+  "yourTurn": "Your turn!",
+  "check": "Check",
+  "undo": "Undo",
+  "rubOut": "Rub out",
+  "help": "Help",
+  "nothing": "empty",
+  "tens": {
+    "one": "{count} ten",
+    "other": "{count} tens"
+  },
+  "ones": {
+    "one": "{count} one",
+    "other": "{count} ones"
+  },
+  "newTen": "The new ten",
+  "column": {
+    "tens": "Tens",
+    "ones": "Ones"
+  },
+  "putIn": "Put it in: {place}",
+  "tray": "Waiting for a column",
+  "bundle": "Make a ten",
+  "inAll": "In all",
+  "picture": "The two numbers in tens and ones",
+  "line": "A line that starts at {a}. Jumps of {hop}: {count}",
+  "jump": "Jump {hop}",
+  "isRight": "Is Koda right?",
+  "right": "Koda is right",
+  "notRight": "Not right",
+  "box": {
+    "total": "Total: {value}",
+    "carry-tens": "Small box above the tens: {value}",
+    "carry-ones": "Small box above the ones: {value}",
+    "sum-tens": "Tens of the answer: {value}",
+    "sum-ones": "Ones of the answer: {value}",
+    "left": "What is left: {value}"
+  },
+  "ask": {
+    "jumps": "Jump by tens. Where do you land?",
+    "combine": "Put each pile in its column. How many in all?",
+    "exchange": "Show the new ten. How many in all?",
+    "record": "Add. Write the new ten where it belongs.",
+    "mental": "Add in your head. What is the total?",
+    "fives": "Jump by fives. Where do you land?",
+    "check": "Take one part away. Is Koda right?",
+    "combine-fix": "Koda put one pile in the wrong place. Can you fix it?",
+    "exchange-fix": "Koda's total is not right. Can you fix it?",
+    "record-fix": "Koda forgot something. Can you fix it?",
+    "combine-beads": "Sort the beads into columns. How many in all?",
+    "exchange-beads": "Pack the beads in tens. How many in all?",
+    "shell": "Some shells, and then full tens more. How many now?",
+    "mango": "Two baskets of mangoes. Add, and show the new ten.",
+    "egg": "Two trays of eggs. How many eggs in all?"
+  },
+  "teach": {
+    "jumps": "Each jump is one ten. The ones stay the same.",
+    "combine": "Tens go with tens. Ones go with ones.",
+    "exchange": "Ten ones make one new ten. It goes with the tens.",
+    "record": "The new ten is written above the tens.",
+    "mental": "Add the ones, then the tens. Count the new ten too.",
+    "fives": "Each jump is five. Count the jumps as you go.",
+    "check": "Take one part away, and the other part is left. Koda is right."
+  },
+  "how": {
+    "jumps": "Keep the ones. Jump by tens.",
+    "combine": "Put tens with tens and ones with ones.",
+    "exchange": "Count the loose ones. Can you make a ten?",
+    "record": "You made a new ten. Which column does it live in?",
+    "mental": "Add the ones first. Is there a new ten?",
+    "fives": "How many fives are in the second number? Jump that many times.",
+    "check": "Take one part away. Do you get the other part?"
+  },
+  "praise": {
+    "jumps": "You jumped by tens and kept the ones.",
+    "combine": "You kept tens and ones in their own columns.",
+    "exchange": "You moved the new ten into the tens column.",
+    "record": "You wrote the new ten in the right column.",
+    "mental": "You added in your head and kept the new ten.",
+    "fives": "You jumped by fives to the total.",
+    "check": "You used subtraction to check addition.",
+    "fix": "You found the missing step!"
+  },
+  "tip": {
+    "waiting": "One pile is still waiting for a column.",
+    "mixed": "Look at each column. Does everything there match?",
+    "loose": "Check the ones again. Is there a full ten?",
+    "show": "Your total is right. Now show the new ten on the mat.",
+    "where": "Where does the new ten go?",
+    "place": "The new ten is ten ones joined together. Which column is for tens?",
+    "digit": "Your mat is right. Count the tens and the ones again.",
+    "tooFew": "A new ten needs ten loose ones.",
+    "carry": "Did the ones make a new ten? Show it.",
+    "carryPlace": "The new ten is not a one. Try the other small box.",
+    "ones": "Check the ones again.",
+    "tens": "Count the tens again. Count the new ten too.",
+    "jumps": "Count your jumps. Does it match the second number?",
+    "mental": "Add the ones again. Is there a new ten?",
+    "left": "Take away the ones, then the tens.",
+    "agree": "Look at what is left. Is it the first number?"
+  },
+  "paper": {
+    "jumps": "Add the tens. Write the total.",
+    "combine": "Add the tens and the ones. Write the total.",
+    "exchange": "Ring ten ones. Write the new ten and the total.",
+    "record": "Add. Write the new ten where it belongs.",
+    "mental": "Add in your head. Write the total.",
+    "check": "Take one part away. Is the first sum right?",
+    "fix": "Koda forgot the new ten. Write it correctly.",
+    "story": "Two baskets of mangoes. Add to find how many in all."
+  },
+  "about": {
+    "tagline": "Add bigger numbers and see why.",
+    "description": "Grade 2 math, starting with two-digit addition: make a new ten, write it in columns, and add in your head. In English and Khmer."
+  }
+}

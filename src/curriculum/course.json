@@ -5924,6 +5924,31 @@
       "lessons": [
         "grade1-english/practice-write"
       ]
+    },
+    {
+      "id": "u460",
+      "unitNumber": 460,
+      "title": "Unit 460: Grade 2 — Two-Digit Addition",
+      "description": "Tens with tens, ones with ones, and what to do with a new ten.",
+      "icon": "counting-ten-rod",
+      "lessons": [
+        "grade2-math/m07-01",
+        "grade2-math/m07-02",
+        "grade2-math/m07-03",
+        "grade2-math/m07-04",
+        "grade2-math/m07-05",
+        "grade2-math/m07-06"
+      ]
+    },
+    {
+      "id": "u461",
+      "unitNumber": 461,
+      "title": "Unit 461: Practice — Two-Digit Addition",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade2-math/m07-practice"
+      ]
     }
   ]
 }

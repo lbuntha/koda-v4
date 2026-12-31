@@ -112,6 +112,15 @@ export interface UseSkillRoundOptions {
    * outcome, so two voices never talk over each other.
    */
   answerSound?: boolean;
+  /**
+   * Leave out question four of five when the first three were clean: right first
+   * time, with no help. Question five, the one in a new setting, is always asked.
+   *
+   * Only for a lesson whose fourth question repeats what the first three showed.
+   * Never for practice or a race. The round is then four questions long, for its
+   * bar, its stars and its record, and the child is not told that one was left out.
+   */
+  finishEarly?: boolean;
 }
 
 /**
@@ -149,6 +158,8 @@ export interface RoundController {
   question: RoundQuestion;
   /** Attempts on the open question, starting at 1. */
   attempt: number;
+  /** Questions in this round: one fewer once it finishes early. */
+  total: number;
   /** A fresh question following a retry or teaching support. */
   followUp?: boolean;
   /** Correct-first-time answers so far. What stars are scored from. */
@@ -172,7 +183,7 @@ export interface RoundController {
 
 export function useSkillRound({
   koda,
-  totalQuestions,
+  totalQuestions: planned,
   levelNumber,
   nextQuestion,
   onComplete,
@@ -182,6 +193,7 @@ export function useSkillRound({
   resumable = false,
   answerSoundDelayMs = 0,
   answerSound = true,
+  finishEarly = false,
 }: UseSkillRoundOptions): RoundController {
   /*
    * Read once, on mount. Reading it on each render would re-enter the round at
@@ -194,6 +206,8 @@ export function useSkillRound({
   const resumed = resumedRef.current;
   const startAt = resumed ? resumed.answered + 1 : 1;
 
+  const [short, setShort] = useState(false);
+  const totalQuestions = short ? planned - 1 : planned;
   const [index, setIndex] = useState(startAt);
   const [question, setQuestion] = useState<RoundQuestion>(() => nextQuestion(startAt));
   const [attempt, setAttempt] = useState(1);
@@ -416,7 +430,9 @@ export function useSkillRound({
     clean.current.push(earned === 1 && !assisted.current);
     // "Adjust to the child" is a standard switch; off, every question keeps the lesson's whole range.
     const pace = koda.config.isEnabled("adaptive_questions", true) ? roundPace(clean.current) : 0;
-    const q = fns.current.nextQuestion(n, pace);
+    const early = finishEarly && !resumable && planned === 5 && n === 4 && clean.current.length === 3 && clean.current.every(Boolean);
+    if (early) setShort(true);
+    const q = fns.current.nextQuestion(early ? 5 : n, pace);
     setFollowUp(missedRef.current || assisted.current);
     assisted.current = false;
     missedRef.current = false;
@@ -431,7 +447,7 @@ export function useSkillRound({
     setQuestion(q);
     koda.log("NEXT_QUESTION", `Moving to question ${n}`, levelNumber, n);
     present(q, n);
-  }, [feedback, firstTryCount, index, totalQuestions, finish, koda, levelNumber, present, remember]);
+  }, [feedback, firstTryCount, index, totalQuestions, planned, finishEarly, resumable, finish, koda, levelNumber, present, remember]);
 
   const useSupport = useCallback(
     (kind: SupportKind, hintLevel?: number, teaching?: TeachingUse) => {
@@ -480,6 +496,7 @@ export function useSkillRound({
     // Starting again from the top is a decision to drop the saved position.
     if (resumable) PracticeProgressAPI.clear(levelNumber);
     clean.current = [];
+    setShort(false);
     const q = fns.current.nextQuestion(1);
     missedRef.current = false;
     finishedRef.current = false;
@@ -499,6 +516,7 @@ export function useSkillRound({
 
   return {
     index,
+    total: totalQuestions,
     question,
     attempt,
     followUp,

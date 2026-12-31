@@ -58,6 +58,8 @@ export interface EarlyRoundOptions<Q extends RoundQuestion> {
   landingMs?: number;
   /** Answer with the recorded right and wrong voices first, then the round's own line. */
   reactions?: boolean;
+  /** See `useSkillRound`. */
+  finishEarly?: boolean;
   build(index: number, pace?: Pace): Q;
   /** What Koda says for a question: the same sentence that is on screen. */
   sentence(question: Q): Speech;
@@ -93,11 +95,11 @@ export interface EarlyRound<Q extends RoundQuestion> {
 }
 
 export function useEarlyRound<Q extends RoundQuestion>({
-  koda, level, totalQuestions, practising = false, resumable, demonstration, exploring, landingMs = LAND_MS, reactions = false, build, sentence, explain = sentence, words, onComplete,
+  koda, level, totalQuestions, practising = false, resumable, demonstration, exploring, landingMs = LAND_MS, reactions = false, build, sentence, explain = sentence, words, onComplete, finishEarly,
 }: EarlyRoundOptions<Q>): EarlyRound<Q> {
   const round = useSkillRound({
     koda, totalQuestions, levelNumber: level, onComplete,
-    nextQuestion: build, resumable,
+    nextQuestion: build, resumable, finishEarly,
     // The praise is said by the board, in words the child just worked with.
     answerSound: false,
   });
