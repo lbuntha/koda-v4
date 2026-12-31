@@ -5927,8 +5927,8 @@
     },
     {
       "id": "u498",
-      "unitNumber": 498,
-      "title": "Unit 498: Grade 2 — Across a Hundred",
+      "unitNumber": 460,
+      "title": "Unit 460: Grade 2 — Across a Hundred",
       "description": "Count on and back past 100, 200 and more, and find a place on a line.",
       "icon": "counting-hops",
       "lessons": [
@@ -5942,8 +5942,8 @@
     },
     {
       "id": "u499",
-      "unitNumber": 499,
-      "title": "Unit 499: Practice — Across a Hundred",
+      "unitNumber": 461,
+      "title": "Unit 461: Practice — Across a Hundred",
       "description": "A mix from every lesson in the unit.",
       "icon": "kit-target",
       "lessons": [
@@ -5952,8 +5952,8 @@
     },
     {
       "id": "u500",
-      "unitNumber": 500,
-      "title": "Unit 500: Grade 2 — Hundreds, Tens and Ones",
+      "unitNumber": 462,
+      "title": "Unit 462: Grade 2 — Hundreds, Tens and Ones",
       "description": "Build, read, write and split numbers up to 1,000.",
       "icon": "counting-ten-rod",
       "lessons": [
@@ -5967,8 +5967,8 @@
     },
     {
       "id": "u501",
-      "unitNumber": 501,
-      "title": "Unit 501: Practice — Hundreds, Tens and Ones",
+      "unitNumber": 463,
+      "title": "Unit 463: Practice — Hundreds, Tens and Ones",
       "description": "A mix from every lesson in the unit.",
       "icon": "kit-target",
       "lessons": [
@@ -5977,8 +5977,8 @@
     },
     {
       "id": "u502",
-      "unitNumber": 502,
-      "title": "Unit 502: Grade 2 — Order and Patterns",
+      "unitNumber": 464,
+      "title": "Unit 464: Grade 2 — Order and Patterns",
       "description": "Compare and order numbers, count in steps, and tell odd from even.",
       "icon": "counting-compare",
       "lessons": [
@@ -5992,8 +5992,8 @@
     },
     {
       "id": "u503",
-      "unitNumber": 503,
-      "title": "Unit 503: Practice — Order and Patterns",
+      "unitNumber": 465,
+      "title": "Unit 465: Practice — Order and Patterns",
       "description": "A mix from every lesson in the unit.",
       "icon": "kit-target",
       "lessons": [
@@ -6002,8 +6002,8 @@
     },
     {
       "id": "u504",
-      "unitNumber": 504,
-      "title": "Unit 504: Grade 2 — Sums to 20",
+      "unitNumber": 466,
+      "title": "Unit 466: Grade 2 — Sums to 20",
       "description": "Make ten, use doubles, and add three numbers.",
       "icon": "number-merge-bonds",
       "lessons": [
@@ -6017,8 +6017,8 @@
     },
     {
       "id": "u505",
-      "unitNumber": 505,
-      "title": "Unit 505: Practice — Sums to 20",
+      "unitNumber": 467,
+      "title": "Unit 467: Practice — Sums to 20",
       "description": "A mix from every lesson in the unit.",
       "icon": "kit-target",
       "lessons": [
@@ -6027,8 +6027,8 @@
     },
     {
       "id": "u506",
-      "unitNumber": 506,
-      "title": "Unit 506: Grade 2 — Differences to 20",
+      "unitNumber": 468,
+      "title": "Unit 468: Grade 2 — Differences to 20",
       "description": "Take away through ten, find the gap, and use fact families.",
       "icon": "number-merge-difference",
       "lessons": [
@@ -6042,8 +6042,8 @@
     },
     {
       "id": "u507",
-      "unitNumber": 507,
-      "title": "Unit 507: Practice — Differences to 20",
+      "unitNumber": 469,
+      "title": "Unit 469: Practice — Differences to 20",
       "description": "A mix from every lesson in the unit.",
       "icon": "kit-target",
       "lessons": [
@@ -6052,8 +6052,8 @@
     },
     {
       "id": "u508",
-      "unitNumber": 508,
-      "title": "Unit 508: Grade 2 — Riel at the Market",
+      "unitNumber": 470,
+      "title": "Unit 470: Grade 2 — Riel at the Market",
       "description": "Read prices, pay with notes and find your change.",
       "icon": "market-day-wallet",
       "lessons": [
@@ -6067,8 +6067,8 @@
     },
     {
       "id": "u509",
-      "unitNumber": 509,
-      "title": "Unit 509: Practice — Riel at the Market",
+      "unitNumber": 471,
+      "title": "Unit 471: Practice — Riel at the Market",
       "description": "A mix from every lesson in the unit.",
       "icon": "kit-target",
       "lessons": [
@@ -6077,8 +6077,8 @@
     },
     {
       "id": "u510",
-      "unitNumber": 510,
-      "title": "Unit 510: Grade 2 — Both Sides Equal",
+      "unitNumber": 472,
+      "title": "Unit 472: Grade 2 — Both Sides Equal",
       "description": "Balance two sides, find a missing number and work backwards.",
       "icon": "number-merge-bundle",
       "lessons": [
@@ -6092,8 +6092,8 @@
     },
     {
       "id": "u511",
-      "unitNumber": 511,
-      "title": "Unit 511: Practice — Both Sides Equal",
+      "unitNumber": 473,
+      "title": "Unit 473: Practice — Both Sides Equal",
       "description": "A mix from every lesson in the unit.",
       "icon": "kit-target",
       "lessons": [
@@ -6102,8 +6102,8 @@
     },
     {
       "id": "u460",
-      "unitNumber": 460,
-      "title": "Unit 460: Grade 2 — Two-Digit Addition",
+      "unitNumber": 474,
+      "title": "Unit 474: Grade 2 — Two-Digit Addition",
       "description": "Tens with tens, ones with ones, and what to do with a new ten.",
       "icon": "counting-ten-rod",
       "lessons": [
@@ -6117,8 +6117,8 @@
     },
     {
       "id": "u461",
-      "unitNumber": 461,
-      "title": "Unit 461: Practice — Two-Digit Addition",
+      "unitNumber": 475,
+      "title": "Unit 475: Practice — Two-Digit Addition",
       "description": "A mix from every lesson in the unit.",
       "icon": "kit-target",
       "lessons": [
@@ -6127,8 +6127,8 @@
     },
     {
       "id": "u512",
-      "unitNumber": 512,
-      "title": "Unit 512: Grade 2 — Two-Digit Subtraction",
+      "unitNumber": 476,
+      "title": "Unit 476: Grade 2 — Two-Digit Subtraction",
       "description": "Open a ten when the ones are short, and check by adding.",
       "icon": "counting-compare",
       "lessons": [
@@ -6142,8 +6142,8 @@
     },
     {
       "id": "u513",
-      "unitNumber": 513,
-      "title": "Unit 513: Practice — Two-Digit Subtraction",
+      "unitNumber": 477,
+      "title": "Unit 477: Practice — Two-Digit Subtraction",
       "description": "A mix from every lesson in the unit.",
       "icon": "kit-target",
       "lessons": [
@@ -6152,8 +6152,8 @@
     },
     {
       "id": "u514",
-      "unitNumber": 514,
-      "title": "Unit 514: Grade 2 — Story Problems",
+      "unitNumber": 478,
+      "title": "Unit 478: Grade 2 — Story Problems",
       "description": "Read a story, see what changed and answer it.",
       "icon": "measurement-story",
       "lessons": [
@@ -6167,8 +6167,8 @@
     },
     {
       "id": "u515",
-      "unitNumber": 515,
-      "title": "Unit 515: Practice — Story Problems",
+      "unitNumber": 479,
+      "title": "Unit 479: Practice — Story Problems",
       "description": "A mix from every lesson in the unit.",
       "icon": "kit-target",
       "lessons": [
@@ -6177,8 +6177,8 @@
     },
     {
       "id": "u516",
-      "unitNumber": 516,
-      "title": "Unit 516: Grade 2 — Equal Groups",
+      "unitNumber": 480,
+      "title": "Unit 480: Grade 2 — Equal Groups",
       "description": "See equal groups and rows, and write them with ×.",
       "icon": "number-merge-bundle",
       "lessons": [
@@ -6192,8 +6192,8 @@
     },
     {
       "id": "u517",
-      "unitNumber": 517,
-      "title": "Unit 517: Practice — Equal Groups",
+      "unitNumber": 481,
+      "title": "Unit 481: Practice — Equal Groups",
       "description": "A mix from every lesson in the unit.",
       "icon": "kit-target",
       "lessons": [
@@ -6202,8 +6202,8 @@
     },
     {
       "id": "u518",
-      "unitNumber": 518,
-      "title": "Unit 518: Grade 2 — Times Tables",
+      "unitNumber": 482,
+      "title": "Unit 482: Grade 2 — Times Tables",
       "description": "Learn the 2, 3, 4, 5 and 10 times tables, with a reason for each.",
       "icon": "counting-hops",
       "lessons": [
@@ -6217,8 +6217,8 @@
     },
     {
       "id": "u519",
-      "unitNumber": 519,
-      "title": "Unit 519: Practice — Times Tables",
+      "unitNumber": 483,
+      "title": "Unit 483: Practice — Times Tables",
       "description": "A mix from every lesson in the unit.",
       "icon": "kit-target",
       "lessons": [
@@ -6227,8 +6227,8 @@
     },
     {
       "id": "u520",
-      "unitNumber": 520,
-      "title": "Unit 520: Grade 2 — Does It Make Sense?",
+      "unitNumber": 484,
+      "title": "Unit 484: Grade 2 — Does It Make Sense?",
       "description": "Round, estimate and check an answer.",
       "icon": "counting-missing",
       "lessons": [
@@ -6242,8 +6242,8 @@
     },
     {
       "id": "u521",
-      "unitNumber": 521,
-      "title": "Unit 521: Practice — Does It Make Sense?",
+      "unitNumber": 485,
+      "title": "Unit 485: Practice — Does It Make Sense?",
       "description": "A mix from every lesson in the unit.",
       "icon": "kit-target",
       "lessons": [
@@ -6252,8 +6252,8 @@
     },
     {
       "id": "u522",
-      "unitNumber": 522,
-      "title": "Unit 522: Grade 2 — Three-Digit Addition",
+      "unitNumber": 486,
+      "title": "Unit 486: Grade 2 — Three-Digit Addition",
       "description": "Add hundreds, tens and ones, and trade when a column is full.",
       "icon": "counting-ten-rod",
       "lessons": [
@@ -6267,8 +6267,8 @@
     },
     {
       "id": "u523",
-      "unitNumber": 523,
-      "title": "Unit 523: Practice — Three-Digit Addition",
+      "unitNumber": 487,
+      "title": "Unit 487: Practice — Three-Digit Addition",
       "description": "A mix from every lesson in the unit.",
       "icon": "kit-target",
       "lessons": [
@@ -6277,8 +6277,8 @@
     },
     {
       "id": "u524",
-      "unitNumber": 524,
-      "title": "Unit 524: Grade 2 — Three-Digit Subtraction",
+      "unitNumber": 488,
+      "title": "Unit 488: Grade 2 — Three-Digit Subtraction",
       "description": "Open a hundred or a ten when a column is short.",
       "icon": "counting-compare",
       "lessons": [
@@ -6292,8 +6292,8 @@
     },
     {
       "id": "u525",
-      "unitNumber": 525,
-      "title": "Unit 525: Practice — Three-Digit Subtraction",
+      "unitNumber": 489,
+      "title": "Unit 489: Practice — Three-Digit Subtraction",
       "description": "A mix from every lesson in the unit.",
       "icon": "kit-target",
       "lessons": [
@@ -6302,8 +6302,8 @@
     },
     {
       "id": "u526",
-      "unitNumber": 526,
-      "title": "Unit 526: Grade 2 — Sharing and Division",
+      "unitNumber": 490,
+      "title": "Unit 490: Grade 2 — Sharing and Division",
       "description": "Share equally, make groups and write it with ÷.",
       "icon": "prek-math-put-together",
       "lessons": [
@@ -6317,8 +6317,8 @@
     },
     {
       "id": "u527",
-      "unitNumber": 527,
-      "title": "Unit 527: Practice — Sharing and Division",
+      "unitNumber": 491,
+      "title": "Unit 491: Practice — Sharing and Division",
       "description": "A mix from every lesson in the unit.",
       "icon": "kit-target",
       "lessons": [
@@ -6327,8 +6327,8 @@
     },
     {
       "id": "u528",
-      "unitNumber": 528,
-      "title": "Unit 528: Grade 2 — Equal Parts",
+      "unitNumber": 492,
+      "title": "Unit 492: Grade 2 — Equal Parts",
       "description": "Cut a whole into halves, thirds and fourths, and write ½, ¼ and ¾.",
       "icon": "number-merge-fraction",
       "lessons": [
@@ -6342,8 +6342,8 @@
     },
     {
       "id": "u529",
-      "unitNumber": 529,
-      "title": "Unit 529: Practice — Equal Parts",
+      "unitNumber": 493,
+      "title": "Unit 493: Practice — Equal Parts",
       "description": "A mix from every lesson in the unit.",
       "icon": "kit-target",
       "lessons": [
@@ -6352,8 +6352,8 @@
     },
     {
       "id": "u530",
-      "unitNumber": 530,
-      "title": "Unit 530: Grade 2 — How Long Is It?",
+      "unitNumber": 494,
+      "title": "Unit 494: Grade 2 — How Long Is It?",
       "description": "Measure in centimetres and metres, and compare lengths.",
       "icon": "measurement-ruler",
       "lessons": [
@@ -6367,8 +6367,8 @@
     },
     {
       "id": "u531",
-      "unitNumber": 531,
-      "title": "Unit 531: Practice — How Long Is It?",
+      "unitNumber": 495,
+      "title": "Unit 495: Practice — How Long Is It?",
       "description": "A mix from every lesson in the unit.",
       "icon": "kit-target",
       "lessons": [
@@ -6377,8 +6377,8 @@
     },
     {
       "id": "u532",
-      "unitNumber": 532,
-      "title": "Unit 532: Grade 2 — Kilograms and Litres",
+      "unitNumber": 496,
+      "title": "Unit 496: Grade 2 — Kilograms and Litres",
       "description": "Weigh things, fill bottles and read the scale.",
       "icon": "prek-math-put-together",
       "lessons": [
@@ -6392,8 +6392,8 @@
     },
     {
       "id": "u533",
-      "unitNumber": 533,
-      "title": "Unit 533: Practice — Kilograms and Litres",
+      "unitNumber": 497,
+      "title": "Unit 497: Practice — Kilograms and Litres",
       "description": "A mix from every lesson in the unit.",
       "icon": "kit-target",
       "lessons": [
@@ -6402,8 +6402,8 @@
     },
     {
       "id": "u534",
-      "unitNumber": 534,
-      "title": "Unit 534: Grade 2 — Time and Calendars",
+      "unitNumber": 498,
+      "title": "Unit 498: Grade 2 — Time and Calendars",
       "description": "Order the months, use a calendar and count hours.",
       "icon": "prek-math-my-day",
       "lessons": [
@@ -6417,8 +6417,8 @@
     },
     {
       "id": "u535",
-      "unitNumber": 535,
-      "title": "Unit 535: Practice — Time and Calendars",
+      "unitNumber": 499,
+      "title": "Unit 499: Practice — Time and Calendars",
       "description": "A mix from every lesson in the unit.",
       "icon": "kit-target",
       "lessons": [
@@ -6427,8 +6427,8 @@
     },
     {
       "id": "u536",
-      "unitNumber": 536,
-      "title": "Unit 536: Grade 2 — Shapes and Solids",
+      "unitNumber": 500,
+      "title": "Unit 500: Grade 2 — Shapes and Solids",
       "description": "Count sides, find square corners and fit shapes together.",
       "icon": "prek-math-solid-shapes",
       "lessons": [
@@ -6442,8 +6442,8 @@
     },
     {
       "id": "u537",
-      "unitNumber": 537,
-      "title": "Unit 537: Practice — Shapes and Solids",
+      "unitNumber": 501,
+      "title": "Unit 501: Practice — Shapes and Solids",
       "description": "A mix from every lesson in the unit.",
       "icon": "kit-target",
       "lessons": [
@@ -6452,8 +6452,8 @@
     },
     {
       "id": "u538",
-      "unitNumber": 538,
-      "title": "Unit 538: Grade 2 — Data and Graphs",
+      "unitNumber": 502,
+      "title": "Unit 502: Grade 2 — Data and Graphs",
       "description": "Tally, build graphs, read the key and check a claim.",
       "icon": "counting-count-row",
       "lessons": [
@@ -6467,8 +6467,8 @@
     },
     {
       "id": "u539",
-      "unitNumber": 539,
-      "title": "Unit 539: Practice — Data and Graphs",
+      "unitNumber": 503,
+      "title": "Unit 503: Practice — Data and Graphs",
       "description": "A mix from every lesson in the unit.",
       "icon": "kit-target",
       "lessons": [
@@ -6477,8 +6477,8 @@
     },
     {
       "id": "u540",
-      "unitNumber": 540,
-      "title": "Unit 540: Grade 2 — Area and Edges",
+      "unitNumber": 504,
+      "title": "Unit 504: Grade 2 — Area and Edges",
       "description": "Cover a shape with squares and walk round its edge.",
       "icon": "measurement-ruler",
       "lessons": [
@@ -6492,8 +6492,8 @@
     },
     {
       "id": "u541",
-      "unitNumber": 541,
-      "title": "Unit 541: Practice — Area and Edges",
+      "unitNumber": 505,
+      "title": "Unit 505: Practice — Area and Edges",
       "description": "A mix from every lesson in the unit.",
       "icon": "kit-target",
       "lessons": [
@@ -6502,8 +6502,8 @@
     },
     {
       "id": "u462",
-      "unitNumber": 462,
-      "title": "Unit 462: Grade 2 — Sounds into print",
+      "unitNumber": 506,
+      "title": "Unit 506: Grade 2 — Sounds into print",
       "description": "Blend three sounds.",
       "icon": "kit-letters",
       "lessons": [
@@ -6517,8 +6517,8 @@
     },
     {
       "id": "u463",
-      "unitNumber": 463,
-      "title": "Unit 463: Practice — Sounds into print",
+      "unitNumber": 507,
+      "title": "Unit 507: Practice — Sounds into print",
       "description": "Apply the core skills independently.",
       "icon": "kit-target",
       "lessons": [
@@ -6527,8 +6527,8 @@
     },
     {
       "id": "u464",
-      "unitNumber": 464,
-      "title": "Unit 464: Grade 2 — Long vowels and teams",
+      "unitNumber": 508,
+      "title": "Unit 508: Grade 2 — Long vowels and teams",
       "description": "Read short-vowel words.",
       "icon": "kit-letters",
       "lessons": [
@@ -6542,8 +6542,8 @@
     },
     {
       "id": "u465",
-      "unitNumber": 465,
-      "title": "Unit 465: Practice — Long vowels and teams",
+      "unitNumber": 509,
+      "title": "Unit 509: Practice — Long vowels and teams",
       "description": "Apply the core skills independently.",
       "icon": "kit-target",
       "lessons": [
@@ -6552,8 +6552,8 @@
     },
     {
       "id": "u466",
-      "unitNumber": 466,
-      "title": "Unit 466: Grade 2 — Tricky vowel patterns",
+      "unitNumber": 510,
+      "title": "Unit 510: Grade 2 — Tricky vowel patterns",
       "description": "Read a familiar vowel team.",
       "icon": "kit-letters",
       "lessons": [
@@ -6567,8 +6567,8 @@
     },
     {
       "id": "u467",
-      "unitNumber": 467,
-      "title": "Unit 467: Practice — Tricky vowel patterns",
+      "unitNumber": 511,
+      "title": "Unit 511: Practice — Tricky vowel patterns",
       "description": "Apply the core skills independently.",
       "icon": "kit-target",
       "lessons": [
@@ -6577,8 +6577,8 @@
     },
     {
       "id": "u468",
-      "unitNumber": 468,
-      "title": "Unit 468: Grade 2 — Longer words",
+      "unitNumber": 512,
+      "title": "Unit 512: Grade 2 — Longer words",
       "description": "Blend a one-syllable word.",
       "icon": "kit-letters",
       "lessons": [
@@ -6592,8 +6592,8 @@
     },
     {
       "id": "u469",
-      "unitNumber": 469,
-      "title": "Unit 469: Practice — Longer words",
+      "unitNumber": 513,
+      "title": "Unit 513: Practice — Longer words",
       "description": "Apply the core skills independently.",
       "icon": "kit-target",
       "lessons": [
@@ -6602,8 +6602,8 @@
     },
     {
       "id": "u470",
-      "unitNumber": 470,
-      "title": "Unit 470: Grade 2 — Word parts and spelling",
+      "unitNumber": 514,
+      "title": "Unit 514: Grade 2 — Word parts and spelling",
       "description": "Read two syllables.",
       "icon": "kit-letters",
       "lessons": [
@@ -6617,8 +6617,8 @@
     },
     {
       "id": "u471",
-      "unitNumber": 471,
-      "title": "Unit 471: Practice — Word parts and spelling",
+      "unitNumber": 515,
+      "title": "Unit 515: Practice — Word parts and spelling",
       "description": "Apply the core skills independently.",
       "icon": "kit-target",
       "lessons": [
@@ -6627,8 +6627,8 @@
     },
     {
       "id": "u472",
-      "unitNumber": 472,
-      "title": "Unit 472: Grade 2 — Read connected English",
+      "unitNumber": 516,
+      "title": "Unit 516: Grade 2 — Read connected English",
       "description": "Read a short decodable sentence.",
       "icon": "kit-letters",
       "lessons": [
@@ -6642,8 +6642,8 @@
     },
     {
       "id": "u473",
-      "unitNumber": 473,
-      "title": "Unit 473: Practice — Read connected English",
+      "unitNumber": 517,
+      "title": "Unit 517: Practice — Read connected English",
       "description": "Apply the core skills independently.",
       "icon": "kit-target",
       "lessons": [
@@ -6652,8 +6652,8 @@
     },
     {
       "id": "u474",
-      "unitNumber": 474,
-      "title": "Unit 474: Grade 2 — Characters and setting",
+      "unitNumber": 518,
+      "title": "Unit 518: Grade 2 — Characters and setting",
       "description": "Locate an explicit detail.",
       "icon": "kit-letters",
       "lessons": [
@@ -6667,8 +6667,8 @@
     },
     {
       "id": "u475",
-      "unitNumber": 475,
-      "title": "Unit 475: Practice — Characters and setting",
+      "unitNumber": 519,
+      "title": "Unit 519: Practice — Characters and setting",
       "description": "Apply the core skills independently.",
       "icon": "kit-target",
       "lessons": [
@@ -6677,8 +6677,8 @@
     },
     {
       "id": "u476",
-      "unitNumber": 476,
-      "title": "Unit 476: Grade 2 — Story structure",
+      "unitNumber": 520,
+      "title": "Unit 520: Grade 2 — Story structure",
       "description": "Retell events in order.",
       "icon": "kit-letters",
       "lessons": [
@@ -6692,8 +6692,8 @@
     },
     {
       "id": "u477",
-      "unitNumber": 477,
-      "title": "Unit 477: Practice — Story structure",
+      "unitNumber": 521,
+      "title": "Unit 521: Practice — Story structure",
       "description": "Apply the core skills independently.",
       "icon": "kit-target",
       "lessons": [
@@ -6702,8 +6702,8 @@
     },
     {
       "id": "u478",
-      "unitNumber": 478,
-      "title": "Unit 478: Grade 2 — Find the main idea",
+      "unitNumber": 522,
+      "title": "Unit 522: Grade 2 — Find the main idea",
       "description": "Read two related facts.",
       "icon": "kit-letters",
       "lessons": [
@@ -6717,8 +6717,8 @@
     },
     {
       "id": "u479",
-      "unitNumber": 479,
-      "title": "Unit 479: Practice — Find the main idea",
+      "unitNumber": 523,
+      "title": "Unit 523: Practice — Find the main idea",
       "description": "Apply the core skills independently.",
       "icon": "kit-target",
       "lessons": [
@@ -6727,8 +6727,8 @@
     },
     {
       "id": "u480",
-      "unitNumber": 480,
-      "title": "Unit 480: Grade 2 — Read for information",
+      "unitNumber": 524,
+      "title": "Unit 524: Grade 2 — Read for information",
       "description": "Use headings.",
       "icon": "kit-letters",
       "lessons": [
@@ -6742,8 +6742,8 @@
     },
     {
       "id": "u481",
-      "unitNumber": 481,
-      "title": "Unit 481: Practice — Read for information",
+      "unitNumber": 525,
+      "title": "Unit 525: Practice — Read for information",
       "description": "Apply the core skills independently.",
       "icon": "kit-target",
       "lessons": [
@@ -6752,8 +6752,8 @@
     },
     {
       "id": "u482",
-      "unitNumber": 482,
-      "title": "Unit 482: Grade 2 — Vocabulary in context",
+      "unitNumber": 526,
+      "title": "Unit 526: Grade 2 — Vocabulary in context",
       "description": "Understand a short sentence.",
       "icon": "kit-letters",
       "lessons": [
@@ -6767,8 +6767,8 @@
     },
     {
       "id": "u483",
-      "unitNumber": 483,
-      "title": "Unit 483: Practice — Vocabulary in context",
+      "unitNumber": 527,
+      "title": "Unit 527: Practice — Vocabulary in context",
       "description": "Apply the core skills independently.",
       "icon": "kit-target",
       "lessons": [
@@ -6777,8 +6777,8 @@
     },
     {
       "id": "u484",
-      "unitNumber": 484,
-      "title": "Unit 484: Grade 2 — Build a complete sentence",
+      "unitNumber": 528,
+      "title": "Unit 528: Grade 2 — Build a complete sentence",
       "description": "Know a noun and action.",
       "icon": "kit-letters",
       "lessons": [
@@ -6792,8 +6792,8 @@
     },
     {
       "id": "u485",
-      "unitNumber": 485,
-      "title": "Unit 485: Practice — Build a complete sentence",
+      "unitNumber": 529,
+      "title": "Unit 529: Practice — Build a complete sentence",
       "description": "Apply the core skills independently.",
       "icon": "kit-target",
       "lessons": [
@@ -6802,8 +6802,8 @@
     },
     {
       "id": "u486",
-      "unitNumber": 486,
-      "title": "Unit 486: Grade 2 — Verbs and time",
+      "unitNumber": 530,
+      "title": "Unit 530: Grade 2 — Verbs and time",
       "description": "Identify a subject.",
       "icon": "kit-letters",
       "lessons": [
@@ -6817,8 +6817,8 @@
     },
     {
       "id": "u487",
-      "unitNumber": 487,
-      "title": "Unit 487: Practice — Verbs and time",
+      "unitNumber": 531,
+      "title": "Unit 531: Practice — Verbs and time",
       "description": "Apply the core skills independently.",
       "icon": "kit-target",
       "lessons": [
@@ -6827,8 +6827,8 @@
     },
     {
       "id": "u488",
-      "unitNumber": 488,
-      "title": "Unit 488: Grade 2 — Precise sentences",
+      "unitNumber": 532,
+      "title": "Unit 532: Grade 2 — Precise sentences",
       "description": "Build a complete sentence.",
       "icon": "kit-letters",
       "lessons": [
@@ -6842,8 +6842,8 @@
     },
     {
       "id": "u489",
-      "unitNumber": 489,
-      "title": "Unit 489: Practice — Precise sentences",
+      "unitNumber": 533,
+      "title": "Unit 533: Practice — Precise sentences",
       "description": "Apply the core skills independently.",
       "icon": "kit-target",
       "lessons": [
@@ -6852,8 +6852,8 @@
     },
     {
       "id": "u490",
-      "unitNumber": 490,
-      "title": "Unit 490: Grade 2 — Editing and reference",
+      "unitNumber": 534,
+      "title": "Unit 534: Grade 2 — Editing and reference",
       "description": "Read a short paragraph.",
       "icon": "kit-letters",
       "lessons": [
@@ -6867,8 +6867,8 @@
     },
     {
       "id": "u491",
-      "unitNumber": 491,
-      "title": "Unit 491: Practice — Editing and reference",
+      "unitNumber": 535,
+      "title": "Unit 535: Practice — Editing and reference",
       "description": "Apply the core skills independently.",
       "icon": "kit-target",
       "lessons": [
@@ -6877,8 +6877,8 @@
     },
     {
       "id": "u492",
-      "unitNumber": 492,
-      "title": "Unit 492: Grade 2 — Write a small story",
+      "unitNumber": 536,
+      "title": "Unit 536: Grade 2 — Write a small story",
       "description": "Sequence three events.",
       "icon": "kit-letters",
       "lessons": [
@@ -6892,8 +6892,8 @@
     },
     {
       "id": "u493",
-      "unitNumber": 493,
-      "title": "Unit 493: Practice — Write a small story",
+      "unitNumber": 537,
+      "title": "Unit 537: Practice — Write a small story",
       "description": "Apply the core skills independently.",
       "icon": "kit-target",
       "lessons": [
@@ -6902,8 +6902,8 @@
     },
     {
       "id": "u494",
-      "unitNumber": 494,
-      "title": "Unit 494: Grade 2 — Explain a topic",
+      "unitNumber": 538,
+      "title": "Unit 538: Grade 2 — Explain a topic",
       "description": "Find a main idea.",
       "icon": "kit-letters",
       "lessons": [
@@ -6917,8 +6917,8 @@
     },
     {
       "id": "u495",
-      "unitNumber": 495,
-      "title": "Unit 495: Practice — Explain a topic",
+      "unitNumber": 539,
+      "title": "Unit 539: Practice — Explain a topic",
       "description": "Apply the core skills independently.",
       "icon": "kit-target",
       "lessons": [
@@ -6927,8 +6927,8 @@
     },
     {
       "id": "u496",
-      "unitNumber": 496,
-      "title": "Unit 496: Grade 2 — Opinion with reasons",
+      "unitNumber": 540,
+      "title": "Unit 540: Grade 2 — Opinion with reasons",
       "description": "Give a relevant reason.",
       "icon": "kit-letters",
       "lessons": [
@@ -6942,8 +6942,8 @@
     },
     {
       "id": "u497",
-      "unitNumber": 497,
-      "title": "Unit 497: Practice — Opinion with reasons",
+      "unitNumber": 541,
+      "title": "Unit 541: Practice — Opinion with reasons",
       "description": "Apply the core skills independently.",
       "icon": "kit-target",
       "lessons": [
