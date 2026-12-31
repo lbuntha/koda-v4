@@ -1,6 +1,7 @@
 """What goes out to families, as its owner runs it: four messages on a schedule,
 the news they write, and what was sent lately."""
 
+from collections.abc import Sequence
 from datetime import datetime, timedelta
 from typing import Annotated, Any, Literal
 
@@ -11,7 +12,7 @@ from app.deps import AUTHENTICATED, Db, require
 from app.errors import AppError, NotFound
 from app.models.auth import Principal
 from app.models.common import Model, now
-from app.notify_groups import GROUP_OF, GROUPS, JOBS
+from app.notify_groups import GROUP_OF, GROUPS, JOBS, WEEKLY
 from app.push_defaults import BODY_MAX, BY_KIND, TITLE_MAX
 from app.repos import notify_jobs
 from app.repos import system as system_repo
@@ -26,6 +27,9 @@ CanOperate = Annotated[Principal, Depends(require("system:write"))]
 class GroupOut(Model):
     id: str
     on: bool
+    #: Which ways it goes out, by the switches under Advanced.
+    phone: bool
+    email: bool
     #: Monday is 0. Only the weekly report and the news have a day.
     weekday: int | None = None
     #: The report's or the news' hour; for the reminder, the hour of a family that chose none.
@@ -44,27 +48,40 @@ class GroupIn(Model):
     days: int | None = Field(default=None, ge=1, le=60)
 
 
-def _needs_switches() -> list[str]:
-    found = []
-    for kind in GROUPS["needs"]:
-        definition = BY_KIND[kind]
-        found += [definition.get("settingId"), (definition.get("email") or {}).get("settingId")]
-    return [setting for setting in found if setting]
+#: The kind a row speaks for: the report's weekly one, the news' new skills.
+MAIN = {"reminder": "learn.practice_reminder", "report": WEEKLY, "news": "learn.skill_published"}
+#: Behind a row, but no longer on any screen: a row never switches it on.
+RETIRED = "learn.streak_ending"
+
+
+def _switches(kinds: Sequence[str]) -> tuple[list[str], list[str]]:
+    """The settings that let these kinds out, by phone and by email."""
+    phone = [BY_KIND[kind].get("settingId") for kind in kinds]
+    email = [(BY_KIND[kind].get("email") or {}).get("settingId") for kind in kinds]
+    return [s for s in phone if s], [s for s in email if s]
+
+
+async def _any_on(db, settings: list[str]) -> bool:
+    return any([await system_repo.value_of(db, setting, True) for setting in settings])
 
 
 async def _groups(db) -> list[GroupOut]:
     jobs = {row["id"]: row for row in await notify_jobs.all_jobs(db)}
     rows = []
     for name in GROUPS:
+        by_phone, by_email = _switches([MAIN[name]] if name in MAIN else GROUPS[name])
+        phone, email = await _any_on(db, by_phone), await _any_on(db, by_email)
         if name == "needs":
-            switches = [await system_repo.value_of(db, setting, True) for setting in _needs_switches()]
-            rows.append(GroupOut(id=name, on=any(switches), days=jobs["absence-check"]["days"]))
+            rows.append(GroupOut(id=name, on=phone or email, phone=phone, email=email, days=jobs["absence-check"]["days"]))
             continue
         main = jobs[JOBS[name][0]]
         rows.append(
             GroupOut(
                 id=name,
-                on=any(jobs[job]["enabled"] for job in JOBS[name]),
+                # The clock and the switch: with either one off, nothing goes.
+                on=any(jobs[job]["enabled"] for job in JOBS[name]) and (phone or email),
+                phone=phone,
+                email=email,
                 weekday=main["weekday"],
                 hour=main["hour"],
                 dailyHour=jobs["daily-digest"]["hour"] if name == "report" else None,
@@ -82,10 +99,13 @@ async def groups(db: Db, p: CanOperate) -> list[GroupOut]:
 async def change_group(name: str, body: GroupIn, db: Db, p: CanOperate) -> list[GroupOut]:
     if name not in GROUPS:
         raise NotFound(f"There is no message called '{name}'.")
-    if name == "needs":
-        if body.on is not None:
-            for setting in _needs_switches():
+    # On opens every way out. Off stops the clock, and only "needs you" has none.
+    if body.on or (name == "needs" and body.on is False):
+        by_phone, by_email = _switches([kind for kind in GROUPS[name] if kind != RETIRED])
+        for setting in by_phone + by_email:
+            if await system_repo.value_of(db, setting, True) != body.on:
                 await system_repo.set_value(db, setting, body.on, p.subject_id)
+    if name == "needs":
         if body.days is not None:
             await notify_jobs.save(db, "absence-check", days=body.days, updated_by=p.subject_id)
         return await _groups(db)

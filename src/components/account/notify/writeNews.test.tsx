@@ -6,7 +6,7 @@ vi.mock("../../../lib/push", async (original) => ({ ...(await original<object>()
 
 import { WriteNews, nextNews } from "./WriteNews";
 
-const group = { id: "news" as const, on: true, weekday: 2, hour: 18, dailyHour: null, days: null };
+const group = { id: "news" as const, on: true, phone: true, email: true, weekday: 2, hour: 18, dailyHour: null, days: null };
 
 beforeEach(() => {
   api.newsReach.mockReset().mockResolvedValue({ families: 3, people: 4 });

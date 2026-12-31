@@ -88,7 +88,7 @@ export function NotifySchedule({ onWrite }: { onWrite(group: NotifyGroup | undef
                 </div>
                 <p className="mt-1 text-sm text-ink sm:mt-0">
                   {row.on ? when(row) : t("notify.off")}
-                  <span className="block text-body">{t(row.id === "reminder" ? "notify.phone" : "notifyAdmin.both")}</span>
+                  {row.on && <span className="block text-body">{t(row.phone && row.email ? "notifyAdmin.both" : row.phone ? "notify.phone" : "notify.email")}</span>}
                 </p>
               </div>
               <UIToggle checked={row.on} onChange={() => void change(row, { on: !row.on })} label={t(`notifyAdmin.group.${row.id}`)} />

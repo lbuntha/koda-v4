@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from app.models.common import now
-from app.repos import notify_prefs, push_runs
+from app.repos import notify_prefs, push_runs, system
 from app.services import email_notify, news, push, remind_later
 from app.services import tasks as task_service
 from tests.test_reminders import family, parent, seeded  # noqa: F401 — pytest fixtures
@@ -136,6 +136,31 @@ async def test_the_owner_moves_a_schedule(client, admin, seeded):  # noqa: F811
 
     report = next(row for row in rows if row["id"] == "report")
     assert (report["weekday"], report["hour"], report["dailyHour"], report["on"]) == (5, 9, 20, True)
+
+
+async def test_the_schedule_tells_the_truth_about_an_old_switch_and_opens_it(client, admin, parent, db, seeded):  # noqa: F811
+    for setting in ("push.practiceReminder", "push.weeklySummary", "push.streakEnding"):
+        await system.set_value(db, setting, False, None)
+
+    async def rows(**change):
+        if change:
+            for name in ("reminder", "report"):
+                await client.patch(f"/system/notify/groups/{name}", headers=admin, json=change)
+        return {row["id"]: row for row in (await client.get("/system/notify/groups", headers=admin)).json()}
+
+    before = await rows()
+    assert before["reminder"]["on"] is False
+    assert (before["report"]["on"], before["report"]["phone"], before["report"]["email"]) == (True, False, True)
+    assert (await choices(client, parent))["reminder"] is None
+
+    after = await rows(on=True)
+    assert after["reminder"]["on"] is True
+    assert (after["report"]["phone"], after["report"]["email"]) == (True, True)
+    assert (await choices(client, parent))["reminder"] is False, "offered, and still the parent's to choose"
+    assert await system.value_of(db, "push.streakEnding", True) is False
+
+    assert (await rows(on=False))["reminder"]["on"] is False
+    assert (await choices(client, parent))["reminder"] is None
 
 
 async def test_only_the_owner_sees_or_sends(client, parent, seeded):  # noqa: F811

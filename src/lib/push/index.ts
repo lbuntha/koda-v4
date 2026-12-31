@@ -1029,6 +1029,9 @@ export interface NotifyGroup {
   on: boolean;
   weekday: number | null;
   hour: number | null;
+  /** Which ways it goes out. */
+  phone: boolean;
+  email: boolean;
   dailyHour: number | null;
   days: number | null;
 }
