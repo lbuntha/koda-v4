@@ -236,7 +236,8 @@ async def test_a_new_skill_can_be_emailed_to_a_family_without_a_browser(db, fami
         }
     )
 
-    await task_service.skill_announcements(db, at=datetime(2026, 8, 16, 8, 0, tzinfo=UTC))
+    # News goes once a week: Wednesday 18:00 on the family's own clock.
+    await task_service.skill_announcements(db, at=datetime(2026, 8, 19, 16, 0, tzinfo=UTC))
 
     [letter] = outbox
     assert letter["subject"] == "New on Koda: Colour Sweeper"
@@ -280,7 +281,7 @@ async def test_the_events_screen_shows_the_new_kinds_and_jobs(client, db, seeded
     body = (await client.get("/system/notify/events", headers=admin)).json()
 
     events = {row["id"]: row for row in body["events"]}
-    assert events["learn.daily_digest"]["push"]["available"] is False
+    assert events["learn.daily_digest"]["push"]["available"] is True
     assert events["learn.daily_digest"]["email"]["settingId"] == "email.dailyDigest"
     assert events["learn.absence"]["job"] == "absence-check"
     absence = next(job for job in body["jobs"] if job["id"] == "absence-check")

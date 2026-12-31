@@ -6615,10 +6615,10 @@
           "targetObjective": "How many sides? Put each shape in its box.",
           "stepByStep": [
             "Watch and listen.",
-            "Touch each side once as you count.",
+            "Count each side only once.",
             "Tap Check when you are ready."
           ],
-          "kidTip": "Touch each side once as you count.",
+          "kidTip": "Count each side only once.",
           "audioPrompt": "How many sides? Put each shape in its box."
         }
       },

@@ -39,10 +39,11 @@ export function questionFor(params: Params, index: number, pace: Pace = 0, paper
   const mix = seed ? createMixer(seededRandom(`${seed}-${mode}-${index}`)) : mixer, from = seed ? new Map<string, string[]>() : seen;
   if (practice && modes.length) {
     if (challenge && index === questionsPerRound) return finish(challenge, fresh(challenge, 2, 1, mix, from), mix);
-    const kind = modes[(index - 1) % modes.length];
+    const kind = modes[(index + modes.length - 1) % modes.length];
     return finish(kind, fresh(kind, index % 2 ? 4 : 2, index > modes.length ? 2 : 1, mix, from), mix);
   }
-  const step = ((index - 1) % 5) + 1, eased = seed ? 0 : pace, size = Math.min(2, Math.max(0, SIZES[step - 1] + eased)) as 0 | 1 | 2;
+  // A worksheet counts from 0.
+  const step = ((index + 4) % 5) + 1, eased = seed ? 0 : pace, size = Math.min(2, Math.max(0, SIZES[step - 1] + eased)) as 0 | 1 | 2;
   const draft = fresh(mode, step, size, mix, from), slip = !paper && step === SLIP && eased >= 0 && Boolean(slipOf(draft));
   return finish(mode, slip ? { ...draft, ask: { key: "ask.slip" } } : draft, mix, slip ? { slip } : {});
 }

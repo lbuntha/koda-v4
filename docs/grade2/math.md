@@ -370,7 +370,7 @@ Five-minute times (1–3) are Grade 3 in Cambodia, so they are extra.
 
 | # | Lesson | Answer | Path | Hint |
 |---:|---|---|---|---|
-| 1 | Classify polygons by sides | `sort` | core | Touch each side once as you count. |
+| 1 | Classify polygons by sides | `sort` | core | Count each side only once. |
 | 2 | Join line segments to draw a quadrilateral | `model` | core | A line segment stops at two points. Join the points. |
 | 3 | Sort by right angles | `sort` | extra | Try the square corner in each corner. |
 | 4 | Compose a shape by rotation | `model` | core | Turn the piece. Look for sides of the same length. |

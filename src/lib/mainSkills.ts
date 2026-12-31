@@ -1,4 +1,4 @@
-import { browsingLessonGrade, getCourseLessons, isPracticeLesson, type ResolvedLesson } from "../curriculum";
+import { browsingLessonGrade, getCourseLessons, isExtraLesson, isPracticeLesson, type ResolvedLesson } from "../curriculum";
 import type { Viewer } from "../skills/viewer";
 import { subjectOf } from "./gradeCourse";
 import { leadMath } from "./learning/levelCheck";
@@ -21,9 +21,9 @@ type Grade = number | null | undefined;
 export const lessonsFor = (skill: SkillCatalogEntry, grade: number): ResolvedLesson[] =>
   skill.grade === grade ? skill.lessons : skill.lessons.filter((lesson) => browsingLessonGrade(lesson) === grade);
 
-/** Where a child of this grade begins in a skill. */
+/** Where a child of this grade begins in a skill. An extra lesson is a choice, never the start. */
 export const firstLesson = (skill: SkillCatalogEntry, grade: number): ResolvedLesson =>
-  lessonsFor(skill, grade).find((lesson) => !isPracticeLesson(lesson)) ?? skill.nextLesson;
+  lessonsFor(skill, grade).find((lesson) => !isPracticeLesson(lesson) && !isExtraLesson(lesson)) ?? skill.nextLesson;
 
 /** A grade's main subjects, best first: the math it leads with, then the owner's order of subjects, then the longest. */
 export function mainSkills(skills: readonly SkillCatalogEntry[], grade: Grade, catalog: SubjectCatalog): SkillCatalogEntry[] {

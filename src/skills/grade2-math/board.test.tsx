@@ -130,6 +130,12 @@ describe("Grade 2 board: the questions", () => {
     }
   });
 
+  it("asks a whole question from any place in a worksheet, which counts from 0", () => {
+    for (const l of skill.lessons.filter((x) => x.activity === "grade2-math/board")) for (const i of [0, 5, 9]) {
+      expect(JSON.stringify(questionFor(l.params as Params, i, 0, true)), `${l.id} ${i}`).not.toMatch(/NaN|undefined|null/);
+    }
+  });
+
   it("says numbers in words", () => {
     expect(inWords(305)).toMatch(/three hundred/i);
     expect(inWords(1000)).toMatch(/thousand/i);
