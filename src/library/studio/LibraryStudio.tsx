@@ -24,7 +24,8 @@ import { WordNotesFields } from "./questions/WordNotesFields";
 import { SectionEmpty, SectionHeader } from "./questions/SectionHeader";
 import { OPENAI_VOICES, openaiVoice } from "../openaiVoice";
 import { VOXCPM_URL } from "../voxProvider";
-import { fetchVoxVoices, orderedFor, voxVoice, type VoxVoice } from "../voxApi";
+import { MyAiKeysCard } from "../../components/account/MyAiKeysCard";
+import { VoxKeyRequired, fetchVoxVoices, orderedFor, voxVoice, type VoxVoice } from "../voxApi";
 import { PICTURE_KEYS } from "../Picture";
 import { BookStore } from "../bookStore";
 import { asStandardAudio, clipsOf, clipSizes, clipUrl, pcmToWav, uploadClip } from "../clips";
@@ -1265,7 +1266,7 @@ const VOICE_CHARACTERS: ReadonlyArray<{ id: VoiceCharacterId; name: string; tone
 /* Names are names; the tone is a label, worded under `studio.voice.tone.<id>`. */
 
 type VoiceSource = "gemini" | "vox" | "openai";
-const SOURCE_NAME: Record<VoiceSource, string> = { gemini: "Gemini", vox: "Koda Voice", openai: "ChatGPT" };
+const SOURCE_NAME: Record<VoiceSource, string> = { gemini: "Gemini", vox: "VoxCPM", openai: "ChatGPT" };
 const OPENAI_VOICE_KEY = "koda_library_openai_voice_v1";
 const VOICE_SOURCE_KEY = "koda_library_voice_source_v1";
 const VOX_VOICE_KEY = "koda_library_voxcpm_hosted_voice_v1";
@@ -1349,7 +1350,7 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
     if (focusQuestion) document.getElementById(`studio-voice-${focusQuestion}`)?.focus();
   }, [focusQuestion]);
   const recorder = useRecorder();
-  const [take, setTake] = useState<{ id: string; blob: Blob } | null>(null);
+  const [take, setTake] = useState<{ id: string; blob: Blob; vox?: boolean } | null>(null);
   const [wordBusy, setWordBusy] = useState(false);
   const locked = busy !== null || recorder.recording !== null || !!take || wordBusy;
   const pages = paginate(draft);
@@ -1373,7 +1374,7 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
   });
   const [voxVoices, setVoxVoices] = useState<VoxVoice[] | null>(null);
   const [voxRefresh, setVoxRefresh] = useState(0);
-  const [voxProblem, setVoxProblem] = useState("");
+  const [voxProblem, setVoxProblem] = useState<Error | null>(null);
   const [voxVoiceId, setVoxVoiceIdState] = useState(() => remembered(VOX_VOICE_KEY) ?? "");
   const canRecord = typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined";
   const recorded = draft.sentences.filter((s) => s.audio).length;
@@ -1407,14 +1408,14 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
   useEffect(() => {
     if (source !== "vox") return;
     setVoxVoices(null);
-    setVoxProblem("");
+    setVoxProblem(null);
     let live = true;
     fetchVoxVoices()
       .then((voices) => { if (live) setVoxVoices(voices); })
       .catch((e: unknown) => {
         if (!live) return;
         setVoxVoices([]);
-        setVoxProblem(e instanceof Error ? e.message : t("studio.voice.voxLoadFailed"));
+        setVoxProblem(e instanceof Error ? e : new Error(t("studio.voice.voxLoadFailed")));
       });
     return () => { live = false; };
   }, [source, voxRefresh]);
@@ -1422,12 +1423,13 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
   const savedVoices = orderedVox.filter((v) => v.group === "saved");
   const readyVoices = orderedVox.filter((v) => !v.group || v.group === "ready");
   const chosenVox = voxVoiceId ? orderedVox.find((v) => v.id === voxVoiceId) : readyVoices[0] ?? savedVoices[0];
-  const showSaved = !!chosenVox && savedVoices.includes(chosenVox);
+  const showSaved = chosenVox ? savedVoices.includes(chosenVox) : readyVoices.length === 0;
   const visibleVoices = showSaved ? savedVoices : readyVoices;
   const usingVox = source === "vox";
   const usingOpenai = source === "openai";
   /** The name on the buttons: whoever is going to read. */
-  const readerName = usingVox ? (chosenVox?.name ?? "Koda Voice") : usingOpenai ? openaiVoiceId : selectedVoiceCharacter.name;
+  const needsVoice = usingVox && !chosenVox;
+  const readerName = usingVox ? (chosenVox?.name ?? SOURCE_NAME.vox) : usingOpenai ? openaiVoiceId : selectedVoiceCharacter.name;
   /**
    * One line read aloud, by whichever source is chosen. The rest of the step asks
    * this and does not care who answers. Koda Voice and ChatGPT give no word cues, so a line they read
@@ -1436,7 +1438,7 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
   const generateLine = async (text: string, words: string[]): Promise<{ blob: Blob; cues: WordCue[] }> => {
     if (usingOpenai) return { blob: await openaiVoice(text, openaiVoiceId, draft.language), cues: [] };
     if (!usingVox) return geminiVoice(text, words, draft.language, voiceCharacter);
-    if (!chosenVox) throw new Error(voxProblem || t("studio.voice.chooseVoxFirst"));
+    if (!chosenVox) throw voxProblem ?? new Error(t("studio.voice.chooseVoxFirst"));
     return { blob: await voxVoice(text, chosenVox.id), cues: [] };
   };
 
@@ -1587,18 +1589,21 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
       )}
       {usingVox && (
         <fieldset className="rounded-2xl border border-line bg-surface p-3">
-          <legend className="koda-admin-card-title px-1">{t("studio.voice.chooseNamed", { name: "Koda Voice" })}</legend>
+          <legend className="koda-admin-card-title px-1">{t("studio.voice.chooseNamed", { name: SOURCE_NAME.vox })}</legend>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs text-muted">Koda Voice · {new URL(VOXCPM_URL).host}</span>
+            <a className="text-xs text-muted underline" href={VOXCPM_URL} target="_blank" rel="noopener noreferrer">
+              Koda Voice · {new URL(VOXCPM_URL).host}
+            </a>
             <UIButton type="button" variant="ghost" size="sm" icon={<RefreshCw className="h-4 w-4" />}
               disabled={busy !== null || (!voxProblem && voxVoices === null)} onClick={() => setVoxRefresh((n) => n + 1)}>
               {t("studio.voice.refreshVox")}
             </UIButton>
           </div>
-          {voxProblem ? (
-            <p role="alert" className="rounded-2xl bg-rose-50 px-3 py-2 text-sm font-bold text-rose-800 dark:bg-rose-950 dark:text-rose-200">{voxProblem}</p>
-          ) : null}
-          {voxVoices === null ? (
+          {voxProblem instanceof VoxKeyRequired ? (
+            <MyAiKeysCard onVoxConnected={() => setVoxRefresh((n) => n + 1)} />
+          ) : voxProblem ? (
+            <p role="alert" className="rounded-2xl bg-rose-50 px-3 py-2 text-sm font-bold text-rose-800 dark:bg-rose-950 dark:text-rose-200">{voxProblem.message}</p>
+          ) : voxVoices === null ? (
             <p className="text-sm text-muted">{t("studio.voice.loading")}</p>
           ) : orderedVox.length === 0 ? (
             <p className="text-sm text-muted">{t("studio.voice.voxEmpty")}</p>
@@ -1627,8 +1632,8 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
                   ))}
                 </select>
               </label>
+              {chosenVox && <p className="mt-2 px-1 text-sm text-muted">{t("studio.voice.listenFirst")}</p>}
               {chosenVox?.description && <p className="mt-2 px-1 text-xs text-muted">{chosenVox.description}</p>}
-              <p className="mt-2 px-1 text-xs text-muted">{t("studio.voice.listenFirst")}</p>
             </>
           )}
         </fieldset>
@@ -1672,7 +1677,7 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
         {missingLine && <UIButton type="button" size="sm" variant="outline" disabled={locked} onClick={() => focusLine(missingLine.id)}>
           {t("studio.voice.nextMissing")}
         </UIButton>}
-        <button type="button" className={quiet} disabled={locked || recorded === draft.sentences.length} onClick={() => void allByAi()}>
+        <button type="button" className={quiet} disabled={locked || needsVoice || recorded === draft.sentences.length} onClick={() => void allByAi()}>
           <Sparkles className="h-4 w-4" aria-hidden="true" />
           {busy === "all" ? t("studio.voice.generating") : t("studio.voice.forTheRest", { name: readerName })}
         </button>
@@ -1709,9 +1714,10 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
                 <Mic className="h-4 w-4" aria-hidden="true" />{s.audio ? t("studio.voice.reRecord") : t("studio.voice.record")}
               </button>
             ))}
-            <button type="button" className={quiet} disabled={locked} aria-label={t("studio.voice.generateLine", { name: SOURCE_NAME[source], line: s.id })} onClick={() => void run(s.id, async () => {
+            <button type="button" className={quiet} disabled={locked || needsVoice} aria-label={t("studio.voice.generateLine", { name: SOURCE_NAME[source], line: s.id })} onClick={() => void run(s.id, async () => {
               const generated = await generateLine(s.text, s.words);
-              await attach(s.id, generated.blob, generated.cues);
+              if (usingVox) setTake({ id: s.id, blob: generated.blob, vox: true });
+              else await attach(s.id, generated.blob, generated.cues);
             })}>
               <Sparkles className="h-4 w-4" aria-hidden="true" />{busy === s.id ? "…" : readerName}
             </button>
@@ -1726,7 +1732,7 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
                 <TakePreview blob={take.blob} label={s.text} />
                 <div className="flex flex-wrap gap-2">
                   <UIButton type="button" size="sm" isLoading={busy === `save:${s.id}`} disabled={busy !== null} onClick={() => void acceptTake(s.id, take.blob)}>{t("studio.voice.useTake")}</UIButton>
-                  <UIButton type="button" size="sm" variant="outline" disabled={busy !== null} onClick={() => void recordSentence(s.id)}>{t("studio.voice.retryTake")}</UIButton>
+                  {!take.vox && <UIButton type="button" size="sm" variant="outline" disabled={busy !== null} onClick={() => void recordSentence(s.id)}>{t("studio.voice.retryTake")}</UIButton>}
                   <UIButton type="button" size="sm" variant="ghost" disabled={busy !== null} onClick={() => { setTake(null); setErr(""); }}>{t("studio.voice.discardTake")}</UIButton>
                 </div>
               </div>
@@ -1747,7 +1753,7 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
             <p className="text-sm text-muted">{t(`studio.voice.${section}Intro`)}</p>
             <div className="flex flex-wrap items-center gap-2">
               <UIButton type="button" size="sm" variant="secondary" icon={<Sparkles aria-hidden="true" />} isLoading={sectionBusy}
-                disabled={blocked || !ready} onClick={() => generateQuestionBatch(section, queued)}>
+                disabled={blocked || needsVoice || !ready} onClick={() => generateQuestionBatch(section, queued)}>
                 {sectionBusy && aiBatch?.section === section
                   ? t("studio.voice.aiQuestionProgress", { done: aiBatch.done, total: aiBatch.total })
                   : t(missing.length ? "studio.voice.generateMissingQuestions" : "studio.voice.regenerateQuestions", { name: readerName })}
@@ -1819,7 +1825,7 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
                           {t(q.audio ? "studio.voice.reRecord" : "studio.voice.record")}
                         </UIButton>
                       ))}
-                      <UIButton type="button" size="sm" variant="outline" icon={<Sparkles aria-hidden="true" />} aria-label={t("studio.voice.generateQuestion", { name: SOURCE_NAME[source], line })} disabled={unavailable || !!batchQuestion}
+                      <UIButton type="button" size="sm" variant="outline" icon={<Sparkles aria-hidden="true" />} aria-label={t("studio.voice.generateQuestion", { name: SOURCE_NAME[source], line })} disabled={unavailable || needsVoice || !!batchQuestion}
                         onClick={() => void run(key, () => generateQuestion(q, section))}>
                         {readerName}
                       </UIButton>
@@ -1843,7 +1849,7 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
         draft={draft}
         onEdit={onEdit}
         generatorName={readerName}
-        generate={async (word) => (await generateLine(word, [word])).blob}
+        generate={needsVoice ? undefined : async (word) => (await generateLine(word, [word])).blob}
       />
     </div>
   );

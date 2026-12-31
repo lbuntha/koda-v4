@@ -714,6 +714,44 @@ describe("Book Studio", () => {
     }
   });
 
+  it("previews a VoxCPM sentence and uploads only an accepted take", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
+      if (url === "/api/library/voices") return Response.json({ voices: [
+        { id: "story", name: "Storyteller", group: "ready", category: "Reader" },
+      ] });
+      if (url === "/api/library/voice/vox") return new Response("sample", { headers: { "Content-Type": "audio/wav" } });
+      throw new Error(String(url));
+    });
+    vi.stubGlobal("URL", class extends URL {
+      static createObjectURL = () => "blob:review";
+      static revokeObjectURL = vi.fn();
+    });
+    try {
+      await startBook();
+      fireEvent.click(screen.getByRole("radio", { name: /Offline drafter/ }));
+      fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+      await fillSections();
+      const click = async (name: string | RegExp) => act(async () => {
+        fireEvent.click(screen.getByRole("button", { name }));
+      });
+      await click(/Voice \(optional\)/);
+      await click("VoxCPM voices");
+      await click("VoxCPM voice for s1");
+      expect(document.querySelector("audio[controls]")?.getAttribute("src")).toBe("blob:review");
+      const request = fetchMock.mock.calls.find(([url]) => url === "/api/library/voice/vox");
+      expect(JSON.parse(String(request?.[1]?.body))).toMatchObject({ voiceId: "story" });
+      await click("Discard");
+      expect(uploadClip).not.toHaveBeenCalled();
+      await click("VoxCPM voice for s1");
+      await click("Use recording");
+      expect(uploadClip).toHaveBeenCalledTimes(1);
+      expect(screen.getByText("1 of 4 recorded")).toBeTruthy();
+    } finally {
+      fetchMock.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("saves story and Understand recordings and clears stale question audio", async () => {
     const cues = Array.from({ length: 8 }, (_, i) => ({ startMs: i * 100, endMs: (i + 1) * 100 }));
     const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async () => Response.json({ audio: btoa("\u0000\u0000"), cues }));

@@ -29,7 +29,7 @@ const PROVIDERS: { id: Provider; name: string; where: string }[] = [
  * The key goes to the server once and never comes back — this card only ever
  * holds its last four characters. The input is cleared the moment it is saved.
  */
-export const MyAiKeysCard: React.FC = () => {
+export const MyAiKeysCard: React.FC<{ onVoxConnected?: () => void }> = ({ onVoxConnected }) => {
   const [keys, setKeys] = useState<SavedKey[] | null>(null);
   const [available, setAvailable] = useState(true);
   // Only the Koda owner falls back to Koda's keys; everyone else needs their own.
@@ -66,7 +66,8 @@ export const MyAiKeysCard: React.FC = () => {
       await request(`/me/ai-keys/${provider}`, { method: "PUT", token: await accessToken(), body: { key } });
       setDrafts((d) => ({ ...d, [provider]: "" }));
       setNotice(translate("settings.aiKeys.saved"));
-      await load();
+      if (provider === "vox" && onVoxConnected) onVoxConnected();
+      else await load();
     } catch (e) {
       setError((e as ApiError).message);
     } finally {
@@ -93,19 +94,19 @@ export const MyAiKeysCard: React.FC = () => {
     <section className={themeSystem.card("default", `${themeSystem.spacing.card} space-y-4`)}>
       <UISectionHeader
         title={translate("settings.aiKeys.title")}
-        subtitle={translate("settings.aiKeys.subtitle")}
+        subtitle={translate(onVoxConnected ? "studio.voice.voxSetup" : "settings.aiKeys.subtitle")}
         icon={<KeyRound className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />}
       />
       <p className="flex items-start gap-2 text-xs text-muted">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
         {translate("settings.aiKeys.privacy")}
       </p>
-      {keys && studioAi && !shared && keys.length === 0 && <p className={themeSystem.flash("info")}>{translate("settings.aiKeys.required")}</p>}
+      {!onVoxConnected && keys && studioAi && !shared && keys.length === 0 && <p className={themeSystem.flash("info")}>{translate("settings.aiKeys.required")}</p>}
       {!available && <p className={themeSystem.flash("warning")}>{translate("settings.aiKeys.unavailable")}</p>}
       {error && <p className={themeSystem.flash("error")}>{error}</p>}
       {notice && <p className={themeSystem.flash("success")}>{notice}</p>}
       <ul className="space-y-3">
-        {(keys ? PROVIDERS.filter((p) => studioAi || p.id === "vox") : []).map(({ id, name, where }) => {
+        {(keys ? PROVIDERS.filter((p) => (studioAi && !onVoxConnected) || p.id === "vox") : []).map(({ id, name, where }) => {
           const saved = keys?.find((k) => k.provider === id);
           return (
             <li key={id} className="space-y-2 rounded-2xl border border-line bg-surface-muted p-3">

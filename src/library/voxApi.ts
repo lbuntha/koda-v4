@@ -20,14 +20,17 @@ export interface VoxVoice {
 }
 
 /** What the browser is told when the server cannot help, in the server's own words. */
-async function reasonFrom(res: Response, fallback: string): Promise<string> {
-  const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
-  return body?.error?.message ?? fallback;
+async function voiceError(res: Response, fallback: string): Promise<Error> {
+  const body = (await res.json().catch(() => null)) as { error?: { message?: string; code?: string } } | null;
+  if (body?.error?.code === "own_key_required") return new VoxKeyRequired(translate("studio.voice.voxSetup"));
+  return new Error(body?.error?.message ?? fallback);
 }
+
+export class VoxKeyRequired extends Error {}
 
 export async function fetchVoxVoices(): Promise<VoxVoice[]> {
   const res = await fetch("/api/library/voices", { cache: "no-store", headers: await tutorHeaders() });
-  if (!res.ok) throw new Error(await reasonFrom(res, translate("studio.voice.voxLoadFailed")));
+  if (!res.ok) throw await voiceError(res, translate("studio.voice.voxLoadFailed"));
   const body = (await res.json()) as { voices?: VoxVoice[] };
   return body.voices ?? [];
 }
@@ -39,9 +42,9 @@ export async function voxVoice(text: string, voiceId: string): Promise<Blob> {
     headers: await tutorHeaders(),
     body: JSON.stringify({ text, voiceId }),
   });
-  if (!res.ok) throw new Error(await reasonFrom(res, translate("studio.voice.voxUnreachable")));
+  if (!res.ok) throw await voiceError(res, translate("studio.voice.voxUnreachable"));
   const blob = await res.blob();
-  if (!blob.size) throw new Error(translate("studio.voice.noAudio"));
+  if (!blob.size || (blob.type && !/^(audio\/|application\/octet-stream\b)/i.test(blob.type))) throw new Error(translate("studio.voice.noAudio"));
   return blob;
 }
 
