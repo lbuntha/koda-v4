@@ -1,6 +1,6 @@
 ---
 name: koda-learning-kit
-description: Use when building a new Koda skill (src/skills/<id>), adding lessons or activities to one, or when the owner asks to review an existing skill against the counting kit (age per lesson, together, practice, voice, worksheets).
+description: Build or review Koda lessons and activities, including the counting kit, age, Together, practice, voice, worksheets, cross-grade progression, adaptive rounds, mistake recovery and mastery.
 ---
 
 # Koda learning kit
@@ -56,7 +56,40 @@ must be recordable (fixed sentence + common number word). Counted as teaching
 method `together`, so the parent report's "After Koda's help" includes it and
 the question returns in review.
 
+## Connect lessons across grades
+
+Use paths relative to the repository root. Read the requested grade's plan and the actual lesson data first. For Grade 2 use `docs/grade2/lesson-map.csv`, `teaching-guide.md`, `build-guide.md` and the relevant subject guide in that folder. Check the live implementation before treating a planned feature as available.
+
+1. Identify what the child must **do** to demonstrate the objective. Find the closest simpler task in the previous grade's `lessons.json`. Record the current lesson ID, earlier lesson ID, observable difficulty and a fresh check for the return. Leave unmatched skills unmapped.
+2. Check the skill family and `EASIER` in `src/curriculum/ladder.ts`. Under the higher grade, each key is a lower-grade lesson ID and its value lists higher-grade IDs separated by spaces. Verify both ends in the course and avoid duplicate targets. Keep optional warm-ups out of mandatory `requires`. Preserve direct grade entry and existing progress keys.
+3. Trace `nextCourseLesson` in `src/App.tsx` and `src/components/LearnPage.tsx`. It offers the next visible course after all teaching lessons are complete. Mixed practice is excluded. Check draft visibility before promising access.
+4. Trace `needsEasier` and `easierLesson` through `src/skills/host/SkillHost.tsx`. Two consecutive eligible rounds on the same lesson below `STRUGGLING_ACCURACY` can offer the mapped warm-up. One wrong answer is insufficient. Keep the return tied to the active learner and original lesson. The current return map lasts for this visit only.
+
+### Teach from observable work
+
+Keep a wrong first attempt in the record. Preserve the child's work for a retry and give one useful cue when help is requested or due. A successful correction can finish the question. Check independent understanding on a fresh example.
+
+For Grade 2 M07.03, inspect the work for 47 + 38 before interpreting a typed 75.
+
+| Evidence | Teaching response |
+|---|---|
+| Ten loose ones are still unbundled | Invite the child to group ten. |
+| A bundled rod is still in the tray | Ask where the new ten belongs. |
+| Eight tens and five ones are placed correctly | Ask the child to compare the digits with the mat. |
+| Only a typed total is available | Keep the cause unknown. Offer the mat. |
+
+These cues guide lesson design. The shared ladder selects a refresher by lesson ID. Error-specific routing, automatic placement from prior-grade mastery and cross-session returns require separate engine support. When implementing those features, extend existing recommendation, tracker and review code in `src/lib/learning/`. Keep completion, first-try accuracy and later recall distinct. Preserve learner isolation, offline replay and existing grades.
+
+### Grade 2 round decisions
+
+- Give the child a meaningful action such as entering digits, marking evidence, running a trial or building a purchase. Keep directions short, voice on by default with mute and replay, and corrective help quiet. Protect assessed reading and spelling targets. Reuse global artwork where it helps. Keep diagrams accurate and answers hidden.
+- Check `src/skills/kit/round/useSkillRound.ts` and the activity calling it. Enable `finishEarly` only for an approved repeat in slot 4. After three clean answers, serve case 5 as the fourth displayed question. Preserve essential steps such as a second prediction or finding every valid pair. Keep practice, seeded rounds and races full length. The current hook also excludes resumable rounds.
+- Keep independent Grade 2 practice at eight items. Use fresh cases and preserve the final transfer. Check scoring in `src/lib/learning/mastery.ts` and scheduling in `review.ts` before claiming mastery. A plan or a completed round alone cannot establish delayed recall.
+- Review a direct entrant, an existing learner, a struggling learner returning from a warm-up and a learner without access to the earlier course. Check that previews, group play and practice cannot trigger a cross-grade detour. Report which paths were actually exercised.
+
 ## Finish
+
+Respect the owner's execution limits. When local suites are excluded, use permitted static checks and report any runtime checks left unverified.
 
 Scoped vitest for the skill + kit, `tsc` (check the exit code: 134 means it
 crashed — rerun with `NODE_OPTIONS=--max-old-space-size=4096`), check in the
