@@ -70116,10 +70116,10 @@
             "targetObjective": "Track punctuation",
             "stepByStep": [
               "Put the tiles together to make a question. Start with the question word.",
-              "Follow the speaker breaks.",
+              "Follow the reader's breaks.",
               "Check your answer."
             ],
-            "kidTip": "Follow the speaker breaks.",
+            "kidTip": "Follow the reader's breaks.",
             "audioPrompt": "Put the tiles together to make a question. Start with the question word."
           }
         },
@@ -70127,7 +70127,7 @@
         "icon": "kit-letters",
         "iconName": "book",
         "iconTone": "indigo",
-        "pedagogyTip": "Follow the speaker breaks.",
+        "pedagogyTip": "Follow the reader's breaks.",
         "trajectoryLevel": "g3-e04-02",
         "ageBand": [
           8,
@@ -70248,10 +70248,10 @@
             "targetObjective": "Perform two characters",
             "stepByStep": [
               "Who speaks second? Then perform both parts.",
-              "Change voice with the speaker.",
+              "Change your voice for each character.",
               "Check your answer."
             ],
-            "kidTip": "Change voice with the speaker.",
+            "kidTip": "Change your voice for each character.",
             "audioPrompt": "Who speaks second? Then perform both parts."
           }
         },
@@ -70259,7 +70259,7 @@
         "icon": "kit-letters",
         "iconName": "book",
         "iconTone": "indigo",
-        "pedagogyTip": "Change voice with the speaker.",
+        "pedagogyTip": "Change your voice for each character.",
         "trajectoryLevel": "g3-e04-05",
         "ageBand": [
           8,

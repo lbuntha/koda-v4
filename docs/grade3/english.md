@@ -80,10 +80,10 @@ Teaches: Read for meaning. Inspect `grade2-english/e06-04` for the entry skill. 
 |Lesson|Title|Child action|Input|Hint|
 |---|---|---|---|---|
 |e04-01|Words That Go Together|Group meaningful phrases|build|Keep related words together|
-|e04-02|Let the Marks Guide You|Track punctuation|build|Follow the speaker breaks|
+|e04-02|Let the Marks Guide You|Track punctuation|build|Follow the reader's breaks|
 |e04-03|What Does It Refer To?|Resolve a pronoun across sentences|evidence|Match singular and plural clues|
 |e04-04|Wait, That Made No Sense|Notice and repair lost meaning|evidence|Reread around the odd line|
-|e04-05 · extra|Read Two Voices|Perform two characters|compose|Change voice with the speaker|
+|e04-05 · extra|Read Two Voices|Perform two characters|compose|Change your voice for each character|
 
 **Independent challenge** · Mark phrase breaks and identify who offered help.
 
