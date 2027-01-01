@@ -1,0 +1,48 @@
+{
+  "id": "duck-trail",
+  "name": "Duck Trail",
+  "version": "0.1.0",
+  "description": "Plan a path, match the ducklings and walk them home across a 3D pond.",
+  "category": "core",
+  "author": "Koda Learning Lab",
+  "iconName": "Footprints",
+  "tagline": "Pick the arrows. Lead the ducklings home.",
+  "thumbnail": "/skills/duck-trail/duck.svg",
+  "game": "logic",
+  "status": "draft",
+  "audience": {
+    "ages": [
+      5,
+      12
+    ],
+    "category": "logic-and-planning"
+  },
+  "topics": [
+    "sequencing",
+    "matching",
+    "logic"
+  ],
+  "teaches": [
+    "duck-trail-first-steps",
+    "duck-trail-lotus",
+    "duck-trail-two-tails",
+    "duck-trail-match",
+    "duck-trail-bridge",
+    "duck-trail-expedition"
+  ],
+  "requires": [],
+  "features": [],
+  "settings": {
+    "speechRate": 0.94
+  },
+  "settingsSchema": [],
+  "standard": {
+    "features": [
+      "audio_speech",
+      "learn_together"
+    ],
+    "settings": [
+      "speechRate"
+    ]
+  }
+}

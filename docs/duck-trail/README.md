@@ -1,6 +1,29 @@
 # Duck Trail · Koda Thinking Games
 
-**Design proposal for review · Ages 5–12 · English and Khmer proposed · No app changes**
+**Playable draft · Six pilot stages · English and Khmer · Ages 5–12 proposed**
+
+With the Koda Vite dev server running, open [the stage picker](preview.html) or [Flower and Leaf](preview.html?stage=match). The preview uses a fixed seed and a demo host with no learning context. Inside Koda, look for Duck Trail in Thinking Games with draft visibility enabled.
+
+|Plan|Match|Cross the bridge|
+|---|---|---|
+|![Planning a route](phone.png)|![A duckling joins the group](matching.png)|![The bridge puzzle](bridge.png)|
+
+### Implemented pilot
+
+[One board activity](../../src/skills/duck-trail/activities/Trail.tsx) runs three puzzles per stage. The [rules](../../src/skills/duck-trail/internal/rules.ts) use 18 authored layouts with seeded reflections. A shortest-path search sets each card budget. The [3D scene](../../src/skills/duck-trail/activities/pond.ts) and the flat fallback share the resulting moves. Tap a filled card to replace it. Undo restores the previous plan. Short runs let a child try a few steps without submitting a full answer.
+
+|Stage|What to try|
+|---|---|
+|1. First Steps|Enter a three-card route. Replace one wrong turn and replay.|
+|2. Lotus Pond|Go around water.|
+|3. Two Little Tails|Visit two ducklings in either order.|
+|4. Flower and Leaf|Match the flower before the leaf. Collecting the leaf first should stop the walk.|
+|5. Bamboo Bridge|Step on the purple pad to raise the bridge.|
+|6. Duck Parade|Combine matching, backtracking and a bridge.|
+
+The full 48-stage progression below is the design target. The pilot samples later mechanics early to check whether they are fun. Future work includes the separate demonstration, drag reordering, saved plans, independent challenges, paired cards, album, shared play, worksheets and classroom review. The default voice uses the [recording list](../../src/skills/duck-trail/internal/voiceLines.ts). Have a native speaker check Khmer before release.
+
+## Full game proposal
 
 A duckling peeks out of the reeds. Put down three arrows. Press Play. Your own Koda character walks the route and the duckling waddles behind. Can you bring the whole family back to the dock?
 

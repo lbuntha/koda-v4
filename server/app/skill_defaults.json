@@ -19069,6 +19069,265 @@
     ]
   },
   {
+    "id": "duck-trail",
+    "name": "Duck Trail",
+    "version": "0.1.0",
+    "description": "Plan a path, match the ducklings and walk them home across a 3D pond.",
+    "category": "core",
+    "author": "Koda Learning Lab",
+    "iconName": "Footprints",
+    "tagline": "Pick the arrows. Lead the ducklings home.",
+    "thumbnail": "/skills/duck-trail/duck.svg",
+    "game": "logic",
+    "status": "draft",
+    "audience": {
+      "ages": [
+        5,
+        12
+      ],
+      "category": "logic-and-planning"
+    },
+    "topics": [
+      "sequencing",
+      "matching",
+      "logic"
+    ],
+    "teaches": [
+      "duck-trail-first-steps",
+      "duck-trail-lotus",
+      "duck-trail-two-tails",
+      "duck-trail-match",
+      "duck-trail-bridge",
+      "duck-trail-expedition"
+    ],
+    "requires": [],
+    "features": [
+      {
+        "id": "audio_speech",
+        "name": "Spoken voice",
+        "description": "Reads each question aloud, speaks along as the child works, and speaks every hint. Turn off for a silent lesson.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "learn_together",
+        "name": "Learn together",
+        "description": "After a second wrong answer, Koda offers to work the question through with the child, one step at a time. Sooner for a child it has helped before. Never in practice rounds.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      }
+    ],
+    "settings": {
+      "speechRate": 0.94
+    },
+    "settingsSchema": [
+      {
+        "key": "speechRate",
+        "label": "Speech rate",
+        "help": "How fast Koda speaks questions, counting and hints.",
+        "type": "number",
+        "min": 0.5,
+        "max": 2,
+        "step": 0.05,
+        "unit": "x"
+      }
+    ],
+    "lessons": [
+      {
+        "id": "first-steps",
+        "title": "First Steps",
+        "concept": "Bring the duckling home.",
+        "conceptKey": "duck-trail-first-steps",
+        "requires": [],
+        "activity": "duck-trail/board",
+        "params": {
+          "level": 1,
+          "question": {
+            "stage": 0,
+            "questionsPerRound": 3
+          },
+          "play": {
+            "kidTip": "Plan one step for each tile.",
+            "audioPrompt": "Bring the duckling home.",
+            "targetObjective": "Bring the duckling home.",
+            "stepByStep": [
+              "Pick arrows to plan your path.",
+              "Press Play to try your plan.",
+              "Watch where each step lands."
+            ]
+          }
+        },
+        "difficulty": "Easy",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          5,
+          12
+        ]
+      },
+      {
+        "id": "lotus",
+        "title": "Lotus Pond",
+        "concept": "Go around the water to bring the duckling home.",
+        "conceptKey": "duck-trail-lotus",
+        "requires": [],
+        "activity": "duck-trail/board",
+        "params": {
+          "level": 2,
+          "question": {
+            "stage": 1,
+            "questionsPerRound": 3
+          },
+          "play": {
+            "kidTip": "Look for grass beside the water.",
+            "audioPrompt": "Go around the water to bring the duckling home.",
+            "targetObjective": "Go around the water to bring the duckling home.",
+            "stepByStep": [
+              "Pick arrows to plan your path.",
+              "Press Play to try your plan.",
+              "Watch where each step lands."
+            ]
+          }
+        },
+        "difficulty": "Easy",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          5,
+          12
+        ]
+      },
+      {
+        "id": "two-tails",
+        "title": "Two Little Tails",
+        "concept": "Pick up both ducklings before going home.",
+        "conceptKey": "duck-trail-two-tails",
+        "requires": [],
+        "activity": "duck-trail/board",
+        "params": {
+          "level": 3,
+          "question": {
+            "stage": 2,
+            "questionsPerRound": 3
+          },
+          "play": {
+            "kidTip": "Try visiting the other duckling first.",
+            "audioPrompt": "Pick up both ducklings before going home.",
+            "targetObjective": "Pick up both ducklings before going home.",
+            "stepByStep": [
+              "Pick arrows to plan your path.",
+              "Press Play to try your plan.",
+              "Watch where each step lands."
+            ]
+          }
+        },
+        "difficulty": "Medium",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          6,
+          12
+        ]
+      },
+      {
+        "id": "match",
+        "title": "Flower and Leaf",
+        "concept": "Find the flower duck, then the leaf duck. Bring both home.",
+        "conceptKey": "duck-trail-match",
+        "requires": [],
+        "activity": "duck-trail/board",
+        "params": {
+          "level": 4,
+          "question": {
+            "stage": 3,
+            "questionsPerRound": 3
+          },
+          "play": {
+            "kidTip": "Match the first picture before the second.",
+            "audioPrompt": "Find the flower duck, then the leaf duck. Bring both home.",
+            "targetObjective": "Find the flower duck, then the leaf duck. Bring both home.",
+            "stepByStep": [
+              "Pick arrows to plan your path.",
+              "Press Play to try your plan.",
+              "Watch where each step lands."
+            ]
+          }
+        },
+        "difficulty": "Medium",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          6,
+          12
+        ]
+      },
+      {
+        "id": "bridge",
+        "title": "Bamboo Bridge",
+        "concept": "Step on the purple pad to open the bridge. Bring the duckling home.",
+        "conceptKey": "duck-trail-bridge",
+        "requires": [],
+        "activity": "duck-trail/board",
+        "params": {
+          "level": 5,
+          "question": {
+            "stage": 4,
+            "questionsPerRound": 3
+          },
+          "play": {
+            "kidTip": "The bridge stays open after you step on the pad.",
+            "audioPrompt": "Step on the purple pad to open the bridge. Bring the duckling home.",
+            "targetObjective": "Step on the purple pad to open the bridge. Bring the duckling home.",
+            "stepByStep": [
+              "Pick arrows to plan your path.",
+              "Press Play to try your plan.",
+              "Watch where each step lands."
+            ]
+          }
+        },
+        "difficulty": "Hard",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          7,
+          12
+        ]
+      },
+      {
+        "id": "expedition",
+        "title": "Duck Parade",
+        "concept": "Flower first, then leaf. Open the bridge and get home.",
+        "conceptKey": "duck-trail-expedition",
+        "requires": [],
+        "activity": "duck-trail/board",
+        "params": {
+          "level": 6,
+          "question": {
+            "stage": 5,
+            "questionsPerRound": 3
+          },
+          "play": {
+            "kidTip": "You can step on the same tile again.",
+            "audioPrompt": "Flower first, then leaf. Open the bridge and get home.",
+            "targetObjective": "Flower first, then leaf. Open the bridge and get home.",
+            "stepByStep": [
+              "Pick arrows to plan your path.",
+              "Press Play to try your plan.",
+              "Watch where each step lands."
+            ]
+          }
+        },
+        "difficulty": "Hard",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          7,
+          12
+        ]
+      }
+    ]
+  },
+  {
     "id": "fractions",
     "name": "Fractions",
     "version": "0.1.0",
