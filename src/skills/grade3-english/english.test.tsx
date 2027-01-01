@@ -68,6 +68,9 @@ describe('English Builders, Grade 3', () => {
   });
   it('asks for real reading: three choices, no answer given away by its place, length or pattern', () => {
     // These words come in pairs: add or keep the ending, one spelling or the other.
+    // The same sentence with another name in it is still the same choice.
+    const plain = (text: string) =>
+      text.replace(/^(\w+) (?=was|is|had|went)/, '');
     const pairs = ['e01-02', 'e01-05', 'e03-04'];
     for (const [id, cards] of Object.entries(bank)) {
       const picks = cards.filter(
@@ -96,7 +99,7 @@ describe('English Builders, Grade 3', () => {
       for (const o of new Set(wrong))
         if (!right.has(o))
           expect(
-            wrong.filter((x) => x === o).length,
+            wrong.filter((x) => plain(x) === plain(o)).length,
             id + ' repeats ' + o,
           ).toBeLessThanOrEqual(4);
     }

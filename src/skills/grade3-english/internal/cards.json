@@ -433,7 +433,7 @@
         "ceiling",
         "season"
       ],
-      "image": "flower"
+      "image": "seedling"
     },
     {
       "page": "Dad bought stamps at the ___.",
@@ -469,8 +469,7 @@
         "potter",
         "porter",
         "poet"
-      ],
-      "image": "pot"
+      ]
     }
   ],
   "e01-05": [
@@ -720,7 +719,7 @@
         "misconnect",
         "reconnect"
       ],
-      "image": "lamp-on"
+      "image": "lamp"
     },
     {
       "page": "The sign pointed the wrong way. It could ___ travelers.",
@@ -2998,7 +2997,7 @@
       ],
       "options": [
         "She wanted to mend the line.",
-        "The plan was to buy a new kite.",
+        "She was tired of her kite.",
         "She wanted a shorter line."
       ],
       "write": "Use the problem and the action to explain the decision.",
@@ -3022,7 +3021,7 @@
       ],
       "options": [
         "He needed another way to give it back.",
-        "The plan was to borrow a comic.",
+        "The library was open.",
         "He wanted to keep the book."
       ],
       "write": "Use the problem and the action to explain the decision.",
@@ -3046,7 +3045,7 @@
       ],
       "options": [
         "The cup could carry water.",
-        "The plan was to pick the beans.",
+        "The beans were ready to pick.",
         "Jo was thirsty."
       ],
       "write": "Use the problem and the action to explain the decision.",
@@ -3070,7 +3069,7 @@
       ],
       "options": [
         "The boat crossed the water.",
-        "The plan was to swim a race.",
+        "The road was dry again.",
         "She likes boats more than cars."
       ],
       "write": "Use the problem and the action to explain the decision.",
@@ -3094,7 +3093,7 @@
       ],
       "options": [
         "He needed something to draw with.",
-        "The plan was to buy paper.",
+        "His drawing was finished.",
         "He did not like pencils."
       ],
       "write": "Use the problem and the action to explain the decision.",
@@ -3118,7 +3117,7 @@
       ],
       "options": [
         "The umbrella kept the rain off.",
-        "The plan was to wash the puppy.",
+        "The puppy needed a bath.",
         "Kim wanted to stay dry."
       ],
       "write": "Use the problem and the action to explain the decision.",
@@ -3142,7 +3141,7 @@
       ],
       "options": [
         "Dad could help with the time.",
-        "The plan was to repair the alarm.",
+        "Sori knew how to mend the clock.",
         "Dad likes to get up early."
       ],
       "write": "Use the problem and the action to explain the decision.",
@@ -3166,7 +3165,7 @@
       ],
       "options": [
         "She needed another stick.",
-        "The plan was to sell a drum.",
+        "She had sold the drum.",
         "She wanted a louder drum."
       ],
       "write": "Use the problem and the action to explain the decision.",
@@ -3190,7 +3189,7 @@
       ],
       "options": [
         "The lamp needed power.",
-        "The plan was to sleep outside.",
+        "It was already morning.",
         "Ben wanted to save the batteries."
       ],
       "write": "Use the problem and the action to explain the decision.",
@@ -3214,7 +3213,7 @@
       ],
       "options": [
         "The box held the parcel.",
-        "The plan was to wrap a gift.",
+        "The bag was too big.",
         "Mali wanted a new bag."
       ],
       "write": "Use the problem and the action to explain the decision.",
@@ -3258,7 +3257,7 @@
         "To light the lamps"
       ],
       "lead": "Why did Lin get up early?",
-      "image": "fire"
+      "image": "water"
     },
     {
       "page": "Grandma and Dara both bought mangoes. Dara ate his at the gate. Grandma put hers into jars with sugar.",
@@ -8291,7 +8290,7 @@
       "lead": "Who is “she”?"
     },
     {
-      "page": "Vuth told Grandpa a joke, and he laughed until he cried.\n___ laughed until he cried.",
+      "page": "Vuth told Grandpa a joke. Grandpa had never heard it, and he laughed until he cried.\n___ laughed until he cried.",
       "mode": "type",
       "answer": [
         "Grandpa"
@@ -9047,8 +9046,8 @@
       ],
       "options": [
         "Behind the night market, Nary was looking for her cat. A loud drum had scared it away.",
-        "Nary was happy. It was a nice day, and the sky was blue. This is a story.",
-        "The cat crept out from under a cart. Then everybody went home and had a rest."
+        "Nary was looking for her cat. A loud drum had scared it away, and now it was nowhere to be seen.",
+        "Behind the night market, Nary ate a bowl of noodles."
       ],
       "image": "cat-orange",
       "write": "Write a connected beginning. Introduce the character and the problem.",
@@ -9072,8 +9071,8 @@
       ],
       "options": [
         "On the last bus, Vuth was taking a birthday cake home. The bus stopped with a jerk, and the box slid.",
-        "Vuth was happy. It was a nice day, and the sky was blue. This is a story.",
-        "The bus had forty seats, two doors and a long red stripe, and it stopped at every village on the road to town."
+        "On the last bus, Vuth sat by the window and looked at the lights. He was on his way home.",
+        "Vuth was carrying a cake. The box slid."
       ],
       "image": "cake",
       "write": "Write a connected beginning. Introduce the character and the problem.",
@@ -9097,8 +9096,8 @@
       ],
       "options": [
         "At the top of the hill, Pisey wanted to fly her kite. There was no wind at all.",
-        "Pisey was happy. It was a nice day, and the sky was blue. This is a story.",
-        "The kite lifted over the rooftops. Then everybody went home and had a rest."
+        "At the top of the hill, Pisey sat on a flat rock. She could see the whole town from there.",
+        "Pisey wanted to fly her kite. There was no wind at all."
       ],
       "image": "kite",
       "write": "Write a connected beginning. Introduce the character and the problem.",
@@ -9122,8 +9121,8 @@
       ],
       "options": [
         "In the empty classroom, Tola had to finish the class poster. The only brush was stiff with old paint.",
-        "Tola was happy. It was a nice day, and the sky was blue. This is a story.",
-        "Ten bright fingerprints filled the last space. Then everybody went home and had a rest."
+        "Tola had to finish the class poster. The only brush was stiff.",
+        "In the empty classroom, Tola hummed a song. The sun came in through the windows and it was warm."
       ],
       "image": "paper",
       "write": "Write a connected beginning. Introduce the character and the problem.",
@@ -9147,8 +9146,8 @@
       ],
       "options": [
         "Under the wooden bridge, Rith was fishing for supper. His hook caught on a root.",
-        "Rith was happy. It was a nice day, and the sky was blue. This is a story.",
-        "The bridge was made of old wood. People had walked over it for many years, and it was brown."
+        "Under the wooden bridge, Rith was fishing. The water was cool and brown, and a bird sang above him.",
+        "Rith was fishing for supper. His hook caught on a root."
       ],
       "image": "fish",
       "write": "Write a connected beginning. Introduce the character and the problem.",
@@ -9172,8 +9171,8 @@
       ],
       "options": [
         "Outside the clinic, Srey was looking after her baby brother. He would not stop crying.",
-        "Srey was happy. It was a nice day, and the sky was blue. This is a story.",
-        "The clinic opened at eight every day. It had a white door, three rooms and a small garden."
+        "Srey was looking after her baby brother. He would not stop crying, and she did not know what to do.",
+        "Outside the clinic, Srey sat with her baby brother."
       ],
       "image": "sock",
       "write": "Write a connected beginning. Introduce the character and the problem.",
@@ -9197,8 +9196,8 @@
       ],
       "options": [
         "At the edge of the rice field, Sophal was leading the cow home. It lay down in the mud.",
-        "Sophal was happy. It was a nice day, and the sky was blue. This is a story.",
-        "The cow stood up and followed her. Then everybody went home and had a rest."
+        "At the edge of the rice field, Sophal picked a flower. Then she put it behind her ear and smiled.",
+        "Sophal was leading the cow home. It lay down."
       ],
       "image": "cow",
       "write": "Write a connected beginning. Introduce the character and the problem.",
@@ -9222,8 +9221,8 @@
       ],
       "options": [
         "In Grandma’s kitchen, Bora wanted to make pancakes for everyone. There was only one egg left.",
-        "Bora was in a story. This story is about Bora, and it is a good one that you will like.",
-        "Everybody asked for more pancakes. Then everybody went home and had a rest."
+        "In Grandma’s kitchen, Bora washed his hands. Something smelled good, and the radio was playing.",
+        "Bora wanted to make pancakes. There was only one egg left."
       ],
       "image": "banana",
       "write": "Write a connected beginning. Introduce the character and the problem.",
@@ -9247,8 +9246,8 @@
       ],
       "options": [
         "On the school stage, Maly had to say the first line. Her mind went blank.",
-        "Maly was happy. It was a nice day, and the sky was blue. This is a story.",
-        "The moon was made of paper. The stage was made of wood. The curtain was red and very heavy."
+        "Maly had to say the first line. Her mind went blank, and everybody was looking at her.",
+        "On the school stage, Maly wore a silver dress."
       ],
       "image": "moon",
       "write": "Write a connected beginning. Introduce the character and the problem.",
@@ -9272,8 +9271,8 @@
       ],
       "options": [
         "On the path to school, Kosal was walking in thick fog. He could not see the way.",
-        "Kosal was a boy. He went to school, and he liked it very much. This is his story.",
-        "He reached the gate just in time. Then everybody went home and had a rest."
+        "On the path to school, Kosal met his friend Sok. They talked about football and laughed all the way.",
+        "Kosal was walking in thick fog. He could not see."
       ],
       "image": "bell",
       "write": "Write a connected beginning. Introduce the character and the problem.",

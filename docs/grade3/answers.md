@@ -70,6 +70,7 @@ E01–E16 · 2027-01-01 · The author checked answer membership, distinct tiles,
 
 ## English reading pass (2027-01-01)
 
+- All 832 questions were played by tapping, wrong and right answers, and all 96 lessons were played to the end.
 - 481 questions were rewritten or given a third, believable choice. Add/keep and sound-alike lessons (E01-02, E01-05, E03-04) stay as pairs.
 - E06, E14 and E15 have their own stories and facts. None come from E05 or E08.
 - `english.test.tsx` keeps three choices, varied lengths, separate stories and one hint for each mixed practice.
