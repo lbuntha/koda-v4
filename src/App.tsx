@@ -50,6 +50,8 @@ import { PictureRefundNotice } from "./components/shop/PictureRefundNotice";
 import { SkillHost } from "./skills/host/SkillHost";
 import {
   getCourseLessons,
+  learningGradeForAge,
+  wholeCourse,
   getLessonByLevel,
   getSkillLessons,
   isPracticeLesson,
@@ -827,7 +829,7 @@ export default function App() {
   };
   const newsOpeners = { onOpenSkill: openSkill, onOpenBook: openBook, onOpenRebus: openRebus };
   const viewer = useAudienceViewer();
-  const lessonTitle = (ref: string) => getCourseLessons(viewer).find(l => `${l.skillId}/${l.id}` === ref)?.title;
+  const lessonTitle = (ref: string) => wholeCourse().find(l => `${l.skillId}/${l.id}` === ref)?.title;
   const [completedGameLevels, setCompletedGameLevels] =
     useState<Record<number, number>>(loadCompletedLevels);
 
@@ -932,7 +934,9 @@ export default function App() {
   const availableLessons = getCourseLessons(viewer);
   const lessonsAvailable = availableLessons.length;
   const cityLesson = online.enabled && (
-    availableLessons.find((lesson) => !completedGameLevels[lesson.levelNumber] && !premiumLocked(lesson))
+    availableLessons.find((lesson) => SKILLS.find((skill) => skill.manifest.id === lesson.skillId)?.manifest.grade === (preferredGrade ?? learningGradeForAge(viewer.age))
+      && !completedGameLevels[lesson.levelNumber] && !premiumLocked(lesson))
+    ?? availableLessons.find((lesson) => !completedGameLevels[lesson.levelNumber] && !premiumLocked(lesson))
     ?? availableLessons.find((lesson) => !premiumLocked(lesson))
   );
   const progressIsTheirs = progressOwner === signedInLearner;

@@ -429,7 +429,7 @@ describe("the parent's controls, mounted", () => {
     expect(labels[0]).toMatch(/^By age — Unit \d+: .+/);
     expect(labels[1]).toBe("From the very start");
     // Titles rather than bare numbers: a parent recognises the work, not "Unit 47".
-    expect(labels[2]).toMatch(/^Unit 2: .+/);
+    expect(labels[2]).toMatch(/^Unit \d+: .+/);
     expect(labels.some((label) => /level/i.test(label))).toBe(false);
   });
 

@@ -16,7 +16,12 @@ import type { Viewer } from "./viewer";
  * never recommend a lesson the learner cannot open.
  */
 export function buildCatalog(viewer: Viewer): Catalog {
-  const lessons: CatalogLesson[] = getCourseLessons(viewer)
+  const course = getCourseLessons(viewer);
+  /* What this learner can be taught here. A concept from a skill they are not offered can never be finished, so it holds nothing back. */
+  const taught = new Set(course.map((l) => l.conceptKey));
+  const offered = new Set(course.map((l) => l.skillId));
+  const canBeTaught = (key: string) => taught.has(key);
+  const lessons: CatalogLesson[] = course
     .filter((l) => Boolean(l.conceptKey))
     /*
      * Practice is never *recommended*. The recommender answers "what should
@@ -37,16 +42,16 @@ export function buildCatalog(viewer: Viewer): Catalog {
       lessonId: l.id,
       title: l.title,
       conceptKey: l.conceptKey as string,
-      requires: l.requires ?? [],
+      requires: (l.requires ?? []).filter(canBeTaught),
       levelNumber: l.levelNumber,
       ageBand: l.ageBand,
     }));
 
-  const skills: CatalogSkill[] = visibleSkills(viewer).map((p) => ({
+  const skills: CatalogSkill[] = visibleSkills(viewer).filter((p) => offered.has(p.manifest.id)).map((p) => ({
     skillId: p.manifest.id,
     name: p.manifest.name,
     teaches: p.manifest.teaches ?? [],
-    requires: p.manifest.requires ?? [],
+    requires: (p.manifest.requires ?? []).filter(canBeTaught),
     ageBand: p.manifest.audience?.ages,
   }));
 

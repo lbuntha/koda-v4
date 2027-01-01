@@ -62,12 +62,12 @@ it("starts no lesson outside study hours", () => {
 });
 
 it("asks an older child a few questions, then opens the lesson it found", async () => {
-  learning.grade = 2;
+  learning.grade = 4;
   render(<FirstMeeting {...props} />);
   press("Let's go!");
   expect(saveCompanion).not.toHaveBeenCalled();
-  press("check addition");
+  press("check division");
   expect(saveCompanion).toHaveBeenCalledWith("mia", "bear", "completed");
-  expect(register).toHaveBeenCalledWith("addition");
+  expect(register).toHaveBeenCalledWith("division");
   await vi.waitFor(() => expect(props.onStartLesson).toHaveBeenCalledWith(42));
 });

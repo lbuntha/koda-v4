@@ -7,15 +7,15 @@ import { nextProbe, placedAt, recordProbe, startPlacement } from "./placement";
 const paid = vi.hoisted(() => ({ from: Infinity }));
 vi.mock("../premiumLessons", () => ({
   premiumLocked: ({ skillId, levelNumber }: { skillId: string; levelNumber: number }) =>
-    skillId === "addition" && levelNumber >= paid.from,
+    skillId === "fractions" && levelNumber >= paid.from,
 }));
 afterEach(() => void (paid.from = Infinity));
 
 const viewer: Viewer = { age: 99, isDeveloper: false, showAllSkills: true };
 
-it("asks nothing in Grade 1", () => expect(levelCheckFor(1, viewer)).toBeNull());
+it.each([1, 2, 3] as const)("asks nothing in Grade %i, which has a course of its own", (grade) => expect(levelCheckFor(grade, viewer)).toBeNull());
 
-it.each([[2, "addition"], [3, "multiplication"], [4, "division"], [5, "fractions"], [6, "fractions"]] as const)(
+it.each([[4, "division"], [5, "fractions"], [6, "fractions"]] as const)(
   "asks a Grade %i child from their own grade in %s, and never goes above it",
   (grade, skillId) => {
     const check = levelCheckFor(grade, viewer)!;
@@ -35,6 +35,6 @@ it.each([[2, "addition"], [3, "multiplication"], [4, "division"], [5, "fractions
 );
 
 it("asks from another skill when the plan leaves too few lessons open", () => {
-  paid.from = 26;
-  expect(levelCheckFor(2, viewer)!.skillId).toBe("subtraction");
+  paid.from = 1;
+  expect(levelCheckFor(5, viewer)!.skillId).toBe("division");
 });

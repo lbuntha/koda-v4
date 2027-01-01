@@ -68,9 +68,18 @@ function resolve(ref: string, levelNumber: number, viewer: Viewer): ResolvedLess
   // back from everyone else. Admins still see the whole course.
   if (!viewer.showAllSkills && !lessonInRegion(lesson.regions, viewer.region ?? "INTL")) return undefined;
 
+  if (!viewer.showAllSkills && !stillOffered(owner.manifest.offeredIn, lesson)) return undefined;
+
   // A teacher's wording edit applies here, once, rather than at each display.
   return { ...withLessonEdits(skillId, lesson), ref, skillId, levelNumber };
 }
+
+/** An older skill keeps only the lessons of the grades that have no course of their own yet (`offeredIn`). */
+const stillOffered = (grades: readonly number[] | undefined, lesson: Lesson): boolean => {
+  if (!grades) return true;
+  const own = browsingLessonGrade(lesson);
+  return own !== undefined && grades.includes(own);
+};
 
 /**
  * Every course position, ignoring who is looking.
@@ -78,7 +87,7 @@ function resolve(ref: string, levelNumber: number, viewer: Viewer): ResolvedLess
  * Level numbers stay stable because each course reference gets a position
  * before publication and regional filters are applied.
  */
-const wholeCourse = (): ResolvedLesson[] =>
+export const wholeCourse = (): ResolvedLesson[] =>
   getCourseLessons({ age: 99, isDeveloper: false, showAllSkills: true });
 
 /**

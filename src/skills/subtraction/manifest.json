@@ -9,7 +9,7 @@
   "tagline": "Take away, compare, and find the missing part.",
   "thumbnail": "subtraction-quest",
   "status": "published",
-  "mainGrades": [1, 2],
+  "offeredIn": [],
   "audience": { "ages": [5, 9], "category": "operations" },
   "topics": ["numbers", "subtraction"],
   "teaches": [

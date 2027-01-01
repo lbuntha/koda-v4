@@ -13,7 +13,7 @@ import { fakeLauncher } from "./launcherHarness";
 
 vi.mock("../../../lib/skillRegistrationApi", async load => ({
   ...await load<typeof import("../../../lib/skillRegistrationApi")>(),
-  useSkillRegistrations: () => ({ registrations: [{ skillId: "counting" }] }),
+  useSkillRegistrations: () => ({ registrations: [{ skillId: "market-day" }] }),
 }));
 
 const gate = vi.hoisted(() => ({ closed: false, left: 30 }));
@@ -25,7 +25,7 @@ vi.mock("../../../lib/sessionTime", async load => ({
 
 const learner = "city-plan-test";
 const key = "koda_today_plan_v1__" + learner;
-const review = { kind: "review", ref: "counting/count-in-a-row" } as const;
+const review = { kind: "review", ref: "market-day/meet-the-notes" } as const;
 const book = BookStore.shelf()[0];
 const read = { kind: "read", bookId: book.id, title: book.title } as const;
 

@@ -33,7 +33,7 @@ describe("a grade's main subjects", () => {
     expect(mains.some((skill) => skill.game)).toBe(false);
   });
 
-  it.each([2, 3, 4, 5, 6] as LearningGrade[])("grade %i leads with the skill its level check asks about", (grade) => {
+  it.each([4, 5, 6] as LearningGrade[])("grade %i leads with the skill its level check asks about", (grade) => {
     expect(mainsOf(grade)[0].id).toBe(levelCheckFor(grade, viewer)!.skillId);
   });
 

@@ -22,7 +22,7 @@ import {
   getTopSpeeds,
   learnerNameOf,
 } from "../../lib/learning";
-import { getCourseLessons, practiceTitle } from "../../curriculum";
+import { practiceTitle, wholeCourse } from "../../curriculum";
 
 import { translate } from "../../lib/i18n";
 /**
@@ -35,7 +35,7 @@ import { translate } from "../../lib/i18n";
  */
 const lessonNames = (): Map<string, string> => {
   const names = new Map<string, string>();
-  for (const lesson of getCourseLessons()) {
+  for (const lesson of wholeCourse()) {
     names.set(`${lesson.skillId}/${lesson.id}`, practiceTitle(lesson.title));
   }
   return names;

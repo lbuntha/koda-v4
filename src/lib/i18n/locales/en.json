@@ -7130,8 +7130,6 @@
         "science": "Science",
         "social": "Social Studies",
         "art": "Art",
-        "addition": "Addition",
-        "subtraction": "Subtraction",
         "multiplication": "Multiplication",
         "division": "Division",
         "fractions": "Fractions",
@@ -7152,25 +7150,26 @@
           "social": "Community, maps, long ago"
         },
         "g1": {
-          "addition": "Counting on, ten frames",
-          "subtraction": "Taking away, comparing",
-          "science": "Living things, senses, sound",
+          "math": "Adding, taking away, shapes, time",
+          "english": "Word sounds, stories, sentences",
+          "science": "Light, sound, plants, animals",
+          "social": "Maps, rules, celebrations",
           "measurement": "Length, weight, capacity",
           "money": "Riel notes, paying"
         },
         "g2": {
-          "multiplication": "Equal groups, arrays",
-          "subtraction": "Hundreds, tens and ones",
-          "addition": "Number lines, expanded form",
-          "science": "Solids, liquids, gases, plants",
+          "math": "Hundreds, riel, measuring, graphs",
+          "english": "Long words, main ideas, writing",
+          "science": "Forces, habitats, weather, health",
+          "social": "Maps, fairness, saving, Cambodia",
           "measurement": "Centimetres, metres, grams",
           "money": "Prices and receipts"
         },
         "g3": {
-          "multiplication": "Times tables, square numbers",
-          "division": "Sharing, remainders",
-          "money": "Change, budgets",
-          "fractions": "Equal parts, parts of a group"
+          "math": "Times tables, sharing, fractions",
+          "english": "Word parts, story messages, opinions",
+          "science": "Fair tests, magnets, food webs",
+          "money": "Change, budgets"
         },
         "g4": {
           "fractions": "Equal fractions, comparing",

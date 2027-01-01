@@ -8,7 +8,7 @@ import { useLearningJournal } from "../../lib/learningJournal";
 import type { JournalBook, JournalDay, JournalLesson } from "../../lib/learning/journal";
 import { BookStore } from "../../library/bookStore";
 import { STARTER_PASSAGES } from "../../library/data/starterPassages";
-import { getCourseLessons } from "../../curriculum";
+import { wholeCourse } from "../../curriculum";
 import { getSkill } from "../../skills/registry";
 import { SvgAsset } from "../../assets/svg";
 import { TalentInsights } from "../learn/TalentInsights";
@@ -63,7 +63,7 @@ export function lessonNameOf(lesson: Pick<JournalLesson, "skillId" | "lessonId">
   // Every language course's path is named as the Khmer Path is (one Learn card).
   const app = APP_ACTIVITIES[lesson.skillId] ?? (lesson.skillId.startsWith("koda-path-") ? APP_ACTIVITIES["koda-khmer-path"] : undefined);
   if (app) return { skill: translate(app.name), lesson: null, art: app.art };
-  courseLessons ??= new Map(getCourseLessons().map((l) => [`${l.skillId}/${l.id}`, { title: l.title, iconName: l.iconName, iconTone: l.iconTone }]));
+  courseLessons ??= new Map(wholeCourse().map((l) => [`${l.skillId}/${l.id}`, { title: l.title, iconName: l.iconName, iconTone: l.iconTone }]));
   const found = courseLessons.get(`${lesson.skillId}/${lesson.lessonId}`);
   const skill = getSkill(lesson.skillId);
   return {

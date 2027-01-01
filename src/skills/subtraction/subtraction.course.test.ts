@@ -1,9 +1,6 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { skill } from ".";
 import courseJson from "../../curriculum/course.json";
-import { getCourseUnits } from "../../curriculum";
-import { SkillStoreAPI } from "../../lib/skillStore";
-import { DEFAULT_VIEWER } from "../viewer";
 
 /**
  * The two numbers both called "level", held in step.
@@ -69,39 +66,4 @@ describe("subtraction sits in the course in its own order", () => {
  * its lessons stay on the Learn page, opening into rounds from a skill that is
  * supposed to be gone.
  */
-describe("disabling the skill empties it out of the course", () => {
-  // Old enough for every band the skill teaches, and a developer because the
-  // manifest stays at `status: "draft"` until the final publish phase.
-  const learner = { ...DEFAULT_VIEWER, age: 9, isDeveloper: true };
-  const subtractionLessons = (viewer = learner) =>
-    getCourseUnits(viewer)
-      .flatMap((unit) => unit.lessons)
-      .filter((lesson) => lesson.skillId === "subtraction");
-
-  afterEach(() => {
-    if (!SkillStoreAPI.isSkillEnabled("subtraction")) SkillStoreAPI.toggleSkill("subtraction");
-  });
-
-  it("offers every lesson while it is on", () => {
-    expect(subtractionLessons()).toHaveLength(skill.lessons.length);
-  });
-
-  it("offers none while it is off", () => {
-    SkillStoreAPI.toggleSkill("subtraction");
-    expect(subtractionLessons(), "a disabled skill still fills the Learn page").toHaveLength(0);
-  });
-
-  /*
-   * Published, so the developer flag stops mattering and the audience band
-   * starts. While it was a draft the opposite held — invisible to everyone but
-   * a developer, at any age — and this test asserted that instead.
-   */
-  it("is visible to an ordinary learner inside its audience", () => {
-    expect(subtractionLessons({ ...learner, isDeveloper: false })).toHaveLength(skill.lessons.length);
-  });
-
-  it("is not hidden by age alone: the learning grade picks where a child starts", () => {
-    // The age gate is gone (see curriculum/index.ts); a young learner still sees the skill's lessons.
-    expect(subtractionLessons({ ...learner, isDeveloper: false, age: 3 }).length).toBeGreaterThan(0);
-  });
-});
+/* Its lessons are not offered to children any more: see `offeredIn`, held by `curriculum/offered.test.ts`. */

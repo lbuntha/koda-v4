@@ -1,4 +1,3 @@
-import apple from "../../skills/kit/early/pictures/prek-apple-bitten.webp";
 import cake from "../../skills/kit/early/pictures/prek-cake.webp";
 import cup from "../../skills/kit/early/pictures/prek-cup.webp";
 import key from "../../skills/kit/early/pictures/prek-key.webp";
@@ -9,7 +8,6 @@ import pencil from "../../skills/kit/early/pictures/prek-pencil-big.webp";
 import pizza from "../../skills/kit/early/pictures/prek-pizza.webp";
 import school from "../../skills/kit/early/pictures/prek-school.webp";
 import seedling from "../../skills/kit/early/pictures/prek-seedling.webp";
-import blocks from "../../skills/kit/early/pictures/prek-stack-3.webp";
 import stack from "../../skills/kit/early/pictures/prek-stack-4.webp";
 import { request } from "../../lib/sync";
 
@@ -36,8 +34,6 @@ const LOOKS = {
   science: { picture: seedling, tone: "emerald" },
   social: { picture: school, tone: "sky" },
   art: { picture: pencil, tone: "rose" },
-  addition: { picture: blocks, tone: "violet" },
-  subtraction: { picture: apple, tone: "pink" },
   multiplication: { picture: stack, tone: "violet" },
   division: { picture: pizza, tone: "sky" },
   fractions: { picture: cake, tone: "rose" },
@@ -61,16 +57,16 @@ export const CURRICULUM: Record<string, GradeSubject[]> = {
     of("science", "kindergarten-science", 55), of("social", "kindergarten-community", 55),
   ],
   "1": [
-    of("addition", "addition", 35), of("subtraction", "subtraction", 30), of("science", "science", 19),
-    of("measurement", "measurement", 11), of("money", "market-day", 10),
+    of("math", "grade1-math", 146), of("english", "grade1-english", 134), of("science", "grade1-science", 84),
+    of("social", "grade1-community", 77), of("measurement", "measurement", 11), of("money", "market-day", 10),
   ],
   "2": [
-    of("multiplication", "multiplication", 21), of("subtraction", "subtraction", 20), of("addition", "addition", 18),
-    of("science", "science", 19), of("measurement", "measurement", 15), of("money", "market-day", 11),
+    of("math", "grade2-math", 161), of("english", "grade2-english", 126), of("science", "grade2-science", 112),
+    of("social", "grade2-community", 112), of("measurement", "measurement", 15), of("money", "market-day", 11),
   ],
   "3": [
-    of("multiplication", "multiplication", 27), of("division", "division", 19),
-    of("money", "market-day", 13), of("fractions", "fractions", 10),
+    of("math", "grade3-math", 132), of("english", "grade3-english", 96), of("science", "grade3-science", 72),
+    of("money", "market-day", 13),
   ],
   "4": [
     of("fractions", "fractions", 17), of("division", "division", 15),

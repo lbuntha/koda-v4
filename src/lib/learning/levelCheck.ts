@@ -7,14 +7,12 @@ import { premiumLocked } from "../premiumLessons";
  * The level check a new child does on their first day: which math skill to ask
  * from, and where in it to begin asking.
  *
- * From Grade 2. A child in Pre-K or Grade 1 begins at the beginning, and a
- * check would only stand between them and their first lesson.
+ * From Grade 4. Up to Grade 3 a child has a course made for their year and
+ * begins at its beginning, so a check would only stand between them and it.
  */
 
 /** The math a child in each grade is learning at school, and what to ask from when that is not open. */
 const MATH_OF_GRADE: Partial<Record<LearningGrade, readonly string[]>> = {
-  2: ["addition", "subtraction"],
-  3: ["multiplication", "addition"],
   4: ["division", "multiplication"],
   5: ["fractions", "division"],
   6: ["fractions", "division"],

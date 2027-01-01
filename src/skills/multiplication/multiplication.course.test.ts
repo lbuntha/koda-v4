@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { skill } from ".";
 import courseJson from "../../curriculum/course.json";
-import { getCourseUnits } from "../../curriculum";
+import { browsingLessonGrade, getCourseUnits } from "../../curriculum";
 import { SkillStoreAPI } from "../../lib/skillStore";
 import { DEFAULT_VIEWER } from "../viewer";
 
@@ -75,6 +75,8 @@ describe("disabling the skill empties it out of the course", () => {
      reached nobody but a developer; since Phase 17 it is published, so the
      learner who matters here is one without a developer flag. */
   const learner = { ...DEFAULT_VIEWER, age: 9, isDeveloper: false };
+  /* Grades 1 to 3 learn it in their own course now (`offeredIn`). */
+  const offered = skill.lessons.filter((lesson) => skill.manifest.offeredIn!.includes(browsingLessonGrade(lesson)!));
   const myLessons = (viewer = learner) =>
     getCourseUnits(viewer)
       .flatMap((unit) => unit.lessons)
@@ -84,8 +86,8 @@ describe("disabling the skill empties it out of the course", () => {
     if (!SkillStoreAPI.isSkillEnabled("multiplication")) SkillStoreAPI.toggleSkill("multiplication");
   });
 
-  it("offers every lesson while it is on", () => {
-    expect(myLessons()).toHaveLength(skill.lessons.length);
+  it("offers its lessons while it is on", () => {
+    expect(myLessons()).toHaveLength(offered.length);
   });
 
   it("offers none while it is off", () => {
@@ -103,6 +105,6 @@ describe("disabling the skill empties it out of the course", () => {
    */
   it("is published, so it reaches a learner who is not a developer", () => {
     expect(skill.manifest.status).toBe("published");
-    expect(myLessons({ ...DEFAULT_VIEWER, age: 9, isDeveloper: false })).toHaveLength(skill.lessons.length);
+    expect(myLessons({ ...DEFAULT_VIEWER, age: 9, isDeveloper: false })).toHaveLength(offered.length);
   });
 });

@@ -10,10 +10,7 @@
     "tagline": "Put groups together, then learn the shortcuts.",
     "thumbnail": "addition-quest",
     "status": "published",
-    "mainGrades": [
-      1,
-      2
-    ],
+    "offeredIn": [],
     "audience": {
       "ages": [
         5,
@@ -9873,6 +9870,7 @@
     "tagline": "Count, compare and see small amounts at a glance.",
     "thumbnail": "counting-quest",
     "status": "published",
+    "offeredIn": [],
     "audience": {
       "ages": [
         5,
@@ -14523,8 +14521,12 @@
     "tagline": "Sharing out, grouping up, and the bit left over.",
     "thumbnail": "division-quest",
     "status": "draft",
+    "offeredIn": [
+      4,
+      5,
+      6
+    ],
     "mainGrades": [
-      3,
       4,
       5,
       6
@@ -19077,8 +19079,12 @@
     "tagline": "Equal parts, and what you can do with them.",
     "thumbnail": "fractions-quest",
     "status": "draft",
+    "offeredIn": [
+      4,
+      5,
+      6
+    ],
     "mainGrades": [
-      3,
       4,
       5,
       6
@@ -99293,8 +99299,12 @@
     "tagline": "Equal groups, arrays, and facts you can work out.",
     "thumbnail": "multiplication-quest",
     "status": "published",
+    "offeredIn": [
+      4,
+      5,
+      6
+    ],
     "mainGrades": [
-      3,
       4
     ],
     "audience": {
@@ -121629,10 +121639,7 @@
     "tagline": "Take away, compare, and find the missing part.",
     "thumbnail": "subtraction-quest",
     "status": "published",
-    "mainGrades": [
-      1,
-      2
-    ],
+    "offeredIn": [],
     "audience": {
       "ages": [
         5,
