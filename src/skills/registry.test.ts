@@ -8,7 +8,7 @@ describe("skills load in two halves", () => {
       "fractions", "observation", "bottle-sort", "color-sweeper", "cross-math",
       "dot-connect", "sudoku", "number-merge", "box-split", "measurement",
       "science", "reverse-math", "market-day", "tile-match", "tangram",
-      "counting-adventure", "cube-play", "prek-math", "prek-words", "prek-art", "kindergarten-math", "kindergarten-community", "kindergarten-science", "kindergarten-english", "grade1-math", "grade1-english", "grade1-science", "grade1-community", "grade2-math", "grade2-english", "grade2-science", "grade2-community", "grade3-math",
+      "counting-adventure", "cube-play", "prek-math", "prek-words", "prek-art", "kindergarten-math", "kindergarten-community", "kindergarten-science", "kindergarten-english", "grade1-math", "grade1-english", "grade1-science", "grade1-community", "grade2-math", "grade2-english", "grade2-science", "grade2-community", "grade3-math", "grade3-science",
     ]);
     for (const skill of SKILLS) expect(skill.lessons.length, skill.manifest.id).toBeGreaterThan(0);
   });

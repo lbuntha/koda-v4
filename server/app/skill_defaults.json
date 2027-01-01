@@ -70861,6 +70861,3541 @@
     ]
   },
   {
+    "id": "grade3-science",
+    "name": "Science Explorers",
+    "version": "0.1.0",
+    "description": "Test forces, trace food webs, investigate weather and redesign a bridge using trial records.",
+    "category": "core",
+    "author": "Koda Learning Lab",
+    "iconName": "FlaskConical",
+    "tagline": "Predict, test and explain with evidence.",
+    "thumbnail": "/skills/grade3-science/thumbnail.webp",
+    "grade": 3,
+    "status": "draft",
+    "audience": {
+      "ages": [
+        8,
+        9
+      ],
+      "category": "science"
+    },
+    "topics": [
+      "nature",
+      "measurement"
+    ],
+    "teaches": [
+      "g3-s01-01",
+      "g3-s01-02",
+      "g3-s01-03",
+      "g3-s01-04",
+      "g3-s01-05",
+      "g3-s01-practice",
+      "g3-s02-01",
+      "g3-s02-02",
+      "g3-s02-03",
+      "g3-s02-04",
+      "g3-s02-05",
+      "g3-s02-practice",
+      "g3-s03-01",
+      "g3-s03-02",
+      "g3-s03-03",
+      "g3-s03-04",
+      "g3-s03-05",
+      "g3-s03-practice",
+      "g3-s04-01",
+      "g3-s04-02",
+      "g3-s04-03",
+      "g3-s04-04",
+      "g3-s04-05",
+      "g3-s04-practice",
+      "g3-s05-01",
+      "g3-s05-02",
+      "g3-s05-03",
+      "g3-s05-04",
+      "g3-s05-05",
+      "g3-s05-practice",
+      "g3-s06-01",
+      "g3-s06-02",
+      "g3-s06-03",
+      "g3-s06-04",
+      "g3-s06-05",
+      "g3-s06-practice",
+      "g3-s07-01",
+      "g3-s07-02",
+      "g3-s07-03",
+      "g3-s07-04",
+      "g3-s07-05",
+      "g3-s07-practice",
+      "g3-s08-01",
+      "g3-s08-02",
+      "g3-s08-03",
+      "g3-s08-04",
+      "g3-s08-05",
+      "g3-s08-practice",
+      "g3-s09-01",
+      "g3-s09-02",
+      "g3-s09-03",
+      "g3-s09-04",
+      "g3-s09-05",
+      "g3-s09-practice",
+      "g3-s10-01",
+      "g3-s10-02",
+      "g3-s10-03",
+      "g3-s10-04",
+      "g3-s10-05",
+      "g3-s10-practice",
+      "g3-s11-01",
+      "g3-s11-02",
+      "g3-s11-03",
+      "g3-s11-04",
+      "g3-s11-05",
+      "g3-s11-practice",
+      "g3-s12-01",
+      "g3-s12-02",
+      "g3-s12-03",
+      "g3-s12-04",
+      "g3-s12-05",
+      "g3-s12-practice"
+    ],
+    "requires": [],
+    "features": [
+      {
+        "id": "audio_speech",
+        "name": "Spoken voice",
+        "description": "Reads each question aloud, speaks along as the child works, and speaks every hint. Turn off for a silent lesson.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "sound_chimes",
+        "name": "Sound chimes",
+        "description": "Short sounds for taps, right answers and a finished round.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "haptic_feedback",
+        "name": "Haptic vibration",
+        "description": "A small vibration with taps and answers, on phones that support it.",
+        "isEnabled": true,
+        "tag": "Haptic"
+      },
+      {
+        "id": "guide_coach",
+        "name": "Smart guide",
+        "description": "Lets the Smart guide speak up on its own when a child stalls or drops the technique. Off, it waits to be asked: the Hint button opens the same guide.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "learn_together",
+        "name": "Learn together",
+        "description": "After a second wrong answer, Koda offers to work the question through with the child, one step at a time. Sooner for a child it has helped before. Never in practice rounds.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "adaptive_questions",
+        "name": "Adjust to the child",
+        "description": "Two right answers in a row bring slightly harder questions, two misses easier ones, always inside the lesson's own range. Never in a race.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "follow_interests",
+        "name": "Follow interests",
+        "description": "Pictures of things the child said they like come up more often, about two questions in three.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is \"Free lessons\" on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
+      },
+      {
+        "id": "koda_first",
+        "name": "Koda goes first",
+        "description": "A hand demonstrates the first move. Tap to start your own turn.",
+        "isEnabled": true,
+        "tag": "Support"
+      }
+    ],
+    "settings": {
+      "speechRate": 0.9,
+      "coachIdleSeconds": 8,
+      "hapticIntensity": "crisp",
+      "freeLessons": 5
+    },
+    "settingsSchema": [
+      {
+        "key": "speechRate",
+        "label": "Speech rate",
+        "help": "How fast Koda speaks questions, counting and hints.",
+        "type": "number",
+        "min": 0.5,
+        "max": 2,
+        "step": 0.05,
+        "unit": "x"
+      },
+      {
+        "key": "coachIdleSeconds",
+        "label": "Idle time before a hint",
+        "help": "Seconds with no taps before the one hint appears. Only used by \"Once, after idle\".",
+        "type": "number",
+        "min": 3,
+        "max": 120,
+        "step": 1,
+        "unit": "s"
+      },
+      {
+        "key": "hapticIntensity",
+        "label": "Haptic intensity",
+        "help": "Strength of the vibration on each tap.",
+        "type": "choice",
+        "options": [
+          {
+            "value": "subtle",
+            "label": "Subtle"
+          },
+          {
+            "value": "crisp",
+            "label": "Crisp"
+          },
+          {
+            "value": "strong",
+            "label": "Strong"
+          }
+        ]
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while \"Charge for later lessons\" is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
+      }
+    ],
+    "lessons": [
+      {
+        "id": "s01-01",
+        "title": "What Can We Measure?",
+        "concept": "What Can We Measure?",
+        "conceptKey": "g3-s01-01",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 1,
+          "question": {
+            "mode": "s01-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Fair Tests",
+            "shortDesc": "Which question can this tool answer?",
+            "targetObjective": "Ask a measurable question",
+            "stepByStep": [
+              "Which question can this tool answer?",
+              "Name a quantity.",
+              "Check"
+            ],
+            "kidTip": "Name a quantity.",
+            "audioPrompt": "Which question can this tool answer?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Name a quantity.",
+        "trajectoryLevel": "g3-s01-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s01-02",
+        "title": "Keep the Rest the Same",
+        "concept": "Keep the Rest the Same",
+        "conceptKey": "g3-s01-02",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 2,
+          "question": {
+            "mode": "s01-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Fair Tests",
+            "shortDesc": "Change the track only. Set the same ramp height.",
+            "targetObjective": "Choose controls",
+            "stepByStep": [
+              "Change the track only. Set the same ramp height.",
+              "Keep all but one factor steady.",
+              "Check"
+            ],
+            "kidTip": "Keep all but one factor steady.",
+            "audioPrompt": "Change the track only. Set the same ramp height."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Keep all but one factor steady.",
+        "trajectoryLevel": "g3-s01-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s01-03",
+        "title": "Try It Three Times",
+        "concept": "Try It Three Times",
+        "conceptKey": "g3-s01-03",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 3,
+          "question": {
+            "mode": "s01-03",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Fair Tests",
+            "shortDesc": "Which cart went farther in three runs?",
+            "targetObjective": "Repeat and record trials",
+            "stepByStep": [
+              "Which cart went farther in three runs?",
+              "Use the same unit.",
+              "Check"
+            ],
+            "kidTip": "Use the same unit.",
+            "audioPrompt": "Which cart went farther in three runs?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Use the same unit.",
+        "trajectoryLevel": "g3-s01-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s01-04",
+        "title": "Which Result Looks Odd?",
+        "concept": "Which Result Looks Odd?",
+        "conceptKey": "g3-s01-04",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 4,
+          "question": {
+            "mode": "s01-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Fair Tests",
+            "shortDesc": "Which distance stands apart?",
+            "targetObjective": "Identify an unusual result",
+            "stepByStep": [
+              "Which distance stands apart?",
+              "Compare repeated readings.",
+              "Check"
+            ],
+            "kidTip": "Compare repeated readings.",
+            "audioPrompt": "Which distance stands apart?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Compare repeated readings.",
+        "trajectoryLevel": "g3-s01-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s01-05",
+        "title": "Plan a Better Test",
+        "concept": "Plan a Better Test",
+        "conceptKey": "g3-s01-05",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 5,
+          "question": {
+            "mode": "s01-05",
+            "questionsPerRound": 2,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Fair Tests",
+            "shortDesc": "Retest at equal heights. Which rolls farther?",
+            "targetObjective": "Design a retest",
+            "stepByStep": [
+              "Retest at equal heights. Which rolls farther?",
+              "Check the measuring tool.",
+              "Check"
+            ],
+            "kidTip": "Check the measuring tool.",
+            "audioPrompt": "Retest at equal heights. Which rolls farther?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Check the measuring tool.",
+        "trajectoryLevel": "g3-s01-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s01-practice",
+        "title": "Practice: Fair Tests",
+        "concept": "Practice: Fair Tests",
+        "conceptKey": "g3-s01-practice",
+        "requires": [
+          "g3-s01-01",
+          "g3-s01-02",
+          "g3-s01-03",
+          "g3-s01-04"
+        ],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 6,
+          "question": {
+            "mode": "s01-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s01-01",
+              "s01-02",
+              "s01-03",
+              "s01-04"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Fair Tests",
+            "shortDesc": "Repair this test. Change only the surface.",
+            "targetObjective": "Practice: Fair Tests",
+            "stepByStep": [
+              "Repair this test. Change only the surface.",
+              "Check the evidence.",
+              "Check"
+            ],
+            "kidTip": "Check the evidence.",
+            "audioPrompt": "Repair this test. Change only the surface."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Check the evidence.",
+        "trajectoryLevel": "g3-s01-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s02-01",
+        "title": "Which Went Farther?",
+        "concept": "Which Went Farther?",
+        "conceptKey": "g3-s02-01",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 7,
+          "question": {
+            "mode": "s02-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Push, Pull and Move",
+            "shortDesc": "Which cart went farther in the same time?",
+            "targetObjective": "Compare motion at equal times",
+            "stepByStep": [
+              "Which cart went farther in the same time?",
+              "Use the same starting point.",
+              "Check"
+            ],
+            "kidTip": "Use the same starting point.",
+            "audioPrompt": "Which cart went farther in the same time?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Use the same starting point.",
+        "trajectoryLevel": "g3-s02-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s02-02",
+        "title": "Equal Pushes",
+        "concept": "Equal Pushes",
+        "conceptKey": "g3-s02-02",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 8,
+          "question": {
+            "mode": "s02-02",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Push, Pull and Move",
+            "shortDesc": "Start at rest. Which setup moves farther?",
+            "targetObjective": "Predict balanced pushes",
+            "stepByStep": [
+              "Start at rest. Which setup moves farther?",
+              "Compare opposite arrows.",
+              "Check"
+            ],
+            "kidTip": "Compare opposite arrows.",
+            "audioPrompt": "Start at rest. Which setup moves farther?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Compare opposite arrows.",
+        "trajectoryLevel": "g3-s02-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s02-03",
+        "title": "Smooth or Rough?",
+        "concept": "Smooth or Rough?",
+        "conceptKey": "g3-s02-03",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 9,
+          "question": {
+            "mode": "s02-03",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Push, Pull and Move",
+            "shortDesc": "Which setup will let the cart roll farther?",
+            "targetObjective": "Test a surface change",
+            "stepByStep": [
+              "Which setup will let the cart roll farther?",
+              "Hold the launch fixed.",
+              "Check"
+            ],
+            "kidTip": "Hold the launch fixed.",
+            "audioPrompt": "Which setup will let the cart roll farther?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Hold the launch fixed.",
+        "trajectoryLevel": "g3-s02-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s02-04",
+        "title": "Let the Numbers Tell",
+        "concept": "Let the Numbers Tell",
+        "conceptKey": "g3-s02-04",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 10,
+          "question": {
+            "mode": "s02-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Push, Pull and Move",
+            "shortDesc": "Which distance supports the longer run?",
+            "targetObjective": "Use distance evidence",
+            "stepByStep": [
+              "Which distance supports the longer run?",
+              "Compare repeated runs.",
+              "Check"
+            ],
+            "kidTip": "Compare repeated runs.",
+            "audioPrompt": "Which distance supports the longer run?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Compare repeated runs.",
+        "trajectoryLevel": "g3-s02-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s02-05",
+        "title": "Draw the Journey",
+        "concept": "Draw the Journey",
+        "conceptKey": "g3-s02-05",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 11,
+          "question": {
+            "mode": "s02-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Push, Pull and Move",
+            "shortDesc": "Plot the position at the marked time.",
+            "targetObjective": "Graph position over time",
+            "stepByStep": [
+              "Plot the position at the marked time.",
+              "Read time along the base.",
+              "Check"
+            ],
+            "kidTip": "Read time along the base.",
+            "audioPrompt": "Plot the position at the marked time."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Read time along the base.",
+        "trajectoryLevel": "g3-s02-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s02-practice",
+        "title": "Practice: Push, Pull and Move",
+        "concept": "Practice: Push, Pull and Move",
+        "conceptKey": "g3-s02-practice",
+        "requires": [
+          "g3-s02-01",
+          "g3-s02-02",
+          "g3-s02-03",
+          "g3-s02-04"
+        ],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 12,
+          "question": {
+            "mode": "s02-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s02-01",
+              "s02-02",
+              "s02-03",
+              "s02-04"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Push, Pull and Move",
+            "shortDesc": "Which surface gives the shortest stopping distance?",
+            "targetObjective": "Practice: Push, Pull and Move",
+            "stepByStep": [
+              "Which surface gives the shortest stopping distance?",
+              "Check the evidence.",
+              "Check"
+            ],
+            "kidTip": "Check the evidence.",
+            "audioPrompt": "Which surface gives the shortest stopping distance?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Check the evidence.",
+        "trajectoryLevel": "g3-s02-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s03-01",
+        "title": "What Will Stick?",
+        "concept": "What Will Stick?",
+        "conceptKey": "g3-s03-01",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 13,
+          "question": {
+            "mode": "s03-01",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Magnets",
+            "shortDesc": "Which sample will the magnet lift more often?",
+            "targetObjective": "Test magnetic materials",
+            "stepByStep": [
+              "Which sample will the magnet lift more often?",
+              "Compare samples at equal distance.",
+              "Check"
+            ],
+            "kidTip": "Compare samples at equal distance.",
+            "audioPrompt": "Which sample will the magnet lift more often?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Compare samples at equal distance.",
+        "trajectoryLevel": "g3-s03-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s03-02",
+        "title": "Pull Together or Push Apart?",
+        "concept": "Pull Together or Push Apart?",
+        "conceptKey": "g3-s03-02",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 14,
+          "question": {
+            "mode": "s03-02",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Magnets",
+            "shortDesc": "Which pair pulls together more often?",
+            "targetObjective": "Map attraction and repulsion",
+            "stepByStep": [
+              "Which pair pulls together more often?",
+              "Check which poles face.",
+              "Check"
+            ],
+            "kidTip": "Check which poles face.",
+            "audioPrompt": "Which pair pulls together more often?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Check which poles face.",
+        "trajectoryLevel": "g3-s03-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s03-03",
+        "title": "How Close Is Close Enough?",
+        "concept": "How Close Is Close Enough?",
+        "conceptKey": "g3-s03-03",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 15,
+          "question": {
+            "mode": "s03-03",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Magnets",
+            "shortDesc": "At which gap can we pick up more clips?",
+            "targetObjective": "Test distance effects",
+            "stepByStep": [
+              "At which gap can we pick up more clips?",
+              "Move one step each time.",
+              "Check"
+            ],
+            "kidTip": "Move one step each time.",
+            "audioPrompt": "At which gap can we pick up more clips?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Move one step each time.",
+        "trajectoryLevel": "g3-s03-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s03-04",
+        "title": "Magnets That Help",
+        "concept": "Magnets That Help",
+        "conceptKey": "g3-s03-04",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 16,
+          "question": {
+            "mode": "s03-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Magnets",
+            "shortDesc": "Which catch can hold the required load?",
+            "targetObjective": "Apply a magnetic solution",
+            "stepByStep": [
+              "Which catch can hold the required load?",
+              "Use evidence from the tested objects.",
+              "Check"
+            ],
+            "kidTip": "Use evidence from the tested objects.",
+            "audioPrompt": "Which catch can hold the required load?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Use evidence from the tested objects.",
+        "trajectoryLevel": "g3-s03-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s03-05",
+        "title": "Can a Magnet Pull Through?",
+        "concept": "Can a Magnet Pull Through?",
+        "conceptKey": "g3-s03-05",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 17,
+          "question": {
+            "mode": "s03-05",
+            "questionsPerRound": 2,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Magnets",
+            "shortDesc": "Keep the gap fixed. Which lifts more clips?",
+            "targetObjective": "Investigate barriers",
+            "stepByStep": [
+              "Keep the gap fixed. Which lifts more clips?",
+              "Keep the gap constant.",
+              "Check"
+            ],
+            "kidTip": "Keep the gap constant.",
+            "audioPrompt": "Keep the gap fixed. Which lifts more clips?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Keep the gap constant.",
+        "trajectoryLevel": "g3-s03-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s03-practice",
+        "title": "Practice: Magnets",
+        "concept": "Practice: Magnets",
+        "conceptKey": "g3-s03-practice",
+        "requires": [
+          "g3-s03-01",
+          "g3-s03-02",
+          "g3-s03-03",
+          "g3-s03-04"
+        ],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 18,
+          "question": {
+            "mode": "s03-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s03-01",
+              "s03-02",
+              "s03-03",
+              "s03-04"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Magnets",
+            "shortDesc": "Which catch holds the load every time?",
+            "targetObjective": "Practice: Magnets",
+            "stepByStep": [
+              "Which catch holds the load every time?",
+              "Check the evidence.",
+              "Check"
+            ],
+            "kidTip": "Check the evidence.",
+            "audioPrompt": "Which catch holds the load every time?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Check the evidence.",
+        "trajectoryLevel": "g3-s03-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s04-01",
+        "title": "Right Material for the Job",
+        "concept": "Right Material for the Job",
+        "conceptKey": "g3-s04-01",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 19,
+          "question": {
+            "mode": "s04-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Mix and Change",
+            "shortDesc": "Which sample soaks up more water?",
+            "targetObjective": "Compare properties for a use",
+            "stepByStep": [
+              "Which sample soaks up more water?",
+              "Name the required property.",
+              "Check"
+            ],
+            "kidTip": "Name the required property.",
+            "audioPrompt": "Which sample soaks up more water?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Name the required property.",
+        "trajectoryLevel": "g3-s04-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s04-02",
+        "title": "Will It Dissolve?",
+        "concept": "Will It Dissolve?",
+        "conceptKey": "g3-s04-02",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 20,
+          "question": {
+            "mode": "s04-02",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Mix and Change",
+            "shortDesc": "Which sample dissolves more in water?",
+            "targetObjective": "Predict dissolving",
+            "stepByStep": [
+              "Which sample dissolves more in water?",
+              "Compare equal amounts.",
+              "Check"
+            ],
+            "kidTip": "Compare equal amounts.",
+            "audioPrompt": "Which sample dissolves more in water?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Compare equal amounts.",
+        "trajectoryLevel": "g3-s04-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s04-03",
+        "title": "Take the Mix Apart",
+        "concept": "Take the Mix Apart",
+        "conceptKey": "g3-s04-03",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 21,
+          "question": {
+            "mode": "s04-03",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Mix and Change",
+            "shortDesc": "Which material stays on the fine filter in salt water?",
+            "targetObjective": "Separate a mixture",
+            "stepByStep": [
+              "Which material stays on the fine filter in salt water?",
+              "Look at particle size.",
+              "Check"
+            ],
+            "kidTip": "Look at particle size.",
+            "audioPrompt": "Which material stays on the fine filter in salt water?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look at particle size.",
+        "trajectoryLevel": "g3-s04-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s04-04",
+        "title": "Can We Get It Back?",
+        "concept": "Can We Get It Back?",
+        "conceptKey": "g3-s04-04",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 22,
+          "question": {
+            "mode": "s04-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Mix and Change",
+            "shortDesc": "Which test recovered all the salt after drying?",
+            "targetObjective": "Interpret reversible changes",
+            "stepByStep": [
+              "Which test recovered all the salt after drying?",
+              "Can the material be recovered?.",
+              "Check"
+            ],
+            "kidTip": "Can the material be recovered?.",
+            "audioPrompt": "Which test recovered all the salt after drying?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Can the material be recovered?.",
+        "trajectoryLevel": "g3-s04-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s04-05",
+        "title": "Where Did the Water Go?",
+        "concept": "Where Did the Water Go?",
+        "conceptKey": "g3-s04-05",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 23,
+          "question": {
+            "mode": "s04-05",
+            "questionsPerRound": 2,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Mix and Change",
+            "shortDesc": "Which dish loses more water in an hour?",
+            "targetObjective": "Compare evaporation records",
+            "stepByStep": [
+              "Which dish loses more water in an hour?",
+              "Check the starting amount.",
+              "Check"
+            ],
+            "kidTip": "Check the starting amount.",
+            "audioPrompt": "Which dish loses more water in an hour?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Check the starting amount.",
+        "trajectoryLevel": "g3-s04-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s04-practice",
+        "title": "Practice: Mix and Change",
+        "concept": "Practice: Mix and Change",
+        "conceptKey": "g3-s04-practice",
+        "requires": [
+          "g3-s04-01",
+          "g3-s04-02",
+          "g3-s04-03",
+          "g3-s04-04"
+        ],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 24,
+          "question": {
+            "mode": "s04-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s04-01",
+              "s04-02",
+              "s04-03",
+              "s04-04"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Mix and Change",
+            "shortDesc": "Recover gravel and salt from salty water. Order the steps.",
+            "targetObjective": "Practice: Mix and Change",
+            "stepByStep": [
+              "Recover gravel and salt from salty water. Order the steps.",
+              "Check the evidence.",
+              "Check"
+            ],
+            "kidTip": "Check the evidence.",
+            "audioPrompt": "Recover gravel and salt from salty water. Order the steps."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Check the evidence.",
+        "trajectoryLevel": "g3-s04-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s05-01",
+        "title": "How Light Reaches You",
+        "concept": "How Light Reaches You",
+        "conceptKey": "g3-s05-01",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 25,
+          "question": {
+            "mode": "s05-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Light and Sound",
+            "shortDesc": "Trace the light that lets you see the object.",
+            "targetObjective": "Trace light to an observer",
+            "stepByStep": [
+              "Trace the light that lets you see the object.",
+              "Start at the source.",
+              "Check"
+            ],
+            "kidTip": "Start at the source.",
+            "audioPrompt": "Trace the light that lets you see the object."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Start at the source.",
+        "trajectoryLevel": "g3-s05-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s05-02",
+        "title": "Big Shadow, Small Shadow",
+        "concept": "Big Shadow, Small Shadow",
+        "conceptKey": "g3-s05-02",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 26,
+          "question": {
+            "mode": "s05-02",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Light and Sound",
+            "shortDesc": "Keep the lamp and wall fixed. Which shadow is wider?",
+            "targetObjective": "Predict shadow size",
+            "stepByStep": [
+              "Keep the lamp and wall fixed. Which shadow is wider?",
+              "Move only the object.",
+              "Check"
+            ],
+            "kidTip": "Move only the object.",
+            "audioPrompt": "Keep the lamp and wall fixed. Which shadow is wider?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Move only the object.",
+        "trajectoryLevel": "g3-s05-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s05-03",
+        "title": "Fast and Slow Shakes",
+        "concept": "Fast and Slow Shakes",
+        "conceptKey": "g3-s05-03",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 27,
+          "question": {
+            "mode": "s05-03",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Light and Sound",
+            "shortDesc": "Which string vibrates faster?",
+            "targetObjective": "Compare vibration rates",
+            "stepByStep": [
+              "Which string vibrates faster?",
+              "Count over equal times.",
+              "Check"
+            ],
+            "kidTip": "Count over equal times.",
+            "audioPrompt": "Which string vibrates faster?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Count over equal times.",
+        "trajectoryLevel": "g3-s05-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s05-04",
+        "title": "Send a Signal",
+        "concept": "Send a Signal",
+        "conceptKey": "g3-s05-04",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 28,
+          "question": {
+            "mode": "s05-04",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Light and Sound",
+            "shortDesc": "Which signal reaches more receivers?",
+            "targetObjective": "Test a signal design",
+            "stepByStep": [
+              "Which signal reaches more receivers?",
+              "Check what reaches the receiver.",
+              "Check"
+            ],
+            "kidTip": "Check what reaches the receiver.",
+            "audioPrompt": "Which signal reaches more receivers?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Check what reaches the receiver.",
+        "trajectoryLevel": "g3-s05-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s05-05",
+        "title": "Make It Quieter",
+        "concept": "Make It Quieter",
+        "conceptKey": "g3-s05-05",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 29,
+          "question": {
+            "mode": "s05-05",
+            "questionsPerRound": 2,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Light and Sound",
+            "shortDesc": "Which covering makes the sound quieter?",
+            "targetObjective": "Compare sound damping",
+            "stepByStep": [
+              "Which covering makes the sound quieter?",
+              "Keep the source steady.",
+              "Check"
+            ],
+            "kidTip": "Keep the source steady.",
+            "audioPrompt": "Which covering makes the sound quieter?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Keep the source steady.",
+        "trajectoryLevel": "g3-s05-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s05-practice",
+        "title": "Practice: Light and Sound",
+        "concept": "Practice: Light and Sound",
+        "conceptKey": "g3-s05-practice",
+        "requires": [
+          "g3-s05-01",
+          "g3-s05-02",
+          "g3-s05-03",
+          "g3-s05-04"
+        ],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 30,
+          "question": {
+            "mode": "s05-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s05-01",
+              "s05-02",
+              "s05-03",
+              "s05-04"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Light and Sound",
+            "shortDesc": "Choose the better signal for each place, in order.",
+            "targetObjective": "Practice: Light and Sound",
+            "stepByStep": [
+              "Choose the better signal for each place, in order.",
+              "Check the evidence.",
+              "Check"
+            ],
+            "kidTip": "Check the evidence.",
+            "audioPrompt": "Choose the better signal for each place, in order."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Check the evidence.",
+        "trajectoryLevel": "g3-s05-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s06-01",
+        "title": "Two Animals Grow Up",
+        "concept": "Two Animals Grow Up",
+        "conceptKey": "g3-s06-01",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 31,
+          "question": {
+            "mode": "s06-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Life Cycles",
+            "shortDesc": "Which stage belongs to just one of these cycles?",
+            "targetObjective": "Compare two animal cycles",
+            "stepByStep": [
+              "Which stage belongs to just one of these cycles?",
+              "Match similar stages.",
+              "Check"
+            ],
+            "kidTip": "Match similar stages.",
+            "audioPrompt": "Which stage belongs to just one of these cycles?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Match similar stages.",
+        "trajectoryLevel": "g3-s06-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s06-02",
+        "title": "From Flower to Seed",
+        "concept": "From Flower to Seed",
+        "conceptKey": "g3-s06-02",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 32,
+          "question": {
+            "mode": "s06-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Life Cycles",
+            "shortDesc": "Order the steps from pollination to seed.",
+            "targetObjective": "Trace flowering plant reproduction",
+            "stepByStep": [
+              "Order the steps from pollination to seed.",
+              "Look between flower and seed.",
+              "Check"
+            ],
+            "kidTip": "Look between flower and seed.",
+            "audioPrompt": "Order the steps from pollination to seed."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look between flower and seed.",
+        "trajectoryLevel": "g3-s06-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s06-03",
+        "title": "What Do They Share?",
+        "concept": "What Do They Share?",
+        "conceptKey": "g3-s06-03",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 33,
+          "question": {
+            "mode": "s06-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Life Cycles",
+            "shortDesc": "Which stage is in both records?",
+            "targetObjective": "Find a shared life stage",
+            "stepByStep": [
+              "Which stage is in both records?",
+              "Compare functions rather than shapes.",
+              "Check"
+            ],
+            "kidTip": "Compare functions rather than shapes.",
+            "audioPrompt": "Which stage is in both records?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Compare functions rather than shapes.",
+        "trajectoryLevel": "g3-s06-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s06-04",
+        "title": "The Missing Stage",
+        "concept": "The Missing Stage",
+        "conceptKey": "g3-s06-04",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 34,
+          "question": {
+            "mode": "s06-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Life Cycles",
+            "shortDesc": "Restore the missing stage using the dates.",
+            "targetObjective": "Predict a missing stage",
+            "stepByStep": [
+              "Restore the missing stage using the dates.",
+              "Use the stages on both sides.",
+              "Check"
+            ],
+            "kidTip": "Use the stages on both sides.",
+            "audioPrompt": "Restore the missing stage using the dates."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Use the stages on both sides.",
+        "trajectoryLevel": "g3-s06-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s06-05",
+        "title": "How Long Is Each Stage?",
+        "concept": "How Long Is Each Stage?",
+        "conceptKey": "g3-s06-05",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 35,
+          "question": {
+            "mode": "s06-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Life Cycles",
+            "shortDesc": "How many days passed between these stages?",
+            "targetObjective": "Read a life-cycle timeline",
+            "stepByStep": [
+              "How many days passed between these stages?",
+              "Compare stage lengths.",
+              "Check"
+            ],
+            "kidTip": "Compare stage lengths.",
+            "audioPrompt": "How many days passed between these stages?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Compare stage lengths.",
+        "trajectoryLevel": "g3-s06-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s06-practice",
+        "title": "Practice: Life Cycles",
+        "concept": "Practice: Life Cycles",
+        "conceptKey": "g3-s06-practice",
+        "requires": [
+          "g3-s06-01",
+          "g3-s06-02",
+          "g3-s06-03",
+          "g3-s06-04"
+        ],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 36,
+          "question": {
+            "mode": "s06-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s06-01",
+              "s06-02",
+              "s06-03",
+              "s06-04"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Life Cycles",
+            "shortDesc": "Rebuild the cycle from the observation dates.",
+            "targetObjective": "Practice: Life Cycles",
+            "stepByStep": [
+              "Rebuild the cycle from the observation dates.",
+              "Check the evidence.",
+              "Check"
+            ],
+            "kidTip": "Check the evidence.",
+            "audioPrompt": "Rebuild the cycle from the observation dates."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Check the evidence.",
+        "trajectoryLevel": "g3-s06-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s07-01",
+        "title": "Measure the Group",
+        "concept": "Measure the Group",
+        "conceptKey": "g3-s07-01",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 37,
+          "question": {
+            "mode": "s07-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Same and Different",
+            "shortDesc": "How much taller is the tallest than the shortest?",
+            "targetObjective": "Record variation in a group",
+            "stepByStep": [
+              "How much taller is the tallest than the shortest?",
+              "Measure the same feature.",
+              "Check"
+            ],
+            "kidTip": "Measure the same feature.",
+            "audioPrompt": "How much taller is the tallest than the shortest?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Measure the same feature.",
+        "trajectoryLevel": "g3-s07-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s07-02",
+        "title": "Like Their Parents",
+        "concept": "Like Their Parents",
+        "conceptKey": "g3-s07-02",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 38,
+          "question": {
+            "mode": "s07-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Same and Different",
+            "shortDesc": "Which feature matches the parent plant?",
+            "targetObjective": "Compare offspring and parents",
+            "stepByStep": [
+              "Which feature matches the parent plant?",
+              "Check several family records.",
+              "Check"
+            ],
+            "kidTip": "Check several family records.",
+            "audioPrompt": "Which feature matches the parent plant?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Check several family records.",
+        "trajectoryLevel": "g3-s07-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s07-03",
+        "title": "Born With It, or Grew That Way?",
+        "concept": "Born With It, or Grew That Way?",
+        "conceptKey": "g3-s07-03",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 39,
+          "question": {
+            "mode": "s07-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Same and Different",
+            "shortDesc": "These cuttings share a parent. What condition changed?",
+            "targetObjective": "Separate inherited and environmental effects",
+            "stepByStep": [
+              "These cuttings share a parent. What condition changed?",
+              "Compare the growing conditions.",
+              "Check"
+            ],
+            "kidTip": "Compare the growing conditions.",
+            "audioPrompt": "These cuttings share a parent. What condition changed?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Compare the growing conditions.",
+        "trajectoryLevel": "g3-s07-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s07-04",
+        "title": "How Does It Help?",
+        "concept": "How Does It Help?",
+        "conceptKey": "g3-s07-04",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 40,
+          "question": {
+            "mode": "s07-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Same and Different",
+            "shortDesc": "Which beak model picked up more seeds?",
+            "targetObjective": "Explain a useful trait",
+            "stepByStep": [
+              "Which beak model picked up more seeds?",
+              "Link structure to a habitat need.",
+              "Check"
+            ],
+            "kidTip": "Link structure to a habitat need.",
+            "audioPrompt": "Which beak model picked up more seeds?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Link structure to a habitat need.",
+        "trajectoryLevel": "g3-s07-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s07-05",
+        "title": "Is It Always True?",
+        "concept": "Is It Always True?",
+        "conceptKey": "g3-s07-05",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 41,
+          "question": {
+            "mode": "s07-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Same and Different",
+            "shortDesc": "Which plant disproves the claim?",
+            "targetObjective": "Challenge an overgeneralization",
+            "stepByStep": [
+              "Which plant disproves the claim?",
+              "Look for a counterexample.",
+              "Check"
+            ],
+            "kidTip": "Look for a counterexample.",
+            "audioPrompt": "Which plant disproves the claim?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look for a counterexample.",
+        "trajectoryLevel": "g3-s07-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s07-practice",
+        "title": "Practice: Same and Different",
+        "concept": "Practice: Same and Different",
+        "conceptKey": "g3-s07-practice",
+        "requires": [
+          "g3-s07-01",
+          "g3-s07-02",
+          "g3-s07-03",
+          "g3-s07-04"
+        ],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 42,
+          "question": {
+            "mode": "s07-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s07-01",
+              "s07-02",
+              "s07-03",
+              "s07-04"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Same and Different",
+            "shortDesc": "Which growing condition gave taller shoots here?",
+            "targetObjective": "Practice: Same and Different",
+            "stepByStep": [
+              "Which growing condition gave taller shoots here?",
+              "Check the evidence.",
+              "Check"
+            ],
+            "kidTip": "Check the evidence.",
+            "audioPrompt": "Which growing condition gave taller shoots here?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Check the evidence.",
+        "trajectoryLevel": "g3-s07-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s08-01",
+        "title": "Energy Starts with Plants",
+        "concept": "Energy Starts with Plants",
+        "conceptKey": "g3-s08-01",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 43,
+          "question": {
+            "mode": "s08-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Food Webs",
+            "shortDesc": "Trace energy from the plant to the final eater.",
+            "targetObjective": "Trace energy from a plant",
+            "stepByStep": [
+              "Trace energy from the plant to the final eater.",
+              "Follow food to eater.",
+              "Check"
+            ],
+            "kidTip": "Follow food to eater.",
+            "audioPrompt": "Trace energy from the plant to the final eater."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Follow food to eater.",
+        "trajectoryLevel": "g3-s08-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s08-02",
+        "title": "Join the Chains",
+        "concept": "Join the Chains",
+        "conceptKey": "g3-s08-02",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 44,
+          "question": {
+            "mode": "s08-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Food Webs",
+            "shortDesc": "Which food connects these two chains?",
+            "targetObjective": "Join overlapping food chains",
+            "stepByStep": [
+              "Which food connects these two chains?",
+              "Find a shared species.",
+              "Check"
+            ],
+            "kidTip": "Find a shared species.",
+            "audioPrompt": "Which food connects these two chains?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Find a shared species.",
+        "trajectoryLevel": "g3-s08-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s08-03",
+        "title": "When a Home Changes",
+        "concept": "When a Home Changes",
+        "conceptKey": "g3-s08-03",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 45,
+          "question": {
+            "mode": "s08-03",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Food Webs",
+            "shortDesc": "Which pond has more food left after the change?",
+            "targetObjective": "Predict a habitat disruption",
+            "stepByStep": [
+              "Which pond has more food left after the change?",
+              "Which resource changes first?.",
+              "Check"
+            ],
+            "kidTip": "Which resource changes first?.",
+            "audioPrompt": "Which pond has more food left after the change?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Which resource changes first?.",
+        "trajectoryLevel": "g3-s08-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s08-04",
+        "title": "How Can We Protect It?",
+        "concept": "How Can We Protect It?",
+        "conceptKey": "g3-s08-04",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 46,
+          "question": {
+            "mode": "s08-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Food Webs",
+            "shortDesc": "Which shelter kept more young fish alive?",
+            "targetObjective": "Support a protection choice",
+            "stepByStep": [
+              "Which shelter kept more young fish alive?",
+              "Use a population record.",
+              "Check"
+            ],
+            "kidTip": "Use a population record.",
+            "audioPrompt": "Which shelter kept more young fish alive?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Use a population record.",
+        "trajectoryLevel": "g3-s08-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s08-05",
+        "title": "Two Things Could Happen",
+        "concept": "Two Things Could Happen",
+        "conceptKey": "g3-s08-05",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 47,
+          "question": {
+            "mode": "s08-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Food Webs",
+            "shortDesc": "Fish counts fell. Choose both possible reasons.",
+            "targetObjective": "Compare two plausible outcomes",
+            "stepByStep": [
+              "Fish counts fell. Choose both possible reasons.",
+              "Name an assumption.",
+              "Check"
+            ],
+            "kidTip": "Name an assumption.",
+            "audioPrompt": "Fish counts fell. Choose both possible reasons."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Name an assumption.",
+        "trajectoryLevel": "g3-s08-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s08-practice",
+        "title": "Practice: Food Webs",
+        "concept": "Practice: Food Webs",
+        "conceptKey": "g3-s08-practice",
+        "requires": [
+          "g3-s08-01",
+          "g3-s08-02",
+          "g3-s08-03",
+          "g3-s08-04"
+        ],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 48,
+          "question": {
+            "mode": "s08-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s08-01",
+              "s08-02",
+              "s08-03",
+              "s08-04"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Food Webs",
+            "shortDesc": "How much food is available after a new source appears?",
+            "targetObjective": "Practice: Food Webs",
+            "stepByStep": [
+              "How much food is available after a new source appears?",
+              "Check the evidence.",
+              "Check"
+            ],
+            "kidTip": "Check the evidence.",
+            "audioPrompt": "How much food is available after a new source appears?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Check the evidence.",
+        "trajectoryLevel": "g3-s08-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s09-01",
+        "title": "Look Closely at Rocks",
+        "concept": "Look Closely at Rocks",
+        "conceptKey": "g3-s09-01",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 49,
+          "question": {
+            "mode": "s09-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Rocks and Fossils",
+            "shortDesc": "Which rock has the marked feature?",
+            "targetObjective": "Compare rock observations",
+            "stepByStep": [
+              "Which rock has the marked feature?",
+              "Record visible features.",
+              "Check"
+            ],
+            "kidTip": "Record visible features.",
+            "audioPrompt": "Which rock has the marked feature?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Record visible features.",
+        "trajectoryLevel": "g3-s09-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s09-02",
+        "title": "Fossil or New Bone?",
+        "concept": "Fossil or New Bone?",
+        "conceptKey": "g3-s09-02",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 50,
+          "question": {
+            "mode": "s09-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Rocks and Fossils",
+            "shortDesc": "Which record describes a fossil?",
+            "targetObjective": "Distinguish fossils from modern remains",
+            "stepByStep": [
+              "Which record describes a fossil?",
+              "Read the layer record.",
+              "Check"
+            ],
+            "kidTip": "Read the layer record.",
+            "audioPrompt": "Which record describes a fossil?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Read the layer record.",
+        "trajectoryLevel": "g3-s09-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s09-03",
+        "title": "Which Layer Is Oldest?",
+        "concept": "Which Layer Is Oldest?",
+        "conceptKey": "g3-s09-03",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 51,
+          "question": {
+            "mode": "s09-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Rocks and Fossils",
+            "shortDesc": "Undisturbed beds. Order oldest to youngest.",
+            "targetObjective": "Order undisturbed layers",
+            "stepByStep": [
+              "Undisturbed beds. Order oldest to youngest.",
+              "Locate the oldest deposit.",
+              "Check"
+            ],
+            "kidTip": "Locate the oldest deposit.",
+            "audioPrompt": "Undisturbed beds. Order oldest to youngest."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Locate the oldest deposit.",
+        "trajectoryLevel": "g3-s09-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s09-04",
+        "title": "What Was This Place?",
+        "concept": "What Was This Place?",
+        "conceptKey": "g3-s09-04",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 52,
+          "question": {
+            "mode": "s09-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Rocks and Fossils",
+            "shortDesc": "Which record supports a former sea habitat?",
+            "targetObjective": "Infer a past habitat",
+            "stepByStep": [
+              "Which record supports a former sea habitat?",
+              "Combine fossil and sediment clues.",
+              "Check"
+            ],
+            "kidTip": "Combine fossil and sediment clues.",
+            "audioPrompt": "Which record supports a former sea habitat?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Combine fossil and sediment clues.",
+        "trajectoryLevel": "g3-s09-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s09-05",
+        "title": "What Don't We Know Yet?",
+        "concept": "What Don't We Know Yet?",
+        "conceptKey": "g3-s09-05",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 53,
+          "question": {
+            "mode": "s09-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Rocks and Fossils",
+            "shortDesc": "A loose shell was found. Which clue is missing?",
+            "targetObjective": "Identify missing evidence",
+            "stepByStep": [
+              "A loose shell was found. Which clue is missing?",
+              "What would separate the explanations?.",
+              "Check"
+            ],
+            "kidTip": "What would separate the explanations?.",
+            "audioPrompt": "A loose shell was found. Which clue is missing?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "What would separate the explanations?.",
+        "trajectoryLevel": "g3-s09-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s09-practice",
+        "title": "Practice: Rocks and Fossils",
+        "concept": "Practice: Rocks and Fossils",
+        "conceptKey": "g3-s09-practice",
+        "requires": [
+          "g3-s09-01",
+          "g3-s09-02",
+          "g3-s09-03",
+          "g3-s09-04"
+        ],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 54,
+          "question": {
+            "mode": "s09-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s09-01",
+              "s09-02",
+              "s09-03",
+              "s09-04"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Rocks and Fossils",
+            "shortDesc": "Choose two clues for a former sea on this hill.",
+            "targetObjective": "Practice: Rocks and Fossils",
+            "stepByStep": [
+              "Choose two clues for a former sea on this hill.",
+              "Check the evidence.",
+              "Check"
+            ],
+            "kidTip": "Check the evidence.",
+            "audioPrompt": "Choose two clues for a former sea on this hill."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Check the evidence.",
+        "trajectoryLevel": "g3-s09-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s10-01",
+        "title": "Water Goes Up and Comes Down",
+        "concept": "Water Goes Up and Comes Down",
+        "conceptKey": "g3-s10-01",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 55,
+          "question": {
+            "mode": "s10-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Water Shapes the Land",
+            "shortDesc": "Trace water from the pond into a cloud.",
+            "targetObjective": "Model evaporation and condensation",
+            "stepByStep": [
+              "Trace water from the pond into a cloud.",
+              "Trace where the water goes.",
+              "Check"
+            ],
+            "kidTip": "Trace where the water goes.",
+            "audioPrompt": "Trace water from the pond into a cloud."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Trace where the water goes.",
+        "trajectoryLevel": "g3-s10-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s10-02",
+        "title": "Steep or Gentle?",
+        "concept": "Steep or Gentle?",
+        "conceptKey": "g3-s10-02",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 56,
+          "question": {
+            "mode": "s10-02",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Water Shapes the Land",
+            "shortDesc": "Which slope gives more runoff in this test?",
+            "targetObjective": "Predict runoff from a slope",
+            "stepByStep": [
+              "Which slope gives more runoff in this test?",
+              "Hold rainfall fixed.",
+              "Check"
+            ],
+            "kidTip": "Hold rainfall fixed.",
+            "audioPrompt": "Which slope gives more runoff in this test?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Hold rainfall fixed.",
+        "trajectoryLevel": "g3-s10-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s10-03",
+        "title": "Soil on the Move",
+        "concept": "Soil on the Move",
+        "conceptKey": "g3-s10-03",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 57,
+          "question": {
+            "mode": "s10-03",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Water Shapes the Land",
+            "shortDesc": "Which tray loses more soil?",
+            "targetObjective": "Measure erosion in a model",
+            "stepByStep": [
+              "Which tray loses more soil?",
+              "Compare collected sediment.",
+              "Check"
+            ],
+            "kidTip": "Compare collected sediment.",
+            "audioPrompt": "Which tray loses more soil?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Compare collected sediment.",
+        "trajectoryLevel": "g3-s10-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s10-04",
+        "title": "Hold the Soil",
+        "concept": "Hold the Soil",
+        "conceptKey": "g3-s10-04",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 58,
+          "question": {
+            "mode": "s10-04",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Water Shapes the Land",
+            "shortDesc": "Which barrier lets less soil escape?",
+            "targetObjective": "Retest a barrier",
+            "stepByStep": [
+              "Which barrier lets less soil escape?",
+              "Change one feature.",
+              "Check"
+            ],
+            "kidTip": "Change one feature.",
+            "audioPrompt": "Which barrier lets less soil escape?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Change one feature.",
+        "trajectoryLevel": "g3-s10-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s10-05",
+        "title": "What Happens Downstream?",
+        "concept": "What Happens Downstream?",
+        "conceptKey": "g3-s10-05",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 59,
+          "question": {
+            "mode": "s10-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Water Shapes the Land",
+            "shortDesc": "Follow the flow from upstream to downstream.",
+            "targetObjective": "Map downstream effects",
+            "stepByStep": [
+              "Follow the flow from upstream to downstream.",
+              "Follow the lowest channel.",
+              "Check"
+            ],
+            "kidTip": "Follow the lowest channel.",
+            "audioPrompt": "Follow the flow from upstream to downstream."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Follow the lowest channel.",
+        "trajectoryLevel": "g3-s10-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s10-practice",
+        "title": "Practice: Water Shapes the Land",
+        "concept": "Practice: Water Shapes the Land",
+        "conceptKey": "g3-s10-practice",
+        "requires": [
+          "g3-s10-01",
+          "g3-s10-02",
+          "g3-s10-03",
+          "g3-s10-04"
+        ],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 60,
+          "question": {
+            "mode": "s10-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s10-01",
+              "s10-02",
+              "s10-03",
+              "s10-04"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Water Shapes the Land",
+            "shortDesc": "Which cover reduces soil loss most?",
+            "targetObjective": "Practice: Water Shapes the Land",
+            "stepByStep": [
+              "Which cover reduces soil loss most?",
+              "Check the evidence.",
+              "Check"
+            ],
+            "kidTip": "Check the evidence.",
+            "audioPrompt": "Which cover reduces soil loss most?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Check the evidence.",
+        "trajectoryLevel": "g3-s10-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s11-01",
+        "title": "One Week of Weather",
+        "concept": "One Week of Weather",
+        "conceptKey": "g3-s11-01",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 61,
+          "question": {
+            "mode": "s11-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Weather and Climate",
+            "shortDesc": "Complete the week. Enter the missing rainfall.",
+            "targetObjective": "Record a week of weather",
+            "stepByStep": [
+              "Complete the week. Enter the missing rainfall.",
+              "Use matching units.",
+              "Check"
+            ],
+            "kidTip": "Use matching units.",
+            "audioPrompt": "Complete the week. Enter the missing rainfall."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Use matching units.",
+        "trajectoryLevel": "g3-s11-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s11-02",
+        "title": "Wet Months, Dry Months",
+        "concept": "Wet Months, Dry Months",
+        "conceptKey": "g3-s11-02",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 62,
+          "question": {
+            "mode": "s11-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Weather and Climate",
+            "shortDesc": "Which month received most rain?",
+            "targetObjective": "Interpret seasonal graphs",
+            "stepByStep": [
+              "Which month received most rain?",
+              "Compare the same months.",
+              "Check"
+            ],
+            "kidTip": "Compare the same months.",
+            "audioPrompt": "Which month received most rain?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Compare the same months.",
+        "trajectoryLevel": "g3-s11-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s11-03",
+        "title": "Today or Most Years?",
+        "concept": "Today or Most Years?",
+        "conceptKey": "g3-s11-03",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 63,
+          "question": {
+            "mode": "s11-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Weather and Climate",
+            "shortDesc": "Which record describes climate?",
+            "targetObjective": "Distinguish weather and climate",
+            "stepByStep": [
+              "Which record describes climate?",
+              "Check the time span.",
+              "Check"
+            ],
+            "kidTip": "Check the time span.",
+            "audioPrompt": "Which record describes climate?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Check the time span.",
+        "trajectoryLevel": "g3-s11-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s11-04",
+        "title": "Keep the Flood Out",
+        "concept": "Keep the Flood Out",
+        "conceptKey": "g3-s11-04",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 64,
+          "question": {
+            "mode": "s11-04",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Weather and Climate",
+            "shortDesc": "Which wall keeps more water out?",
+            "targetObjective": "Evaluate model flood protection",
+            "stepByStep": [
+              "Which wall keeps more water out?",
+              "Compare equal water levels.",
+              "Check"
+            ],
+            "kidTip": "Compare equal water levels.",
+            "audioPrompt": "Which wall keeps more water out?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Compare equal water levels.",
+        "trajectoryLevel": "g3-s11-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s11-05",
+        "title": "How Sure Is the Forecast?",
+        "concept": "How Sure Is the Forecast?",
+        "conceptKey": "g3-s11-05",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 65,
+          "question": {
+            "mode": "s11-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Weather and Climate",
+            "shortDesc": "Can both forecasts have the same rainfall?",
+            "targetObjective": "Describe uncertainty in a forecast",
+            "stepByStep": [
+              "Can both forecasts have the same rainfall?",
+              "Look for overlapping ranges.",
+              "Check"
+            ],
+            "kidTip": "Look for overlapping ranges.",
+            "audioPrompt": "Can both forecasts have the same rainfall?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Look for overlapping ranges.",
+        "trajectoryLevel": "g3-s11-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s11-practice",
+        "title": "Practice: Weather and Climate",
+        "concept": "Practice: Weather and Climate",
+        "conceptKey": "g3-s11-practice",
+        "requires": [
+          "g3-s11-01",
+          "g3-s11-02",
+          "g3-s11-03",
+          "g3-s11-04"
+        ],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 66,
+          "question": {
+            "mode": "s11-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s11-01",
+              "s11-02",
+              "s11-03",
+              "s11-04"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Weather and Climate",
+            "shortDesc": "Choose the drier month using long-term averages.",
+            "targetObjective": "Practice: Weather and Climate",
+            "stepByStep": [
+              "Choose the drier month using long-term averages.",
+              "Check the evidence.",
+              "Check"
+            ],
+            "kidTip": "Check the evidence.",
+            "audioPrompt": "Choose the drier month using long-term averages."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Check the evidence.",
+        "trajectoryLevel": "g3-s11-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s12-01",
+        "title": "What Must It Do?",
+        "concept": "What Must It Do?",
+        "conceptKey": "g3-s12-01",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 67,
+          "question": {
+            "mode": "s12-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Design and Improve",
+            "shortDesc": "How many blocks must the bridge hold at once?",
+            "targetObjective": "Set measurable success criteria",
+            "stepByStep": [
+              "How many blocks must the bridge hold at once?",
+              "Define the minimum performance.",
+              "Check"
+            ],
+            "kidTip": "Define the minimum performance.",
+            "audioPrompt": "How many blocks must the bridge hold at once?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Define the minimum performance.",
+        "trajectoryLevel": "g3-s12-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s12-02",
+        "title": "Plan with Few Parts",
+        "concept": "Plan with Few Parts",
+        "conceptKey": "g3-s12-02",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 68,
+          "question": {
+            "mode": "s12-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Design and Improve",
+            "shortDesc": "Choose the strongest bridge within the parts limit.",
+            "targetObjective": "Plan within a material limit",
+            "stepByStep": [
+              "Choose the strongest bridge within the parts limit.",
+              "Count each part.",
+              "Check"
+            ],
+            "kidTip": "Count each part.",
+            "audioPrompt": "Choose the strongest bridge within the parts limit."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Count each part.",
+        "trajectoryLevel": "g3-s12-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s12-03",
+        "title": "Where Did It Break?",
+        "concept": "Where Did It Break?",
+        "conceptKey": "g3-s12-03",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 69,
+          "question": {
+            "mode": "s12-03",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Design and Improve",
+            "shortDesc": "Which bridge fails at a lower load?",
+            "targetObjective": "Test and record failure",
+            "stepByStep": [
+              "Which bridge fails at a lower load?",
+              "Locate the first weak point.",
+              "Check"
+            ],
+            "kidTip": "Locate the first weak point.",
+            "audioPrompt": "Which bridge fails at a lower load?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Locate the first weak point.",
+        "trajectoryLevel": "g3-s12-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s12-04",
+        "title": "Fix It, Test It Again",
+        "concept": "Fix It, Test It Again",
+        "conceptKey": "g3-s12-04",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 70,
+          "question": {
+            "mode": "s12-04",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Design and Improve",
+            "shortDesc": "Retest the fold. Which bridge holds more?",
+            "targetObjective": "Revise and compare fairly",
+            "stepByStep": [
+              "Retest the fold. Which bridge holds more?",
+              "Repeat the original test.",
+              "Check"
+            ],
+            "kidTip": "Repeat the original test.",
+            "audioPrompt": "Retest the fold. Which bridge holds more?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Repeat the original test.",
+        "trajectoryLevel": "g3-s12-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s12-05",
+        "title": "Better Here, Worse There",
+        "concept": "Better Here, Worse There",
+        "conceptKey": "g3-s12-05",
+        "requires": [],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 71,
+          "question": {
+            "mode": "s12-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Design and Improve",
+            "shortDesc": "Which bridge is stronger but uses more parts?",
+            "targetObjective": "Explain a trade-off",
+            "stepByStep": [
+              "Which bridge is stronger but uses more parts?",
+              "Which feature got worse?.",
+              "Check"
+            ],
+            "kidTip": "Which feature got worse?.",
+            "audioPrompt": "Which bridge is stronger but uses more parts?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-hint",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Which feature got worse?.",
+        "trajectoryLevel": "g3-s12-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "s12-practice",
+        "title": "Practice: Design and Improve",
+        "concept": "Practice: Design and Improve",
+        "conceptKey": "g3-s12-practice",
+        "requires": [
+          "g3-s12-01",
+          "g3-s12-02",
+          "g3-s12-03",
+          "g3-s12-04"
+        ],
+        "activity": "grade3-science/lab",
+        "params": {
+          "level": 72,
+          "question": {
+            "mode": "s12-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "s12-01",
+              "s12-02",
+              "s12-03",
+              "s12-04"
+            ]
+          },
+          "play": {
+            "mode": "lab",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Design and Improve",
+            "shortDesc": "Meet the load target without exceeding the parts limit.",
+            "targetObjective": "Practice: Design and Improve",
+            "stepByStep": [
+              "Meet the load target without exceeding the parts limit.",
+              "Check the evidence.",
+              "Check"
+            ],
+            "kidTip": "Check the evidence.",
+            "audioPrompt": "Meet the load target without exceeding the parts limit."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "flask-conical",
+        "iconTone": "cyan",
+        "pedagogyTip": "Check the evidence.",
+        "trajectoryLevel": "g3-s12-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      }
+    ]
+  },
+  {
     "id": "kindergarten-community",
     "name": "World Explorers",
     "version": "0.1.0",

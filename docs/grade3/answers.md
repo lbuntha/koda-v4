@@ -59,3 +59,6 @@ A unit may be built only when this page says how its answers were checked. Grade
 |---|---|---|---|
 |M09|Code and tests|2027-01-01|Every answer is worked out from the two numbers and checked again by a separate sum. Khmer wording waits for the owner|
 |M01–M05|Code and tests|2027-01-01|Each answer is worked out from the numbers on screen, then checked again by separate sums: rounding, sorting, receipts, every way to pay. Khmer wording waits for the owner|
+
+### Science design review
+S01–S12 · 2027-01-01 · [Keys, reasons, sources and alternative-answer checks](science-keys.md). Reviewed before implementation. Generated cases, Khmer wording and classroom use still need independent review.

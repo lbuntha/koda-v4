@@ -1,0 +1,124 @@
+.lab3 {
+  width: min(100%, 40rem);
+  margin: auto;
+  display: grid;
+  gap: 0.42rem;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.5;
+}
+.lab3-scene {
+  position: relative;
+  border-radius: 1.4rem;
+  background: linear-gradient(155deg, #d3f4ff, #e8eaff 60%, #d7f3ed);
+  overflow: hidden;
+}
+.lab3-model {
+  width: 100%;
+  height: clamp(96px, 16vh, 168px);
+  display: block;
+}
+.lab3-camera {
+  position: absolute;
+  right: 4px;
+  top: 3px;
+  display: grid;
+  gap: 3px;
+}
+.lab3-camera button {
+  background: #ffffffd9;
+  color: #344673;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+.lab3-flex,
+.lab3-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+}
+.lab3-line {
+  flex: 1;
+  justify-content: space-evenly;
+  padding: 0.28rem 0.6rem;
+  border-radius: 0.86rem;
+  min-height: 48px;
+  background: color-mix(in srgb, #74acdf 14%, transparent);
+  border: 2px solid transparent;
+}
+.lab3-choice,
+.lab3 input {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0.45rem 0.8rem;
+  border: 2px solid #a6b6cf;
+  border-radius: 1rem;
+  background: var(--color-surface, transparent);
+  font-weight: 750;
+  box-shadow: 0 2px 0 #526f9b40;
+}
+.lab3 [aria-pressed='true'] {
+  background: #e0f2ff;
+  color: #163768;
+  border-color: #2464bb;
+}
+.lab3 input {
+  margin: auto;
+  width: 8rem;
+  text-align: center;
+  font-size: 1.3rem;
+}
+.lab3-bars {
+  display: flex;
+  align-items: end;
+  justify-content: space-evenly;
+  gap: 4px;
+}
+.lab3-bars i {
+  display: block;
+  background: linear-gradient(115deg, #4a87dc, #60c6bd);
+  min-width: 25px;
+  border-radius: 8px 8px 0 0;
+}
+.lab3-results {
+  display: grid;
+  grid-template-columns: minmax(48px, 1.3fr) repeat(4, minmax(48px, 1fr));
+  align-items: center;
+  gap: 4px;
+}
+.lab3-results b {
+  overflow-wrap: anywhere;
+}
+.lab3-results button {
+  padding: 0.2rem;
+}
+.lab3-results button:last-child {
+  border-style: dashed;
+}
+.lab3 [data-glow] {
+  outline: 4px solid #9064e7;
+}
+@media print {
+  .lab3-scene {
+    break-inside: avoid;
+  }
+  .lab3-model {
+    height: 92px;
+  }
+}
+.lab3-plot b {
+  min-width: 48px;
+}
+.lab3-plot .lab3-flex {
+  margin-bottom: 3px;
+}
+.lab3-plot [aria-pressed='true'] {
+  background: #125ca8;
+  color: white;
+}

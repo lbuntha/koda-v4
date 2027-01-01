@@ -7893,6 +7893,294 @@
       "lessons": [
         "grade3-math/m09-practice"
       ]
+    },
+    {
+      "id": "u620",
+      "unitNumber": 618,
+      "title": "Unit 618: Grade 3 — Fair Tests",
+      "description": "Which question can this tool answer?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade3-science/s01-01",
+        "grade3-science/s01-02",
+        "grade3-science/s01-03",
+        "grade3-science/s01-04",
+        "grade3-science/s01-05"
+      ]
+    },
+    {
+      "id": "u621",
+      "unitNumber": 619,
+      "title": "Unit 619: Practice — Fair Tests",
+      "description": "Repair this test. Change only the surface.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-science/s01-practice"
+      ]
+    },
+    {
+      "id": "u622",
+      "unitNumber": 620,
+      "title": "Unit 620: Grade 3 — Push, Pull and Move",
+      "description": "Which cart went farther in the same time?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade3-science/s02-01",
+        "grade3-science/s02-02",
+        "grade3-science/s02-03",
+        "grade3-science/s02-04",
+        "grade3-science/s02-05"
+      ]
+    },
+    {
+      "id": "u623",
+      "unitNumber": 621,
+      "title": "Unit 621: Practice — Push, Pull and Move",
+      "description": "Which surface stops the cart sooner in distance?",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-science/s02-practice"
+      ]
+    },
+    {
+      "id": "u624",
+      "unitNumber": 622,
+      "title": "Unit 622: Grade 3 — Magnets",
+      "description": "Which sample will the magnet lift more often?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade3-science/s03-01",
+        "grade3-science/s03-02",
+        "grade3-science/s03-03",
+        "grade3-science/s03-04",
+        "grade3-science/s03-05"
+      ]
+    },
+    {
+      "id": "u625",
+      "unitNumber": 623,
+      "title": "Unit 623: Practice — Magnets",
+      "description": "Which catch holds the load every time?",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-science/s03-practice"
+      ]
+    },
+    {
+      "id": "u626",
+      "unitNumber": 624,
+      "title": "Unit 624: Grade 3 — Mix and Change",
+      "description": "Which sample soaks up more water?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade3-science/s04-01",
+        "grade3-science/s04-02",
+        "grade3-science/s04-03",
+        "grade3-science/s04-04",
+        "grade3-science/s04-05"
+      ]
+    },
+    {
+      "id": "u627",
+      "unitNumber": 625,
+      "title": "Unit 625: Practice — Mix and Change",
+      "description": "Recover gravel and salt from salty water. Order the steps.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-science/s04-practice"
+      ]
+    },
+    {
+      "id": "u628",
+      "unitNumber": 626,
+      "title": "Unit 626: Grade 3 — Light and Sound",
+      "description": "Trace the light that lets you see the object.",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade3-science/s05-01",
+        "grade3-science/s05-02",
+        "grade3-science/s05-03",
+        "grade3-science/s05-04",
+        "grade3-science/s05-05"
+      ]
+    },
+    {
+      "id": "u629",
+      "unitNumber": 627,
+      "title": "Unit 627: Practice — Light and Sound",
+      "description": "Choose the better signal for each place, in order.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-science/s05-practice"
+      ]
+    },
+    {
+      "id": "u630",
+      "unitNumber": 628,
+      "title": "Unit 628: Grade 3 — Life Cycles",
+      "description": "Which stage belongs to just one of these cycles?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade3-science/s06-01",
+        "grade3-science/s06-02",
+        "grade3-science/s06-03",
+        "grade3-science/s06-04",
+        "grade3-science/s06-05"
+      ]
+    },
+    {
+      "id": "u631",
+      "unitNumber": 629,
+      "title": "Unit 629: Practice — Life Cycles",
+      "description": "Rebuild the cycle from the observation dates.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-science/s06-practice"
+      ]
+    },
+    {
+      "id": "u632",
+      "unitNumber": 630,
+      "title": "Unit 630: Grade 3 — Same and Different",
+      "description": "How much taller is the tallest than the shortest?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade3-science/s07-01",
+        "grade3-science/s07-02",
+        "grade3-science/s07-03",
+        "grade3-science/s07-04",
+        "grade3-science/s07-05"
+      ]
+    },
+    {
+      "id": "u633",
+      "unitNumber": 631,
+      "title": "Unit 631: Practice — Same and Different",
+      "description": "Which growing condition gave taller shoots here?",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-science/s07-practice"
+      ]
+    },
+    {
+      "id": "u634",
+      "unitNumber": 632,
+      "title": "Unit 632: Grade 3 — Food Webs",
+      "description": "Trace energy from the plant to the final eater.",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade3-science/s08-01",
+        "grade3-science/s08-02",
+        "grade3-science/s08-03",
+        "grade3-science/s08-04",
+        "grade3-science/s08-05"
+      ]
+    },
+    {
+      "id": "u635",
+      "unitNumber": 633,
+      "title": "Unit 633: Practice — Food Webs",
+      "description": "How much food is available after a new source appears?",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-science/s08-practice"
+      ]
+    },
+    {
+      "id": "u636",
+      "unitNumber": 634,
+      "title": "Unit 634: Grade 3 — Rocks and Fossils",
+      "description": "Which rock has the marked feature?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade3-science/s09-01",
+        "grade3-science/s09-02",
+        "grade3-science/s09-03",
+        "grade3-science/s09-04",
+        "grade3-science/s09-05"
+      ]
+    },
+    {
+      "id": "u637",
+      "unitNumber": 635,
+      "title": "Unit 635: Practice — Rocks and Fossils",
+      "description": "Choose two clues for a former sea on this hill.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-science/s09-practice"
+      ]
+    },
+    {
+      "id": "u638",
+      "unitNumber": 636,
+      "title": "Unit 636: Grade 3 — Water Shapes the Land",
+      "description": "Trace water from the pond into a cloud.",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade3-science/s10-01",
+        "grade3-science/s10-02",
+        "grade3-science/s10-03",
+        "grade3-science/s10-04",
+        "grade3-science/s10-05"
+      ]
+    },
+    {
+      "id": "u639",
+      "unitNumber": 637,
+      "title": "Unit 637: Practice — Water Shapes the Land",
+      "description": "Which cover reduces soil loss most?",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-science/s10-practice"
+      ]
+    },
+    {
+      "id": "u640",
+      "unitNumber": 638,
+      "title": "Unit 638: Grade 3 — Weather and Climate",
+      "description": "Complete the week. Enter the missing rainfall.",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade3-science/s11-01",
+        "grade3-science/s11-02",
+        "grade3-science/s11-03",
+        "grade3-science/s11-04",
+        "grade3-science/s11-05"
+      ]
+    },
+    {
+      "id": "u641",
+      "unitNumber": 639,
+      "title": "Unit 639: Practice — Weather and Climate",
+      "description": "Choose the drier month using long-term averages.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-science/s11-practice"
+      ]
+    },
+    {
+      "id": "u642",
+      "unitNumber": 640,
+      "title": "Unit 640: Grade 3 — Design and Improve",
+      "description": "How many blocks must the bridge hold at once?",
+      "icon": "kit-hint",
+      "lessons": [
+        "grade3-science/s12-01",
+        "grade3-science/s12-02",
+        "grade3-science/s12-03",
+        "grade3-science/s12-04",
+        "grade3-science/s12-05"
+      ]
+    },
+    {
+      "id": "u643",
+      "unitNumber": 641,
+      "title": "Unit 641: Practice — Design and Improve",
+      "description": "Meet the load target without exceeding the parts limit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-science/s12-practice"
+      ]
     }
   ]
 }

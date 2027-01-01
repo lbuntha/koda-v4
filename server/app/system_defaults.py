@@ -60,7 +60,7 @@ DEFAULT_SETTINGS: list[dict] = [
             '{"id":"science","name":"Science","icon":"kit-hint","tone":"cyan"},'
             '{"id":"social-studies","name":"Social Studies","icon":"kit-globe","tone":"emerald"},'
             '{"id":"art","name":"Art","icon":"kit-palette","tone":"pink"},{"id":"thinking","name":"Thinking"}],'
-            '"assignments":{"kindergarten-english":"english","kindergarten-science":"science","prek-math":"math","kindergarten-math":"math","grade1-math":"math","grade2-math":"math","grade3-math":"math","grade1-english":"english","grade2-english":"english","grade1-science":"science","grade2-science":"science","grade1-community":"social-studies","grade2-community":"social-studies",'
+            '"assignments":{"kindergarten-english":"english","kindergarten-science":"science","prek-math":"math","kindergarten-math":"math","grade1-math":"math","grade2-math":"math","grade3-math":"math","grade1-english":"english","grade2-english":"english","grade1-science":"science","grade2-science":"science","grade3-science":"science","grade1-community":"social-studies","grade2-community":"social-studies",'
             '"prek-words":"english","prek-art":"art","measurement":"math","market-day":"math","reverse-math":"math","science":"science",'
             '"kindergarten-community":"social-studies","counting":"math","addition":"math",'
             '"subtraction":"math","observation":"thinking","cube-play":"thinking"}}'

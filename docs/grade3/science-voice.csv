@@ -1,0 +1,146 @@
+Lesson,Use,English,Khmer
+Lab,watch,Watch this example.,មើលឧទាហរណ៍នេះ។
+Lab,turn,Your turn!,ដល់វេនអ្នកហើយ!
+Lab,praise,You found the evidence!,អ្នករកឃើញភស្តុតាងហើយ!
+Lab,retry,You checked again and got it!,អ្នកពិនិត្យម្ដងទៀត ហើយធ្វើបាន!
+Lab,guess,Predict before testing.,ទាយមុនសាក។
+Lab,again,Predict the next run.,ទាយលទ្ធផលលើកបន្ទាប់។
+Lab,proof,Pick a reading from each row in the same run.,ជ្រើសរង្វាស់ពីជួរទាំងពីរក្នុងលើកតែមួយ។
+Lab,conclude,What do runs 1–3 show?,តើការសាកទី១ដល់ទី៣បង្ហាញអ្វី?
+Lab,order,Tap in order.,ចុចតាមលំដាប់។
+Lab,both,Choose two.,ជ្រើសពីរ។
+Lab,match,Match the heights before comparing.,ផ្គូផ្គងកម្ពស់មុនប្រៀបធៀប។
+Lab,next,Reveal next run,បង្ហាញលទ្ធផលបន្ទាប់
+Lab,run,Run test,សាកល្បង
+s01-01,audioPrompt,Which question can this tool answer?,តើឧបករណ៍នេះអាចឆ្លើយសំណួរណា?
+s01-01,kidTip,Name a quantity.,រកមើលខ្នាតរបស់ឧបករណ៍។
+s01-02,audioPrompt,Change the track only. Set the same ramp height.,ប្តូរតែផ្លូវ។ កំណត់កម្ពស់ជម្រាលឱ្យដូចគ្នា។
+s01-02,kidTip,Keep all but one factor steady.,ផ្គូផ្គងកម្ពស់ចាប់ផ្ដើម។
+s01-03,audioPrompt,Which cart went farther in three runs?,ឡានណារត់បានឆ្ងាយជាងក្នុងការសាកបីដង?
+s01-03,kidTip,Use the same unit.,ប្រៀបធៀបចម្ងាយទាំងបីលើផ្លូវនីមួយៗ។
+s01-04,audioPrompt,Which distance stands apart?,ចម្ងាយមួយណាខុសពីគេខ្លាំង?
+s01-04,kidTip,Compare repeated readings.,រកលទ្ធផលដែលនៅជិតគ្នាសិន។
+s01-05,audioPrompt,Retest at equal heights. Which rolls farther?,សាកឡើងវិញពីកម្ពស់ដូចគ្នា។ មួយណារត់ឆ្ងាយជាង?
+s01-05,kidTip,Check the measuring tool.,ពិនិត្យកម្ពស់មុនសាក។
+s01-practice,audioPrompt,Repair this test. Change only the surface.,កែការសាកនេះ។ ប្តូរតែផ្ទៃផ្លូវ។
+s02-01,audioPrompt,Which cart went farther in the same time?,ក្នុងពេលស្មើគ្នា ឡានណារត់ឆ្ងាយជាង?
+s02-01,kidTip,Use the same starting point.,ប្រៀបធៀបចម្ងាយនៅពេលតែមួយ។
+s02-02,audioPrompt,Start at rest. Which setup moves farther?,ចាប់ផ្ដើមពីស្ងៀម។ ករណីណាផ្លាស់ទីឆ្ងាយជាង?
+s02-02,kidTip,Compare opposite arrows.,ប្រៀបធៀបកម្លាំងរុញពីសងខាង។
+s02-03,audioPrompt,Which setup will let the cart roll farther?,តើឡានតូចនឹងរត់បានឆ្ងាយជាងនៅលើផ្ទៃមួយណា?
+s02-03,kidTip,Hold the launch fixed.,ពិនិត្យទីតាំងឈប់គ្រប់លើក។
+s02-04,audioPrompt,Which distance supports the longer run?,ចម្ងាយណាបង្ហាញថាឡានរត់បានឆ្ងាយជាង?
+s02-04,kidTip,Compare repeated runs.,រកលេខធំជាងនៅខ្នាតដូចគ្នា។
+s02-05,audioPrompt,Plot the position at the marked time.,ដាក់ចំណុចបង្ហាញទីតាំងតាមពេលដែលបានសម្គាល់។
+s02-05,kidTip,Read time along the base.,រកពេលសិន រួចរកចម្ងាយ។
+s02-practice,audioPrompt,Which surface gives the shortest stopping distance?,ផ្ទៃណាធ្វើឱ្យឡានឈប់ក្នុងចម្ងាយខ្លីជាង?
+s03-01,audioPrompt,Which sample will the magnet lift more often?,មេដែកលើកសំណាកណាបានច្រើនដងជាង?
+s03-01,kidTip,Compare samples at equal distance.,រាប់ចំនួនដងដែលលើកបាន។
+s03-02,audioPrompt,Which pair pulls together more often?,គូណាស្រូបទាញគ្នាច្រើនដងជាង?
+s03-02,kidTip,Check which poles face.,ពិនិត្យប៉ូលដែលបែររកគ្នា។
+s03-03,audioPrompt,At which gap can we pick up more clips?,នៅគម្លាតណាយើងអាចលើកឃ្នាបបានច្រើនជាង?
+s03-03,kidTip,Move one step each time.,ប្រៀបធៀបគម្លាតនិងចំនួនឃ្នាប។
+s03-04,audioPrompt,Which catch can hold the required load?,គន្លឹះមេដែកណាទ្រទម្ងន់តាមតម្រូវការបាន?
+s03-04,kidTip,Use evidence from the tested objects.,សមត្ថភាពត្រូវស្មើឬលើសតម្រូវការ។
+s03-05,audioPrompt,Keep the gap fixed. Which lifts more clips?,រក្សាគម្លាតដដែល។ មួយណាលើកឃ្នាបបានច្រើនជាង?
+s03-05,kidTip,Keep the gap constant.,ពិនិត្យគម្លាតពេលប្ដូរសន្លឹក។
+s03-practice,audioPrompt,Which catch holds the load every time?,គន្លឹះណាទ្រទម្ងន់បានគ្រប់លើក?
+s04-01,audioPrompt,Which sample soaks up more water?,សំណាកណាស្រូបទឹកបានច្រើនជាង?
+s04-01,kidTip,Name the required property.,មើលបរិមាណទឹកដែលបានស្រូប។
+s04-02,audioPrompt,Which sample dissolves more in water?,សំណាកណារលាយក្នុងទឹកបានច្រើនជាង?
+s04-02,kidTip,Compare equal amounts.,ចាប់ផ្ដើមជាមួយម៉ាសស្មើគ្នា។
+s04-03,audioPrompt,Which material stays on the fine filter in salt water?,សារធាតុណានៅលើតម្រងពេលច្រោះទឹកអំបិលលាយក្រួស?
+s04-03,kidTip,Look at particle size.,គិតពីទំហំគ្រាប់ដែលអាចឆ្លងកាត់។
+s04-04,audioPrompt,Which test recovered all the salt after drying?,ការសាកណាទទួលបានអំបិលមកវិញទាំងអស់ក្រោយសម្ងួត?
+s04-04,kidTip,Can the material be recovered?.,ប្រៀបធៀបម៉ាសមុននិងក្រោយ។
+s04-05,audioPrompt,Which dish loses more water in an hour?,ចានណាបាត់បង់ទឹកច្រើនជាងក្នុងមួយម៉ោង?
+s04-05,kidTip,Check the starting amount.,ប្រៀបធៀបទឹកដែលបាត់ក្នុងពេលស្មើគ្នា។
+s04-practice,audioPrompt,Recover gravel and salt from salty water. Order the steps.,ដាក់តាមលំដាប់ដើម្បីយកក្រួសនិងអំបិលពីទឹកលាយ។
+s05-01,audioPrompt,Trace the light that lets you see the object.,រៀបផ្លូវពន្លឺដែលធ្វើឱ្យអ្នកមើលឃើញវត្ថុ។
+s05-01,kidTip,Start at the source.,តើពន្លឺចាប់ផ្ដើមពីណា?
+s05-02,audioPrompt,Keep the lamp and wall fixed. Which shadow is wider?,រក្សាចង្កៀងនិងជញ្ជាំងដដែល។ ស្រមោលណាធំជាង?
+s05-02,kidTip,Move only the object.,ប្រៀបធៀបគម្លាតពីវត្ថុទៅចង្កៀង។
+s05-03,audioPrompt,Which string vibrates faster?,ខ្សែណាញ័រលឿនជាង?
+s05-03,kidTip,Count over equal times.,រាប់ចំនួនរំញ័រក្នុងពេលស្មើគ្នា។
+s05-04,audioPrompt,Which signal reaches more receivers?,សញ្ញាណាទៅដល់អ្នកទទួលច្រើនជាង?
+s05-04,kidTip,Check what reaches the receiver.,ប្រៀបធៀបចំនួនអ្នកទទួលសញ្ញា។
+s05-05,audioPrompt,Which covering makes the sound quieter?,ស្រទាប់ណាធ្វើឱ្យសំឡេងខ្សោយជាង?
+s05-05,kidTip,Keep the source steady.,ប្រៀបធៀបកម្រិតសំឡេង។
+s05-practice,audioPrompt,"Choose the better signal for each place, in order.",ជ្រើសសញ្ញាល្អជាងសម្រាប់កន្លែងនីមួយៗតាមលំដាប់។
+s06-01,audioPrompt,Which stage belongs to just one of these cycles?,ដំណាក់កាលណាមានតែក្នុងវដ្តមួយក្នុងចំណោមវដ្តទាំងពីរ?
+s06-01,kidTip,Match similar stages.,រកដំណាក់កាលដែលគ្មាននៅម្ខាងទៀត។
+s06-02,audioPrompt,Order the steps from pollination to seed.,រៀបលំដាប់ពីការផ្ទេរលម្អងដល់ការកើតគ្រាប់។
+s06-02,kidTip,Look between flower and seed.,តើអ្វីកើតមុនពេលគ្រាប់លូតលាស់?
+s06-03,audioPrompt,Which stage is in both records?,ដំណាក់កាលណាមានក្នុងកំណត់ត្រាទាំងពីរ?
+s06-03,kidTip,Compare functions rather than shapes.,រកពាក្យដូចគ្នាក្នុងបញ្ជីទាំងពីរ។
+s06-04,audioPrompt,Restore the missing stage using the dates.,បំពេញដំណាក់កាលដែលបាត់តាមកាលបរិច្ឆេទ។
+s06-04,kidTip,Use the stages on both sides.,រកកាលបរិច្ឆេទនៅចន្លោះ។
+s06-05,audioPrompt,How many days passed between these stages?,ពីដំណាក់កាលមួយទៅមួយកន្លងផុតប៉ុន្មានថ្ងៃ?
+s06-05,kidTip,Compare stage lengths.,ដកថ្ងៃដំបូងពីថ្ងៃចុងក្រោយ។
+s06-practice,audioPrompt,Rebuild the cycle from the observation dates.,រៀបវដ្តតាមកាលបរិច្ឆេទសង្កេត។
+s07-01,audioPrompt,How much taller is the tallest than the shortest?,ដើមខ្ពស់បំផុតខ្ពស់ជាងដើមទាបបំផុតប៉ុន្មាន?
+s07-01,kidTip,Measure the same feature.,រកកម្ពស់ធំបំផុតនិងតូចបំផុត។
+s07-02,audioPrompt,Which feature matches the parent plant?,លក្ខណៈណាដូចដើមមេ?
+s07-02,kidTip,Check several family records.,ប្រៀបធៀបស្លាករបស់រុក្ខជាតិទាំងពីរ។
+s07-03,audioPrompt,These cuttings share a parent. What condition changed?,មែកទាំងនេះមកពីដើមមេតែមួយ។ លក្ខខណ្ឌណាបានផ្លាស់ប្ដូរ?
+s07-03,kidTip,Compare the growing conditions.,រកជួរដែលមានតម្លៃខុសគ្នា។
+s07-04,audioPrompt,Which beak model picked up more seeds?,គំរូចំពុះណាចាប់គ្រាប់បានច្រើនជាង?
+s07-04,kidTip,Link structure to a habitat need.,ប្រៀបធៀបគ្រាប់ក្នុងពេលស្មើគ្នា។
+s07-05,audioPrompt,Which plant disproves the claim?,ដើមណាបង្ហាញថាការអះអាងនេះមិនត្រឹមត្រូវ?
+s07-05,kidTip,Look for a counterexample.,ករណីលើកលែងតែមួយក៏សំខាន់ដែរ។
+s07-practice,audioPrompt,Which growing condition gave taller shoots here?,ក្នុងការសាកនេះ លក្ខខណ្ឌណាឱ្យពន្លកខ្ពស់ជាង?
+s08-01,audioPrompt,Trace energy from the plant to the final eater.,រៀបផ្លូវថាមពលពីរុក្ខជាតិទៅអ្នកស៊ីចុងក្រោយ។
+s08-01,kidTip,Follow food to eater.,ព្រួញចេញពីអាហារទៅអ្នកស៊ី។
+s08-02,audioPrompt,Which food connects these two chains?,អាហារណាភ្ជាប់ខ្សែអាហារទាំងពីរ?
+s08-02,kidTip,Find a shared species.,រកឈ្មោះដែលមានក្នុងខ្សែទាំងពីរ។
+s08-03,audioPrompt,Which pond has more food left after the change?,ក្រោយការផ្លាស់ប្ដូរ ស្រះណាមានអាហារសល់ច្រើនជាង?
+s08-03,kidTip,Which resource changes first?.,ប្រៀបធៀបអាហារដែលនៅសល់។
+s08-04,audioPrompt,Which shelter kept more young fish alive?,ជម្រកណាជួយឱ្យកូនត្រីនៅរស់ច្រើនជាង?
+s08-04,kidTip,Use a population record.,ពិនិត្យចំនួនត្រីនៅរស់។
+s08-05,audioPrompt,Fish counts fell. Choose both possible reasons.,ចំនួនត្រីថយចុះ។ ជ្រើសមូលហេតុពីរដែលអាចទៅរួច។
+s08-05,kidTip,Name an assumption.,តើត្រីអាចទៅណា?
+s08-practice,audioPrompt,How much food is available after a new source appears?,ពេលមានប្រភពថ្មី តើមានអាហារសរុបប៉ុន្មាន?
+s09-01,audioPrompt,Which rock has the marked feature?,ថ្មណាមានលក្ខណៈដែលបានសម្គាល់?
+s09-01,kidTip,Record visible features.,ប្រៀបធៀបលំនាំនិងពណ៌។
+s09-02,audioPrompt,Which record describes a fossil?,កំណត់ត្រាណាពិពណ៌នាអំពីផូស៊ីល?
+s09-02,kidTip,Read the layer record.,រកស្នាមជីវិតពីបុរាណដែលបានរក្សាទុក។
+s09-03,audioPrompt,Undisturbed beds. Order oldest to youngest.,ស្រទាប់ដីមិនរងការរំខាន។ រៀបពីចាស់ទៅថ្មី។
+s09-03,kidTip,Locate the oldest deposit.,គិតថាស្រទាប់ណាកកើតមុន។
+s09-04,audioPrompt,Which record supports a former sea habitat?,កំណត់ត្រាណាបង្ហាញថាទីនេះធ្លាប់ជាសមុទ្រ?
+s09-04,kidTip,Combine fossil and sediment clues.,ពិនិត្យប្រភពនៃផូស៊ីល។
+s09-05,audioPrompt,A loose shell was found. Which clue is missing?,យើងរកឃើញសំបកខ្យងដាច់ដោយឡែក។ តើខ្វះតម្រុយអ្វី?
+s09-05,kidTip,What would separate the explanations?.,គិតថាសំបកអាចត្រូវបានផ្លាស់ទី។
+s09-practice,audioPrompt,Choose two clues for a former sea on this hill.,ជ្រើសតម្រុយពីរថាទួលនេះធ្លាប់នៅក្រោមសមុទ្រ។
+s10-01,audioPrompt,Trace water from the pond into a cloud.,រៀបដំណើរទឹកពីស្រះទៅពពក។
+s10-01,kidTip,Trace where the water goes.,គិតពីពេលទឹកក្តៅហើយត្រជាក់វិញ។
+s10-02,audioPrompt,Which slope gives more runoff in this test?,ជម្រាលណាឱ្យទឹកហូរចេញច្រើនជាងក្នុងការសាកនេះ?
+s10-02,kidTip,Hold rainfall fixed.,រក្សាបរិមាណភ្លៀងឱ្យស្មើគ្នា។
+s10-03,audioPrompt,Which tray loses more soil?,ថាសណាបាត់បង់ដីច្រើនជាង?
+s10-03,kidTip,Compare collected sediment.,ប្រៀបធៀបម៉ាសដីដែលប្រមូលបាន។
+s10-04,audioPrompt,Which barrier lets less soil escape?,របាំងណាឱ្យដីហូរចេញតិចជាង?
+s10-04,kidTip,Change one feature.,រក្សាភ្លៀងនិងជម្រាលដដែល។
+s10-05,audioPrompt,Follow the flow from upstream to downstream.,រៀបតាមលំហូរពីខ្សែទឹកខាងលើទៅខាងក្រោម។
+s10-05,kidTip,Follow the lowest channel.,មើលទិសព្រួញទឹក។
+s10-practice,audioPrompt,Which cover reduces soil loss most?,គម្របណាជួយកាត់បន្ថយការបាត់បង់ដីច្រើនបំផុត?
+s11-01,audioPrompt,Complete the week. Enter the missing rainfall.,បំពេញកំណត់ត្រាសប្តាហ៍។ បញ្ចូលកម្ពស់ទឹកភ្លៀងដែលខ្វះ។
+s11-01,kidTip,Use matching units.,ផ្គូផ្គងថ្ងៃនិងតម្លៃរង្វាស់។
+s11-02,audioPrompt,Which month received most rain?,ខែណាមានភ្លៀងច្រើនបំផុត?
+s11-02,kidTip,Compare the same months.,ប្រៀបធៀបកម្ពស់សសរតាមមាត្រដ្ឋានដូចគ្នា។
+s11-03,audioPrompt,Which record describes climate?,កំណត់ត្រាណាពិពណ៌នាអាកាសធាតុរយៈពេលវែង?
+s11-03,kidTip,Check the time span.,ពិនិត្យរយៈពេលនៃកំណត់ត្រា។
+s11-04,audioPrompt,Which wall keeps more water out?,ជញ្ជាំងណាទប់ទឹកបានល្អជាង?
+s11-04,kidTip,Compare equal water levels.,មើលទឹកដែលចូលខាងក្នុង។
+s11-05,audioPrompt,Can both forecasts have the same rainfall?,តើការព្យាករទាំងពីរអាចមានបរិមាណភ្លៀងដូចគ្នាទេ?
+s11-05,kidTip,Look for overlapping ranges.,រកតម្លៃដែលស្ថិតក្នុងចន្លោះទាំងពីរ។
+s11-practice,audioPrompt,Choose the drier month using long-term averages.,ជ្រើសខែដែលមានភ្លៀងតិចជាងតាមមធ្យមច្រើនឆ្នាំ។
+s12-01,audioPrompt,How many blocks must the bridge hold at once?,ស្ពានត្រូវទ្រដុំប៉ុន្មានក្នុងពេលតែមួយ?
+s12-01,kidTip,Define the minimum performance.,រាប់បន្ទុកទាំងអស់។
+s12-02,audioPrompt,Choose the strongest bridge within the parts limit.,ជ្រើសស្ពានរឹងមាំបំផុតដោយមិនលើសចំនួនគ្រឿង។
+s12-02,kidTip,Count each part.,ពិនិត្យចំនួនគ្រឿងមុនកម្លាំង។
+s12-03,audioPrompt,Which bridge fails at a lower load?,ស្ពានណាបាក់នៅពេលដាក់បន្ទុកតិចជាង?
+s12-03,kidTip,Locate the first weak point.,មើលបន្ទុកដំបូងដែលធ្វើឱ្យបាក់។
+s12-04,audioPrompt,Retest the fold. Which bridge holds more?,សាកផ្នត់ឡើងវិញ។ ស្ពានណាទ្របានច្រើនជាង?
+s12-04,kidTip,Repeat the original test.,រក្សាប្រវែងនិងប្រភេទក្រដាសដដែល។
+s12-05,audioPrompt,Which bridge is stronger but uses more parts?,ស្ពានណារឹងមាំជាងតែប្រើគ្រឿងច្រើនជាង?
+s12-05,kidTip,Which feature got worse?.,ប្រៀបធៀបជួរទាំងពីរ។
+s12-practice,audioPrompt,Meet the load target without exceeding the parts limit.,បំពេញគោលដៅបន្ទុកដោយមិនលើសចំនួនគ្រឿង។
