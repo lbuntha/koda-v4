@@ -1,7 +1,7 @@
 /* The scene has its own light source. Everything outside it uses the host theme. */
 .cube-stage {
   --fit: 5;
-  --tile: clamp(31px, calc((100dvh - 480px) / var(--fit)), min(18vw, 84px));
+  --tile: clamp(28px, calc((100dvh - var(--around, 336px)) / var(--fit)), min(18vw, 84px));
   --space: 58px;
   display: grid;
   place-items: center;
@@ -17,12 +17,31 @@
 }
 .cube-frame { position: relative; }
 /* What stands around the cube on a lesson: the bars above it and the turn buttons below. */
-.cube-stage[data-menu=true] { --tile: clamp(31px, calc((100dvh - 352px) / var(--fit)), min(18vw, 84px)); }
-.cube-with-trick .cube-stage[data-menu=true] { --tile: clamp(31px, calc((100dvh - 440px) / var(--fit)), min(18vw, 84px)); }
+.cube-stage[data-menu=true] { --around: 362px; }
+.cube-with-trick .cube-stage[data-menu=true] { --around: 452px; }
 /* A long trick wraps onto a second row; the turn buttons must stay on the screen. */
-.cube-with-trick:has([data-tall=true]) .cube-stage[data-menu=true] { --tile: clamp(31px, calc((100dvh - 482px) / var(--fit)), min(18vw, 84px)); }
+.cube-with-trick:has([data-tall=true]) .cube-stage[data-menu=true] { --around: 504px; }
 /* The guided full solve: the trick above, and its own row of buttons below. */
-.cube-with-trick .cube-stage[data-menu=false] { --tile: clamp(31px, calc((100dvh - 510px) / var(--fit)), min(18vw, 84px)); }
+.cube-with-trick .cube-stage[data-menu=false] { --around: 526px; }
+/* The clock above a race, and the help buttons under a full solve. */
+.cube-attempt[data-mode=free] { --around: 392px; }
+.cube-attempt[data-mode=speed] { --around: 402px; }
+.cube-attempt[data-mode=race] { --around: 442px; }
+.cube-still {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 64px;
+  z-index: 2;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: white;
+  color: #172554;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+  pointer-events: none;
+}
 .cube-stage::before {
   content: "";
   position: absolute;
@@ -90,7 +109,9 @@
 .cube-stage button:hover { background: #101c3bbb; }
 .cube-controls { margin-top: 8px; }
 .cube-palette button {
-  font-size: clamp(10px, 3vw, 13px);
+  font-size: clamp(12px, 3vw, 13px);
+  padding-inline: 0;
+  min-height: 48px;
   color: #101a33;
   box-shadow: inset 0 0 0 1px #101a3330, inset 0 -3px #101a3320, var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000);
 }
@@ -98,6 +119,7 @@
 .cube-play button:disabled { opacity: .55; }
 .cube-play button:active:not(:disabled) { transform: translateY(2px); }
 .cube-play button:focus-visible { outline: 3px solid var(--color-indigo-600); outline-offset: 2px; }
+.cube-actions button, .cube-clock button { min-height: 48px; }
 .cube-actions button { flex: 1; min-width: 0; padding-inline: 4px; }
 .cube-demo { color: var(--koda-ink); font-size: 14px; text-align: center; }
 .cube-demo > p { margin-bottom: 10px; }
@@ -153,7 +175,6 @@
 .cube-turn-chip[data-state=next] { box-shadow: 0 0 0 2px var(--color-surface, white), 0 0 0 4px #101a33; }
 /* Upside down, the letters turn back so they still read. */
 .cube-tile b { display: block; font-weight: inherit; }
-.cube-model[data-flipped=true] .cube-tile b { transform: rotate(180deg); }
 .cube-card { display: grid; gap: 8px; color: var(--koda-ink); font-size: 14px; }
 .cube-card details { border: 1px solid var(--koda-line); border-radius: 16px; padding: 0 12px; }
 .cube-card summary { display: flex; align-items: center; gap: 10px; min-height: 48px; cursor: pointer; font-weight: 750; list-style: none; }

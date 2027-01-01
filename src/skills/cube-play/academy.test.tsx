@@ -66,10 +66,11 @@ it("solves a 25-turn position using only sticker colours", () => {
 
 it.each(["race","speed","free"])("completes %s through the standard round", async mode => {
   const puzzles = vi.spyOn(solver,"machinePuzzle").mockReturnValue([1]);
-  const h = renderActivity(skill.activities.challenge,{params:{mode}, settings:{praiseMs:0,raceTurnMs:3000}});
+  const h = renderActivity(skill.activities.challenge,{params:{mode}, settings:{praiseMs:0,raceStepMs:3000}});
   try {
     if (mode === "race") {
-      expect(h.text()).toContain("3.00 s per turn");
+      // A whole cube gives the child double the time.
+      expect(h.text()).toContain("6.00 s per turn");
       await h.press("Start race");
     }
     if (mode === "speed") await h.press("Start timer");

@@ -60,9 +60,13 @@ in `src/vendor/cubejs`. A worker receives sticker coordinates, builds tables,
 searches and verifies the final position. Full solutions need not be shortest.
 The 25-turn generator alternates axes and is not a uniform random state sampler.
 
-Machine search timing excludes setup and animation. Playback has a separate
-clock. A race uses the same starting cube for both players and a configurable
-machine turn interval. Finishing after the machine still completes the exercise.
+Machine solve plays on a copy of the child's own cube, as it stands, with the
+lesson's turns (the full solve uses the machine's short answer). It counts as
+help. Middle layers never turn: a swipe along one shows and says why.
+A race uses the same starting cube for both players. The first race uses the
+set machine turn time (`raceStepMs`, doubled for a whole cube); later ones run
+10% slower than the learner's best. Finishing after the machine still completes
+the exercise.
 Timed solves measure elapsed time from Start through the last turn. Records
 are device-local and scoped by learner, skill, mode and scramble length.
 Teacher previews do not write records.

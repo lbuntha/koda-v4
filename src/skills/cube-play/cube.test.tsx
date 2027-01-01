@@ -2,9 +2,9 @@ import { expect, it } from "vitest";
 import { fireEvent } from "@testing-library/react";
 import { describeSkillContract, describeActivitySmoke, describeSkillLocales, renderActivity } from "../kit/testing";
 import { skill } from ".";
-import { matched, solved, swipe, turn } from "./cube";
+import { alongMiddle, matched, solved, swipe, turn, upright } from "./cube";
 import { describeMove } from "./internal/notation";
-import { puzzleFor } from "./internal/tricks";
+import { flipView, HOME, puzzleFor } from "./internal/tricks";
 
 /** Open the "More" menu on the cube and choose from it. */
 async function pickMore(h: ReturnType<typeof renderActivity>, name: string) {
@@ -103,20 +103,42 @@ it("finds shortest solutions from sticker positions alone", async () => {
   }
 });
 
-it("times the machine and keeps its solve separate from the learner", async () => {
-  const h = renderActivity(skill.activities.twist);
+it("the machine solves the learner's own cube, with the lesson's turns, and leaves it alone", async () => {
+  const h = renderActivity(skill.activities.twist, { params: { depth: 2, seed: "a" } });
   try {
+    const plan = puzzleFor({ depth: 2 }, 1, "a").solution;
+    await h.press("Blue clockwise");
+    const mine = [...document.querySelectorAll<HTMLElement>(".cube-tile")].map((t) => t.style.transform).join();
     await pickMore(h, "Machine solve");
+    const dialog = h.screen.getByRole("dialog");
+    const demo = h.within(dialog);
+    const shown = () => [...dialog.querySelectorAll<HTMLElement>(".cube-tile")].map((t) => t.style.transform).join();
+    expect(shown()).toBe(mine);
+    fireEvent.click(demo.getByRole("button", { name: "Slow motion" }));
     await h.press("Start solve");
-    const demo = h.within(h.screen.getByRole("dialog"));
-    await demo.findByText(/Solved! Playback/, {}, { timeout: 5000 });
-    expect(demo.getByText(/Search .* ms/)).toBeTruthy();
-    expect(demo.getByText("6/6 faces")).toBeTruthy();
-    await h.press("Try this cube");
-    expect(h.screen.getByRole("dialog").textContent).toContain("Your turn on the same scramble");
-    await h.press(/close/i);
+    await demo.findByText("Solved! Now you try it.", {}, { timeout: 5000 });
+    expect(dialog.textContent).toContain(`${plan.length + 1}/${plan.length + 1}`);
+    expect(demo.getByText(/6\/6 faces/)).toBeTruthy();
+    await h.press("Try my cube");
+    expect([...document.querySelectorAll<HTMLElement>(".cube-tile")].map((t) => t.style.transform).join()).toBe(mine);
+    expect(h.koda.count("learning.supportUsed")).toBe(1);
     expect(h.koda.count("learning.answered")).toBe(0);
   } finally {
     h.unmount();
   }
 }, 10000);
+
+it("tells a middle swipe from a side swipe, and keeps the letters upright", () => {
+  const { pitch, yaw } = HOME;
+  // The blue face: its top middle sticker moves the top row sideways, and the middle column not at all.
+  const top = solved.find((t) => t.position.join() === "0,-2,3")!.position;
+  expect(swipe(top, 40, 8, pitch, yaw)).not.toBe(0);
+  expect(alongMiddle(top, 40, 8, pitch, yaw)).toBe(false);
+  expect(swipe(top, 0, 40, pitch, yaw)).toBe(0);
+  expect(alongMiddle(top, 0, 40, pitch, yaw)).toBe(true);
+  // A corner sticker always has a side to turn.
+  const corner = solved.find((t) => t.position.join() === "2,-2,3")!.position;
+  expect(alongMiddle(corner, 0, 40, pitch, yaw)).toBe(false);
+  expect(upright(4, HOME)).toBe(0);
+  expect(upright(5, flipView({ pitch, yaw: yaw + 180 }))).toBe(180);
+});

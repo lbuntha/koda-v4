@@ -47,7 +47,8 @@
     "centre": "Turn a face by its centre colour. The centre always stays put.",
     "undo": "Try Undo to return to the suggested sequence.",
     "reset": "Reset to see the starting position.",
-    "try": "Try {move}."
+    "try": "Try {move}.",
+    "middle": "The middle stays still. Turn a side next to it."
   },
   "guide": {
     "show": "Guide me",
@@ -131,11 +132,12 @@
     "turns": "Machine turns",
     "progress": "Machine · {n}/{total} · {state}",
     "finished": "Finished",
-    "perTurn": "{time} per turn"
+    "perTurn": "{time} per turn",
+    "pacer": "just behind your best"
   },
   "tutorial": {
     "title": "How to play",
-    "about": "Match each side to its centre. Drag a centre to look around. Swipe an edge to twist, or pick a colour and tap an arrow.",
+    "about": "Match each side to its centre. Drag a centre to look around. Swipe an edge to twist, or pick a colour and tap an arrow. The middle stays still.",
     "say": {
       "watch": "Watch the right column slide down.",
       "solved": "One turn brought the blue tiles together!",
@@ -149,23 +151,14 @@
   "machine": {
     "title": "Machine solve",
     "watch": "Watch solution",
-    "won": "You solved it!",
-    "yours": "Your turn on the same scramble.",
+    "yours": "This is your cube. Watch each turn.",
     "preparing": "Preparing the solver…",
     "failed": "Could not start the solver. Try again.",
-    "fullCube": "Full cube",
-    "sixTurns": "Six-turn scramble",
-    "search": "Search {ms} ms · {turns}",
-    "playback": "Solved! Playback {time}",
-    "ready": "Ready",
     "solving": "Solving…",
     "replay": "Replay",
     "start": "Start solve",
     "slow": "Slow motion",
-    "fresh": "New scramble",
-    "short": "Short",
-    "full": "Full scramble",
-    "tryCube": "Try this cube",
-    "show": "Show machine"
+    "turn": "Solved! Now you try it.",
+    "mine": "Try my cube"
   }
 }

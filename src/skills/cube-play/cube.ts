@@ -44,6 +44,36 @@ export function scramble(depth: number, index: number) {
   return sequences[(index - 1) % sequences.length].slice(0, Math.max(1, Math.min(5, depth)));
 }
 
+// Where a direction in the cube points on the screen.
+function onScreen([a, b, c]: number[], pitch: number, yaw: number) {
+  const x = pitch * Math.PI / 180, y = yaw * Math.PI / 180;
+  return [a*Math.cos(y) + c*Math.sin(y), b*Math.cos(x) - (c*Math.cos(y) - a*Math.sin(y))*Math.sin(x)];
+}
+
+/** Whether a swipe runs along a middle layer, which never turns here. */
+export function alongMiddle(p: number[], dx: number, dy: number, pitch: number, yaw: number) {
+  const i = p.indexOf(0);
+  if (i < 0) return false;
+  const along = [0, 0, 0];
+  along[(i+1)%3] = -p[(i+2)%3];
+  along[(i+2)%3] = p[(i+1)%3];
+  // Only the part that lies in the face: the sticker itself faces out.
+  const normal = p.findIndex(v => Math.abs(v) === 3);
+  along[normal] = 0;
+  const [u,w] = onScreen(along, pitch, yaw);
+  return Math.abs(u*dx + w*dy) > Math.hypot(dx,dy) * Math.hypot(u,w) * .65;
+}
+
+// Each face's own "up" and "right", as its tiles are laid on the cube.
+const UP = [[0,-1,0],[0,-1,0],[0,0,1],[0,0,-1],[0,-1,0],[0,-1,0]];
+const RIGHT = [[0,0,-1],[0,0,1],[1,0,0],[1,0,0],[1,0,0],[-1,0,0]];
+/** The quarter turn that keeps a letter on this face readable from where the child stands. */
+export function upright(f: number, { pitch, yaw }: { pitch: number; yaw: number }) {
+  const up = onScreen(UP[f], pitch, yaw)[1], right = onScreen(RIGHT[f], pitch, yaw)[1];
+  const heights = [-up, -right, up, right];
+  return heights.indexOf(Math.max(...heights)) * 90;
+}
+
 // Project the two possible tangents of a sticker onto the screen and
 // pick the outer layer whose motion agrees with the swipe.
 export function swipe(p: number[], dx: number, dy: number, pitch: number, yaw: number) {

@@ -10,7 +10,7 @@ import { BookOpen, Bot, CircleHelp, FlipVertical2, Lightbulb, MoreHorizontal, Ro
 import { useEffect, useRef, useState } from "react";
 import type { ActivityProps, KodaSDK } from "../types";
 import { SkillRound, useSkillRound, isPractice, composeHints, guideSetup, useGuide, playCopy, TOGETHER_RING } from "../kit";
-import { axis, colours, face, inLayer, matched, names, side, solved, swipe, turn } from "./cube";
+import { alongMiddle, axis, colours, face, inLayer, matched, names, side, solved, swipe, turn, upright } from "./cube";
 import "./cube.css";
 
 type Setup = { technique?: number; mixed?: number[]; depth?: number; questionsPerRound?: number; practice?: boolean; seed?: string };
@@ -85,6 +85,8 @@ export function CubePlay({ params, koda, lesson, onComplete }: ActivityProps<Set
       nextMove={guided && !practice ? next : undefined}
       look={show === "none" ? undefined : puzzle.look} goal={puzzle.goal} from={puzzle.view}
       demo={practice ? "practice" : undefined} key={round.question.id} moves={puzzle.moves} locked={!!round.feedback} koda={koda}
+      machinePath={off.length > 8 ? undefined : [...off.slice().reverse().map((m) => -m), ...plan.slice(at)]}
+      onMachine={() => round.useSupport("walkthrough",1)}
       onCard={practice || puzzle.parts.length === 0 ? undefined : () => round.useSupport("walkthrough",1)}
       onHistory={h => { note(h); guide.moved(); }} onOverlay={setOverlay}
       finish={() => {
@@ -136,6 +138,10 @@ interface BoardProps {
   onOverlay?(open: boolean): void;
   /** Offers the trick card in the menu; told when it opens. */
   onCard?(): void;
+  /** The machine plays these turns from where the cube stands now. */
+  machinePath?: number[];
+  /** Told when the machine opens, because it is help. */
+  onMachine?(): void;
   guideLabel?: string;
   toggleGuide?(): void;
   cue?: string;
@@ -151,7 +157,7 @@ interface BoardProps {
   nextMove?: number;
 }
 
-export function Board({ moves, locked, finish, demo, playback, koda, onHistory, onOverlay, guideLabel, toggleGuide, cue, nextMove, look, goal, from, percent, onCard }: BoardProps) {
+export function Board({ moves, locked, finish, demo, playback, koda, onHistory, onOverlay, guideLabel, toggleGuide, cue, nextMove, look, goal, from, percent, onCard, machinePath, onMachine }: BoardProps) {
   const home = from ?? HOME;
   const [machine, showMachine] = useState(false);
   const [help, showHelp] = useState(false);
@@ -180,6 +186,19 @@ export function Board({ moves, locked, finish, demo, playback, koda, onHistory, 
   ];
   const drag = useRef<{ id: number; x: number; y: number; start: Look; tile?: number } | null>(null);
   const last = useRef(0);
+  // A swipe along the middle turns nothing. Say so once, or the cube seems broken.
+  const [still, setStill] = useState(false);
+  useEffect(() => {
+    if (!still) return;
+    const timer = window.setTimeout(() => setStill(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [still]);
+  function middleSwipe() {
+    drag.current = null;
+    if (still) return;
+    setStill(true);
+    if (koda?.config.isEnabled("audio_speech",true)) void koda.speech.say(tCube("hint.middle"),{rate:koda.config.get("speechRate",1)});
+  }
   const count = matched(cube);
   const done = isDone(cube, goal);
   const progress = done ? 100 : percent ?? piecesPercent(cube);
@@ -216,7 +235,8 @@ export function Board({ moves, locked, finish, demo, playback, koda, onHistory, 
         if (koda && !koda.config.isEnabled("swipe_turns",true)) return;
         if (Math.hypot(dx,dy) < (koda?.config.get("swipeDistance",18) ?? 18)) return;
         const move = swipe(cube[d.tile].position, dx, dy, view.pitch, view.yaw);
-        if (move) { drag.current = null; twist(move); }
+        if (move) { drag.current = null; setStill(false); twist(move); }
+        else if (alongMiddle(cube[d.tile].position, dx, dy, view.pitch, view.yaw)) middleSwipe();
       } else {
         setOrbiting(true);
         // Upside down, the cube still follows the finger.
@@ -242,9 +262,10 @@ export function Board({ moves, locked, finish, demo, playback, koda, onHistory, 
             backgroundColor: colours[colour], outline: i%9===4 && f+1===selected ? "3px solid #172554" : undefined,
             animationName: moving ? "cube-turn" : undefined,
             ...{"--shade": Math.max(0, .19 - .21 * lighting[axis(f+1)] * side(f+1)), "--from": moving ? `${"xyz"[axis(m)]} ${-90*side(m)*Math.sign(m)}deg` : "none"},
-          }}>{i%9===4 && <b>{tCube(`letters.${names[colour]}`)}</b>}</div>;
+          }}>{i%9===4 && <b style={{ rotate: `${upright(f, view)}deg` }}>{tCube(`letters.${names[colour]}`)}</b>}</div>;
         })}
       </div>
+      {still && <p role="status" className="cube-still">{tCube("hint.middle")}</p>}
       <div className="cube-status">
         <div className="cube-far">
           {koda && <div className="cube-progress">
@@ -266,7 +287,7 @@ export function Board({ moves, locked, finish, demo, playback, koda, onHistory, 
         return <>
           <UIMenuItem icon={<CircleHelp size={18}/>} onSelect={pick(() => showHelp(true))}>{tCube("tutorial.title")}</UIMenuItem>
           {(!koda || koda.config.isEnabled("machine_demo",true)) &&
-            <UIMenuItem icon={<Bot size={18}/>} onSelect={pick(() => showMachine(true))}>{tCube("machine.title")}</UIMenuItem>}
+            <UIMenuItem icon={<Bot size={18}/>} onSelect={pick(() => { onMachine?.(); showMachine(true); })}>{tCube("machine.title")}</UIMenuItem>}
           {onCard && <UIMenuItem icon={<BookOpen size={18}/>} onSelect={pick(() => { onCard(); showCard(true); })}>{tCube("card.title")}</UIMenuItem>}
           <UIMenuItem icon={<RotateCcw size={18}/>} disabled={!history.length} onSelect={pick(startOver)}>{tCube("reset")}</UIMenuItem>
         </>;
@@ -276,7 +297,7 @@ export function Board({ moves, locked, finish, demo, playback, koda, onHistory, 
       <button type="button" aria-label={tCube("flip")} aria-haspopup="false" disabled={locked} onClick={() => setView(flipView(view))}><FlipVertical2 size={20}/></button>
     </div>}
     </div>
-    {machine && <Machine close={() => showMachine(false)}/>}
+    {machine && <Machine moves={[...moves, ...history]} path={machinePath} view={view} close={() => showMachine(false)}/>}
     {card && <TrickCard stage={stageOf(cube)} close={() => showCard(false)}/>}
     {help && <Tutorial koda={koda} close={() => showHelp(false)}/>}
     {!watching && <>

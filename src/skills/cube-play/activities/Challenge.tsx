@@ -21,7 +21,8 @@ export function Challenge({params,koda,lesson,onComplete}: ActivityProps<Setup &
   const {mode = "free",depth = 25,questionsPerRound:total = 1} = {...params,...params.question};
   const free = mode === "free";
   const event = mode + "-" + depth;
-  const pace = Math.max(250, koda.config.get<number>("raceTurnMs",1500));
+  // A whole cube takes a child many more turns than the machine, so it waits longer there.
+  const pace = Math.max(250, koda.config.get<number>("raceStepMs",5000)) * (depth > 6 ? 2 : 1);
   const prompt = tCube(`prompt.${mode}`);
   const round = useSkillRound({
     koda, onComplete, intro: free ? playCopy(params).audioPrompt : undefined, levelNumber:lesson?.levelNumber ?? 1, totalQuestions:total,
@@ -39,7 +40,7 @@ export function Challenge({params,koda,lesson,onComplete}: ActivityProps<Setup &
   </SkillRound>;
 }
 
-function Attempt({moves,mode,koda,event,pace,locked,helped,complete}: {
+function Attempt({moves,mode,koda,event,pace: firstPace,locked,helped,complete}: {
   moves:number[]; mode:Setup["mode"]; koda:ActivityProps["koda"]; event:string; pace:number;
   locked:boolean; helped():void; complete(title:string,message:string):void;
 }) {
@@ -63,6 +64,8 @@ function Attempt({moves,mode,koda,event,pace,locked,helped,complete}: {
   const trick = now && steps ? steps[now.step] : undefined;
   const [best] = useState(() => koda.personalBests?.read(event));
   const path = answer?.path ?? [];
+  // After the first race the machine stays just behind the child's own best, so it can always be beaten.
+  const pace = best && path.length ? best * 1.1 / path.length : firstPace;
   const step = Math.min(path.length, Math.floor(elapsed/pace));
   useEffect(() => {
     if (start === undefined || locked) return;
@@ -82,7 +85,7 @@ function Attempt({moves,mode,koda,event,pace,locked,helped,complete}: {
       record && tCube("solved.best")].filter(Boolean).join(" · "));
   }
 
-  return <div className="mx-auto w-full max-w-md text-center text-ink">
+  return <div className="cube-attempt mx-auto w-full max-w-md text-center text-ink" data-mode={mode}>
     {!free && <div className="cube-clock mb-2 rounded-2xl bg-surface-muted p-2 text-ink">
       <div className="flex items-center justify-around gap-2">
         <strong className="text-xl tabular-nums">{showSeconds(elapsed)}</strong>
@@ -94,7 +97,7 @@ function Attempt({moves,mode,koda,event,pace,locked,helped,complete}: {
       {race && answer && <>
         <progress className="w-full accent-indigo-600" aria-label={tCube("clock.turns")} value={step} max={path.length}/>
         <p className="text-sm">{tCube("clock.progress", { n: step, total: path.length, state: step === path.length ? tCube("clock.finished") :
-          start === undefined ? tCube("clock.perTurn", { time: showSeconds(pace) }) : describeMove(path[step]) })}</p>
+          start === undefined ? best ? tCube("clock.pacer") : tCube("clock.perTurn", { time: showSeconds(pace) }) : describeMove(path[step]) })}</p>
       </>}
     </div>}
     <div className={guideFrom ? "cube-with-trick" : undefined}>
@@ -115,6 +118,6 @@ function Attempt({moves,mode,koda,event,pace,locked,helped,complete}: {
       {koda.config.isEnabled("machine_demo",true) && <UIButton size="sm" variant="secondary" type="button" disabled={locked} onClick={() => { helped(); setHelp([...moves,...history]); }}>{tCube("machine.watch")}</UIButton>}
     </div>}
     {card && <TrickCard stage={stageOf([...moves,...history].reduce(turn, solved))} close={() => setCard(false)}/>}
-    {help && <Machine startMoves={help} close={() => setHelp(undefined)}/>}
+    {help && <Machine moves={help} close={() => setHelp(undefined)}/>}
   </div>;
 }

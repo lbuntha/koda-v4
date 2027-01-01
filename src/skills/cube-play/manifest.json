@@ -1,7 +1,7 @@
 {
   "id": "cube-play",
   "name": "Cube Academy",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Learn to solve a 3D cube, practise turn sequences and race the machine.",
   "category": "core",
   "author": "Koda Learning Lab",
@@ -52,7 +52,7 @@
   ],
   "settings": {
     "swipeDistance": 18,
-    "raceTurnMs": 1500
+    "raceStepMs": 5000
   },
   "settingsSchema": [
     {
@@ -66,12 +66,12 @@
       "unit": "px"
     },
     {
-      "key": "raceTurnMs",
+      "key": "raceStepMs",
       "label": "Machine turn time",
-      "help": "Time allowed for each machine turn in a race. Increase for an easier race.",
+      "help": "Time for each machine turn in a first race; a whole cube gets double. Later races follow the learner's own best time.",
       "type": "number",
       "min": 250,
-      "max": 5000,
+      "max": 10000,
       "step": 250,
       "unit": "ms"
     }
