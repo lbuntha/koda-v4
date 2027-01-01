@@ -1541,6 +1541,11 @@ export default function App() {
             <Home
               childLayout={childLayout}
               mascot={kodaOnHome ? kodaLauncher : null}
+              onOpenCity={kodaOnHome && showKoda && homeView.webgl ? () => {
+                setCityFrom("home");
+                setCityTo(undefined);
+                setActiveTab("koda-city");
+              } : undefined}
               userProgress={userProgress}
               completedLevels={completedGameLevels}
               onStartLesson={startLesson}

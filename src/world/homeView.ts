@@ -48,12 +48,12 @@ const subscribe = (cb: () => void) => {
 
 let webgl: boolean | null = null;
 
-/** Whether the switch is on and 3D works here (the room is on offer at all), and whether it is shown now. */
-export function useHomeView(learner: string | undefined, childLayout: boolean): { offered: boolean; room: boolean } {
+/** Whether the switch is on and 3D works here (the room is on offer at all), whether it is shown now, and whether this device draws 3D. */
+export function useHomeView(learner: string | undefined, childLayout: boolean): { offered: boolean; room: boolean; webgl: boolean } {
   useSyncExternalStore(System.subscribe, System.snapshot, System.snapshot);
   useSyncExternalStore(subscribe, () => version, () => version);
   webgl ??= supportsWebGL();
   const setting = System.snapshot()[HOME_3D_SETTING];
   const offered = homeIs3D({ childLayout: childLayout && Boolean(learner), setting, webgl, choice: null });
-  return { offered, room: offered && homeViewChoice(learner!) !== "plain" };
+  return { offered, room: offered && homeViewChoice(learner!) !== "plain", webgl };
 }

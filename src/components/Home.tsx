@@ -64,6 +64,8 @@ import type { PickWhy } from "../lib/today";
 interface HomeProps {
   childLayout?: boolean;
   mascot?: React.ReactNode;
+  /** Opens Koda City from the greeting; left out where 3D cannot be drawn. */
+  onOpenCity?(): void;
   userProgress: UserProgress;
   completedLevels: Record<number, number>;
   onOpenSkill(skillId: string): void;
@@ -332,6 +334,7 @@ const HomeRail: React.FC<{
 export const Home: React.FC<HomeProps> = ({
   childLayout = false,
   mascot,
+  onOpenCity,
   userProgress,
   completedLevels,
   onOpenSkill,
@@ -914,6 +917,7 @@ export const Home: React.FC<HomeProps> = ({
           mascotRef={dashboardMascotRef}
           stars={starsEarned}
           mastered={totalMastered}
+          city={onOpenCity && { name: learnerName, onOpen: onOpenCity }}
           greeting={{
             hello: learnerName ? t(`childLearning.${partOfDay}`) : null,
             title: learnerName ? `${learnerName}!` : t("childLearning.hello"),

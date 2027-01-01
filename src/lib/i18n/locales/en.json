@@ -697,6 +697,8 @@
     "morning": "Good morning,",
     "afternoon": "Good afternoon,",
     "evening": "Good evening,",
+    "cityInvite": "Come and see Koda City!",
+    "cityInviteName": "{name}, come and see Koda City!",
     "greetingNote": "What will you learn today?",
     "stars": { "one": "star", "other": "stars" },
     "mastered": "mastered",
