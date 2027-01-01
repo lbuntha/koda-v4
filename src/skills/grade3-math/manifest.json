@@ -1,0 +1,63 @@
+{
+  "id": "grade3-math",
+  "name": "Math Builders",
+  "version": "0.1.0",
+  "description": "The Grade 3 math year. It starts with dividing, and what to do with the ones left over. In English and Khmer.",
+  "category": "core",
+  "author": "Koda Learning Lab",
+  "iconName": "Shapes",
+  "tagline": "Bigger numbers, sharing and two-step thinking.",
+  "thumbnail": "/skills/grade3-math/thumbnail.webp",
+  "grade": 3,
+  "status": "draft",
+  "audience": {
+    "ages": [
+      8,
+      9
+    ],
+    "category": "number-sense"
+  },
+  "topics": [
+    "division",
+    "multiplication"
+  ],
+  "teaches": [
+    "g3-m09-01",
+    "g3-m09-02",
+    "g3-m09-03",
+    "g3-m09-04",
+    "g3-m09-05",
+    "g3-m09-practice"
+  ],
+  "requires": [],
+  "standard": {
+    "features": [
+      "audio_speech",
+      "sound_chimes",
+      "haptic_feedback",
+      "guide_coach",
+      "adaptive_questions",
+      "premium_lessons"
+    ],
+    "settings": [
+      "speechRate",
+      "coachIdleSeconds",
+      "hapticIntensity",
+      "freeLessons"
+    ]
+  },
+  "features": [
+    {
+      "id": "koda_first",
+      "name": "Koda goes first",
+      "description": "A hand demonstrates the first move. Tap to start your own turn.",
+      "isEnabled": true,
+      "tag": "Support"
+    }
+  ],
+  "settings": {
+    "speechRate": 0.9,
+    "coachIdleSeconds": 8
+  },
+  "settingsSchema": []
+}

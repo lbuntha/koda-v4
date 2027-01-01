@@ -7749,6 +7749,30 @@
       "lessons": [
         "grade2-community/c12-practice"
       ]
+    },
+    {
+      "id": "u562",
+      "unitNumber": 606,
+      "title": "Unit 606: Grade 3 — Does Everyone Fit?",
+      "description": "Divide into equal groups, and decide what to do with the ones left over.",
+      "icon": "prek-math-put-together",
+      "lessons": [
+        "grade3-math/m09-01",
+        "grade3-math/m09-02",
+        "grade3-math/m09-03",
+        "grade3-math/m09-04",
+        "grade3-math/m09-05"
+      ]
+    },
+    {
+      "id": "u563",
+      "unitNumber": 607,
+      "title": "Unit 607: Practice — Does Everyone Fit?",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-math/m09-practice"
+      ]
     }
   ]
 }

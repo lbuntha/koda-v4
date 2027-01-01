@@ -704,6 +704,17 @@ if (drawing) {
   pictures["cover-grade2"] = shot(sums, 800, 400, new THREE.Box3(new THREE.Vector3(-4, -1.95, 0), new THREE.Vector3(4, 2, 1)), [[0, "#d8d4ff"], [0.74, "#f4f0ff"], [0.75, "#b9e8f5"], [1, "#8fd3ec"]]);
 }
 
+// Grade 3: two vans, and the children who go in them.
+drawing = !window.ONLY || window.ONLY.includes("cover-grade3");
+if (drawing) {
+  const trip = new THREE.Group(), drive = cast.van, people = community({ ...brushes, starShape });
+  const put = (o, x, y, s) => { const g = new THREE.Group(); g.add(o); g.position.set(x, y, 1); g.scale.setScalar(s); trip.add(g); };
+  for (const [x, y] of [[-0.95, -0.85], [0.95, -0.85]]) put(drive(), x, y, 0.62);
+  put(group(numerals("20", mat(PAINTS.blue, { roughness: 0.25, clearcoat: 0.8 }))), 0, 0.85, 0.62);
+  put(people.boy(), -2.9, -0.65, 0.95); put(people.girl(), 2.9, -0.65, 0.95);
+  pictures["cover-grade3"] = shot(trip, 800, 400, new THREE.Box3(new THREE.Vector3(-4, -1.95, 0), new THREE.Vector3(4, 2, 1)), [[0, "#c9e9ff"], [0.74, "#f1faff"], [0.75, "#c8eed2"], [1, "#98dcb4"]]);
+}
+
 for (const [name, make] of Object.entries(community({ ...brushes, starShape }))) {
   drawing = !window.ONLY || window.ONLY.includes(name);
   if (!drawing) continue;

@@ -1,0 +1,152 @@
+{
+  "watch": "Watch me.",
+  "yourTurn": "Your turn!",
+  "check": "Check",
+  "rubOut": "Rub out",
+  "help": "Help",
+  "empty": "empty",
+  "takeBack": "Take the last one back",
+  "waiting": "{n} still waiting",
+  "noneWaiting": "None left",
+  "holdersOut": "{n} in use",
+  "thing": {
+    "ride": "children",
+    "egg": "eggs",
+    "mango": "mangoes",
+    "book": "books"
+  },
+  "holder": {
+    "ride": "vans",
+    "egg": "bowls",
+    "mango": "baskets",
+    "book": "boxes"
+  },
+  "inOne": {
+    "ride": "in each van",
+    "egg": "in each bowl",
+    "mango": "in each basket",
+    "book": "in each box"
+  },
+  "fillOne": {
+    "ride": "Fill a van",
+    "egg": "Fill a bowl",
+    "mango": "Fill a basket",
+    "book": "Fill a box"
+  },
+  "dealOne": {
+    "ride": "One more in each van",
+    "egg": "One more in each bowl",
+    "mango": "One more in each basket",
+    "book": "One more in each box"
+  },
+  "show": {
+    "ride": "Show the vans",
+    "egg": "Show the bowls",
+    "mango": "Show the baskets",
+    "book": "Show the boxes"
+  },
+  "box": {
+    "left": "left over",
+    "fact": "times fact",
+    "holders": {
+      "ride": "vans",
+      "egg": "bowls",
+      "mango": "baskets",
+      "book": "boxes"
+    },
+    "inEach": {
+      "ride": "in each van",
+      "egg": "in each bowl",
+      "mango": "in each basket",
+      "book": "in each box"
+    },
+    "fullOnes": {
+      "ride": "full vans",
+      "egg": "full bowls",
+      "mango": "full baskets",
+      "book": "full boxes"
+    }
+  },
+  "kodaWrote": "Koda wrote:",
+  "paper": "Draw to help you.",
+  "ask": {
+    "groups": {
+      "ride": "How many vans do the children fill?",
+      "egg": "How many bowls do the eggs fill?",
+      "mango": "How many baskets do the mangoes fill?",
+      "book": "How many boxes do the books fill?"
+    },
+    "each": {
+      "ride": "Every van takes the same. How many in each van?",
+      "egg": "Every bowl holds the same. How many in each bowl?",
+      "mango": "Every basket holds the same. How many in each basket?",
+      "book": "Every box holds the same. How many in each box?"
+    },
+    "exact": "Use a times fact to divide.",
+    "left": {
+      "ride": "How many vans are full? How many children are left?",
+      "egg": "How many bowls are full? How many eggs are left?",
+      "mango": "How many baskets are full? How many mangoes are left?",
+      "book": "How many boxes are full? How many books are left?"
+    },
+    "need": {
+      "ride": "Every child needs a seat. How many vans?",
+      "egg": "Every egg needs a place. How many bowls?"
+    },
+    "full": {
+      "mango": "We sell only full baskets. How many can we sell?",
+      "book": "Only full boxes can go. How many boxes go?"
+    },
+    "fix": "Koda stopped too soon. Finish it.",
+    "plan": {
+      "ride": "Work it all out. Then say how many vans we need."
+    }
+  },
+  "teach": {
+    "m09-01": "The question mark is the number of groups. I fill them one by one.",
+    "m09-02": "I find the times fact. The same number finishes the division.",
+    "m09-03": "I stop when no more groups can be filled. The rest are left over.",
+    "m09-04": "The last van is not full, but every child has a seat.",
+    "m09-05": "There are enough left for one more group. I keep going."
+  },
+  "how": {
+    "m09-01": "Find the question mark. Does it count the groups, or the things in one group?",
+    "m09-02": "What times the group size makes the total?",
+    "m09-03": "Fill as many as you can. Then count what is left.",
+    "m09-04": "Read the question again. What happens to the ones left over?",
+    "m09-05": "Look at what is left. Is it enough to fill one more?"
+  },
+  "praise": {
+    "m09-01": "You knew what to count.",
+    "m09-02": "A times fact helped you divide.",
+    "m09-03": "You found the full ones and what was left.",
+    "m09-04": "You thought about the ones left over.",
+    "m09-05": "You kept going until no more could fit."
+  },
+  "nudge": {
+    "another": "Is that enough to fill one more?",
+    "count": "Look at the question mark. What does it count?",
+    "waiting": {
+      "ride": "Who still needs a seat?",
+      "egg": "Which eggs still need a place?"
+    },
+    "onlyFull": {
+      "ride": "Is the last van full?",
+      "egg": "Is the last bowl full?",
+      "mango": "Is the last basket full?",
+      "book": "Is the last box full?"
+    }
+  },
+  "units": {
+    "u562": {
+      "description": "Divide into equal groups, and decide what to do with the ones left over."
+    },
+    "u563": {
+      "description": "A mix from every lesson in the unit."
+    }
+  },
+  "about": {
+    "tagline": "Bigger numbers, sharing and two-step thinking.",
+    "description": "The Grade 3 math year. It starts with dividing, and what to do with the ones left over. In English and Khmer."
+  }
+}

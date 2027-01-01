@@ -68974,6 +68974,432 @@
     ]
   },
   {
+    "id": "grade3-math",
+    "name": "Math Builders",
+    "version": "0.1.0",
+    "description": "The Grade 3 math year. It starts with dividing, and what to do with the ones left over. In English and Khmer.",
+    "category": "core",
+    "author": "Koda Learning Lab",
+    "iconName": "Shapes",
+    "tagline": "Bigger numbers, sharing and two-step thinking.",
+    "thumbnail": "/skills/grade3-math/thumbnail.webp",
+    "grade": 3,
+    "status": "draft",
+    "audience": {
+      "ages": [
+        8,
+        9
+      ],
+      "category": "number-sense"
+    },
+    "topics": [
+      "division",
+      "multiplication"
+    ],
+    "teaches": [
+      "g3-m09-01",
+      "g3-m09-02",
+      "g3-m09-03",
+      "g3-m09-04",
+      "g3-m09-05",
+      "g3-m09-practice"
+    ],
+    "requires": [],
+    "features": [
+      {
+        "id": "audio_speech",
+        "name": "Spoken voice",
+        "description": "Reads each question aloud, speaks along as the child works, and speaks every hint. Turn off for a silent lesson.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "sound_chimes",
+        "name": "Sound chimes",
+        "description": "Short sounds for taps, right answers and a finished round.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "haptic_feedback",
+        "name": "Haptic vibration",
+        "description": "A small vibration with taps and answers, on phones that support it.",
+        "isEnabled": true,
+        "tag": "Haptic"
+      },
+      {
+        "id": "guide_coach",
+        "name": "Smart guide",
+        "description": "Lets the Smart guide speak up on its own when a child stalls or drops the technique. Off, it waits to be asked: the Hint button opens the same guide.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "adaptive_questions",
+        "name": "Adjust to the child",
+        "description": "Two right answers in a row bring slightly harder questions, two misses easier ones, always inside the lesson's own range. Never in a race.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is \"Free lessons\" on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
+      },
+      {
+        "id": "koda_first",
+        "name": "Koda goes first",
+        "description": "A hand demonstrates the first move. Tap to start your own turn.",
+        "isEnabled": true,
+        "tag": "Support"
+      }
+    ],
+    "settings": {
+      "speechRate": 0.9,
+      "coachIdleSeconds": 8,
+      "hapticIntensity": "crisp",
+      "freeLessons": 5
+    },
+    "settingsSchema": [
+      {
+        "key": "speechRate",
+        "label": "Speech rate",
+        "help": "How fast Koda speaks questions, counting and hints.",
+        "type": "number",
+        "min": 0.5,
+        "max": 2,
+        "step": 0.05,
+        "unit": "x"
+      },
+      {
+        "key": "coachIdleSeconds",
+        "label": "Idle time before a hint",
+        "help": "Seconds with no taps before the one hint appears. Only used by \"Once, after idle\".",
+        "type": "number",
+        "min": 3,
+        "max": 120,
+        "step": 1,
+        "unit": "s"
+      },
+      {
+        "key": "hapticIntensity",
+        "label": "Haptic intensity",
+        "help": "Strength of the vibration on each tap.",
+        "type": "choice",
+        "options": [
+          {
+            "value": "subtle",
+            "label": "Subtle"
+          },
+          {
+            "value": "crisp",
+            "label": "Crisp"
+          },
+          {
+            "value": "strong",
+            "label": "Strong"
+          }
+        ]
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while \"Charge for later lessons\" is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
+      }
+    ],
+    "lessons": [
+      {
+        "id": "m09-01",
+        "title": "Which Number Is Missing?",
+        "concept": "Tell the number of groups from the number in each",
+        "conceptKey": "g3-m09-01",
+        "requires": [],
+        "activity": "grade3-math/fit",
+        "params": {
+          "level": 1,
+          "question": {
+            "mode": "m09-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "fit",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Does Everyone Fit?",
+            "shortDesc": "Is the ? the groups, or how many in one?",
+            "targetObjective": "Is the ? the groups, or how many in one?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Find the question mark. Does it count the groups, or the things in one group?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Find the question mark. Does it count the groups, or the things in one group?",
+            "audioPrompt": "Is the ? the groups, or how many in one?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-put-together",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "Share 12 spoons: first 3 in each cup, then into 3 cups. Ask what changed.",
+        "trajectoryLevel": "g3-m09-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "m09-02",
+        "title": "No One Left Over",
+        "concept": "Divide two-digit numbers exactly with a times fact",
+        "conceptKey": "g3-m09-02",
+        "requires": [
+          "g3-m09-01"
+        ],
+        "activity": "grade3-math/fit",
+        "params": {
+          "level": 2,
+          "question": {
+            "mode": "m09-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "fit",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Does Everyone Fit?",
+            "shortDesc": "Which times fact helps?",
+            "targetObjective": "Which times fact helps?",
+            "stepByStep": [
+              "Watch and listen.",
+              "What times the group size makes the total?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "What times the group size makes the total?",
+            "audioPrompt": "Which times fact helps?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-put-together",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "Say a times fact, such as 6 × 7. Ask for the two divisions it gives.",
+        "trajectoryLevel": "g3-m09-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "m09-03",
+        "title": "Some Left Over",
+        "concept": "Write a division with a remainder",
+        "conceptKey": "g3-m09-03",
+        "requires": [
+          "g3-m09-02"
+        ],
+        "activity": "grade3-math/fit",
+        "params": {
+          "level": 3,
+          "question": {
+            "mode": "m09-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "fit",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Does Everyone Fit?",
+            "shortDesc": "How many are full? How many are left?",
+            "targetObjective": "How many are full? How many are left?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Fill as many as you can. Then count what is left.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Fill as many as you can. Then count what is left.",
+            "audioPrompt": "How many are full? How many are left?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-put-together",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "Put 17 beans in groups of 5. Ask how many groups, and how many are left.",
+        "trajectoryLevel": "g3-m09-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "m09-04",
+        "title": "Does Everyone Fit?",
+        "concept": "Decide what a remainder means",
+        "conceptKey": "g3-m09-04",
+        "requires": [
+          "g3-m09-03"
+        ],
+        "activity": "grade3-math/fit",
+        "params": {
+          "level": 4,
+          "question": {
+            "mode": "m09-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "fit",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Does Everyone Fit?",
+            "shortDesc": "What happens to the ones left over?",
+            "targetObjective": "What happens to the ones left over?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Read the question again. What happens to the ones left over?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Read the question again. What happens to the ones left over?",
+            "audioPrompt": "What happens to the ones left over?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "prek-math-put-together",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "Plan a family trip: how many motorbikes if each takes 2? Does anyone have to wait?",
+        "trajectoryLevel": "g3-m09-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "m09-05",
+        "title": "Extra · Too Many Left",
+        "concept": "Repair a remainder that is too big",
+        "conceptKey": "g3-m09-05",
+        "requires": [
+          "g3-m09-04"
+        ],
+        "activity": "grade3-math/fit",
+        "params": {
+          "level": 5,
+          "question": {
+            "mode": "m09-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "fit",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Does Everyone Fit?",
+            "shortDesc": "Koda stopped too soon. Can you finish?",
+            "targetObjective": "Koda stopped too soon. Can you finish?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Look at what is left. Is it enough to fill one more?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Look at what is left. Is it enough to fill one more?",
+            "audioPrompt": "Koda stopped too soon. Can you finish?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "prek-math-put-together",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "pedagogyTip": "Ask why the number left is always smaller than a full group.",
+        "trajectoryLevel": "g3-m09-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "m09-practice",
+        "title": "Practice: Does Everyone Fit?",
+        "concept": "Does Everyone Fit?",
+        "conceptKey": "g3-m09-practice",
+        "requires": [
+          "g3-m09-01",
+          "g3-m09-02",
+          "g3-m09-03",
+          "g3-m09-04"
+        ],
+        "activity": "grade3-math/fit",
+        "params": {
+          "level": 6,
+          "question": {
+            "practice": true,
+            "modes": [
+              "m09-01",
+              "m09-02",
+              "m09-03",
+              "m09-04"
+            ],
+            "challenge": "m09-challenge",
+            "questionsPerRound": 8
+          },
+          "play": {
+            "mode": "fit",
+            "tier": "intermediate",
+            "difficultyColor": "emerald",
+            "category": "Does Everyone Fit?",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Try a mix on your own.",
+            "stepByStep": [
+              "Read or listen to each question.",
+              "Take your time.",
+              "Check your work before you go on."
+            ],
+            "kidTip": "Read the question again. What happens to the ones left over?",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "shapes",
+        "iconTone": "indigo",
+        "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+        "trajectoryLevel": "g3-m09-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      }
+    ]
+  },
+  {
     "id": "kindergarten-community",
     "name": "World Explorers",
     "version": "0.1.0",

@@ -144,13 +144,14 @@ Teaches: Three-digit products. Inspect `grade2-math/m21-06` for the entry skill.
 
 **Independent challenge** · Compare a 125-seat hall used 6 times with a 700-seat target.
 
+<!-- M09 is built: src/skills/grade3-math -->
 ## M09 · Does Everyone Fit? · គ្រប់គ្នាមានកន្លែងទេ?
 
 Teaches: Division and leftovers. Inspect `grade2-math/m22-02` for the entry skill. **Minibus seats** · Seat figures and leave an unplaced group visible.
 
 |Lesson|Title|Khmer|Child action|Input|Hint|
 |---|---|---|---|---|---|
-|m09-01|How Many Groups, or How Many in Each?|ប៉ុន្មានក្រុម ឬមួយក្រុមប៉ុន្មាន?|Distinguish groups from group size|build|Name what one answer counts|
+|m09-01|Which Number Is Missing?|លេខណាបាត់?|Distinguish groups from group size|build|Name what one answer counts|
 |m09-02|No One Left Over|គ្មាននរណានៅសល់|Divide two digits exactly|entry|Use a matching product|
 |m09-03|Some Left Over|មាននៅសល់|Record quotient and remainder|build|Can another group fit?|
 |m09-04|Does Everyone Fit?|គ្រប់គ្នាមានកន្លែងទេ?|Decide what to do with leftovers|build|Must everyone ride?|
