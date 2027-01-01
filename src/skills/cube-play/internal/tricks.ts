@@ -1,6 +1,6 @@
 import { axis, face, matched, names, solved, turn, type Cube } from "../cube";
 import { seededRandom } from "../../kit";
-import { parseMoves } from "./notation";
+import { parseMoves } from "./moves";
 
 /** The short name of one part of a trick. Its words live in locales (`trick.part`). */
 export type PartName = "under" | "up" | "down" | "open" | "slide" | "close" | "back"

@@ -3,7 +3,7 @@ import {
   GOALS, STAGES, TRICKS, WHITE, PURPLE, homeCount, isDone, layOut, middleEdges, piece, sideOf, tileAt, topOf, viewFrom,
   whiteCorners, whiteEdges, type Hold, type Look, type Part, type PartName, type Puzzle,
 } from "./tricks";
-import { parseMoves } from "./notation";
+import { parseMoves } from "./moves";
 
 /** One go at a trick, on the way to a solved cube. */
 export interface Step extends Pick<Puzzle, "parts" | "partOf" | "solution"> {

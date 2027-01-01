@@ -1,6 +1,6 @@
 import Engine from "../../../vendor/cubejs/engine.js";
 import { matched, turn, type Cube } from "../cube";
-import { facelets, parseMoves } from "./notation";
+import { facelets, parseMoves } from "./moves";
 
 let ready = false;
 export function solveFullCube(cube: Cube) {
