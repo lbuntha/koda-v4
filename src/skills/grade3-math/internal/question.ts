@@ -1,4 +1,5 @@
-import { seededRandom, type Pace } from "../../kit";
+import type { Interest } from "../../../lib/interests";
+import { preferInterests, seededRandom, type Pace } from "../../kit";
 import { createMixer, nextId, type Mixer, type RoundQuestion } from "../../kit/early";
 
 /*
@@ -14,6 +15,8 @@ export const PLACES = {
   book: { things: ["book"], holder: "box" },
 } as const;
 export type Place = keyof typeof PLACES;
+/** What a child may like about each. */
+const LIKED: Readonly<Record<Place, readonly Interest[]>> = { ride: ["places", "family"], egg: ["food", "animals"], mango: ["food", "nature"], book: ["drawing", "numbers"] };
 
 export type Kind =
   /** How many holders; how many in each holder. */
@@ -57,7 +60,7 @@ export function wantOf(sum: Sum): string[] {
   return BOXES[sum.kind].map((box) => String(of[box]));
 }
 
-interface Tools { step: number; size: 0 | 1 | 2; pick(lo: number, hi: number): number; one<T>(items: readonly T[]): T; by<T>(...sizes: [T, T, T]): T }
+interface Tools { step: number; size: 0 | 1 | 2; pick(lo: number, hi: number): number; one<T>(items: readonly T[]): T; place(from: readonly Place[]): Place; by<T>(...sizes: [T, T, T]): T }
 type Maker = (tools: Tools) => Omit<Sum, "begin"> & { begin?: number };
 
 /** More than this many pictures is a crowd, not a picture. */
@@ -76,16 +79,16 @@ const withLeft = (tools: Tools, kind: Kind, place: Place) => {
 /** Every kind of question, by the lesson that teaches it. */
 export const MAKERS: Readonly<Record<string, Maker>> = {
   // One kind, then the other: the same two numbers can ask either.
-  "m09-01": (t) => { const [q, size] = shares(t); return { kind: t.step % 2 ? "groups" : "each", place: t.one(ANY), size, n: q * size }; },
-  "m09-02": (t) => { const [q, size] = shares(t, t.by(2, 4, 5)); return { kind: "exact", place: t.one(ANY), size, n: q * size }; },
-  "m09-03": (t) => withLeft(t, "left", t.one(ANY)),
+  "m09-01": (t) => { const [q, size] = shares(t); return { kind: t.step % 2 ? "groups" : "each", place: t.place(ANY), size, n: q * size }; },
+  "m09-02": (t) => { const [q, size] = shares(t, t.by(2, 4, 5)); return { kind: "exact", place: t.place(ANY), size, n: q * size }; },
+  "m09-03": (t) => withLeft(t, "left", t.place(ANY)),
   // Sometimes the last one still goes, sometimes only full ones do, and sometimes nothing is left at all.
   "m09-04": (t) => {
-    const everyone = t.step === 3 ? false : t.step === 5 ? t.one([true, false]) : true, place = everyone ? t.one(["ride", "ride", "egg"] as const) : t.one(["mango", "book"] as const);
+    const everyone = t.step === 3 ? false : t.step === 5 ? t.one([true, false]) : true, place = everyone ? t.place(["ride", "ride", "egg"]) : t.place(["mango", "book"]);
     if (t.step === 4) { const [q, size] = shares(t); return { kind: "need", place, size, n: q * size }; }
     return withLeft(t, everyone ? "need" : "full", place);
   },
-  "m09-05": (t) => { const size = t.pick(t.by(3, 4, 6), t.by(5, 7, 8)), q = t.pick(3, Math.min(t.by(5, 6, 7), Math.floor(MOST / size) - 1)); return { kind: "fix", place: t.one(ANY), size, n: q * size + t.pick(1, size - 1), begin: q - t.pick(1, t.by(1, 2, 2)) }; },
+  "m09-05": (t) => { const size = t.pick(t.by(3, 4, 6), t.by(5, 7, 8)), q = t.pick(3, Math.min(t.by(5, 6, 7), Math.floor(MOST / size) - 1)); return { kind: "fix", place: t.place(ANY), size, n: q * size + t.pick(1, size - 1), begin: q - t.pick(1, t.by(1, 2, 2)) }; },
   "m09-challenge": (t) => { const size = t.pick(6, 8), q = t.pick(4, 5); return { kind: "plan", place: "ride", size, n: q * size + t.pick(1, size - 1) }; },
 };
 
@@ -94,9 +97,11 @@ export const lessonOf = (mode: string) => (mode === "m09-challenge" ? "m09-04" :
 export const askKey = ({ kind, place }: Pick<Sum, "kind" | "place">): string => (kind === "exact" || kind === "fix" ? `ask.${kind}` : `ask.${kind}.${place}`);
 export const signature = ({ kind, place, n, size }: Sum): string => `${kind} ${place} ${n} ${size}`;
 
-function toolsFor(step: number, size: 0 | 1 | 2, random: () => number): Tools {
+/** `liked` is off where everyone gets the same question: a race, and Koda's example. */
+function toolsFor(step: number, size: 0 | 1 | 2, random: () => number, liked = false): Tools {
   const pick = (lo: number, hi: number) => lo + Math.floor(random() * (Math.max(lo, hi) - lo + 1));
-  return { step, size, pick, one: (items) => items[pick(0, items.length - 1)], by: (...sizes) => sizes[size] };
+  const one = <T,>(items: readonly T[]): T => items[pick(0, items.length - 1)];
+  return { step, size, pick, one, place: (from) => one(liked ? preferInterests(from, (p) => LIKED[p], { random, skillId: "grade3-math" }) : from), by: (...sizes) => sizes[size] };
 }
 const made = (mode: string, tools: Tools): Sum => { const sum = MAKERS[mode](tools); return { begin: sum.kind === "each" ? sum.n / sum.size : 0, ...sum }; };
 
@@ -115,8 +120,8 @@ export const demoOf = (mode: string): Question => finish(mode, exampleFor(mode),
 
 const mixer = createMixer();
 const seen = new Map<string, string[]>();
-function fresh(mode: string, step: number, size: 0 | 1 | 2, mix: Mixer, from: Map<string, string[]>): Sum {
-  const last = from.get(mode) ?? [], example = signature(exampleFor(mode)), tools = toolsFor(step, size, mix.random);
+function fresh(mode: string, step: number, size: 0 | 1 | 2, mix: Mixer, from: Map<string, string[]>, liked = false): Sum {
+  const last = from.get(mode) ?? [], example = signature(exampleFor(mode)), tools = toolsFor(step, size, mix.random, liked);
   let sum = made(mode, tools);
   for (let i = 0; i < 120 && (last.includes(signature(sum)) || signature(sum) === example); i += 1) sum = made(mode, tools);
   from.set(mode, [...last, signature(sum)].slice(-10));
@@ -144,12 +149,12 @@ export function questionFor(params: Params, index: number, pace: Pace = 0): Ques
   const { mode = "m09-01", modes = [], practice, seed, challenge, questionsPerRound = 5 } = setupOf(params);
   const mix = seed ? createMixer(seededRandom(`${seed}-${mode}-${index}`)) : mixer, from = seed ? new Map<string, string[]>() : seen;
   if (practice && modes.length) {
-    if (challenge && index === questionsPerRound) return finish(challenge, fresh(challenge, 1, 1, mix, from), { shown: false });
+    if (challenge && index === questionsPerRound) return finish(challenge, fresh(challenge, 1, 1, mix, from, !seed), { shown: false });
     const turn = index + modes.length - 1, kind = modes[turn % modes.length], again = index > modes.length;
     // The second time round asks how many in each. The challenge is about everyone, so here only full ones count.
-    return finish(kind, fresh(kind, kind === "m09-04" ? 3 : again ? 2 : 1, again ? 2 : 1, mix, from), { shown: false });
+    return finish(kind, fresh(kind, kind === "m09-04" ? 3 : again ? 2 : 1, again ? 2 : 1, mix, from, !seed), { shown: false });
   }
   // A worksheet counts from 0.
   const step = ((index + 4) % 5) + 1, size = Math.min(2, Math.max(0, SIZES[step - 1] + (seed ? 0 : pace))) as 0 | 1 | 2;
-  return finish(mode, fresh(mode, step, size, mix, from), { shown: mode !== "m09-02" && (step < ALONE || pace < 0) || mode === "m09-05" });
+  return finish(mode, fresh(mode, step, size, mix, from, !seed), { shown: mode !== "m09-02" && (step < ALONE || pace < 0) || mode === "m09-05" });
 }

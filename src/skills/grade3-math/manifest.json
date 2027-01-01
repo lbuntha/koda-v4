@@ -36,8 +36,10 @@
       "sound_chimes",
       "haptic_feedback",
       "guide_coach",
+      "learn_together",
       "adaptive_questions",
-      "premium_lessons"
+      "premium_lessons",
+      "follow_interests"
     ],
     "settings": [
       "speechRate",

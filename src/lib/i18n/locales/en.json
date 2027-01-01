@@ -2189,7 +2189,8 @@
     "together": {
       "label": "Let's do it together",
       "tap": "Tap the glowing one",
-      "myself": "Try on my own"
+      "myself": "Try on my own",
+      "finish": "Now you finish it."
     }
   },
   "praise": {

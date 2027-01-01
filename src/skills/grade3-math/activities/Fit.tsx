@@ -9,7 +9,7 @@ import { Facts } from "../board/Facts";
 import { Holders } from "../board/Holders";
 import { tx } from "../internal/i18n";
 import { askKey, demoOf, lessonOf, questionFor, setupOf, type Params, type Question } from "../internal/question";
-import { demoTap, exampleOf, isRight, put, ready, rubOut, startOf, takeBack, tipFor, type, type Work } from "../internal/work";
+import { demoTap, exampleOf, isRight, put, ready, rubOut, startOf, takeBack, tipFor, type, walkOf, type Work } from "../internal/work";
 
 /** Fill holders until nothing more fits, then say what the numbers mean. */
 export const Fit: React.FC<ActivityProps<Params>> = ({ params, level, koda, onComplete, lesson }) => {
@@ -21,7 +21,7 @@ export const Fit: React.FC<ActivityProps<Params>> = ({ params, level, koda, onCo
     words: { watch: tx("watch"), yourTurn: tx("yourTurn") },
     build: useCallback((index: number, pace?: Pace) => questionFor(params, index, pace), [params]),
     demonstration: () => demoOf(setup.mode ?? "m09-01"),
-    start: startOf, example: exampleOf, say,
+    walk: walkOf, start: startOf, example: exampleOf, say,
     how: (q) => tx(`how.${lessonOf(q.mode)}`),
   });
   const { question: q, live, early, solved, work, move } = guided, each = q.kind === "each";

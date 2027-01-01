@@ -1,5 +1,7 @@
-import React, { useMemo, useRef, useState } from "react";
-import { LifeBuoy } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Footprints, LifeBuoy } from "lucide-react";
+import { currentLanguage, translate } from "../../../lib/i18n";
+import { TOGETHER_STRATEGY } from "../../../lib/learning/teachingMemory";
 import type { ActivityLesson, KodaSDK, SkillResult } from "../../types";
 import { playChrome } from "../round/answerSound";
 import type { Pace } from "../round/pace";
@@ -16,7 +18,14 @@ interface Table<W> {
   /** The second half of a question has a line of its own. */
   line: string | null;
   solved: boolean;
+  /** Wrong answers since the question came, or since Koda last worked through it. */
+  misses: number;
+  /** How many steps of "Let's do it together" are done. `null` when the child works alone. */
+  walked: number | null;
 }
+
+/** Two misses on one question: now Koda offers to work through it. */
+const OFFER_AFTER = 2;
 
 export interface GuidedOptions<Q extends RoundQuestion, W> {
   koda: KodaSDK;
@@ -40,6 +49,12 @@ export interface GuidedOptions<Q extends RoundQuestion, W> {
   aloud?(text: string): string;
   /** See `useSkillRound`. */
   finishEarly?: boolean;
+  /**
+   * "Let's do it together": the buttons to tap from a fresh start, in order, by their `data-early`
+   * names. Stop before the answer, which is the child's to give. Nothing to tap, nothing offered.
+   * Keep it the same between renders.
+   */
+  walk?(question: Q): readonly string[];
 }
 
 const asWritten = (text: string) => text;
@@ -63,6 +78,13 @@ export interface Guided<Q extends RoundQuestion, W> extends Pick<GuidedOptions<Q
   /** Not a mistake: say what is left to do. */
   remind(tip: string): void;
   help(): void;
+  /** Koda offers to work through it. */
+  together: boolean;
+  walkThrough(): void;
+  /** The one button to tap next, while Koda works through it with the child. */
+  glowing: string | null;
+  /** That button was tapped. */
+  walked(): void;
 }
 
 /**
@@ -76,13 +98,13 @@ export interface Guided<Q extends RoundQuestion, W> extends Pick<GuidedOptions<Q
  * some, and the question when there are none.
  */
 export function useGuided<Q extends RoundQuestion, W>({
-  koda, level, total, practising, onComplete, build, demonstration, start, example, say, how, words, aloud = asWritten, finishEarly,
+  koda, level, total, practising, onComplete, build, demonstration, start, example, say, how, words, aloud = asWritten, finishEarly, walk,
 }: GuidedOptions<Q, W>): Guided<Q, W> {
   const voiced = useMemo(() => ({ ...koda, speech: { ...koda.speech, say: (text: string, opts?: { rate?: number }) => koda.speech.say(aloud(text), opts) } }), [koda, aloud]);
   const [table, setTable] = useState<Table<W> | null>(null);
   /** The newest table, ahead of the screen when two taps land together. */
   const newest = useRef<Table<W> | null>(null);
-  const latest = (q: Q): Table<W> => (newest.current?.id === q.id ? newest.current : { id: q.id, work: start(q), note: null, line: null, solved: false });
+  const latest = (q: Q): Table<W> => (newest.current?.id === q.id ? newest.current : { id: q.id, work: start(q), note: null, line: null, solved: false, misses: 0, walked: null });
   const change = (q: Q, to: Partial<Table<W>>) => {
     newest.current = { ...latest(q), ...to };
     setTable(newest.current);
@@ -107,7 +129,25 @@ export function useGuided<Q extends RoundQuestion, W>({
     void early.say(text);
   };
 
+  const steps = useMemo(() => (walk && !practising && !demo ? walk(question) : []), [walk, practising, demo, question]);
+  const walking = now.walked !== null && now.walked < steps.length && !now.solved;
+
   return {
+    together: live && steps.length > 0 && !walking && now.misses >= OFFER_AFTER && koda.config.isEnabled("learn_together", true),
+    glowing: live && walking ? steps[now.walked!] : null,
+    walkThrough() {
+      if (!live) return;
+      early.touch();
+      round.useSupport("walkthrough", undefined, { strategyId: TOGETHER_STRATEGY, language: currentLanguage() === "km" ? "km" : "en", method: "together" });
+      const text = translate("round.together.tap");
+      put({ work: start(question), walked: 0, misses: 0, note: { text, how: true } });
+      void early.say(text);
+    },
+    walked() {
+      const done = (latest(question).walked ?? 0) + 1;
+      put({ walked: done });
+      if (done >= steps.length) tell(translate("round.together.finish"));
+    },
     koda: voiced, total, practising, early, question, live,
     work: demo ? example(question, demo === "done") : now.work,
     solved: demo === "done" || now.solved,
@@ -139,7 +179,7 @@ export function useGuided<Q extends RoundQuestion, W>({
     },
     wrong(name, given, tip) {
       // Said when the shake ends.
-      if (!practising) put({ note: { text: tip } });
+      if (!practising) put({ note: { text: tip }, misses: latest(question).misses + 1 });
       early.wrong(name, given);
     },
     remind(tip) {
@@ -178,11 +218,25 @@ export interface GuidedViewProps<Q extends RoundQuestion, W> {
 
 /** The round's bar and cards, the Help button, and a board. */
 export function GuidedView<Q extends RoundQuestion, W>({ guided, lesson, title, helpLabel, prompt, spoken, tap, compact, children, neutralReplay }: GuidedViewProps<Q, W>) {
-  const { early, koda, total, practising, live, note, help } = guided;
+  const { early, koda, total, practising, live, note, help, together, walkThrough, glowing, walked, work } = guided;
+  const board = useRef<HTMLDivElement>(null);
+  const isNext = (el: Element | null | undefined) => el?.getAttribute("data-early") === glowing;
+  // The board draws itself as always; the one thing to tap is marked on top of it.
+  useEffect(() => {
+    if (!glowing) return undefined;
+    const next = [...(board.current?.querySelectorAll("[data-early]") ?? [])].find(isNext);
+    next?.setAttribute("data-glow", "");
+    next?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+    return () => next?.removeAttribute("data-glow");
+    // `isNext` only reads `glowing`.
+  }, [glowing, work]);
   return (
     <EarlyRoundView koda={koda} lesson={lesson} fallbackTitle={title} totalQuestions={total} compactPrompt={compact}
       early={{ ...early, showHand: early.demo === "move" }} prompt={prompt} spoken={spoken} neutralReplay={neutralReplay} watching={prompt} move={{ from: tap }}>
-      <div className="flex flex-col gap-2 py-1">
+      <div ref={board} className="flex flex-col gap-2 py-1"
+        // While Koda walks with the child, only the glowing thing answers.
+        onClickCapture={glowing ? (e) => { if (!isNext((e.target as Element).closest("[data-early]"))) e.stopPropagation(); } : undefined}
+        onClick={glowing ? walked : undefined}>
         {/* Its room is always kept, so nothing jumps when a tip comes. */}
         <div className="mx-auto flex min-h-14 w-full max-w-md items-center gap-2">
           <p aria-live="polite" className="min-w-0 flex-1 text-balance text-base font-semibold text-violet-800 dark:text-violet-200">
@@ -195,6 +249,12 @@ export function GuidedView<Q extends RoundQuestion, W>({ guided, lesson, title, 
             </button>
           )}
         </div>
+        {together && (
+          <button type="button" data-early="together" onClick={walkThrough}
+            className="mx-auto flex min-h-12 w-full max-w-md touch-manipulation items-center justify-center gap-2 rounded-2xl border-2 border-violet-600 bg-violet-50 px-4 text-base font-bold text-violet-900 focus:outline-none focus-visible:ring-4 focus-visible:ring-violet-400 dark:bg-violet-950 dark:text-violet-100">
+            <Footprints size={20} aria-hidden="true" />{translate("round.together.label")}
+          </button>
+        )}
         {children}
       </div>
     </EarlyRoundView>

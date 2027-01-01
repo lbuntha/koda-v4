@@ -60,6 +60,12 @@ export function solutionOf(q: Question): Work {
   for (let next = put(q, work); next && (q.kind === "each" || work.out.length < stop); next = put(q, work)) work = next;
   return { ...work, boxes: [...q.want], at: q.want.length - 1 };
 }
+/** Fill them one at a time; what to write stays with the child. A times fact has no holders to fill. */
+export function walkOf(q: Question): string[] {
+  if (q.kind === "exact") return [];
+  const start = startOf(q), end = solutionOf(q), puts = q.kind === "each" ? end.out[0] : end.out.length - start.out.length;
+  return [...(start.open ? [] : ["open"]), ...Array<string>(puts).fill("put")];
+}
 /** Koda's own example: one tap before the end, and after it. */
 export function exampleOf(q: Question, done: boolean): Work {
   const end = solutionOf(q);

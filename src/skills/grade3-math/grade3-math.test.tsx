@@ -161,6 +161,32 @@ describe("Grade 3 Math: played", () => {
     expect(results[0], mode).toMatchObject({ accuracy: 1 });
   });
 
+  it("offers to work it out together after two misses, and leaves the answer to the child", async () => {
+    const params = { mode: "m09-03", seed: "walk", questionsPerRound: 1 }, q = questionFor(params, 1), wrongFull = String((Number(q.want[0]) + 1) % 10 || 1);
+    const { results } = renderActivity(skill.activities.fit, { params, features: { koda_first: false, audio_speech: false } });
+    for (let miss = 0; miss < 2; miss += 1) {
+      expect(find("together")).toBeNull();
+      if (!miss) { tap(`key-${wrongFull}`); tap("box-1"); tap("key-1"); }
+      tap("check"); await wait(2500);
+    }
+    tap("together"); await wait(100);
+    const puts = solutionOf(q).out.length;
+    for (let n = 0; n < puts; n += 1) {
+      expect(document.querySelector("[data-glow]")?.getAttribute("data-early")).toBe("put");
+      // Anything else waits.
+      fireEvent.click(find("take-back")!);
+      expect(document.querySelectorAll("[data-holder]")).toHaveLength(n);
+      tap("put");
+    }
+    expect(document.querySelector("[data-glow]")).toBeNull();
+    expect(document.body.textContent).toContain("Now you finish it.");
+    expect(find("box-0")!.textContent).toBe("");
+    q.want.forEach((digits, at) => { tap(`box-${at}`); [...digits].forEach((d) => tap(`key-${d}`)); });
+    tap("check"); await wait(4500);
+    fireEvent.click([...document.querySelectorAll("button")].find((b) => /^(next|finish|continue)/i.test(b.textContent!.trim()))!); await wait(600);
+    expect(results[0].accuracy).toBeLessThan(1);
+  });
+
   it("does not show how many go in each until it is solved", () => {
     const q = demoOf("m09-01"), sharing = { ...q, kind: "each" as const, begin: 4, n: 24, size: 6, want: ["6"] };
     const { container } = render(<Holders question={sharing} work={startOf(sharing)} solved={false} />);
