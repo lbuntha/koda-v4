@@ -1,6 +1,6 @@
 import type { Cut, Paint } from "../../../kit/early/drawn/shapes";
-import { choose, picture, text, words, write, type Art, type PolyName, type Unit } from "../question";
-import { squaresOf } from "../geometry";
+import { choose, picture, text, words, write, type Art, type PolyName, type Unit } from "../../../kit/board/question";
+import { squaresOf } from "../../../kit/board/geometry";
 
 const PAINTS: Paint[] = ["red", "blue", "green", "purple"];
 const parts = (cut: Cut, paint: Paint, shaded = 0, shape: "circle" | "square" | "rectangle" = "square"): Art => ({ is: "parts", shape, cut, paint, ...(shaded ? { shaded } : {}) });

@@ -1,5 +1,5 @@
-import type { Made } from "../internal/answers";
-import type { Reply } from "../internal/question";
+import type { Made } from "../answers";
+import type { Reply } from "../question";
 
 export interface ReplyProps<T extends Reply["type"] = Reply["type"]> {
   reply: Extract<Reply, { type: T }>;

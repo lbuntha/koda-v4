@@ -1,9 +1,9 @@
-import { piecesOf } from "../numerals";
-import { inPlace, order, placesOf, text, write, type Art, type Places, type Tools, type Unit } from "../question";
+import { piecesOf } from "../../../kit/board/numerals";
+import { inPlace, order, placesOf, text, write, type Art, type Places, type Tools, type Unit } from "../../../kit/board/question";
 
 export const GOODS = ["mango", "banana", "bread", "egg", "book", "ball", "cake", "carrot-big", "fish", "orange"] as const;
 export const FRIENDS = ["duck", "frog", "bird", "cat", "dog", "rabbit", "chick", "pig", "hen"] as const;
-const blocks = (...numbers: number[]): Art => ({ is: "blocks", sets: numbers.map(placesOf) });
+const blocks = (...numbers: number[]): Art => ({ is: "blocks", sets: numbers.map((n) => placesOf(n)) });
 
 /** M01 · Across a hundred */
 const COUNTING: Unit = {

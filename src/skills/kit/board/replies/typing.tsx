@@ -1,15 +1,16 @@
 import React from "react";
-import { Press, QUIET } from "../../kit/early";
-import { Dial } from "../boards/art/measures";
-import { NumberLine } from "../boards/art/lines";
-import { cellsOf, MOVES } from "../internal/answers";
-import { tx } from "../internal/i18n";
+import { Press, QUIET } from "../../early";
+import { Dial } from "../art/measures";
+import { NumberLine } from "../art/lines";
+import { cellsOf, MOVES } from "../answers";
+import { kt } from "../words";
 import { Box, Say, span, TRAY, edge } from "./parts";
 import type { ReplyProps } from "./types";
 
 /** Lines of maths with boxes in them. */
 export const Write: React.FC<ReplyProps<"write">> = ({ reply, made, live, solved, move }) => {
   let at = -1;
+  const comma = reply.comma ?? /\d,\d/.test(reply.lines.join(" "));
   const longest = Math.max(...reply.lines.map((l) => l.length + (l.split("□").length - 1) * 3));
   const size = longest > 20 ? "text-xl" : longest > 14 ? "text-2xl" : "text-3xl";
   return (
@@ -18,12 +19,12 @@ export const Write: React.FC<ReplyProps<"write">> = ({ reply, made, live, solved
         <p key={i} className={`flex flex-wrap items-center justify-center gap-y-1 whitespace-pre font-extrabold tabular-nums text-ink ${size}`} data-line="">
           {line.split("□").map((part, j) => {
             if (j > 0) at += 1;
-            return <React.Fragment key={j}>{j > 0 && <Box at={at} made={made} live={live} solved={solved} move={move} small={longest > 14} khmer={reply.khmer} />}{part}</React.Fragment>;
+            return <React.Fragment key={j}>{j > 0 && <Box at={at} made={made} live={live} solved={solved} move={move} small={longest > 14} khmer={reply.khmer} comma={comma && !reply.single} />}{part}</React.Fragment>;
           })}
           {reply.unit && i === reply.lines.length - 1 && <span className="pl-2">{reply.unit}</span>}
         </p>
       ))}
-      {reply.verdict !== undefined && <Say made={made} live={live} solved={solved} move={move} options={[{ value: 1, words: tx("right") }, { value: 0, words: tx("notRight") }]} />}
+      {reply.verdict !== undefined && <Say made={made} live={live} solved={solved} move={move} options={[{ value: 1, words: kt("right") }, { value: 0, words: kt("notRight") }]} />}
     </div>
   );
 };
@@ -36,7 +37,7 @@ export const Column: React.FC<ReplyProps<"column">> = ({ reply, made, live, solv
   const digit = (n: number, p: number) => String(n)[String(n).length - 1 - p] ?? "";
   const box = (top: boolean, p: number) => {
     const at = cells.findIndex((c) => c.top === top && c.place === p);
-    return at < 0 ? <span key={p} className="min-w-14" /> : <span key={p} className="grid min-w-14 place-items-center"><Box at={at} made={made} live={live} solved={solved} move={move} small={top} label={tx(top ? "topBox" : "digitBox", { place: tx(`place.${NAMES[p]}`) })} /></span>;
+    return at < 0 ? <span key={p} className="min-w-14" /> : <span key={p} className="grid min-w-14 place-items-center"><Box at={at} made={made} live={live} solved={solved} move={move} small={top} label={kt(top ? "topBox" : "digitBox", { place: kt(`place.${NAMES[p]}`) })} /></span>;
   };
   const row = (n: number) => places.map((p) => <span key={p} className="grid min-w-14 place-items-center">{digit(n, p)}</span>);
   return (
@@ -61,7 +62,7 @@ export const Guess: React.FC<ReplyProps<"guess">> = ({ reply, made, live, solved
         {reply.options.map((kg, i) => <Press key={kg} name={`guess-${i}`} onClick={() => move(MOVES.say(i))} disabled={!live} className={`text-xl font-bold tabular-nums ${QUIET}`}>{kg} kg</Press>)}
       </div>
     ) : (
-      <p className="flex items-center gap-3 text-xl font-bold text-ink"><span>{tx("myGuess", { n: reply.options[made.held] })}</span><Box at={0} made={made} live={live} solved={solved} move={move} small /> kg</p>
+      <p className="flex items-center gap-3 text-xl font-bold text-ink"><span>{kt("myGuess", { n: reply.options[made.held] })}</span><Box at={0} made={made} live={live} solved={solved} move={move} small /> kg</p>
     )}
   </div>
 );
@@ -74,8 +75,8 @@ export const Hop: React.FC<ReplyProps<"hop">> = ({ reply, made, live, solved, mo
     <div className="flex w-full flex-col items-center gap-3">
       <div className={`${TRAY} ${edge(solved)}`}><NumberLine from={from} to={to} by={Math.abs(hop)} named={[start]} flag={here} hops={{ start, hop, count: made.list[0] }} /></div>
       <div className="flex gap-2">
-        <Press name="hop-less" label={tx("hopBack")} onClick={() => move(MOVES.by(0, -1, room))} disabled={!live || !made.list[0]} className={`px-4 text-base font-bold ${QUIET}`}>{tx("hopBack")}</Press>
-        <Press name="hop" label={tx("hop", { n: Math.abs(hop) })} onClick={() => move(MOVES.by(0, 1, room))} disabled={!live} className="bg-violet-700 px-5 text-base font-bold text-white disabled:opacity-40">{tx("hop", { n: Math.abs(hop) })}</Press>
+        <Press name="hop-less" label={kt("hopBack")} onClick={() => move(MOVES.by(0, -1, room))} disabled={!live || !made.list[0]} className={`px-4 text-base font-bold ${QUIET}`}>{kt("hopBack")}</Press>
+        <Press name="hop" label={kt("hop", { n: Math.abs(hop) })} onClick={() => move(MOVES.by(0, 1, room))} disabled={!live} className="bg-violet-700 px-5 text-base font-bold text-white disabled:opacity-40">{kt("hop", { n: Math.abs(hop) })}</Press>
       </div>
       <p className="flex items-center whitespace-pre text-3xl font-extrabold tabular-nums text-ink">{before}<Box at={0} made={made} live={live} solved={solved} move={move} />{after}</p>
     </div>

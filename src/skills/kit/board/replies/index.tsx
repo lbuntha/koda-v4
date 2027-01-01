@@ -1,13 +1,13 @@
 import React from "react";
-import type { Reply } from "../internal/question";
+import type { Reply } from "../question";
 import { BlockMat, Fill, Frames, MakeArray, Pairs, Pay, Share } from "./building";
 import { CutStrip, Dots, Edges, MakeChart, Mark, Paint, SetClock, TurnPiece } from "./drawing";
-import { Choose, Order, Sort, Tiles } from "./picking";
+import { Choose, Order, Pick, Sort, Tiles } from "./picking";
 import { Column, Guess, Hop, Write } from "./typing";
 import type { ReplyProps } from "./types";
 
 const REPLIES: { [T in Reply["type"]]: React.FC<ReplyProps<T>> } = {
-  write: Write, guess: Guess, column: Column, tiles: Tiles, choose: Choose, order: Order, sort: Sort, pay: Pay, blocks: BlockMat, mark: Mark, hop: Hop, clock: SetClock,
+  write: Write, guess: Guess, column: Column, tiles: Tiles, choose: Choose, order: Order, sort: Sort, pay: Pay, pick: Pick, blocks: BlockMat, mark: Mark, hop: Hop, clock: SetClock,
   share: Share, array: MakeArray, chart: MakeChart, cut: CutStrip, paint: Paint, dots: Dots, edges: Edges, turn: TurnPiece, pairs: Pairs, frames: Frames, fill: Fill,
 };
 

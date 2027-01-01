@@ -1,8 +1,8 @@
 import React from "react";
-import { FILL } from "../../../kit/early/drawn/shapes";
-import { INK, Pencil, Ribbon } from "../../../kit/early/drawn/objects";
-import type { Art } from "../../internal/question";
-import { tx } from "../../internal/i18n";
+import { FILL } from "../../early/drawn/shapes";
+import { INK, Pencil, Ribbon } from "../../early/drawn/objects";
+import type { Art } from "../question";
+import { kt } from "../words";
 
 type Of<K extends Art["is"]> = Extract<Art, { is: K }>;
 const span = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -18,9 +18,9 @@ export interface LineProps {
 }
 /** A number line that says only what it has to. */
 export const NumberLine: React.FC<LineProps> = ({ from, to, by, named, marks = [], ask = [], flag, hops }) => {
-  const stops = Math.round((to - from) / by), at = (n: number) => 16 + ((n - from) / (to - from)) * 288, high = hops || flag !== undefined ? 34 : 14;
+  const stops = Math.round((to - from) / by), edge = to >= 1000 ? 26 : 16, at = (n: number) => edge + ((n - from) / (to - from)) * (320 - edge * 2), high = hops || flag !== undefined ? 34 : 14;
   return (
-    <svg viewBox={`0 0 320 ${high + 40}`} className="w-full text-ink" role="img" aria-label={tx("numberLine")}>
+    <svg viewBox={`0 0 320 ${high + 40}`} className="w-full text-ink" role="img" aria-label={kt("numberLine")}>
       <path d={`M6 ${high}H314`} stroke="currentColor" strokeWidth={3} strokeLinecap="round" />
       {span(stops + 1).map((i) => {
         const n = from + i * by, big = named.includes(n);
@@ -45,7 +45,7 @@ export const NumberLine: React.FC<LineProps> = ({ from, to, by, named, marks = [
 const CM = 22;
 /** A ruler, with whatever lies on it drawn above. Zero is a little way in from the end, as on a real one. */
 export const Ruler: React.FC<{ long: number; high: number; children: React.ReactNode }> = ({ long, high, children }) => (
-  <svg viewBox={`${-14} -4 ${long * CM + 28} ${high + 44}`} className="w-full" role="img" aria-label={tx("ruler")}>
+  <svg viewBox={`${-14} -4 ${long * CM + 28} ${high + 44}`} className="w-full" role="img" aria-label={kt("ruler")}>
     {children}
     <rect x={-12} y={high} width={long * CM + 24} height={34} rx={4} fill="#e0f2fe" stroke="#0369a1" strokeWidth={1.5} />
     {span(long * 2 + 1).map((i) => <path key={i} d={`M${(i * CM) / 2} ${high}v${i % 2 ? 6 : 11}`} stroke={INK} strokeWidth={i % 2 ? 1 : 1.6} />)}
@@ -56,7 +56,7 @@ export const TapeArt: React.FC<{ art: Of<"tape"> }> = ({ art: { ribbons, ruler }
   const long = Math.max(8, ...ribbons.map((r) => r.from + r.length + 1)), high = ribbons.length * 22;
   const drawn = ribbons.map((r, i) => <Ribbon key={i} x={r.from * CM} y={i * 22} width={r.length * CM} height={16} colour={FILL[r.paint]} />);
   if (ruler) return <Ruler long={long} high={high}>{drawn}</Ruler>;
-  return <svg viewBox={`-14 -4 ${long * CM + 28} ${high + 4}`} className="w-full" role="img" aria-label={tx("ribbons")}>{drawn}</svg>;
+  return <svg viewBox={`-14 -4 ${long * CM + 28} ${high + 4}`} className="w-full" role="img" aria-label={kt("ribbons")}>{drawn}</svg>;
 };
 /** A pencil line drawn from zero. */
 export const DrawnLine: React.FC<{ long: number; to: number }> = ({ long, to }) => (
@@ -68,7 +68,7 @@ export const DrawnLine: React.FC<{ long: number; to: number }> = ({ long, to }) 
 
 /** Seats in rows of ten, and the one the flag is at. */
 export const Seats: React.FC<{ seats: number; at: number }> = ({ seats, at }) => (
-  <svg viewBox={`0 0 206 ${Math.ceil(seats / 10) * 20 + 6}`} className="mx-auto max-h-60 w-full" role="img" aria-label={tx("seats")}>
+  <svg viewBox={`0 0 206 ${Math.ceil(seats / 10) * 20 + 6}`} className="mx-auto max-h-60 w-full" role="img" aria-label={kt("seats")}>
     {span(seats).map((i) => {
       const x = 13 + (i % 10) * 20, y = 13 + Math.floor(i / 10) * 20, here = i + 1 === at;
       return <rect key={i} x={x - 8} y={y - 8} width={16} height={16} rx={5} fill={here ? FILL.red : "#bae6fd"} stroke={here ? "#881337" : "#0369a1"} strokeWidth={1.4} data-seat={here ? at : undefined} />;
@@ -78,7 +78,7 @@ export const Seats: React.FC<{ seats: number; at: number }> = ({ seats, at }) =>
 
 /** A whole over its two parts. */
 export const WholeArt: React.FC<{ whole: number; part: number }> = ({ whole, part }) => (
-  <div className="flex w-full flex-col gap-1.5 text-3xl font-extrabold tabular-nums text-white" role="img" aria-label={tx("whole", { whole, part })}>
+  <div className="flex w-full flex-col gap-1.5 text-3xl font-extrabold tabular-nums text-white" role="img" aria-label={kt("whole", { whole, part })}>
     <span className="grid h-14 place-items-center rounded-xl bg-violet-700">{whole}</span>
     <span className="flex gap-1.5">
       <span className="grid h-14 place-items-center rounded-xl bg-sky-700" style={{ flex: Math.max(part, whole * 0.25) }}>{part}</span>

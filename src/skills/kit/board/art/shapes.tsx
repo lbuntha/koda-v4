@@ -1,8 +1,8 @@
 import React from "react";
-import { FILL, type Paint } from "../../../kit/early/drawn/shapes";
-import { edgesOf, squaresOf } from "../../internal/geometry";
-import type { Art, PolyName } from "../../internal/question";
-import { tx } from "../../internal/i18n";
+import { FILL, type Paint } from "../../early/drawn/shapes";
+import { edgesOf, squaresOf } from "../geometry";
+import type { Art, PolyName } from "../question";
+import { kt } from "../words";
 
 type Of<K extends Art["is"]> = Extract<Art, { is: K }>;
 export const EDGE: Record<Paint, string> = { red: "#881337", blue: "#0c4a6e", green: "#064e3b", purple: "#4c1d95" };
@@ -25,7 +25,7 @@ export const PolyArt: React.FC<{ art: Of<"poly">; className?: string }> = ({ art
 
 /** Squares side by side, all the same size. */
 export const GridArt: React.FC<{ cols: number; rows: number; bite?: number; edge?: boolean; most?: number }> = ({ cols, rows, bite = 0, edge, most = cols }) => (
-  <svg viewBox={`-0.15 -0.15 ${cols + 0.3} ${rows + 0.3}`} style={{ width: `${(cols / most) * 100}%`, maxWidth: cols * 40, maxHeight: 200 }} role="img" aria-label={tx("grid")}>
+  <svg viewBox={`-0.15 -0.15 ${cols + 0.3} ${rows + 0.3}`} style={{ width: `${(cols / most) * 100}%`, maxWidth: cols * 40, maxHeight: 200 }} role="img" aria-label={kt("grid")}>
     {squaresOf(cols, rows, bite).map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill="#7dd3fc" stroke="#0369a1" strokeWidth={0.05} data-square="" />)}
     {edge && edgesOf(cols, rows, bite).filter((e) => e.outside).map(({ id, a, b }) => <path key={id} d={`M${a}L${b}`} stroke={FILL.red} strokeWidth={0.13} strokeLinecap="round" data-side="" />)}
   </svg>

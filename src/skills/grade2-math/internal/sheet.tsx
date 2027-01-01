@@ -3,13 +3,14 @@ import type { WorksheetSource } from "../../types";
 import { Pile } from "../boards/blocks";
 import { addQuestion, startOf, type AddQuestion, type Params } from "./add";
 import { tx } from "./i18n";
+import { kt } from "../../kit/board/words";
 import { howTo } from "./lines";
 
 const Blank: React.FC<{ className?: string }> = ({ className = "h-12 w-20" }) => <span className={`inline-block rounded-xl border-2 border-slate-500 ${className}`} />;
 const paperKey = ({ mode, fix, story }: AddQuestion) => (story ? "paper.story" : fix ? "paper.fix" : `paper.${mode}`);
 
 function answer({ mode, a, b, claim = 0 }: AddQuestion): string {
-  if (mode === "check") return `${claim} − ${b} = ${claim - b}. ${tx(claim === a + b ? "right" : "notRight")}`;
+  if (mode === "check") return `${claim} − ${b} = ${claim - b}. ${kt(claim === a + b ? "right" : "notRight")}`;
   return String(a + b);
 }
 

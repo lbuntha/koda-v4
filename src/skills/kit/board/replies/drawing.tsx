@@ -1,16 +1,16 @@
 import React from "react";
 import { ChevronLeft, ChevronRight, Minus, Plus, RotateCw, Scissors } from "lucide-react";
-import { Press, QUIET } from "../../kit/early";
-import { FILL } from "../../kit/early/drawn/shapes";
-import { Picture } from "../../kit/early/Picture";
-import { ChartKey, ChartRow } from "../boards/art/charts";
-import { DrawnLine, NumberLine, Seats } from "../boards/art/lines";
-import { ClockArt } from "../boards/art/measures";
-import { EDGE } from "../boards/art/shapes";
-import { MOVES } from "../internal/answers";
-import { dotAt, DOTS, edgesOf, PUZZLES, squaresOf } from "../internal/geometry";
-import { timeText } from "../internal/question";
-import { tx } from "../internal/i18n";
+import { Press, QUIET } from "../../early";
+import { FILL } from "../../early/drawn/shapes";
+import { Picture } from "../../early/Picture";
+import { ChartKey, ChartRow } from "../art/charts";
+import { DrawnLine, NumberLine, Seats } from "../art/lines";
+import { ClockArt } from "../art/measures";
+import { EDGE } from "../art/shapes";
+import { MOVES } from "../answers";
+import { dotAt, DOTS, edgesOf, PUZZLES, squaresOf } from "../geometry";
+import { timeText } from "../question";
+import { kt } from "../words";
 import { edge, span, TRAY } from "./parts";
 import type { ReplyProps } from "./types";
 
@@ -26,10 +26,10 @@ export const Mark: React.FC<ReplyProps<"mark">> = ({ reply, made, live, solved, 
         {look === "seats" ? <Seats seats={to} at={here} /> : look === "ruler" ? <DrawnLine long={to} to={here} /> : <NumberLine from={from} to={to} by={by} named={named} flag={here} />}
       </div>
       <div className="flex flex-wrap justify-center gap-2">
-        {jump > 0 && button("row-back", -jump, "− 10", tx("back", { n: jump }))}
-        {button("back", -by, <ChevronLeft size={28} strokeWidth={3} aria-hidden="true" />, tx("back", { n: by }))}
-        {button("on", by, <ChevronRight size={28} strokeWidth={3} aria-hidden="true" />, tx("on", { n: by }))}
-        {jump > 0 && button("row-on", jump, "+ 10", tx("on", { n: jump }))}
+        {jump > 0 && button("row-back", -jump, "− 10", kt("back", { n: jump }))}
+        {button("back", -by, <ChevronLeft size={28} strokeWidth={3} aria-hidden="true" />, kt("back", { n: by }))}
+        {button("on", by, <ChevronRight size={28} strokeWidth={3} aria-hidden="true" />, kt("on", { n: by }))}
+        {jump > 0 && button("row-on", jump, "+ 10", kt("on", { n: jump }))}
       </div>
     </div>
   );
@@ -37,7 +37,7 @@ export const Mark: React.FC<ReplyProps<"mark">> = ({ reply, made, live, solved, 
 
 /** Move the hands: they turn together, as on a real clock. */
 export const SetClock: React.FC<ReplyProps<"clock">> = ({ reply: { steps }, made, live, solved, move }) => {
-  const words = (by: number) => tx(by === 60 ? "hourStep" : by === 30 ? "halfStep" : "minutesStep", { n: by });
+  const words = (by: number) => kt(by === 60 ? "hourStep" : by === 30 ? "halfStep" : "minutesStep", { n: by });
   const button = (name: string, by: number, label: string) => <Press key={name} name={name} label={label} onClick={() => move(MOVES.turnClock(by))} disabled={!live} className={`px-2 text-base font-bold ${QUIET}`}>{label}</Press>;
   const last = steps[steps.length - 1];
   return (
@@ -55,8 +55,8 @@ export const MakeChart: React.FC<ReplyProps<"chart">> = ({ reply: { names, each,
     {names.map((name, i) => (
       <div key={name} className="flex items-center gap-1.5">
         <Picture name={name} className="size-9 shrink-0 object-contain" /><ChartRow name={name} count={made.list[i]} look={look} at={i} />
-        <Press name={`less-${i}`} label={tx("oneLess")} onClick={() => move(MOVES.by(i, -1, 15))} disabled={!live} className={`grid w-12 shrink-0 place-items-center ${QUIET}`}><Minus size={22} strokeWidth={3} aria-hidden="true" /></Press>
-        <Press name={`more-${i}`} label={tx("oneMore")} onClick={() => move(MOVES.by(i, 1, look === "tally" ? 15 : 10))} disabled={!live} className={`grid w-12 shrink-0 place-items-center ${QUIET}`}><Plus size={22} strokeWidth={3} aria-hidden="true" /></Press>
+        <Press name={`less-${i}`} label={kt("oneLess")} onClick={() => move(MOVES.by(i, -1, 15))} disabled={!live} className={`grid w-12 shrink-0 place-items-center ${QUIET}`}><Minus size={22} strokeWidth={3} aria-hidden="true" /></Press>
+        <Press name={`more-${i}`} label={kt("oneMore")} onClick={() => move(MOVES.by(i, 1, look === "tally" ? 15 : 10))} disabled={!live} className={`grid w-12 shrink-0 place-items-center ${QUIET}`}><Plus size={22} strokeWidth={3} aria-hidden="true" /></Press>
       </div>
     ))}
   </div>
@@ -77,7 +77,7 @@ export const CutStrip: React.FC<ReplyProps<"cut">> = ({ reply: { width, look }, 
         {span(width - 1).map((i) => {
           const on = made.list.includes(i + 1);
           return (
-            <button key={i} type="button" data-early={`cut-${i + 1}`} aria-pressed={on} aria-label={tx("cutAt", { n: i + 1 })} onClick={() => move(MOVES.toggle(i + 1))} disabled={!live}
+            <button key={i} type="button" data-early={`cut-${i + 1}`} aria-pressed={on} aria-label={kt("cutAt", { n: i + 1 })} onClick={() => move(MOVES.toggle(i + 1))} disabled={!live}
               className="absolute top-0 grid h-12 -translate-x-1/2 touch-manipulation place-items-center rounded-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-violet-600" style={{ left: `${(i + 1) * unit}%`, width: `${Math.min(unit, 16)}%` }}>
               <Scissors size={20} strokeWidth={2.6} className={`-rotate-90 ${on ? "text-rose-600 dark:text-rose-400" : "text-slate-500 dark:text-slate-400"}`} aria-hidden="true" />
             </button>
@@ -94,7 +94,7 @@ export const Paint: React.FC<ReplyProps<"paint">> = ({ reply: { cols, rows, colo
   <div className={`${TRAY} ${edge(solved)} grid place-items-center`}>
     <span className="grid gap-1" style={{ gridTemplateColumns: `repeat(${cols}, ${cols > 5 ? 44 : 52}px)` }}>
       {span(cols * rows).map((i) => (
-        <button key={i} type="button" data-early={`square-${i}`} data-colour={made.list[i]} aria-label={tx("square", { n: i + 1, colour: made.list[i] })} onClick={() => move(MOVES.paint(i, colours))} disabled={!live}
+        <button key={i} type="button" data-early={`square-${i}`} data-colour={made.list[i]} aria-label={kt("square", { n: i + 1, colour: made.list[i] })} onClick={() => move(MOVES.paint(i, colours))} disabled={!live}
           className="aspect-square touch-manipulation rounded-md border-2 border-slate-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-violet-600" style={{ background: COLOURS[made.list[i]] }} />
       ))}
     </span>
@@ -113,7 +113,7 @@ export const Dots: React.FC<ReplyProps<"dots">> = ({ reply: { begin }, made, liv
         {span(DOTS * DOTS).map((i) => {
           const [x, y] = at(i), on = made.list.includes(i);
           return (
-            <button key={i} type="button" data-early={`dot-${i}`} aria-pressed={on} aria-label={tx("dot", { row: dotAt(i)[1] + 1, n: dotAt(i)[0] + 1 })} onClick={() => move(MOVES.dot(i, begin.length))} disabled={!live}
+            <button key={i} type="button" data-early={`dot-${i}`} aria-pressed={on} aria-label={kt("dot", { row: dotAt(i)[1] + 1, n: dotAt(i)[0] + 1 })} onClick={() => move(MOVES.dot(i, begin.length))} disabled={!live}
               className="absolute grid size-14 -translate-x-1/2 -translate-y-1/2 touch-manipulation place-items-center rounded-full focus:outline-none focus-visible:ring-4 focus-visible:ring-violet-600" style={{ left: x, top: y }}>
               <span className={`rounded-full ${on ? "size-5 bg-violet-700 dark:bg-violet-300" : "size-3.5 bg-slate-500"}`} />
             </button>
@@ -132,7 +132,7 @@ export const Edges: React.FC<ReplyProps<"edges">> = ({ reply: { cols, rows, bite
       {edgesOf(cols, rows, bite).map(({ id, a, b }, i) => {
         const on = made.list.includes(i), tap = () => live && move(MOVES.toggle(i));
         return (
-          <g key={id} role="button" tabIndex={live ? 0 : -1} aria-pressed={on} aria-label={tx("side", { n: i + 1 })} data-early={`edge-${i}`} onClick={tap} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(); } }} className="cursor-pointer touch-manipulation focus:outline-none">
+          <g key={id} role="button" tabIndex={live ? 0 : -1} aria-pressed={on} aria-label={kt("side", { n: i + 1 })} data-early={`edge-${i}`} onClick={tap} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(); } }} className="cursor-pointer touch-manipulation focus:outline-none">
             <path d={`M${a}L${b}`} stroke={on ? FILL.red : "#0369a1"} strokeWidth={on ? 0.14 : 0.06} strokeLinecap="round" />
             {/* A finger is wider than a line. */}
             <path d={`M${a}L${b}`} stroke="transparent" strokeWidth={0.5} pointerEvents="stroke" />
@@ -149,13 +149,13 @@ export const TurnPiece: React.FC<ReplyProps<"turn">> = ({ reply: { puzzle }, mad
   return (
     <div className="flex w-full flex-col items-center gap-3">
       <div className={`${TRAY} ${edge(solved)} grid place-items-center overflow-hidden`} data-quarter={quarter}>
-        <svg viewBox="-1 -0.9 6 5.8" className="h-52" role="img" aria-label={tx("puzzle", { n: quarter })}>
+        <svg viewBox="-1 -0.9 6 5.8" className="h-52" role="img" aria-label={kt("puzzle", { n: quarter })}>
           <polygon points={whole} fill="#fff" stroke="#475569" strokeWidth={0.07} strokeDasharray="0.2 0.14" />
           <polygon points={stays} fill={FILL.purple} stroke={EDGE.purple} strokeWidth={0.05} strokeLinejoin="round" />
           <g transform={`rotate(${quarter * 90} ${spin[0]} ${spin[1]})`}><polygon points={piece} fill={FILL.red} fillOpacity={0.88} stroke={EDGE.red} strokeWidth={0.05} strokeLinejoin="round" /></g>
         </svg>
       </div>
-      <Press name="turn" onClick={() => move((m) => ({ ...m, list: [(m.list[0] + 1) % 4] }))} disabled={!live} className="flex items-center gap-2 bg-violet-700 px-5 text-base font-bold text-white disabled:opacity-40"><RotateCw size={22} aria-hidden="true" />{tx("turnIt")}</Press>
+      <Press name="turn" onClick={() => move((m) => ({ ...m, list: [(m.list[0] + 1) % 4] }))} disabled={!live} className="flex items-center gap-2 bg-violet-700 px-5 text-base font-bold text-white disabled:opacity-40"><RotateCw size={22} aria-hidden="true" />{kt("turnIt")}</Press>
     </div>
   );
 };

@@ -27,7 +27,7 @@ export const praiseFor = (q: AddQuestion): string => tx(q.fix ? "praise.fix" : `
 export function voiceLines(lang: string): VoiceLine[] {
   const line = (key: string): VoiceLine => ({ text: translate(`skills.grade2-math.${key}`, undefined, lang), base: translate(`skills.grade2-math.${key}`, undefined, "en") });
   const lines = [
-    ...["watch", "yourTurn", "praise.fix"], ...ASKS.map((key) => `ask.${key}`),
+    ...["praise.fix"], ...ASKS.map((key) => `ask.${key}`),
     ...WAYS.flatMap((way) => [`teach.${way}`, `how.${way}`, `praise.${way}`]), ...TIPS.map((tip) => `tip.${tip}`),
   ].map(line);
   return [...new Map(lines.map((l) => [l.text, l])).values()];

@@ -1,4 +1,4 @@
-import { inPlace, write, type Art, type Look, type Tools, type Unit } from "../question";
+import { inPlace, write, type Art, type Look, type Tools, type Unit } from "../../../kit/board/question";
 import { TRUE_FALSE } from "./facts";
 
 /** What a class might vote for, three at a time. */

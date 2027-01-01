@@ -1,10 +1,10 @@
-import { cellsOf } from "../answers";
-import { choose, grouped, placesOf, text, words, write, type Art, type Places, type Reply, type Tools, type Unit } from "../question";
+import { cellsOf } from "../../../kit/board/answers";
+import { choose, grouped, placesOf, text, words, write, type Art, type Places, type Reply, type Tools, type Unit } from "../../../kit/board/question";
 import { cards } from "./facts";
 import { FRIENDS, GOODS } from "./numbers";
 
 type Few = Pick<Tools, "by" | "pick">;
-const blocks = (...numbers: number[]): Art => ({ is: "blocks", sets: numbers.map(placesOf) });
+const blocks = (...numbers: number[]): Art => ({ is: "blocks", sets: numbers.map((n) => placesOf(n)) });
 /** Take `b` from `a` on the mat, opening whatever has to be opened. */
 const takeOnMat = (a: number, b: number): Reply => ({ type: "blocks", goal: "take", start: placesOf(a), n: a, take: placesOf(b), total: a - b });
 /** Both numbers together on the mat, not traded yet. */

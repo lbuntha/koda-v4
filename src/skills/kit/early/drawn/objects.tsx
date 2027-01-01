@@ -103,7 +103,7 @@ export const Scale: React.FC<{ tilt: number; dip: number }> = ({ tilt, dip }) =>
   );
 };
 
-const NOTE: Record<number, string> = { 100: "#0f766e", 500: "#be185d", 1000: "#6d28d9", 2000: "#0369a1", 5000: "#15803d" };
+const NOTE: Record<number, string> = { 100: "#0f766e", 200: "#c2410c", 500: "#be185d", 1000: "#6d28d9", 2000: "#0369a1", 5000: "#15803d", 10000: "#1e3a8a" };
 /** Play money, like no real note: the number is what matters. */
 export const Note: React.FC<{ value: number }> = ({ value }) => (
   <span className="relative flex h-12 w-24 items-center justify-center overflow-hidden rounded-md text-lg font-extrabold tabular-nums text-white shadow-md" style={{ background: NOTE[value] }} data-note={value}>

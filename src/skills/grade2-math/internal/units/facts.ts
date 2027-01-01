@@ -1,4 +1,4 @@
-import { inPlace, text, words, write, type Art, type Card, type Maker, type Tools, type Unit } from "../question";
+import { inPlace, text, words, write, type Art, type Card, type Maker, type Tools, type Unit } from "../../../kit/board/question";
 import { FRIENDS, GOODS } from "./numbers";
 
 type Few = Pick<Tools, "by" | "pick">;

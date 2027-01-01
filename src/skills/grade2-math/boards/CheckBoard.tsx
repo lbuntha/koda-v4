@@ -2,6 +2,7 @@ import React from "react";
 import { Check, X } from "lucide-react";
 import { Press } from "../../kit/early";
 import { tx } from "../internal/i18n";
+import { kt } from "../../kit/board/words";
 import { NumberBox, SumLine } from "./parts";
 import type { BoardProps } from "./types";
 
@@ -23,7 +24,7 @@ export const CheckBoard: React.FC<BoardProps> = (props) => {
           return (
             <Press key={String(yes)} name={yes ? "agree-yes" : "agree-no"} pressed={work.agrees === yes} disabled={!live} onClick={() => move((w) => ({ ...w, agrees: yes }))}
               className={`flex flex-1 items-center justify-center gap-2 border-4 px-2 text-lg font-bold text-ink ${work.agrees === yes ? "border-violet-600 bg-violet-100 dark:bg-violet-950" : "border-line bg-surface"}`}>
-              <Icon size={22} strokeWidth={3} aria-hidden="true" />{tx(yes ? "right" : "notRight")}
+              <Icon size={22} strokeWidth={3} aria-hidden="true" />{kt(yes ? "right" : "notRight")}
             </Press>
           );
         })}

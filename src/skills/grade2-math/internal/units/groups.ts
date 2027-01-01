@@ -1,4 +1,4 @@
-import { text, write, type Art, type Tools, type Unit } from "../question";
+import { text, write, type Art, type Tools, type Unit } from "../../../kit/board/question";
 import { cards } from "./facts";
 import { FRIENDS, GOODS } from "./numbers";
 

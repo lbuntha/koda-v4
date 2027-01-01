@@ -12,7 +12,7 @@ import { SumBoard } from "../boards/SumBoard";
 import { NumberBox } from "../boards/parts";
 import type { BoardProps } from "../boards/types";
 import { addQuestion, demoBoard, demoQuestion, demoTap, judge, ready, rubOut, setupOf, startOf, typeDigit, usesMat, type AddQuestion, type Params, type Work } from "../internal/add";
-import { tx } from "../internal/i18n";
+import { kt } from "../../kit/board/words";
 import { askFor, howTo, praiseFor, tipFor } from "../internal/lines";
 
 function boardOf({ mode, hop }: AddQuestion): React.FC<BoardProps> {
@@ -35,7 +35,7 @@ export const Add: React.FC<ActivityProps<Params>> = ({ params, level, koda, onCo
   const practising = isPractice(setup) || Boolean(lesson?.practice);
   const guided = useGuided<AddQuestion, Steps>({
     koda, level, onComplete, total, practising,
-    words: { watch: tx("watch"), yourTurn: tx("yourTurn") },
+    words: { watch: kt("watch"), yourTurn: kt("yourTurn") },
     // In these two the fourth question repeats what the first three have shown.
     finishEarly: !practising && !setup.seed && usesMat(mode),
     build: useCallback((index: number, pace?: Pace) => addQuestion(params, index, pace), [params]),
@@ -64,18 +64,18 @@ export const Add: React.FC<ActivityProps<Params>> = ({ params, level, koda, onCo
 
   const Board = boardOf(question);
   return (
-    <GuidedView guided={guided} lesson={lesson} title="Math Builders" helpLabel={tx("help")} compact prompt={askFor(question)} tap={demoTap(question)}>
+    <GuidedView guided={guided} lesson={lesson} title="Math Builders" helpLabel={kt("help")} compact prompt={askFor(question)} tap={demoTap(question)}>
       <Board question={question} work={work} live={live} shaking={early.shaking} solved={solved} move={move} />
       <div className="mx-auto mt-1 flex w-full max-w-md flex-col gap-2">
-        <Keypad live={live} rubOut={tx("rubOut")} onDigit={(digit) => move((w) => typeDigit(w, digit))} onRubOut={() => move(rubOut)}>
-          <Press name="undo" label={tx("undo")} disabled={!live || !past.length} onClick={() => guided.move(({ past: before }) => ({ now: before[before.length - 1], past: before.slice(0, -1) }))}
+        <Keypad live={live} rubOut={kt("rubOut")} onDigit={(digit) => move((w) => typeDigit(w, digit))} onRubOut={() => move(rubOut)}>
+          <Press name="undo" label={kt("undo")} disabled={!live || !past.length} onClick={() => guided.move(({ past: before }) => ({ now: before[before.length - 1], past: before.slice(0, -1) }))}
             className={`grid place-items-center ${QUIET}`}><Undo2 size={24} aria-hidden="true" /></Press>
         </Keypad>
         <div className="flex items-center gap-3">
           {usesMat(question.mode) && (
-            <span className="flex items-center gap-2 text-lg font-bold text-ink">{tx("inAll")}<NumberBox box="total" work={work} live={live} solved={solved} move={move} /></span>
+            <span className="flex items-center gap-2 text-lg font-bold text-ink">{kt("inAll")}<NumberBox box="total" work={work} live={live} solved={solved} move={move} /></span>
           )}
-          <CheckButton label={tx("check")} onClick={check} disabled={!live || !ready(question, work)} shaking={early.shaking} />
+          <CheckButton label={kt("check")} onClick={check} disabled={!live || !ready(question, work)} shaking={early.shaking} />
         </div>
       </div>
     </GuidedView>

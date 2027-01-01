@@ -1,4 +1,4 @@
-import type { Unit } from "../question";
+import type { Unit } from "../../../kit/board/question";
 import { COLUMNS } from "./columns";
 import { DATA } from "./data";
 import { FACTS, STORIES } from "./facts";

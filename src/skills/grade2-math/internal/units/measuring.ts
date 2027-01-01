@@ -1,5 +1,5 @@
 import type { Paint } from "../../../kit/early/drawn/shapes";
-import { choose, order, picture, text, timeText, words, write, type Art, type Unit } from "../question";
+import { choose, order, picture, text, timeText, words, write, type Art, type Unit } from "../../../kit/board/question";
 import { cards } from "./facts";
 
 const PAINTS: Paint[] = ["red", "blue", "green", "purple"];

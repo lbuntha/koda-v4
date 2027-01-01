@@ -1,16 +1,16 @@
-import type { RoundQuestion } from "../../kit";
-import { nextId, type Mixer } from "../../kit/early";
-import type { Paint, Parts } from "../../kit/early/drawn/shapes";
+import type { RoundQuestion } from "..";
+import { nextId, type Mixer } from "../early";
+import type { Paint, Parts } from "../early/drawn/shapes";
 
 /*
- * What every Grade 2 question outside two-digit addition is made of: a line, a picture above, and
+ * What every question on the work board is made of, in any grade: a line, a picture above, and
  * a way to answer. A lesson is a maker that returns one of these; nothing here is drawn.
  */
 
-/** A sentence from `../locales`, by its key. */
+/** A sentence from the skill's own locales, by its key. */
 export interface Line { key: string; vars?: Record<string, string | number> }
-/** Hundreds, tens and ones, as blocks. */
-export type Places = [hundreds: number, tens: number, ones: number];
+/** How many of each block, the biggest kind first: hundreds, tens and ones, or thousands as well. */
+export type Places = number[];
 export type PolyName = "triangle" | "right-triangle" | "square" | "rectangle" | "trapezoid" | "lean" | "kite" | "pentagon" | "hexagon" | "house";
 /** How a chart shows its counts. */
 export type Look = "pictures" | "tally" | "bars";
@@ -59,13 +59,19 @@ export type Art =
   | { is: "chart"; names: string[]; counts: number[]; each: number; look: Look }
   /** Two columns: a picture and its number. */
   | { is: "table"; names: string[]; counts: number[] }
+  /** A shop's bill: what was bought, what it came to, and the change. */
+  | { is: "receipt"; items: { name: string; price: number }[]; total: number; paid?: number; change?: number }
+  /** Sentences to put together. */
+  | { is: "clues"; lines: Line[] }
   | { is: "scatter"; things: string[]; seed: number }
   /** "Mangoes have more votes than eggs", with pictures for the names. */
   | { is: "claim"; chart: Extract<Art, { is: "chart" }>; a: string; b: string; line: Line };
 
 export type Reply =
   /** Type into the boxes, written □. `verdict` asks as well whether Koda is right. */
-  | { type: "write"; lines: string[]; want: string[]; slip?: string[]; khmer?: boolean; verdict?: boolean; unit?: string }
+  | { type: "write"; lines: string[]; want: string[]; slip?: string[]; khmer?: boolean; verdict?: boolean; unit?: string;
+      /** One digit to a box. */ single?: boolean;
+      /** Write 3000 as 3,000. */ comma?: boolean }
   /** Look at it, guess, and only then read it. */
   | { type: "guess"; options: number[]; kg: number; max: number }
   /** A sum in columns, with a little box over each column that changes. */
@@ -77,7 +83,9 @@ export type Reply =
   /** Tap the cards into order. `cards` are in the right order; `shown` is how they lie. */
   | { type: "order"; cards: Art[]; shown: number[] }
   | { type: "sort"; bins: Line[]; cards: { art: Art; bin: number }[] }
-  | { type: "pay"; want: number; from: number[]; ways: 1 | 2 }
+  | { type: "pay"; want: number; from: number[]; ways: number }
+  /** Pick `count` things: together exactly `exact`, or no more than `most`. */
+  | { type: "pick"; items: { name?: string; label: string; value: number }[]; count: number; exact?: number; most?: number }
   /** Blocks on a mat. `goal` is where they should end up. */
   | { type: "blocks"; goal: "build" | "trade" | "other" | "take"; start: Places; n: number; take?: Places; total?: number }
   /** Put the flag on a tick, or draw to it. */
@@ -111,12 +119,12 @@ export interface Draft {
   ask?: Line;
   art?: Art;
   reply: Reply;
+  /** Koda did it, with a mistake to put right. */
+  slip?: boolean;
 }
 export interface Question extends RoundQuestion, Draft {
   mode: string;
   ask: Line;
-  /** Koda did it, with a mistake to put right. */
-  slip?: boolean;
   /** Koda's own example. */
   demo?: boolean;
 }
@@ -158,8 +166,9 @@ export const wide = (reply: Reply): Reply => ({ ...reply, wide: true }) as Reply
 /** One of a row whose order means something. */
 export const inPlace = (options: Art[], right: number): Reply => ({ type: "choose", options, right, keep: true });
 export const order = (cards: Art[]): Reply => ({ type: "order", cards, shown: [] });
-export const placesOf = (n: number): Places => [Math.floor(n / 100), Math.floor(n / 10) % 10, n % 10];
-export const worth = ([h, t, o]: readonly number[]) => h * 100 + t * 10 + o;
+/** A number as blocks. What is too big for the first column stays in it: 1,000 is ten hundreds. */
+export const placesOf = (n: number, width = 3): Places => Array.from({ length: width }, (_, i) => { const count = Math.floor(n / 10 ** (width - 1 - i)); return i ? count % 10 : count; });
+export const worth = (places: readonly number[]) => places.reduce((sum, count) => sum * 10 + count, 0);
 /** 9:05 for 545 minutes, on a twelve-hour clock. */
 export const timeText = (minutes: number): string => `${Math.floor(minutes / 60) % 12 || 12}:${String(minutes % 60).padStart(2, "0")}`;
 export const grouped = (n: number) => n.toLocaleString("en-US");
@@ -184,7 +193,8 @@ export function expectedOf(reply: Reply): string {
     case "choose": return nameOf(reply.options[reply.right]);
     case "order": return reply.cards.map(nameOf).join(", ");
     case "sort": return reply.cards.map((c) => `${nameOf(c.art)}:${c.bin}`).join(", ");
-    case "pay": return `${reply.want}${reply.ways === 2 ? ", two ways" : ""}`;
+    case "pay": return `${reply.want}${reply.ways > 1 ? `, ${reply.ways} ways` : ""}`;
+    case "pick": return `${reply.count} that make ${reply.exact ?? `${reply.most} or less`}`;
     case "blocks": return String(reply.goal === "take" ? reply.n - worth(reply.take!) : reply.n);
     case "mark": case "hop": return String(reply.want);
     case "clock": return timeText(reply.want);
@@ -204,13 +214,13 @@ export function expectedOf(reply: Reply): string {
 
 /** What makes two questions the same one to a child, whatever order the cards lie in. */
 export const signature = ({ ask, art, reply }: Draft): string => {
-  const { shown: _, slip: __, tiles: ___, options, cards, ...rest } = reply as Record<string, unknown>;
+  const { shown: _, comma: ____, slip: __, tiles: ___, options, cards, ...rest } = reply as Record<string, unknown>;
   const list = (options ?? cards) as unknown[] | undefined;
   return JSON.stringify([ask, art, rest.right === undefined ? rest : { ...rest, right: 0 }, reply.type === "sort" ? 0 : expectedOf(reply), list && list.map((o) => JSON.stringify(o)).sort()]);
 };
 
 /** A draft made ready: mixed up, named and numbered. */
-export function finish(mode: string, draft: Draft, mix: Pick<Mixer, "random" | "shuffle">, more: Partial<Question> = {}): Question {
+export function finish(mode: string, draft: Draft, mix: Pick<Mixer, "random" | "shuffle">, tag: string, more: Partial<Question> = {}): Question {
   let { reply } = draft;
   if (reply.type === "choose" && !reply.keep) {
     const right = reply.options[reply.right], options = mix.shuffle(reply.options);
@@ -224,7 +234,7 @@ export function finish(mode: string, draft: Draft, mix: Pick<Mixer, "random" | "
   }
   if (reply.type === "sort") reply = { ...reply, cards: mix.shuffle(reply.cards) };
   if (reply.type === "tiles") reply = { ...reply, tiles: mix.shuffle(reply.tiles) };
-  return { id: nextId(mode), taskKind: `g2_${mode}`, expected: expectedOf(reply), ...draft, ask: draft.ask ?? { key: `ask.${mode}` }, mode, reply, ...more };
+  return { id: nextId(mode), taskKind: `${tag}_${mode}`, expected: expectedOf(reply), ...draft, ask: draft.ask ?? { key: `ask.${mode}` }, mode, reply, ...more };
 }
 
 export interface Setup {

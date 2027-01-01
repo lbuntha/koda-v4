@@ -6,8 +6,7 @@ import lessons from "./lessons.json";
 import audio from "./audio/manifest.json";
 import voice from "./voice.json";
 import { Add } from "./activities/Add";
-import { Board } from "./activities/Board";
-import { boardSheet } from "./internal/boardSheet";
+import { Board, boardSheet } from "./activities/Board";
 import { addSheet } from "./internal/sheet";
 import { voiceLines } from "./internal/spoken";
 

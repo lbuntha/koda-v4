@@ -1,6 +1,6 @@
 import { currentLanguage } from "../../../lib/i18n";
 
-/** Numbers up to 1,000 in words, a word or a joined piece at a time, and in Khmer digits. */
+/** Numbers up to 10,000 in words, a word or a joined piece at a time, and in Khmer digits. */
 const EN = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
 const EN_TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
 const KM = ["សូន្យ", "មួយ", "ពីរ", "បី", "បួន", "ប្រាំ", "ប្រាំមួយ", "ប្រាំពីរ", "ប្រាំបី", "ប្រាំបួន"];
@@ -8,12 +8,14 @@ const KM_TENS = ["", "ដប់", "ម្ភៃ", "សាមសិប", "សែ�
 
 /** The pieces a number is said in: "four hundred", "six"; បួនរយ, ប្រាំមួយ. */
 export function piecesOf(n: number, lang = currentLanguage()): string[] {
+  if (n >= 1000) {
+    const k = Math.floor(n / 1000), first = lang === "km" ? (k === 10 ? "មួយម៉ឺន" : `${KM[k]}ពាន់`) : `${EN[k]} thousand`;
+    return [first, ...(n % 1000 ? piecesOf(n % 1000, lang) : [])];
+  }
   const h = Math.floor(n / 100), rest = n % 100;
   if (lang === "km") {
-    if (n === 1000) return ["មួយពាន់"];
     return [...(h ? [`${KM[h]}រយ`] : []), ...(rest >= 10 ? [KM_TENS[Math.floor(rest / 10)]] : []), ...(rest % 10 || !n ? [KM[rest % 10]] : [])];
   }
-  if (n === 1000) return ["one thousand"];
   const tail = rest < 20 ? (rest || !n ? [EN[rest]] : []) : [EN_TENS[Math.floor(rest / 10)], ...(rest % 10 ? [EN[rest % 10]] : [])];
   return [...(h ? [`${EN[h]} hundred`] : []), ...tail];
 }

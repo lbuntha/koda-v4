@@ -87,6 +87,11 @@ for (const [path, tree] of Object.entries(catalogs)) {
   registerMessages(code, { skills: { [skillId]: own } });
 }
 
+/** The work board's own labels are the same in every grade: `board.*`. */
+for (const [path, tree] of Object.entries(import.meta.glob<Tree>("./board/locales/*.json", { eager: true, import: "default" }))) {
+  registerMessages(path.replace(/^.*\/|\.json$/g, ""), { board: tree });
+}
+
 export interface SkillLocales {
   /** One of this skill's lines, in the language on screen. */
   t(key: string, vars?: TranslateVars): string;

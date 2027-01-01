@@ -1,8 +1,8 @@
 import React from "react";
-import { FILL } from "../../../kit/early/drawn/shapes";
-import { Picture } from "../../../kit/early/Picture";
-import type { Art, Look } from "../../internal/question";
-import { tx } from "../../internal/i18n";
+import { FILL } from "../../early/drawn/shapes";
+import { Picture } from "../../early/Picture";
+import type { Art, Look } from "../question";
+import { kt } from "../words";
 
 const span = (n: number) => Array.from({ length: n }, (_, i) => i);
 const PAINTS = [FILL.purple, FILL.blue, FILL.green, FILL.red];
@@ -39,7 +39,7 @@ export const ChartKey: React.FC<{ name: string; each: number }> = ({ name, each 
 );
 
 export const ChartArt: React.FC<{ art: Extract<Art, { is: "chart" }> }> = ({ art: { names, counts, each, look } }) => (
-  <div className="flex w-full flex-col gap-1.5" role="img" aria-label={tx("chart")}>
+  <div className="flex w-full flex-col gap-1.5" role="img" aria-label={kt("chart")}>
     {look === "pictures" && <ChartKey name={names[0]} each={each} />}
     {names.map((name, i) => (
       <span key={name} className="flex items-center gap-2"><Picture name={name} className="size-9 shrink-0 object-contain" /><ChartRow name={name} count={counts[i] / each} look={look} at={i} /></span>
@@ -49,7 +49,7 @@ export const ChartArt: React.FC<{ art: Extract<Art, { is: "chart" }> }> = ({ art
 );
 
 export const TableArt: React.FC<{ names: string[]; counts: number[] }> = ({ names, counts }) => (
-  <div className="flex flex-wrap justify-center gap-4" role="img" aria-label={tx("table")}>
+  <div className="flex flex-wrap justify-center gap-4" role="img" aria-label={kt("table")}>
     {names.map((name, i) => <span key={name} className="flex flex-col items-center"><Picture name={name} className="size-12 object-contain" /><span className="text-2xl font-extrabold tabular-nums text-ink">{counts[i]}</span></span>)}
   </div>
 );

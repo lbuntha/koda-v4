@@ -14,8 +14,8 @@ export interface Made {
   list: number[];
   /** The card picked up, or the button chosen. -1 is none. */
   held: number;
-  /** `pay`: the first way, once it is found. */
-  first?: number[];
+  /** `pay`: the ways found so far, before this one. */
+  found?: number[][];
 }
 type Of<T extends Reply["type"]> = Extract<Reply, { type: T }>;
 
@@ -73,7 +73,7 @@ export function startOf(reply: Reply): Made {
     case "write": return made({ boxes: reply.want.map(() => "") });
     case "column": return made({ boxes: cellsOf(reply).map(() => "") });
     case "sort": return made({ list: reply.cards.map(() => -1), held: 0 });
-    case "blocks": return made({ list: [...reply.start, 0, 0, 0] });
+    case "blocks": return made({ list: [...reply.start, ...zeros(reply.start.length)] });
     case "clock": return made({ list: [reply.begin] });
     case "share": return made({ list: zeros(reply.plates ?? 1) });
     case "array": return made({ list: reply.begin });
@@ -100,10 +100,21 @@ export function waysToPay({ want, from }: Pick<Of<"pay">, "want" | "from">): num
   return found.sort((a, b) => a.length - b.length);
 }
 
+/** Every set of things that will do, for `pick`. */
+export function setsOf({ items, count, exact, most }: Of<"pick">): number[][] {
+  const found: number[][] = [];
+  const add = (from: number, used: number[], sum: number) => {
+    if (used.length === count) { if (exact === undefined ? sum <= most! : sum === exact) found.push(used); return; }
+    for (let i = from; i < items.length; i += 1) add(i + 1, [...used, i], sum + items[i].value);
+  };
+  add(0, [], 0);
+  return found;
+}
+
 /** Open a block, one column at a time, until every column has enough to take from. */
 function openFor(start: readonly number[], take: readonly number[]): number[] {
   const now = [...start];
-  for (let p = 2; p > 0; p -= 1) if (now[p] < take[p]) {
+  for (let p = now.length - 1; p > 0; p -= 1) if (now[p] < take[p]) {
     let from = p - 1;
     while (from > 0 && now[from] === 0) from -= 1;
     for (let i = from; i < p; i += 1) { now[i] -= 1; now[i + 1] += 10; }
@@ -125,18 +136,19 @@ export function solutionOf(reply: Reply): Made {
     case "choose": return { ...start, held: reply.right };
     case "order": return { ...start, list: span(reply.cards.length) };
     case "sort": return { ...start, list: reply.cards.map((c) => c.bin), held: -1 };
-    case "pay": { const ways = waysToPay(reply); return reply.ways === 2 ? { ...start, first: ways[0], list: ways[1] } : { ...start, list: ways[0] }; }
+    case "pay": { const ways = waysToPay(reply); return { ...start, ...(reply.ways > 1 ? { found: ways.slice(0, reply.ways - 1) } : {}), list: ways[reply.ways - 1] }; }
+    case "pick": return { ...start, list: setsOf(reply)[0] };
     case "blocks": {
-      const boxes = reply.total === undefined ? [] : typed(reply.total);
+      const boxes = reply.total === undefined ? [] : typed(reply.total), none = zeros(reply.start.length);
       if (reply.goal === "take") {
         const now = openFor(reply.start, reply.take!);
         return { ...start, boxes, list: [...now.map((v, i) => v - reply.take![i]), ...reply.take!] };
       }
       if (reply.goal === "other") {
-        const [h, t, o] = reply.start;
-        return { ...start, boxes, list: [...(h ? [h - 1, t + 10, o] : [h, t - 1, o + 10]), 0, 0, 0] };
+        const at = reply.start.findIndex((v, i) => v > 0 || i === reply.start.length - 2);
+        return { ...start, boxes, list: [...reply.start.map((v, i) => (i === at ? v - 1 : i === at + 1 ? v + 10 : v)), ...none] };
       }
-      return { ...start, boxes, list: [...placesOf(reply.n), 0, 0, 0] };
+      return { ...start, boxes, list: [...placesOf(reply.n, none.length), ...none] };
     }
     case "mark": return { ...start, list: [reply.want] };
     case "hop": return { ...start, list: [reply.hops], boxes: typed(reply.want) };
@@ -161,7 +173,7 @@ export function solutionOf(reply: Reply): Made {
 
 /* ---- is it right? */
 
-export type Tip = "loose" | "trade" | "taken" | "samePay" | "leftOver" | "unequal" | "total" | "changed" | "cutEqual" | "allSquares" | "crossed" | "inside" | "unpaired" | "fillTen" | "verdict" | "notSame" | "notFull";
+export type Tip = "loose" | "trade" | "taken" | "samePay" | "leftOver" | "unequal" | "total" | "changed" | "cutEqual" | "allSquares" | "crossed" | "inside" | "unpaired" | "fillTen" | "verdict" | "overMost" | "tooFew" | "notSame" | "notFull";
 export type Verdict = { is: "right" | "half" } | { is: "wrong" | "almost"; tip?: Tip };
 const RIGHT: Verdict = { is: "right" };
 /** Without a tip of its own it is the lesson's hint. */
@@ -194,18 +206,24 @@ export function judge(reply: Reply, made: Made): Verdict {
     case "pay": {
       if (total(list) !== reply.want) return wrong();
       if (reply.ways === 1) return RIGHT;
-      if (!made.first) return { is: "half" };
-      return same(sorted(made.first), sorted(list)) ? almost("samePay") : RIGHT;
+      const found = made.found ?? [];
+      if (found.some((way) => same(sorted(way), sorted(list)))) return almost("samePay");
+      return found.length + 1 < reply.ways ? { is: "half" } : RIGHT;
+    }
+    case "pick": {
+      if (list.length < reply.count) return almost("tooFew");
+      const sum = total(list.map((i) => reply.items[i].value));
+      return reply.exact !== undefined ? right(sum === reply.exact) : sum <= reply.most! ? RIGHT : wrong("overMost");
     }
     case "blocks": {
-      const now = list.slice(0, 3), taken = list.slice(3);
+      const width = reply.start.length, now = list.slice(0, width), taken = list.slice(width);
       if (reply.goal === "take") {
         if (worth(taken) !== worth(reply.take!)) return worth(taken) < worth(reply.take!) ? almost("taken") : wrong("taken");
         return summed(reply.total);
       }
       if (worth(now) !== reply.n) return wrong();
       if (reply.goal === "other") return same(now, reply.start) ? almost("notSame") : RIGHT;
-      if (now.some((v) => v > 9) && reply.n < 1000) return reply.goal === "trade" ? almost("trade") : wrong("loose");
+      if (now.some((v) => v > 9) && reply.n < 10 ** width) return reply.goal === "trade" ? almost("trade") : wrong("loose");
       return summed(reply.total);
     }
     case "mark": return right(list[0] === reply.want);
@@ -256,7 +274,7 @@ export function ready(reply: Reply, made: Made, slip?: Made): boolean {
     case "order": return list.length === reply.cards.length;
     case "sort": return list.every((bin) => bin >= 0);
     case "dots": return list.length === 4;
-    case "tiles": case "pay": case "mark": case "cut": case "edges": return list.length > 0;
+    case "tiles": case "pick": case "pay": case "mark": case "cut": case "edges": return list.length > 0;
     case "chart": case "paint": return list.some(Boolean);
     case "pairs": return held >= 0;
     default: return true;
@@ -266,6 +284,7 @@ export function ready(reply: Reply, made: Made, slip?: Made): boolean {
 /** What the learning log keeps. */
 export function givenAs(reply: Reply, { boxes, list, held }: Made): string {
   if (reply.type === "tiles") return list.map((i) => reply.tiles[i]).join(" ");
+  if (reply.type === "pick") return list.map((i) => reply.items[i].label).join(" + ");
   if (reply.type === "column") return cellsOf(reply).map((c, i) => (c.top ? "" : boxes[i])).reverse().join("");
   const shown = boxes.length ? boxes.join(", ") : reply.type === "pairs" ? (held ? "odd" : "even") : list.join(", ");
   return reply.type === "write" && held >= 0 ? `${shown}, ${held ? "right" : "not right"}` : shown;
@@ -297,7 +316,12 @@ export function slipOf({ reply }: Draft): Made | null {
     case "array": return reply.goal === "make" ? { ...done, list: [done.list[0], done.list[1] + 1] } : null;
     case "chart": return { ...done, list: done.list.map((v, i) => (i === 1 ? (v > 1 ? v - 1 : v + 1) : v)) };
     case "cut": return { ...done, list: done.list.map((v, i) => (i === 0 ? v - 1 : v)) };
-    case "blocks": return reply.goal === "build" ? { ...start, list: done.list[1] === done.list[2] ? [done.list[0], done.list[1], done.list[2] - 1, 0, 0, 0] : [done.list[0], done.list[2], done.list[1], 0, 0, 0], boxes: done.boxes } : null;
+    case "blocks": {
+      if (reply.goal !== "build") return null;
+      // The tens and the ones changed about; one too few when they are the same.
+      const o = reply.start.length - 1, [tens, ones] = [done.list[o - 1], done.list[o]];
+      return { ...start, list: done.list.map((v, i) => (tens === ones ? (i === o ? v - 1 : v) : i === o ? tens : i === o - 1 ? ones : v)), boxes: done.boxes };
+    }
     default: return null;
   }
 }
@@ -316,6 +340,8 @@ export const MOVES = {
   say: (held: number) => (m: Made): Made => ({ ...m, held }),
   place: (card: number) => (m: Made): Made | null => (m.list.includes(card) ? null : { ...m, list: [...m.list, card] }),
   unplace: (card: number) => (m: Made): Made => ({ ...m, list: m.list.filter((c) => c !== card) }),
+  /** In, or back out; no more than `most` at a time. */
+  pick: (card: number, most: number) => (m: Made): Made | null => (m.list.includes(card) || m.list.length < most ? MOVES.toggle(card)(m) : null),
   toggle: (card: number) => (m: Made): Made => (m.list.includes(card) ? MOVES.unplace(card)(m) : { ...m, list: [...m.list, card] }),
   hold: (card: number) => (m: Made): Made => ({ ...m, held: card, list: put(m.list, card, -1) }),
   drop: (bin: number) => (m: Made): Made | null => {
@@ -334,9 +360,9 @@ export const MOVES = {
   /** Ten of these become one of the next. */
   trade: (p: number) => (m: Made): Made | null => (p > 0 && m.list[p] >= 10 ? { ...m, list: put(put(m.list, p, m.list[p] - 10), p - 1, m.list[p - 1] + 1) } : null),
   /** One of these becomes ten of the next. */
-  open: (p: number) => (m: Made): Made | null => (p < 2 && m.list[p] > 0 && m.list[p + 1] < 20 ? { ...m, list: put(put(m.list, p, m.list[p] - 1), p + 1, m.list[p + 1] + 10) } : null),
-  take: (p: number) => (m: Made): Made | null => (m.list[p] > 0 ? { ...m, list: put(put(m.list, p, m.list[p] - 1), p + 3, m.list[p + 3] + 1) } : null),
-  putBack: (p: number) => (m: Made): Made | null => (m.list[p + 3] > 0 ? { ...m, list: put(put(m.list, p, m.list[p] + 1), p + 3, m.list[p + 3] - 1) } : null),
+  open: (p: number) => (m: Made): Made | null => (p < m.list.length / 2 - 1 && m.list[p] > 0 && m.list[p + 1] < 20 ? { ...m, list: put(put(m.list, p, m.list[p] - 1), p + 1, m.list[p + 1] + 10) } : null),
+  take: (p: number) => (m: Made): Made | null => (m.list[p] > 0 ? { ...m, list: put(put(m.list, p, m.list[p] - 1), p + m.list.length / 2, m.list[p + m.list.length / 2] + 1) } : null),
+  putBack: (p: number) => (m: Made): Made | null => (m.list[p + m.list.length / 2] > 0 ? { ...m, list: put(put(m.list, p, m.list[p] + 1), p + m.list.length / 2, m.list[p + m.list.length / 2] - 1) } : null),
   turnClock: (by: number) => (m: Made): Made => ({ ...m, list: [((m.list[0] + by - 60 + 1440) % 720) + 60] }),
   deal: (plate: number, things: number) => (m: Made): Made | null => (total(m.list) >= things ? null : { ...m, list: put(m.list, plate, m.list[plate] + 1) }),
   newGroup: (most: number) => (m: Made): Made | null => (m.list.length >= most || !m.list[m.list.length - 1] ? null : { ...m, list: [...m.list, 0] }),
@@ -366,16 +392,19 @@ export function exampleOf(reply: Reply): { before: Made; tap: string; after: Mad
     case "order": return cut({ list: list.slice(0, -1) }, `card-${list[last]}`);
     case "tiles": return cut({ list: list.slice(0, -1) }, `tile-${list[last]}`);
     case "sort": return cut({ list: put(list, last, -1), held: last }, `bin-${list[last]}`);
+    case "pick": return cut({ list: list.slice(0, -1) }, `pick-${list[last]}`);
     case "pay": return cut({ list: list.slice(0, -1) }, `money-${list[last]}`);
     case "blocks": {
       if (reply.goal === "trade") {
-        const p = placesOf(reply.n)[1] < 10 && reply.start[2] >= 10 && reply.start[1] < 9 ? 2 : 1;
+        const now = [...reply.start];
+        let p = now.length - 1;
+        for (let i = p; i > 0; i -= 1) while (now[i] >= 10) { now[i] -= 10; now[i - 1] += 1; p = i; }
         const before = [...list];
         before[p] += 10; before[p - 1] -= 1;
         return cut({ list: before }, `trade-${p}`);
       }
-      if (reply.goal === "other") return cut({ list: startOf(reply).list }, reply.start[0] ? "open-0" : "open-1");
-      const p = [2, 1, 0].find((at) => list[at] > 0)!;
+      if (reply.goal === "other") return cut({ list: startOf(reply).list }, `open-${reply.start.findIndex((v, i) => v > 0 || i === reply.start.length - 2)}`);
+      const p = span(reply.start.length).reverse().find((at) => list[at] > 0)!;
       return reply.goal === "take" ? cut({}, `take-${p}`) : cut({ list: put(list, p, list[p] - 1) }, `add-${p}`);
     }
     case "mark": return reply.want > reply.from ? cut({ list: [reply.want - reply.by] }, "on") : cut({ list: [reply.want + reply.by] }, "back");
@@ -393,5 +422,88 @@ export function exampleOf(reply: Reply): { before: Made; tap: string; after: Mad
     case "turn": return cut({ list: [3] }, "turn");
     case "pairs": return cut({ held: -1 }, `say-${after.held}`);
     default: return { before: startOf(reply), tap: "check", after };
+  }
+}
+
+/* ---- the buttons for it */
+
+/** How many digits go in a box before it starts again, and whether the next box comes by itself. */
+export function roomIn(reply: Reply, at: number): [room: number, onward: boolean] {
+  if (reply.type === "write" && reply.single) return [1, true];
+  if (reply.type === "column") return cellsOf(reply)[at]?.top && reply.op === "−" ? [2, false] : [1, true];
+  return [Math.max(4, ...(hasTotal(reply) || reply.type === "write" ? solutionOf(reply).boxes : []).map((b) => b.length)), false];
+}
+
+const keyFor = (digit: string) => `key-${toLatin(digit)}`;
+/** The buttons that answer a question, in order. */
+export function tapsFor(reply: Reply): string[] {
+  const done = solutionOf(reply), start = startOf(reply), n = (count: number, name: string) => Array<string>(Math.max(0, count)).fill(name);
+  let at = 0;
+  const box = (i: number) => {
+    const value = done.boxes[i], there = at === i, [room, onward] = roomIn(reply, i);
+    if (!value) return [];
+    at = onward && value.length >= room ? Math.min(i + 1, done.boxes.length - 1) : i;
+    return [...(there ? [] : [`box-${i}`]), ...[...value].map(keyFor)];
+  };
+  const type = () => done.boxes.flatMap((_, i) => box(i));
+  switch (reply.type) {
+    case "write": return [...type(), ...(reply.verdict === undefined ? [] : [`say-${done.held}`])];
+    case "column": return type();
+    case "guess": return ["guess-0", ...type()];
+    case "tiles": return done.list.map((i) => `tile-${i}`);
+    case "pick": return done.list.map((i) => `pick-${i}`);
+    case "choose": return [`choice-${reply.right}`];
+    case "order": return done.list.map((i) => `card-${i}`);
+    case "sort": return done.list.flatMap((bin, i) => [`card-${i}`, `bin-${bin}`]);
+    case "pay": return (done.found?.[0] ?? done.list).map((v) => `money-${v}`);
+    case "hop": return [...n(done.list[0], "hop"), ...type()];
+    case "mark": { const from = start.list[0] ?? reply.from, steps = (done.list[0] - from) / reply.by, tens = reply.look === "seats" ? Math.floor(steps / 10) : 0; return [...n(tens, "row-on"), ...n(steps - tens * 10, "on")]; }
+    case "clock": { let left = (done.list[0] - start.list[0] + 720) % 720; return [...reply.steps].sort((a, b) => b - a).flatMap((by) => { const k = Math.floor(left / by); left -= k * by; return n(k, `on-${by}`); }); }
+    case "share": return [...done.list.flatMap((v, i) => [...(!reply.plates && i ? ["new-group"] : []), ...n(v, `plate-${i}`)]), ...type()];
+    case "array": return reply.goal === "turn" ? ["turn", ...type()] : [0, 1].flatMap((i) => { const d = done.list[i] - start.list[i]; return n(Math.abs(d), `${i ? "cols" : "rows"}-${d > 0 ? "more" : "less"}`); });
+    case "chart": return done.list.flatMap((v, i) => n(v, `more-${i}`));
+    case "cut": return done.list.map((v) => `cut-${v}`);
+    case "paint": return done.list.flatMap((v, i) => n(v, `square-${i}`));
+    case "dots": return done.list.filter((d) => !reply.begin.includes(d)).map((d) => `dot-${d}`);
+    case "edges": return done.list.map((i) => `edge-${i}`);
+    case "turn": return n((4 - start.list[0]) % 4, "turn");
+    case "pairs": return [...n(done.list[0], "pair"), `say-${done.held}`];
+    case "frames": return [...n(done.list[0], "one-more"), ...type()];
+    case "fill": return [...n(done.list[0], "pour"), ...type()];
+    case "blocks": {
+      const places = span(reply.start.length), ones = places.length - 1;
+      if (reply.goal === "build") return places.flatMap((p) => n(done.list[p], `add-${p}-more`));
+      if (reply.goal === "other") return [exampleOf(reply).tap];
+      const now = [...reply.start], taps: string[] = [];
+      if (reply.goal === "trade") { for (let p = ones; p > 0; p -= 1) while (now[p] >= 10) { now[p] -= 10; now[p - 1] += 1; taps.push(`trade-${p}`); } return [...taps, ...type()]; }
+      const take = reply.take!, open = (p: number) => { if (now[p] < 1) open(p - 1); now[p] -= 1; now[p + 1] += 10; taps.push(`open-${p}`); };
+      for (let p = ones; p >= 0; p -= 1) { if (now[p] < take[p]) open(p - 1); now[p] -= take[p]; taps.push(...n(take[p], `take-${p}`)); }
+      return [...taps, ...type()];
+    }
+  }
+}
+
+/** "Let's do it together": the first part of the work, with enough left that the answer is the child's. */
+export function walkOf(reply: Reply): string[] {
+  const taps = tapsFor(reply), isKey = (tap: string) => tap.startsWith("key-") || tap.startsWith("box-");
+  switch (reply.type) {
+    case "hop": case "frames": case "fill": case "share": return taps.filter((tap) => !isKey(tap));
+    case "order": return taps.slice(0, -2);
+    case "pay": return taps.slice(0, -1);
+    case "blocks": {
+      const work = taps.filter((tap) => !isKey(tap));
+      // With a number to write after it, all the block work can be shared. Without one, the last column is the child's.
+      return work.length < taps.length ? work : work.filter((tap) => tap !== work[work.length - 1]);
+    }
+    case "column": {
+      // Up to the first trade, and the digit that goes with it.
+      const cells = cellsOf(reply), trade = cells.findIndex((c) => c.top && c.want), stop = trade < 0 ? 0 : reply.op === "+" ? trade : cells.findIndex((c, i) => i > trade && !c.top);
+      const left = cells.slice(stop + 1).filter((c) => !c.top).length;
+      if (!left) return [];
+      let count = 0;
+      for (let i = 0, at = 0; i <= stop; i += 1) { const { want } = cells[i], [room, onward] = roomIn(reply, i); if (!want) continue; count += (at === i ? 0 : 1) + want.length; at = onward && want.length >= room ? i + 1 : i; }
+      return taps.slice(0, count);
+    }
+    default: return [];
   }
 }
