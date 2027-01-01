@@ -1,0 +1,143 @@
+.reader-board {
+  display: grid;
+  width: 100%;
+  gap: 0.7rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  color: var(--color-ink);
+}
+.reader-page,
+.reader-compose {
+  display: grid;
+  gap: 0.65rem;
+  border-radius: 1.35rem;
+  border: 2px solid color-mix(in srgb, #60a5fa 32%, transparent);
+  background: color-mix(in srgb, #7dd3fc 12%, transparent);
+  padding: 0.8rem 1rem;
+}
+.reader-tools,
+.reader-options,
+.reader-caption {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.reader-tools img {
+  margin-left: auto;
+}
+.reader-caption {
+  justify-content: space-between;
+  font-weight: 750;
+}
+.reader-text {
+  display: grid;
+  gap: 0.85rem;
+  font-size: 1.17rem;
+  font-weight: 550;
+  line-height: 1.65;
+  max-height: 38vh;
+  overflow: auto;
+  padding-right: 0.38rem;
+}
+.reader-board .reader-large {
+  font-size: 1.38rem;
+  line-height: 1.8;
+}
+.reader-board button,
+.reader-entry,
+.reader-board textarea {
+  min-height: 48px;
+  border-radius: 1rem;
+  border: 2px solid color-mix(in srgb, #7996bf 52%, transparent);
+  background: var(--color-surface, transparent);
+  box-shadow: 0 2px 0 #7794aa35;
+  padding: 0.6rem 0.8rem;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  text-align: left;
+}
+.reader-board svg {
+  flex: none;
+}
+.reader-board button[aria-pressed='true'],
+.reader-board .reader-idea {
+  background: #e4f1ff;
+  color: #154b84;
+  border-color: #2a77c8;
+}
+.reader-board .reader-idea {
+  padding: 0.55rem;
+  border-radius: 0.7rem;
+}
+.reader-card {
+  flex: auto;
+}
+.reader-card strong {
+  color: white;
+  background: #195693;
+  display: grid;
+  place-content: center;
+  min-width: 1.7rem;
+  border-radius: 50%;
+}
+.reader-lines button {
+  width: 100%;
+  justify-content: flex-start;
+}
+.reader-tray {
+  border: 2px dashed #92aacf;
+  border-radius: 1rem;
+  min-height: 54px;
+  padding: 0.8rem;
+  font-weight: 750;
+}
+.reader-board textarea,
+.reader-entry {
+  width: 100%;
+  min-width: 0;
+  font-size: 1.14rem;
+  font-weight: 550;
+  display: block;
+}
+.reader-compose {
+  background: color-mix(in srgb, #53ccb8 12%, transparent);
+  border-color: #71c4b8;
+}
+.reader-compose legend {
+  font-weight: 700;
+}
+.reader-compose fieldset label {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-height: 48px;
+}
+.reader-compose input[type='checkbox'] {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  accent-color: #106b63;
+}
+.reader-compose button:disabled {
+  opacity: 0.6;
+}
+.reader-board [data-glow] {
+  outline: 4px solid #9e77ec;
+}
+.reader-board summary {
+  cursor: pointer;
+  min-height: 44px;
+}
+@media (max-width: 400px) {
+  .reader-page,
+  .reader-compose {
+    padding: 0.65rem;
+  }
+  .reader-board button {
+    padding: 0.5rem 0.6rem;
+  }
+}

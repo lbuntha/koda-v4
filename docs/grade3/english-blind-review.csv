@@ -1,0 +1,1191 @@
+Case,Instruction,Text,Options,Writing,Your answer,Ambiguity
+e01-01.1,Split the word into its two spoken parts. Type a space between them.,sunset,,,,
+e01-01.2,Split the word into its two spoken parts. Type a space between them.,rabbit,,,,
+e01-01.3,Split the word into its two spoken parts. Type a space between them.,basket,,,,
+e01-01.4,Split the word into its two spoken parts. Type a space between them.,picnic,,,,
+e01-01.5,Split the word into its two spoken parts. Type a space between them.,kitten,,,,
+e01-01.6,Split the word into its two spoken parts. Type a space between them.,napkin,,,,
+e01-01.7,Split the word into its two spoken parts. Type a space between them.,dentist,,,,
+e01-01.8,Split the word into its two spoken parts. Type a space between them.,cobweb,,,,
+e01-01.9,Split the word into its two spoken parts. Type a space between them.,bedroom,,,,
+e01-01.10,Split the word into its two spoken parts. Type a space between them.,rainbow,,,,
+e01-02.1,Does the first syllable have a long or short vowel sound?,ro · bot,Long / Short,,,
+e01-02.2,Does the first syllable have a long or short vowel sound?,rab · bit,Long / Short,,,
+e01-02.3,Does the first syllable have a long or short vowel sound?,ti · ger,Long / Short,,,
+e01-02.4,Does the first syllable have a long or short vowel sound?,pic · nic,Short / Long,,,
+e01-02.5,Does the first syllable have a long or short vowel sound?,mu · sic,Short / Long,,,
+e01-02.6,Does the first syllable have a long or short vowel sound?,kit · ten,Long / Short,,,
+e01-02.7,Does the first syllable have a long or short vowel sound?,pa · per,Long / Short,,,
+e01-02.8,Does the first syllable have a long or short vowel sound?,bas · ket,Short / Long,,,
+e01-02.9,Does the first syllable have a long or short vowel sound?,ze · ro,Long / Short,,,
+e01-02.10,Does the first syllable have a long or short vowel sound?,nap · kin,Long / Short,,,
+e01-03.1,Build the three-part word that matches the clue.,An insect with broad wings,but / ter / fly,,,
+e01-03.2,Build the three-part word that matches the clue.,The day before today,ter / day / yes,,,
+e01-03.3,Build the three-part word that matches the clue.,It keeps rain off you,brel / um / la,,,
+e01-03.4,Build the three-part word that matches the clue.,Another word for wonderful,fan / tic / tas,,,
+e01-03.5,Build the three-part word that matches the clue.,A game with hoops,ball / bas / ket,,,
+e01-03.6,Build the three-part word that matches the clue.,Know what something means,un / stand / der,,,
+e01-03.7,Build the three-part word that matches the clue.,The month after August,ber / sep / tem,,,
+e01-03.8,Build the three-part word that matches the clue.,The time between noon and evening,af / ter / noon,,,
+e01-03.9,Build the three-part word that matches the clue.,A machine for running programs,com / pu / ter,,,
+e01-03.10,Build the three-part word that matches the clue.,A mountain that can erupt,no / vol / ca,,,
+e01-04.1,Read the sentence. Which word fits the gap?,The ___ held books on shelves.,library / laundry / lighthouse,,,
+e01-04.2,Read the sentence. Which word fits the gap?,A ___ carried us over the river.,flower / ferry / forest,,,
+e01-04.3,Read the sentence. Which word fits the gap?,The ___ made a loaf of bread.,baker / batter / banker,,,
+e01-04.4,Read the sentence. Which word fits the gap?,A ___ lit the path after dark.,letter / lantern / ladder,,,
+e01-04.5,Read the sentence. Which word fits the gap?,The ___ played a tune.,mechanic / musician / magician,,,
+e01-04.6,Read the sentence. Which word fits the gap?,A ___ joined two pieces of paper with a staple.,stapler / sticker / stool,,,
+e01-04.7,Read the sentence. Which word fits the gap?,The ___ grew from a seed.,seedling / ceiling / season,,,
+e01-04.8,Read the sentence. Which word fits the gap?,Dad bought stamps at the ___.,post office / police station / playground,,,
+e01-04.9,Read the sentence. Which word fits the gap?,The ___ flew our plane.,pilot / pirate / painter,,,
+e01-04.10,Read the sentence. Which word fits the gap?,Our ___ made a pot from clay.,poet / porter / potter,,,
+e01-05.1,Read the word aloud. Tap the quieter syllable.,rabbit,bit / rab,,,
+e01-05.2,Read the word aloud. Tap the quieter syllable.,away,a / way,,,
+e01-05.3,Read the word aloud. Tap the quieter syllable.,basket,bas / ket,,,
+e01-05.4,Read the word aloud. Tap the quieter syllable.,begin,be / gin,,,
+e01-05.5,Read the word aloud. Tap the quieter syllable.,window,win / dow,,,
+e01-05.6,Read the word aloud. Tap the quieter syllable.,today,day / to,,,
+e01-05.7,Read the word aloud. Tap the quieter syllable.,garden,den / gar,,,
+e01-05.8,Read the word aloud. Tap the quieter syllable.,asleep,a / sleep,,,
+e01-05.9,Read the word aloud. Tap the quieter syllable.,picnic,pic / nic,,,
+e01-05.10,Read the word aloud. Tap the quieter syllable.,return,turn / re,,,
+e01-practice.1,Read the sign. Which place does it describe?,Return books here. Please whisper.,Library / Laundry / Laboratory,,,
+e01-practice.2,Read the sign. Which place does it describe?,Departures upstairs. Have your boarding pass ready.,Art studio / Airport / Aquarium,,,
+e02-01.1,Remove the prefix. Type the base word.,misread,,,,
+e02-01.2,Remove the prefix. Type the base word.,disagree,,,,
+e02-01.3,Remove the prefix. Type the base word.,rebuild,,,,
+e02-01.4,Remove the prefix. Type the base word.,unwrap,,,,
+e02-01.5,Remove the prefix. Type the base word.,misspell,,,,
+e02-01.6,Remove the prefix. Type the base word.,disconnect,,,,
+e02-01.7,Remove the prefix. Type the base word.,misplace,,,,
+e02-01.8,Remove the prefix. Type the base word.,dislike,,,,
+e02-01.9,Remove the prefix. Type the base word.,miscount,,,,
+e02-01.10,Remove the prefix. Type the base word.,disappear,,,,
+e02-02.1,Which word fits the situation? Think about dis- and mis-.,I got the total wrong. I must have made a ___.,miscount / discount,,,
+e02-02.2,Which word fits the situation? Think about dis- and mis-.,I pulled out the plug to ___ the lamp.,misconnect / disconnect,,,
+e02-02.3,Which word fits the situation? Think about dis- and mis-.,The sign pointed the wrong way. It could ___ travelers.,disagree / mislead,,,
+e02-02.4,Which word fits the situation? Think about dis- and mis-.,The rabbit went out of sight. We saw it ___.,misplace / disappear,,,
+e02-02.5,Which word fits the situation? Think about dis- and mis-.,I put my keys in the wrong spot. I often ___ them.,misplace / dislike,,,
+e02-02.6,Which word fits the situation? Think about dis- and mis-.,We have opposite views. We ___.,disagree / misread,,,
+e02-02.7,Which word fits the situation? Think about dis- and mis-.,I read the label wrongly. I ___ it.,disliked / misread,,,
+e02-02.8,Which word fits the situation? Think about dis- and mis-.,I do not trust that claim. I ___ it.,miscount / distrust,,,
+e02-02.9,Which word fits the situation? Think about dis- and mis-.,"If you write a word wrongly, you ___ it.",misspell / disobey,,,
+e02-02.10,Which word fits the situation? Think about dis- and mis-.,"If you refuse to follow a rule, you ___ it.",disobey / misplace,,,
+e02-03.1,Build the word that matches the clue.,Full of hope,less / ful / hope,,,
+e02-03.2,Build the word that matches the clue.,Without care,ful / care / less,,,
+e02-03.3,Build the word that matches the clue.,Full of help,ful / help / less,,,
+e02-03.4,Build the word that matches the clue.,Without harm,less / harm / ful,,,
+e02-03.5,Build the word that matches the clue.,Full of joy,joy / ful / less,,,
+e02-03.6,Build the word that matches the clue.,Without fear,less / fear / ful,,,
+e02-03.7,Build the word that matches the clue.,Full of colour,ful / colour / less,,,
+e02-03.8,Build the word that matches the clue.,Without power,ful / power / less,,,
+e02-03.9,Build the word that matches the clue.,Full of peace,less / ful / peace,,,
+e02-03.10,Build the word that matches the clue.,Without pain,less / pain / ful,,,
+e02-04.1,Turn the describing word into an idea word ending in -ness.,dark → The room filled with ___.,,,,
+e02-04.2,Turn the describing word into an idea word ending in -ness.,sad → We felt ___ when our friend moved.,,,,
+e02-04.3,Turn the describing word into an idea word ending in -ness.,kind → Sharing a meal shows ___.,,,,
+e02-04.4,Turn the describing word into an idea word ending in -ness.,fair → Equal turns are a sign of ___.,,,,
+e02-04.5,Turn the describing word into an idea word ending in -ness.,happy → Her smile showed her ___.,,,,
+e02-04.6,Turn the describing word into an idea word ending in -ness.,weak → The builder noticed a ___ in the wall.,,,,
+e02-04.7,Turn the describing word into an idea word ending in -ness.,polite → Saying please shows ___.,,,,
+e02-04.8,Turn the describing word into an idea word ending in -ness.,ill → She stayed home because of an ___.,,,,
+e02-04.9,Turn the describing word into an idea word ending in -ness.,shy → He overcame his ___ and spoke.,,,,
+e02-04.10,Turn the describing word into an idea word ending in -ness.,ready → The packed bags showed our ___.,,,,
+e02-05.1,Pick both words made from the base word.,paint,helper / painting / painter / player,,,
+e02-05.2,Pick both words made from the base word.,help,helper / helping / reading / player,,,
+e02-05.3,Pick both words made from the base word.,play,helper / playing / player / worker,,,
+e02-05.4,Pick both words made from the base word.,teach,teaching / teacher / player / helper,,,
+e02-05.5,Pick both words made from the base word.,work,working / helper / worker / player,,,
+e02-05.6,Pick both words made from the base word.,farm,helper / farming / player / farmer,,,
+e02-05.7,Pick both words made from the base word.,read,reader / helper / player / reading,,,
+e02-05.8,Pick both words made from the base word.,jump,jumper / jumping / helper / player,,,
+e02-05.9,Pick both words made from the base word.,sing,singer / singing / player / helper,,,
+e02-05.10,Pick both words made from the base word.,build,player / helper / builder / building,,,
+e02-practice.1,Use the word parts. Which explanation fits?,Bring a reusable container.,It can be used again. / It must be thrown away. / It can be used only once.,,,
+e02-practice.2,Use the word parts. Which explanation fits?,This ticket is nontransferable.,You cannot give it to another person. / You can use it twice. / You must buy two tickets.,,,
+e03-01.1,Add -ing. Write the whole word.,hop + ing,,,,
+e03-01.2,Add -ing. Write the whole word.,help + ing,,,,
+e03-01.3,Add -ing. Write the whole word.,run + ing,,,,
+e03-01.4,Add -ing. Write the whole word.,lift + ing,,,,
+e03-01.5,Add -ing. Write the whole word.,swim + ing,,,,
+e03-01.6,Add -ing. Write the whole word.,jump + ing,,,,
+e03-01.7,Add -ing. Write the whole word.,plan + ing,,,,
+e03-01.8,Add -ing. Write the whole word.,cook + ing,,,,
+e03-01.9,Add -ing. Write the whole word.,sit + ing,,,,
+e03-01.10,Add -ing. Write the whole word.,walk + ing,,,,
+e03-02.1,Join the base and ending. Type the whole word.,make+ing,,,,
+e03-02.2,Join the base and ending. Type the whole word.,care+ful,,,,
+e03-02.3,Join the base and ending. Type the whole word.,smile+ing,,,,
+e03-02.4,Join the base and ending. Type the whole word.,hope+less,,,,
+e03-02.5,Join the base and ending. Type the whole word.,ride+ing,,,,
+e03-02.6,Join the base and ending. Type the whole word.,safe+ly,,,,
+e03-02.7,Join the base and ending. Type the whole word.,shine+ing,,,,
+e03-02.8,Join the base and ending. Type the whole word.,use+ful,,,,
+e03-02.9,Join the base and ending. Type the whole word.,race+ing,,,,
+e03-02.10,Join the base and ending. Type the whole word.,home+less,,,,
+e03-03.1,Write the past tense using -ed.,try + ed,,,,
+e03-03.2,Write the past tense using -ed.,play + ed,,,,
+e03-03.3,Write the past tense using -ed.,cry + ed,,,,
+e03-03.4,Write the past tense using -ed.,stay + ed,,,,
+e03-03.5,Write the past tense using -ed.,hurry + ed,,,,
+e03-03.6,Write the past tense using -ed.,enjoy + ed,,,,
+e03-03.7,Write the past tense using -ed.,copy + ed,,,,
+e03-03.8,Write the past tense using -ed.,spray + ed,,,,
+e03-03.9,Write the past tense using -ed.,tidy + ed,,,,
+e03-03.10,Write the past tense using -ed.,delay + ed,,,,
+e03-04.1,Which spelling fits this sentence?,A ___ flew past.,be / bee,,,
+e03-04.2,Which spelling fits this sentence?,I can ___ the music.,hear / here,,,
+e03-04.3,Which spelling fits this sentence?,Please ___ your name.,write / right,,,
+e03-04.4,Which spelling fits this sentence?,We ate ___ pears.,two / too,,,
+e03-04.5,Which spelling fits this sentence?,A boat crossed the ___.,see / sea,,,
+e03-04.6,Which spelling fits this sentence?,We need ___ for bread.,flour / flower,,,
+e03-04.7,Which spelling fits this sentence?,A ___ runs down my cheek.,tier / tear,,,
+e03-04.8,Which spelling fits this sentence?,I ___ the race.,won / one,,,
+e03-04.9,Which spelling fits this sentence?,We walked down the ___.,rode / road,,,
+e03-04.10,Which spelling fits this sentence?,The ___ was bright at noon.,son / sun,,,
+e03-05.1,Fix the spelling of the last word in this note.,"Base word: hop
+My spelling: hoppping",,,,
+e03-05.2,Fix the spelling of the last word in this note.,"Base word: run
+My spelling: runing",,,,
+e03-05.3,Fix the spelling of the last word in this note.,"Base word: make
+My spelling: makeing",,,,
+e03-05.4,Fix the spelling of the last word in this note.,"Base word: smile
+My spelling: smileing",,,,
+e03-05.5,Fix the spelling of the last word in this note.,"Base word: cry
+My spelling: cryed",,,,
+e03-05.6,Fix the spelling of the last word in this note.,"Base word: carry
+My spelling: carryed",,,,
+e03-05.7,Fix the spelling of the last word in this note.,"Base word: stop
+My spelling: stoped",,,,
+e03-05.8,Fix the spelling of the last word in this note.,"Base word: plan
+My spelling: plannned",,,,
+e03-05.9,Fix the spelling of the last word in this note.,"Base word: try
+My spelling: tryying",,,,
+e03-05.10,Fix the spelling of the last word in this note.,"Base word: skate
+My spelling: skateing",,,,
+e03-practice.1,Correct all three verbs in the journal. Type them in order with spaces.,The frog hoppped. A duck was glideing. A chick hurryed home.,,,,
+e03-practice.2,Correct all three verbs in the journal. Type them in order with spaces.,We stoped. Dad was waveing. I carryed the bags.,,,,
+e04-01.1,Which reading keeps the opening phrase together?,"On the red bench, Mina waited.",On the red / bench Mina waited. / On the red bench / Mina waited.,,,
+e04-01.2,Which reading keeps the opening phrase together?,"By the quiet pond, Dara waited.",By the quiet pond / Dara waited. / By the quiet / pond Dara waited.,,,
+e04-01.3,Which reading keeps the opening phrase together?,"Behind the blue gate, Jo waited.",Behind the blue gate / Jo waited. / Behind the blue / gate Jo waited.,,,
+e04-01.4,Which reading keeps the opening phrase together?,"Under a tall tree, Lina waited.",Under a tall tree / Lina waited. / Under a tall / tree Lina waited.,,,
+e04-01.5,Which reading keeps the opening phrase together?,"At the bus stop, Arun waited.",At the bus / stop Arun waited. / At the bus stop / Arun waited.,,,
+e04-01.6,Which reading keeps the opening phrase together?,"Next to the river, Kim waited.",Next to the river / Kim waited. / Next to the / river Kim waited.,,,
+e04-01.7,Which reading keeps the opening phrase together?,"Near the old bridge, Sori waited.",Near the old bridge / Sori waited. / Near the old / bridge Sori waited.,,,
+e04-01.8,Which reading keeps the opening phrase together?,"Inside the tent, Maya waited.",Inside the / tent Maya waited. / Inside the tent / Maya waited.,,,
+e04-01.9,Which reading keeps the opening phrase together?,"Beside the front steps, Ben waited.",Beside the front / steps Ben waited. / Beside the front steps / Ben waited.,,,
+e04-01.10,Which reading keeps the opening phrase together?,"At the school fair, Mali waited.",At the school fair / Mali waited. / At the school / fair Mali waited.,,,
+e04-02.1,Put the tiles together to make a question. Start with the question word.,Mina · draw,Mina / draw / ? / What / did,,,
+e04-02.2,Put the tiles together to make a question. Start with the question word.,Dara · read,Dara / read / What / ? / did,,,
+e04-02.3,Put the tiles together to make a question. Start with the question word.,Jo · plant,did / ? / What / Jo / plant,,,
+e04-02.4,Put the tiles together to make a question. Start with the question word.,Lina · cook,Lina / What / cook / ? / did,,,
+e04-02.5,Put the tiles together to make a question. Start with the question word.,Arun · bring,What / did / ? / Arun / bring,,,
+e04-02.6,Put the tiles together to make a question. Start with the question word.,Kim · make,? / make / did / What / Kim,,,
+e04-02.7,Put the tiles together to make a question. Start with the question word.,Sori · find,find / did / ? / Sori / What,,,
+e04-02.8,Put the tiles together to make a question. Start with the question word.,Maya · choose,did / ? / choose / Maya / What,,,
+e04-02.9,Put the tiles together to make a question. Start with the question word.,Ben · build,Ben / ? / did / build / What,,,
+e04-02.10,Put the tiles together to make a question. Start with the question word.,Mali · wear,? / did / Mali / What / wear,,,
+e04-03.1,What does the word “it” refer to?,Mina and I found a kite and a stone. It flew high.,Mina / the kite / the stone,,,
+e04-03.2,What does the word “it” refer to?,Dara and I found a pencil and a book. It had fifty pages.,the book / the pencil / Dara,,,
+e04-03.3,What does the word “it” refer to?,Jo and I found a cup and a fork. It held tea.,the fork / the cup / Jo,,,
+e04-03.4,What does the word “it” refer to?,Lina and I found a scarf and a ball. It bounced high.,the scarf / the ball / Lina,,,
+e04-03.5,What does the word “it” refer to?,Arun and I found a bag and a pen. It held the schoolbooks.,the bag / the pen / Arun,,,
+e04-03.6,What does the word “it” refer to?,Kim and I found a mat and a drum. It made a beat.,the mat / Kim / the drum,,,
+e04-03.7,What does the word “it” refer to?,"Our class wanted to surprise the librarian. We collected scraps of bright paper and cut them into little squares. Jo found a long piece of string in the craft cupboard. Each of us wrote a thank-you note on one square. Then Jo tied the squares together to make a banner.
+We carried it down the hall before the library opened. When the librarian came in, she stopped at the door and read every message twice. Then she gave us a hug.",the banner / the class,,,
+e04-03.8,What does the word “it” refer to?,Maya and I found a notebook and a pencil. It had a broken point.,Maya / the pencil / the notebook,,,
+e04-03.9,What does the word “it” refer to?,Ben and I found a box and a rope. It had a lid.,the rope / the box / Ben,,,
+e04-03.10,What does the word “it” refer to?,Mali and I found a leaf and a gift. It was wrapped in ribbon.,Mali / the gift / the leaf,,,
+e04-04.1,Repair the odd word so the sentence makes sense.,I drank a cup of sand.,water / stone,,,
+e04-04.2,Repair the odd word so the sentence makes sense.,We wore hats on our toes.,knees / heads,,,
+e04-04.3,Repair the odd word so the sentence makes sense.,The boat floated on a cloud.,road / river,,,
+e04-04.4,Repair the odd word so the sentence makes sense.,I wrote my name with a spoon.,pillow / pencil,,,
+e04-04.5,Repair the odd word so the sentence makes sense.,A fish swam up a tree.,stair / stream,,,
+e04-04.6,Repair the odd word so the sentence makes sense.,We read a story from a carrot.,book / shoe,,,
+e04-04.7,Repair the odd word so the sentence makes sense.,I tied the laces of my hat.,bowl / shoes,,,
+e04-04.8,Repair the odd word so the sentence makes sense.,At midnight it was the middle of the morning.,breakfast / night,,,
+e04-04.9,Repair the odd word so the sentence makes sense.,We ate soup with a pencil.,net / spoon,,,
+e04-04.10,Repair the odd word so the sentence makes sense.,I tied a ribbon in my soup.,dream / hair,,,
+e04-05.1,Who speaks second? Then perform both parts.,"“Can we play?” asked Mali.
+“Yes, after lunch,” said Mina.",Mali / Mina,Write or tell a new reply. Try two different voices.,,
+e04-05.2,Who speaks second? Then perform both parts.,"“Can we play?” asked Dara.
+“Yes, after lunch,” said Mina.",Mina / Dara,Write or tell a new reply. Try two different voices.,,
+e04-05.3,Who speaks second? Then perform both parts.,"“Can we play?” asked Dara.
+“Yes, after lunch,” said Jo.",Jo / Dara,Write or tell a new reply. Try two different voices.,,
+e04-05.4,Who speaks second? Then perform both parts.,"“Can we play?” asked Lina.
+“Yes, after lunch,” said Jo.",Lina / Jo,Write or tell a new reply. Try two different voices.,,
+e04-05.5,Who speaks second? Then perform both parts.,"“Can we play?” asked Lina.
+“Yes, after lunch,” said Arun.",Arun / Lina,Write or tell a new reply. Try two different voices.,,
+e04-05.6,Who speaks second? Then perform both parts.,"“Can we play?” asked Kim.
+“Yes, after lunch,” said Arun.",Kim / Arun,Write or tell a new reply. Try two different voices.,,
+e04-05.7,Who speaks second? Then perform both parts.,"“Can we play?” asked Kim.
+“Yes, after lunch,” said Sori.",Kim / Sori,Write or tell a new reply. Try two different voices.,,
+e04-05.8,Who speaks second? Then perform both parts.,"“Can we play?” asked Maya.
+“Yes, after lunch,” said Sori.",Maya / Sori,Write or tell a new reply. Try two different voices.,,
+e04-05.9,Who speaks second? Then perform both parts.,"“Can we play?” asked Maya.
+“Yes, after lunch,” said Ben.",Ben / Maya,Write or tell a new reply. Try two different voices.,,
+e04-05.10,Who speaks second? Then perform both parts.,"“Can we play?” asked Mali.
+“Yes, after lunch,” said Ben.",Mali / Ben,Write or tell a new reply. Try two different voices.,,
+e04-practice.1,Build the line in phrases. Finish with the name of the helper.,"By the school gate, Lin said, “I can carry that.”","By the school gate / “I can carry that.” / Lin said, / Lin",,,
+e04-practice.2,Build the line in phrases. Finish with the name of the helper.,"Beside the river, An said, “I can carry that.”","An / “I can carry that.” / Beside the river / An said,",,,
+e05-01.1,What is the character trying to do?,Mina · The string snapped. She tied the ends together.,carry a parcel / buy a new kite / fly a kite,,,
+e05-01.2,What is the character trying to do?,Dara · The library door was locked. He used the return slot.,return a book / fly a kite / borrow a comic,,,
+e05-01.3,What is the character trying to do?,Jo · The hose was split. Jo filled a cup at the tap.,return a book / pick the beans / water the beans,,,
+e05-01.4,What is the character trying to do?,Lina · The road was flooded. She took the ferry.,visit Grandma / water the beans / swim a race,,,
+e05-01.5,What is the character trying to do?,Arun · His pencil broke. He borrowed a pen.,finish a drawing / visit Grandma / buy paper,,,
+e05-01.6,What is the character trying to do?,Kim · Rain soaked the yard. Kim opened an umbrella over the puppy.,finish a drawing / keep a puppy dry / wash the puppy,,,
+e05-01.7,What is the character trying to do?,"The afternoon bus was nearly full. Nita noticed a new pupil standing by the door with a heavy bag. The pupil looked down the row of seats but did not move.
+Nita had been saving the space beside her for a friend. She looked out of the window and saw her friend riding home on a bike. Quickly, Nita put her own bag on her lap. She slid closer to the window and waved to the new pupil. Then she pointed to the empty space beside her.",Make room for the new pupil / Hide her bag from her friend,,,
+e05-01.8,What is the character trying to do?,Maya · A drumstick rolled away. Maya found the spare stick.,wake up on time / sell a drum / play the drum,,,
+e05-01.9,What is the character trying to do?,Ben · The lamp went out. Ben put new batteries in the lamp.,play the drum / light the tent / sleep outside,,,
+e05-01.10,What is the character trying to do?,Mali · The bag tore. Mali found a strong box.,light the tent / wrap a gift / carry a parcel,,,
+e05-02.1,Which feeling is best supported by the action?,"Mina clapped and shouted, “We won!”",bored / excited,,,
+e05-02.2,Which feeling is best supported by the action?,Dara hid behind Dad when thunder shook the house.,proud / frightened,,,
+e05-02.3,Which feeling is best supported by the action?,Jo kept yawning and could barely stay awake.,energetic / sleepy,,,
+e05-02.4,Which feeling is best supported by the action?,"Lina stamped a foot and yelled, “That is unfair!”",angry / peaceful,,,
+e05-02.5,Which feeling is best supported by the action?,Arun gave a long sigh when the lost puppy came home safely.,relieved / jealous,,,
+e05-02.6,Which feeling is best supported by the action?,Kim could not stop smiling at the medal on display.,furious / pleased,,,
+e05-02.7,Which feeling is best supported by the action?,"Sori stared at the empty seat and whispered, “I miss you.”",sad / delighted,,,
+e05-02.8,Which feeling is best supported by the action?,Maya rubbed an empty stomach and asked for lunch.,hungry / full,,,
+e05-02.9,Which feeling is best supported by the action?,Ben asked six questions about how the machine worked.,uninterested / curious,,,
+e05-02.10,Which feeling is best supported by the action?,Mali paced outside the exam room with trembling hands.,relaxed / nervous,,,
+e05-03.1,Pin one line that shows someone offering help or a turn.,"Mina put her new kite on the bench.
+A small boy stood alone, watching the others fly theirs.
+Mina crossed the grass and held out the string to him.
+“You can take the first turn,” she said.","Mina put her new kite on the bench. / A small boy stood alone, watching the others fly theirs. / Mina crossed the grass and held out the string to him. / “You can take the first turn,” she said. / Not enough evidence",Optional: explain your choice.,,
+e05-03.2,Pin one line that shows someone offering help or a turn.,"“Sit beside me,” Dara told the new boy.
+The bus turned left.
+It was nearly full.","“Sit beside me,” Dara told the new boy. / The bus turned left. / It was nearly full. / Not enough evidence",Optional: explain your choice.,,
+e05-03.3,Pin one line that shows someone offering help or a turn.,"A book lay in the mud.
+“Let me take your notebook back to class,” Jo said.
+It had a green cover.","A book lay in the mud. / “Let me take your notebook back to class,” Jo said. / It had a green cover. / Not enough evidence",Optional: explain your choice.,,
+e05-03.4,Pin one line that shows someone offering help or a turn.,"The game had begun.
+A girl waited nearby.
+“You can play on our team,” said Kim.","The game had begun. / A girl waited nearby. / “You can play on our team,” said Kim. / Not enough evidence",Optional: explain your choice.,,
+e05-03.5,Pin one line that shows someone offering help or a turn.,"Lina stood by a map.
+“I can show you the classroom,” she told the new student.
+It was upstairs.","Lina stood by a map. / “I can show you the classroom,” she told the new student. / It was upstairs. / Not enough evidence",Optional: explain your choice.,,
+e05-03.6,Pin one line that shows someone offering help or a turn.,"Mali picked up a chair.
+A new boy walked in.
+Mali looked at the window.",Mali picked up a chair. / A new boy walked in. / Mali looked at the window. / Not enough evidence,Optional: explain your choice.,,
+e05-03.7,Pin one line that shows someone offering help or a turn.,"“Take my umbrella,” Arun offered.
+The sky grew dark.
+The path was wet.","“Take my umbrella,” Arun offered. / The sky grew dark. / The path was wet. / Not enough evidence",Optional: explain your choice.,,
+e05-03.8,Pin one line that shows someone offering help or a turn.,"Maya saw a heavy box.
+Ben was moving it alone.
+“I can lift the other end,” she said.","Maya saw a heavy box. / Ben was moving it alone. / “I can lift the other end,” she said. / Not enough evidence",Optional: explain your choice.,,
+e05-03.9,Pin one line that shows someone offering help or a turn.,"The fair was crowded.
+“Try my ticket,” Sori said to a friend without one.
+The bell rang.","The fair was crowded. / “Try my ticket,” Sori said to a friend without one. / The bell rang. / Not enough evidence",Optional: explain your choice.,,
+e05-03.10,Pin one line that shows someone offering help or a turn.,"“You may borrow my pencil,” Lin said.
+A test was starting.
+The room was quiet.","“You may borrow my pencil,” Lin said. / A test was starting. / The room was quiet. / Not enough evidence",Optional: explain your choice.,,
+e05-04.1,Why did the character take that action? Explain your choice.,Mina wanted to fly a kite. The string snapped. She tied the ends together.,She wanted to mend the line. / The plan was to buy a new kite.,Use the problem and the action to explain the decision.,,
+e05-04.2,Why did the character take that action? Explain your choice.,Dara wanted to return a book. The library door was locked. He used the return slot.,He needed another way to give it back. / The plan was to borrow a comic.,Use the problem and the action to explain the decision.,,
+e05-04.3,Why did the character take that action? Explain your choice.,Jo wanted to water the beans. The hose was split. Jo filled a cup at the tap.,The cup could carry water. / The plan was to pick the beans.,Use the problem and the action to explain the decision.,,
+e05-04.4,Why did the character take that action? Explain your choice.,Lina wanted to visit Grandma. The road was flooded. She took the ferry.,The boat crossed the water. / The plan was to swim a race.,Use the problem and the action to explain the decision.,,
+e05-04.5,Why did the character take that action? Explain your choice.,Arun wanted to finish a drawing. His pencil broke. He borrowed a pen.,The plan was to buy paper. / He needed something to draw with.,Use the problem and the action to explain the decision.,,
+e05-04.6,Why did the character take that action? Explain your choice.,Kim wanted to keep a puppy dry. Rain soaked the yard. Kim opened an umbrella over the puppy.,The umbrella kept the rain off. / The plan was to wash the puppy.,Use the problem and the action to explain the decision.,,
+e05-04.7,Why did the character take that action? Explain your choice.,Sori wanted to wake up on time. The alarm clock broke. Sori asked Dad to call at six.,The plan was to repair the alarm. / Dad could help with the time.,Use the problem and the action to explain the decision.,,
+e05-04.8,Why did the character take that action? Explain your choice.,Maya wanted to play the drum. A drumstick rolled away. Maya found the spare stick.,The plan was to sell a drum. / She needed another stick.,Use the problem and the action to explain the decision.,,
+e05-04.9,Why did the character take that action? Explain your choice.,Ben wanted to light the tent. The lamp went out. Ben put new batteries in the lamp.,The plan was to sleep outside. / The lamp needed power.,Use the problem and the action to explain the decision.,,
+e05-04.10,Why did the character take that action? Explain your choice.,Mali wanted to carry a parcel. The bag tore. Mali found a strong box.,The plan was to wrap a gift. / The box held the parcel.,Use the problem and the action to explain the decision.,,
+e05-05.1,Which goal belongs only to the second character?,Mina wanted to fly a kite. Mali wanted to carry a parcel.,fly a kite / carry a parcel,,,
+e05-05.2,Which goal belongs only to the second character?,Dara wanted to return a book. Mina wanted to fly a kite.,fly a kite / return a book,,,
+e05-05.3,Which goal belongs only to the second character?,Jo wanted to water the beans. Dara wanted to return a book.,return a book / water the beans,,,
+e05-05.4,Which goal belongs only to the second character?,Lina wanted to visit Grandma. Jo wanted to water the beans.,water the beans / visit Grandma,,,
+e05-05.5,Which goal belongs only to the second character?,Arun wanted to finish a drawing. Lina wanted to visit Grandma.,visit Grandma / finish a drawing,,,
+e05-05.6,Which goal belongs only to the second character?,Kim wanted to keep a puppy dry. Arun wanted to finish a drawing.,keep a puppy dry / finish a drawing,,,
+e05-05.7,Which goal belongs only to the second character?,Sori wanted to wake up on time. Kim wanted to keep a puppy dry.,keep a puppy dry / wake up on time,,,
+e05-05.8,Which goal belongs only to the second character?,Maya wanted to play the drum. Sori wanted to wake up on time.,play the drum / wake up on time,,,
+e05-05.9,Which goal belongs only to the second character?,Ben wanted to light the tent. Maya wanted to play the drum.,light the tent / play the drum,,,
+e05-05.10,Which goal belongs only to the second character?,Mali wanted to carry a parcel. Ben wanted to light the tent.,light the tent / carry a parcel,,,
+e05-practice.1,Pin the line that explains why the gardener came back at dusk.,"At dusk, the gardener returned.
+“The new plants still need water,” she said.
+A moth flew past.","At dusk, the gardener returned. / “The new plants still need water,” she said. / A moth flew past.",,,
+e05-practice.2,Pin the line that explains why the gardener came back at dusk.,"“I left the gate open,” the gardener said.
+He ran back at sunset.
+His boots were brown.","“I left the gate open,” the gardener said. / He ran back at sunset. / His boots were brown.",,,
+e06-01.1,Build the pair with the problem first and the response second.,Mina wanted to fly a kite.,The string snapped. / She tied the ends together.,,,
+e06-01.2,Build the pair with the problem first and the response second.,Dara wanted to return a book.,He used the return slot. / The library door was locked.,,,
+e06-01.3,Build the pair with the problem first and the response second.,Jo wanted to water the beans.,Jo filled a cup at the tap. / The hose was split.,,,
+e06-01.4,Build the pair with the problem first and the response second.,Lina wanted to visit Grandma.,She took the ferry. / The road was flooded.,,,
+e06-01.5,Build the pair with the problem first and the response second.,Arun wanted to finish a drawing.,His pencil broke. / He borrowed a pen.,,,
+e06-01.6,Build the pair with the problem first and the response second.,Kim wanted to keep a puppy dry.,Rain soaked the yard. / Kim opened an umbrella over the puppy.,,,
+e06-01.7,Build the pair with the problem first and the response second.,Sori wanted to wake up on time.,The alarm clock broke. / Sori asked Dad to call at six.,,,
+e06-01.8,Build the pair with the problem first and the response second.,Maya wanted to play the drum.,A drumstick rolled away. / Maya found the spare stick.,,,
+e06-01.9,Build the pair with the problem first and the response second.,Ben wanted to light the tent.,The lamp went out. / Ben put new batteries in the lamp.,,,
+e06-01.10,Build the pair with the problem first and the response second.,Mali wanted to carry a parcel.,The bag tore. / Mali found a strong box.,,,
+e06-02.1,Order the events from first to last.,Mina wanted to fly a kite.,The string snapped. / She tied the ends together. / The kite flew again.,,,
+e06-02.2,Order the events from first to last.,Dara wanted to return a book.,He used the return slot. / The book slid inside. / The library door was locked.,,,
+e06-02.3,Order the events from first to last.,Jo wanted to water the beans.,The soil was damp again. / The hose was split. / Jo filled a cup at the tap.,,,
+e06-02.4,Order the events from first to last.,Lina wanted to visit Grandma.,The road was flooded. / She took the ferry. / Grandma met her at the dock.,,,
+e06-02.5,Order the events from first to last.,Arun wanted to finish a drawing.,The picture was complete. / He borrowed a pen. / His pencil broke.,,,
+e06-02.6,Order the events from first to last.,Kim wanted to keep a puppy dry.,The puppy stayed dry. / Kim opened an umbrella over the puppy. / Rain soaked the yard.,,,
+e06-02.7,Order the events from first to last.,Sori wanted to wake up on time.,Sori asked Dad to call at six. / Sori woke at six. / The alarm clock broke.,,,
+e06-02.8,Order the events from first to last.,Maya wanted to play the drum.,Maya found the spare stick. / A drumstick rolled away. / The beat began.,,,
+e06-02.9,Order the events from first to last.,Ben wanted to light the tent.,The lamp went out. / The tent lit up. / Ben put new batteries in the lamp.,,,
+e06-02.10,Order the events from first to last.,Mali wanted to carry a parcel.,Mali found a strong box. / The bag tore. / The parcel got home safely.,,,
+e06-03.1,"Which is a lesson someone else could use, rather than a story detail?",Mina wanted to fly a kite. The string snapped. She tied the ends together. The kite flew again.,Give up when things get difficult. / She tied the ends together. / A repair can give something a second chance.,,,
+e06-03.2,"Which is a lesson someone else could use, rather than a story detail?",Dara wanted to return a book. The library door was locked. He used the return slot. The book slid inside.,He used the return slot. / There may be another way in. / Give up when things get difficult.,,,
+e06-03.3,"Which is a lesson someone else could use, rather than a story detail?",Jo wanted to water the beans. The hose was split. Jo filled a cup at the tap. The soil was damp again.,Jo filled a cup at the tap. / Give up when things get difficult. / Use what you have to solve a problem.,,,
+e06-03.4,"Which is a lesson someone else could use, rather than a story detail?",Lina wanted to visit Grandma. The road was flooded. She took the ferry. Grandma met her at the dock.,She took the ferry. / A different route can get you there. / Give up when things get difficult.,,,
+e06-03.5,"Which is a lesson someone else could use, rather than a story detail?",Arun wanted to finish a drawing. His pencil broke. He borrowed a pen. The picture was complete.,Give up when things get difficult. / He borrowed a pen. / It helps to ask for what you need.,,,
+e06-03.6,"Which is a lesson someone else could use, rather than a story detail?",Kim wanted to keep a puppy dry. Rain soaked the yard. Kim opened an umbrella over the puppy. The puppy stayed dry.,Kim opened an umbrella over the puppy. / A small action can protect another. / Give up when things get difficult.,,,
+e06-03.7,"Which is a lesson someone else could use, rather than a story detail?","A tiny bird wanted to build a nest high in a tree. Each time she picked up a long twig, one end dragged on the ground. She tried pulling it by the tip. Then she tried holding it in the middle. The twig was still too heavy.
+A mouse watched from a hole by the roots. “Why do you need such a long stick?” he asked. The bird thought for a moment. She broke the twig into four shorter pieces and carried them up one by one. By sunset, the nest was ready. As the last of the daylight faded, the mouse looked up and saw a small head peeking over the edge.",The mouse watched from a hole. / A big job can be split into smaller jobs.,,,
+e06-03.8,"Which is a lesson someone else could use, rather than a story detail?",Maya wanted to play the drum. A drumstick rolled away. Maya found the spare stick. The beat began.,Maya found the spare stick. / Give up when things get difficult. / A spare can save the day.,,,
+e06-03.9,"Which is a lesson someone else could use, rather than a story detail?",Ben wanted to light the tent. The lamp went out. Ben put new batteries in the lamp. The tent lit up.,Check the power before giving up. / Give up when things get difficult. / Ben put new batteries in the lamp.,,,
+e06-03.10,"Which is a lesson someone else could use, rather than a story detail?",Mali wanted to carry a parcel. The bag tore. Mali found a strong box. The parcel got home safely.,A strong container protects what is inside. / Give up when things get difficult. / Mali found a strong box.,,,
+e06-04.1,Pin the problem and the action that solved it.,"Which lines show a problem and an attempt to fix it? On the red bench, it was quiet.
+The string snapped.
+She tied the ends together.
+The kite flew again.","On the red bench, it was quiet. / The string snapped. / She tied the ends together. / The kite flew again.",,,
+e06-04.2,Pin the problem and the action that solved it.,"Which lines show a problem and an attempt to fix it? The library door was locked.
+He used the return slot.
+The book slid inside.
+By the quiet pond, it was quiet.","The library door was locked. / He used the return slot. / The book slid inside. / By the quiet pond, it was quiet.",,,
+e06-04.3,Pin the problem and the action that solved it.,"Which lines show a problem and an attempt to fix it? Behind the blue gate, it was quiet.
+The hose was split.
+Jo filled a cup at the tap.
+The soil was damp again.","Behind the blue gate, it was quiet. / The hose was split. / Jo filled a cup at the tap. / The soil was damp again.",,,
+e06-04.4,Pin the problem and the action that solved it.,"Which lines show a problem and an attempt to fix it? The road was flooded.
+She took the ferry.
+Grandma met her at the dock.
+Under a tall tree, it was quiet.","The road was flooded. / She took the ferry. / Grandma met her at the dock. / Under a tall tree, it was quiet.",,,
+e06-04.5,Pin the problem and the action that solved it.,"Which lines show a problem and an attempt to fix it? At the bus stop, it was quiet.
+His pencil broke.
+He borrowed a pen.
+The picture was complete.","At the bus stop, it was quiet. / His pencil broke. / He borrowed a pen. / The picture was complete.",,,
+e06-04.6,Pin the problem and the action that solved it.,"Which lines show a problem and an attempt to fix it? Rain soaked the yard.
+Kim opened an umbrella over the puppy.
+The puppy stayed dry.
+Next to the river, it was quiet.","Rain soaked the yard. / Kim opened an umbrella over the puppy. / The puppy stayed dry. / Next to the river, it was quiet.",,,
+e06-04.7,Pin the problem and the action that solved it.,"Which lines show a problem and an attempt to fix it? Near the old bridge, it was quiet.
+The alarm clock broke.
+Sori asked Dad to call at six.
+Sori woke at six.","Near the old bridge, it was quiet. / The alarm clock broke. / Sori asked Dad to call at six. / Sori woke at six.",,,
+e06-04.8,Pin the problem and the action that solved it.,"Which lines show a problem and an attempt to fix it? A drumstick rolled away.
+Maya found the spare stick.
+The beat began.
+Inside the tent, it was quiet.","A drumstick rolled away. / Maya found the spare stick. / The beat began. / Inside the tent, it was quiet.",,,
+e06-04.9,Pin the problem and the action that solved it.,"Which lines show a problem and an attempt to fix it? Beside the front steps, it was quiet.
+The lamp went out.
+Ben put new batteries in the lamp.
+The tent lit up.","Beside the front steps, it was quiet. / The lamp went out. / Ben put new batteries in the lamp. / The tent lit up.",,,
+e06-04.10,Pin the problem and the action that solved it.,"Which lines show a problem and an attempt to fix it? The bag tore.
+Mali found a strong box.
+The parcel got home safely.
+At the school fair, it was quiet.","The bag tore. / Mali found a strong box. / The parcel got home safely. / At the school fair, it was quiet.",,,
+e06-05.1,Which message fits both short fables?,"A · A fox shared a meal with a mouse.
+B · A bird gave half its seeds to a new friend.",Never share food. / Sharing helps others.,,,
+e06-05.2,Which message fits both short fables?,"A · A slow snail kept climbing until it reached the leaf.
+B · A bee tried many flowers before it found nectar.",Keep trying. / Always stop after one try.,,,
+e06-05.3,Which message fits both short fables?,"A · A crow lost its cheese while showing off.
+B · A frog boasted and fell off its log.",Showing off can cost you. / Boasting always helps.,,,
+e06-05.4,Which message fits both short fables?,"A · A mouse freed a lion by chewing a rope.
+B · A tiny ant woke a sleeping bear before the flood.",Small friends can help big ones. / Size decides everything.,,,
+e06-05.5,Which message fits both short fables?,"A · A squirrel stored food before winter.
+B · A spider fixed its web before the storm.",Wait until trouble comes. / Plan ahead.,,,
+e06-05.6,Which message fits both short fables?,"A · Two mice lifted a lid together.
+B · Three birds pulled a branch together.",Teamwork helps. / Working alone is always best.,,,
+e06-05.7,Which message fits both short fables?,"A · A duck rushed and dropped an egg.
+B · A rabbit ran without looking and tripped.",Always hurry. / Slow down and take care.,,,
+e06-05.8,Which message fits both short fables?,"A · A bear admitted breaking a pot and earned trust.
+B · A fish told the truth about a missing shell and kept a friend.",Honesty builds trust. / Hide every mistake.,,,
+e06-05.9,Which message fits both short fables?,"A · A lamb listened to a warning and avoided a hole.
+B · A cat followed good advice and stayed safe.",Ignore all advice. / Listen to useful advice.,,,
+e06-05.10,Which message fits both short fables?,"A · A dog chased a second bone and lost the first.
+B · A jay grabbed too many nuts and dropped them all.",Greed can lead to loss. / Take everything you can.,,,
+e06-practice.1,Pin two actions that show how teamwork solved the problem.,"A cart was stuck.
+Sok pulled the handle.
+Lin pushed the back.
+The cart rolled free.",A cart was stuck. / Sok pulled the handle. / Lin pushed the back. / The cart rolled free.,,,
+e06-practice.2,Pin two actions that show how teamwork solved the problem.,"The tent sagged.
+Maya held up the pole.
+A bird sang.
+Kim tied the rope.",The tent sagged. / Maya held up the pole. / A bird sang. / Kim tied the rope.,,,
+e07-01.1,Who tells the story in their own words?,"I am Mina, and this is my diary. I met Mali.",Mina / Mali,,,
+e07-01.2,Who tells the story in their own words?,"“Let’s go,” said Mina. I am Dara, and this is my diary.",Dara / Mina,,,
+e07-01.3,Who tells the story in their own words?,"I am Jo, and this is my diary. I met Dara.",Dara / Jo,,,
+e07-01.4,Who tells the story in their own words?,"“Let’s go,” said Jo. I am Lina, and this is my diary.",Lina / Jo,,,
+e07-01.5,Who tells the story in their own words?,"I am Arun, and this is my diary. I met Lina.",Lina / Arun,,,
+e07-01.6,Who tells the story in their own words?,"“Let’s go,” said Arun. I am Kim, and this is my diary.",Kim / Arun,,,
+e07-01.7,Who tells the story in their own words?,"I am Sori, and this is my diary. I met Kim.",Kim / Sori,,,
+e07-01.8,Who tells the story in their own words?,"“Let’s go,” said Sori. I am Maya, and this is my diary.",Sori / Maya,,,
+e07-01.9,Who tells the story in their own words?,"I am Ben, and this is my diary. I met Maya.",Ben / Maya,,,
+e07-01.10,Who tells the story in their own words?,"“Let’s go,” said Ben. I am Mali, and this is my diary.",Mali / Ben,,,
+e07-02.1,Pin the words spoken aloud.,"“It is time to go!”
+Mina waited.
+On the red bench, a bell rang.","“It is time to go!” / Mina waited. / On the red bench, a bell rang.",,,
+e07-02.2,Pin the words spoken aloud.,"Dara waited.
+“It is time to go!”
+By the quiet pond, a bell rang.","Dara waited. / “It is time to go!” / By the quiet pond, a bell rang.",,,
+e07-02.3,Pin the words spoken aloud.,"Jo waited.
+Behind the blue gate, a bell rang.
+“It is time to go!”","Jo waited. / Behind the blue gate, a bell rang. / “It is time to go!”",,,
+e07-02.4,Pin the words spoken aloud.,"“It is time to go!”
+Lina waited.
+Under a tall tree, a bell rang.","“It is time to go!” / Lina waited. / Under a tall tree, a bell rang.",,,
+e07-02.5,Pin the words spoken aloud.,"Arun waited.
+“It is time to go!”
+At the bus stop, a bell rang.","Arun waited. / “It is time to go!” / At the bus stop, a bell rang.",,,
+e07-02.6,Pin the words spoken aloud.,"Kim waited.
+Next to the river, a bell rang.
+“It is time to go!”","Kim waited. / Next to the river, a bell rang. / “It is time to go!”",,,
+e07-02.7,Pin the words spoken aloud.,"“It is time to go!”
+Sori waited.
+Near the old bridge, a bell rang.","“It is time to go!” / Sori waited. / Near the old bridge, a bell rang.",,,
+e07-02.8,Pin the words spoken aloud.,"Maya waited.
+“It is time to go!”
+Inside the tent, a bell rang.","Maya waited. / “It is time to go!” / Inside the tent, a bell rang.",,,
+e07-02.9,Pin the words spoken aloud.,"Ben waited.
+Beside the front steps, a bell rang.
+“It is time to go!”","Ben waited. / Beside the front steps, a bell rang. / “It is time to go!”",,,
+e07-02.10,Pin the words spoken aloud.,"“It is time to go!”
+Mali waited.
+At the school fair, a bell rang.","“It is time to go!” / Mali waited. / At the school fair, a bell rang.",,,
+e07-03.1,How does the speaker feel about this place?,"On the red bench, Mina said, “I cannot wait to leave this awful place.”",Enjoys it / Dislikes it,,,
+e07-03.2,How does the speaker feel about this place?,"By the quiet pond, Dara said, “I hope we can stay all day!”",Dislikes it / Enjoys it,,,
+e07-03.3,How does the speaker feel about this place?,"Behind the blue gate, Jo said, “I cannot wait to leave this awful place.”",Dislikes it / Enjoys it,,,
+e07-03.4,How does the speaker feel about this place?,"Under a tall tree, Lina said, “I hope we can stay all day!”",Enjoys it / Dislikes it,,,
+e07-03.5,How does the speaker feel about this place?,"At the bus stop, Arun said, “I cannot wait to leave this awful place.”",Dislikes it / Enjoys it,,,
+e07-03.6,How does the speaker feel about this place?,"Next to the river, Kim said, “I hope we can stay all day!”",Dislikes it / Enjoys it,,,
+e07-03.7,How does the speaker feel about this place?,"I used to think the empty lot behind our school was the most boring place in town. There was a broken bench, a patch of grass and a single tree. At lunch I always ran past it on my way to the ball field.
+One morning, my friend handed me a small notebook. “Sit under that tree for ten minutes,” she said. “Write down everything that moves.” First I saw two ants carrying crumbs. Then a green lizard came out of a crack in the bench. Above me, a bird was weaving grass into a nest.
+Now I take my lunch there every day. I would hate to miss the next surprise. I still carry my notebook, too.",Still finds the lot boring / Now finds the lot interesting,,,
+e07-03.8,How does the speaker feel about this place?,"Inside the tent, Maya said, “I hope we can stay all day!”",Dislikes it / Enjoys it,,,
+e07-03.9,How does the speaker feel about this place?,"Beside the front steps, Ben said, “I cannot wait to leave this awful place.”",Dislikes it / Enjoys it,,,
+e07-03.10,How does the speaker feel about this place?,"At the school fair, Mali said, “I hope we can stay all day!”",Dislikes it / Enjoys it,,,
+e07-04.1,What does this comparison suggest?,The lake was like a mirror.,It reflected the sky. / It was made of glass.,,,
+e07-04.2,What does this comparison suggest?,The pillow was soft as a cloud.,It felt fluffy. / It made rain.,,,
+e07-04.3,What does this comparison suggest?,The boy ran like the wind.,He ran quickly. / He blew leaves.,,,
+e07-04.4,What does this comparison suggest?,Her eyes shone like stars.,They were far away. / They looked bright.,,,
+e07-04.5,What does this comparison suggest?,His voice was like thunder.,It was wet. / It was loud.,,,
+e07-04.6,What does this comparison suggest?,The road curled like a snake.,It was winding. / It had teeth.,,,
+e07-04.7,What does this comparison suggest?,The ice was as hard as stone.,It felt solid. / It was grey.,,,
+e07-04.8,What does this comparison suggest?,The kite danced like a butterfly.,It grew wings. / It fluttered.,,,
+e07-04.9,What does this comparison suggest?,She moved like a snail.,She had a shell. / She moved slowly.,,,
+e07-04.10,What does this comparison suggest?,The snow looked like a blanket.,It was warm. / It covered the ground.,,,
+e07-05.1,Find the repeated line. Explain what it adds.,"Come home soon.
+Mina waits.
+Mina sees a friend arrive.
+Come home soon.",Mina calls across the field. / Come home soon.,Why might the poet repeat that line? Write or tell your idea.,,
+e07-05.2,Find the repeated line. Explain what it adds.,"One more try.
+Dara waits.
+Dara sees a friend arrive.
+One more try.",One more try. / Dara calls across the field.,Why might the poet repeat that line? Write or tell your idea.,,
+e07-05.3,Find the repeated line. Explain what it adds.,"I can wait.
+Jo waits.
+Jo sees a friend arrive.
+I can wait.",Jo calls across the field. / I can wait.,Why might the poet repeat that line? Write or tell your idea.,,
+e07-05.4,Find the repeated line. Explain what it adds.,"The wind sings.
+Lina waits.
+Lina sees a friend arrive.
+The wind sings.",The wind sings. / Lina calls across the field.,Why might the poet repeat that line? Write or tell your idea.,,
+e07-05.5,Find the repeated line. Explain what it adds.,"Keep on going.
+Arun waits.
+Arun sees a friend arrive.
+Keep on going.",Arun calls across the field. / Keep on going.,Why might the poet repeat that line? Write or tell your idea.,,
+e07-05.6,Find the repeated line. Explain what it adds.,"Come home soon.
+Kim waits.
+Kim sees a friend arrive.
+Come home soon.",Come home soon. / Kim calls across the field.,Why might the poet repeat that line? Write or tell your idea.,,
+e07-05.7,Find the repeated line. Explain what it adds.,"One more try.
+Sori waits.
+Sori sees a friend arrive.
+One more try.",Sori calls across the field. / One more try.,Why might the poet repeat that line? Write or tell your idea.,,
+e07-05.8,Find the repeated line. Explain what it adds.,"I can wait.
+Maya waits.
+Maya sees a friend arrive.
+I can wait.",Maya calls across the field. / I can wait.,Why might the poet repeat that line? Write or tell your idea.,,
+e07-05.9,Find the repeated line. Explain what it adds.,"The wind sings.
+Ben waits.
+Ben sees a friend arrive.
+The wind sings.",The wind sings. / Ben calls across the field.,Why might the poet repeat that line? Write or tell your idea.,,
+e07-05.10,Find the repeated line. Explain what it adds.,"Keep on going.
+Mali waits.
+Mali sees a friend arrive.
+Keep on going.",Keep on going. / Mali calls across the field.,Why might the poet repeat that line? Write or tell your idea.,,
+e07-practice.1,Which detail appears in both the poem and the diary?,"Poem · Rain drums on my roof. My paper boat sails.
+Diary · Rain hit the roof. I stayed in bed.",Staying in bed / A paper boat / Rain on the roof,,,
+e07-practice.2,Which detail appears in both the poem and the diary?,"Poem · Puddles shine like mirrors. Sparrows sing.
+Diary · We jumped in puddles after the rain.",Jumping / Puddles / Sparrows,,,
+e08-01.1,What is this paragraph about?,Our class picks beans for lunch. We also grow pumpkins for soup.,School fair / School garden / Art club,,,
+e08-01.2,What is this paragraph about?,The roof blocks rain. A side wall keeps out the wind.,Bus stop / School garden / Art club,,,
+e08-01.3,What is this paragraph about?,The library lends puzzles. It also lends games.,School garden / Library / Bus stop,,,
+e08-01.4,What is this paragraph about?,We use both sides of each sheet. We make notebooks from scraps.,Bus stop / Library / Classroom,,,
+e08-01.5,What is this paragraph about?,Two benches sit under a tree. There is a shady hut too.,Playground / Classroom / Library,,,
+e08-01.6,What is this paragraph about?,We turn off the tap while scrubbing. We rinse fruit in a bowl instead of running water.,Playground / Classroom / Kitchen,,,
+e08-01.7,What is this paragraph about?,They mend flat tires. They fix loose chains.,Bike club / Playground / Kitchen,,,
+e08-01.8,What is this paragraph about?,Empty cans become drums. We turn bottles into shakers.,Music room / Bike club / Kitchen,,,
+e08-01.9,What is this paragraph about?,Cake sales paid for comics. Ticket sales bought storybooks.,Bike club / Music room / School fair,,,
+e08-01.10,What is this paragraph about?,They paint walls with flowers. They hang colorful pictures in the hall.,Art club / Music room / School fair,,,
+e08-02.1,Which statement explains both details?,Our class picks beans for lunch. We also grow pumpkins for soup.,The garden gate is blue. / The garden gives us food. / Members brighten the school.,,,
+e08-02.2,Which statement explains both details?,The roof blocks rain. A side wall keeps out the wind.,The stop gives shelter. / The bus has ten seats. / The garden gives us food.,,,
+e08-02.3,Which statement explains both details?,The library lends puzzles. It also lends games.,The front door is red. / People can borrow more than books. / The stop gives shelter.,,,
+e08-02.4,Which statement explains both details?,We use both sides of each sheet. We make notebooks from scraps.,People can borrow more than books. / The clock ticks. / The class saves paper.,,,
+e08-02.5,Which statement explains both details?,Two benches sit under a tree. There is a shady hut too.,The playground has places to rest. / The class saves paper. / A ball rolls past.,,,
+e08-02.6,Which statement explains both details?,We turn off the tap while scrubbing. We rinse fruit in a bowl instead of running water.,The plates are blue. / Our kitchen saves water. / The playground has places to rest.,,,
+e08-02.7,Which statement explains both details?,They mend flat tires. They fix loose chains.,Our kitchen saves water. / Their shirts are green. / Members help with repairs.,,,
+e08-02.8,Which statement explains both details?,Empty cans become drums. We turn bottles into shakers.,Our music teacher wears glasses. / We make instruments from old things. / Members help with repairs.,,,
+e08-02.9,Which statement explains both details?,Cake sales paid for comics. Ticket sales bought storybooks.,We make instruments from old things. / It rained at noon. / The fair raises money for books.,,,
+e08-02.10,Which statement explains both details?,They paint walls with flowers. They hang colorful pictures in the hall.,Members brighten the school. / The fair raises money for books. / They meet on Fridays.,,,
+e08-03.1,Pin the two facts that support the first sentence.,"The garden gives us food. The garden gate is blue.
+Our class picks beans for lunch.
+We also grow pumpkins for soup.",The garden gate is blue. / Our class picks beans for lunch. / We also grow pumpkins for soup.,,,
+e08-03.2,Pin the two facts that support the first sentence.,"The stop gives shelter. The roof blocks rain.
+The bus has ten seats.
+A side wall keeps out the wind.",The roof blocks rain. / The bus has ten seats. / A side wall keeps out the wind.,,,
+e08-03.3,Pin the two facts that support the first sentence.,"People can borrow more than books. The library lends puzzles.
+It also lends games.
+The front door is red.",The library lends puzzles. / It also lends games. / The front door is red.,,,
+e08-03.4,Pin the two facts that support the first sentence.,"The class saves paper. The clock ticks.
+We use both sides of each sheet.
+We make notebooks from scraps.",The clock ticks. / We use both sides of each sheet. / We make notebooks from scraps.,,,
+e08-03.5,Pin the two facts that support the first sentence.,"The playground has places to rest. Two benches sit under a tree.
+A ball rolls past.
+There is a shady hut too.",Two benches sit under a tree. / A ball rolls past. / There is a shady hut too.,,,
+e08-03.6,Pin the two facts that support the first sentence.,"Our kitchen saves water. We turn off the tap while scrubbing.
+We rinse fruit in a bowl instead of running water.
+The plates are blue.",We turn off the tap while scrubbing. / We rinse fruit in a bowl instead of running water. / The plates are blue.,,,
+e08-03.7,Pin the two facts that support the first sentence.,"Members help with repairs. Their shirts are green.
+They mend flat tires.
+They fix loose chains.",Their shirts are green. / They mend flat tires. / They fix loose chains.,,,
+e08-03.8,Pin the two facts that support the first sentence.,"We make instruments from old things. Empty cans become drums.
+Our music teacher wears glasses.
+We turn bottles into shakers.",Empty cans become drums. / Our music teacher wears glasses. / We turn bottles into shakers.,,,
+e08-03.9,Pin the two facts that support the first sentence.,"The fair raises money for books. Cake sales paid for comics.
+Ticket sales bought storybooks.
+It rained at noon.",Cake sales paid for comics. / Ticket sales bought storybooks. / It rained at noon.,,,
+e08-03.10,Pin the two facts that support the first sentence.,"Members brighten the school. They meet on Fridays.
+They paint walls with flowers.
+They hang colorful pictures in the hall.",They meet on Fridays. / They paint walls with flowers. / They hang colorful pictures in the hall.,,,
+e08-04.1,Choose the central point. Then summarize the report.,"Our class picks beans for lunch. The garden gate is blue.
+
+We also grow pumpkins for soup.",The garden gives us food. / The garden gate is blue.,Write a short summary using the two connected facts.,,
+e08-04.2,Choose the central point. Then summarize the report.,"The roof blocks rain. The bus has ten seats.
+
+A side wall keeps out the wind.",The bus has ten seats. / The stop gives shelter.,Write a short summary using the two connected facts.,,
+e08-04.3,Choose the central point. Then summarize the report.,"The library lends puzzles. The front door is red.
+
+It also lends games.",People can borrow more than books. / The front door is red.,Write a short summary using the two connected facts.,,
+e08-04.4,Choose the central point. Then summarize the report.,"We use both sides of each sheet. The clock ticks.
+
+We make notebooks from scraps.",The class saves paper. / The clock ticks.,Write a short summary using the two connected facts.,,
+e08-04.5,Choose the central point. Then summarize the report.,"Two benches sit under a tree. A ball rolls past.
+
+There is a shady hut too.",The playground has places to rest. / A ball rolls past.,Write a short summary using the two connected facts.,,
+e08-04.6,Choose the central point. Then summarize the report.,"We turn off the tap while scrubbing. The plates are blue.
+
+We rinse fruit in a bowl instead of running water.",Our kitchen saves water. / The plates are blue.,Write a short summary using the two connected facts.,,
+e08-04.7,Choose the central point. Then summarize the report.,"On Monday, the school cook showed our class a bucket of leftover rice. It was almost full. She explained that some children could not finish the large scoop they received at lunch. We decided to try an experiment. On Tuesday, each child chose a small scoop or a large one. Anyone who was still hungry could go back for more.
+At the end of lunch we weighed the food left on plates. We did the same thing each day for the rest of the week. By Friday there was less than half a bucket of rice left. Several children went back for another scoop, and everyone had enough to eat. Next week the cook will offer a choice of portions for soup as well. Our class will keep a record of what is left.",The school stopped serving lunch. / Choosing portions helped the school waste less food.,Use both paragraphs to summarize the change and its result.,,
+e08-04.8,Choose the central point. Then summarize the report.,"Empty cans become drums. Our music teacher wears glasses.
+
+We turn bottles into shakers.",Our music teacher wears glasses. / We make instruments from old things.,Write a short summary using the two connected facts.,,
+e08-04.9,Choose the central point. Then summarize the report.,"Cake sales paid for comics. It rained at noon.
+
+Ticket sales bought storybooks.",The fair raises money for books. / It rained at noon.,Write a short summary using the two connected facts.,,
+e08-04.10,Choose the central point. Then summarize the report.,"They paint walls with flowers. They meet on Fridays.
+
+They hang colorful pictures in the hall.",Members brighten the school. / They meet on Fridays.,Write a short summary using the two connected facts.,,
+e08-05.1,Choose the heading that covers both details. Then write your own.,Our class picks beans for lunch. We also grow pumpkins for soup.,Art club / School garden,Give the article a more specific heading.,,
+e08-05.2,Choose the heading that covers both details. Then write your own.,The roof blocks rain. A side wall keeps out the wind.,Bus stop / School garden,Give the article a more specific heading.,,
+e08-05.3,Choose the heading that covers both details. Then write your own.,The library lends puzzles. It also lends games.,Library / Bus stop,Give the article a more specific heading.,,
+e08-05.4,Choose the heading that covers both details. Then write your own.,We use both sides of each sheet. We make notebooks from scraps.,Library / Classroom,Give the article a more specific heading.,,
+e08-05.5,Choose the heading that covers both details. Then write your own.,Two benches sit under a tree. There is a shady hut too.,Playground / Classroom,Give the article a more specific heading.,,
+e08-05.6,Choose the heading that covers both details. Then write your own.,We turn off the tap while scrubbing. We rinse fruit in a bowl instead of running water.,Kitchen / Playground,Give the article a more specific heading.,,
+e08-05.7,Choose the heading that covers both details. Then write your own.,They mend flat tires. They fix loose chains.,Bike club / Kitchen,Give the article a more specific heading.,,
+e08-05.8,Choose the heading that covers both details. Then write your own.,Empty cans become drums. We turn bottles into shakers.,Bike club / Music room,Give the article a more specific heading.,,
+e08-05.9,Choose the heading that covers both details. Then write your own.,Cake sales paid for comics. Ticket sales bought storybooks.,Music room / School fair,Give the article a more specific heading.,,
+e08-05.10,Choose the heading that covers both details. Then write your own.,They paint walls with flowers. They hang colorful pictures in the hall.,School fair / Art club,Give the article a more specific heading.,,
+e08-practice.1,Choose the main point. Summarize both paragraphs.,"Some seeds ride on animal fur.
+
+Others float on water.",All seeds travel on animals. / Seeds travel in different ways.,Write a summary in your own words.,,
+e08-practice.2,Choose the main point. Summarize both paragraphs.,"Our class saved seeds from a pumpkin.
+
+We planted them in pots by the window.",We saved seeds and planted them. / We planted a whole pumpkin.,Write a summary in your own words.,,
+e09-01.1,Which heading has the caption about the last step?,"Find: Water the soil
+Rain gauge · Find a jar
+Bean jar · Water the soil",Rain gauge / Bean jar,,,
+e09-01.2,Which heading has the caption about the last step?,"Find: Tie on a string
+Paper kite · Tie on a string
+Bean jar · Soak a bean",Bean jar / Paper kite,,,
+e09-01.3,Which heading has the caption about the last step?,"Find: Wrap the book
+Paper kite · Draw a shape
+Book cover · Wrap the book",Book cover / Paper kite,,,
+e09-01.4,Which heading has the caption about the last step?,"Find: Seal the box
+Parcel · Seal the box
+Book cover · Measure the book",Parcel / Book cover,,,
+e09-01.5,Which heading has the caption about the last step?,"Find: Ring it
+Parcel · Choose a box
+School bell · Ring it",Parcel / School bell,,,
+e09-01.6,Which heading has the caption about the last step?,"Find: Add water
+Garden pond · Add water
+School bell · Choose a post",School bell / Garden pond,,,
+e09-01.7,Which heading has the caption about the last step?,"Find: Mix the pieces
+Garden pond · Dig a hole
+Fruit salad · Mix the pieces",Fruit salad / Garden pond,,,
+e09-01.8,Which heading has the caption about the last step?,"Find: Put it in an envelope
+Letter · Put it in an envelope
+Fruit salad · Wash the fruit",Letter / Fruit salad,,,
+e09-01.9,Which heading has the caption about the last step?,"Find: Add a key
+Letter · Write a note
+Map · Add a key",Map / Letter,,,
+e09-01.10,Which heading has the caption about the last step?,"Find: Set the jar outside
+Rain gauge · Set the jar outside
+Map · Draw the roads",Map / Rain gauge,,,
+e09-02.1,Put the process in the order the author gives.,"Bean jar
+First: Soak a bean. Last: Water the soil.",Soak a bean / Water the soil / Plant it,,,
+e09-02.2,Put the process in the order the author gives.,"Paper kite
+First: Draw a shape. Last: Tie on a string.",Tie on a string / Draw a shape / Cut it out,,,
+e09-02.3,Put the process in the order the author gives.,"Book cover
+First: Measure the book. Last: Wrap the book.",Cut the paper to size / Measure the book / Wrap the book,,,
+e09-02.4,Put the process in the order the author gives.,"Parcel
+First: Choose a box. Last: Seal the box.",Put the gift inside / Seal the box / Choose a box,,,
+e09-02.5,Put the process in the order the author gives.,"School bell
+First: Choose a post. Last: Ring it.",Ring it / Hang the bell / Choose a post,,,
+e09-02.6,Put the process in the order the author gives.,"Garden pond
+First: Dig a hole. Last: Add water.",Line it / Add water / Dig a hole,,,
+e09-02.7,Put the process in the order the author gives.,"Fruit salad
+First: Wash the fruit. Last: Mix the pieces.",Wash the fruit / Cut it / Mix the pieces,,,
+e09-02.8,Put the process in the order the author gives.,"Letter
+First: Write a note. Last: Put it in an envelope.",Put it in an envelope / Fold it / Write a note,,,
+e09-02.9,Put the process in the order the author gives.,"Map
+First: Draw the roads. Last: Add a key.",Add a key / Mark the school / Draw the roads,,,
+e09-02.10,Put the process in the order the author gives.,"Rain gauge
+First: Find a jar. Last: Set the jar outside.",Mark a scale / Set the jar outside / Find a jar,,,
+e09-03.1,Which feature do both descriptions mention?,"Bean jar
+A · It is bright red and heavy.
+B · It is light but bright red.",light / heavy / bright red,,,
+e09-03.2,Which feature do both descriptions mention?,"Paper kite
+A · It is made by hand and heavy.
+B · It is light but made by hand.",made by hand / light / heavy,,,
+e09-03.3,Which feature do both descriptions mention?,"Book cover
+A · It is small and heavy.
+B · It is light but small.",heavy / small / light,,,
+e09-03.4,Which feature do both descriptions mention?,"Parcel
+A · It is new and heavy.
+B · It is light but new.",new / light / heavy,,,
+e09-03.5,Which feature do both descriptions mention?,"School bell
+A · It is very old and heavy.
+B · It is light but very old.",light / heavy / very old,,,
+e09-03.6,Which feature do both descriptions mention?,"Garden pond
+A · It is bright red and heavy.
+B · It is light but bright red.",light / bright red / heavy,,,
+e09-03.7,Which feature do both descriptions mention?,"Fruit salad
+A · It is made by hand and heavy.
+B · It is light but made by hand.",made by hand / light / heavy,,,
+e09-03.8,Which feature do both descriptions mention?,"Letter
+A · It is small and heavy.
+B · It is light but small.",light / small / heavy,,,
+e09-03.9,Which feature do both descriptions mention?,"Map
+A · It is new and heavy.
+B · It is light but new.",new / light / heavy,,,
+e09-03.10,Which feature do both descriptions mention?,"Rain gauge
+A · It is very old and heavy.
+B · It is light but very old.",very old / light / heavy,,,
+e09-04.1,What caused the result?,"Bean jar
+The soil dried out, so the seedling wilted.",The seedling wilted / The soil dried out,,,
+e09-04.2,What caused the result?,"Paper kite
+The string broke, so the kite blew away.",The string broke / The kite blew away,,,
+e09-04.3,What caused the result?,"Book cover
+The cover got wet, so the paper tore.",The paper tore / The cover got wet,,,
+e09-04.4,What caused the result?,"Parcel
+The lid was open, so the gift fell out.",The lid was open / The gift fell out,,,
+e09-04.5,What caused the result?,"School bell
+The bell rang, so we lined up.",We lined up / The bell rang,,,
+e09-04.6,What caused the result?,"Garden pond
+The liner leaked, so the pond emptied.",The pond emptied / The liner leaked,,,
+e09-04.7,What caused the result?,"The class garden has two raised beds. Both have the same kind of soil. Each bed gets a full watering can of water every morning. Last month the children noticed that one bed stayed damp much longer than the other. They wanted to find out why.
+The class made a map of the garden. At nine in the morning, both beds were in the sun. By eleven, the shadow of a new shed had reached the first bed. At noon, the entire first bed was in shade. The second bed stayed in bright sunlight until late afternoon.
+The children put two small dishes of water near the plants. The dish in the sun lost more water during the day. The class concluded that the soil in the first bed stayed damp longer because the shed shaded it for much of the day.",The children gave the first bed more water. / The new shed shaded the first bed.,,,
+e09-04.8,What caused the result?,"Letter
+I forgot the address, so the letter came back.",I forgot the address / The letter came back,,,
+e09-04.9,What caused the result?,"Map
+The ink ran, so we could not read the map.",We could not read the map / The ink ran,,,
+e09-04.10,What caused the result?,"Rain gauge
+Rain filled the jar, so the water level rose.",The water level rose / Rain filled the jar,,,
+e09-05.1,Build a diagram from cause to result.,The seedling wilted because the soil dried out.,The seedling wilted / The soil dried out,,,
+e09-05.2,Build a diagram from cause to result.,The kite blew away because the string broke.,The string broke / The kite blew away,,,
+e09-05.3,Build a diagram from cause to result.,The paper tore because the cover got wet.,The cover got wet / The paper tore,,,
+e09-05.4,Build a diagram from cause to result.,The gift fell out because the lid was open.,The gift fell out / The lid was open,,,
+e09-05.5,Build a diagram from cause to result.,We lined up because the bell rang.,We lined up / The bell rang,,,
+e09-05.6,Build a diagram from cause to result.,The pond emptied because the liner leaked.,The pond emptied / The liner leaked,,,
+e09-05.7,Build a diagram from cause to result.,Fruit spilled because the bowl tipped.,Fruit spilled / The bowl tipped,,,
+e09-05.8,Build a diagram from cause to result.,The letter came back because I forgot the address.,The letter came back / I forgot the address,,,
+e09-05.9,Build a diagram from cause to result.,We could not read the map because the ink ran.,We could not read the map / The ink ran,,,
+e09-05.10,Build a diagram from cause to result.,The water level rose because rain filled the jar.,Rain filled the jar / The water level rose,,,
+e09-practice.1,Complete the illustrated cause diagram. Put the cause first.,The leaves bent because rain weighed them down. rain leaf,The leaves bent / Rain weighed down the leaves,,,
+e09-practice.2,Complete the illustrated cause diagram. Put the cause first.,The tree lost a branch because the wind blew hard. tree-big leaf,Strong wind / A branch fell,,,
+e10-01.1,Which words explain the new word?,"It was tiny, which means very small.",very small / huge,,,
+e10-01.2,Which words explain the new word?,"It was damp, which means slightly wet.",dry / slightly wet,,,
+e10-01.3,Which words explain the new word?,"It was rapid, which means very fast.",slow / very fast,,,
+e10-01.4,Which words explain the new word?,"It was silent, which means making no sound.",making no sound / noisy,,,
+e10-01.5,Which words explain the new word?,"It was fragile, which means easy to break.",strong / easy to break,,,
+e10-01.6,Which words explain the new word?,"It was ancient, which means very old.",new / very old,,,
+e10-01.7,Which words explain the new word?,"Find the meaning of fragile. Visitors to our school fair will see a small repair shop beside the main gate. The shop is run by three older students and a teacher. You can bring a book with torn pages or a toy with a loose wheel. Please put your name on a tag so the helpers can return your things to you.
+Some repairs need more time than others. If a helper says a toy is fragile, it means the toy can break easily. A fragile toy goes on a soft mat while it waits. The helpers never pile other toys on top of it. They use a separate tray for each set of small parts.
+At the end of the day, the helpers will wrap each repaired toy in paper. Please keep your tag. When you come back, show the tag to the student at the desk. The shop closes an hour before the fair ends.",ready to sell / easy to break,,,
+e10-01.8,Which words explain the new word?,"It was polite, which means showing good manners.",showing good manners / rude,,,
+e10-01.9,Which words explain the new word?,"It was calm, which means peaceful.",stormy / peaceful,,,
+e10-01.10,Which words explain the new word?,"It was rare, which means not common.",common / not common,,,
+e10-02.1,Use the contrast. What does the first word mean?,"The first was tiny, but the second was huge.",huge / very small,,,
+e10-02.2,Use the contrast. What does the first word mean?,"The first was damp, but the second was dry.",dry / slightly wet,,,
+e10-02.3,Use the contrast. What does the first word mean?,"The first was rapid, but the second was slow.",very fast / slow,,,
+e10-02.4,Use the contrast. What does the first word mean?,"The first was silent, but the second was noisy.",noisy / making no sound,,,
+e10-02.5,Use the contrast. What does the first word mean?,"The first was fragile, but the second was strong.",strong / easy to break,,,
+e10-02.6,Use the contrast. What does the first word mean?,"The first was ancient, but the second was new.",new / very old,,,
+e10-02.7,Use the contrast. What does the first word mean?,"The first was bright, but the second was dark.",dark / full of light,,,
+e10-02.8,Use the contrast. What does the first word mean?,"The first was polite, but the second was rude.",showing good manners / rude,,,
+e10-02.9,Use the contrast. What does the first word mean?,"The first was calm, but the second was stormy.",peaceful / stormy,,,
+e10-02.10,Use the contrast. What does the first word mean?,"The first was rare, but the second was common.",not common / common,,,
+e10-03.1,Which meaning fits the word in capitals?,A BAT flew at sunset.,sports tool / animal,,,
+e10-03.2,Which meaning fits the word in capitals?,We sat on the river BANK.,edge of a river / place for money,,,
+e10-03.3,Which meaning fits the word in capitals?,A dog began to BARK.,tree covering / make a sound,,,
+e10-03.4,Which meaning fits the word in capitals?,My WATCH says noon.,look carefully / a clock worn on the wrist,,,
+e10-03.5,Which meaning fits the word in capitals?,Please LIGHT the candle.,not heavy / make it burn,,,
+e10-03.6,Which meaning fits the word in capitals?,The bell will RING.,make a sound / jewelry,,,
+e10-03.7,Which meaning fits the word in capitals?,A duck can FLY.,an insect / move through air,,,
+e10-03.8,Which meaning fits the word in capitals?,Turn the PAGE.,part of a book / call someone,,,
+e10-03.9,Which meaning fits the word in capitals?,The MATCH ended in a tie.,game / fire starter,,,
+e10-03.10,Which meaning fits the word in capitals?,The trunk held a tiny SPRING from a pen.,coil / season,,,
+e10-04.1,Order the words from weakest to strongest.,cool < ___ < freezing,cold / cool / freezing,,,
+e10-04.2,Order the words from weakest to strongest.,warm < ___ < scorching,scorching / warm / hot,,,
+e10-04.3,Order the words from weakest to strongest.,whisper < ___ < shout,whisper / speak / shout,,,
+e10-04.4,Order the words from weakest to strongest.,walk < ___ < sprint,sprint / walk / jog,,,
+e10-04.5,Order the words from weakest to strongest.,drizzle < ___ < downpour,drizzle / downpour / rain,,,
+e10-04.6,Order the words from weakest to strongest.,like < ___ < adore,adore / love / like,,,
+e10-04.7,Order the words from weakest to strongest.,annoyed < ___ < furious,angry / annoyed / furious,,,
+e10-04.8,Order the words from weakest to strongest.,glow < ___ < blaze,shine / glow / blaze,,,
+e10-04.9,Order the words from weakest to strongest.,hungry < ___ < starving,hungry / starving / very hungry,,,
+e10-04.10,Order the words from weakest to strongest.,big < ___ < gigantic,big / gigantic / huge,,,
+e10-05.1,What does the saying mean here?,The puzzle was a piece of cake.,It was food. / It was easy.,,,
+e10-05.2,What does the saying mean here?,I feel under the weather.,I am outside. / I feel sick.,,,
+e10-05.3,What does the saying mean here?,Keep an eye on my bag.,Draw an eye. / Watch my bag.,,,
+e10-05.4,What does the saying mean here?,We hit the books before the test.,We broke books. / We studied.,,,
+e10-05.5,What does the saying mean here?,She spilled the beans about the surprise.,She made soup. / She told the secret.,,,
+e10-05.6,What does the saying mean here?,He is all ears for the news.,He has extra ears. / He is listening.,,,
+e10-05.7,What does the saying mean here?,Time flies when we play.,Clocks have wings. / Time passes quickly.,,,
+e10-05.8,What does the saying mean here?,Hold your horses! Wait for us.,Find a horse. / Be patient.,,,
+e10-05.9,What does the saying mean here?,We called it a day after work.,We stopped working. / We named a date.,,,
+e10-05.10,What does the saying mean here?,I am on top of the world after winning.,I climbed a hill. / I am very happy.,,,
+e10-practice.1,Pin the two lines that help explain the word in capitals.,"Keep the path CLEAR.
+Move bags off the path.
+The hall is blue.
+Leave space for walkers.",Keep the path CLEAR. / Move bags off the path. / The hall is blue. / Leave space for walkers.,,,
+e10-practice.2,Pin the two lines that help explain the word in capitals.,"Use the QUIET room.
+Speak in whispers.
+Turn off loud music.
+Doors close at five.",Use the QUIET room. / Speak in whispers. / Turn off loud music. / Doors close at five.,,,
+e11-01.1,Build a sentence. Put the whole subject before the predicate.,At the park · Mina,The little rabbit / hides near Mina.,,,
+e11-01.2,Build a sentence. Put the whole subject before the predicate.,At the park · Dara,hides near Dara. / The little fox,,,
+e11-01.3,Build a sentence. Put the whole subject before the predicate.,At the park · Jo,The little frog / hides near Jo.,,,
+e11-01.4,Build a sentence. Put the whole subject before the predicate.,At the park · Lina,The little duck / hides near Lina.,,,
+e11-01.5,Build a sentence. Put the whole subject before the predicate.,At the park · Arun,The little bird / hides near Arun.,,,
+e11-01.6,Build a sentence. Put the whole subject before the predicate.,At the park · Kim,hides near Kim. / The little owl,,,
+e11-01.7,Build a sentence. Put the whole subject before the predicate.,At the park · Sori,The little fish / hides near Sori.,,,
+e11-01.8,Build a sentence. Put the whole subject before the predicate.,At the park · Maya,The little cat / hides near Maya.,,,
+e11-01.9,Build a sentence. Put the whole subject before the predicate.,At the park · Ben,The little dog / hides near Ben.,,,
+e11-01.10,Build a sentence. Put the whole subject before the predicate.,At the park · Mali,The little bee / hides near Mali.,,,
+e11-02.1,Use the time clue and the subject. Type the missing verb.,Every day Mina ___ to school. (walk),,,,
+e11-02.2,Use the time clue and the subject. Type the missing verb.,Yesterday Dara and I ___ home. (go),,,,
+e11-02.3,Use the time clue and the subject. Type the missing verb.,Every day Jo ___ the plants. (water),,,,
+e11-02.4,Use the time clue and the subject. Type the missing verb.,Yesterday Lina and I ___ a bus. (take),,,,
+e11-02.5,Use the time clue and the subject. Type the missing verb.,Every day Arun ___ dishes. (wash),,,,
+e11-02.6,Use the time clue and the subject. Type the missing verb.,Yesterday Kim and I ___ a song. (sing),,,,
+e11-02.7,Use the time clue and the subject. Type the missing verb.,Each day Sori ___ a new game. (try),,,,
+e11-02.8,Use the time clue and the subject. Type the missing verb.,Yesterday Maya and I ___ tea. (drink),,,,
+e11-02.9,Use the time clue and the subject. Type the missing verb.,Each morning Ben ___ the ball. (catch),,,,
+e11-02.10,Use the time clue and the subject. Type the missing verb.,Yesterday Mali and I ___ a talk. (give),,,,
+e11-03.1,Choose the word that shows the given connection.,The soil dried out ___ the seedling wilted.,so / because,,,
+e11-03.2,Choose the word that shows the given connection.,The kite blew away ___ the string broke.,because / so,,,
+e11-03.3,Choose the word that shows the given connection.,The cover got wet ___ the paper tore.,because / so,,,
+e11-03.4,Choose the word that shows the given connection.,The gift fell out ___ the lid was open.,so / because,,,
+e11-03.5,Choose the word that shows the given connection.,The bell rang ___ we lined up.,because / so,,,
+e11-03.6,Choose the word that shows the given connection.,The pond emptied ___ the liner leaked.,because / so,,,
+e11-03.7,Choose the word that shows the given connection.,The bowl tipped ___ fruit spilled.,because / so,,,
+e11-03.8,Choose the word that shows the given connection.,The letter came back ___ I forgot the address.,so / because,,,
+e11-03.9,Choose the word that shows the given connection.,The ink ran ___ we could not read the map.,because / so,,,
+e11-03.10,Choose the word that shows the given connection.,The water level rose ___ rain filled the jar.,because / so,,,
+e11-04.1,Make two sentences. Use periods and capital letters.,Mina waved we smiled,,,,
+e11-04.2,Make two sentences. Use periods and capital letters.,Dara called we listened,,,,
+e11-04.3,Make two sentences. Use periods and capital letters.,Jo stopped we waited,,,,
+e11-04.4,Make two sentences. Use periods and capital letters.,Lina jumped we clapped,,,,
+e11-04.5,Make two sentences. Use periods and capital letters.,Arun danced we sang,,,,
+e11-04.6,Make two sentences. Use periods and capital letters.,Kim arrived we cheered,,,,
+e11-04.7,Make two sentences. Use periods and capital letters.,Sori left we stayed,,,,
+e11-04.8,Make two sentences. Use periods and capital letters.,Maya tripped we helped,,,,
+e11-04.9,Make two sentences. Use periods and capital letters.,Ben whispered we listened,,,,
+e11-04.10,Make two sentences. Use periods and capital letters.,Mali laughed we grinned,,,,
+e11-05.1,Start with When. Build the sentence in two parts.,Mina smiled when the bell rang.,"When the bell rang, / Mina smiled.",,,
+e11-05.2,Start with When. Build the sentence in two parts.,Dara smiled when the sun rose.,"When the sun rose, / Dara smiled.",,,
+e11-05.3,Start with When. Build the sentence in two parts.,Jo smiled when the music stopped.,"When the music stopped, / Jo smiled.",,,
+e11-05.4,Start with When. Build the sentence in two parts.,Lina smiled when the bus came.,"Lina smiled. / When the bus came,",,,
+e11-05.5,Start with When. Build the sentence in two parts.,Arun smiled when the rain ended.,"When the rain ended, / Arun smiled.",,,
+e11-05.6,Start with When. Build the sentence in two parts.,Kim smiled when the dog jumped.,"Kim smiled. / When the dog jumped,",,,
+e11-05.7,Start with When. Build the sentence in two parts.,Sori smiled when the game began.,"When the game began, / Sori smiled.",,,
+e11-05.8,Start with When. Build the sentence in two parts.,Maya smiled when the wind blew.,"When the wind blew, / Maya smiled.",,,
+e11-05.9,Start with When. Build the sentence in two parts.,Ben smiled when the cat purred.,"Ben smiled. / When the cat purred,",,,
+e11-05.10,Start with When. Build the sentence in two parts.,Mali smiled when the lamp lit up.,"When the lamp lit up, / Mali smiled.",,,
+e11-practice.1,Join the two steps using “and then”. Write one sentence.,Club rules · Wash the cup. Dry it.,,,,
+e11-practice.2,Join the two steps using “and then”. Write one sentence.,Club rules · Sign your name. Take a seat.,,,,
+e12-01.1,Type the form of the verb that agrees with the subject.,The box of pens ___ here. (is / are),,,,
+e12-01.2,Type the form of the verb that agrees with the subject.,The girls on the bus ___ here. (is / are),,,,
+e12-01.3,Type the form of the verb that agrees with the subject.,The basket of apples ___ here. (is / are),,,,
+e12-01.4,Type the form of the verb that agrees with the subject.,The dogs by the gate ___ here. (is / are),,,,
+e12-01.5,Type the form of the verb that agrees with the subject.,The mother of the twins ___ here. (is / are),,,,
+e12-01.6,Type the form of the verb that agrees with the subject.,The books on my desk ___ here. (is / are),,,,
+e12-01.7,Type the form of the verb that agrees with the subject.,The leader of the teams ___ here. (is / are),,,,
+e12-01.8,Type the form of the verb that agrees with the subject.,The keys to the room ___ here. (is / are),,,,
+e12-01.9,Type the form of the verb that agrees with the subject.,The sound of drums ___ here. (is / are),,,,
+e12-01.10,Type the form of the verb that agrees with the subject.,The wheels of the cart ___ here. (is / are),,,,
+e12-02.1,Keep both actions in the past. Write the two verbs in order.,"Yesterday we ___ and ___. (walk, run)",,,,
+e12-02.2,Keep both actions in the past. Write the two verbs in order.,"Yesterday we ___ outside and ___. (go, play)",,,,
+e12-02.3,Keep both actions in the past. Write the two verbs in order.,"Yesterday we ___ and ___. (eat, smile)",,,,
+e12-02.4,Keep both actions in the past. Write the two verbs in order.,"Yesterday we ___ and ___. (talk, sing)",,,,
+e12-02.5,Keep both actions in the past. Write the two verbs in order.,"Yesterday we ___ poems and ___ pictures. (write, paint)",,,,
+e12-02.6,Keep both actions in the past. Write the two verbs in order.,"Yesterday we ___ and ___. (jump, swim)",,,,
+e12-02.7,Keep both actions in the past. Write the two verbs in order.,"Yesterday we ___ and ___. (ride, stop)",,,,
+e12-02.8,Keep both actions in the past. Write the two verbs in order.,"Yesterday we ___ and ___. (drink, rest)",,,,
+e12-02.9,Keep both actions in the past. Write the two verbs in order.,"Yesterday we ___ up and ___ a bird. (look, see)",,,,
+e12-02.10,Keep both actions in the past. Write the two verbs in order.,"Yesterday we ___ gifts and ___ snacks. (give, share)",,,,
+e12-03.1,Type the comparison word. Use -er or -est.,This book is ___ than that one. (thin),,,,
+e12-03.2,Type the comparison word. Use -er or -est.,This house is the ___ of all three. (big),,,,
+e12-03.3,Type the comparison word. Use -er or -est.,This box is ___ than that one. (big),,,,
+e12-03.4,Type the comparison word. Use -er or -est.,This tree is the ___ of all three. (tall),,,,
+e12-03.5,Type the comparison word. Use -er or -est.,This day is ___ than that one. (hot),,,,
+e12-03.6,Type the comparison word. Use -er or -est.,This bag is the ___ of all three. (heavy),,,,
+e12-03.7,Type the comparison word. Use -er or -est.,This road is ___ than that one. (wide),,,,
+e12-03.8,Type the comparison word. Use -er or -est.,This seed is the ___ of all three. (small),,,,
+e12-03.9,Type the comparison word. Use -er or -est.,This child is ___ than that one. (happy),,,,
+e12-03.10,Type the comparison word. Use -er or -est.,This pond is the ___ of all three. (large),,,,
+e12-04.1,Replace the unclear pronoun with the right name.,"Mali met Mina. They had a kite.
+Only Mina had the kite.
+___ had a kite.",,,,
+e12-04.2,Replace the unclear pronoun with the right name.,"Dara met Mina. They had a book.
+Only Dara had the book.
+___ had a book.",,,,
+e12-04.3,Replace the unclear pronoun with the right name.,"Dara met Jo. They had a cup.
+Only Jo had the cup.
+___ had a cup.",,,,
+e12-04.4,Replace the unclear pronoun with the right name.,"Lina met Jo. They had a ball.
+Only Lina had the ball.
+___ had a ball.",,,,
+e12-04.5,Replace the unclear pronoun with the right name.,"Lina met Arun. They had a bag.
+Only Arun had the bag.
+___ had a bag.",,,,
+e12-04.6,Replace the unclear pronoun with the right name.,"Kim met Arun. They had a drum.
+Only Kim had the drum.
+___ had a drum.",,,,
+e12-04.7,Replace the unclear pronoun with the right name.,"Kim met Sori. They had a lamp.
+Only Sori had the lamp.
+___ had a lamp.",,,,
+e12-04.8,Replace the unclear pronoun with the right name.,"Maya met Sori. They had a pencil.
+Only Maya had the pencil.
+___ had a pencil.",,,,
+e12-04.9,Replace the unclear pronoun with the right name.,"Maya met Ben. They had a box.
+Only Ben had the box.
+___ had a box.",,,,
+e12-04.10,Replace the unclear pronoun with the right name.,"Mali met Ben. They had a gift.
+Only Mali had the gift.
+___ had a gift.",,,,
+e12-05.1,Use the describing word or its adverb form. Type the missing word.,The sound was ___. (quiet),,,,
+e12-05.2,Use the describing word or its adverb form. Type the missing word.,The child moved ___. (quick),,,,
+e12-05.3,Use the describing word or its adverb form. Type the missing word.,The sound was ___. (soft),,,,
+e12-05.4,Use the describing word or its adverb form. Type the missing word.,The child moved ___. (slow),,,,
+e12-05.5,Use the describing word or its adverb form. Type the missing word.,The writing was ___. (neat),,,,
+e12-05.6,Use the describing word or its adverb form. Type the missing word.,The star shone ___. (bright),,,,
+e12-05.7,Use the describing word or its adverb form. Type the missing word.,The sound was ___. (loud),,,,
+e12-05.8,Use the describing word or its adverb form. Type the missing word.,The nurse spoke ___. (kind),,,,
+e12-05.9,Use the describing word or its adverb form. Type the missing word.,The sound was ___. (clear),,,,
+e12-05.10,Use the describing word or its adverb form. Type the missing word.,The child moved ___. (careful),,,,
+e12-practice.1,Keep the same narrator and past time. Write the two missing words.,Yesterday I took a bus. ___ ___ home later. (walk),,,,
+e12-practice.2,Keep the same narrator and past time. Write the two missing words.,Last week we planted beans. ___ ___ them later. (water),,,,
+e13-01.1,Rewrite as an owner phrase. Use the name and the object.,the kite belonging to Mina,,,,
+e13-01.2,Rewrite as an owner phrase. Use the name and the object.,the book belonging to Dara,,,,
+e13-01.3,Rewrite as an owner phrase. Use the name and the object.,the cup belonging to Jo,,,,
+e13-01.4,Rewrite as an owner phrase. Use the name and the object.,the ball belonging to Lina,,,,
+e13-01.5,Rewrite as an owner phrase. Use the name and the object.,the bag belonging to Arun,,,,
+e13-01.6,Rewrite as an owner phrase. Use the name and the object.,the drum belonging to Kim,,,,
+e13-01.7,Rewrite as an owner phrase. Use the name and the object.,the lamp belonging to Sori,,,,
+e13-01.8,Rewrite as an owner phrase. Use the name and the object.,the pencil belonging to Maya,,,,
+e13-01.9,Rewrite as an owner phrase. Use the name and the object.,the box belonging to Ben,,,,
+e13-01.10,Rewrite as an owner phrase. Use the name and the object.,the gift belonging to Mali,,,,
+e13-02.1,Rewrite with a plural possessive. Keep “the” at the start.,the toys of the cats,,,,
+e13-02.2,Rewrite with a plural possessive. Keep “the” at the start.,the desks of the teachers,,,,
+e13-02.3,Rewrite with a plural possessive. Keep “the” at the start.,the bags of the girls,,,,
+e13-02.4,Rewrite with a plural possessive. Keep “the” at the start.,the shoes of the boys,,,,
+e13-02.5,Rewrite with a plural possessive. Keep “the” at the start.,the vans of the drivers,,,,
+e13-02.6,Rewrite with a plural possessive. Keep “the” at the start.,the books of the readers,,,,
+e13-02.7,Rewrite with a plural possessive. Keep “the” at the start.,the tools of the gardeners,,,,
+e13-02.8,Rewrite with a plural possessive. Keep “the” at the start.,the uniforms of the players,,,,
+e13-02.9,Rewrite with a plural possessive. Keep “the” at the start.,the costumes of the dancers,,,,
+e13-02.10,Rewrite with a plural possessive. Keep “the” at the start.,the fields of the farmers,,,,
+e13-03.1,"Add the comma, quotation marks and period. Keep the words in order.",Mina said I can help,,,,
+e13-03.2,"Add the comma, quotation marks and period. Keep the words in order.",Dara said We are ready,,,,
+e13-03.3,"Add the comma, quotation marks and period. Keep the words in order.",Jo said You may go,,,,
+e13-03.4,"Add the comma, quotation marks and period. Keep the words in order.",Lina said It is late,,,,
+e13-03.5,"Add the comma, quotation marks and period. Keep the words in order.",Arun said Come inside,,,,
+e13-03.6,"Add the comma, quotation marks and period. Keep the words in order.",Kim said I can help,,,,
+e13-03.7,"Add the comma, quotation marks and period. Keep the words in order.",Sori said We are ready,,,,
+e13-03.8,"Add the comma, quotation marks and period. Keep the words in order.",Maya said You may go,,,,
+e13-03.9,"Add the comma, quotation marks and period. Keep the words in order.",Ben said It is late,,,,
+e13-03.10,"Add the comma, quotation marks and period. Keep the words in order.",Mali said Come inside,,,,
+e13-04.1,Correct the capitals and missing commas. Use a comma before “and” in lists.,mina came on monday june 4.,,,,
+e13-04.2,Correct the capitals and missing commas. Use a comma before “and” in lists.,dara packed pens paper and glue.,,,,
+e13-04.3,Correct the capitals and missing commas. Use a comma before “and” in lists.,jo and dara went to phnom penh.,,,,
+e13-04.4,Correct the capitals and missing commas. Use a comma before “and” in lists.,lina came on monday june 4.,,,,
+e13-04.5,Correct the capitals and missing commas. Use a comma before “and” in lists.,arun packed pens paper and glue.,,,,
+e13-04.6,Correct the capitals and missing commas. Use a comma before “and” in lists.,kim and dara went to phnom penh.,,,,
+e13-04.7,Correct the capitals and missing commas. Use a comma before “and” in lists.,sori came on monday june 4.,,,,
+e13-04.8,Correct the capitals and missing commas. Use a comma before “and” in lists.,maya packed pens paper and glue.,,,,
+e13-04.9,Correct the capitals and missing commas. Use a comma before “and” in lists.,ben and dara went to phnom penh.,,,,
+e13-04.10,Correct the capitals and missing commas. Use a comma before “and” in lists.,mali came on monday june 4.,,,,
+e13-05.1,Write its or it’s in the gap.,The rabbit knows ___ time to go.,,,,
+e13-05.2,Write its or it’s in the gap.,The fox knows ___ way home.,,,,
+e13-05.3,Write its or it’s in the gap.,The frog knows ___ getting dark.,,,,
+e13-05.4,Write its or it’s in the gap.,The duck knows ___ own pond.,,,,
+e13-05.5,Write its or it’s in the gap.,The bird knows ___ time to fly.,,,,
+e13-05.6,Write its or it’s in the gap.,The owl knows ___ favorite tree.,,,,
+e13-05.7,Write its or it’s in the gap.,The fish knows ___ safe here.,,,,
+e13-05.8,Write its or it’s in the gap.,The cat knows ___ name.,,,,
+e13-05.9,Write its or it’s in the gap.,The dog knows ___ lunch time.,,,,
+e13-05.10,Write its or it’s in the gap.,The bee knows ___ hive.,,,,
+e13-practice.1,Edit the quotation for the school paper. Add capitals and punctuation.,mina said we won,,,,
+e13-practice.2,Edit the quotation for the school paper. Add capitals and punctuation.,jo said i can swim,,,,
+e14-01.1,Choose the setting and the problem.,"On the red bench, Mina wanted to fly a kite. The string snapped.",The kite flew again. / The string snapped. / At the school fair / On the red bench,,,
+e14-01.2,Choose the setting and the problem.,"By the quiet pond, Dara wanted to return a book. The library door was locked.",On the red bench / By the quiet pond / The library door was locked. / The book slid inside.,,,
+e14-01.3,Choose the setting and the problem.,"Behind the blue gate, Jo wanted to water the beans. The hose was split.",The soil was damp again. / Behind the blue gate / By the quiet pond / The hose was split.,,,
+e14-01.4,Choose the setting and the problem.,"Under a tall tree, Lina wanted to visit Grandma. The road was flooded.",Behind the blue gate / The road was flooded. / Under a tall tree / Grandma met her at the dock.,,,
+e14-01.5,Choose the setting and the problem.,"At the bus stop, Arun wanted to finish a drawing. His pencil broke.",His pencil broke. / Under a tall tree / At the bus stop / The picture was complete.,,,
+e14-01.6,Choose the setting and the problem.,"Next to the river, Kim wanted to keep a puppy dry. Rain soaked the yard.",The puppy stayed dry. / At the bus stop / Rain soaked the yard. / Next to the river,,,
+e14-01.7,Choose the setting and the problem.,"Near the old bridge, Sori wanted to wake up on time. The alarm clock broke.",Near the old bridge / The alarm clock broke. / Sori woke at six. / Next to the river,,,
+e14-01.8,Choose the setting and the problem.,"Inside the tent, Maya wanted to play the drum. A drumstick rolled away.",Inside the tent / Near the old bridge / The beat began. / A drumstick rolled away.,,,
+e14-01.9,Choose the setting and the problem.,"Beside the front steps, Ben wanted to light the tent. The lamp went out.",Beside the front steps / The tent lit up. / The lamp went out. / Inside the tent,,,
+e14-01.10,Choose the setting and the problem.,"At the school fair, Mali wanted to carry a parcel. The bag tore.",At the school fair / The parcel got home safely. / The bag tore. / Beside the front steps,,,
+e14-02.1,Find the opening detail. Then write your opening.,"On the red bench, Mina wanted to fly a kite. The string snapped.",On the red bench / At the school fair,Write a connected beginning. Introduce the character and the problem.,,
+e14-02.2,Find the opening detail. Then write your opening.,"By the quiet pond, Dara wanted to return a book. The library door was locked.",By the quiet pond / On the red bench,Write a connected beginning. Introduce the character and the problem.,,
+e14-02.3,Find the opening detail. Then write your opening.,"Behind the blue gate, Jo wanted to water the beans. The hose was split.",Behind the blue gate / By the quiet pond,Write a connected beginning. Introduce the character and the problem.,,
+e14-02.4,Find the opening detail. Then write your opening.,"Under a tall tree, Lina wanted to visit Grandma. The road was flooded.",Behind the blue gate / Under a tall tree,Write a connected beginning. Introduce the character and the problem.,,
+e14-02.5,Find the opening detail. Then write your opening.,"At the bus stop, Arun wanted to finish a drawing. His pencil broke.",At the bus stop / Under a tall tree,Write a connected beginning. Introduce the character and the problem.,,
+e14-02.6,Find the opening detail. Then write your opening.,"Next to the river, Kim wanted to keep a puppy dry. Rain soaked the yard.",Next to the river / At the bus stop,Write a connected beginning. Introduce the character and the problem.,,
+e14-02.7,Find the opening detail. Then write your opening.,"Near the old bridge, Sori wanted to wake up on time. The alarm clock broke.",Near the old bridge / Next to the river,Write a connected beginning. Introduce the character and the problem.,,
+e14-02.8,Find the opening detail. Then write your opening.,"Inside the tent, Maya wanted to play the drum. A drumstick rolled away.",Near the old bridge / Inside the tent,Write a connected beginning. Introduce the character and the problem.,,
+e14-02.9,Find the opening detail. Then write your opening.,"Beside the front steps, Ben wanted to light the tent. The lamp went out.",Inside the tent / Beside the front steps,Write a connected beginning. Introduce the character and the problem.,,
+e14-02.10,Find the opening detail. Then write your opening.,"At the school fair, Mali wanted to carry a parcel. The bag tore.",Beside the front steps / At the school fair,Write a connected beginning. Introduce the character and the problem.,,
+e14-03.1,Find the action. Add a detail a reader could hear or see.,"On the red bench, Mina wanted to fly a kite. The string snapped. She tied the ends together.",The string snapped. / She tied the ends together.,Rewrite the action with a sound or a visible detail.,,
+e14-03.2,Find the action. Add a detail a reader could hear or see.,"By the quiet pond, Dara wanted to return a book. The library door was locked. He used the return slot.",He used the return slot. / The library door was locked.,Rewrite the action with a sound or a visible detail.,,
+e14-03.3,Find the action. Add a detail a reader could hear or see.,"Behind the blue gate, Jo wanted to water the beans. The hose was split. Jo filled a cup at the tap.",The hose was split. / Jo filled a cup at the tap.,Rewrite the action with a sound or a visible detail.,,
+e14-03.4,Find the action. Add a detail a reader could hear or see.,"Under a tall tree, Lina wanted to visit Grandma. The road was flooded. She took the ferry.",She took the ferry. / The road was flooded.,Rewrite the action with a sound or a visible detail.,,
+e14-03.5,Find the action. Add a detail a reader could hear or see.,"At the bus stop, Arun wanted to finish a drawing. His pencil broke. He borrowed a pen.",His pencil broke. / He borrowed a pen.,Rewrite the action with a sound or a visible detail.,,
+e14-03.6,Find the action. Add a detail a reader could hear or see.,"Next to the river, Kim wanted to keep a puppy dry. Rain soaked the yard. Kim opened an umbrella over the puppy.",Rain soaked the yard. / Kim opened an umbrella over the puppy.,Rewrite the action with a sound or a visible detail.,,
+e14-03.7,Find the action. Add a detail a reader could hear or see.,"Near the old bridge, Sori wanted to wake up on time. The alarm clock broke. Sori asked Dad to call at six.",The alarm clock broke. / Sori asked Dad to call at six.,Rewrite the action with a sound or a visible detail.,,
+e14-03.8,Find the action. Add a detail a reader could hear or see.,"Inside the tent, Maya wanted to play the drum. A drumstick rolled away. Maya found the spare stick.",A drumstick rolled away. / Maya found the spare stick.,Rewrite the action with a sound or a visible detail.,,
+e14-03.9,Find the action. Add a detail a reader could hear or see.,"Beside the front steps, Ben wanted to light the tent. The lamp went out. Ben put new batteries in the lamp.",Ben put new batteries in the lamp. / The lamp went out.,Rewrite the action with a sound or a visible detail.,,
+e14-03.10,Find the action. Add a detail a reader could hear or see.,"At the school fair, Mali wanted to carry a parcel. The bag tore. Mali found a strong box.",The bag tore. / Mali found a strong box.,Rewrite the action with a sound or a visible detail.,,
+e14-04.1,Choose the ending that solves the problem. Then revise it.,"On the red bench, Mina wanted to fly a kite. The string snapped. She tied the ends together.",The parcel got home safely. / The kite flew again.,Write an ending that shows the problem is solved.,,
+e14-04.2,Choose the ending that solves the problem. Then revise it.,"By the quiet pond, Dara wanted to return a book. The library door was locked. He used the return slot.",The book slid inside. / The kite flew again.,Write an ending that shows the problem is solved.,,
+e14-04.3,Choose the ending that solves the problem. Then revise it.,"Behind the blue gate, Jo wanted to water the beans. The hose was split. Jo filled a cup at the tap.",The soil was damp again. / The book slid inside.,Write an ending that shows the problem is solved.,,
+e14-04.4,Choose the ending that solves the problem. Then revise it.,"Under a tall tree, Lina wanted to visit Grandma. The road was flooded. She took the ferry.",Grandma met her at the dock. / The soil was damp again.,Write an ending that shows the problem is solved.,,
+e14-04.5,Choose the ending that solves the problem. Then revise it.,"At the bus stop, Arun wanted to finish a drawing. His pencil broke. He borrowed a pen.",The picture was complete. / Grandma met her at the dock.,Write an ending that shows the problem is solved.,,
+e14-04.6,Choose the ending that solves the problem. Then revise it.,"Next to the river, Kim wanted to keep a puppy dry. Rain soaked the yard. Kim opened an umbrella over the puppy.",The picture was complete. / The puppy stayed dry.,Write an ending that shows the problem is solved.,,
+e14-04.7,Choose the ending that solves the problem. Then revise it.,"The school concert was due to start in ten minutes. Inside the hall, parents filled the rows of chairs. Outside, Dara searched his bag for the little wooden flute his grandfather had made. He found a pencil, a piece of string and the program for the concert. There was no flute.
+Dara tried to remember the last time he had played it. Before lunch he had practiced under the mango tree. After lunch he had helped carry chairs from the classroom. He ran back to the tree. Only a few leaves lay on the ground.
+At the classroom door he stopped. A row of chairs stood against the wall. One chair had a bright ribbon tied to its back. Dara remembered tying that ribbon there to mark the chair where he had put his instrument. He hurried across the room and looked under the seat. There was the flute, still wrapped in its green cloth. From the hall he heard his teacher calling his name. He carefully tucked the cloth into his pocket and ran toward the stage.",Dara gave up looking and went home without his flute. / Dara reached the stage and played his first note.,Write an ending showing how Dara feels as he plays.,,
+e14-04.8,Choose the ending that solves the problem. Then revise it.,"Inside the tent, Maya wanted to play the drum. A drumstick rolled away. Maya found the spare stick.",Sori woke at six. / The beat began.,Write an ending that shows the problem is solved.,,
+e14-04.9,Choose the ending that solves the problem. Then revise it.,"Beside the front steps, Ben wanted to light the tent. The lamp went out. Ben put new batteries in the lamp.",The tent lit up. / The beat began.,Write an ending that shows the problem is solved.,,
+e14-04.10,Choose the ending that solves the problem. Then revise it.,"At the school fair, Mali wanted to carry a parcel. The bag tore. Mali found a strong box.",The parcel got home safely. / The tent lit up.,Write an ending that shows the problem is solved.,,
+e14-05.1,Find the line of dialogue. Then give the character a new line.,"On the red bench, Mina wanted to fly a kite. The string snapped.
+“I have a plan,” said Mina.","“I have a plan,” said Mina. / Mina had a plan.",What could Mina say to reveal a choice?,,
+e14-05.2,Find the line of dialogue. Then give the character a new line.,"By the quiet pond, Dara wanted to return a book. The library door was locked.
+“I have a plan,” said Dara.","Dara had a plan. / “I have a plan,” said Dara.",What could Dara say to reveal a choice?,,
+e14-05.3,Find the line of dialogue. Then give the character a new line.,"Behind the blue gate, Jo wanted to water the beans. The hose was split.
+“I have a plan,” said Jo.","Jo had a plan. / “I have a plan,” said Jo.",What could Jo say to reveal a choice?,,
+e14-05.4,Find the line of dialogue. Then give the character a new line.,"Under a tall tree, Lina wanted to visit Grandma. The road was flooded.
+“I have a plan,” said Lina.","Lina had a plan. / “I have a plan,” said Lina.",What could Lina say to reveal a choice?,,
+e14-05.5,Find the line of dialogue. Then give the character a new line.,"At the bus stop, Arun wanted to finish a drawing. His pencil broke.
+“I have a plan,” said Arun.","“I have a plan,” said Arun. / Arun had a plan.",What could Arun say to reveal a choice?,,
+e14-05.6,Find the line of dialogue. Then give the character a new line.,"Next to the river, Kim wanted to keep a puppy dry. Rain soaked the yard.
+“I have a plan,” said Kim.","“I have a plan,” said Kim. / Kim had a plan.",What could Kim say to reveal a choice?,,
+e14-05.7,Find the line of dialogue. Then give the character a new line.,"Near the old bridge, Sori wanted to wake up on time. The alarm clock broke.
+“I have a plan,” said Sori.","“I have a plan,” said Sori. / Sori had a plan.",What could Sori say to reveal a choice?,,
+e14-05.8,Find the line of dialogue. Then give the character a new line.,"Inside the tent, Maya wanted to play the drum. A drumstick rolled away.
+“I have a plan,” said Maya.","“I have a plan,” said Maya. / Maya had a plan.",What could Maya say to reveal a choice?,,
+e14-05.9,Find the line of dialogue. Then give the character a new line.,"Beside the front steps, Ben wanted to light the tent. The lamp went out.
+“I have a plan,” said Ben.","Ben had a plan. / “I have a plan,” said Ben.",What could Ben say to reveal a choice?,,
+e14-05.10,Find the line of dialogue. Then give the character a new line.,"At the school fair, Mali wanted to carry a parcel. The bag tore.
+“I have a plan,” said Mali.","Mali had a plan. / “I have a plan,” said Mali.",What could Mali say to reveal a choice?,,
+e14-practice.1,Choose the clue to the lost parcel. Write and revise the scene.,Lin lost a parcel. A trail of packing string led to a bench.,The weather / The trail of string,Show how Lin follows the clue. Improve the ending.,,
+e14-practice.2,Choose the clue to the lost parcel. Write and revise the scene.,Sam lost a parcel. The driver found a box with Sam’s name.,The color of the bus / The name on the box,Write the moment Sam finds it. Revise one action.,,
+e15-01.1,Pin one supporting fact from each source.,"The garden gives us food. A · The garden gate is blue.
+A · Our class picks beans for lunch.
+B · We also grow pumpkins for soup.",A · The garden gate is blue. / A · Our class picks beans for lunch. / B · We also grow pumpkins for soup.,,,
+e15-01.2,Pin one supporting fact from each source.,"The stop gives shelter. A · The roof blocks rain.
+A · The bus has ten seats.
+B · A side wall keeps out the wind.",A · The roof blocks rain. / A · The bus has ten seats. / B · A side wall keeps out the wind.,,,
+e15-01.3,Pin one supporting fact from each source.,"People can borrow more than books. A · The library lends puzzles.
+B · It also lends games.
+A · The front door is red.",A · The library lends puzzles. / B · It also lends games. / A · The front door is red.,,,
+e15-01.4,Pin one supporting fact from each source.,"The class saves paper. A · The clock ticks.
+A · We use both sides of each sheet.
+B · We make notebooks from scraps.",A · The clock ticks. / A · We use both sides of each sheet. / B · We make notebooks from scraps.,,,
+e15-01.5,Pin one supporting fact from each source.,"The playground has places to rest. A · Two benches sit under a tree.
+A · A ball rolls past.
+B · There is a shady hut too.",A · Two benches sit under a tree. / A · A ball rolls past. / B · There is a shady hut too.,,,
+e15-01.6,Pin one supporting fact from each source.,"Our kitchen saves water. A · We turn off the tap while scrubbing.
+B · We rinse fruit in a bowl instead of running water.
+A · The plates are blue.",A · We turn off the tap while scrubbing. / B · We rinse fruit in a bowl instead of running water. / A · The plates are blue.,,,
+e15-01.7,Pin one supporting fact from each source.,"Members help with repairs. A · Their shirts are green.
+A · They mend flat tires.
+B · They fix loose chains.",A · Their shirts are green. / A · They mend flat tires. / B · They fix loose chains.,,,
+e15-01.8,Pin one supporting fact from each source.,"We make instruments from old things. A · Empty cans become drums.
+A · Our music teacher wears glasses.
+B · We turn bottles into shakers.",A · Empty cans become drums. / A · Our music teacher wears glasses. / B · We turn bottles into shakers.,,,
+e15-01.9,Pin one supporting fact from each source.,"The fair raises money for books. A · Cake sales paid for comics.
+B · Ticket sales bought storybooks.
+A · It rained at noon.",A · Cake sales paid for comics. / B · Ticket sales bought storybooks. / A · It rained at noon.,,,
+e15-01.10,Pin one supporting fact from each source.,"Members brighten the school. A · They meet on Fridays.
+A · They paint walls with flowers.
+B · They hang colorful pictures in the hall.",A · They meet on Fridays. / A · They paint walls with flowers. / B · They hang colorful pictures in the hall.,,,
+e15-02.1,Select two notes for the same heading.,The garden gives us food.,The garden gate is blue. / They paint walls with flowers. / We also grow pumpkins for soup. / Our class picks beans for lunch.,,,
+e15-02.2,Select two notes for the same heading.,The stop gives shelter.,Our class picks beans for lunch. / A side wall keeps out the wind. / The bus has ten seats. / The roof blocks rain.,,,
+e15-02.3,Select two notes for the same heading.,People can borrow more than books.,The roof blocks rain. / It also lends games. / The library lends puzzles. / The front door is red.,,,
+e15-02.4,Select two notes for the same heading.,The class saves paper.,The clock ticks. / The library lends puzzles. / We use both sides of each sheet. / We make notebooks from scraps.,,,
+e15-02.5,Select two notes for the same heading.,The playground has places to rest.,There is a shady hut too. / A ball rolls past. / We use both sides of each sheet. / Two benches sit under a tree.,,,
+e15-02.6,Select two notes for the same heading.,Our kitchen saves water.,Two benches sit under a tree. / We turn off the tap while scrubbing. / The plates are blue. / We rinse fruit in a bowl instead of running water.,,,
+e15-02.7,Select two notes for the same heading.,Members help with repairs.,They mend flat tires. / Their shirts are green. / They fix loose chains. / We turn off the tap while scrubbing.,,,
+e15-02.8,Select two notes for the same heading.,We make instruments from old things.,They mend flat tires. / Empty cans become drums. / Our music teacher wears glasses. / We turn bottles into shakers.,,,
+e15-02.9,Select two notes for the same heading.,The fair raises money for books.,Cake sales paid for comics. / Empty cans become drums. / Ticket sales bought storybooks. / It rained at noon.,,,
+e15-02.10,Select two notes for the same heading.,Members brighten the school.,They meet on Fridays. / They paint walls with flowers. / Cake sales paid for comics. / They hang colorful pictures in the hall.,,,
+e15-03.1,Pick a fact from source B. Explain both sources in your own words.,"A · Our class picks beans for lunch. The garden gate is blue.
+B · We also grow pumpkins for soup.",Our class picks beans for lunch. / The garden gate is blue. / We also grow pumpkins for soup.,Explain the two related facts to someone who has not read the notes.,,
+e15-03.2,Pick a fact from source B. Explain both sources in your own words.,"A · The roof blocks rain. The bus has ten seats.
+B · A side wall keeps out the wind.",The roof blocks rain. / The bus has ten seats. / A side wall keeps out the wind.,Explain the two related facts to someone who has not read the notes.,,
+e15-03.3,Pick a fact from source B. Explain both sources in your own words.,"A · The library lends puzzles. The front door is red.
+B · It also lends games.",The front door is red. / It also lends games. / The library lends puzzles.,Explain the two related facts to someone who has not read the notes.,,
+e15-03.4,Pick a fact from source B. Explain both sources in your own words.,"A · We use both sides of each sheet. The clock ticks.
+B · We make notebooks from scraps.",We use both sides of each sheet. / The clock ticks. / We make notebooks from scraps.,Explain the two related facts to someone who has not read the notes.,,
+e15-03.5,Pick a fact from source B. Explain both sources in your own words.,"A · Two benches sit under a tree. A ball rolls past.
+B · There is a shady hut too.",Two benches sit under a tree. / A ball rolls past. / There is a shady hut too.,Explain the two related facts to someone who has not read the notes.,,
+e15-03.6,Pick a fact from source B. Explain both sources in your own words.,"A · We turn off the tap while scrubbing. The plates are blue.
+B · We rinse fruit in a bowl instead of running water.",The plates are blue. / We turn off the tap while scrubbing. / We rinse fruit in a bowl instead of running water.,Explain the two related facts to someone who has not read the notes.,,
+e15-03.7,Pick a fact from source B. Explain both sources in your own words.,"A · From the school garden notebook
+When the tomato plants were small, the class watered them with a large can. Each child took a turn carrying the can from the tap to the garden. The children often spilled water on the path. On hot days, the surface of the soil was dry again by lunchtime. The class wanted a way to carry less water and still give each plant enough.
+B · From a letter by the garden club
+We collected clean bottles and asked our teacher to make tiny holes near the bottom of each one. We placed a bottle beside every tomato plant. Each morning we filled the bottles at the garden. Water came out very slowly and reached the soil next to each stem. By lunchtime the soil around the roots was still damp. We used fewer cans of water on the path that week. Now a different pair of students checks the bottles after lunch each day. They look for blocked holes and note which plants need more water each morning.",Children often spilled water on the path. / Water came out slowly beside each plant.,Explain the problem in source A and the solution in source B.,,
+e15-03.8,Pick a fact from source B. Explain both sources in your own words.,"A · Empty cans become drums. Our music teacher wears glasses.
+B · We turn bottles into shakers.",Empty cans become drums. / Our music teacher wears glasses. / We turn bottles into shakers.,Explain the two related facts to someone who has not read the notes.,,
+e15-03.9,Pick a fact from source B. Explain both sources in your own words.,"A · Cake sales paid for comics. It rained at noon.
+B · Ticket sales bought storybooks.",Cake sales paid for comics. / It rained at noon. / Ticket sales bought storybooks.,Explain the two related facts to someone who has not read the notes.,,
+e15-03.10,Pick a fact from source B. Explain both sources in your own words.,"A · They paint walls with flowers. They meet on Fridays.
+B · They hang colorful pictures in the hall.",They paint walls with flowers. / They hang colorful pictures in the hall. / They meet on Fridays.,Explain the two related facts to someone who has not read the notes.,,
+e15-04.1,Choose the central point. Write a closing sentence.,"A · Our class picks beans for lunch. The garden gate is blue.
+B · We also grow pumpkins for soup.",Members brighten the school. / The garden gives us food.,Finish the paragraph with a sentence about its main idea.,,
+e15-04.2,Choose the central point. Write a closing sentence.,"A · The roof blocks rain. The bus has ten seats.
+B · A side wall keeps out the wind.",The stop gives shelter. / The garden gives us food.,Finish the paragraph with a sentence about its main idea.,,
+e15-04.3,Choose the central point. Write a closing sentence.,"A · The library lends puzzles. The front door is red.
+B · It also lends games.",People can borrow more than books. / The stop gives shelter.,Finish the paragraph with a sentence about its main idea.,,
+e15-04.4,Choose the central point. Write a closing sentence.,"A · We use both sides of each sheet. The clock ticks.
+B · We make notebooks from scraps.",People can borrow more than books. / The class saves paper.,Finish the paragraph with a sentence about its main idea.,,
+e15-04.5,Choose the central point. Write a closing sentence.,"A · Two benches sit under a tree. A ball rolls past.
+B · There is a shady hut too.",The class saves paper. / The playground has places to rest.,Finish the paragraph with a sentence about its main idea.,,
+e15-04.6,Choose the central point. Write a closing sentence.,"A · We turn off the tap while scrubbing. The plates are blue.
+B · We rinse fruit in a bowl instead of running water.",The playground has places to rest. / Our kitchen saves water.,Finish the paragraph with a sentence about its main idea.,,
+e15-04.7,Choose the central point. Write a closing sentence.,"A · They mend flat tires. Their shirts are green.
+B · They fix loose chains.",Our kitchen saves water. / Members help with repairs.,Finish the paragraph with a sentence about its main idea.,,
+e15-04.8,Choose the central point. Write a closing sentence.,"A · Empty cans become drums. Our music teacher wears glasses.
+B · We turn bottles into shakers.",We make instruments from old things. / Members help with repairs.,Finish the paragraph with a sentence about its main idea.,,
+e15-04.9,Choose the central point. Write a closing sentence.,"A · Cake sales paid for comics. It rained at noon.
+B · Ticket sales bought storybooks.",The fair raises money for books. / We make instruments from old things.,Finish the paragraph with a sentence about its main idea.,,
+e15-04.10,Choose the central point. Write a closing sentence.,"A · They paint walls with flowers. They meet on Fridays.
+B · They hang colorful pictures in the hall.",The fair raises money for books. / Members brighten the school.,Finish the paragraph with a sentence about its main idea.,,
+e15-05.1,Choose the related detail. Write a caption for the picture.,School garden display seedling,A train / A young plant / A blanket,Write a caption naming a visible detail and linking it to the display.,,
+e15-05.2,Choose the related detail. Write a caption for the picture.,Bus stop display umbrella,A train / An umbrella / A blanket,Write a caption naming a visible detail and linking it to the display.,,
+e15-05.3,Choose the related detail. Write a caption for the picture.,Library display book,A blanket / A book / A train,Write a caption naming a visible detail and linking it to the display.,,
+e15-05.4,Choose the related detail. Write a caption for the picture.,Classroom display pencil-big,A train / A pencil / A blanket,Write a caption naming a visible detail and linking it to the display.,,
+e15-05.5,Choose the related detail. Write a caption for the picture.,Playground display bench,A blanket / A train / A bench,Write a caption naming a visible detail and linking it to the display.,,
+e15-05.6,Choose the related detail. Write a caption for the picture.,Kitchen display water,Water / A train / A blanket,Write a caption naming a visible detail and linking it to the display.,,
+e15-05.7,Choose the related detail. Write a caption for the picture.,Bike club display bell,A blanket / A train / A bell,Write a caption naming a visible detail and linking it to the display.,,
+e15-05.8,Choose the related detail. Write a caption for the picture.,Music room display drum,A drum / A blanket / A train,Write a caption naming a visible detail and linking it to the display.,,
+e15-05.9,Choose the related detail. Write a caption for the picture.,School fair display cake,A cake / A blanket / A train,Write a caption naming a visible detail and linking it to the display.,,
+e15-05.10,Choose the related detail. Write a caption for the picture.,Art club display flower,A train / A flower / A blanket,Write a caption naming a visible detail and linking it to the display.,,
+e15-practice.1,Pin a fact from each source. Explain seed travel and revise your explanation.,"A · Hooks catch on fur.
+A · The sign is red.
+B · Wind carries light seeds.",A · Hooks catch on fur. / A · The sign is red. / B · Wind carries light seeds.,Explain two ways seeds move. Check that both sources are represented.,,
+e15-practice.2,Pin a fact from each source. Explain seed travel and revise your explanation.,"A · Some seeds float in water.
+A · The sign is red.
+B · Birds carry fruit away.",A · Some seeds float in water. / A · The sign is red. / B · Birds carry fruit away.,Explain two ways seeds move. Check that both sources are represented.,,
+e16-01.1,Choose a clear position. Then give your own view.,Question · Should we add a bench?,We could talk about it. / We should add a bench.,Say exactly what you want the class to decide. Either side is fine.,,
+e16-01.2,Choose a clear position. Then give your own view.,Question · Should we open the library earlier?,We could talk about it. / We should open the library earlier.,Say exactly what you want the class to decide. Either side is fine.,,
+e16-01.3,Choose a clear position. Then give your own view.,Question · Should we plant a tree?,We should plant a tree. / We could talk about it.,Say exactly what you want the class to decide. Either side is fine.,,
+e16-01.4,Choose a clear position. Then give your own view.,Question · Should we buy another ball?,We should buy another ball. / We could talk about it.,Say exactly what you want the class to decide. Either side is fine.,,
+e16-01.5,Choose a clear position. Then give your own view.,Question · Should we collect spare pencils?,We should collect spare pencils. / We could talk about it.,Say exactly what you want the class to decide. Either side is fine.,,
+e16-01.6,Choose a clear position. Then give your own view.,Question · Should we add a map?,We should add a map. / We could talk about it.,Say exactly what you want the class to decide. Either side is fine.,,
+e16-01.7,Choose a clear position. Then give your own view.,Question · Should we buy a lamp?,We could talk about it. / We should buy a lamp.,Say exactly what you want the class to decide. Either side is fine.,,
+e16-01.8,Choose a clear position. Then give your own view.,Question · Should we make a school garden?,We should make a school garden. / We could talk about it.,Say exactly what you want the class to decide. Either side is fine.,,
+e16-01.9,Choose a clear position. Then give your own view.,Question · Should we start a music club?,We should start a music club. / We could talk about it.,Say exactly what you want the class to decide. Either side is fine.,,
+e16-01.10,Choose a clear position. Then give your own view.,Question · Should we put up a clock?,We should put up a clock. / We could talk about it.,Say exactly what you want the class to decide. Either side is fine.,,
+e16-02.1,Choose the reason that fits. Explain your view.,We should add a bench.,We need a place to rest. / We need to know when to leave.,Give your opinion and two reasons for it.,,
+e16-02.2,Choose the reason that fits. Explain your view.,We should open the library earlier.,Readers need time before class. / We need a place to rest.,Give your opinion and two reasons for it.,,
+e16-02.3,Choose the reason that fits. Explain your view.,We should plant a tree.,The yard needs shade. / Readers need time before class.,Give your opinion and two reasons for it.,,
+e16-02.4,Choose the reason that fits. Explain your view.,We should buy another ball.,The yard needs shade. / Two teams want to play at once.,Give your opinion and two reasons for it.,,
+e16-02.5,Choose the reason that fits. Explain your view.,We should collect spare pencils.,Writers need something to write with. / Two teams want to play at once.,Give your opinion and two reasons for it.,,
+e16-02.6,Choose the reason that fits. Explain your view.,We should add a map.,Visitors need directions. / Writers need something to write with.,Give your opinion and two reasons for it.,,
+e16-02.7,Choose the reason that fits. Explain your view.,We should buy a lamp.,The desk needs light. / Visitors need directions.,Give your opinion and two reasons for it.,,
+e16-02.8,Choose the reason that fits. Explain your view.,We should make a school garden.,The desk needs light. / The class wants to grow food.,Give your opinion and two reasons for it.,,
+e16-02.9,Choose the reason that fits. Explain your view.,We should start a music club.,Children want to play together. / The class wants to grow food.,Give your opinion and two reasons for it.,,
+e16-02.10,Choose the reason that fits. Explain your view.,We should put up a clock.,We need to know when to leave. / Children want to play together.,Give your opinion and two reasons for it.,,
+e16-03.1,Choose the fact that supports the reason.,"We need a place to rest. Six children had to sit on the ground.
+The class meets on Friday.
+Six pupils missed the bus after losing track of time.",Six children had to sit on the ground. / The class meets on Friday. / Six pupils missed the bus after losing track of time.,,,
+e16-03.2,Choose the fact that supports the reason.,"Readers need time before class. The class meets on Friday.
+Eight readers waited outside before opening.
+Six children had to sit on the ground.",The class meets on Friday. / Eight readers waited outside before opening. / Six children had to sit on the ground.,,,
+e16-03.3,Choose the fact that supports the reason.,"The yard needs shade. The class meets on Friday.
+Eight readers waited outside before opening.
+At noon no part of the yard was shaded.",The class meets on Friday. / Eight readers waited outside before opening. / At noon no part of the yard was shaded.,,,
+e16-03.4,Choose the fact that supports the reason.,"Two teams want to play at once. One team waited for the only ball.
+The class meets on Friday.
+At noon no part of the yard was shaded.",One team waited for the only ball. / The class meets on Friday. / At noon no part of the yard was shaded.,,,
+e16-03.5,Choose the fact that supports the reason.,"Writers need something to write with. The class meets on Friday.
+Three children had no pencil yesterday.
+One team waited for the only ball.",The class meets on Friday. / Three children had no pencil yesterday. / One team waited for the only ball.,,,
+e16-03.6,Choose the fact that supports the reason.,"Visitors need directions. The class meets on Friday.
+Three children had no pencil yesterday.
+Five families asked how to find the hall.",The class meets on Friday. / Three children had no pencil yesterday. / Five families asked how to find the hall.,,,
+e16-03.7,Choose the fact that supports the reason.,"Which fact supports adding a covered seat? Our class has money for one change to the playground. Some pupils would like a new goal for the football team. Others want a covered place to sit during the lunch break. Our teacher asked us to collect facts before we decide which idea to support.
+On Monday, three children counted the pupils who used the playground. They counted again on Tuesday and Wednesday. More than half the children who came outside each day spent part of the break looking for shade. The only bench stood in full sun. At noon, several younger children sat on the ground behind a wall because it was the only cool spot they could find.
+The football team also kept a record. Players used two bags to mark the goal during four games last week. They said a real goal would make it easier to see when a team scored. Both groups have a reason to ask for help. On Friday each pupil will get one minute to make a case to the class. After everyone has spoken, the class will vote on the two proposals. The teacher will write down the reasons for the decision and send them to the principal.",The team used bags to mark a goal. / Many pupils looked for shade each day.,,,
+e16-03.8,Choose the fact that supports the reason.,"The class wants to grow food. The class meets on Friday.
+Most pupils voted to grow beans.
+After sunset we cannot see the page.",The class meets on Friday. / Most pupils voted to grow beans. / After sunset we cannot see the page.,,,
+e16-03.9,Choose the fact that supports the reason.,"Children want to play together. The class meets on Friday.
+Most pupils voted to grow beans.
+Ten pupils asked for a band.",The class meets on Friday. / Most pupils voted to grow beans. / Ten pupils asked for a band.,,,
+e16-03.10,Choose the fact that supports the reason.,"We need to know when to leave. Six pupils missed the bus after losing track of time.
+The class meets on Friday.
+Ten pupils asked for a band.",Six pupils missed the bus after losing track of time. / The class meets on Friday. / Ten pupils asked for a band.,,,
+e16-04.1,Which request is polite? Rewrite it for the principal.,To the principal: We should add a bench.,Could we please add a bench? / You must add a bench right now!,Ask the principal for a decision. Explain your reason politely.,,
+e16-04.2,Which request is polite? Rewrite it for the principal.,To the principal: We should open the library earlier.,You must open the library earlier right now! / Could we please open the library earlier?,Ask the principal for a decision. Explain your reason politely.,,
+e16-04.3,Which request is polite? Rewrite it for the principal.,To the principal: We should plant a tree.,You must plant a tree right now! / Could we please plant a tree?,Ask the principal for a decision. Explain your reason politely.,,
+e16-04.4,Which request is polite? Rewrite it for the principal.,To the principal: We should buy another ball.,Could we please buy another ball? / You must buy another ball right now!,Ask the principal for a decision. Explain your reason politely.,,
+e16-04.5,Which request is polite? Rewrite it for the principal.,To the principal: We should collect spare pencils.,You must collect spare pencils right now! / Could we please collect spare pencils?,Ask the principal for a decision. Explain your reason politely.,,
+e16-04.6,Which request is polite? Rewrite it for the principal.,To the principal: We should add a map.,Could we please add a map? / You must add a map right now!,Ask the principal for a decision. Explain your reason politely.,,
+e16-04.7,Which request is polite? Rewrite it for the principal.,To the principal: We should buy a lamp.,Could we please buy a lamp? / You must buy a lamp right now!,Ask the principal for a decision. Explain your reason politely.,,
+e16-04.8,Which request is polite? Rewrite it for the principal.,To the principal: We should make a school garden.,Could we please make a school garden? / You must make a school garden right now!,Ask the principal for a decision. Explain your reason politely.,,
+e16-04.9,Which request is polite? Rewrite it for the principal.,To the principal: We should start a music club.,Could we please start a music club? / You must start a music club right now!,Ask the principal for a decision. Explain your reason politely.,,
+e16-04.10,Which request is polite? Rewrite it for the principal.,To the principal: We should put up a clock.,You must put up a clock right now! / Could we please put up a clock?,Ask the principal for a decision. Explain your reason politely.,,
+e16-05.1,Find the concern. Reply to it respectfully.,We should add a bench. It might cost too much.,It might cost too much. / We should add a bench.,Acknowledge the concern. Offer a possible solution.,,
+e16-05.2,Find the concern. Reply to it respectfully.,We should open the library earlier. We may need more space.,We may need more space. / We should open the library earlier.,Acknowledge the concern. Offer a possible solution.,,
+e16-05.3,Find the concern. Reply to it respectfully.,We should plant a tree. Who will look after it?,Who will look after it? / We should plant a tree.,Acknowledge the concern. Offer a possible solution.,,
+e16-05.4,Find the concern. Reply to it respectfully.,We should buy another ball. It might cost too much.,It might cost too much. / We should buy another ball.,Acknowledge the concern. Offer a possible solution.,,
+e16-05.5,Find the concern. Reply to it respectfully.,We should collect spare pencils. We may need more space.,We should collect spare pencils. / We may need more space.,Acknowledge the concern. Offer a possible solution.,,
+e16-05.6,Find the concern. Reply to it respectfully.,We should add a map. Who will look after it?,We should add a map. / Who will look after it?,Acknowledge the concern. Offer a possible solution.,,
+e16-05.7,Find the concern. Reply to it respectfully.,We should buy a lamp. It might cost too much.,It might cost too much. / We should buy a lamp.,Acknowledge the concern. Offer a possible solution.,,
+e16-05.8,Find the concern. Reply to it respectfully.,We should make a school garden. We may need more space.,We should make a school garden. / We may need more space.,Acknowledge the concern. Offer a possible solution.,,
+e16-05.9,Find the concern. Reply to it respectfully.,We should start a music club. Who will look after it?,Who will look after it? / We should start a music club.,Acknowledge the concern. Offer a possible solution.,,
+e16-05.10,Find the concern. Reply to it respectfully.,We should put up a clock. It might cost too much.,It might cost too much. / We should put up a clock.,Acknowledge the concern. Offer a possible solution.,,
+e16-practice.1,Pick the relevant evidence. Write to your class and revise after feedback.,We need a quiet reading corner.,The bus came early. / Seven readers could not hear over the noise.,Write to the class. Feedback: explain who benefits. Revise your note.,,
+e16-practice.2,Pick the relevant evidence. Write to your class and revise after feedback.,We need more seats in the reading corner.,The bus came early. / Five readers had to stand.,Write to the class. Feedback: explain who benefits. Revise your note.,,

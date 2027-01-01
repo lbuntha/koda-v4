@@ -1,3 +1,4 @@
+import { ReadingPaper } from "./replies/reading";
 import React from "react";
 import type { WorksheetSource } from "../../types";
 import { ArtView, Frame } from "./art";
@@ -54,6 +55,7 @@ const Paper: React.FC<{ reply: Reply }> = ({ reply }) => {
     case "column": return <span className="flex flex-col items-start"><ArtView art={{ is: "sum", a: reply.a, b: reply.b, op: reply.op }} /><Blank className="ml-6 mt-1 h-11 w-24" /></span>;
     case "blocks": return <span className="flex flex-col gap-2">{reply.goal !== "build" && <ArtView art={{ is: "blocks", sets: [reply.goal === "take" ? placesOf(worth(reply.start), reply.start.length) : reply.start] }} />}<Blank /></span>;
     case "mark": return <span className="block w-96 max-w-full">{reply.look === "seats" ? <Seats seats={reply.to} at={0} /> : reply.look === "ruler" ? <DrawnLine long={reply.to} to={0} /> : reply.look === "strip" ? <ArtView art={{ is: "strips", rows: [{ parts: reply.to, shaded: 0 }] }} /> : <NumberLine from={reply.from} to={reply.to} by={reply.by} named={reply.named} whole={reply.whole} />}</span>;
+    case "reading": return <ReadingPaper card={reply} />;
     case "trial": return <span className="flex gap-3">{reply.sides.map((s, i) => <span key={i} className="flex w-44 flex-col gap-1 rounded-xl border border-slate-400 p-2 text-base"><b>{"AB"[i]}. {said(s.label)}</b><SceneView scene={s.scene} n={null} part={0} /><span>{s.results.map((r) => (typeof r === "number" ? r : said({ key: r }))).join(" / ")} {reply.unit && said(reply.unit)}</span></span>)}</span>;
     case "plot": return <svg viewBox={`0 0 ${reply.want.length * 40 + 40} ${reply.rows * 28 + 50}`} className="w-64">{span(reply.rows + 1).map((i) => <g key={i}><path d={`M36 ${i * 28 + 12}H${reply.want.length * 40 + 30}`} stroke="#94a3b8" /><text x={30} y={i * 28 + 16} textAnchor="end" fontSize={12}>{(reply.rows - i) * reply.by}</text></g>)}{reply.want.map((_, c) => <g key={c}><path d={`M${c * 40 + 56} 12V${reply.rows * 28 + 12}`} stroke="#94a3b8" /><text x={c * 40 + 56} y={reply.rows * 28 + 30} textAnchor="middle" fontSize={12}>{c + 1}</text></g>)}</svg>;
     case "deal": return <span className="flex flex-col gap-2"><ArtView art={{ is: "blocks", sets: [reply.start] }} /><span className="flex items-center gap-2 text-2xl font-bold">{worth(reply.start)} ÷ {reply.by} ={blank}{reply.rest && <>{kt("leftOver")}{blank}</>}</span></span>;
@@ -85,7 +87,7 @@ export function createSheet({ t, lessonOf, ask }: Pick<BoardSkill, "t" | "lesson
   build: (params, index) => questionFor(params, index, 0, true),
   prompt: (q: Question) => said(q.ask),
   method: (q: Question) => onPaper(t(`how.${lessonOf(q.mode)}`)),
-  printed: (q: Question) => ({ text: `${onPaper(said(q.ask)).join(" ")} ${kt(`paper.${q.reply.type}`)}`.trim(), answer: answerOf(q.reply, said) }),
+  printed: (q: Question) => ({ text: q.reply.type === "reading" ? said(q.ask).replace(/\bType\b/g, "Write").replace(/\bPin\b/g, "Underline") : `${onPaper(said(q.ask)).join(" ")} ${kt(`paper.${q.reply.type}`)}`.trim(), answer: answerOf(q.reply, said) }),
   figure: ({ art, reply }: Question) => (
     <WordsProvider value={said}>
     <span className="flex flex-col items-start gap-3 text-slate-900 [&_.text-ink]:!text-slate-900">

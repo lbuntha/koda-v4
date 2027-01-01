@@ -28,6 +28,7 @@ interface Table<W> {
 const OFFER_AFTER = 2;
 
 export interface GuidedOptions<Q extends RoundQuestion, W> {
+  language?: string;
   koda: KodaSDK;
   level: number;
   total: number;
@@ -98,7 +99,7 @@ export interface Guided<Q extends RoundQuestion, W> extends Pick<GuidedOptions<Q
  * some, and the question when there are none.
  */
 export function useGuided<Q extends RoundQuestion, W>({
-  koda, level, total, practising, onComplete, build, demonstration, start, example, say, how, words, aloud = asWritten, finishEarly, walk,
+  koda, level, total, practising, onComplete, build, demonstration, start, example, say, how, words, language, aloud = asWritten, finishEarly, walk,
 }: GuidedOptions<Q, W>): Guided<Q, W> {
   const voiced = useMemo(() => ({ ...koda, speech: { ...koda.speech, say: (text: string, opts?: { rate?: number }) => koda.speech.say(aloud(text), opts) } }), [koda, aloud]);
   const [table, setTable] = useState<Table<W> | null>(null);
@@ -139,14 +140,14 @@ export function useGuided<Q extends RoundQuestion, W>({
       if (!live) return;
       early.touch();
       round.useSupport("walkthrough", undefined, { strategyId: TOGETHER_STRATEGY, language: currentLanguage() === "km" ? "km" : "en", method: "together" });
-      const text = translate("round.together.tap");
+      const text = translate("round.together.tap", undefined, language);
       put({ work: start(question), walked: 0, misses: 0, note: { text, how: true } });
       void early.say(text);
     },
     walked() {
       const done = (latest(question).walked ?? 0) + 1;
       put({ walked: done });
-      if (done >= steps.length) tell(translate("round.together.finish"));
+      if (done >= steps.length) tell(translate("round.together.finish", undefined, language));
     },
     koda: voiced, total, practising, early, question, live,
     work: demo ? example(question, demo === "done") : now.work,
@@ -201,6 +202,7 @@ export function useGuided<Q extends RoundQuestion, W>({
 }
 
 export interface GuidedViewProps<Q extends RoundQuestion, W> {
+  language?: string;
   guided: Guided<Q, W>;
   lesson?: ActivityLesson;
   /** The skill's name, and the word on the Help button. */
@@ -217,7 +219,7 @@ export interface GuidedViewProps<Q extends RoundQuestion, W> {
 }
 
 /** The round's bar and cards, the Help button, and a board. */
-export function GuidedView<Q extends RoundQuestion, W>({ guided, lesson, title, helpLabel, prompt, spoken, tap, compact, children, neutralReplay }: GuidedViewProps<Q, W>) {
+export function GuidedView<Q extends RoundQuestion, W>({ guided, lesson, title, helpLabel, prompt, spoken, tap, compact, children, neutralReplay, language }: GuidedViewProps<Q, W>) {
   const { early, koda, total, practising, live, note, help, together, walkThrough, glowing, walked, work } = guided;
   const board = useRef<HTMLDivElement>(null);
   const isNext = (el: Element | null | undefined) => el?.getAttribute("data-early") === glowing;
@@ -252,7 +254,7 @@ export function GuidedView<Q extends RoundQuestion, W>({ guided, lesson, title, 
         {together && (
           <button type="button" data-early="together" onClick={walkThrough}
             className="mx-auto flex min-h-12 w-full max-w-md touch-manipulation items-center justify-center gap-2 rounded-2xl border-2 border-violet-600 bg-violet-50 px-4 text-base font-bold text-violet-900 focus:outline-none focus-visible:ring-4 focus-visible:ring-violet-400 dark:bg-violet-950 dark:text-violet-100">
-            <Footprints size={20} aria-hidden="true" />{translate("round.together.label")}
+            <Footprints size={20} aria-hidden="true" />{translate("round.together.label", undefined, language)}
           </button>
         )}
         {children}

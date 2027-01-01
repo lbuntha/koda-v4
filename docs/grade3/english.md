@@ -4,13 +4,40 @@
 
 Ages 8–9, subject to classroom review. Lessons 01–04 are core. Lesson 05 is optional. The last task below each table is item eight of independent practice. Inspect each Grade 2 candidate against the entry task before linking it.
 
+## Grade 3 progression
+
+Use the shared work board in `src/skills/kit/board` and English only. Keep every Grade 2 refresher optional. A new context alone does not raise difficulty. Each unit must add a decision, a second clue or independent production.
+
+|Unit|Grade 2 foundation|What a Grade 3 child must now do|
+|---|---|---|
+|E01|Blend chunks|Mark boundaries, justify vowel sounds and find unstressed syllables|
+|E02|Read re- and un-|Distinguish dis- and mis-, then turn a quality into an idea noun such as kindness|
+|E03|Apply a supplied ending|Choose among competing rules, including words that keep e or y|
+|E04|Phrase a short line|Repair meaning across sentences and track a referent|
+|E05|Identify a character|Infer a goal and cite an action, or withhold judgment when evidence is missing|
+|E06|Retell events|Connect the problem and remedy to a transferable message|
+|E07|Identify a speaker|Separate the narrator’s view from dialogue and compare genres|
+|E08|Find a stated idea|Combine two paragraphs and omit distracting details|
+|E09|Read one caption|Use the requested heading and caption, then map cause and result|
+|E10|Choose a familiar meaning|Use definition, contrast and multiple clues to infer meaning|
+|E11|Recognize complete sentences|Rewrite boundaries and move a clause without changing the time relationship|
+|E12|Match a nearby verb|Ignore a distracting noun, maintain tense, and choose bigger or biggest|
+|E13|Recognize an apostrophe|Produce possessive phrases and punctuate a whole quotation|
+|E14|Write a sequence|Plan, draft and revise an ending against the opening problem|
+|E15|Group related facts|Combine two named sources into original sentences|
+|E16|State an opinion|Use evidence, respond to a concern and revise for the reader|
+
+**Reading ladder.** Use connected texts of about 80–100 words for E04–05, 110–130 for E06–07, 135–165 for E08–10 and 175–200 for E14–16. Reserve a full reading for a focused task alongside shorter drills. Keep the text accessible while answering. Voice reads only the directions. Reveal answer-bearing art after the independent answer.
+
+**Writing routine.** Choose two planning cards in an order that makes sense to the writer. Then type one to three sentences. Compare the original with a revision and finish with the three self-checks. The checks, word count, plan and prose never decide correctness. Score only the companion task. A short spelling box or grammar correction is a separate skill.
+
 ## E01 · Long Words
 
 Teaches: Longer words. Inspect `grade2-english/e04-06` for the entry skill. **Word blocks** · Join chunks with blank object silhouettes until reading ends.
 
 |Lesson|Title|Child action|Input|Hint|
 |---|---|---|---|---|
-|e01-01|Cut the Word in Two|Split a two-syllable word|build|Find vowel sounds|
+|e01-01|Split a Longer Word|Mark a syllable boundary inside a real word|build|Read each part and blend it back|
 |e01-02|Long Sound or Short Sound?|Test open and closed syllables|build|Check the end of each chunk|
 |e01-03|Three Parts, One Word|Blend three chunks|build|Read from the left|
 |e01-04|Read a New Word|Read a new word in context|evidence|Does the whole word fit?|
@@ -24,11 +51,11 @@ Teaches: Roots and affixes. Inspect `grade2-english/e05-02` for the entry skill.
 
 |Lesson|Title|Child action|Input|Hint|
 |---|---|---|---|---|
-|e02-01|Find the Base Word|Remove a prefix|build|Find the base word|
-|e02-02|Again or Not?|Explain re- and un-|evidence|Try again or the opposite|
+|e02-01|Take Off the Prefix|Recover the base after re-, un-, dis- or mis-|build|Check that the part left is a word|
+|e02-02|Wrongly or Not?|Distinguish mis- from dis- in a sentence|evidence|Was something done wrongly or reversed?|
 |e02-03|Full of It, or Without It?|Use -ful and -less|build|Check what is present|
-|e02-04|Work Out a New Word|Infer a new derived word|evidence|Rejoin the meanings|
-|e02-05 · extra|Build a Word Family|Build a word family|build|Keep the root visible|
+|e02-04|Kindness and Other Ideas|Form an abstract noun with -ness in context|entry|Name the quality, not the person|
+|e02-05 · extra|One Root, Two Jobs|Link derived words with the same root|build|Check meaning as well as letters|
 
 **Independent challenge** · Explain why a reusable container can be used again.
 
@@ -38,11 +65,11 @@ Teaches: Spelling decisions. Inspect `grade2-english/e05-04` for the entry skill
 
 |Lesson|Title|Child action|Input|Hint|
 |---|---|---|---|---|
-|e03-01|Double the Letter?|Double a final consonant|entry|Check the short stressed vowel|
-|e03-02|Drop the E|Drop silent e before -ing|entry|Look where the ending starts|
-|e03-03|Change Y to I|Change consonant-y before -ed|entry|Inspect the letter before y|
+|e03-01|Double or Leave It?|Choose when to double before -ing|entry|Compare the vowel and final consonant|
+|e03-02|Drop or Keep the E?|Contrast -ing with an ending that keeps e|entry|Look at the first letter of the ending|
+|e03-03|Try, Tried, Played|Choose the past ending after vowel-y or consonant-y|entry|Check the letter before y|
 |e03-04|Sounds the Same, Means Something Else|Choose a homophone in context|evidence|Read for meaning|
-|e03-05 · extra|Find the Spelling Mistakes|Proofread a mixed dictation|entry|Check one ending at a time|
+|e03-05 · extra|Repair a Mixed Note|Proofread a spelling by applying the correct rule|entry|Check one ending at a time|
 
 **Independent challenge** · Fix three changed verbs in a field journal.
 
@@ -54,7 +81,7 @@ Teaches: Read for meaning. Inspect `grade2-english/e06-04` for the entry skill. 
 |---|---|---|---|---|
 |e04-01|Words That Go Together|Group meaningful phrases|build|Keep related words together|
 |e04-02|Let the Marks Guide You|Track punctuation|build|Follow the speaker breaks|
-|e04-03|Who Is "She"?|Resolve a pronoun|evidence|Look back for a matching noun|
+|e04-03|What Does It Refer To?|Resolve a pronoun across sentences|evidence|Match singular and plural clues|
 |e04-04|Wait, That Made No Sense|Notice and repair lost meaning|evidence|Reread around the odd line|
 |e04-05 · extra|Read Two Voices|Perform two characters|compose|Change voice with the speaker|
 
@@ -70,7 +97,7 @@ Teaches: Motives and evidence. Inspect `grade2-english/e07-06` for the entry ski
 
 |Lesson|Title|Child action|Input|Hint|
 |---|---|---|---|---|
-|e05-01|What Do They Want?|Identify a character goal|evidence|What does the character seek?|
+|e05-01|Read for a Goal|Infer an unstated goal from actions|evidence|Look for the result the character is working toward|
 |e05-02|How Do They Feel?|Infer a feeling from action|evidence|Look at what changed|
 |e05-03|Show Me the Line|Mark the supporting line|evidence|Which action shows it?|
 |e05-04|Explain the Choice|Explain a decision|compose|Connect goal and choice|
@@ -91,7 +118,7 @@ Teaches: Plot and message. Inspect `grade2-english/e08-05` for the entry skill. 
 |e06-01|Problem, Then What?|Connect problem and response|order|What went wrong first?|
 |e06-02|One Thing Leads to Another|Trace an event chain|order|Link each effect to its cause|
 |e06-03|What Does the Story Teach?|Distinguish lesson from plot|evidence|Could it guide someone else?|
-|e06-04|Prove the Message|Support a theme with details|evidence|Check beginning and ending|
+|e06-04|Prove the Message|Cite two connected actions to support a theme|evidence|Find the obstacle and the response|
 |e06-05 · extra|Two Stories, One Lesson|Compare two fables|evidence|Look for a shared choice|
 
 **Independent challenge** · Choose a lesson for a new tale and mark two events.
@@ -120,7 +147,7 @@ Teaches: Main ideas. Inspect `grade2-english/e09-03` for the entry skill. **Arti
 
 |Lesson|Title|Child action|Input|Hint|
 |---|---|---|---|---|
-|e08-01|What Is This Part About?|Name each paragraph topic|evidence|Look for repeated subjects|
+|e08-01|Match the Topic|Infer the paragraph topic without a heading|evidence|Find a topic that covers every sentence|
 |e08-02|Find the Main Point|State its central point|evidence|What is said about the topic?|
 |e08-03|Facts That Fit|Connect two supporting facts|evidence|Test each against the point|
 |e08-04|Say It in Short|Write a short summary|compose|Leave out small examples|
@@ -168,7 +195,7 @@ Teaches: Sentence workshop. Inspect `grade2-english/e12-05` for the entry skill.
 |Lesson|Title|Child action|Input|Hint|
 |---|---|---|---|---|
 |e11-01|Who Does What?|Find subject and predicate|build|Who does what?|
-|e11-02|Finish the Sentence|Repair fragments|entry|Check for a complete thought|
+|e11-02|Finish the Sentence|Repair a fragment using the subject and a tense cue|entry|Read the time words first|
 |e11-03|Join Two Ideas|Join clauses with a conjunction|build|Match the relationship|
 |e11-04|Two Sentences, Not One|Correct run-ons|entry|Find two complete ideas|
 |e11-05 · extra|Move the "When" Part|Move a dependent clause|build|Keep the time relationship|
@@ -181,9 +208,9 @@ Teaches: Grammar in context. Inspect `grade2-english/e13-06` for the entry skill
 
 |Lesson|Title|Child action|Input|Hint|
 |---|---|---|---|---|
-|e12-01|One Runs, Two Run|Match subject and verb|entry|Find the main noun|
-|e12-02|Stay in the Same Time|Keep tense consistent|entry|Check the time cue|
-|e12-03|Go, Went|Choose an irregular past form|entry|Say the completed action|
+|e12-01|Find the Real Subject|Match the verb across an intervening phrase|entry|Ignore the noun inside the extra phrase|
+|e12-02|Two Verbs, One Time|Keep regular and irregular verbs in the same tense|entry|Use the first verb as a time clue|
+|e12-03|Big, Bigger, Biggest|Write comparative and superlative forms in context|entry|Compare two with -er and one in a group with -est|
 |e12-04|Who Do You Mean?|Clarify pronoun reference|entry|Could two people match?|
 |e12-05 · extra|Quick or Quickly?|Compare using adjectives and adverbs|entry|What is being described?|
 
@@ -195,8 +222,8 @@ Teaches: Punctuation and editing. Inspect `grade2-english/e15-04` for the entry 
 
 |Lesson|Title|Child action|Input|Hint|
 |---|---|---|---|---|
-|e13-01|One Owner|Mark singular possession|entry|Find one owner|
-|e13-02|Many Owners|Mark regular plural possession|entry|Make the plural first|
+|e13-01|Which Word Owns It?|Turn an ownership phrase into a possessive noun phrase|entry|Keep the owner and the thing owned|
+|e13-02|A Shared Space|Rewrite a phrase with a regular plural possessive|entry|Make the plural before adding the apostrophe|
 |e13-03|He Said, She Said|Punctuate direct speech|entry|Separate spoken words|
 |e13-04|Names, Dates and Lists|Edit names dates and lists|entry|Check each proper name|
 |e13-05 · extra|It's or Its?|Distinguish contractions from possession|entry|Expand the shortened form|

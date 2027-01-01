@@ -1,0 +1,929 @@
+Case,Accepted,Other accepted,Evidence or worked example
+e01-01.1,sun set,,sun/set
+e01-01.2,rab bit,,rab/bit
+e01-01.3,bas ket,,bas/ket
+e01-01.4,pic nic,,pic/nic
+e01-01.5,kit ten,,kit/ten
+e01-01.6,nap kin,,nap/kin
+e01-01.7,den tist,,den/tist
+e01-01.8,cob web,,cob/web
+e01-01.9,bed room,,bed/room
+e01-01.10,rain bow,,rain/bow
+e01-02.1,Long,,ro
+e01-02.2,Short,,rab
+e01-02.3,Long,,ti
+e01-02.4,Short,,pic
+e01-02.5,Long,,mu
+e01-02.6,Short,,kit
+e01-02.7,Long,,pa
+e01-02.8,Short,,bas
+e01-02.9,Long,,ze
+e01-02.10,Short,,nap
+e01-03.1,but → ter → fly,,but/ter/fly
+e01-03.2,yes → ter → day,,yes/ter/day
+e01-03.3,um → brel → la,,um/brel/la
+e01-03.4,fan → tas → tic,,fan/tas/tic
+e01-03.5,bas → ket → ball,,bas/ket/ball
+e01-03.6,un → der → stand,,un/der/stand
+e01-03.7,sep → tem → ber,,sep/tem/ber
+e01-03.8,af → ter → noon,,af/ter/noon
+e01-03.9,com → pu → ter,,com/pu/ter
+e01-03.10,vol → ca → no,,vol/ca/no
+e01-04.1,library,,The library held books on shelves.
+e01-04.2,ferry,,A ferry carried us over the river.
+e01-04.3,baker,,The baker made a loaf of bread.
+e01-04.4,lantern,,A lantern lit the path after dark.
+e01-04.5,musician,,The musician played a tune.
+e01-04.6,stapler,,A stapler joined two pieces of paper with a staple.
+e01-04.7,seedling,,The seedling grew from a seed.
+e01-04.8,post office,,Dad bought stamps at the post office.
+e01-04.9,pilot,,The pilot flew our plane.
+e01-04.10,potter,,Our potter made a pot from clay.
+e01-05.1,bit,,rab/bit
+e01-05.2,a,,a/way
+e01-05.3,ket,,bas/ket
+e01-05.4,be,,be/gin
+e01-05.5,dow,,win/dow
+e01-05.6,to,,to/day
+e01-05.7,den,,gar/den
+e01-05.8,a,,a/sleep
+e01-05.9,nic,,pic/nic
+e01-05.10,re,,re/turn
+e01-practice.1,Library,,Return books here. Please whisper.
+e01-practice.2,Airport,,Departures upstairs. Have your boarding pass ready.
+e02-01.1,read,,mis/read
+e02-01.2,agree,,dis/agree
+e02-01.3,build,,re/build
+e02-01.4,wrap,,un/wrap
+e02-01.5,spell,,mis/spell
+e02-01.6,connect,,dis/connect
+e02-01.7,place,,mis/place
+e02-01.8,like,,dis/like
+e02-01.9,count,,mis/count
+e02-01.10,appear,,dis/appear
+e02-02.1,miscount,,I got the total wrong. I must have made a miscount.
+e02-02.2,disconnect,,I pulled out the plug to disconnect the lamp.
+e02-02.3,mislead,,The sign pointed the wrong way. It could mislead travelers.
+e02-02.4,disappear,,The rabbit went out of sight. We saw it disappear.
+e02-02.5,misplace,,I put my keys in the wrong spot. I often misplace them.
+e02-02.6,disagree,,We have opposite views. We disagree.
+e02-02.7,misread,,I read the label wrongly. I misread it.
+e02-02.8,distrust,,I do not trust that claim. I distrust it.
+e02-02.9,misspell,,"If you write a word wrongly, you misspell it."
+e02-02.10,disobey,,"If you refuse to follow a rule, you disobey it."
+e02-03.1,hope → ful,,Full of hope
+e02-03.2,care → less,,Without care
+e02-03.3,help → ful,,Full of help
+e02-03.4,harm → less,,Without harm
+e02-03.5,joy → ful,,Full of joy
+e02-03.6,fear → less,,Without fear
+e02-03.7,colour → ful,,Full of colour
+e02-03.8,power → less,,Without power
+e02-03.9,peace → ful,,Full of peace
+e02-03.10,pain → less,,Without pain
+e02-04.1,darkness,,The room filled with darkness.
+e02-04.2,sadness,,We felt sadness when our friend moved.
+e02-04.3,kindness,,Sharing a meal shows kindness.
+e02-04.4,fairness,,Equal turns are a sign of fairness.
+e02-04.5,happiness,,Her smile showed her happiness.
+e02-04.6,weakness,,The builder noticed a weakness in the wall.
+e02-04.7,politeness,,Saying please shows politeness.
+e02-04.8,illness,,She stayed home because of an illness.
+e02-04.9,shyness,,He overcame his shyness and spoke.
+e02-04.10,readiness,,The packed bags showed our readiness.
+e02-05.1,painter → painting,,paint
+e02-05.2,helper → helping,,help
+e02-05.3,player → playing,,play
+e02-05.4,teacher → teaching,,teach
+e02-05.5,worker → working,,work
+e02-05.6,farmer → farming,,farm
+e02-05.7,reader → reading,,read
+e02-05.8,jumper → jumping,,jump
+e02-05.9,singer → singing,,sing
+e02-05.10,builder → building,,build
+e02-practice.1,It can be used again.,,Bring a reusable container.
+e02-practice.2,You cannot give it to another person.,,This ticket is nontransferable.
+e03-01.1,hopping,,hop + ing
+e03-01.2,helping,,help + ing
+e03-01.3,running,,run + ing
+e03-01.4,lifting,,lift + ing
+e03-01.5,swimming,,swim + ing
+e03-01.6,jumping,,jump + ing
+e03-01.7,planning,,plan + ing
+e03-01.8,cooking,,cook + ing
+e03-01.9,sitting,,sit + ing
+e03-01.10,walking,,walk + ing
+e03-02.1,making,,make+ing
+e03-02.2,careful,,care+ful
+e03-02.3,smiling,,smile+ing
+e03-02.4,hopeless,,hope+less
+e03-02.5,riding,,ride+ing
+e03-02.6,safely,,safe+ly
+e03-02.7,shining,,shine+ing
+e03-02.8,useful,,use+ful
+e03-02.9,racing,,race+ing
+e03-02.10,homeless,,home+less
+e03-03.1,tried,,try + ed
+e03-03.2,played,,play + ed
+e03-03.3,cried,,cry + ed
+e03-03.4,stayed,,stay + ed
+e03-03.5,hurried,,hurry + ed
+e03-03.6,enjoyed,,enjoy + ed
+e03-03.7,copied,,copy + ed
+e03-03.8,sprayed,,spray + ed
+e03-03.9,tidied,,tidy + ed
+e03-03.10,delayed,,delay + ed
+e03-04.1,bee,,A bee flew past.
+e03-04.2,hear,,I can hear the music.
+e03-04.3,write,,Please write your name.
+e03-04.4,two,,We ate two pears.
+e03-04.5,sea,,A boat crossed the sea.
+e03-04.6,flour,,We need flour for bread.
+e03-04.7,tear,,A tear runs down my cheek.
+e03-04.8,won,,I won the race.
+e03-04.9,road,,We walked down the road.
+e03-04.10,sun,,The sun was bright at noon.
+e03-05.1,hopping,,"Base word: hop
+My spelling: hoppping"
+e03-05.2,running,,"Base word: run
+My spelling: runing"
+e03-05.3,making,,"Base word: make
+My spelling: makeing"
+e03-05.4,smiling,,"Base word: smile
+My spelling: smileing"
+e03-05.5,cried,,"Base word: cry
+My spelling: cryed"
+e03-05.6,carried,,"Base word: carry
+My spelling: carryed"
+e03-05.7,stopped,,"Base word: stop
+My spelling: stoped"
+e03-05.8,planned,,"Base word: plan
+My spelling: plannned"
+e03-05.9,trying,,"Base word: try
+My spelling: tryying"
+e03-05.10,skating,,"Base word: skate
+My spelling: skateing"
+e03-practice.1,hopped gliding hurried,,The frog hoppped. A duck was glideing. A chick hurryed home.
+e03-practice.2,stopped waving carried,,We stoped. Dad was waveing. I carryed the bags.
+e04-01.1,On the red bench / Mina waited.,,"On the red bench, Mina waited."
+e04-01.2,By the quiet pond / Dara waited.,,"By the quiet pond, Dara waited."
+e04-01.3,Behind the blue gate / Jo waited.,,"Behind the blue gate, Jo waited."
+e04-01.4,Under a tall tree / Lina waited.,,"Under a tall tree, Lina waited."
+e04-01.5,At the bus stop / Arun waited.,,"At the bus stop, Arun waited."
+e04-01.6,Next to the river / Kim waited.,,"Next to the river, Kim waited."
+e04-01.7,Near the old bridge / Sori waited.,,"Near the old bridge, Sori waited."
+e04-01.8,Inside the tent / Maya waited.,,"Inside the tent, Maya waited."
+e04-01.9,Beside the front steps / Ben waited.,,"Beside the front steps, Ben waited."
+e04-01.10,At the school fair / Mali waited.,,"At the school fair, Mali waited."
+e04-02.1,What → did → Mina → draw → ?,,Mina · draw
+e04-02.2,What → did → Dara → read → ?,,Dara · read
+e04-02.3,What → did → Jo → plant → ?,,Jo · plant
+e04-02.4,What → did → Lina → cook → ?,,Lina · cook
+e04-02.5,What → did → Arun → bring → ?,,Arun · bring
+e04-02.6,What → did → Kim → make → ?,,Kim · make
+e04-02.7,What → did → Sori → find → ?,,Sori · find
+e04-02.8,What → did → Maya → choose → ?,,Maya · choose
+e04-02.9,What → did → Ben → build → ?,,Ben · build
+e04-02.10,What → did → Mali → wear → ?,,Mali · wear
+e04-03.1,the kite,,a kite. It flew high.
+e04-03.2,the book,,a book. It had fifty pages.
+e04-03.3,the cup,,a cup. It held tea.
+e04-03.4,the ball,,a ball. It bounced high.
+e04-03.5,the bag,,a bag. It held the schoolbooks.
+e04-03.6,the drum,,a drum. It made a beat.
+e04-03.7,the banner,,"Then Jo tied the squares together to make a banner.
+We carried it down the hall before the library opened."
+e04-03.8,the pencil,,a pencil. It had a broken point.
+e04-03.9,the box,,a box. It had a lid.
+e04-03.10,the gift,,a gift. It was wrapped in ribbon.
+e04-04.1,water,,I drank a cup of sand.
+e04-04.2,heads,,We wore hats on our toes.
+e04-04.3,river,,The boat floated on a cloud.
+e04-04.4,pencil,,I wrote my name with a spoon.
+e04-04.5,stream,,A fish swam up a tree.
+e04-04.6,book,,We read a story from a carrot.
+e04-04.7,shoes,,I tied the laces of my hat.
+e04-04.8,night,,At midnight it was the middle of the morning.
+e04-04.9,spoon,,We ate soup with a pencil.
+e04-04.10,hair,,I tied a ribbon in my soup.
+e04-05.1,Mina,,"“Can we play?” asked Mali.
+“Yes, after lunch,” said Mina."
+e04-05.2,Mina,,"“Can we play?” asked Dara.
+“Yes, after lunch,” said Mina."
+e04-05.3,Jo,,"“Can we play?” asked Dara.
+“Yes, after lunch,” said Jo."
+e04-05.4,Jo,,"“Can we play?” asked Lina.
+“Yes, after lunch,” said Jo."
+e04-05.5,Arun,,"“Can we play?” asked Lina.
+“Yes, after lunch,” said Arun."
+e04-05.6,Arun,,"“Can we play?” asked Kim.
+“Yes, after lunch,” said Arun."
+e04-05.7,Sori,,"“Can we play?” asked Kim.
+“Yes, after lunch,” said Sori."
+e04-05.8,Sori,,"“Can we play?” asked Maya.
+“Yes, after lunch,” said Sori."
+e04-05.9,Ben,,"“Can we play?” asked Maya.
+“Yes, after lunch,” said Ben."
+e04-05.10,Ben,,"“Can we play?” asked Mali.
+“Yes, after lunch,” said Ben."
+e04-practice.1,"By the school gate → Lin said, → “I can carry that.” → Lin",,"By the school gate, Lin said, “I can carry that.”"
+e04-practice.2,"Beside the river → An said, → “I can carry that.” → An",,"Beside the river, An said, “I can carry that.”"
+e05-01.1,fly a kite,,The string snapped. She tied the ends together.
+e05-01.2,return a book,,The library door was locked. He used the return slot.
+e05-01.3,water the beans,,The hose was split. Jo filled a cup at the tap.
+e05-01.4,visit Grandma,,The road was flooded. She took the ferry.
+e05-01.5,finish a drawing,,His pencil broke. He borrowed a pen.
+e05-01.6,keep a puppy dry,,Rain soaked the yard. Kim opened an umbrella over the puppy.
+e05-01.7,Make room for the new pupil,,She slid closer to the window and waved to the new pupil. Then she pointed to the empty space beside her.
+e05-01.8,play the drum,,A drumstick rolled away. Maya found the spare stick.
+e05-01.9,light the tent,,The lamp went out. Ben put new batteries in the lamp.
+e05-01.10,carry a parcel,,The bag tore. Mali found a strong box.
+e05-02.1,excited,,"Mina clapped and shouted, “We won!”"
+e05-02.2,frightened,,Dara hid behind Dad when thunder shook the house.
+e05-02.3,sleepy,,Jo kept yawning and could barely stay awake.
+e05-02.4,angry,,"Lina stamped a foot and yelled, “That is unfair!”"
+e05-02.5,relieved,,Arun gave a long sigh when the lost puppy came home safely.
+e05-02.6,pleased,,Kim could not stop smiling at the medal on display.
+e05-02.7,sad,,"Sori stared at the empty seat and whispered, “I miss you.”"
+e05-02.8,hungry,,Maya rubbed an empty stomach and asked for lunch.
+e05-02.9,curious,,Ben asked six questions about how the machine worked.
+e05-02.10,nervous,,Mali paced outside the exam room with trembling hands.
+e05-03.1,Mina crossed the grass and held out the string to him.,"“You can take the first turn,” she said.","Mina crossed the grass and held out the string to him. / “You can take the first turn,” she said."
+e05-03.2,"“Sit beside me,” Dara told the new boy.",,"“Sit beside me,” Dara told the new boy."
+e05-03.3,"“Let me take your notebook back to class,” Jo said.",,"“Let me take your notebook back to class,” Jo said."
+e05-03.4,"“You can play on our team,” said Kim.",,"“You can play on our team,” said Kim."
+e05-03.5,"“I can show you the classroom,” she told the new student.",,"“I can show you the classroom,” she told the new student."
+e05-03.6,Not enough evidence,,Mali picked up a chair. A new boy walked in. Mali looked at the window.
+e05-03.7,"“Take my umbrella,” Arun offered.",,"“Take my umbrella,” Arun offered."
+e05-03.8,"“I can lift the other end,” she said.",,"“I can lift the other end,” she said."
+e05-03.9,"“Try my ticket,” Sori said to a friend without one.",,"“Try my ticket,” Sori said to a friend without one."
+e05-03.10,"“You may borrow my pencil,” Lin said.",,"“You may borrow my pencil,” Lin said."
+e05-04.1,She wanted to mend the line.,,The string snapped. She tied the ends together.
+e05-04.2,He needed another way to give it back.,,The library door was locked. He used the return slot.
+e05-04.3,The cup could carry water.,,The hose was split. Jo filled a cup at the tap.
+e05-04.4,The boat crossed the water.,,The road was flooded. She took the ferry.
+e05-04.5,He needed something to draw with.,,His pencil broke. He borrowed a pen.
+e05-04.6,The umbrella kept the rain off.,,Rain soaked the yard. Kim opened an umbrella over the puppy.
+e05-04.7,Dad could help with the time.,,The alarm clock broke. Sori asked Dad to call at six.
+e05-04.8,She needed another stick.,,A drumstick rolled away. Maya found the spare stick.
+e05-04.9,The lamp needed power.,,The lamp went out. Ben put new batteries in the lamp.
+e05-04.10,The box held the parcel.,,The bag tore. Mali found a strong box.
+e05-05.1,carry a parcel,,Mali wanted to carry a parcel.
+e05-05.2,fly a kite,,Mina wanted to fly a kite.
+e05-05.3,return a book,,Dara wanted to return a book.
+e05-05.4,water the beans,,Jo wanted to water the beans.
+e05-05.5,visit Grandma,,Lina wanted to visit Grandma.
+e05-05.6,finish a drawing,,Arun wanted to finish a drawing.
+e05-05.7,keep a puppy dry,,Kim wanted to keep a puppy dry.
+e05-05.8,wake up on time,,Sori wanted to wake up on time.
+e05-05.9,play the drum,,Maya wanted to play the drum.
+e05-05.10,light the tent,,Ben wanted to light the tent.
+e05-practice.1,"“The new plants still need water,” she said.",,"“The new plants still need water,” she said."
+e05-practice.2,"“I left the gate open,” the gardener said.",,"“I left the gate open,” the gardener said."
+e06-01.1,The string snapped. → She tied the ends together.,,The string snapped. She tied the ends together.
+e06-01.2,The library door was locked. → He used the return slot.,,The library door was locked. He used the return slot.
+e06-01.3,The hose was split. → Jo filled a cup at the tap.,,The hose was split. Jo filled a cup at the tap.
+e06-01.4,The road was flooded. → She took the ferry.,,The road was flooded. She took the ferry.
+e06-01.5,His pencil broke. → He borrowed a pen.,,His pencil broke. He borrowed a pen.
+e06-01.6,Rain soaked the yard. → Kim opened an umbrella over the puppy.,,Rain soaked the yard. Kim opened an umbrella over the puppy.
+e06-01.7,The alarm clock broke. → Sori asked Dad to call at six.,,The alarm clock broke. Sori asked Dad to call at six.
+e06-01.8,A drumstick rolled away. → Maya found the spare stick.,,A drumstick rolled away. Maya found the spare stick.
+e06-01.9,The lamp went out. → Ben put new batteries in the lamp.,,The lamp went out. Ben put new batteries in the lamp.
+e06-01.10,The bag tore. → Mali found a strong box.,,The bag tore. Mali found a strong box.
+e06-02.1,The string snapped. → She tied the ends together. → The kite flew again.,,The string snapped. She tied the ends together. The kite flew again.
+e06-02.2,The library door was locked. → He used the return slot. → The book slid inside.,,The library door was locked. He used the return slot. The book slid inside.
+e06-02.3,The hose was split. → Jo filled a cup at the tap. → The soil was damp again.,,The hose was split. Jo filled a cup at the tap. The soil was damp again.
+e06-02.4,The road was flooded. → She took the ferry. → Grandma met her at the dock.,,The road was flooded. She took the ferry. Grandma met her at the dock.
+e06-02.5,His pencil broke. → He borrowed a pen. → The picture was complete.,,His pencil broke. He borrowed a pen. The picture was complete.
+e06-02.6,Rain soaked the yard. → Kim opened an umbrella over the puppy. → The puppy stayed dry.,,Rain soaked the yard. Kim opened an umbrella over the puppy. The puppy stayed dry.
+e06-02.7,The alarm clock broke. → Sori asked Dad to call at six. → Sori woke at six.,,The alarm clock broke. Sori asked Dad to call at six. Sori woke at six.
+e06-02.8,A drumstick rolled away. → Maya found the spare stick. → The beat began.,,A drumstick rolled away. Maya found the spare stick. The beat began.
+e06-02.9,The lamp went out. → Ben put new batteries in the lamp. → The tent lit up.,,The lamp went out. Ben put new batteries in the lamp. The tent lit up.
+e06-02.10,The bag tore. → Mali found a strong box. → The parcel got home safely.,,The bag tore. Mali found a strong box. The parcel got home safely.
+e06-03.1,A repair can give something a second chance.,,The string snapped. She tied the ends together. The kite flew again.
+e06-03.2,There may be another way in.,,The library door was locked. He used the return slot. The book slid inside.
+e06-03.3,Use what you have to solve a problem.,,The hose was split. Jo filled a cup at the tap. The soil was damp again.
+e06-03.4,A different route can get you there.,,The road was flooded. She took the ferry. Grandma met her at the dock.
+e06-03.5,It helps to ask for what you need.,,His pencil broke. He borrowed a pen. The picture was complete.
+e06-03.6,A small action can protect another.,,Rain soaked the yard. Kim opened an umbrella over the puppy. The puppy stayed dry.
+e06-03.7,A big job can be split into smaller jobs.,,She broke the twig into four shorter pieces and carried them up one by one.
+e06-03.8,A spare can save the day.,,A drumstick rolled away. Maya found the spare stick. The beat began.
+e06-03.9,Check the power before giving up.,,The lamp went out. Ben put new batteries in the lamp. The tent lit up.
+e06-03.10,A strong container protects what is inside.,,The bag tore. Mali found a strong box. The parcel got home safely.
+e06-04.1,The string snapped. → She tied the ends together.,,The string snapped. / She tied the ends together.
+e06-04.2,The library door was locked. → He used the return slot.,,The library door was locked. / He used the return slot.
+e06-04.3,The hose was split. → Jo filled a cup at the tap.,,The hose was split. / Jo filled a cup at the tap.
+e06-04.4,The road was flooded. → She took the ferry.,,The road was flooded. / She took the ferry.
+e06-04.5,His pencil broke. → He borrowed a pen.,,His pencil broke. / He borrowed a pen.
+e06-04.6,Rain soaked the yard. → Kim opened an umbrella over the puppy.,,Rain soaked the yard. / Kim opened an umbrella over the puppy.
+e06-04.7,The alarm clock broke. → Sori asked Dad to call at six.,,The alarm clock broke. / Sori asked Dad to call at six.
+e06-04.8,A drumstick rolled away. → Maya found the spare stick.,,A drumstick rolled away. / Maya found the spare stick.
+e06-04.9,The lamp went out. → Ben put new batteries in the lamp.,,The lamp went out. / Ben put new batteries in the lamp.
+e06-04.10,The bag tore. → Mali found a strong box.,,The bag tore. / Mali found a strong box.
+e06-05.1,Sharing helps others.,,"A · A fox shared a meal with a mouse.
+B · A bird gave half its seeds to a new friend."
+e06-05.2,Keep trying.,,"A · A slow snail kept climbing until it reached the leaf.
+B · A bee tried many flowers before it found nectar."
+e06-05.3,Showing off can cost you.,,"A · A crow lost its cheese while showing off.
+B · A frog boasted and fell off its log."
+e06-05.4,Small friends can help big ones.,,"A · A mouse freed a lion by chewing a rope.
+B · A tiny ant woke a sleeping bear before the flood."
+e06-05.5,Plan ahead.,,"A · A squirrel stored food before winter.
+B · A spider fixed its web before the storm."
+e06-05.6,Teamwork helps.,,"A · Two mice lifted a lid together.
+B · Three birds pulled a branch together."
+e06-05.7,Slow down and take care.,,"A · A duck rushed and dropped an egg.
+B · A rabbit ran without looking and tripped."
+e06-05.8,Honesty builds trust.,,"A · A bear admitted breaking a pot and earned trust.
+B · A fish told the truth about a missing shell and kept a friend."
+e06-05.9,Listen to useful advice.,,"A · A lamb listened to a warning and avoided a hole.
+B · A cat followed good advice and stayed safe."
+e06-05.10,Greed can lead to loss.,,"A · A dog chased a second bone and lost the first.
+B · A jay grabbed too many nuts and dropped them all."
+e06-practice.1,Sok pulled the handle. → Lin pushed the back.,,Sok pulled the handle. Lin pushed the back.
+e06-practice.2,Maya held up the pole. → Kim tied the rope.,,Maya held up the pole. Kim tied the rope.
+e07-01.1,Mina,,"I am Mina, and this is my diary."
+e07-01.2,Dara,,"I am Dara, and this is my diary."
+e07-01.3,Jo,,"I am Jo, and this is my diary."
+e07-01.4,Lina,,"I am Lina, and this is my diary."
+e07-01.5,Arun,,"I am Arun, and this is my diary."
+e07-01.6,Kim,,"I am Kim, and this is my diary."
+e07-01.7,Sori,,"I am Sori, and this is my diary."
+e07-01.8,Maya,,"I am Maya, and this is my diary."
+e07-01.9,Ben,,"I am Ben, and this is my diary."
+e07-01.10,Mali,,"I am Mali, and this is my diary."
+e07-02.1,“It is time to go!”,,“It is time to go!”
+e07-02.2,“It is time to go!”,,“It is time to go!”
+e07-02.3,“It is time to go!”,,“It is time to go!”
+e07-02.4,“It is time to go!”,,“It is time to go!”
+e07-02.5,“It is time to go!”,,“It is time to go!”
+e07-02.6,“It is time to go!”,,“It is time to go!”
+e07-02.7,“It is time to go!”,,“It is time to go!”
+e07-02.8,“It is time to go!”,,“It is time to go!”
+e07-02.9,“It is time to go!”,,“It is time to go!”
+e07-02.10,“It is time to go!”,,“It is time to go!”
+e07-03.1,Dislikes it,,"On the red bench, Mina said, “I cannot wait to leave this awful place.”"
+e07-03.2,Enjoys it,,"By the quiet pond, Dara said, “I hope we can stay all day!”"
+e07-03.3,Dislikes it,,"Behind the blue gate, Jo said, “I cannot wait to leave this awful place.”"
+e07-03.4,Enjoys it,,"Under a tall tree, Lina said, “I hope we can stay all day!”"
+e07-03.5,Dislikes it,,"At the bus stop, Arun said, “I cannot wait to leave this awful place.”"
+e07-03.6,Enjoys it,,"Next to the river, Kim said, “I hope we can stay all day!”"
+e07-03.7,Now finds the lot interesting,,Now I take my lunch there every day. I would hate to miss the next surprise.
+e07-03.8,Enjoys it,,"Inside the tent, Maya said, “I hope we can stay all day!”"
+e07-03.9,Dislikes it,,"Beside the front steps, Ben said, “I cannot wait to leave this awful place.”"
+e07-03.10,Enjoys it,,"At the school fair, Mali said, “I hope we can stay all day!”"
+e07-04.1,It reflected the sky.,,The lake was like a mirror.
+e07-04.2,It felt fluffy.,,The pillow was soft as a cloud.
+e07-04.3,He ran quickly.,,The boy ran like the wind.
+e07-04.4,They looked bright.,,Her eyes shone like stars.
+e07-04.5,It was loud.,,His voice was like thunder.
+e07-04.6,It was winding.,,The road curled like a snake.
+e07-04.7,It felt solid.,,The ice was as hard as stone.
+e07-04.8,It fluttered.,,The kite danced like a butterfly.
+e07-04.9,She moved slowly.,,She moved like a snail.
+e07-04.10,It covered the ground.,,The snow looked like a blanket.
+e07-05.1,Come home soon.,,Come home soon.
+e07-05.2,One more try.,,One more try.
+e07-05.3,I can wait.,,I can wait.
+e07-05.4,The wind sings.,,The wind sings.
+e07-05.5,Keep on going.,,Keep on going.
+e07-05.6,Come home soon.,,Come home soon.
+e07-05.7,One more try.,,One more try.
+e07-05.8,I can wait.,,I can wait.
+e07-05.9,The wind sings.,,The wind sings.
+e07-05.10,Keep on going.,,Keep on going.
+e07-practice.1,Rain on the roof,,"Poem · Rain drums on my roof. My paper boat sails.
+Diary · Rain hit the roof. I stayed in bed."
+e07-practice.2,Puddles,,"Poem · Puddles shine like mirrors. Sparrows sing.
+Diary · We jumped in puddles after the rain."
+e08-01.1,School garden,,Our class picks beans for lunch. We also grow pumpkins for soup.
+e08-01.2,Bus stop,,The roof blocks rain. A side wall keeps out the wind.
+e08-01.3,Library,,The library lends puzzles. It also lends games.
+e08-01.4,Classroom,,We use both sides of each sheet. We make notebooks from scraps.
+e08-01.5,Playground,,Two benches sit under a tree. There is a shady hut too.
+e08-01.6,Kitchen,,We turn off the tap while scrubbing. We rinse fruit in a bowl instead of running water.
+e08-01.7,Bike club,,They mend flat tires. They fix loose chains.
+e08-01.8,Music room,,Empty cans become drums. We turn bottles into shakers.
+e08-01.9,School fair,,Cake sales paid for comics. Ticket sales bought storybooks.
+e08-01.10,Art club,,They paint walls with flowers. They hang colorful pictures in the hall.
+e08-02.1,The garden gives us food.,,Our class picks beans for lunch. We also grow pumpkins for soup.
+e08-02.2,The stop gives shelter.,,The roof blocks rain. A side wall keeps out the wind.
+e08-02.3,People can borrow more than books.,,The library lends puzzles. It also lends games.
+e08-02.4,The class saves paper.,,We use both sides of each sheet. We make notebooks from scraps.
+e08-02.5,The playground has places to rest.,,Two benches sit under a tree. There is a shady hut too.
+e08-02.6,Our kitchen saves water.,,We turn off the tap while scrubbing. We rinse fruit in a bowl instead of running water.
+e08-02.7,Members help with repairs.,,They mend flat tires. They fix loose chains.
+e08-02.8,We make instruments from old things.,,Empty cans become drums. We turn bottles into shakers.
+e08-02.9,The fair raises money for books.,,Cake sales paid for comics. Ticket sales bought storybooks.
+e08-02.10,Members brighten the school.,,They paint walls with flowers. They hang colorful pictures in the hall.
+e08-03.1,Our class picks beans for lunch. → We also grow pumpkins for soup.,,Our class picks beans for lunch. / We also grow pumpkins for soup.
+e08-03.2,The roof blocks rain. → A side wall keeps out the wind.,,The roof blocks rain. / A side wall keeps out the wind.
+e08-03.3,The library lends puzzles. → It also lends games.,,The library lends puzzles. / It also lends games.
+e08-03.4,We use both sides of each sheet. → We make notebooks from scraps.,,We use both sides of each sheet. / We make notebooks from scraps.
+e08-03.5,Two benches sit under a tree. → There is a shady hut too.,,Two benches sit under a tree. / There is a shady hut too.
+e08-03.6,We turn off the tap while scrubbing. → We rinse fruit in a bowl instead of running water.,,We turn off the tap while scrubbing. / We rinse fruit in a bowl instead of running water.
+e08-03.7,They mend flat tires. → They fix loose chains.,,They mend flat tires. / They fix loose chains.
+e08-03.8,Empty cans become drums. → We turn bottles into shakers.,,Empty cans become drums. / We turn bottles into shakers.
+e08-03.9,Cake sales paid for comics. → Ticket sales bought storybooks.,,Cake sales paid for comics. / Ticket sales bought storybooks.
+e08-03.10,They paint walls with flowers. → They hang colorful pictures in the hall.,,They paint walls with flowers. / They hang colorful pictures in the hall.
+e08-04.1,The garden gives us food.,,Our class picks beans for lunch. We also grow pumpkins for soup.
+e08-04.2,The stop gives shelter.,,The roof blocks rain. A side wall keeps out the wind.
+e08-04.3,People can borrow more than books.,,The library lends puzzles. It also lends games.
+e08-04.4,The class saves paper.,,We use both sides of each sheet. We make notebooks from scraps.
+e08-04.5,The playground has places to rest.,,Two benches sit under a tree. There is a shady hut too.
+e08-04.6,Our kitchen saves water.,,We turn off the tap while scrubbing. We rinse fruit in a bowl instead of running water.
+e08-04.7,Choosing portions helped the school waste less food.,,By Friday there was less than half a bucket of rice left.
+e08-04.8,We make instruments from old things.,,Empty cans become drums. We turn bottles into shakers.
+e08-04.9,The fair raises money for books.,,Cake sales paid for comics. Ticket sales bought storybooks.
+e08-04.10,Members brighten the school.,,They paint walls with flowers. They hang colorful pictures in the hall.
+e08-05.1,School garden,,Our class picks beans for lunch. We also grow pumpkins for soup.
+e08-05.2,Bus stop,,The roof blocks rain. A side wall keeps out the wind.
+e08-05.3,Library,,The library lends puzzles. It also lends games.
+e08-05.4,Classroom,,We use both sides of each sheet. We make notebooks from scraps.
+e08-05.5,Playground,,Two benches sit under a tree. There is a shady hut too.
+e08-05.6,Kitchen,,We turn off the tap while scrubbing. We rinse fruit in a bowl instead of running water.
+e08-05.7,Bike club,,They mend flat tires. They fix loose chains.
+e08-05.8,Music room,,Empty cans become drums. We turn bottles into shakers.
+e08-05.9,School fair,,Cake sales paid for comics. Ticket sales bought storybooks.
+e08-05.10,Art club,,They paint walls with flowers. They hang colorful pictures in the hall.
+e08-practice.1,Seeds travel in different ways.,,"Some seeds ride on animal fur.
+
+Others float on water."
+e08-practice.2,We saved seeds and planted them.,,"Our class saved seeds from a pumpkin.
+
+We planted them in pots by the window."
+e09-01.1,Bean jar,,Bean jar · Water the soil
+e09-01.2,Paper kite,,Paper kite · Tie on a string
+e09-01.3,Book cover,,Book cover · Wrap the book
+e09-01.4,Parcel,,Parcel · Seal the box
+e09-01.5,School bell,,School bell · Ring it
+e09-01.6,Garden pond,,Garden pond · Add water
+e09-01.7,Fruit salad,,Fruit salad · Mix the pieces
+e09-01.8,Letter,,Letter · Put it in an envelope
+e09-01.9,Map,,Map · Add a key
+e09-01.10,Rain gauge,,Rain gauge · Set the jar outside
+e09-02.1,Soak a bean → Plant it → Water the soil,,"Bean jar
+First: Soak a bean. Last: Water the soil."
+e09-02.2,Draw a shape → Cut it out → Tie on a string,,"Paper kite
+First: Draw a shape. Last: Tie on a string."
+e09-02.3,Measure the book → Cut the paper to size → Wrap the book,,"Book cover
+First: Measure the book. Last: Wrap the book."
+e09-02.4,Choose a box → Put the gift inside → Seal the box,,"Parcel
+First: Choose a box. Last: Seal the box."
+e09-02.5,Choose a post → Hang the bell → Ring it,,"School bell
+First: Choose a post. Last: Ring it."
+e09-02.6,Dig a hole → Line it → Add water,,"Garden pond
+First: Dig a hole. Last: Add water."
+e09-02.7,Wash the fruit → Cut it → Mix the pieces,,"Fruit salad
+First: Wash the fruit. Last: Mix the pieces."
+e09-02.8,Write a note → Fold it → Put it in an envelope,,"Letter
+First: Write a note. Last: Put it in an envelope."
+e09-02.9,Draw the roads → Mark the school → Add a key,,"Map
+First: Draw the roads. Last: Add a key."
+e09-02.10,Find a jar → Mark a scale → Set the jar outside,,"Rain gauge
+First: Find a jar. Last: Set the jar outside."
+e09-03.1,bright red,,"Bean jar
+A · It is bright red and heavy.
+B · It is light but bright red."
+e09-03.2,made by hand,,"Paper kite
+A · It is made by hand and heavy.
+B · It is light but made by hand."
+e09-03.3,small,,"Book cover
+A · It is small and heavy.
+B · It is light but small."
+e09-03.4,new,,"Parcel
+A · It is new and heavy.
+B · It is light but new."
+e09-03.5,very old,,"School bell
+A · It is very old and heavy.
+B · It is light but very old."
+e09-03.6,bright red,,"Garden pond
+A · It is bright red and heavy.
+B · It is light but bright red."
+e09-03.7,made by hand,,"Fruit salad
+A · It is made by hand and heavy.
+B · It is light but made by hand."
+e09-03.8,small,,"Letter
+A · It is small and heavy.
+B · It is light but small."
+e09-03.9,new,,"Map
+A · It is new and heavy.
+B · It is light but new."
+e09-03.10,very old,,"Rain gauge
+A · It is very old and heavy.
+B · It is light but very old."
+e09-04.1,The soil dried out,,"Bean jar
+The soil dried out, so the seedling wilted."
+e09-04.2,The string broke,,"Paper kite
+The string broke, so the kite blew away."
+e09-04.3,The cover got wet,,"Book cover
+The cover got wet, so the paper tore."
+e09-04.4,The lid was open,,"Parcel
+The lid was open, so the gift fell out."
+e09-04.5,The bell rang,,"School bell
+The bell rang, so we lined up."
+e09-04.6,The liner leaked,,"Garden pond
+The liner leaked, so the pond emptied."
+e09-04.7,The new shed shaded the first bed.,,The class concluded that the soil in the first bed stayed damp longer because the shed shaded it for much of the day.
+e09-04.8,I forgot the address,,"Letter
+I forgot the address, so the letter came back."
+e09-04.9,The ink ran,,"Map
+The ink ran, so we could not read the map."
+e09-04.10,Rain filled the jar,,"Rain gauge
+Rain filled the jar, so the water level rose."
+e09-05.1,The soil dried out → The seedling wilted,,The seedling wilted because the soil dried out.
+e09-05.2,The string broke → The kite blew away,,The kite blew away because the string broke.
+e09-05.3,The cover got wet → The paper tore,,The paper tore because the cover got wet.
+e09-05.4,The lid was open → The gift fell out,,The gift fell out because the lid was open.
+e09-05.5,The bell rang → We lined up,,We lined up because the bell rang.
+e09-05.6,The liner leaked → The pond emptied,,The pond emptied because the liner leaked.
+e09-05.7,The bowl tipped → Fruit spilled,,Fruit spilled because the bowl tipped.
+e09-05.8,I forgot the address → The letter came back,,The letter came back because I forgot the address.
+e09-05.9,The ink ran → We could not read the map,,We could not read the map because the ink ran.
+e09-05.10,Rain filled the jar → The water level rose,,The water level rose because rain filled the jar.
+e09-practice.1,Rain weighed down the leaves → The leaves bent,,The leaves bent because rain weighed them down.
+e09-practice.2,Strong wind → A branch fell,,The tree lost a branch because the wind blew hard.
+e10-01.1,very small,,"It was tiny, which means very small."
+e10-01.2,slightly wet,,"It was damp, which means slightly wet."
+e10-01.3,very fast,,"It was rapid, which means very fast."
+e10-01.4,making no sound,,"It was silent, which means making no sound."
+e10-01.5,easy to break,,"It was fragile, which means easy to break."
+e10-01.6,very old,,"It was ancient, which means very old."
+e10-01.7,easy to break,,"If a helper says a toy is fragile, it means the toy can break easily."
+e10-01.8,showing good manners,,"It was polite, which means showing good manners."
+e10-01.9,peaceful,,"It was calm, which means peaceful."
+e10-01.10,not common,,"It was rare, which means not common."
+e10-02.1,very small,,"The first was tiny, but the second was huge."
+e10-02.2,slightly wet,,"The first was damp, but the second was dry."
+e10-02.3,very fast,,"The first was rapid, but the second was slow."
+e10-02.4,making no sound,,"The first was silent, but the second was noisy."
+e10-02.5,easy to break,,"The first was fragile, but the second was strong."
+e10-02.6,very old,,"The first was ancient, but the second was new."
+e10-02.7,full of light,,"The first was bright, but the second was dark."
+e10-02.8,showing good manners,,"The first was polite, but the second was rude."
+e10-02.9,peaceful,,"The first was calm, but the second was stormy."
+e10-02.10,not common,,"The first was rare, but the second was common."
+e10-03.1,animal,,A BAT flew at sunset.
+e10-03.2,edge of a river,,We sat on the river BANK.
+e10-03.3,make a sound,,A dog began to BARK.
+e10-03.4,a clock worn on the wrist,,My WATCH says noon.
+e10-03.5,make it burn,,Please LIGHT the candle.
+e10-03.6,make a sound,,The bell will RING.
+e10-03.7,move through air,,A duck can FLY.
+e10-03.8,part of a book,,Turn the PAGE.
+e10-03.9,game,,The MATCH ended in a tie.
+e10-03.10,coil,,The trunk held a tiny SPRING from a pen.
+e10-04.1,cool → cold → freezing,,cool < ___ < freezing
+e10-04.2,warm → hot → scorching,,warm < ___ < scorching
+e10-04.3,whisper → speak → shout,,whisper < ___ < shout
+e10-04.4,walk → jog → sprint,,walk < ___ < sprint
+e10-04.5,drizzle → rain → downpour,,drizzle < ___ < downpour
+e10-04.6,like → love → adore,,like < ___ < adore
+e10-04.7,annoyed → angry → furious,,annoyed < ___ < furious
+e10-04.8,glow → shine → blaze,,glow < ___ < blaze
+e10-04.9,hungry → very hungry → starving,,hungry < ___ < starving
+e10-04.10,big → huge → gigantic,,big < ___ < gigantic
+e10-05.1,It was easy.,,The puzzle was a piece of cake.
+e10-05.2,I feel sick.,,I feel under the weather.
+e10-05.3,Watch my bag.,,Keep an eye on my bag.
+e10-05.4,We studied.,,We hit the books before the test.
+e10-05.5,She told the secret.,,She spilled the beans about the surprise.
+e10-05.6,He is listening.,,He is all ears for the news.
+e10-05.7,Time passes quickly.,,Time flies when we play.
+e10-05.8,Be patient.,,Hold your horses! Wait for us.
+e10-05.9,We stopped working.,,We called it a day after work.
+e10-05.10,I am very happy.,,I am on top of the world after winning.
+e10-practice.1,Move bags off the path. → Leave space for walkers.,,Move bags off the path. Leave space for walkers.
+e10-practice.2,Speak in whispers. → Turn off loud music.,,Speak in whispers. Turn off loud music.
+e11-01.1,The little rabbit → hides near Mina.,,Who? → What happens?
+e11-01.2,The little fox → hides near Dara.,,Who? → What happens?
+e11-01.3,The little frog → hides near Jo.,,Who? → What happens?
+e11-01.4,The little duck → hides near Lina.,,Who? → What happens?
+e11-01.5,The little bird → hides near Arun.,,Who? → What happens?
+e11-01.6,The little owl → hides near Kim.,,Who? → What happens?
+e11-01.7,The little fish → hides near Sori.,,Who? → What happens?
+e11-01.8,The little cat → hides near Maya.,,Who? → What happens?
+e11-01.9,The little dog → hides near Ben.,,Who? → What happens?
+e11-01.10,The little bee → hides near Mali.,,Who? → What happens?
+e11-02.1,walks,,Every day Mina walks to school.
+e11-02.2,went,,Yesterday Dara and I went home.
+e11-02.3,waters,,Every day Jo waters the plants.
+e11-02.4,took,,Yesterday Lina and I took a bus.
+e11-02.5,washes,,Every day Arun washes dishes.
+e11-02.6,sang,,Yesterday Kim and I sang a song.
+e11-02.7,tries,,Each day Sori tries a new game.
+e11-02.8,drank,,Yesterday Maya and I drank tea.
+e11-02.9,catches,,Each morning Ben catches the ball.
+e11-02.10,gave,,Yesterday Mali and I gave a talk.
+e11-03.1,so,,The soil dried out so the seedling wilted.
+e11-03.2,because,,The kite blew away because the string broke.
+e11-03.3,so,,The cover got wet so the paper tore.
+e11-03.4,because,,The gift fell out because the lid was open.
+e11-03.5,so,,The bell rang so we lined up.
+e11-03.6,because,,The pond emptied because the liner leaked.
+e11-03.7,so,,The bowl tipped so fruit spilled.
+e11-03.8,because,,The letter came back because I forgot the address.
+e11-03.9,so,,The ink ran so we could not read the map.
+e11-03.10,because,,The water level rose because rain filled the jar.
+e11-04.1,Mina waved. We smiled.,,Mina waved we smiled
+e11-04.2,Dara called. We listened.,,Dara called we listened
+e11-04.3,Jo stopped. We waited.,,Jo stopped we waited
+e11-04.4,Lina jumped. We clapped.,,Lina jumped we clapped
+e11-04.5,Arun danced. We sang.,,Arun danced we sang
+e11-04.6,Kim arrived. We cheered.,,Kim arrived we cheered
+e11-04.7,Sori left. We stayed.,,Sori left we stayed
+e11-04.8,Maya tripped. We helped.,,Maya tripped we helped
+e11-04.9,Ben whispered. We listened.,,Ben whispered we listened
+e11-04.10,Mali laughed. We grinned.,,Mali laughed we grinned
+e11-05.1,"When the bell rang, → Mina smiled.",,Mina smiled when the bell rang.
+e11-05.2,"When the sun rose, → Dara smiled.",,Dara smiled when the sun rose.
+e11-05.3,"When the music stopped, → Jo smiled.",,Jo smiled when the music stopped.
+e11-05.4,"When the bus came, → Lina smiled.",,Lina smiled when the bus came.
+e11-05.5,"When the rain ended, → Arun smiled.",,Arun smiled when the rain ended.
+e11-05.6,"When the dog jumped, → Kim smiled.",,Kim smiled when the dog jumped.
+e11-05.7,"When the game began, → Sori smiled.",,Sori smiled when the game began.
+e11-05.8,"When the wind blew, → Maya smiled.",,Maya smiled when the wind blew.
+e11-05.9,"When the cat purred, → Ben smiled.",,Ben smiled when the cat purred.
+e11-05.10,"When the lamp lit up, → Mali smiled.",,Mali smiled when the lamp lit up.
+e11-practice.1,Wash the cup and then dry it.,,Club rules · Wash the cup. Dry it.
+e11-practice.2,Sign your name and then take a seat.,,Club rules · Sign your name. Take a seat.
+e12-01.1,is,,The box of pens ___ here. (is / are)
+e12-01.2,are,,The girls on the bus ___ here. (is / are)
+e12-01.3,is,,The basket of apples ___ here. (is / are)
+e12-01.4,are,,The dogs by the gate ___ here. (is / are)
+e12-01.5,is,,The mother of the twins ___ here. (is / are)
+e12-01.6,are,,The books on my desk ___ here. (is / are)
+e12-01.7,is,,The leader of the teams ___ here. (is / are)
+e12-01.8,are,,The keys to the room ___ here. (is / are)
+e12-01.9,is,,The sound of drums ___ here. (is / are)
+e12-01.10,are,,The wheels of the cart ___ here. (is / are)
+e12-02.1,walked ran,,"Yesterday we ___ and ___. (walk, run)"
+e12-02.2,went played,,"Yesterday we ___ and ___. (go, play)"
+e12-02.3,ate smiled,,"Yesterday we ___ and ___. (eat, smile)"
+e12-02.4,talked sang,,"Yesterday we ___ and ___. (talk, sing)"
+e12-02.5,wrote painted,,"Yesterday we ___ and ___. (write, paint)"
+e12-02.6,jumped swam,,"Yesterday we ___ and ___. (jump, swim)"
+e12-02.7,rode stopped,,"Yesterday we ___ and ___. (ride, stop)"
+e12-02.8,drank rested,,"Yesterday we ___ and ___. (drink, rest)"
+e12-02.9,looked saw,,"Yesterday we ___ and ___. (look, see)"
+e12-02.10,gave shared,,"Yesterday we ___ and ___. (give, share)"
+e12-03.1,thinner,,This book is thinner than that one.
+e12-03.2,biggest,,This house is the biggest of all three.
+e12-03.3,bigger,,This box is bigger than that one.
+e12-03.4,tallest,,This tree is the tallest of all three.
+e12-03.5,hotter,,This day is hotter than that one.
+e12-03.6,heaviest,,This bag is the heaviest of all three.
+e12-03.7,wider,,This road is wider than that one.
+e12-03.8,smallest,,This seed is the smallest of all three.
+e12-03.9,happier,,This child is happier than that one.
+e12-03.10,largest,,This pond is the largest of all three.
+e12-04.1,Mina,,"Mali met Mina. They had a kite.
+Only Mina had the kite.
+___ had a kite."
+e12-04.2,Dara,,"Dara met Mina. They had a book.
+Only Dara had the book.
+___ had a book."
+e12-04.3,Jo,,"Dara met Jo. They had a cup.
+Only Jo had the cup.
+___ had a cup."
+e12-04.4,Lina,,"Lina met Jo. They had a ball.
+Only Lina had the ball.
+___ had a ball."
+e12-04.5,Arun,,"Lina met Arun. They had a bag.
+Only Arun had the bag.
+___ had a bag."
+e12-04.6,Kim,,"Kim met Arun. They had a drum.
+Only Kim had the drum.
+___ had a drum."
+e12-04.7,Sori,,"Kim met Sori. They had a lamp.
+Only Sori had the lamp.
+___ had a lamp."
+e12-04.8,Maya,,"Maya met Sori. They had a pencil.
+Only Maya had the pencil.
+___ had a pencil."
+e12-04.9,Ben,,"Maya met Ben. They had a box.
+Only Ben had the box.
+___ had a box."
+e12-04.10,Mali,,"Mali met Ben. They had a gift.
+Only Mali had the gift.
+___ had a gift."
+e12-05.1,quiet,,The sound was ___. (quiet)
+e12-05.2,quickly,,The child moved ___. (quick)
+e12-05.3,soft,,The sound was ___. (soft)
+e12-05.4,slowly,,The child moved ___. (slow)
+e12-05.5,neat,,The writing was ___. (neat)
+e12-05.6,brightly,,The star shone ___. (bright)
+e12-05.7,loud,,The sound was ___. (loud)
+e12-05.8,kindly,,The nurse spoke ___. (kind)
+e12-05.9,clear,,The sound was ___. (clear)
+e12-05.10,carefully,,The child moved ___. (careful)
+e12-practice.1,I walked,,Yesterday I took a bus. ___ ___ home later. (walk)
+e12-practice.2,We watered,,Last week we planted beans. ___ ___ them later. (water)
+e13-01.1,Mina's kite,,the kite belonging to Mina
+e13-01.2,Dara's book,,the book belonging to Dara
+e13-01.3,Jo's cup,,the cup belonging to Jo
+e13-01.4,Lina's ball,,the ball belonging to Lina
+e13-01.5,Arun's bag,,the bag belonging to Arun
+e13-01.6,Kim's drum,,the drum belonging to Kim
+e13-01.7,Sori's lamp,,the lamp belonging to Sori
+e13-01.8,Maya's pencil,,the pencil belonging to Maya
+e13-01.9,Ben's box,,the box belonging to Ben
+e13-01.10,Mali's gift,,the gift belonging to Mali
+e13-02.1,the cats' toys,,the toys of the cats
+e13-02.2,the teachers' desks,,the desks of the teachers
+e13-02.3,the girls' bags,,the bags of the girls
+e13-02.4,the boys' shoes,,the shoes of the boys
+e13-02.5,the drivers' vans,,the vans of the drivers
+e13-02.6,the readers' books,,the books of the readers
+e13-02.7,the gardeners' tools,,the tools of the gardeners
+e13-02.8,the players' uniforms,,the uniforms of the players
+e13-02.9,the dancers' costumes,,the costumes of the dancers
+e13-02.10,the farmers' fields,,the fields of the farmers
+e13-03.1,"Mina said, “I can help.”",,Mina said I can help
+e13-03.2,"Dara said, “We are ready.”",,Dara said We are ready
+e13-03.3,"Jo said, “You may go.”",,Jo said You may go
+e13-03.4,"Lina said, “It is late.”",,Lina said It is late
+e13-03.5,"Arun said, “Come inside.”",,Arun said Come inside
+e13-03.6,"Kim said, “I can help.”",,Kim said I can help
+e13-03.7,"Sori said, “We are ready.”",,Sori said We are ready
+e13-03.8,"Maya said, “You may go.”",,Maya said You may go
+e13-03.9,"Ben said, “It is late.”",,Ben said It is late
+e13-03.10,"Mali said, “Come inside.”",,Mali said Come inside
+e13-04.1,"Mina came on Monday, June 4.",,mina came on monday june 4.
+e13-04.2,"Dara packed pens, paper, and glue.",,dara packed pens paper and glue.
+e13-04.3,Jo and Dara went to Phnom Penh.,,jo and dara went to phnom penh.
+e13-04.4,"Lina came on Monday, June 4.",,lina came on monday june 4.
+e13-04.5,"Arun packed pens, paper, and glue.",,arun packed pens paper and glue.
+e13-04.6,Kim and Dara went to Phnom Penh.,,kim and dara went to phnom penh.
+e13-04.7,"Sori came on Monday, June 4.",,sori came on monday june 4.
+e13-04.8,"Maya packed pens, paper, and glue.",,maya packed pens paper and glue.
+e13-04.9,Ben and Dara went to Phnom Penh.,,ben and dara went to phnom penh.
+e13-04.10,"Mali came on Monday, June 4.",,mali came on monday june 4.
+e13-05.1,it's,,The rabbit knows ___ time to go.
+e13-05.2,its,,The fox knows ___ way home.
+e13-05.3,it's,,The frog knows ___ getting dark.
+e13-05.4,its,,The duck knows ___ own pond.
+e13-05.5,it's,,The bird knows ___ time to fly.
+e13-05.6,its,,The owl knows ___ favorite tree.
+e13-05.7,it's,,The fish knows ___ safe here.
+e13-05.8,its,,The cat knows ___ name.
+e13-05.9,it's,,The dog knows ___ lunch time.
+e13-05.10,its,,The bee knows ___ hive.
+e13-practice.1,"Mina said, “We won.”",,mina said we won
+e13-practice.2,"Jo said, “I can swim.”",,jo said i can swim
+e14-01.1,On the red bench → The string snapped.,,"On the red bench, Mina wanted to fly a kite. The string snapped."
+e14-01.2,By the quiet pond → The library door was locked.,,"By the quiet pond, Dara wanted to return a book. The library door was locked."
+e14-01.3,Behind the blue gate → The hose was split.,,"Behind the blue gate, Jo wanted to water the beans. The hose was split."
+e14-01.4,Under a tall tree → The road was flooded.,,"Under a tall tree, Lina wanted to visit Grandma. The road was flooded."
+e14-01.5,At the bus stop → His pencil broke.,,"At the bus stop, Arun wanted to finish a drawing. His pencil broke."
+e14-01.6,Next to the river → Rain soaked the yard.,,"Next to the river, Kim wanted to keep a puppy dry. Rain soaked the yard."
+e14-01.7,Near the old bridge → The alarm clock broke.,,"Near the old bridge, Sori wanted to wake up on time. The alarm clock broke."
+e14-01.8,Inside the tent → A drumstick rolled away.,,"Inside the tent, Maya wanted to play the drum. A drumstick rolled away."
+e14-01.9,Beside the front steps → The lamp went out.,,"Beside the front steps, Ben wanted to light the tent. The lamp went out."
+e14-01.10,At the school fair → The bag tore.,,"At the school fair, Mali wanted to carry a parcel. The bag tore."
+e14-02.1,On the red bench,,"On the red bench, Mina wanted to fly a kite. The string snapped."
+e14-02.2,By the quiet pond,,"By the quiet pond, Dara wanted to return a book. The library door was locked."
+e14-02.3,Behind the blue gate,,"Behind the blue gate, Jo wanted to water the beans. The hose was split."
+e14-02.4,Under a tall tree,,"Under a tall tree, Lina wanted to visit Grandma. The road was flooded."
+e14-02.5,At the bus stop,,"At the bus stop, Arun wanted to finish a drawing. His pencil broke."
+e14-02.6,Next to the river,,"Next to the river, Kim wanted to keep a puppy dry. Rain soaked the yard."
+e14-02.7,Near the old bridge,,"Near the old bridge, Sori wanted to wake up on time. The alarm clock broke."
+e14-02.8,Inside the tent,,"Inside the tent, Maya wanted to play the drum. A drumstick rolled away."
+e14-02.9,Beside the front steps,,"Beside the front steps, Ben wanted to light the tent. The lamp went out."
+e14-02.10,At the school fair,,"At the school fair, Mali wanted to carry a parcel. The bag tore."
+e14-03.1,She tied the ends together.,,She tied the ends together.
+e14-03.2,He used the return slot.,,He used the return slot.
+e14-03.3,Jo filled a cup at the tap.,,Jo filled a cup at the tap.
+e14-03.4,She took the ferry.,,She took the ferry.
+e14-03.5,He borrowed a pen.,,He borrowed a pen.
+e14-03.6,Kim opened an umbrella over the puppy.,,Kim opened an umbrella over the puppy.
+e14-03.7,Sori asked Dad to call at six.,,Sori asked Dad to call at six.
+e14-03.8,Maya found the spare stick.,,Maya found the spare stick.
+e14-03.9,Ben put new batteries in the lamp.,,Ben put new batteries in the lamp.
+e14-03.10,Mali found a strong box.,,Mali found a strong box.
+e14-04.1,The kite flew again.,,"On the red bench, Mina wanted to fly a kite. The string snapped. She tied the ends together."
+e14-04.2,The book slid inside.,,"By the quiet pond, Dara wanted to return a book. The library door was locked. He used the return slot."
+e14-04.3,The soil was damp again.,,"Behind the blue gate, Jo wanted to water the beans. The hose was split. Jo filled a cup at the tap."
+e14-04.4,Grandma met her at the dock.,,"Under a tall tree, Lina wanted to visit Grandma. The road was flooded. She took the ferry."
+e14-04.5,The picture was complete.,,"At the bus stop, Arun wanted to finish a drawing. His pencil broke. He borrowed a pen."
+e14-04.6,The puppy stayed dry.,,"Next to the river, Kim wanted to keep a puppy dry. Rain soaked the yard. Kim opened an umbrella over the puppy."
+e14-04.7,Dara reached the stage and played his first note.,,"There was the flute, still wrapped in its green cloth."
+e14-04.8,The beat began.,,"Inside the tent, Maya wanted to play the drum. A drumstick rolled away. Maya found the spare stick."
+e14-04.9,The tent lit up.,,"Beside the front steps, Ben wanted to light the tent. The lamp went out. Ben put new batteries in the lamp."
+e14-04.10,The parcel got home safely.,,"At the school fair, Mali wanted to carry a parcel. The bag tore. Mali found a strong box."
+e14-05.1,"“I have a plan,” said Mina.",,"“I have a plan,” said Mina."
+e14-05.2,"“I have a plan,” said Dara.",,"“I have a plan,” said Dara."
+e14-05.3,"“I have a plan,” said Jo.",,"“I have a plan,” said Jo."
+e14-05.4,"“I have a plan,” said Lina.",,"“I have a plan,” said Lina."
+e14-05.5,"“I have a plan,” said Arun.",,"“I have a plan,” said Arun."
+e14-05.6,"“I have a plan,” said Kim.",,"“I have a plan,” said Kim."
+e14-05.7,"“I have a plan,” said Sori.",,"“I have a plan,” said Sori."
+e14-05.8,"“I have a plan,” said Maya.",,"“I have a plan,” said Maya."
+e14-05.9,"“I have a plan,” said Ben.",,"“I have a plan,” said Ben."
+e14-05.10,"“I have a plan,” said Mali.",,"“I have a plan,” said Mali."
+e14-practice.1,The trail of string,,Lin lost a parcel. A trail of packing string led to a bench.
+e14-practice.2,The name on the box,,Sam lost a parcel. The driver found a box with Sam’s name.
+e15-01.1,A · Our class picks beans for lunch. → B · We also grow pumpkins for soup.,,A · Our class picks beans for lunch. / B · We also grow pumpkins for soup.
+e15-01.2,A · The roof blocks rain. → B · A side wall keeps out the wind.,,A · The roof blocks rain. / B · A side wall keeps out the wind.
+e15-01.3,A · The library lends puzzles. → B · It also lends games.,,A · The library lends puzzles. / B · It also lends games.
+e15-01.4,A · We use both sides of each sheet. → B · We make notebooks from scraps.,,A · We use both sides of each sheet. / B · We make notebooks from scraps.
+e15-01.5,A · Two benches sit under a tree. → B · There is a shady hut too.,,A · Two benches sit under a tree. / B · There is a shady hut too.
+e15-01.6,A · We turn off the tap while scrubbing. → B · We rinse fruit in a bowl instead of running water.,,A · We turn off the tap while scrubbing. / B · We rinse fruit in a bowl instead of running water.
+e15-01.7,A · They mend flat tires. → B · They fix loose chains.,,A · They mend flat tires. / B · They fix loose chains.
+e15-01.8,A · Empty cans become drums. → B · We turn bottles into shakers.,,A · Empty cans become drums. / B · We turn bottles into shakers.
+e15-01.9,A · Cake sales paid for comics. → B · Ticket sales bought storybooks.,,A · Cake sales paid for comics. / B · Ticket sales bought storybooks.
+e15-01.10,A · They paint walls with flowers. → B · They hang colorful pictures in the hall.,,A · They paint walls with flowers. / B · They hang colorful pictures in the hall.
+e15-02.1,Our class picks beans for lunch. → We also grow pumpkins for soup.,,Our class picks beans for lunch. We also grow pumpkins for soup.
+e15-02.2,The roof blocks rain. → A side wall keeps out the wind.,,The roof blocks rain. A side wall keeps out the wind.
+e15-02.3,The library lends puzzles. → It also lends games.,,The library lends puzzles. It also lends games.
+e15-02.4,We use both sides of each sheet. → We make notebooks from scraps.,,We use both sides of each sheet. We make notebooks from scraps.
+e15-02.5,Two benches sit under a tree. → There is a shady hut too.,,Two benches sit under a tree. There is a shady hut too.
+e15-02.6,We turn off the tap while scrubbing. → We rinse fruit in a bowl instead of running water.,,We turn off the tap while scrubbing. We rinse fruit in a bowl instead of running water.
+e15-02.7,They mend flat tires. → They fix loose chains.,,They mend flat tires. They fix loose chains.
+e15-02.8,Empty cans become drums. → We turn bottles into shakers.,,Empty cans become drums. We turn bottles into shakers.
+e15-02.9,Cake sales paid for comics. → Ticket sales bought storybooks.,,Cake sales paid for comics. Ticket sales bought storybooks.
+e15-02.10,They paint walls with flowers. → They hang colorful pictures in the hall.,,They paint walls with flowers. They hang colorful pictures in the hall.
+e15-03.1,We also grow pumpkins for soup.,,B · We also grow pumpkins for soup.
+e15-03.2,A side wall keeps out the wind.,,B · A side wall keeps out the wind.
+e15-03.3,It also lends games.,,B · It also lends games.
+e15-03.4,We make notebooks from scraps.,,B · We make notebooks from scraps.
+e15-03.5,There is a shady hut too.,,B · There is a shady hut too.
+e15-03.6,We rinse fruit in a bowl instead of running water.,,B · We rinse fruit in a bowl instead of running water.
+e15-03.7,Water came out slowly beside each plant.,,Water came out very slowly and reached the soil next to each stem.
+e15-03.8,We turn bottles into shakers.,,B · We turn bottles into shakers.
+e15-03.9,Ticket sales bought storybooks.,,B · Ticket sales bought storybooks.
+e15-03.10,They hang colorful pictures in the hall.,,B · They hang colorful pictures in the hall.
+e15-04.1,The garden gives us food.,,Our class picks beans for lunch. We also grow pumpkins for soup.
+e15-04.2,The stop gives shelter.,,The roof blocks rain. A side wall keeps out the wind.
+e15-04.3,People can borrow more than books.,,The library lends puzzles. It also lends games.
+e15-04.4,The class saves paper.,,We use both sides of each sheet. We make notebooks from scraps.
+e15-04.5,The playground has places to rest.,,Two benches sit under a tree. There is a shady hut too.
+e15-04.6,Our kitchen saves water.,,We turn off the tap while scrubbing. We rinse fruit in a bowl instead of running water.
+e15-04.7,Members help with repairs.,,They mend flat tires. They fix loose chains.
+e15-04.8,We make instruments from old things.,,Empty cans become drums. We turn bottles into shakers.
+e15-04.9,The fair raises money for books.,,Cake sales paid for comics. Ticket sales bought storybooks.
+e15-04.10,Members brighten the school.,,They paint walls with flowers. They hang colorful pictures in the hall.
+e15-05.1,A young plant,,School garden display
+e15-05.2,An umbrella,,Bus stop display
+e15-05.3,A book,,Library display
+e15-05.4,A pencil,,Classroom display
+e15-05.5,A bench,,Playground display
+e15-05.6,Water,,Kitchen display
+e15-05.7,A bell,,Bike club display
+e15-05.8,A drum,,Music room display
+e15-05.9,A cake,,School fair display
+e15-05.10,A flower,,Art club display
+e15-practice.1,A · Hooks catch on fur. → B · Wind carries light seeds.,,A · Hooks catch on fur. B · Wind carries light seeds.
+e15-practice.2,A · Some seeds float in water. → B · Birds carry fruit away.,,A · Some seeds float in water. B · Birds carry fruit away.
+e16-01.1,We should add a bench.,,Question · Should we add a bench?
+e16-01.2,We should open the library earlier.,,Question · Should we open the library earlier?
+e16-01.3,We should plant a tree.,,Question · Should we plant a tree?
+e16-01.4,We should buy another ball.,,Question · Should we buy another ball?
+e16-01.5,We should collect spare pencils.,,Question · Should we collect spare pencils?
+e16-01.6,We should add a map.,,Question · Should we add a map?
+e16-01.7,We should buy a lamp.,,Question · Should we buy a lamp?
+e16-01.8,We should make a school garden.,,Question · Should we make a school garden?
+e16-01.9,We should start a music club.,,Question · Should we start a music club?
+e16-01.10,We should put up a clock.,,Question · Should we put up a clock?
+e16-02.1,We need a place to rest.,,We should add a bench. We need a place to rest.
+e16-02.2,Readers need time before class.,,We should open the library earlier. Readers need time before class.
+e16-02.3,The yard needs shade.,,We should plant a tree. The yard needs shade.
+e16-02.4,Two teams want to play at once.,,We should buy another ball. Two teams want to play at once.
+e16-02.5,Writers need something to write with.,,We should collect spare pencils. Writers need something to write with.
+e16-02.6,Visitors need directions.,,We should add a map. Visitors need directions.
+e16-02.7,The desk needs light.,,We should buy a lamp. The desk needs light.
+e16-02.8,The class wants to grow food.,,We should make a school garden. The class wants to grow food.
+e16-02.9,Children want to play together.,,We should start a music club. Children want to play together.
+e16-02.10,We need to know when to leave.,,We should put up a clock. We need to know when to leave.
+e16-03.1,Six children had to sit on the ground.,,Six children had to sit on the ground.
+e16-03.2,Eight readers waited outside before opening.,,Eight readers waited outside before opening.
+e16-03.3,At noon no part of the yard was shaded.,,At noon no part of the yard was shaded.
+e16-03.4,One team waited for the only ball.,,One team waited for the only ball.
+e16-03.5,Three children had no pencil yesterday.,,Three children had no pencil yesterday.
+e16-03.6,Five families asked how to find the hall.,,Five families asked how to find the hall.
+e16-03.7,Many pupils looked for shade each day.,,More than half the children who came outside each day spent part of the break looking for shade.
+e16-03.8,Most pupils voted to grow beans.,,Most pupils voted to grow beans.
+e16-03.9,Ten pupils asked for a band.,,Ten pupils asked for a band.
+e16-03.10,Six pupils missed the bus after losing track of time.,,Six pupils missed the bus after losing track of time.
+e16-04.1,Could we please add a bench?,,To the principal: We should add a bench.
+e16-04.2,Could we please open the library earlier?,,To the principal: We should open the library earlier.
+e16-04.3,Could we please plant a tree?,,To the principal: We should plant a tree.
+e16-04.4,Could we please buy another ball?,,To the principal: We should buy another ball.
+e16-04.5,Could we please collect spare pencils?,,To the principal: We should collect spare pencils.
+e16-04.6,Could we please add a map?,,To the principal: We should add a map.
+e16-04.7,Could we please buy a lamp?,,To the principal: We should buy a lamp.
+e16-04.8,Could we please make a school garden?,,To the principal: We should make a school garden.
+e16-04.9,Could we please start a music club?,,To the principal: We should start a music club.
+e16-04.10,Could we please put up a clock?,,To the principal: We should put up a clock.
+e16-05.1,It might cost too much.,,It might cost too much.
+e16-05.2,We may need more space.,,We may need more space.
+e16-05.3,Who will look after it?,,Who will look after it?
+e16-05.4,It might cost too much.,,It might cost too much.
+e16-05.5,We may need more space.,,We may need more space.
+e16-05.6,Who will look after it?,,Who will look after it?
+e16-05.7,It might cost too much.,,It might cost too much.
+e16-05.8,We may need more space.,,We may need more space.
+e16-05.9,Who will look after it?,,Who will look after it?
+e16-05.10,It might cost too much.,,It might cost too much.
+e16-practice.1,Seven readers could not hear over the noise.,,We need a quiet reading corner.
+e16-practice.2,Five readers had to stand.,,We need more seats in the reading corner.

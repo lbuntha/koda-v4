@@ -121,7 +121,24 @@ export type Art =
   /** "Mangoes have more votes than eggs", with pictures for the names. */
   | { is: "claim"; chart: Extract<Art, { is: "chart" }>; a: string; b: string; line: Line };
 
+/** Reading and writing share a closed companion question. Prose never enters the scorer. */
+export interface ReadingCard {
+  mode: "pick" | "pin" | "order" | "many" | "type";
+  page: string;
+  lead?: string;
+  answer: string[];
+  options: string[];
+  alternatives?: string[];
+  image?: string;
+  diagram?: string[];
+  write?: string;
+  checks?: string[];
+  plan?: string[];
+  joinParts?: boolean;
+  anchor?: boolean;
+}
 export type Reply =
+  | ({ type: "reading"; ref: string; exactCase?: boolean } & ReadingCard)
   /** Guess, test three times, then say what it shows: one side, the other, or 2 for neither. A result in words is a key. */
   | { type: "trial"; sides: { label: Line; scene: Scene; results: (number | string)[] }[]; unit?: Line; same: Line; want: 0 | 1 | 2 }
   /** A point for each time, on a grid. `rows` is how many steps of `by` there are. */
@@ -251,6 +268,7 @@ export function expectedOf(reply: Reply): string {
   switch (reply.type) {
     case "write": return [...reply.want, ...(reply.verdict === undefined ? [] : [reply.verdict ? "right" : "not right"])].join(", ");
     case "guess": return String(reply.kg);
+    case "reading": return [...reply.answer, ...(reply.alternatives ?? [])].join(reply.alternatives ? " / " : " → ");
     case "trial": return ["A", "B", "same"][reply.want];
     case "plot": return reply.want.join(", ");
     case "column": return String(reply.op === "×" ? reply.a * reply.b : reply.op === "+" ? reply.a + reply.b : reply.a - reply.b);
@@ -298,6 +316,11 @@ export function finish(mode: string, draft: Draft, mix: Pick<Mixer, "random" | "
     // Never lying in the right order already.
     if (shown.every((v, i) => v === i)) shown = [...shown.slice(1), shown[0]];
     reply = { ...reply, shown };
+  }
+  if (reply.type === "reading" && reply.mode !== "pin") {
+    const options = mix.shuffle(reply.options);
+    if (reply.mode === "order" && reply.answer.every((word, i) => word === options[i])) options.push(options.shift()!);
+    reply = { ...reply, options };
   }
   if (reply.type === "sort") reply = { ...reply, cards: mix.shuffle(reply.cards) };
   if (reply.type === "tiles") reply = { ...reply, tiles: mix.shuffle(reply.tiles) };

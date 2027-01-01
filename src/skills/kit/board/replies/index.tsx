@@ -1,3 +1,4 @@
+import { Reading } from "./reading";
 import React from "react";
 import type { Reply } from "../question";
 import { BlockMat, Deal, Fill, Frames, MakeArray, Pairs, Pay, Share } from "./building";
@@ -8,7 +9,7 @@ import { Plot, Trial } from "./testing";
 import type { ReplyProps } from "./types";
 
 const REPLIES: { [T in Reply["type"]]: React.FC<ReplyProps<T>> } = {
-  trial: Trial, plot: Plot,
+  reading: Reading, trial: Trial, plot: Plot,
   write: Write, guess: Guess, column: Column, tiles: Tiles, choose: Choose, order: Order, sort: Sort, pay: Pay, pick: Pick, parts: PartsBuilder, blocks: BlockMat, deal: Deal, mark: Mark, hop: Hop, clock: SetClock,
   share: Share, array: MakeArray, chart: MakeChart, cut: CutStrip, paint: Paint, dots: Dots, edges: Edges, turn: TurnPiece, pairs: Pairs, frames: Frames, fill: Fill,
 };

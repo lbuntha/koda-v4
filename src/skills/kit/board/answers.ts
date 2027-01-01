@@ -174,6 +174,9 @@ export function solutionOf(reply: Reply): Made {
     }
     case "parts": return { ...start, list: reply.rows.map((r) => r.right ?? 0) };
     case "mark": return { ...start, list: [reply.want] };
+    case "reading": return reply.mode === "type"
+      ? { ...start, boxes: reply.answer, held: 1 }
+      : { ...start, list: reply.answer.map((value) => reply.options.indexOf(value)), held: 1 };
     case "trial": return { ...start, list: [0, 1, reply.want] };
     case "plot": return { ...start, list: reply.want.map((n) => n / reply.by) };
     case "deal": { const { list } = dealt(reply), q = typed(Math.floor(worth(reply.start) / reply.by)); return { ...start, list, boxes: reply.rest ? [...q, String(worth(reply.start) % reply.by)] : q, at: reply.rest ? 1 : 0 }; }
@@ -256,6 +259,19 @@ export function judge(reply: Reply, made: Made): Verdict {
     case "parts": return right(reply.rows.every((r, i) => r.right === undefined || list[i] === r.right));
     case "mark": return right(list[0] === reply.want);
     // A guess is never marked.
+    case "reading": {
+      if (reply.mode === "type") {
+        const clean = (s: string) => {
+          const value = s.trim().replace(/\s+/g, " ").replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
+          return reply.exactCase ? value : value.toLowerCase();
+        };
+        return right([reply.answer[0], ...(reply.alternatives ?? [])].some((v) => clean(v) === clean(boxes[0] ?? "")));
+      }
+      if (list.length !== reply.answer.length || new Set(list).size !== list.length) return wrong();
+      const picked = list.map((i) => reply.options[i]);
+      if (reply.alternatives?.includes(picked[0]) && list.length === 1) return RIGHT;
+      return right(reply.answer.every((v, i) => reply.mode === "order" ? picked[i] === v : picked.includes(v)));
+    }
     case "trial": return right(list[1] === 1 && list[2] === reply.want);
     case "plot": return right(same(list.map((n) => n * reply.by), reply.want));
     case "deal": {
@@ -309,6 +325,8 @@ export function ready(reply: Reply, made: Made, slip?: Made): boolean {
     case "column": return cellsOf(reply).every((c, i) => c.top || boxes[i]);
     case "guess": return held >= 0;
     case "order": return list.length === reply.cards.length;
+    case "reading": return (!reply.write || reply.write.startsWith("Optional:") || held === 1)
+      && (reply.mode === "type" ? Boolean(boxes[0]?.trim()) : list.length === reply.answer.length);
     case "trial": return list[1] === 1 && list[2] >= 0;
     case "sort": case "parts": case "plot": return list.every((v) => v >= 0);
     case "dots": return list.length === (reply.legs ? 3 : 4);
@@ -321,6 +339,7 @@ export function ready(reply: Reply, made: Made, slip?: Made): boolean {
 
 /** What the learning log keeps. */
 export function givenAs(reply: Reply, { boxes, list, held }: Made): string {
+  if (reply.type === "reading") return reply.mode === "type" ? "typed" : list.join(",");
   if (reply.type === "tiles") return list.map((i) => reply.tiles[i]).join(" ");
   if (reply.type === "pick") return list.map((i) => reply.items[i].label).join(" + ");
   if (reply.type === "column") return cellsOf(reply).map((c, i) => (c.top ? "" : boxes[i])).reverse().join("");
@@ -454,6 +473,9 @@ export function exampleOf(reply: Reply): { before: Made; tap: string; after: Mad
       return reply.goal === "take" ? cut({}, `take-${p}`) : cut({ list: put(list, p, list[p] - 1) }, `add-${p}`);
     }
     case "parts": return cut({ list: put(list, last, -1) }, `part-${last}-${list[last]}`);
+    case "reading": return reply.mode === "type"
+      ? cut({ boxes: [boxes[0].slice(0, -1)] }, "entry")
+      : cut({ list: list.slice(0, -1) }, `choice-${list[last]}`);
     case "trial": return cut({ list: [list[0], 1, -1] }, `side-${list[2]}`);
     case "plot": return cut({ list: put(list, last, -1) }, `spot-${last}-${list[last]}`);
     case "mark": return reply.want > reply.from ? cut({ list: [reply.want - reply.by] }, "on") : cut({ list: [reply.want + reply.by] }, "back");
@@ -507,6 +529,7 @@ export function tapsFor(reply: Reply): string[] {
     case "pay": return (done.found?.[0] ?? done.list).map((v) => `money-${v}`);
     case "hop": return [...n(done.list[0], "hop"), ...type()];
     case "parts": return done.list.map((v, i) => `part-${i}-${v}`);
+    case "reading": return reply.mode === "type" ? ["entry"] : done.list.map((i) => `choice-${i}`);
     case "trial": return ["side-0", "run", `side-${reply.want}`];
     case "plot": return done.list.map((v, i) => `spot-${i}-${v}`);
     case "mark": { const from = start.list[0] ?? reply.from, steps = (done.list[0] - from) / reply.by, tens = reply.look === "seats" ? Math.floor(steps / 10) : 0; return [...n(tens, "row-on"), ...n(steps - tens * 10, "on")]; }
@@ -543,6 +566,7 @@ export function walkOf(reply: Reply): string[] {
     case "hop": case "frames": case "fill": case "share": case "deal": return taps.filter((tap) => !isKey(tap));
     case "order": case "plot": return taps.slice(0, -2);
     // The test again; what it shows is for the child to say.
+    case "reading": return ["reread", "strategy"];
     case "trial": return taps.slice(0, -1);
     // The long hand nearly there; the last little steps are the child's.
     case "clock": return taps.filter((tap) => tap === `on-${Math.max(...reply.steps)}`).slice(0, reply.steps.length > 1 ? undefined : -1);

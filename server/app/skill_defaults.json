@@ -68974,6 +68974,4679 @@
     ]
   },
   {
+    "id": "grade3-english",
+    "name": "English Builders",
+    "version": "0.1.0",
+    "description": "Build longer words, find evidence in passages and plan, write and revise in English.",
+    "category": "core",
+    "author": "Koda Learning Lab",
+    "iconName": "BookOpen",
+    "tagline": "Find the clues. Choose a plan. Write in your own words.",
+    "thumbnail": "/skills/grade3-english/thumbnail.webp",
+    "grade": 3,
+    "status": "draft",
+    "audience": {
+      "ages": [
+        8,
+        9
+      ],
+      "category": "language"
+    },
+    "topics": [
+      "letters",
+      "words",
+      "reading"
+    ],
+    "teaches": [
+      "g3-e01-01",
+      "g3-e01-02",
+      "g3-e01-03",
+      "g3-e01-04",
+      "g3-e01-05",
+      "g3-e01-practice",
+      "g3-e02-01",
+      "g3-e02-02",
+      "g3-e02-03",
+      "g3-e02-04",
+      "g3-e02-05",
+      "g3-e02-practice",
+      "g3-e03-01",
+      "g3-e03-02",
+      "g3-e03-03",
+      "g3-e03-04",
+      "g3-e03-05",
+      "g3-e03-practice",
+      "g3-e04-01",
+      "g3-e04-02",
+      "g3-e04-03",
+      "g3-e04-04",
+      "g3-e04-05",
+      "g3-e04-practice",
+      "g3-e05-01",
+      "g3-e05-02",
+      "g3-e05-03",
+      "g3-e05-04",
+      "g3-e05-05",
+      "g3-e05-practice",
+      "g3-e06-01",
+      "g3-e06-02",
+      "g3-e06-03",
+      "g3-e06-04",
+      "g3-e06-05",
+      "g3-e06-practice",
+      "g3-e07-01",
+      "g3-e07-02",
+      "g3-e07-03",
+      "g3-e07-04",
+      "g3-e07-05",
+      "g3-e07-practice",
+      "g3-e08-01",
+      "g3-e08-02",
+      "g3-e08-03",
+      "g3-e08-04",
+      "g3-e08-05",
+      "g3-e08-practice",
+      "g3-e09-01",
+      "g3-e09-02",
+      "g3-e09-03",
+      "g3-e09-04",
+      "g3-e09-05",
+      "g3-e09-practice",
+      "g3-e10-01",
+      "g3-e10-02",
+      "g3-e10-03",
+      "g3-e10-04",
+      "g3-e10-05",
+      "g3-e10-practice",
+      "g3-e11-01",
+      "g3-e11-02",
+      "g3-e11-03",
+      "g3-e11-04",
+      "g3-e11-05",
+      "g3-e11-practice",
+      "g3-e12-01",
+      "g3-e12-02",
+      "g3-e12-03",
+      "g3-e12-04",
+      "g3-e12-05",
+      "g3-e12-practice",
+      "g3-e13-01",
+      "g3-e13-02",
+      "g3-e13-03",
+      "g3-e13-04",
+      "g3-e13-05",
+      "g3-e13-practice",
+      "g3-e14-01",
+      "g3-e14-02",
+      "g3-e14-03",
+      "g3-e14-04",
+      "g3-e14-05",
+      "g3-e14-practice",
+      "g3-e15-01",
+      "g3-e15-02",
+      "g3-e15-03",
+      "g3-e15-04",
+      "g3-e15-05",
+      "g3-e15-practice",
+      "g3-e16-01",
+      "g3-e16-02",
+      "g3-e16-03",
+      "g3-e16-04",
+      "g3-e16-05",
+      "g3-e16-practice"
+    ],
+    "requires": [],
+    "features": [
+      {
+        "id": "audio_speech",
+        "name": "Spoken voice",
+        "description": "Reads each question aloud, speaks along as the child works, and speaks every hint. Turn off for a silent lesson.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "sound_chimes",
+        "name": "Sound chimes",
+        "description": "Short sounds for taps, right answers and a finished round.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "haptic_feedback",
+        "name": "Haptic vibration",
+        "description": "A small vibration with taps and answers, on phones that support it.",
+        "isEnabled": true,
+        "tag": "Haptic"
+      },
+      {
+        "id": "guide_coach",
+        "name": "Smart guide",
+        "description": "Lets the Smart guide speak up on its own when a child stalls or drops the technique. Off, it waits to be asked: the Hint button opens the same guide.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "learn_together",
+        "name": "Learn together",
+        "description": "After a second wrong answer, Koda offers to work the question through with the child, one step at a time. Sooner for a child it has helped before. Never in practice rounds.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "adaptive_questions",
+        "name": "Adjust to the child",
+        "description": "Two right answers in a row bring slightly harder questions, two misses easier ones, always inside the lesson's own range. Never in a race.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is \"Free lessons\" on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
+      },
+      {
+        "id": "koda_first",
+        "name": "Koda goes first",
+        "description": "A hand demonstrates the first move. Tap to start your own turn.",
+        "isEnabled": true,
+        "tag": "Support"
+      }
+    ],
+    "settings": {
+      "speechRate": 0.9,
+      "coachIdleSeconds": 8,
+      "hapticIntensity": "crisp",
+      "freeLessons": 5
+    },
+    "settingsSchema": [
+      {
+        "key": "speechRate",
+        "label": "Speech rate",
+        "help": "How fast Koda speaks questions, counting and hints.",
+        "type": "number",
+        "min": 0.5,
+        "max": 2,
+        "step": 0.05,
+        "unit": "x"
+      },
+      {
+        "key": "coachIdleSeconds",
+        "label": "Idle time before a hint",
+        "help": "Seconds with no taps before the one hint appears. Only used by \"Once, after idle\".",
+        "type": "number",
+        "min": 3,
+        "max": 120,
+        "step": 1,
+        "unit": "s"
+      },
+      {
+        "key": "hapticIntensity",
+        "label": "Haptic intensity",
+        "help": "Strength of the vibration on each tap.",
+        "type": "choice",
+        "options": [
+          {
+            "value": "subtle",
+            "label": "Subtle"
+          },
+          {
+            "value": "crisp",
+            "label": "Crisp"
+          },
+          {
+            "value": "strong",
+            "label": "Strong"
+          }
+        ]
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while \"Charge for later lessons\" is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
+      }
+    ],
+    "lessons": [
+      {
+        "id": "e01-01",
+        "title": "Split a Longer Word",
+        "concept": "Mark a syllable boundary inside a real word",
+        "conceptKey": "g3-e01-01",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 1,
+          "question": {
+            "mode": "e01-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Long Words",
+            "shortDesc": "Split the word into its two spoken parts. Type a space between them.",
+            "targetObjective": "Mark a syllable boundary inside a real word",
+            "stepByStep": [
+              "Split the word into its two spoken parts. Type a space between them.",
+              "Read each part and blend it back.",
+              "Check your answer."
+            ],
+            "kidTip": "Read each part and blend it back.",
+            "audioPrompt": "Split the word into its two spoken parts. Type a space between them."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Read each part and blend it back.",
+        "trajectoryLevel": "g3-e01-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e01-02",
+        "title": "Long Sound or Short Sound?",
+        "concept": "Test open and closed syllables",
+        "conceptKey": "g3-e01-02",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 2,
+          "question": {
+            "mode": "e01-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Long Words",
+            "shortDesc": "Does the first syllable have a long or short vowel sound?",
+            "targetObjective": "Test open and closed syllables",
+            "stepByStep": [
+              "Does the first syllable have a long or short vowel sound?",
+              "Check the end of each chunk.",
+              "Check your answer."
+            ],
+            "kidTip": "Check the end of each chunk.",
+            "audioPrompt": "Does the first syllable have a long or short vowel sound?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Check the end of each chunk.",
+        "trajectoryLevel": "g3-e01-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e01-03",
+        "title": "Three Parts, One Word",
+        "concept": "Blend three chunks",
+        "conceptKey": "g3-e01-03",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 3,
+          "question": {
+            "mode": "e01-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Long Words",
+            "shortDesc": "Build the three-part word that matches the clue.",
+            "targetObjective": "Blend three chunks",
+            "stepByStep": [
+              "Build the three-part word that matches the clue.",
+              "Read from the left.",
+              "Check your answer."
+            ],
+            "kidTip": "Read from the left.",
+            "audioPrompt": "Build the three-part word that matches the clue."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Read from the left.",
+        "trajectoryLevel": "g3-e01-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e01-04",
+        "title": "Read a New Word",
+        "concept": "Read a new word in context",
+        "conceptKey": "g3-e01-04",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 4,
+          "question": {
+            "mode": "e01-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Long Words",
+            "shortDesc": "Read the sentence. Which word fits the gap?",
+            "targetObjective": "Read a new word in context",
+            "stepByStep": [
+              "Read the sentence. Which word fits the gap?",
+              "Does the whole word fit?",
+              "Check your answer."
+            ],
+            "kidTip": "Does the whole word fit?",
+            "audioPrompt": "Read the sentence. Which word fits the gap?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Does the whole word fit?",
+        "trajectoryLevel": "g3-e01-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e01-05",
+        "title": "The Quiet Beat",
+        "concept": "Find an unstressed syllable",
+        "conceptKey": "g3-e01-05",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 5,
+          "question": {
+            "mode": "e01-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Long Words",
+            "shortDesc": "Read the word aloud. Tap the quieter syllable.",
+            "targetObjective": "Find an unstressed syllable",
+            "stepByStep": [
+              "Read the word aloud. Tap the quieter syllable.",
+              "Listen for the quiet beat.",
+              "Check your answer."
+            ],
+            "kidTip": "Listen for the quiet beat.",
+            "audioPrompt": "Read the word aloud. Tap the quieter syllable."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Listen for the quiet beat.",
+        "trajectoryLevel": "g3-e01-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e01-practice",
+        "title": "Practice: Long Words",
+        "concept": "Practice: Long Words",
+        "conceptKey": "g3-e01-practice",
+        "requires": [
+          "g3-e01-01",
+          "g3-e01-02",
+          "g3-e01-03",
+          "g3-e01-04"
+        ],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 6,
+          "question": {
+            "mode": "e01-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e01-01",
+              "e01-02",
+              "e01-03",
+              "e01-04"
+            ],
+            "challenge": "e01-practice"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Long Words",
+            "shortDesc": "Read the sign. Which place does it describe?",
+            "targetObjective": "Practice: Long Words",
+            "stepByStep": [
+              "Read the sign. Which place does it describe?",
+              "Check the details in the new text.",
+              "Check your answer."
+            ],
+            "kidTip": "Check the details in the new text.",
+            "audioPrompt": "Read the sign. Which place does it describe?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Check the details in the new text.",
+        "trajectoryLevel": "g3-e01-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e02-01",
+        "title": "Take Off the Prefix",
+        "concept": "Recover the base after re-, un-, dis- or mis-",
+        "conceptKey": "g3-e02-01",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 7,
+          "question": {
+            "mode": "e02-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Word Parts",
+            "shortDesc": "Remove the prefix. Type the base word.",
+            "targetObjective": "Recover the base after re-, un-, dis- or mis-",
+            "stepByStep": [
+              "Remove the prefix. Type the base word.",
+              "Check that the part left is a word.",
+              "Check your answer."
+            ],
+            "kidTip": "Check that the part left is a word.",
+            "audioPrompt": "Remove the prefix. Type the base word."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Check that the part left is a word.",
+        "trajectoryLevel": "g3-e02-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e02-02",
+        "title": "Wrongly or Not?",
+        "concept": "Distinguish mis- from dis- in a sentence",
+        "conceptKey": "g3-e02-02",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 8,
+          "question": {
+            "mode": "e02-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Word Parts",
+            "shortDesc": "Which word fits the situation? Think about dis- and mis-.",
+            "targetObjective": "Distinguish mis- from dis- in a sentence",
+            "stepByStep": [
+              "Which word fits the situation? Think about dis- and mis-.",
+              "Was something done wrongly or reversed?",
+              "Check your answer."
+            ],
+            "kidTip": "Was something done wrongly or reversed?",
+            "audioPrompt": "Which word fits the situation? Think about dis- and mis-."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Was something done wrongly or reversed?",
+        "trajectoryLevel": "g3-e02-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e02-03",
+        "title": "Full of It, or Without It?",
+        "concept": "Use -ful and -less",
+        "conceptKey": "g3-e02-03",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 9,
+          "question": {
+            "mode": "e02-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Word Parts",
+            "shortDesc": "Build the word that matches the clue.",
+            "targetObjective": "Use -ful and -less",
+            "stepByStep": [
+              "Build the word that matches the clue.",
+              "Check what is present.",
+              "Check your answer."
+            ],
+            "kidTip": "Check what is present.",
+            "audioPrompt": "Build the word that matches the clue."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Check what is present.",
+        "trajectoryLevel": "g3-e02-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e02-04",
+        "title": "Kindness and Other Ideas",
+        "concept": "Form an abstract noun with -ness in context",
+        "conceptKey": "g3-e02-04",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 10,
+          "question": {
+            "mode": "e02-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Word Parts",
+            "shortDesc": "Turn the describing word into an idea word ending in -ness.",
+            "targetObjective": "Form an abstract noun with -ness in context",
+            "stepByStep": [
+              "Turn the describing word into an idea word ending in -ness.",
+              "Name the quality, not the person.",
+              "Check your answer."
+            ],
+            "kidTip": "Name the quality, not the person.",
+            "audioPrompt": "Turn the describing word into an idea word ending in -ness."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Name the quality, not the person.",
+        "trajectoryLevel": "g3-e02-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e02-05",
+        "title": "One Root, Two Jobs",
+        "concept": "Link derived words with the same root",
+        "conceptKey": "g3-e02-05",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 11,
+          "question": {
+            "mode": "e02-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Word Parts",
+            "shortDesc": "Pick both words made from the base word.",
+            "targetObjective": "Link derived words with the same root",
+            "stepByStep": [
+              "Pick both words made from the base word.",
+              "Check meaning as well as letters.",
+              "Check your answer."
+            ],
+            "kidTip": "Check meaning as well as letters.",
+            "audioPrompt": "Pick both words made from the base word."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Check meaning as well as letters.",
+        "trajectoryLevel": "g3-e02-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e02-practice",
+        "title": "Practice: Word Parts",
+        "concept": "Practice: Word Parts",
+        "conceptKey": "g3-e02-practice",
+        "requires": [
+          "g3-e02-01",
+          "g3-e02-02",
+          "g3-e02-03",
+          "g3-e02-04"
+        ],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 12,
+          "question": {
+            "mode": "e02-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e02-01",
+              "e02-02",
+              "e02-03",
+              "e02-04"
+            ],
+            "challenge": "e02-practice"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Word Parts",
+            "shortDesc": "Use the word parts. Which explanation fits?",
+            "targetObjective": "Practice: Word Parts",
+            "stepByStep": [
+              "Use the word parts. Which explanation fits?",
+              "Check the details in the new text.",
+              "Check your answer."
+            ],
+            "kidTip": "Check the details in the new text.",
+            "audioPrompt": "Use the word parts. Which explanation fits?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Check the details in the new text.",
+        "trajectoryLevel": "g3-e02-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e03-01",
+        "title": "Double or Leave It?",
+        "concept": "Choose when to double before -ing",
+        "conceptKey": "g3-e03-01",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 13,
+          "question": {
+            "mode": "e03-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Spelling Choices",
+            "shortDesc": "Add -ing. Write the whole word.",
+            "targetObjective": "Choose when to double before -ing",
+            "stepByStep": [
+              "Add -ing. Write the whole word.",
+              "Compare the vowel and final consonant.",
+              "Check your answer."
+            ],
+            "kidTip": "Compare the vowel and final consonant.",
+            "audioPrompt": "Add -ing. Write the whole word."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Compare the vowel and final consonant.",
+        "trajectoryLevel": "g3-e03-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e03-02",
+        "title": "Drop or Keep the E?",
+        "concept": "Contrast -ing with an ending that keeps e",
+        "conceptKey": "g3-e03-02",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 14,
+          "question": {
+            "mode": "e03-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Spelling Choices",
+            "shortDesc": "Join the base and ending. Type the whole word.",
+            "targetObjective": "Contrast -ing with an ending that keeps e",
+            "stepByStep": [
+              "Join the base and ending. Type the whole word.",
+              "Look at the first letter of the ending.",
+              "Check your answer."
+            ],
+            "kidTip": "Look at the first letter of the ending.",
+            "audioPrompt": "Join the base and ending. Type the whole word."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Look at the first letter of the ending.",
+        "trajectoryLevel": "g3-e03-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e03-03",
+        "title": "Try, Tried, Played",
+        "concept": "Choose the past ending after vowel-y or consonant-y",
+        "conceptKey": "g3-e03-03",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 15,
+          "question": {
+            "mode": "e03-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Spelling Choices",
+            "shortDesc": "Write the past tense using -ed.",
+            "targetObjective": "Choose the past ending after vowel-y or consonant-y",
+            "stepByStep": [
+              "Write the past tense using -ed.",
+              "Check the letter before y.",
+              "Check your answer."
+            ],
+            "kidTip": "Check the letter before y.",
+            "audioPrompt": "Write the past tense using -ed."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Check the letter before y.",
+        "trajectoryLevel": "g3-e03-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e03-04",
+        "title": "Sounds the Same, Means Something Else",
+        "concept": "Choose a homophone in context",
+        "conceptKey": "g3-e03-04",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 16,
+          "question": {
+            "mode": "e03-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Spelling Choices",
+            "shortDesc": "Which spelling fits this sentence?",
+            "targetObjective": "Choose a homophone in context",
+            "stepByStep": [
+              "Which spelling fits this sentence?",
+              "Read for meaning.",
+              "Check your answer."
+            ],
+            "kidTip": "Read for meaning.",
+            "audioPrompt": "Which spelling fits this sentence?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Read for meaning.",
+        "trajectoryLevel": "g3-e03-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e03-05",
+        "title": "Repair a Mixed Note",
+        "concept": "Proofread a spelling by applying the correct rule",
+        "conceptKey": "g3-e03-05",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 17,
+          "question": {
+            "mode": "e03-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Spelling Choices",
+            "shortDesc": "Fix the spelling of the last word in this note.",
+            "targetObjective": "Proofread a spelling by applying the correct rule",
+            "stepByStep": [
+              "Fix the spelling of the last word in this note.",
+              "Check one ending at a time.",
+              "Check your answer."
+            ],
+            "kidTip": "Check one ending at a time.",
+            "audioPrompt": "Fix the spelling of the last word in this note."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Check one ending at a time.",
+        "trajectoryLevel": "g3-e03-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e03-practice",
+        "title": "Practice: Spelling Choices",
+        "concept": "Practice: Spelling Choices",
+        "conceptKey": "g3-e03-practice",
+        "requires": [
+          "g3-e03-01",
+          "g3-e03-02",
+          "g3-e03-03",
+          "g3-e03-04"
+        ],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 18,
+          "question": {
+            "mode": "e03-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e03-01",
+              "e03-02",
+              "e03-03",
+              "e03-04"
+            ],
+            "challenge": "e03-practice"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Spelling Choices",
+            "shortDesc": "Correct all three verbs in the journal. Type them in order with spaces.",
+            "targetObjective": "Practice: Spelling Choices",
+            "stepByStep": [
+              "Correct all three verbs in the journal. Type them in order with spaces.",
+              "Check the details in the new text.",
+              "Check your answer."
+            ],
+            "kidTip": "Check the details in the new text.",
+            "audioPrompt": "Correct all three verbs in the journal. Type them in order with spaces."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Check the details in the new text.",
+        "trajectoryLevel": "g3-e03-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e04-01",
+        "title": "Words That Go Together",
+        "concept": "Group meaningful phrases",
+        "conceptKey": "g3-e04-01",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 19,
+          "question": {
+            "mode": "e04-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Read It Well",
+            "shortDesc": "Which reading keeps the opening phrase together?",
+            "targetObjective": "Group meaningful phrases",
+            "stepByStep": [
+              "Which reading keeps the opening phrase together?",
+              "Keep related words together.",
+              "Check your answer."
+            ],
+            "kidTip": "Keep related words together.",
+            "audioPrompt": "Which reading keeps the opening phrase together?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Keep related words together.",
+        "trajectoryLevel": "g3-e04-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e04-02",
+        "title": "Let the Marks Guide You",
+        "concept": "Track punctuation",
+        "conceptKey": "g3-e04-02",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 20,
+          "question": {
+            "mode": "e04-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Read It Well",
+            "shortDesc": "Put the tiles together to make a question. Start with the question word.",
+            "targetObjective": "Track punctuation",
+            "stepByStep": [
+              "Put the tiles together to make a question. Start with the question word.",
+              "Follow the speaker breaks.",
+              "Check your answer."
+            ],
+            "kidTip": "Follow the speaker breaks.",
+            "audioPrompt": "Put the tiles together to make a question. Start with the question word."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Follow the speaker breaks.",
+        "trajectoryLevel": "g3-e04-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e04-03",
+        "title": "What Does It Refer To?",
+        "concept": "Resolve a pronoun across sentences",
+        "conceptKey": "g3-e04-03",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 21,
+          "question": {
+            "mode": "e04-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Read It Well",
+            "shortDesc": "What does the word “it” refer to?",
+            "targetObjective": "Resolve a pronoun across sentences",
+            "stepByStep": [
+              "What does the word “it” refer to?",
+              "Match singular and plural clues.",
+              "Check your answer."
+            ],
+            "kidTip": "Match singular and plural clues.",
+            "audioPrompt": "What does the word “it” refer to?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Match singular and plural clues.",
+        "trajectoryLevel": "g3-e04-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e04-04",
+        "title": "Wait, That Made No Sense",
+        "concept": "Notice and repair lost meaning",
+        "conceptKey": "g3-e04-04",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 22,
+          "question": {
+            "mode": "e04-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Read It Well",
+            "shortDesc": "Repair the odd word so the sentence makes sense.",
+            "targetObjective": "Notice and repair lost meaning",
+            "stepByStep": [
+              "Repair the odd word so the sentence makes sense.",
+              "Reread around the odd line.",
+              "Check your answer."
+            ],
+            "kidTip": "Reread around the odd line.",
+            "audioPrompt": "Repair the odd word so the sentence makes sense."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Reread around the odd line.",
+        "trajectoryLevel": "g3-e04-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e04-05",
+        "title": "Read Two Voices",
+        "concept": "Perform two characters",
+        "conceptKey": "g3-e04-05",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 23,
+          "question": {
+            "mode": "e04-05",
+            "questionsPerRound": 2,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Read It Well",
+            "shortDesc": "Who speaks second? Then perform both parts.",
+            "targetObjective": "Perform two characters",
+            "stepByStep": [
+              "Who speaks second? Then perform both parts.",
+              "Change voice with the speaker.",
+              "Check your answer."
+            ],
+            "kidTip": "Change voice with the speaker.",
+            "audioPrompt": "Who speaks second? Then perform both parts."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Change voice with the speaker.",
+        "trajectoryLevel": "g3-e04-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e04-practice",
+        "title": "Practice: Read It Well",
+        "concept": "Practice: Read It Well",
+        "conceptKey": "g3-e04-practice",
+        "requires": [
+          "g3-e04-01",
+          "g3-e04-02",
+          "g3-e04-03",
+          "g3-e04-04"
+        ],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 24,
+          "question": {
+            "mode": "e04-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e04-01",
+              "e04-02",
+              "e04-03",
+              "e04-04"
+            ],
+            "challenge": "e04-practice"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Read It Well",
+            "shortDesc": "Build the line in phrases. Finish with the name of the helper.",
+            "targetObjective": "Practice: Read It Well",
+            "stepByStep": [
+              "Build the line in phrases. Finish with the name of the helper.",
+              "Check the details in the new text.",
+              "Check your answer."
+            ],
+            "kidTip": "Check the details in the new text.",
+            "audioPrompt": "Build the line in phrases. Finish with the name of the helper."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Check the details in the new text.",
+        "trajectoryLevel": "g3-e04-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e05-01",
+        "title": "Read for a Goal",
+        "concept": "Infer an unstated goal from actions",
+        "conceptKey": "g3-e05-01",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 25,
+          "question": {
+            "mode": "e05-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Why Did They Do It?",
+            "shortDesc": "What is the character trying to do?",
+            "targetObjective": "Infer an unstated goal from actions",
+            "stepByStep": [
+              "What is the character trying to do?",
+              "Look for the result the character is working toward.",
+              "Check your answer."
+            ],
+            "kidTip": "Look for the result the character is working toward.",
+            "audioPrompt": "What is the character trying to do?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Look for the result the character is working toward.",
+        "trajectoryLevel": "g3-e05-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e05-02",
+        "title": "How Do They Feel?",
+        "concept": "Infer a feeling from action",
+        "conceptKey": "g3-e05-02",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 26,
+          "question": {
+            "mode": "e05-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Why Did They Do It?",
+            "shortDesc": "Which feeling is best supported by the action?",
+            "targetObjective": "Infer a feeling from action",
+            "stepByStep": [
+              "Which feeling is best supported by the action?",
+              "Look at what changed.",
+              "Check your answer."
+            ],
+            "kidTip": "Look at what changed.",
+            "audioPrompt": "Which feeling is best supported by the action?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Look at what changed.",
+        "trajectoryLevel": "g3-e05-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e05-03",
+        "title": "Show Me the Line",
+        "concept": "Mark the supporting line",
+        "conceptKey": "g3-e05-03",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 27,
+          "question": {
+            "mode": "e05-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Why Did They Do It?",
+            "shortDesc": "Pin one line that shows someone offering help or a turn.",
+            "targetObjective": "Mark the supporting line",
+            "stepByStep": [
+              "Pin one line that shows someone offering help or a turn.",
+              "Which action shows it?",
+              "Check your answer."
+            ],
+            "kidTip": "Which action shows it?",
+            "audioPrompt": "Pin one line that shows someone offering help or a turn."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Which action shows it?",
+        "trajectoryLevel": "g3-e05-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e05-04",
+        "title": "Explain the Choice",
+        "concept": "Explain a decision",
+        "conceptKey": "g3-e05-04",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 28,
+          "question": {
+            "mode": "e05-04",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Why Did They Do It?",
+            "shortDesc": "Why did the character take that action? Explain your choice.",
+            "targetObjective": "Explain a decision",
+            "stepByStep": [
+              "Why did the character take that action? Explain your choice.",
+              "Connect goal and choice.",
+              "Check your answer."
+            ],
+            "kidTip": "Connect goal and choice.",
+            "audioPrompt": "Why did the character take that action? Explain your choice."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Connect goal and choice.",
+        "trajectoryLevel": "g3-e05-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e05-05",
+        "title": "Two People, Two Reasons",
+        "concept": "Contrast two motives",
+        "conceptKey": "g3-e05-05",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 29,
+          "question": {
+            "mode": "e05-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Why Did They Do It?",
+            "shortDesc": "Which goal belongs only to the second character?",
+            "targetObjective": "Contrast two motives",
+            "stepByStep": [
+              "Which goal belongs only to the second character?",
+              "Compare what each wants.",
+              "Check your answer."
+            ],
+            "kidTip": "Compare what each wants.",
+            "audioPrompt": "Which goal belongs only to the second character?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Compare what each wants.",
+        "trajectoryLevel": "g3-e05-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e05-practice",
+        "title": "Practice: Why Did They Do It?",
+        "concept": "Practice: Why Did They Do It?",
+        "conceptKey": "g3-e05-practice",
+        "requires": [
+          "g3-e05-01",
+          "g3-e05-02",
+          "g3-e05-03",
+          "g3-e05-04"
+        ],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 30,
+          "question": {
+            "mode": "e05-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e05-01",
+              "e05-02",
+              "e05-03",
+              "e05-04"
+            ],
+            "challenge": "e05-practice"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Why Did They Do It?",
+            "shortDesc": "Pin the line that explains why the gardener came back at dusk.",
+            "targetObjective": "Practice: Why Did They Do It?",
+            "stepByStep": [
+              "Pin the line that explains why the gardener came back at dusk.",
+              "Check the details in the new text.",
+              "Check your answer."
+            ],
+            "kidTip": "Check the details in the new text.",
+            "audioPrompt": "Pin the line that explains why the gardener came back at dusk."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Check the details in the new text.",
+        "trajectoryLevel": "g3-e05-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e06-01",
+        "title": "Problem, Then What?",
+        "concept": "Connect problem and response",
+        "conceptKey": "g3-e06-01",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 31,
+          "question": {
+            "mode": "e06-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Story and Message",
+            "shortDesc": "Build the pair with the problem first and the response second.",
+            "targetObjective": "Connect problem and response",
+            "stepByStep": [
+              "Build the pair with the problem first and the response second.",
+              "What went wrong first?",
+              "Check your answer."
+            ],
+            "kidTip": "What went wrong first?",
+            "audioPrompt": "Build the pair with the problem first and the response second."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "What went wrong first?",
+        "trajectoryLevel": "g3-e06-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e06-02",
+        "title": "One Thing Leads to Another",
+        "concept": "Trace an event chain",
+        "conceptKey": "g3-e06-02",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 32,
+          "question": {
+            "mode": "e06-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Story and Message",
+            "shortDesc": "Order the events from first to last.",
+            "targetObjective": "Trace an event chain",
+            "stepByStep": [
+              "Order the events from first to last.",
+              "Link each effect to its cause.",
+              "Check your answer."
+            ],
+            "kidTip": "Link each effect to its cause.",
+            "audioPrompt": "Order the events from first to last."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Link each effect to its cause.",
+        "trajectoryLevel": "g3-e06-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e06-03",
+        "title": "What Does the Story Teach?",
+        "concept": "Distinguish lesson from plot",
+        "conceptKey": "g3-e06-03",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 33,
+          "question": {
+            "mode": "e06-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Story and Message",
+            "shortDesc": "Which is a lesson someone else could use, rather than a story detail?",
+            "targetObjective": "Distinguish lesson from plot",
+            "stepByStep": [
+              "Which is a lesson someone else could use, rather than a story detail?",
+              "Could it guide someone else?",
+              "Check your answer."
+            ],
+            "kidTip": "Could it guide someone else?",
+            "audioPrompt": "Which is a lesson someone else could use, rather than a story detail?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Could it guide someone else?",
+        "trajectoryLevel": "g3-e06-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e06-04",
+        "title": "Prove the Message",
+        "concept": "Cite two connected actions to support a theme",
+        "conceptKey": "g3-e06-04",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 34,
+          "question": {
+            "mode": "e06-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Story and Message",
+            "shortDesc": "Pin the problem and the action that solved it.",
+            "targetObjective": "Cite two connected actions to support a theme",
+            "stepByStep": [
+              "Pin the problem and the action that solved it.",
+              "Find the obstacle and the response.",
+              "Check your answer."
+            ],
+            "kidTip": "Find the obstacle and the response.",
+            "audioPrompt": "Pin the problem and the action that solved it."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Find the obstacle and the response.",
+        "trajectoryLevel": "g3-e06-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e06-05",
+        "title": "Two Stories, One Lesson",
+        "concept": "Compare two fables",
+        "conceptKey": "g3-e06-05",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 35,
+          "question": {
+            "mode": "e06-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Story and Message",
+            "shortDesc": "Which message fits both short fables?",
+            "targetObjective": "Compare two fables",
+            "stepByStep": [
+              "Which message fits both short fables?",
+              "Look for a shared choice.",
+              "Check your answer."
+            ],
+            "kidTip": "Look for a shared choice.",
+            "audioPrompt": "Which message fits both short fables?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Look for a shared choice.",
+        "trajectoryLevel": "g3-e06-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e06-practice",
+        "title": "Practice: Story and Message",
+        "concept": "Practice: Story and Message",
+        "conceptKey": "g3-e06-practice",
+        "requires": [
+          "g3-e06-01",
+          "g3-e06-02",
+          "g3-e06-03",
+          "g3-e06-04"
+        ],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 36,
+          "question": {
+            "mode": "e06-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e06-01",
+              "e06-02",
+              "e06-03",
+              "e06-04"
+            ],
+            "challenge": "e06-practice"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Story and Message",
+            "shortDesc": "Pin two actions that show how teamwork solved the problem.",
+            "targetObjective": "Practice: Story and Message",
+            "stepByStep": [
+              "Pin two actions that show how teamwork solved the problem.",
+              "Check the details in the new text.",
+              "Check your answer."
+            ],
+            "kidTip": "Check the details in the new text.",
+            "audioPrompt": "Pin two actions that show how teamwork solved the problem."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Check the details in the new text.",
+        "trajectoryLevel": "g3-e06-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e07-01",
+        "title": "Who Tells the Story?",
+        "concept": "Locate the narrator",
+        "conceptKey": "g3-e07-01",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 37,
+          "question": {
+            "mode": "e07-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Who Is Speaking?",
+            "shortDesc": "Who tells the story in their own words?",
+            "targetObjective": "Locate the narrator",
+            "stepByStep": [
+              "Who tells the story in their own words?",
+              "Who tells the whole story?",
+              "Check your answer."
+            ],
+            "kidTip": "Who tells the whole story?",
+            "audioPrompt": "Who tells the story in their own words?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Who tells the whole story?",
+        "trajectoryLevel": "g3-e07-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e07-02",
+        "title": "Spoken or Told?",
+        "concept": "Separate dialogue and narration",
+        "conceptKey": "g3-e07-02",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 38,
+          "question": {
+            "mode": "e07-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Who Is Speaking?",
+            "shortDesc": "Pin the words spoken aloud.",
+            "targetObjective": "Separate dialogue and narration",
+            "stepByStep": [
+              "Pin the words spoken aloud.",
+              "Track quotation marks.",
+              "Check your answer."
+            ],
+            "kidTip": "Track quotation marks.",
+            "audioPrompt": "Pin the words spoken aloud."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Track quotation marks.",
+        "trajectoryLevel": "g3-e07-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e07-03",
+        "title": "What Does the Speaker Think?",
+        "concept": "Infer a speaker’s view",
+        "conceptKey": "g3-e07-03",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 39,
+          "question": {
+            "mode": "e07-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Who Is Speaking?",
+            "shortDesc": "How does the speaker feel about this place?",
+            "targetObjective": "Infer a speaker’s view",
+            "stepByStep": [
+              "How does the speaker feel about this place?",
+              "Which words show an opinion?",
+              "Check your answer."
+            ],
+            "kidTip": "Which words show an opinion?",
+            "audioPrompt": "How does the speaker feel about this place?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Which words show an opinion?",
+        "trajectoryLevel": "g3-e07-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e07-04",
+        "title": "Like a What?",
+        "concept": "Interpret a simple comparison",
+        "conceptKey": "g3-e07-04",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 40,
+          "question": {
+            "mode": "e07-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Who Is Speaking?",
+            "shortDesc": "What does this comparison suggest?",
+            "targetObjective": "Interpret a simple comparison",
+            "stepByStep": [
+              "What does this comparison suggest?",
+              "Find a shared quality.",
+              "Check your answer."
+            ],
+            "kidTip": "Find a shared quality.",
+            "audioPrompt": "What does this comparison suggest?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Find a shared quality.",
+        "trajectoryLevel": "g3-e07-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e07-05",
+        "title": "Why Say It Again?",
+        "concept": "Explain a repeated line",
+        "conceptKey": "g3-e07-05",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 41,
+          "question": {
+            "mode": "e07-05",
+            "questionsPerRound": 2,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Who Is Speaking?",
+            "shortDesc": "Find the repeated line. Explain what it adds.",
+            "targetObjective": "Explain a repeated line",
+            "stepByStep": [
+              "Find the repeated line. Explain what it adds.",
+              "What changed on the second reading?",
+              "Check your answer."
+            ],
+            "kidTip": "What changed on the second reading?",
+            "audioPrompt": "Find the repeated line. Explain what it adds."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "What changed on the second reading?",
+        "trajectoryLevel": "g3-e07-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e07-practice",
+        "title": "Practice: Who Is Speaking?",
+        "concept": "Practice: Who Is Speaking?",
+        "conceptKey": "g3-e07-practice",
+        "requires": [
+          "g3-e07-01",
+          "g3-e07-02",
+          "g3-e07-03",
+          "g3-e07-04"
+        ],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 42,
+          "question": {
+            "mode": "e07-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e07-01",
+              "e07-02",
+              "e07-03",
+              "e07-04"
+            ],
+            "challenge": "e07-practice"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Who Is Speaking?",
+            "shortDesc": "Which detail appears in both the poem and the diary?",
+            "targetObjective": "Practice: Who Is Speaking?",
+            "stepByStep": [
+              "Which detail appears in both the poem and the diary?",
+              "Check the details in the new text.",
+              "Check your answer."
+            ],
+            "kidTip": "Check the details in the new text.",
+            "audioPrompt": "Which detail appears in both the poem and the diary?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Check the details in the new text.",
+        "trajectoryLevel": "g3-e07-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e08-01",
+        "title": "Match the Topic",
+        "concept": "Infer the paragraph topic without a heading",
+        "conceptKey": "g3-e08-01",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 43,
+          "question": {
+            "mode": "e08-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "The Big Idea",
+            "shortDesc": "What is this paragraph about?",
+            "targetObjective": "Infer the paragraph topic without a heading",
+            "stepByStep": [
+              "What is this paragraph about?",
+              "Find a topic that covers every sentence.",
+              "Check your answer."
+            ],
+            "kidTip": "Find a topic that covers every sentence.",
+            "audioPrompt": "What is this paragraph about?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Find a topic that covers every sentence.",
+        "trajectoryLevel": "g3-e08-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e08-02",
+        "title": "Find the Main Point",
+        "concept": "State its central point",
+        "conceptKey": "g3-e08-02",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 44,
+          "question": {
+            "mode": "e08-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "The Big Idea",
+            "shortDesc": "Which statement explains both details?",
+            "targetObjective": "State its central point",
+            "stepByStep": [
+              "Which statement explains both details?",
+              "What is said about the topic?",
+              "Check your answer."
+            ],
+            "kidTip": "What is said about the topic?",
+            "audioPrompt": "Which statement explains both details?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "What is said about the topic?",
+        "trajectoryLevel": "g3-e08-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e08-03",
+        "title": "Facts That Fit",
+        "concept": "Connect two supporting facts",
+        "conceptKey": "g3-e08-03",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 45,
+          "question": {
+            "mode": "e08-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "The Big Idea",
+            "shortDesc": "Pin the two facts that support the first sentence.",
+            "targetObjective": "Connect two supporting facts",
+            "stepByStep": [
+              "Pin the two facts that support the first sentence.",
+              "Test each against the point.",
+              "Check your answer."
+            ],
+            "kidTip": "Test each against the point.",
+            "audioPrompt": "Pin the two facts that support the first sentence."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Test each against the point.",
+        "trajectoryLevel": "g3-e08-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e08-04",
+        "title": "Say It in Short",
+        "concept": "Write a short summary",
+        "conceptKey": "g3-e08-04",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 46,
+          "question": {
+            "mode": "e08-04",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "The Big Idea",
+            "shortDesc": "Choose the central point. Then summarize the report.",
+            "targetObjective": "Write a short summary",
+            "stepByStep": [
+              "Choose the central point. Then summarize the report.",
+              "Leave out small examples.",
+              "Check your answer."
+            ],
+            "kidTip": "Leave out small examples.",
+            "audioPrompt": "Choose the central point. Then summarize the report."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Leave out small examples.",
+        "trajectoryLevel": "g3-e08-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e08-05",
+        "title": "A Better Heading",
+        "concept": "Choose a more precise heading",
+        "conceptKey": "g3-e08-05",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 47,
+          "question": {
+            "mode": "e08-05",
+            "questionsPerRound": 2,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "The Big Idea",
+            "shortDesc": "Choose the heading that covers both details. Then write your own.",
+            "targetObjective": "Choose a more precise heading",
+            "stepByStep": [
+              "Choose the heading that covers both details. Then write your own.",
+              "Cover every paragraph.",
+              "Check your answer."
+            ],
+            "kidTip": "Cover every paragraph.",
+            "audioPrompt": "Choose the heading that covers both details. Then write your own."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Cover every paragraph.",
+        "trajectoryLevel": "g3-e08-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e08-practice",
+        "title": "Practice: The Big Idea",
+        "concept": "Practice: The Big Idea",
+        "conceptKey": "g3-e08-practice",
+        "requires": [
+          "g3-e08-01",
+          "g3-e08-02",
+          "g3-e08-03",
+          "g3-e08-04"
+        ],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 48,
+          "question": {
+            "mode": "e08-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e08-01",
+              "e08-02",
+              "e08-03",
+              "e08-04"
+            ],
+            "challenge": "e08-practice"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "The Big Idea",
+            "shortDesc": "Choose the main point. Summarize both paragraphs.",
+            "targetObjective": "Practice: The Big Idea",
+            "stepByStep": [
+              "Choose the main point. Summarize both paragraphs.",
+              "Check the details in the new text.",
+              "Check your answer."
+            ],
+            "kidTip": "Check the details in the new text.",
+            "audioPrompt": "Choose the main point. Summarize both paragraphs."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Check the details in the new text.",
+        "trajectoryLevel": "g3-e08-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e09-01",
+        "title": "Use the Headings",
+        "concept": "Follow headings and captions",
+        "conceptKey": "g3-e09-01",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 49,
+          "question": {
+            "mode": "e09-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Read to Find Out",
+            "shortDesc": "Which heading has the caption about the last step?",
+            "targetObjective": "Follow headings and captions",
+            "stepByStep": [
+              "Which heading has the caption about the last step?",
+              "Preview labels first.",
+              "Check your answer."
+            ],
+            "kidTip": "Preview labels first.",
+            "audioPrompt": "Which heading has the caption about the last step?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Preview labels first.",
+        "trajectoryLevel": "g3-e09-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e09-02",
+        "title": "Put the Steps in Order",
+        "concept": "Order process steps",
+        "conceptKey": "g3-e09-02",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 50,
+          "question": {
+            "mode": "e09-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Read to Find Out",
+            "shortDesc": "Put the process in the order the author gives.",
+            "targetObjective": "Order process steps",
+            "stepByStep": [
+              "Put the process in the order the author gives.",
+              "Find the time signals.",
+              "Check your answer."
+            ],
+            "kidTip": "Find the time signals.",
+            "audioPrompt": "Put the process in the order the author gives."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Find the time signals.",
+        "trajectoryLevel": "g3-e09-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e09-03",
+        "title": "Alike and Different",
+        "concept": "Compare two descriptions",
+        "conceptKey": "g3-e09-03",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 51,
+          "question": {
+            "mode": "e09-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Read to Find Out",
+            "shortDesc": "Which feature do both descriptions mention?",
+            "targetObjective": "Compare two descriptions",
+            "stepByStep": [
+              "Which feature do both descriptions mention?",
+              "Use the same feature.",
+              "Check your answer."
+            ],
+            "kidTip": "Use the same feature.",
+            "audioPrompt": "Which feature do both descriptions mention?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Use the same feature.",
+        "trajectoryLevel": "g3-e09-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e09-04",
+        "title": "What Made It Happen?",
+        "concept": "Trace cause and result",
+        "conceptKey": "g3-e09-04",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 52,
+          "question": {
+            "mode": "e09-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Read to Find Out",
+            "shortDesc": "What caused the result?",
+            "targetObjective": "Trace cause and result",
+            "stepByStep": [
+              "What caused the result?",
+              "Ask what changed and why.",
+              "Check your answer."
+            ],
+            "kidTip": "Ask what changed and why.",
+            "audioPrompt": "What caused the result?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Ask what changed and why.",
+        "trajectoryLevel": "g3-e09-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e09-05",
+        "title": "Turn Words into a Diagram",
+        "concept": "Turn prose into a diagram",
+        "conceptKey": "g3-e09-05",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 53,
+          "question": {
+            "mode": "e09-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Read to Find Out",
+            "shortDesc": "Build a diagram from cause to result.",
+            "targetObjective": "Turn prose into a diagram",
+            "stepByStep": [
+              "Build a diagram from cause to result.",
+              "Keep arrows consistent.",
+              "Check your answer."
+            ],
+            "kidTip": "Keep arrows consistent.",
+            "audioPrompt": "Build a diagram from cause to result."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Keep arrows consistent.",
+        "trajectoryLevel": "g3-e09-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e09-practice",
+        "title": "Practice: Read to Find Out",
+        "concept": "Practice: Read to Find Out",
+        "conceptKey": "g3-e09-practice",
+        "requires": [
+          "g3-e09-01",
+          "g3-e09-02",
+          "g3-e09-03",
+          "g3-e09-04"
+        ],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 54,
+          "question": {
+            "mode": "e09-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e09-01",
+              "e09-02",
+              "e09-03",
+              "e09-04"
+            ],
+            "challenge": "e09-practice"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Read to Find Out",
+            "shortDesc": "Complete the illustrated cause diagram. Put the cause first.",
+            "targetObjective": "Practice: Read to Find Out",
+            "stepByStep": [
+              "Complete the illustrated cause diagram. Put the cause first.",
+              "Check the details in the new text.",
+              "Check your answer."
+            ],
+            "kidTip": "Check the details in the new text.",
+            "audioPrompt": "Complete the illustrated cause diagram. Put the cause first."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Check the details in the new text.",
+        "trajectoryLevel": "g3-e09-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e10-01",
+        "title": "The Meaning Is Nearby",
+        "concept": "Use definition clues",
+        "conceptKey": "g3-e10-01",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 55,
+          "question": {
+            "mode": "e10-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "What Does It Mean?",
+            "shortDesc": "Which words explain the new word?",
+            "targetObjective": "Use definition clues",
+            "stepByStep": [
+              "Which words explain the new word?",
+              "Look after the unfamiliar word.",
+              "Check your answer."
+            ],
+            "kidTip": "Look after the unfamiliar word.",
+            "audioPrompt": "Which words explain the new word?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Look after the unfamiliar word.",
+        "trajectoryLevel": "g3-e10-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e10-02",
+        "title": "Look for \"But\"",
+        "concept": "Use contrast clues",
+        "conceptKey": "g3-e10-02",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 56,
+          "question": {
+            "mode": "e10-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "What Does It Mean?",
+            "shortDesc": "Use the contrast. What does the first word mean?",
+            "targetObjective": "Use contrast clues",
+            "stepByStep": [
+              "Use the contrast. What does the first word mean?",
+              "Find the word that signals a turn.",
+              "Check your answer."
+            ],
+            "kidTip": "Find the word that signals a turn.",
+            "audioPrompt": "Use the contrast. What does the first word mean?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Find the word that signals a turn.",
+        "trajectoryLevel": "g3-e10-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e10-03",
+        "title": "Which Meaning Fits?",
+        "concept": "Choose a dictionary sense",
+        "conceptKey": "g3-e10-03",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 57,
+          "question": {
+            "mode": "e10-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "What Does It Mean?",
+            "shortDesc": "Which meaning fits the word in capitals?",
+            "targetObjective": "Choose a dictionary sense",
+            "stepByStep": [
+              "Which meaning fits the word in capitals?",
+              "Try it in the sentence.",
+              "Check your answer."
+            ],
+            "kidTip": "Try it in the sentence.",
+            "audioPrompt": "Which meaning fits the word in capitals?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Try it in the sentence.",
+        "trajectoryLevel": "g3-e10-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e10-04",
+        "title": "Warm, Hot, Boiling",
+        "concept": "Order shades of meaning",
+        "conceptKey": "g3-e10-04",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 58,
+          "question": {
+            "mode": "e10-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "What Does It Mean?",
+            "shortDesc": "Order the words from weakest to strongest.",
+            "targetObjective": "Order shades of meaning",
+            "stepByStep": [
+              "Order the words from weakest to strongest.",
+              "Compare intensity.",
+              "Check your answer."
+            ],
+            "kidTip": "Compare intensity.",
+            "audioPrompt": "Order the words from weakest to strongest."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Compare intensity.",
+        "trajectoryLevel": "g3-e10-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e10-05",
+        "title": "Not What It Says",
+        "concept": "Interpret a familiar idiom",
+        "conceptKey": "g3-e10-05",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 59,
+          "question": {
+            "mode": "e10-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "What Does It Mean?",
+            "shortDesc": "What does the saying mean here?",
+            "targetObjective": "Interpret a familiar idiom",
+            "stepByStep": [
+              "What does the saying mean here?",
+              "Test the literal meaning.",
+              "Check your answer."
+            ],
+            "kidTip": "Test the literal meaning.",
+            "audioPrompt": "What does the saying mean here?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Test the literal meaning.",
+        "trajectoryLevel": "g3-e10-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e10-practice",
+        "title": "Practice: What Does It Mean?",
+        "concept": "Practice: What Does It Mean?",
+        "conceptKey": "g3-e10-practice",
+        "requires": [
+          "g3-e10-01",
+          "g3-e10-02",
+          "g3-e10-03",
+          "g3-e10-04"
+        ],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 60,
+          "question": {
+            "mode": "e10-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e10-01",
+              "e10-02",
+              "e10-03",
+              "e10-04"
+            ],
+            "challenge": "e10-practice"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "What Does It Mean?",
+            "shortDesc": "Pin the two lines that help explain the word in capitals.",
+            "targetObjective": "Practice: What Does It Mean?",
+            "stepByStep": [
+              "Pin the two lines that help explain the word in capitals.",
+              "Check the details in the new text.",
+              "Check your answer."
+            ],
+            "kidTip": "Check the details in the new text.",
+            "audioPrompt": "Pin the two lines that help explain the word in capitals."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Check the details in the new text.",
+        "trajectoryLevel": "g3-e10-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e11-01",
+        "title": "Who Does What?",
+        "concept": "Find subject and predicate",
+        "conceptKey": "g3-e11-01",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 61,
+          "question": {
+            "mode": "e11-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Build Sentences",
+            "shortDesc": "Build a sentence. Put the whole subject before the predicate.",
+            "targetObjective": "Find subject and predicate",
+            "stepByStep": [
+              "Build a sentence. Put the whole subject before the predicate.",
+              "Who does what?",
+              "Check your answer."
+            ],
+            "kidTip": "Who does what?",
+            "audioPrompt": "Build a sentence. Put the whole subject before the predicate."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Who does what?",
+        "trajectoryLevel": "g3-e11-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e11-02",
+        "title": "Finish the Sentence",
+        "concept": "Repair a fragment using the subject and a tense cue",
+        "conceptKey": "g3-e11-02",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 62,
+          "question": {
+            "mode": "e11-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Build Sentences",
+            "shortDesc": "Use the time clue and the subject. Type the missing verb.",
+            "targetObjective": "Repair a fragment using the subject and a tense cue",
+            "stepByStep": [
+              "Use the time clue and the subject. Type the missing verb.",
+              "Read the time words first.",
+              "Check your answer."
+            ],
+            "kidTip": "Read the time words first.",
+            "audioPrompt": "Use the time clue and the subject. Type the missing verb."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Read the time words first.",
+        "trajectoryLevel": "g3-e11-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e11-03",
+        "title": "Join Two Ideas",
+        "concept": "Join clauses with a conjunction",
+        "conceptKey": "g3-e11-03",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 63,
+          "question": {
+            "mode": "e11-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Build Sentences",
+            "shortDesc": "Choose the word that shows the given connection.",
+            "targetObjective": "Join clauses with a conjunction",
+            "stepByStep": [
+              "Choose the word that shows the given connection.",
+              "Match the relationship.",
+              "Check your answer."
+            ],
+            "kidTip": "Match the relationship.",
+            "audioPrompt": "Choose the word that shows the given connection."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Match the relationship.",
+        "trajectoryLevel": "g3-e11-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e11-04",
+        "title": "Two Sentences, Not One",
+        "concept": "Correct run-ons",
+        "conceptKey": "g3-e11-04",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 64,
+          "question": {
+            "mode": "e11-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Build Sentences",
+            "shortDesc": "Make two sentences. Use periods and capital letters.",
+            "targetObjective": "Correct run-ons",
+            "stepByStep": [
+              "Make two sentences. Use periods and capital letters.",
+              "Find two complete ideas.",
+              "Check your answer."
+            ],
+            "kidTip": "Find two complete ideas.",
+            "audioPrompt": "Make two sentences. Use periods and capital letters."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Find two complete ideas.",
+        "trajectoryLevel": "g3-e11-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e11-05",
+        "title": "Move the \"When\" Part",
+        "concept": "Move a dependent clause",
+        "conceptKey": "g3-e11-05",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 65,
+          "question": {
+            "mode": "e11-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Build Sentences",
+            "shortDesc": "Start with When. Build the sentence in two parts.",
+            "targetObjective": "Move a dependent clause",
+            "stepByStep": [
+              "Start with When. Build the sentence in two parts.",
+              "Keep the time relationship.",
+              "Check your answer."
+            ],
+            "kidTip": "Keep the time relationship.",
+            "audioPrompt": "Start with When. Build the sentence in two parts."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Keep the time relationship.",
+        "trajectoryLevel": "g3-e11-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e11-practice",
+        "title": "Practice: Build Sentences",
+        "concept": "Practice: Build Sentences",
+        "conceptKey": "g3-e11-practice",
+        "requires": [
+          "g3-e11-01",
+          "g3-e11-02",
+          "g3-e11-03",
+          "g3-e11-04"
+        ],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 66,
+          "question": {
+            "mode": "e11-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e11-01",
+              "e11-02",
+              "e11-03",
+              "e11-04"
+            ],
+            "challenge": "e11-practice"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Build Sentences",
+            "shortDesc": "Join the two steps using “and then”. Write one sentence.",
+            "targetObjective": "Practice: Build Sentences",
+            "stepByStep": [
+              "Join the two steps using “and then”. Write one sentence.",
+              "Check the details in the new text.",
+              "Check your answer."
+            ],
+            "kidTip": "Check the details in the new text.",
+            "audioPrompt": "Join the two steps using “and then”. Write one sentence."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Check the details in the new text.",
+        "trajectoryLevel": "g3-e11-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e12-01",
+        "title": "Find the Real Subject",
+        "concept": "Match the verb across an intervening phrase",
+        "conceptKey": "g3-e12-01",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 67,
+          "question": {
+            "mode": "e12-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Make Words Agree",
+            "shortDesc": "Type the form of the verb that agrees with the subject.",
+            "targetObjective": "Match the verb across an intervening phrase",
+            "stepByStep": [
+              "Type the form of the verb that agrees with the subject.",
+              "Ignore the noun inside the extra phrase.",
+              "Check your answer."
+            ],
+            "kidTip": "Ignore the noun inside the extra phrase.",
+            "audioPrompt": "Type the form of the verb that agrees with the subject."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Ignore the noun inside the extra phrase.",
+        "trajectoryLevel": "g3-e12-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e12-02",
+        "title": "Two Verbs, One Time",
+        "concept": "Keep regular and irregular verbs in the same tense",
+        "conceptKey": "g3-e12-02",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 68,
+          "question": {
+            "mode": "e12-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Make Words Agree",
+            "shortDesc": "Keep both actions in the past. Write the two verbs in order.",
+            "targetObjective": "Keep regular and irregular verbs in the same tense",
+            "stepByStep": [
+              "Keep both actions in the past. Write the two verbs in order.",
+              "Use the first verb as a time clue.",
+              "Check your answer."
+            ],
+            "kidTip": "Use the first verb as a time clue.",
+            "audioPrompt": "Keep both actions in the past. Write the two verbs in order."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Use the first verb as a time clue.",
+        "trajectoryLevel": "g3-e12-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e12-03",
+        "title": "Big, Bigger, Biggest",
+        "concept": "Write comparative and superlative forms in context",
+        "conceptKey": "g3-e12-03",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 69,
+          "question": {
+            "mode": "e12-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Make Words Agree",
+            "shortDesc": "Type the comparison word. Use -er or -est.",
+            "targetObjective": "Write comparative and superlative forms in context",
+            "stepByStep": [
+              "Type the comparison word. Use -er or -est.",
+              "Compare two with -er and one in a group with -est.",
+              "Check your answer."
+            ],
+            "kidTip": "Compare two with -er and one in a group with -est.",
+            "audioPrompt": "Type the comparison word. Use -er or -est."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Compare two with -er and one in a group with -est.",
+        "trajectoryLevel": "g3-e12-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e12-04",
+        "title": "Who Do You Mean?",
+        "concept": "Clarify pronoun reference",
+        "conceptKey": "g3-e12-04",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 70,
+          "question": {
+            "mode": "e12-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Make Words Agree",
+            "shortDesc": "Replace the unclear pronoun with the right name.",
+            "targetObjective": "Clarify pronoun reference",
+            "stepByStep": [
+              "Replace the unclear pronoun with the right name.",
+              "Could two people match?",
+              "Check your answer."
+            ],
+            "kidTip": "Could two people match?",
+            "audioPrompt": "Replace the unclear pronoun with the right name."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Could two people match?",
+        "trajectoryLevel": "g3-e12-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e12-05",
+        "title": "Quick or Quickly?",
+        "concept": "Compare using adjectives and adverbs",
+        "conceptKey": "g3-e12-05",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 71,
+          "question": {
+            "mode": "e12-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Make Words Agree",
+            "shortDesc": "Use the describing word or its adverb form. Type the missing word.",
+            "targetObjective": "Compare using adjectives and adverbs",
+            "stepByStep": [
+              "Use the describing word or its adverb form. Type the missing word.",
+              "What is being described?",
+              "Check your answer."
+            ],
+            "kidTip": "What is being described?",
+            "audioPrompt": "Use the describing word or its adverb form. Type the missing word."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "What is being described?",
+        "trajectoryLevel": "g3-e12-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e12-practice",
+        "title": "Practice: Make Words Agree",
+        "concept": "Practice: Make Words Agree",
+        "conceptKey": "g3-e12-practice",
+        "requires": [
+          "g3-e12-01",
+          "g3-e12-02",
+          "g3-e12-03",
+          "g3-e12-04"
+        ],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 72,
+          "question": {
+            "mode": "e12-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e12-01",
+              "e12-02",
+              "e12-03",
+              "e12-04"
+            ],
+            "challenge": "e12-practice"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Make Words Agree",
+            "shortDesc": "Keep the same narrator and past time. Write the two missing words.",
+            "targetObjective": "Practice: Make Words Agree",
+            "stepByStep": [
+              "Keep the same narrator and past time. Write the two missing words.",
+              "Check the details in the new text.",
+              "Check your answer."
+            ],
+            "kidTip": "Check the details in the new text.",
+            "audioPrompt": "Keep the same narrator and past time. Write the two missing words."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Check the details in the new text.",
+        "trajectoryLevel": "g3-e12-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e13-01",
+        "title": "Which Word Owns It?",
+        "concept": "Turn an ownership phrase into a possessive noun phrase",
+        "conceptKey": "g3-e13-01",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 73,
+          "question": {
+            "mode": "e13-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Marks and Fixes",
+            "shortDesc": "Rewrite as an owner phrase. Use the name and the object.",
+            "targetObjective": "Turn an ownership phrase into a possessive noun phrase",
+            "stepByStep": [
+              "Rewrite as an owner phrase. Use the name and the object.",
+              "Keep the owner and the thing owned.",
+              "Check your answer."
+            ],
+            "kidTip": "Keep the owner and the thing owned.",
+            "audioPrompt": "Rewrite as an owner phrase. Use the name and the object."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Keep the owner and the thing owned.",
+        "trajectoryLevel": "g3-e13-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e13-02",
+        "title": "A Shared Space",
+        "concept": "Rewrite a phrase with a regular plural possessive",
+        "conceptKey": "g3-e13-02",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 74,
+          "question": {
+            "mode": "e13-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Marks and Fixes",
+            "shortDesc": "Rewrite with a plural possessive. Keep “the” at the start.",
+            "targetObjective": "Rewrite a phrase with a regular plural possessive",
+            "stepByStep": [
+              "Rewrite with a plural possessive. Keep “the” at the start.",
+              "Make the plural before adding the apostrophe.",
+              "Check your answer."
+            ],
+            "kidTip": "Make the plural before adding the apostrophe.",
+            "audioPrompt": "Rewrite with a plural possessive. Keep “the” at the start."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Make the plural before adding the apostrophe.",
+        "trajectoryLevel": "g3-e13-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e13-03",
+        "title": "He Said, She Said",
+        "concept": "Punctuate direct speech",
+        "conceptKey": "g3-e13-03",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 75,
+          "question": {
+            "mode": "e13-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Marks and Fixes",
+            "shortDesc": "Add the comma, quotation marks and period. Keep the words in order.",
+            "targetObjective": "Punctuate direct speech",
+            "stepByStep": [
+              "Add the comma, quotation marks and period. Keep the words in order.",
+              "Separate spoken words.",
+              "Check your answer."
+            ],
+            "kidTip": "Separate spoken words.",
+            "audioPrompt": "Add the comma, quotation marks and period. Keep the words in order."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Separate spoken words.",
+        "trajectoryLevel": "g3-e13-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e13-04",
+        "title": "Names, Dates and Lists",
+        "concept": "Edit names dates and lists",
+        "conceptKey": "g3-e13-04",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 76,
+          "question": {
+            "mode": "e13-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Marks and Fixes",
+            "shortDesc": "Correct the capitals and missing commas. Use a comma before “and” in lists.",
+            "targetObjective": "Edit names dates and lists",
+            "stepByStep": [
+              "Correct the capitals and missing commas. Use a comma before “and” in lists.",
+              "Check each proper name.",
+              "Check your answer."
+            ],
+            "kidTip": "Check each proper name.",
+            "audioPrompt": "Correct the capitals and missing commas. Use a comma before “and” in lists."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Check each proper name.",
+        "trajectoryLevel": "g3-e13-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e13-05",
+        "title": "It's or Its?",
+        "concept": "Distinguish contractions from possession",
+        "conceptKey": "g3-e13-05",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 77,
+          "question": {
+            "mode": "e13-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Marks and Fixes",
+            "shortDesc": "Write its or it’s in the gap.",
+            "targetObjective": "Distinguish contractions from possession",
+            "stepByStep": [
+              "Write its or it’s in the gap.",
+              "Expand the shortened form.",
+              "Check your answer."
+            ],
+            "kidTip": "Expand the shortened form.",
+            "audioPrompt": "Write its or it’s in the gap."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Expand the shortened form.",
+        "trajectoryLevel": "g3-e13-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e13-practice",
+        "title": "Practice: Marks and Fixes",
+        "concept": "Practice: Marks and Fixes",
+        "conceptKey": "g3-e13-practice",
+        "requires": [
+          "g3-e13-01",
+          "g3-e13-02",
+          "g3-e13-03",
+          "g3-e13-04"
+        ],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 78,
+          "question": {
+            "mode": "e13-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e13-01",
+              "e13-02",
+              "e13-03",
+              "e13-04"
+            ],
+            "challenge": "e13-practice"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Marks and Fixes",
+            "shortDesc": "Edit the quotation for the school paper. Add capitals and punctuation.",
+            "targetObjective": "Practice: Marks and Fixes",
+            "stepByStep": [
+              "Edit the quotation for the school paper. Add capitals and punctuation.",
+              "Check the details in the new text.",
+              "Check your answer."
+            ],
+            "kidTip": "Check the details in the new text.",
+            "audioPrompt": "Edit the quotation for the school paper. Add capitals and punctuation."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Check the details in the new text.",
+        "trajectoryLevel": "g3-e13-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e14-01",
+        "title": "Plan the Story",
+        "concept": "Plan a setting and challenge",
+        "conceptKey": "g3-e14-01",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 79,
+          "question": {
+            "mode": "e14-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Write a Story",
+            "shortDesc": "Choose the setting and the problem.",
+            "targetObjective": "Plan a setting and challenge",
+            "stepByStep": [
+              "Choose the setting and the problem.",
+              "Give the character a goal.",
+              "Check your answer."
+            ],
+            "kidTip": "Give the character a goal.",
+            "audioPrompt": "Choose the setting and the problem."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Give the character a goal.",
+        "trajectoryLevel": "g3-e14-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e14-02",
+        "title": "Start the Story",
+        "concept": "Draft a connected opening",
+        "conceptKey": "g3-e14-02",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 80,
+          "question": {
+            "mode": "e14-02",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Write a Story",
+            "shortDesc": "Find the opening detail. Then write your opening.",
+            "targetObjective": "Draft a connected opening",
+            "stepByStep": [
+              "Find the opening detail. Then write your opening.",
+              "Orient a new reader.",
+              "Check your answer."
+            ],
+            "kidTip": "Orient a new reader.",
+            "audioPrompt": "Find the opening detail. Then write your opening."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Orient a new reader.",
+        "trajectoryLevel": "g3-e14-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e14-03",
+        "title": "Show What Happened",
+        "concept": "Develop action with detail",
+        "conceptKey": "g3-e14-03",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 81,
+          "question": {
+            "mode": "e14-03",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Write a Story",
+            "shortDesc": "Find the action. Add a detail a reader could hear or see.",
+            "targetObjective": "Develop action with detail",
+            "stepByStep": [
+              "Find the action. Add a detail a reader could hear or see.",
+              "Show what the character did.",
+              "Check your answer."
+            ],
+            "kidTip": "Show what the character did.",
+            "audioPrompt": "Find the action. Add a detail a reader could hear or see."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Show what the character did.",
+        "trajectoryLevel": "g3-e14-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e14-04",
+        "title": "Fix the Ending",
+        "concept": "Revise an ending",
+        "conceptKey": "g3-e14-04",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 82,
+          "question": {
+            "mode": "e14-04",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Write a Story",
+            "shortDesc": "Choose the ending that solves the problem. Then revise it.",
+            "targetObjective": "Revise an ending",
+            "stepByStep": [
+              "Choose the ending that solves the problem. Then revise it.",
+              "Resolve the opening challenge.",
+              "Check your answer."
+            ],
+            "kidTip": "Resolve the opening challenge.",
+            "audioPrompt": "Choose the ending that solves the problem. Then revise it."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Resolve the opening challenge.",
+        "trajectoryLevel": "g3-e14-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e14-05",
+        "title": "Let Them Talk",
+        "concept": "Add purposeful dialogue",
+        "conceptKey": "g3-e14-05",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 83,
+          "question": {
+            "mode": "e14-05",
+            "questionsPerRound": 2,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Write a Story",
+            "shortDesc": "Find the line of dialogue. Then give the character a new line.",
+            "targetObjective": "Add purposeful dialogue",
+            "stepByStep": [
+              "Find the line of dialogue. Then give the character a new line.",
+              "Let a character reveal a choice.",
+              "Check your answer."
+            ],
+            "kidTip": "Let a character reveal a choice.",
+            "audioPrompt": "Find the line of dialogue. Then give the character a new line."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Let a character reveal a choice.",
+        "trajectoryLevel": "g3-e14-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e14-practice",
+        "title": "Practice: Write a Story",
+        "concept": "Practice: Write a Story",
+        "conceptKey": "g3-e14-practice",
+        "requires": [
+          "g3-e14-01",
+          "g3-e14-02",
+          "g3-e14-03",
+          "g3-e14-04"
+        ],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 84,
+          "question": {
+            "mode": "e14-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e14-01",
+              "e14-02",
+              "e14-03",
+              "e14-04"
+            ],
+            "challenge": "e14-practice"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Write a Story",
+            "shortDesc": "Choose the clue to the lost parcel. Write and revise the scene.",
+            "targetObjective": "Practice: Write a Story",
+            "stepByStep": [
+              "Choose the clue to the lost parcel. Write and revise the scene.",
+              "Check the details in the new text.",
+              "Check your answer."
+            ],
+            "kidTip": "Check the details in the new text.",
+            "audioPrompt": "Choose the clue to the lost parcel. Write and revise the scene."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Check the details in the new text.",
+        "trajectoryLevel": "g3-e14-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e15-01",
+        "title": "Collect Facts",
+        "concept": "Collect facts from two texts",
+        "conceptKey": "g3-e15-01",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 85,
+          "question": {
+            "mode": "e15-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Explain with Facts",
+            "shortDesc": "Pin one supporting fact from each source.",
+            "targetObjective": "Collect facts from two texts",
+            "stepByStep": [
+              "Pin one supporting fact from each source.",
+              "Label each source.",
+              "Check your answer."
+            ],
+            "kidTip": "Label each source.",
+            "audioPrompt": "Pin one supporting fact from each source."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Label each source.",
+        "trajectoryLevel": "g3-e15-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e15-02",
+        "title": "Sort Your Notes",
+        "concept": "Group related notes",
+        "conceptKey": "g3-e15-02",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 86,
+          "question": {
+            "mode": "e15-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Explain with Facts",
+            "shortDesc": "Select two notes for the same heading.",
+            "targetObjective": "Group related notes",
+            "stepByStep": [
+              "Select two notes for the same heading.",
+              "Choose one focus per group.",
+              "Check your answer."
+            ],
+            "kidTip": "Choose one focus per group.",
+            "audioPrompt": "Select two notes for the same heading."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Choose one focus per group.",
+        "trajectoryLevel": "g3-e15-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e15-03",
+        "title": "Write It in Your Words",
+        "concept": "Draft a paragraph in own words",
+        "conceptKey": "g3-e15-03",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 87,
+          "question": {
+            "mode": "e15-03",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Explain with Facts",
+            "shortDesc": "Pick a fact from source B. Explain both sources in your own words.",
+            "targetObjective": "Draft a paragraph in own words",
+            "stepByStep": [
+              "Pick a fact from source B. Explain both sources in your own words.",
+              "Cover the source while writing.",
+              "Check your answer."
+            ],
+            "kidTip": "Cover the source while writing.",
+            "audioPrompt": "Pick a fact from source B. Explain both sources in your own words."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Cover the source while writing.",
+        "trajectoryLevel": "g3-e15-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e15-04",
+        "title": "Finish Your Explanation",
+        "concept": "Add a linked conclusion",
+        "conceptKey": "g3-e15-04",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 88,
+          "question": {
+            "mode": "e15-04",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Explain with Facts",
+            "shortDesc": "Choose the central point. Write a closing sentence.",
+            "targetObjective": "Add a linked conclusion",
+            "stepByStep": [
+              "Choose the central point. Write a closing sentence.",
+              "Return to the central idea.",
+              "Check your answer."
+            ],
+            "kidTip": "Return to the central idea.",
+            "audioPrompt": "Choose the central point. Write a closing sentence."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Return to the central idea.",
+        "trajectoryLevel": "g3-e15-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e15-05",
+        "title": "Write a Caption",
+        "concept": "Caption a supporting diagram",
+        "conceptKey": "g3-e15-05",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 89,
+          "question": {
+            "mode": "e15-05",
+            "questionsPerRound": 2,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Explain with Facts",
+            "shortDesc": "Choose the related detail. Write a caption for the picture.",
+            "targetObjective": "Caption a supporting diagram",
+            "stepByStep": [
+              "Choose the related detail. Write a caption for the picture.",
+              "Explain one visible detail.",
+              "Check your answer."
+            ],
+            "kidTip": "Explain one visible detail.",
+            "audioPrompt": "Choose the related detail. Write a caption for the picture."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Explain one visible detail.",
+        "trajectoryLevel": "g3-e15-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e15-practice",
+        "title": "Practice: Explain with Facts",
+        "concept": "Practice: Explain with Facts",
+        "conceptKey": "g3-e15-practice",
+        "requires": [
+          "g3-e15-01",
+          "g3-e15-02",
+          "g3-e15-03",
+          "g3-e15-04"
+        ],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 90,
+          "question": {
+            "mode": "e15-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e15-01",
+              "e15-02",
+              "e15-03",
+              "e15-04"
+            ],
+            "challenge": "e15-practice"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Explain with Facts",
+            "shortDesc": "Pin a fact from each source. Explain seed travel and revise your explanation.",
+            "targetObjective": "Practice: Explain with Facts",
+            "stepByStep": [
+              "Pin a fact from each source. Explain seed travel and revise your explanation.",
+              "Check the details in the new text.",
+              "Check your answer."
+            ],
+            "kidTip": "Check the details in the new text.",
+            "audioPrompt": "Pin a fact from each source. Explain seed travel and revise your explanation."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Check the details in the new text.",
+        "trajectoryLevel": "g3-e15-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e16-01",
+        "title": "Say What You Think",
+        "concept": "State a specific position",
+        "conceptKey": "g3-e16-01",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 91,
+          "question": {
+            "mode": "e16-01",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Share Your Opinion",
+            "shortDesc": "Choose a clear position. Then give your own view.",
+            "targetObjective": "State a specific position",
+            "stepByStep": [
+              "Choose a clear position. Then give your own view.",
+              "Name the decision.",
+              "Check your answer."
+            ],
+            "kidTip": "Name the decision.",
+            "audioPrompt": "Choose a clear position. Then give your own view."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Name the decision.",
+        "trajectoryLevel": "g3-e16-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e16-02",
+        "title": "Give Your Reasons",
+        "concept": "Support it with reasons",
+        "conceptKey": "g3-e16-02",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 92,
+          "question": {
+            "mode": "e16-02",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Share Your Opinion",
+            "shortDesc": "Choose the reason that fits. Explain your view.",
+            "targetObjective": "Support it with reasons",
+            "stepByStep": [
+              "Choose the reason that fits. Explain your view.",
+              "Ask why it matters.",
+              "Check your answer."
+            ],
+            "kidTip": "Ask why it matters.",
+            "audioPrompt": "Choose the reason that fits. Explain your view."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Ask why it matters.",
+        "trajectoryLevel": "g3-e16-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e16-03",
+        "title": "Back It Up",
+        "concept": "Link evidence to a reason",
+        "conceptKey": "g3-e16-03",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 93,
+          "question": {
+            "mode": "e16-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Share Your Opinion",
+            "shortDesc": "Choose the fact that supports the reason.",
+            "targetObjective": "Link evidence to a reason",
+            "stepByStep": [
+              "Choose the fact that supports the reason.",
+              "Point to a relevant fact.",
+              "Check your answer."
+            ],
+            "kidTip": "Point to a relevant fact.",
+            "audioPrompt": "Choose the fact that supports the reason."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Point to a relevant fact.",
+        "trajectoryLevel": "g3-e16-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e16-04",
+        "title": "Write for Your Reader",
+        "concept": "Revise for an audience",
+        "conceptKey": "g3-e16-04",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 94,
+          "question": {
+            "mode": "e16-04",
+            "questionsPerRound": 2,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Share Your Opinion",
+            "shortDesc": "Which request is polite? Rewrite it for the principal.",
+            "targetObjective": "Revise for an audience",
+            "stepByStep": [
+              "Which request is polite? Rewrite it for the principal.",
+              "Consider what readers need.",
+              "Check your answer."
+            ],
+            "kidTip": "Consider what readers need.",
+            "audioPrompt": "Which request is polite? Rewrite it for the principal."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Consider what readers need.",
+        "trajectoryLevel": "g3-e16-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e16-05",
+        "title": "What If They Disagree?",
+        "concept": "Answer another view respectfully",
+        "conceptKey": "g3-e16-05",
+        "requires": [],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 95,
+          "question": {
+            "mode": "e16-05",
+            "questionsPerRound": 2,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Share Your Opinion",
+            "shortDesc": "Find the concern. Reply to it respectfully.",
+            "targetObjective": "Answer another view respectfully",
+            "stepByStep": [
+              "Find the concern. Reply to it respectfully.",
+              "Acknowledge a concern.",
+              "Check your answer."
+            ],
+            "kidTip": "Acknowledge a concern.",
+            "audioPrompt": "Find the concern. Reply to it respectfully."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-letters",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Acknowledge a concern.",
+        "trajectoryLevel": "g3-e16-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "e16-practice",
+        "title": "Practice: Share Your Opinion",
+        "concept": "Practice: Share Your Opinion",
+        "conceptKey": "g3-e16-practice",
+        "requires": [
+          "g3-e16-01",
+          "g3-e16-02",
+          "g3-e16-03",
+          "g3-e16-04"
+        ],
+        "activity": "grade3-english/board",
+        "params": {
+          "level": 96,
+          "question": {
+            "mode": "e16-practice",
+            "questionsPerRound": 8,
+            "path": "core",
+            "practice": true,
+            "modes": [
+              "e16-01",
+              "e16-02",
+              "e16-03",
+              "e16-04"
+            ],
+            "challenge": "e16-practice"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Share Your Opinion",
+            "shortDesc": "Pick the relevant evidence. Write to your class and revise after feedback.",
+            "targetObjective": "Practice: Share Your Opinion",
+            "stepByStep": [
+              "Pick the relevant evidence. Write to your class and revise after feedback.",
+              "Check the details in the new text.",
+              "Check your answer."
+            ],
+            "kidTip": "Check the details in the new text.",
+            "audioPrompt": "Pick the relevant evidence. Write to your class and revise after feedback."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "book",
+        "iconTone": "indigo",
+        "pedagogyTip": "Check the details in the new text.",
+        "trajectoryLevel": "g3-e16-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      }
+    ]
+  },
+  {
     "id": "grade3-math",
     "name": "Math Builders",
     "version": "0.1.0",

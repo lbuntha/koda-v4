@@ -16,7 +16,7 @@
  * translation ships as a mixed page rather than a broken one.
  */
 
-import { Fragment, createElement, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useContext, Fragment, createElement, useSyncExternalStore, type ReactNode } from "react";
 import { PreferencesAPI } from "../preferences";
 
 /** What a catalog says about itself. */
@@ -322,6 +322,10 @@ export function translateNodes(
   );
 }
 
+/** Keep a language lesson in its target language without changing family settings. */
+const LanguageScopeContext = createContext<string | undefined>(undefined);
+export const LanguageScope = LanguageScopeContext.Provider;
+
 /**
  * `t` for a component, re-rendering it when the language changes.
  *
@@ -336,7 +340,7 @@ export function useT(): {
   dir: "ltr" | "rtl";
 } {
   useSyncExternalStore(subscribe, snapshot, snapshot);
-  const language = currentLanguage();
+  const language = useContext(LanguageScopeContext) ?? currentLanguage();
   return {
     t: (key, vars) => translate(key, vars, language),
     tNodes: (key, nodes, vars) => translateNodes(key, nodes, vars, language),

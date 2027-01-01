@@ -45,7 +45,9 @@ describe("the course after this one", () => {
     expect(nextCourseLesson("kindergarten-english", { ...done, [grade1[0].levelNumber]: 3 }, viewer)?.ref).toBe(grade1[1].ref);
     const grade2 = taught("grade2-english");
     expect(nextCourseLesson("grade1-english", Object.fromEntries(grade1.map((l) => [l.levelNumber, 3])), viewer)?.ref).toBe("grade2-english/e01-03");
-    expect(nextCourseLesson("grade2-english", Object.fromEntries(grade2.map((l) => [l.levelNumber, 3])), viewer)).toBeUndefined();
+    expect(nextCourseLesson("grade2-english", Object.fromEntries(grade2.map((l) => [l.levelNumber, 3])), viewer)?.ref).toBe("grade3-english/e01-01");
+    const grade3 = taught("grade3-english");
+    expect(nextCourseLesson("grade3-english", Object.fromEntries(grade3.map((l) => [l.levelNumber, 3])), viewer)).toBeUndefined();
     expect(nextCourseLesson("counting", {}, viewer)).toBeUndefined();
   });
 });

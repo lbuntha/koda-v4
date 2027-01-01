@@ -7,7 +7,7 @@
 |Grade 3 path|Units|Core lessons|Extensions|Independent practices|New capability|
 |---|---:|---:|---:|---:|---|
 |[Math Builders](grade3/math.md)|22|88|22|22|Move from 3D objects to a drawn model and a written calculation|
-|[English Builders](grade3/english.md)|16|64|16|16|Link claims to lines, draft, compare versions and revise|
+|[English Builders](grade3/english.md)|16|64|16|16|Read 80–200 words, plan with cards, type 1–3 sentences and revise|
 |[Science Explorers](grade3/science.md)|12|48|12|12|Control a model, log trials, challenge a prediction and redesign|
 |[World Explorers](grade3/community.md)|12|48|12|12|Switch map layers, audit budgets and defend choices using sources|
 |Total|62|248|62|62|372 activities including 310 on the recommended path|

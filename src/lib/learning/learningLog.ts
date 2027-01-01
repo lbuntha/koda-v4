@@ -1,3 +1,4 @@
+import { clearWriting } from "./writingDrafts";
 import { recordTeaching, type TeachingMemory } from "./teachingMemory";
 import { clearAllReview, clearLearnerReview, recordForReview } from "./review";
 import {
@@ -655,6 +656,7 @@ export const LearningLog = {
     writeJson(EVENTS_KEY, events);
     writeJson(PROFILE_KEY, profiles);
     clearLearnerReview(owner);
+    clearWriting(owner);
     notify();
   },
 
@@ -666,6 +668,7 @@ export const LearningLog = {
     writeJson(PROFILE_KEY, profiles);
     try { localStorage.removeItem(LEGACY_PROFILE_KEY); } catch { /* storage unavailable */ }
     clearAllReview();
+    clearWriting();
     notify();
   },
 

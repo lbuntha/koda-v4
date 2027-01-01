@@ -1,0 +1,201 @@
+Lesson,Use,English
+watch,board,Watch me.
+yourTurn,board,Your turn!
+e01-01,ask,Split the word into its two spoken parts. Type a space between them.
+e01-02,ask,Does the first syllable have a long or short vowel sound?
+e01-03,ask,Build the three-part word that matches the clue.
+e01-04,ask,Read the sentence. Which word fits the gap?
+e01-05,ask,Read the word aloud. Tap the quieter syllable.
+e01-practice,ask,Read the sign. Which place does it describe?
+e02-01,ask,Remove the prefix. Type the base word.
+e02-02,ask,Which word fits the situation? Think about dis- and mis-.
+e02-03,ask,Build the word that matches the clue.
+e02-04,ask,Turn the describing word into an idea word ending in -ness.
+e02-05,ask,Pick both words made from the base word.
+e02-practice,ask,Use the word parts. Which explanation fits?
+e03-01,ask,Add -ing. Write the whole word.
+e03-02,ask,Join the base and ending. Type the whole word.
+e03-03,ask,Write the past tense using -ed.
+e03-04,ask,Which spelling fits this sentence?
+e03-05,ask,Fix the spelling of the last word in this note.
+e03-practice,ask,Correct all three verbs in the journal. Type them in order with spaces.
+e04-01,ask,Which reading keeps the opening phrase together?
+e04-02,ask,Put the tiles together to make a question. Start with the question word.
+e04-03,ask,What does the word “it” refer to?
+e04-04,ask,Repair the odd word so the sentence makes sense.
+e04-05,ask,Who speaks second? Then perform both parts.
+e04-practice,ask,Build the line in phrases. Finish with the name of the helper.
+e05-01,ask,What is the character trying to do?
+e05-02,ask,Which feeling is best supported by the action?
+e05-03,ask,Pin one line that shows someone offering help or a turn.
+e05-04,ask,Why did the character take that action? Explain your choice.
+e05-05,ask,Which goal belongs only to the second character?
+e05-practice,ask,Pin the line that explains why the gardener came back at dusk.
+e06-01,ask,Build the pair with the problem first and the response second.
+e06-02,ask,Order the events from first to last.
+e06-03,ask,"Which is a lesson someone else could use, rather than a story detail?"
+e06-04,ask,Pin the problem and the action that solved it.
+e06-05,ask,Which message fits both short fables?
+e06-practice,ask,Pin two actions that show how teamwork solved the problem.
+e07-01,ask,Who tells the story in their own words?
+e07-02,ask,Pin the words spoken aloud.
+e07-03,ask,How does the speaker feel about this place?
+e07-04,ask,What does this comparison suggest?
+e07-05,ask,Find the repeated line. Explain what it adds.
+e07-practice,ask,Which detail appears in both the poem and the diary?
+e08-01,ask,What is this paragraph about?
+e08-02,ask,Which statement explains both details?
+e08-03,ask,Pin the two facts that support the first sentence.
+e08-04,ask,Choose the central point. Then summarize the report.
+e08-05,ask,Choose the heading that covers both details. Then write your own.
+e08-practice,ask,Choose the main point. Summarize both paragraphs.
+e09-01,ask,Which heading has the caption about the last step?
+e09-02,ask,Put the process in the order the author gives.
+e09-03,ask,Which feature do both descriptions mention?
+e09-04,ask,What caused the result?
+e09-05,ask,Build a diagram from cause to result.
+e09-practice,ask,Complete the illustrated cause diagram. Put the cause first.
+e10-01,ask,Which words explain the new word?
+e10-02,ask,Use the contrast. What does the first word mean?
+e10-03,ask,Which meaning fits the word in capitals?
+e10-04,ask,Order the words from weakest to strongest.
+e10-05,ask,What does the saying mean here?
+e10-practice,ask,Pin the two lines that help explain the word in capitals.
+e11-01,ask,Build a sentence. Put the whole subject before the predicate.
+e11-02,ask,Use the time clue and the subject. Type the missing verb.
+e11-03,ask,Choose the word that shows the given connection.
+e11-04,ask,Make two sentences. Use periods and capital letters.
+e11-05,ask,Start with When. Build the sentence in two parts.
+e11-practice,ask,Join the two steps using “and then”. Write one sentence.
+e12-01,ask,Type the form of the verb that agrees with the subject.
+e12-02,ask,Keep both actions in the past. Write the two verbs in order.
+e12-03,ask,Type the comparison word. Use -er or -est.
+e12-04,ask,Replace the unclear pronoun with the right name.
+e12-05,ask,Use the describing word or its adverb form. Type the missing word.
+e12-practice,ask,Keep the same narrator and past time. Write the two missing words.
+e13-01,ask,Rewrite as an owner phrase. Use the name and the object.
+e13-02,ask,Rewrite with a plural possessive. Keep “the” at the start.
+e13-03,ask,"Add the comma, quotation marks and period. Keep the words in order."
+e13-04,ask,Correct the capitals and missing commas. Use a comma before “and” in lists.
+e13-05,ask,Write its or it’s in the gap.
+e13-practice,ask,Edit the quotation for the school paper. Add capitals and punctuation.
+e14-01,ask,Choose the setting and the problem.
+e14-02,ask,Find the opening detail. Then write your opening.
+e14-03,ask,Find the action. Add a detail a reader could hear or see.
+e14-04,ask,Choose the ending that solves the problem. Then revise it.
+e14-05,ask,Find the line of dialogue. Then give the character a new line.
+e14-practice,ask,Choose the clue to the lost parcel. Write and revise the scene.
+e15-01,ask,Pin one supporting fact from each source.
+e15-02,ask,Select two notes for the same heading.
+e15-03,ask,Pick a fact from source B. Explain both sources in your own words.
+e15-04,ask,Choose the central point. Write a closing sentence.
+e15-05,ask,Choose the related detail. Write a caption for the picture.
+e15-practice,ask,Pin a fact from each source. Explain seed travel and revise your explanation.
+e16-01,ask,Choose a clear position. Then give your own view.
+e16-02,ask,Choose the reason that fits. Explain your view.
+e16-03,ask,Choose the fact that supports the reason.
+e16-04,ask,Which request is polite? Rewrite it for the principal.
+e16-05,ask,Find the concern. Reply to it respectfully.
+e16-practice,ask,Pick the relevant evidence. Write to your class and revise after feedback.
+e04-05,review,Who speaks second?
+e05-04,review,Why did the character take that action?
+e07-05,review,Find the repeated line.
+e08-04,review,Choose the central point.
+e08-05,review,Choose the heading that covers both details.
+e14-02,review,Find the opening detail.
+e14-03,review,Find the action.
+e14-04,review,Which ending solves the problem?
+e14-05,review,Find the line of dialogue.
+e15-03,review,Pick a fact from source B.
+e15-05,review,Choose the related detail.
+e16-01,review,Choose a clear position.
+e16-02,review,Choose the reason that fits.
+e16-04,review,Which request is polite?
+e16-05,review,Find the concern.
+e01-01,how,Read each part and blend it back.
+e01-02,how,Check the end of each chunk.
+e01-03,how,Read from the left.
+e01-04,how,Does the whole word fit?
+e01-05,how,Listen for the quiet beat.
+e01-practice,how,Check the details in the new text.
+e02-01,how,Check that the part left is a word.
+e02-02,how,Was something done wrongly or reversed?
+e02-03,how,Check what is present.
+e02-04,how,"Name the quality, not the person."
+e02-05,how,Check meaning as well as letters.
+e03-01,how,Compare the vowel and final consonant.
+e03-02,how,Look at the first letter of the ending.
+e03-03,how,Check the letter before y.
+e03-04,how,Read for meaning.
+e03-05,how,Check one ending at a time.
+e04-01,how,Keep related words together.
+e04-02,how,Follow the speaker breaks.
+e04-03,how,Match singular and plural clues.
+e04-04,how,Reread around the odd line.
+e04-05,how,Change voice with the speaker.
+e05-01,how,Look for the result the character is working toward.
+e05-02,how,Look at what changed.
+e05-03,how,Which action shows it?
+e05-04,how,Connect goal and choice.
+e05-05,how,Compare what each wants.
+e06-01,how,What went wrong first?
+e06-02,how,Link each effect to its cause.
+e06-03,how,Could it guide someone else?
+e06-04,how,Find the obstacle and the response.
+e06-05,how,Look for a shared choice.
+e07-01,how,Who tells the whole story?
+e07-02,how,Track quotation marks.
+e07-03,how,Which words show an opinion?
+e07-04,how,Find a shared quality.
+e07-05,how,What changed on the second reading?
+e08-01,how,Find a topic that covers every sentence.
+e08-02,how,What is said about the topic?
+e08-03,how,Test each against the point.
+e08-04,how,Leave out small examples.
+e08-05,how,Cover every paragraph.
+e09-01,how,Preview labels first.
+e09-02,how,Find the time signals.
+e09-03,how,Use the same feature.
+e09-04,how,Ask what changed and why.
+e09-05,how,Keep arrows consistent.
+e10-01,how,Look after the unfamiliar word.
+e10-02,how,Find the word that signals a turn.
+e10-03,how,Try it in the sentence.
+e10-04,how,Compare intensity.
+e10-05,how,Test the literal meaning.
+e11-01,how,Who does what?
+e11-02,how,Read the time words first.
+e11-03,how,Match the relationship.
+e11-04,how,Find two complete ideas.
+e11-05,how,Keep the time relationship.
+e12-01,how,Ignore the noun inside the extra phrase.
+e12-02,how,Use the first verb as a time clue.
+e12-03,how,Compare two with -er and one in a group with -est.
+e12-04,how,Could two people match?
+e12-05,how,What is being described?
+e13-01,how,Keep the owner and the thing owned.
+e13-02,how,Make the plural before adding the apostrophe.
+e13-03,how,Separate spoken words.
+e13-04,how,Check each proper name.
+e13-05,how,Expand the shortened form.
+e14-01,how,Give the character a goal.
+e14-02,how,Orient a new reader.
+e14-03,how,Show what the character did.
+e14-04,how,Resolve the opening challenge.
+e14-05,how,Let a character reveal a choice.
+e15-01,how,Label each source.
+e15-02,how,Choose one focus per group.
+e15-03,how,Cover the source while writing.
+e15-04,how,Return to the central idea.
+e15-05,how,Explain one visible detail.
+e16-01,how,Name the decision.
+e16-02,how,Ask why it matters.
+e16-03,how,Point to a relevant fact.
+e16-04,how,Consider what readers need.
+e16-05,how,Acknowledge a concern.
+e01-01,praise,You put the parts together!
+e01-04,praise,You found the clue!
+e01-practice,praise,You used what you learned!
+e02-04,praise,You checked the details!
+e04-05,praise,You checked the text. Keep your own voice.
+e06-01,praise,You found the order!

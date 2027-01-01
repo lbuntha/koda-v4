@@ -45,6 +45,7 @@ const CATEGORY_PICTURES: Record<string, readonly string[]> = {
   "grade2-community": ["map", "mountain", "city", "hospital", "hand", "basket", "jar", "angkor", "drum", "clock", "book", "cambodia", "boat", "bin-blue", "school", "pencil-big"],
   "grade3-science": ["seesaw", "car", "magnet", "cup-glass", "lamp-on", "butterfly", "seedling", "pond", "rock", "river", "rain", "book"],
   "grade2-science": ["pencil-big", "sponge", "ice", "cup", "car", "frog", "seedling", "flower", "nest", "mountain", "rock", "cloud", "lamp-on", "heart", "water", "book"],
+  "grade3-english": ["letter-big-a", "box", "pencil-big", "read", "kite", "fox", "drum", "book", "map", "key", "train", "clock", "pen", "gift", "seedling", "chair"],
   "grade2-english": ["ear", "kite", "moon", "drum", "sun", "read", "fox", "boat", "book", "owl", "key", "pencil-big", "clock", "pen", "letter", "kite", "lamp", "heart"],
   "kindergarten-english": ["letter-big-a", "drum", "letter-small-m", "cube-blue", "cat", "ship", "read", "dog", "pen", "book-front"],
   "kindergarten-science": ["sponge", "ice", "magnet", "lamp-on", "seedling", "nest", "mountain", "umbrella"],

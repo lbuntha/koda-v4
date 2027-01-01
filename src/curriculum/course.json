@@ -8565,6 +8565,390 @@
       "lessons": [
         "grade3-science/s12-practice"
       ]
+    },
+    {
+      "id": "u644",
+      "unitNumber": 674,
+      "title": "Unit 674: Grade 3 — Long Words",
+      "description": "Split the word into its two spoken parts. Type a space between them.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade3-english/e01-01",
+        "grade3-english/e01-02",
+        "grade3-english/e01-03",
+        "grade3-english/e01-04",
+        "grade3-english/e01-05"
+      ]
+    },
+    {
+      "id": "u645",
+      "unitNumber": 675,
+      "title": "Unit 675: Practice — Long Words",
+      "description": "Use the four skills in a new text.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-english/e01-practice"
+      ]
+    },
+    {
+      "id": "u646",
+      "unitNumber": 676,
+      "title": "Unit 676: Grade 3 — Word Parts",
+      "description": "Remove the prefix. Type the base word.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade3-english/e02-01",
+        "grade3-english/e02-02",
+        "grade3-english/e02-03",
+        "grade3-english/e02-04",
+        "grade3-english/e02-05"
+      ]
+    },
+    {
+      "id": "u647",
+      "unitNumber": 677,
+      "title": "Unit 677: Practice — Word Parts",
+      "description": "Use the four skills in a new text.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-english/e02-practice"
+      ]
+    },
+    {
+      "id": "u648",
+      "unitNumber": 678,
+      "title": "Unit 678: Grade 3 — Spelling Choices",
+      "description": "Add -ing. Write the whole word.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade3-english/e03-01",
+        "grade3-english/e03-02",
+        "grade3-english/e03-03",
+        "grade3-english/e03-04",
+        "grade3-english/e03-05"
+      ]
+    },
+    {
+      "id": "u649",
+      "unitNumber": 679,
+      "title": "Unit 679: Practice — Spelling Choices",
+      "description": "Use the four skills in a new text.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-english/e03-practice"
+      ]
+    },
+    {
+      "id": "u650",
+      "unitNumber": 680,
+      "title": "Unit 680: Grade 3 — Read It Well",
+      "description": "Which reading keeps the opening phrase together?",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade3-english/e04-01",
+        "grade3-english/e04-02",
+        "grade3-english/e04-03",
+        "grade3-english/e04-04",
+        "grade3-english/e04-05"
+      ]
+    },
+    {
+      "id": "u651",
+      "unitNumber": 681,
+      "title": "Unit 681: Practice — Read It Well",
+      "description": "Use the four skills in a new text.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-english/e04-practice"
+      ]
+    },
+    {
+      "id": "u652",
+      "unitNumber": 682,
+      "title": "Unit 682: Grade 3 — Why Did They Do It?",
+      "description": "What is the character trying to do?",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade3-english/e05-01",
+        "grade3-english/e05-02",
+        "grade3-english/e05-03",
+        "grade3-english/e05-04",
+        "grade3-english/e05-05"
+      ]
+    },
+    {
+      "id": "u653",
+      "unitNumber": 683,
+      "title": "Unit 683: Practice — Why Did They Do It?",
+      "description": "Use the four skills in a new text.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-english/e05-practice"
+      ]
+    },
+    {
+      "id": "u654",
+      "unitNumber": 684,
+      "title": "Unit 684: Grade 3 — Story and Message",
+      "description": "Build the pair with the problem first and the response second.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade3-english/e06-01",
+        "grade3-english/e06-02",
+        "grade3-english/e06-03",
+        "grade3-english/e06-04",
+        "grade3-english/e06-05"
+      ]
+    },
+    {
+      "id": "u655",
+      "unitNumber": 685,
+      "title": "Unit 685: Practice — Story and Message",
+      "description": "Use the four skills in a new text.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-english/e06-practice"
+      ]
+    },
+    {
+      "id": "u656",
+      "unitNumber": 686,
+      "title": "Unit 686: Grade 3 — Who Is Speaking?",
+      "description": "Who tells the story in their own words?",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade3-english/e07-01",
+        "grade3-english/e07-02",
+        "grade3-english/e07-03",
+        "grade3-english/e07-04",
+        "grade3-english/e07-05"
+      ]
+    },
+    {
+      "id": "u657",
+      "unitNumber": 687,
+      "title": "Unit 687: Practice — Who Is Speaking?",
+      "description": "Use the four skills in a new text.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-english/e07-practice"
+      ]
+    },
+    {
+      "id": "u658",
+      "unitNumber": 688,
+      "title": "Unit 688: Grade 3 — The Big Idea",
+      "description": "What is this paragraph about?",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade3-english/e08-01",
+        "grade3-english/e08-02",
+        "grade3-english/e08-03",
+        "grade3-english/e08-04",
+        "grade3-english/e08-05"
+      ]
+    },
+    {
+      "id": "u659",
+      "unitNumber": 689,
+      "title": "Unit 689: Practice — The Big Idea",
+      "description": "Use the four skills in a new text.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-english/e08-practice"
+      ]
+    },
+    {
+      "id": "u660",
+      "unitNumber": 690,
+      "title": "Unit 690: Grade 3 — Read to Find Out",
+      "description": "Which heading has the caption about the last step?",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade3-english/e09-01",
+        "grade3-english/e09-02",
+        "grade3-english/e09-03",
+        "grade3-english/e09-04",
+        "grade3-english/e09-05"
+      ]
+    },
+    {
+      "id": "u661",
+      "unitNumber": 691,
+      "title": "Unit 691: Practice — Read to Find Out",
+      "description": "Use the four skills in a new text.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-english/e09-practice"
+      ]
+    },
+    {
+      "id": "u662",
+      "unitNumber": 692,
+      "title": "Unit 692: Grade 3 — What Does It Mean?",
+      "description": "Which words explain the new word?",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade3-english/e10-01",
+        "grade3-english/e10-02",
+        "grade3-english/e10-03",
+        "grade3-english/e10-04",
+        "grade3-english/e10-05"
+      ]
+    },
+    {
+      "id": "u663",
+      "unitNumber": 693,
+      "title": "Unit 693: Practice — What Does It Mean?",
+      "description": "Use the four skills in a new text.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-english/e10-practice"
+      ]
+    },
+    {
+      "id": "u664",
+      "unitNumber": 694,
+      "title": "Unit 694: Grade 3 — Build Sentences",
+      "description": "Build a sentence. Put the whole subject before the predicate.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade3-english/e11-01",
+        "grade3-english/e11-02",
+        "grade3-english/e11-03",
+        "grade3-english/e11-04",
+        "grade3-english/e11-05"
+      ]
+    },
+    {
+      "id": "u665",
+      "unitNumber": 695,
+      "title": "Unit 695: Practice — Build Sentences",
+      "description": "Use the four skills in a new text.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-english/e11-practice"
+      ]
+    },
+    {
+      "id": "u666",
+      "unitNumber": 696,
+      "title": "Unit 696: Grade 3 — Make Words Agree",
+      "description": "Type the form of the verb that agrees with the subject.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade3-english/e12-01",
+        "grade3-english/e12-02",
+        "grade3-english/e12-03",
+        "grade3-english/e12-04",
+        "grade3-english/e12-05"
+      ]
+    },
+    {
+      "id": "u667",
+      "unitNumber": 697,
+      "title": "Unit 697: Practice — Make Words Agree",
+      "description": "Use the four skills in a new text.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-english/e12-practice"
+      ]
+    },
+    {
+      "id": "u668",
+      "unitNumber": 698,
+      "title": "Unit 698: Grade 3 — Marks and Fixes",
+      "description": "Rewrite as an owner phrase. Use the name and the object.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade3-english/e13-01",
+        "grade3-english/e13-02",
+        "grade3-english/e13-03",
+        "grade3-english/e13-04",
+        "grade3-english/e13-05"
+      ]
+    },
+    {
+      "id": "u669",
+      "unitNumber": 699,
+      "title": "Unit 699: Practice — Marks and Fixes",
+      "description": "Use the four skills in a new text.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-english/e13-practice"
+      ]
+    },
+    {
+      "id": "u670",
+      "unitNumber": 700,
+      "title": "Unit 700: Grade 3 — Write a Story",
+      "description": "Choose the setting and the problem.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade3-english/e14-01",
+        "grade3-english/e14-02",
+        "grade3-english/e14-03",
+        "grade3-english/e14-04",
+        "grade3-english/e14-05"
+      ]
+    },
+    {
+      "id": "u671",
+      "unitNumber": 701,
+      "title": "Unit 701: Practice — Write a Story",
+      "description": "Use the four skills in a new text.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-english/e14-practice"
+      ]
+    },
+    {
+      "id": "u672",
+      "unitNumber": 702,
+      "title": "Unit 702: Grade 3 — Explain with Facts",
+      "description": "Pin one supporting fact from each source.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade3-english/e15-01",
+        "grade3-english/e15-02",
+        "grade3-english/e15-03",
+        "grade3-english/e15-04",
+        "grade3-english/e15-05"
+      ]
+    },
+    {
+      "id": "u673",
+      "unitNumber": 703,
+      "title": "Unit 703: Practice — Explain with Facts",
+      "description": "Use the four skills in a new text.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-english/e15-practice"
+      ]
+    },
+    {
+      "id": "u674",
+      "unitNumber": 704,
+      "title": "Unit 704: Grade 3 — Share Your Opinion",
+      "description": "Choose a clear position. Then give your own view.",
+      "icon": "kit-letters",
+      "lessons": [
+        "grade3-english/e16-01",
+        "grade3-english/e16-02",
+        "grade3-english/e16-03",
+        "grade3-english/e16-04",
+        "grade3-english/e16-05"
+      ]
+    },
+    {
+      "id": "u675",
+      "unitNumber": 705,
+      "title": "Unit 705: Practice — Share Your Opinion",
+      "description": "Use the four skills in a new text.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-english/e16-practice"
+      ]
     }
   ]
 }
