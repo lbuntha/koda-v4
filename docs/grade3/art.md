@@ -12,6 +12,8 @@ Each row is a proposed scene brief. Inventory shared renders before commissionin
 |M04|Exchange cabinet|Open a thousand into ten hundreds then open a hundred.|
 |M05|Market till|Pass notes between tray and till with running total hidden until submitted.|
 |M06|Seedling racks|Split rows then rotate the full tray.|
+|M21|Egg trays|Double a tray, or lift one row off ten.|
+|M22|Egg packing table|Fill trays from a counted pile; each full tray is one group.|
 |M07|Label rolls|Unroll packs into tens and loose labels.|
 |M08|Stacked cartons|Explode a carton into hundreds tens and singles.|
 |M09|Minibus seats|Seat figures and leave an unplaced group visible.|

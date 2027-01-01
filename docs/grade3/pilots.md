@@ -30,9 +30,9 @@ If four full buses are built with two children waiting, ask “Who still needs a
 
 **Scene** · Begin with a closed kite box and the passage. After submission reveal the park in 3D. Let the child place evidence pins on the relevant lines before replaying the handoff. Keep the assessed text out of Listen.
 
-**Prompt** · “Which words show that Mina wants to include the boy?” Khmer instruction draft · “តើពាក្យណាខ្លះបង្ហាញថា មីណាចង់ឱ្យក្មេងប្រុសនោះចូលរួមលេងដែរ?”
+**Prompt** · “Which words show that Mina wants to include the boy?” English only, with no Khmer instruction or voice.
 
-Accept the offer of the string or the invitation as direct evidence. The boy watching alone provides context. If the learner selects that alone, ask “Which line tells what Mina did?” Keep the first pin editable. Give an optional blank for an explanation. A teacher checks whether the reason explicitly connects action and intention. Preserve both drafts.
+Accept the offer of the string or the invitation as direct evidence. The boy watching alone provides context. If the learner selects that alone, ask “Which line tells what Mina did?” Keep the first pin editable. Give an optional blank for an explanation, then the three self-checks from the developer sheet. Only the pinned line is marked. Preserve both drafts.
 
 Other cases should use fresh passages about sharing a seat, returning a notebook, making room in a game and helping a new classmate. Vary which sentence holds the best evidence and include one genuinely ambiguous motive with an insufficient-evidence choice. Return later with a different setting and no scene until submission.
 

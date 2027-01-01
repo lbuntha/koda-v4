@@ -11,7 +11,7 @@ The Ministry’s [Basic Education Curriculum, Mathematics, Grades 1–9, PDF pag
 |1|M01–02|Read and write Khmer and Western numerals to 10,000. Include number words and fictional street codes. Verify Khmer place-value wording|
 |2–3|M03–04, M11|Include mental strategies before column work, regrouping across zero and explanation of two-step choices|
 |4|M05, C08|Give change within 10,000៛. Include buying and selling roles. Keep item prices separate from note denominations|
-|5–7|M06–10|Retrieve through 10 × 10, then work with one-digit factors and divisors. The outcomes include three-digit dividends while the unit heading emphasizes two digits. Pilot M10 after M09 and verify placement|
+|5–7|M06, M21, M22, M07–10|Retrieve through 10 × 10, then work with one-digit factors and divisors. The outcomes include three-digit dividends while the unit heading emphasizes two digits. Pilot M10 after M09 and verify placement|
 |8|M12–13|Include all unit denominators 2 through 10 and one whole. Compare halves, quarters and eighths with a common whole|
 |9–11|M14–15|Check local names for decimetres and kham with a teacher before teaching conversions. Include measuring and overflow observations alongside arithmetic. Local mass units are currently an extension|
 |12|M16|Include quarter-hour language, exact minutes and timetables|

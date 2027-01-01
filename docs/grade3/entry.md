@@ -11,14 +11,16 @@ Candidates for teacher review. Observe the difficulty on the named unit skill be
 |M03|m10-04|Leaves ten ones unbundled|Show the first exchange in 1,246 + 738|
 |M04|m11-04|Cannot open a hundred|Show 2,104 minus 58 with blocks|
 |M05|m16-05|Treats payment as the change|Buy for 2,700៛ with 4,000៛|
-|M06|m21-04|Cannot double equal rows|Build 8 × 3 from two 4 × 3 trays|
+|M06|m21-04|Cannot add one more group to a known fact|Build 6 × 3 from 5 × 3|
+|M21|m21-04|Cannot double equal rows|Build 8 × 6 from two 4 × 6 trays|
+|M22|m22-05|Does not link dividing to a times fact|Use 4 × 6 = 24 to share 24 into sixes|
 |M07|m13-05|Loses part of a split array|Split 14 × 5 and reconnect the products|
 |M08|m21-06|Multiplies ones but drops tens|Expand 213 × 3|
 |M09|m22-02|Mixes number of groups and group size|Pack 28 markers in groups of four|
 |M10|m22-01|Shares loose items but ignores bundles|Share 248 between two boxes|
 |M11|m09-06|Cannot identify the missing quantity|Model two packs of 12 with five used|
 |M12|m18-04|Accepts unequal fourths|Partition a fresh strip into sixths|
-|M13|m18-05|Counts groups instead of objects in a share|Find one quarter of 28 counters|
+|M13|m22-01|Counts groups instead of objects in a share|Find one quarter of 28 counters|
 |M14|m14-03|Reads the end mark as length|Measure a ribbon from 7 to 24 cm|
 |M15|m23-05|Counts scale labels rather than intervals|Read an unlabelled tick between 200 and 400 mL|
 |M16|m15-03|Confuses the hour and minute hands|Build 7:43 on a new dial|
@@ -50,7 +52,7 @@ Candidates for teacher review. Observe the difficulty on the named unit skill be
 |S06|s08-06|Compares stages by size alone|Match early stages in two new cycles|
 |S07|s06-06|Ignores differences within a sample|Compare leaf lengths from a new set|
 |S08|s09-06|Reverses food and eater|Draw an energy arrow from grass to cricket|
-|S09|s10-05|Cannot describe a visible rock property|Sort fresh rock records by texture|
+|S09|s10-01|Cannot describe a visible rock property|Sort fresh rock records by texture|
 |S10|s11-03|Compares runoff with unequal water inputs|Retest two covers with equal simulated rain|
 |S11|s12-03|Compares rain bars using different scales|Compare two new monthly totals in mm|
 |S12|s13-06|Retests with a different performance goal|Test two roof designs against one load|
