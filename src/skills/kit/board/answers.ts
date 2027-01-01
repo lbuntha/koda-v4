@@ -223,7 +223,8 @@ export function judge(reply: Reply, made: Made): Verdict {
       }
       if (worth(now) !== reply.n) return wrong();
       if (reply.goal === "other") return same(now, reply.start) ? almost("notSame") : RIGHT;
-      if (now.some((v) => v > 9) && reply.n < 10 ** width) return reply.goal === "trade" ? almost("trade") : wrong("loose");
+      // The first column may hold ten when there is no bigger one to trade for.
+      if (now.some((v, i) => v > 9 && (i > 0 || reply.n < 10 ** width))) return reply.goal === "trade" ? almost("trade") : wrong("loose");
       return summed(reply.total);
     }
     case "mark": return right(list[0] === reply.want);

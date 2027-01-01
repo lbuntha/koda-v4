@@ -100,28 +100,148 @@
     "fix": "Koda stopped too soon. Finish it.",
     "plan": {
       "ride": "Work it all out. Then say how many vans we need."
-    }
+    },
+    "slip": "Koda made a mistake. Put it right.",
+    "m01-01": "Build this number with blocks.",
+    "m01-02": "Write this number in English digits.",
+    "m01-02-khmer": "Write this number in Khmer digits.",
+    "m01-02-read": "Read the words. Write the number.",
+    "m01-03": "What number do the blocks show?",
+    "m01-03-read": "Which number do the words say?",
+    "m01-04": "What number comes next?",
+    "m01-04-trade": "Trade every ten. What number is it?",
+    "m01-05": "Use the clues to find the code.",
+    "m01-challenge": "Part of the label is hard to read. Write the number, then its two parts.",
+    "m02-01": "Put each number in the right box.",
+    "m02-01-most": "Which number is the greatest?",
+    "m02-02": "Put them in order. Start with the smallest.",
+    "m02-02-down": "Put them in order. Start with the greatest.",
+    "m02-03": "Which hundreds is it between? Write the nearest one last.",
+    "m02-03-ten": "Which tens is it between? Write the nearest one last.",
+    "m02-04": "Which thousands is it between? Write the nearest one last.",
+    "m02-05": "Make the biggest number you can.",
+    "m02-05-least": "Make the smallest four-digit number you can.",
+    "m02-challenge": "Which totals round to this thousand? Sort them.",
+    "m03-01": "Go to the next thousand first. Then add the rest.",
+    "m03-02": "Add. Keep the places in line.",
+    "m03-02-line": "Which one is lined up right?",
+    "m03-03": "Add. Write what you trade.",
+    "m03-04": "Add the nearest thousands. Is Koda’s answer sensible?",
+    "m03-05": "Pick three numbers that make this total.",
+    "m03-challenge": "The library forgot to trade. Work out the right total.",
+    "m04-01": "Count up in two jumps. How far is it?",
+    "m04-02": "Take away. Write what you trade.",
+    "m04-02-mat": "Take the blocks away. What is left?",
+    "m04-03": "Take away. Look out for the zeros.",
+    "m04-04": "Add back to check. Is Koda’s answer right?",
+    "m04-05": "Make the second number round. Keep the difference the same.",
+    "m04-challenge": "How many are still missing?",
+    "m05-01": "Swap these for other notes worth the same.",
+    "m05-02": "Pick two things you can buy together.",
+    "m05-02-three": "Pick three things you can buy together.",
+    "m05-03": "You are the seller. Give the right change.",
+    "m05-04": "Koda wrote this receipt. Work out the total and the change.",
+    "m05-05-2": "There are two ways to pay this. Find them both.",
+    "m05-05-3": "There are three ways to pay this. Find them all.",
+    "m05-05-4": "There are four ways to pay this. Find them all.",
+    "m05-challenge": "Find the total. Then find the change."
   },
   "teach": {
     "m09-01": "The question mark is the number of groups. I fill them one by one.",
     "m09-02": "I find the times fact. The same number finishes the division.",
     "m09-03": "I stop when no more groups can be filled. The rest are left over.",
     "m09-04": "The last van is not full, but every child has a seat.",
-    "m09-05": "There are enough left for one more group. I keep going."
+    "m09-05": "There are enough left for one more group. I keep going.",
+    "m01-01": "Each digit has a column. I put that many blocks there.",
+    "m01-02": "The places stay the same. Only the way we write the digits changes.",
+    "m01-03": "One column is empty. I write zero to keep its place.",
+    "m01-04": "Ten ones make a ten. Then ten tens make a hundred. It keeps going.",
+    "m01-05": "I start with the clues that tell me a digit. A code can start with zero.",
+    "m02-01": "I look from the left. The first digit that differs decides.",
+    "m02-02": "I compare the thousands, then the hundreds, then the tens.",
+    "m02-03": "The number sits between two round numbers. I pick the closer one.",
+    "m02-04": "Halfway helps me. Past halfway, I go up to the next thousand.",
+    "m02-05": "The first place is worth the most, so I choose that digit first.",
+    "m03-01": "I go to the next thousand first. Then I add the rest.",
+    "m03-02": "The ones line up first. Then every place is right.",
+    "m03-03": "Two columns make ten or more. I write a small one each time.",
+    "m03-04": "I add the round numbers. A right answer has to be close.",
+    "m03-05": "Two of them make a round number. Then the last one is easy to find.",
+    "m04-01": "I count up in two jumps. The jumps together are the answer.",
+    "m04-02": "There are not enough, so I open one from the next column.",
+    "m04-03": "Zero has nothing to give. I open the next one, and nines stay behind.",
+    "m04-04": "The two parts must make the starting number again.",
+    "m04-05": "I add the same to both. Now I take away a round number.",
+    "m05-01": "The notes change. What they are worth stays the same.",
+    "m05-02": "I add the prices. The total must not be more than I have.",
+    "m05-03": "I count up from the price to the money that was paid.",
+    "m05-04": "I add the prices, then find the change. Now I can compare.",
+    "m05-05": "I start with the biggest notes. Then I swap one at a time."
   },
   "how": {
     "m09-01": "Find the question mark. Does it count the groups, or the things in one group?",
     "m09-02": "What times the group size makes the total?",
     "m09-03": "Fill as many as you can. Then count what is left.",
     "m09-04": "Read the question again. What happens to the ones left over?",
-    "m09-05": "Look at what is left. Is it enough to fill one more?"
+    "m09-05": "Look at what is left. Is it enough to fill one more?",
+    "m01-01": "Read one digit at a time. Which column does it go in?",
+    "m01-02": "Match one place at a time.",
+    "m01-03": "Is a column empty? Its zero still has to be written.",
+    "m01-04": "Start from the right. Ten of one kind make one of the next.",
+    "m01-05": "Find a clue that gives a digit. Use it for the next one.",
+    "m02-01": "Start at the left. Where do the digits first differ?",
+    "m02-02": "Check the thousands first. Then go one place to the right.",
+    "m02-03": "Find the round number on each side. Which one is closer?",
+    "m02-04": "Think of the halfway point. Is the number before it or after it?",
+    "m02-05": "Which place is worth the most? A number cannot start with zero.",
+    "m03-01": "How far is it to the next thousand? Then add what is left.",
+    "m03-02": "Start from the right. Ones go under ones.",
+    "m03-03": "Did a column make ten or more? Move a ten to the next place.",
+    "m03-04": "Round each number to the nearest thousand. Is the answer close?",
+    "m03-05": "Look for two that make a round number. What is still needed?",
+    "m04-01": "Jump to the thousand first. Then jump to the bigger number.",
+    "m04-02": "Not enough to take from? Open one from the next place.",
+    "m04-03": "The next place is zero. Go left until you find one to open.",
+    "m04-04": "Add what is left to what was taken. Do you get the start?",
+    "m04-05": "Add the same to both numbers. The difference does not change.",
+    "m05-01": "Add up the notes first. Both sides must be worth the same.",
+    "m05-02": "Add the prices before you choose. Is it more than you have?",
+    "m05-03": "Find the total. Then count up to what was paid.",
+    "m05-04": "Work out the total first. Then work out the change.",
+    "m05-05": "Use the biggest note as much as you can. Then use one fewer."
   },
   "praise": {
     "m09-01": "You knew what to count.",
     "m09-02": "A times fact helped you divide.",
     "m09-03": "You found the full ones and what was left.",
     "m09-04": "You thought about the ones left over.",
-    "m09-05": "You kept going until no more could fit."
+    "m09-05": "You kept going until no more could fit.",
+    "slip": "You found the mistake and put it right.",
+    "m01-01": "You put every digit in its place.",
+    "m01-02": "You matched every place.",
+    "m01-03": "Your zero kept the place.",
+    "m01-04": "You crossed into the next thousand.",
+    "m01-05": "You used every clue.",
+    "m02-01": "You found the place that decides.",
+    "m02-02": "You put them in order.",
+    "m02-03": "You found the closer round number.",
+    "m02-04": "You used the halfway point.",
+    "m02-05": "You put each digit where it counts most.",
+    "m03-01": "You stopped at the thousand on the way.",
+    "m03-02": "You kept every place in line.",
+    "m03-03": "You kept both trades.",
+    "m03-04": "You checked it with round numbers.",
+    "m03-05": "You looked for numbers that fit.",
+    "m04-01": "You joined the two jumps.",
+    "m04-02": "You opened one and kept the total the same.",
+    "m04-03": "You traded past the zero.",
+    "m04-04": "You checked by adding back.",
+    "m04-05": "You made it easier and kept it equal.",
+    "m05-01": "Your swap was fair.",
+    "m05-02": "You stayed within your money.",
+    "m05-03": "You gave the right change.",
+    "m05-04": "You checked every part of the receipt.",
+    "m05-05": "You found every way."
   },
   "nudge": {
     "another": "Is that enough to fill one more?",
@@ -137,7 +257,54 @@
       "book": "Is the last box full?"
     }
   },
+  "clue": {
+    "is": "{place}: {n}",
+    "same": "{place}: the same as the {other}",
+    "more": "{place}: {n} more than the {other}",
+    "less": "{place}: {n} less than the {other}"
+  },
+  "place": {
+    "thousands": "thousands",
+    "hundreds": "hundreds",
+    "tens": "tens",
+    "ones": "ones"
+  },
+  "lessThan": "Less than {n}",
+  "moreThan": "Greater than {n}",
+  "roundsTo": "Rounds to {n}",
+  "roundsNot": "Does not",
+  "arrived": "{n} came",
   "units": {
+    "u564": {
+      "description": "Read, build and write numbers to 10,000."
+    },
+    "u566": {
+      "description": "Compare and order big numbers, and round them."
+    },
+    "u568": {
+      "description": "Add numbers with up to four digits, and check the answer makes sense."
+    },
+    "u570": {
+      "description": "Take away with up to four digits, even past a zero."
+    },
+    "u572": {
+      "description": "Swap notes, buy within a limit and give change up to 10,000 riel."
+    },
+    "u565": {
+      "description": "A mix from every lesson in the unit."
+    },
+    "u567": {
+      "description": "A mix from every lesson in the unit."
+    },
+    "u569": {
+      "description": "A mix from every lesson in the unit."
+    },
+    "u571": {
+      "description": "A mix from every lesson in the unit."
+    },
+    "u573": {
+      "description": "A mix from every lesson in the unit."
+    },
     "u562": {
       "description": "Divide into equal groups, and decide what to do with the ones left over."
     },
@@ -146,7 +313,7 @@
     }
   },
   "about": {
-    "tagline": "Bigger numbers, sharing and two-step thinking.",
-    "description": "The Grade 3 math year. It starts with dividing, and what to do with the ones left over. In English and Khmer."
+    "tagline": "Numbers to 10,000, riel and sharing.",
+    "description": "The Grade 3 math year: numbers to 10,000, adding and taking away, riel at the shop, and dividing. In English and Khmer."
   }
 }

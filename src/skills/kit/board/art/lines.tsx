@@ -1,7 +1,7 @@
 import React from "react";
 import { FILL } from "../../early/drawn/shapes";
 import { INK, Pencil, Ribbon } from "../../early/drawn/objects";
-import type { Art } from "../question";
+import { grouped, type Art } from "../question";
 import { kt } from "../words";
 
 type Of<K extends Art["is"]> = Extract<Art, { is: K }>;
@@ -26,7 +26,7 @@ export const NumberLine: React.FC<LineProps> = ({ from, to, by, named, marks = [
         const n = from + i * by, big = named.includes(n);
         return <path key={i} d={`M${at(n)} ${high - (big ? 9 : 5)}V${high + (big ? 9 : 5)}`} stroke="currentColor" strokeWidth={big ? 3 : 1.8} />;
       })}
-      {named.map((n) => <text key={n} x={at(n)} y={high + 28} textAnchor="middle" fontSize={15} fontWeight={800} fill="currentColor">{n}</text>)}
+      {named.map((n) => <text key={n} x={at(n)} y={high + 28} textAnchor="middle" fontSize={15} fontWeight={800} fill="currentColor">{to > 1000 ? grouped(n) : n}</text>)}
       {ask.map((n) => <text key={n} x={at(n)} y={high + 28} textAnchor="middle" fontSize={17} fontWeight={800} className="fill-violet-700 dark:fill-violet-300">?</text>)}
       {marks.map((n) => <circle key={n} cx={at(n)} cy={high} r={7} fill={FILL.purple} stroke="#fff" strokeWidth={1.5} data-mark={n} />)}
       {hops && span(hops.count).map((i) => {

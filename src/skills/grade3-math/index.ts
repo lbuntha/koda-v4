@@ -5,6 +5,7 @@ import manifest from "./manifest.json";
 import lessons from "./lessons.json";
 import audio from "./audio/manifest.json";
 import voice from "./voice.json";
+import { Board, boardSheet } from "./activities/Board";
 import { Fit } from "./activities/Fit";
 import { fitSheet } from "./internal/sheet";
 import { voiceLines } from "./internal/voiceLines";
@@ -23,6 +24,7 @@ export const skill: Skill = {
   voiceLines,
   opensWithQuestion: true,
   activities: {
+    board: { id: "board", name: "Work board", defaultParams: { mode: "m01-01", questionsPerRound: 5 }, component: Board, worksheet: boardSheet },
     fit: { id: "fit", name: "Does everyone fit?", defaultParams: { mode: "m09-01", questionsPerRound: 5 }, component: Fit, worksheet: fitSheet },
   },
 };

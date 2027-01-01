@@ -85,9 +85,9 @@ export const CalendarArt: React.FC<{ art: Of<"calendar"> }> = ({ art: { first, d
 };
 
 export const Price: React.FC<{ value: number }> = ({ value }) => <span className="whitespace-nowrap rounded-full bg-rose-700 px-2 text-base font-bold tabular-nums text-white">{grouped(value)} <span className="text-xl leading-none">៛</span></span>;
-export const BillArt: React.FC<{ art: Of<"bill"> }> = ({ art: { have, items } }) => (
+export const BillArt: React.FC<{ art: Of<"bill"> }> = ({ art: { have, paid, items } }) => (
   <div className="flex flex-wrap items-center justify-center gap-4">
-    {have !== undefined && <span className="flex flex-col items-center gap-1 rounded-2xl border-2 border-emerald-700 bg-white px-4 py-2 text-emerald-900"><span className="text-sm font-bold">{kt("have")}</span><span className="text-2xl font-extrabold tabular-nums">{grouped(have)} ៛</span></span>}
+    {have !== undefined && <span className="flex flex-col items-center gap-1 rounded-2xl border-2 border-emerald-700 bg-white px-4 py-2 text-emerald-900"><span className="text-sm font-bold">{kt(paid ? "paid" : "have")}</span><span className="text-2xl font-extrabold tabular-nums">{grouped(have)} ៛</span></span>}
     {items.map(({ name, price }, i) => <span key={i} className="flex flex-col items-center gap-1"><Picture name={name} className="size-14 object-contain" /><Price value={price} /></span>)}
   </div>
 );

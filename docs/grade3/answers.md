@@ -58,3 +58,4 @@ A unit may be built only when this page says how its answers were checked. Grade
 |Unit|Checked by|Date|Notes|
 |---|---|---|---|
 |M09|Code and tests|2027-01-01|Every answer is worked out from the two numbers and checked again by a separate sum. Khmer wording waits for the owner|
+|M01–M05|Code and tests|2027-01-01|Each answer is worked out from the numbers on screen, then checked again by separate sums: rounding, sorting, receipts, every way to pay. Khmer wording waits for the owner|

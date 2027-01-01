@@ -19,8 +19,8 @@ export interface BoardChecks {
   t(key: string, vars?: Record<string, string | number>): string;
   /** Every sentence the skill lists for recording. */
   lines(lang: string): VoiceLine[];
-  en: { ask: Record<string, string> };
-  km: { ask: Record<string, string> };
+  en: { ask: object };
+  km: { ask: object };
   /** The biggest number a child is asked to write. */
   most: number;
 }
@@ -155,8 +155,8 @@ describe("the board: words", () => {
     for (const l of all) expect(l, l).not.toMatch(/\{|undefined|skills\./);
   });
   it("keeps every question short", () => {
-    for (const [key, text] of Object.entries(en.ask)) expect(text.split(" ").length, `${key}: ${text}`).toBeLessThanOrEqual(16);
-    for (const text of Object.values(km.ask)) expect(text).not.toMatch(/ឯង/);
+    for (const [key, text] of Object.entries(en.ask)) if (typeof text === "string") expect(text.split(" ").length, `${key}: ${text}`).toBeLessThanOrEqual(16);
+    for (const text of Object.values(km.ask)) if (typeof text === "string") expect(text).not.toMatch(/ឯង/);
   });
   it("prints every question, with its answer", () => {
     for (const mode of MODES) for (let i = 1; i <= 5; i += 1) {

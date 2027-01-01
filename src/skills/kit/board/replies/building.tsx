@@ -15,7 +15,7 @@ import type { ReplyProps } from "./types";
 /** By how many zeros each is worth. */
 const PLACES = ["ones", "tens", "hundreds", "thousands"] as const;
 const MAKE = ["", "makeTen", "makeHundred", "makeThousand"] as const, OPEN = ["", "openTen", "openHundred", "openThousand"] as const;
-const SMALL = `text-sm font-bold leading-tight ${QUIET}`;
+const SMALL = `text-sm font-bold leading-tight ${QUIET}`, SMALLER = SMALL.replace("text-sm", "text-xs tracking-tight");
 
 /** Thousands, hundreds, tens and ones on a mat. Ten of one kind can become one of the next, and back. */
 export const BlockMat: React.FC<ReplyProps<"blocks">> = ({ reply: { goal, start, take, n }, made, live, solved, move }) => {
@@ -35,8 +35,8 @@ export const BlockMat: React.FC<ReplyProps<"blocks">> = ({ reply: { goal, start,
                 className="grid min-h-28 w-full touch-manipulation place-items-center rounded-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-violet-600">{pile}</button>
             ) : <span className="grid min-h-28 w-full place-items-center">{pile}</span>}
             {goal === "build" && <Stepper upright name={`add-${p}`} label={name} live={live} less={() => move(MOVES.by(p, -1, 12))} more={() => move(MOVES.by(p, 1, 12))} />}
-            {goal !== "build" && p > 0 && (goal !== "take") && <Press name={`trade-${p}`} onClick={() => move(MOVES.trade(p))} disabled={!live || count < 10} className={`w-full px-1 ${SMALL}`}>{kt(MAKE[power + 1])}</Press>}
-            {(goal === "take" || goal === "other") && p < width - 1 && <Press name={`open-${p}`} onClick={() => move(MOVES.open(p))} disabled={!live || !count} className={`w-full px-1 ${SMALL}`}>{kt(OPEN[power])}</Press>}
+            {goal !== "build" && p > 0 && (goal !== "take") && <Press name={`trade-${p}`} onClick={() => move(MOVES.trade(p))} disabled={!live || count < 10} className={`w-full px-0.5 ${four ? SMALLER : SMALL}`}>{kt(MAKE[power + 1])}</Press>}
+            {(goal === "take" || goal === "other") && p < width - 1 && <Press name={`open-${p}`} onClick={() => move(MOVES.open(p))} disabled={!live || !count} className={`w-full px-0.5 ${four ? SMALLER : SMALL}`}>{kt(OPEN[power])}</Press>}
             {goal === "take" && (
               <button type="button" data-early={`back-${p}`} aria-label={kt("putBackOne", { place: name, n: taken })} onClick={() => move(MOVES.putBack(p))} disabled={!live || !taken}
                 className="mt-auto flex min-h-12 w-full touch-manipulation items-center justify-center gap-1 rounded-xl border-2 border-dashed border-rose-500 text-lg font-extrabold tabular-nums text-ink focus:outline-none focus-visible:ring-4 focus-visible:ring-violet-600">
@@ -136,11 +136,11 @@ export const Pairs: React.FC<ReplyProps<"pairs">> = ({ reply: { name, n }, made,
 };
 
 /** Make an amount from notes. */
-export const Pay: React.FC<ReplyProps<"pay">> = ({ reply: { from, want }, made, live, solved, move }) => {
+export const Pay: React.FC<ReplyProps<"pay">> = ({ reply: { from, want, ways }, made, live, solved, move }) => {
   const named = (n: number) => kt("riel", { n: grouped(n) });
   return (
     <div className="flex w-full flex-col gap-3">
-      {made.found?.map((way, at) => <div key={at} className="flex flex-wrap items-center justify-center gap-1 rounded-2xl bg-slate-100 p-2 dark:bg-white/10" data-testid="first-way"><span className="text-sm font-bold text-ink">{kt("oneWay")}</span>{way.map((v, i) => <span key={i} className="scale-90"><Note value={v} /></span>)}</div>)}
+      {made.found?.map((way, at) => <div key={at} className="flex flex-wrap items-center justify-center gap-1 rounded-2xl bg-slate-100 p-2 dark:bg-white/10" data-testid="first-way"><span className="text-sm font-bold text-ink">{kt("oneWay")}</span>{ways > 2 ? <span className="text-lg font-bold tabular-nums text-ink">{way.map(grouped).join(" + ")}</span> : way.map((v, i) => <span key={i} className="scale-90"><Note value={v} /></span>)}</div>)}
       <div className={`${TRAY} ${edge(solved)} flex min-h-24 flex-wrap items-center justify-center gap-2`}>
         {made.list.map((value, i) => <button key={i} type="button" data-early={`paid-${i}`} aria-label={kt("takeBack", { n: named(value) })} onClick={() => move(MOVES.pickUp(i))} disabled={!live} className="touch-manipulation rounded-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-violet-600"><Note value={value} /></button>)}
         {solved && <span className="text-2xl font-extrabold tabular-nums text-ink">= {named(want)}</span>}

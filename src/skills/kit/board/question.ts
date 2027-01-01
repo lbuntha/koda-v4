@@ -39,7 +39,7 @@ export type Art =
   | { is: "gap"; rows: [Card & { n: number }, Card & { n: number }] }
   | { is: "notes"; notes: number[] }
   /** What is in the purse, and what is bought. */
-  | { is: "bill"; have?: number; items: { name: string; price: number }[] }
+  | { is: "bill"; have?: number; /** It was handed over: the child is the seller. */ paid?: boolean; items: { name: string; price: number }[] }
   | { is: "sum"; a: number; b: number; op: "+" | "−"; shift?: number }
   | { is: "dial"; kg: number; max: number }
   /** Water in a jug, in half litres. */
@@ -119,12 +119,12 @@ export interface Draft {
   ask?: Line;
   art?: Art;
   reply: Reply;
-  /** Koda did it, with a mistake to put right. */
-  slip?: boolean;
 }
 export interface Question extends RoundQuestion, Draft {
   mode: string;
   ask: Line;
+  /** Koda did it, with a mistake to put right. */
+  slip?: boolean;
   /** Koda's own example. */
   demo?: boolean;
 }

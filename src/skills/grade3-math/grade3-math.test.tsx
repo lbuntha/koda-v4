@@ -22,13 +22,13 @@ const about = (q: Question) => `${q.mode} ${q.kind} ${q.place} ${q.n} ÷ ${q.siz
 
 describe("Grade 3 Math: the unit", () => {
   it("has a maker for every lesson, in the plan's order on the path", () => {
-    expect(skill.lessons.map((l) => l.id)).toEqual(["m09-01", "m09-02", "m09-03", "m09-04", "m09-05", "m09-practice"]);
+    expect(skill.lessons.map((l) => l.id)).toEqual(["m01", "m02", "m03", "m04", "m05", "m09"].flatMap((m) => ["01", "02", "03", "04", "05", "practice"].map((l) => `${m}-${l}`)));
     expect(course.units.flatMap((u) => u.lessons).filter((id) => id.startsWith("grade3-math/"))).toEqual(skill.lessons.map((l) => `grade3-math/${l.id}`));
-    const setups = skill.lessons.map((l) => setupOf(l.params as Params));
+    const setups = skill.lessons.filter((l) => l.activity === "grade3-math/fit").map((l) => setupOf(l.params as Params));
     expect(new Set(setups.flatMap((s) => [s.mode, s.challenge].filter(Boolean)))).toEqual(new Set(MODES));
   });
   it("never lets a core lesson wait for the extra one", () => {
-    for (const l of skill.lessons) expect(l.requires ?? []).not.toContain("g3-m09-05");
+    for (const l of skill.lessons) expect((l.requires ?? []).filter((r) => r.endsWith("-05"))).toEqual([]);
   });
 });
 
@@ -81,7 +81,7 @@ describe("Grade 3 Math: the questions", () => {
   });
   it("gives a race the same questions, and practice every lesson with the challenge last", () => {
     for (const mode of LESSONS) { const raced = () => [1, 2, 3].map((i) => signature(questionFor({ mode, seed: "room" }, i))); expect(raced()).toEqual(raced()); }
-    const asked = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => questionFor(skill.lessons[5].params as Params, i));
+    const asked = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => questionFor(skill.lessons.find((l) => l.id === "m09-practice")!.params as Params, i));
     expect(asked[7].kind).toBe("plan");
     expect(new Set(asked.slice(0, 7).map((q) => q.mode))).toEqual(new Set(["m09-01", "m09-02", "m09-03", "m09-04"]));
     expect(new Set(asked.map((q) => q.kind))).toEqual(new Set(["groups", "each", "exact", "left", "full", "plan"]));

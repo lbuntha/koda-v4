@@ -1,6 +1,1421 @@
 {
   "lessons": [
     {
+      "id": "m01-01",
+      "title": "Build a Big Number",
+      "concept": "Build a four-digit number",
+      "conceptKey": "g3-m01-01",
+      "requires": [],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 1,
+        "question": {
+          "mode": "m01-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Thousands and Zeros",
+          "shortDesc": "Build a four-digit number",
+          "targetObjective": "Build a four-digit number",
+          "stepByStep": [
+            "Watch and listen.",
+            "Read one digit at a time. Which column does it go in?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Read one digit at a time. Which column does it go in?",
+          "audioPrompt": "Build a four-digit number"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "counting-ten-rod",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Write 2,431. Ask how many thousands, hundreds, tens and ones.",
+      "trajectoryLevel": "g3-m01-01",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m01-02",
+      "title": "Two Ways to Write It",
+      "concept": "Write a number in 0–9 and in Khmer digits",
+      "conceptKey": "g3-m01-02",
+      "requires": [
+        "g3-m01-01"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 2,
+        "question": {
+          "mode": "m01-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Thousands and Zeros",
+          "shortDesc": "Write a number in 0–9 and in Khmer digits",
+          "targetObjective": "Write a number in 0–9 and in Khmer digits",
+          "stepByStep": [
+            "Watch and listen.",
+            "Match one place at a time.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Match one place at a time.",
+          "audioPrompt": "Write a number in 0–9 and in Khmer digits"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "counting-ten-rod",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Find a Khmer number on a sign or a note. Ask your child to write it with 0–9.",
+      "trajectoryLevel": "g3-m01-02",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m01-03",
+      "title": "Zero Keeps the Place",
+      "concept": "Use zero for an empty place",
+      "conceptKey": "g3-m01-03",
+      "requires": [
+        "g3-m01-02"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 3,
+        "question": {
+          "mode": "m01-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Thousands and Zeros",
+          "shortDesc": "Use zero for an empty place",
+          "targetObjective": "Use zero for an empty place",
+          "stepByStep": [
+            "Watch and listen.",
+            "Is a column empty? Its zero still has to be written.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Is a column empty? Its zero still has to be written.",
+          "audioPrompt": "Use zero for an empty place"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "counting-ten-rod",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Write 3,052 and 352. Ask what the zero does.",
+      "trajectoryLevel": "g3-m01-03",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m01-04",
+      "title": "Up to 10,000",
+      "concept": "Count across thousands to 10,000",
+      "conceptKey": "g3-m01-04",
+      "requires": [
+        "g3-m01-03"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 4,
+        "question": {
+          "mode": "m01-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Thousands and Zeros",
+          "shortDesc": "Count across thousands to 10,000",
+          "targetObjective": "Count across thousands to 10,000",
+          "stepByStep": [
+            "Watch and listen.",
+            "Start from the right. Ten of one kind make one of the next.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Start from the right. Ten of one kind make one of the next.",
+          "audioPrompt": "Count across thousands to 10,000"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "counting-ten-rod",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Ask: what comes after 9,999? Talk about why every digit changes.",
+      "trajectoryLevel": "g3-m01-04",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m01-05",
+      "title": "Extra · Crack the Code",
+      "concept": "Work out a code from clues",
+      "conceptKey": "g3-m01-05",
+      "requires": [
+        "g3-m01-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 5,
+        "question": {
+          "mode": "m01-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Thousands and Zeros",
+          "shortDesc": "Work out a code from clues",
+          "targetObjective": "Work out a code from clues",
+          "stepByStep": [
+            "Watch and listen.",
+            "Find a clue that gives a digit. Use it for the next one.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Find a clue that gives a digit. Use it for the next one.",
+          "audioPrompt": "Work out a code from clues"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "counting-ten-rod",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Make a pretend code for each other. Never use a real one.",
+      "trajectoryLevel": "g3-m01-05",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m01-practice",
+      "title": "Practice: Thousands and Zeros",
+      "concept": "Thousands and Zeros",
+      "conceptKey": "g3-m01-practice",
+      "requires": [
+        "g3-m01-01",
+        "g3-m01-02",
+        "g3-m01-03",
+        "g3-m01-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 6,
+        "question": {
+          "practice": true,
+          "modes": [
+            "m01-01",
+            "m01-02",
+            "m01-03",
+            "m01-04"
+          ],
+          "challenge": "m01-challenge",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "mode": "board",
+          "tier": "intermediate",
+          "difficultyColor": "emerald",
+          "category": "Thousands and Zeros",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Try a mix on your own.",
+          "stepByStep": [
+            "Read or listen to each question.",
+            "Take your time.",
+            "Check your work before you go on."
+          ],
+          "kidTip": "Start from the right. Ten of one kind make one of the next.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+      "trajectoryLevel": "g3-m01-practice",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m02-01",
+      "title": "Which Is Greater?",
+      "concept": "Compare four-digit numbers",
+      "conceptKey": "g3-m02-01",
+      "requires": [],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 7,
+        "question": {
+          "mode": "m02-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Compare and Round",
+          "shortDesc": "Compare four-digit numbers",
+          "targetObjective": "Compare four-digit numbers",
+          "stepByStep": [
+            "Watch and listen.",
+            "Start at the left. Where do the digits first differ?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Start at the left. Where do the digits first differ?",
+          "audioPrompt": "Compare four-digit numbers"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "counting-compare",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Compare two prices at the market. Ask which digit decides.",
+      "trajectoryLevel": "g3-m02-01",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m02-02",
+      "title": "Put Them in Order",
+      "concept": "Put big numbers in order",
+      "conceptKey": "g3-m02-02",
+      "requires": [
+        "g3-m02-01"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 8,
+        "question": {
+          "mode": "m02-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Compare and Round",
+          "shortDesc": "Put big numbers in order",
+          "targetObjective": "Put big numbers in order",
+          "stepByStep": [
+            "Watch and listen.",
+            "Check the thousands first. Then go one place to the right.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Check the thousands first. Then go one place to the right.",
+          "audioPrompt": "Put big numbers in order"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "counting-compare",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Write four numbers on paper slips. Ask your child to line them up.",
+      "trajectoryLevel": "g3-m02-02",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m02-03",
+      "title": "Nearest Ten or Hundred",
+      "concept": "Round to the nearest ten or hundred",
+      "conceptKey": "g3-m02-03",
+      "requires": [
+        "g3-m02-02"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 9,
+        "question": {
+          "mode": "m02-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Compare and Round",
+          "shortDesc": "Round to the nearest ten or hundred",
+          "targetObjective": "Round to the nearest ten or hundred",
+          "stepByStep": [
+            "Watch and listen.",
+            "Find the round number on each side. Which one is closer?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Find the round number on each side. Which one is closer?",
+          "audioPrompt": "Round to the nearest ten or hundred"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "counting-compare",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Say a price such as 1,870. Ask for the nearest hundred.",
+      "trajectoryLevel": "g3-m02-03",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m02-04",
+      "title": "Nearest Thousand",
+      "concept": "Round to the nearest thousand",
+      "conceptKey": "g3-m02-04",
+      "requires": [
+        "g3-m02-03"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 10,
+        "question": {
+          "mode": "m02-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Compare and Round",
+          "shortDesc": "Round to the nearest thousand",
+          "targetObjective": "Round to the nearest thousand",
+          "stepByStep": [
+            "Watch and listen.",
+            "Think of the halfway point. Is the number before it or after it?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Think of the halfway point. Is the number before it or after it?",
+          "audioPrompt": "Round to the nearest thousand"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "counting-compare",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Ask how many people live in your village, to the nearest thousand.",
+      "trajectoryLevel": "g3-m02-04",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m02-05",
+      "title": "Extra · Make the Biggest Number",
+      "concept": "Make the biggest or smallest number from four digits",
+      "conceptKey": "g3-m02-05",
+      "requires": [
+        "g3-m02-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 11,
+        "question": {
+          "mode": "m02-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Compare and Round",
+          "shortDesc": "Make the biggest or smallest number from four digits",
+          "targetObjective": "Make the biggest or smallest number from four digits",
+          "stepByStep": [
+            "Watch and listen.",
+            "Which place is worth the most? A number cannot start with zero.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Which place is worth the most? A number cannot start with zero.",
+          "audioPrompt": "Make the biggest or smallest number from four digits"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "counting-compare",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Roll a dice four times. Make the biggest number you can.",
+      "trajectoryLevel": "g3-m02-05",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m02-practice",
+      "title": "Practice: Compare and Round",
+      "concept": "Compare and Round",
+      "conceptKey": "g3-m02-practice",
+      "requires": [
+        "g3-m02-01",
+        "g3-m02-02",
+        "g3-m02-03",
+        "g3-m02-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 12,
+        "question": {
+          "practice": true,
+          "modes": [
+            "m02-01",
+            "m02-02",
+            "m02-03",
+            "m02-04"
+          ],
+          "challenge": "m02-challenge",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "mode": "board",
+          "tier": "intermediate",
+          "difficultyColor": "emerald",
+          "category": "Compare and Round",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Try a mix on your own.",
+          "stepByStep": [
+            "Read or listen to each question.",
+            "Take your time.",
+            "Check your work before you go on."
+          ],
+          "kidTip": "Think of the halfway point. Is the number before it or after it?",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+      "trajectoryLevel": "g3-m02-practice",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m03-01",
+      "title": "Reach the Next Thousand",
+      "concept": "Add past a thousand in your head",
+      "conceptKey": "g3-m03-01",
+      "requires": [],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 13,
+        "question": {
+          "mode": "m03-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Adding Big Numbers",
+          "shortDesc": "Add past a thousand in your head",
+          "targetObjective": "Add past a thousand in your head",
+          "stepByStep": [
+            "Watch and listen.",
+            "How far is it to the next thousand? Then add what is left.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "How far is it to the next thousand? Then add what is left.",
+          "audioPrompt": "Add past a thousand in your head"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Ask: 2,995 and how many make 3,000?",
+      "trajectoryLevel": "g3-m03-01",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m03-02",
+      "title": "Line Up the Places",
+      "concept": "Line up numbers of different lengths",
+      "conceptKey": "g3-m03-02",
+      "requires": [
+        "g3-m03-01"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 14,
+        "question": {
+          "mode": "m03-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Adding Big Numbers",
+          "shortDesc": "Line up numbers of different lengths",
+          "targetObjective": "Line up numbers of different lengths",
+          "stepByStep": [
+            "Watch and listen.",
+            "Start from the right. Ones go under ones.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Start from the right. Ones go under ones.",
+          "audioPrompt": "Line up numbers of different lengths"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Write 1,240 + 35 on squared paper, one digit in each square.",
+      "trajectoryLevel": "g3-m03-02",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m03-03",
+      "title": "Trade Twice",
+      "concept": "Add with two trades",
+      "conceptKey": "g3-m03-03",
+      "requires": [
+        "g3-m03-02"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 15,
+        "question": {
+          "mode": "m03-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Adding Big Numbers",
+          "shortDesc": "Add with two trades",
+          "targetObjective": "Add with two trades",
+          "stepByStep": [
+            "Watch and listen.",
+            "Did a column make ten or more? Move a ten to the next place.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Did a column make ten or more? Move a ten to the next place.",
+          "audioPrompt": "Add with two trades"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "After a sum, ask your child to show where each small 1 came from.",
+      "trajectoryLevel": "g3-m03-03",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m03-04",
+      "title": "Is the Sum Sensible?",
+      "concept": "Use round numbers to check a sum",
+      "conceptKey": "g3-m03-04",
+      "requires": [
+        "g3-m03-03"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 16,
+        "question": {
+          "mode": "m03-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Adding Big Numbers",
+          "shortDesc": "Use round numbers to check a sum",
+          "targetObjective": "Use round numbers to check a sum",
+          "stepByStep": [
+            "Watch and listen.",
+            "Round each number to the nearest thousand. Is the answer close?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Round each number to the nearest thousand. Is the answer close?",
+          "audioPrompt": "Use round numbers to check a sum"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Before paying, guess the total together. Then compare it with the bill.",
+      "trajectoryLevel": "g3-m03-04",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m03-05",
+      "title": "Extra · Three That Fit Together",
+      "concept": "Find three numbers that make a round total",
+      "conceptKey": "g3-m03-05",
+      "requires": [
+        "g3-m03-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 17,
+        "question": {
+          "mode": "m03-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Adding Big Numbers",
+          "shortDesc": "Find three numbers that make a round total",
+          "targetObjective": "Find three numbers that make a round total",
+          "stepByStep": [
+            "Watch and listen.",
+            "Look for two that make a round number. What is still needed?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Look for two that make a round number. What is still needed?",
+          "audioPrompt": "Find three numbers that make a round total"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Ask for three numbers that make 1,000. There are many ways.",
+      "trajectoryLevel": "g3-m03-05",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m03-practice",
+      "title": "Practice: Adding Big Numbers",
+      "concept": "Adding Big Numbers",
+      "conceptKey": "g3-m03-practice",
+      "requires": [
+        "g3-m03-01",
+        "g3-m03-02",
+        "g3-m03-03",
+        "g3-m03-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 18,
+        "question": {
+          "practice": true,
+          "modes": [
+            "m03-01",
+            "m03-02",
+            "m03-03",
+            "m03-04"
+          ],
+          "challenge": "m03-challenge",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "mode": "board",
+          "tier": "intermediate",
+          "difficultyColor": "emerald",
+          "category": "Adding Big Numbers",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Try a mix on your own.",
+          "stepByStep": [
+            "Read or listen to each question.",
+            "Take your time.",
+            "Check your work before you go on."
+          ],
+          "kidTip": "Round each number to the nearest thousand. Is the answer close?",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+      "trajectoryLevel": "g3-m03-practice",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m04-01",
+      "title": "Count Up to Find Out",
+      "concept": "Find a difference by counting up",
+      "conceptKey": "g3-m04-01",
+      "requires": [],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 19,
+        "question": {
+          "mode": "m04-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Taking Away Big Numbers",
+          "shortDesc": "Find a difference by counting up",
+          "targetObjective": "Find a difference by counting up",
+          "stepByStep": [
+            "Watch and listen.",
+            "Jump to the thousand first. Then jump to the bigger number.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Jump to the thousand first. Then jump to the bigger number.",
+          "audioPrompt": "Find a difference by counting up"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-take-away",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Ask how many years from 1985 to this year. Count up.",
+      "trajectoryLevel": "g3-m04-01",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m04-02",
+      "title": "Open One Ten",
+      "concept": "Take away with one trade",
+      "conceptKey": "g3-m04-02",
+      "requires": [
+        "g3-m04-01"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 20,
+        "question": {
+          "mode": "m04-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Taking Away Big Numbers",
+          "shortDesc": "Take away with one trade",
+          "targetObjective": "Take away with one trade",
+          "stepByStep": [
+            "Watch and listen.",
+            "Not enough to take from? Open one from the next place.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Not enough to take from? Open one from the next place.",
+          "audioPrompt": "Take away with one trade"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-take-away",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Use ten 100-riel notes for one 1,000-riel note. Talk about what stays the same.",
+      "trajectoryLevel": "g3-m04-02",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m04-03",
+      "title": "Trade Past a Zero",
+      "concept": "Take away when there is a zero in the way",
+      "conceptKey": "g3-m04-03",
+      "requires": [
+        "g3-m04-02"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 21,
+        "question": {
+          "mode": "m04-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Taking Away Big Numbers",
+          "shortDesc": "Take away when there is a zero in the way",
+          "targetObjective": "Take away when there is a zero in the way",
+          "stepByStep": [
+            "Watch and listen.",
+            "The next place is zero. Go left until you find one to open.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "The next place is zero. Go left until you find one to open.",
+          "audioPrompt": "Take away when there is a zero in the way"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-take-away",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Try 1,000 − 378 together. Ask where each 9 comes from.",
+      "trajectoryLevel": "g3-m04-03",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m04-04",
+      "title": "Add Back to Check",
+      "concept": "Check taking away by adding",
+      "conceptKey": "g3-m04-04",
+      "requires": [
+        "g3-m04-03"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 22,
+        "question": {
+          "mode": "m04-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Taking Away Big Numbers",
+          "shortDesc": "Check taking away by adding",
+          "targetObjective": "Check taking away by adding",
+          "stepByStep": [
+            "Watch and listen.",
+            "Add what is left to what was taken. Do you get the start?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Add what is left to what was taken. Do you get the start?",
+          "audioPrompt": "Check taking away by adding"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-take-away",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "After buying something, add the change to the price. Is it what you paid?",
+      "trajectoryLevel": "g3-m04-04",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m04-05",
+      "title": "Extra · Two Ways to Take Away",
+      "concept": "Change both numbers to make it easier",
+      "conceptKey": "g3-m04-05",
+      "requires": [
+        "g3-m04-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 23,
+        "question": {
+          "mode": "m04-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Taking Away Big Numbers",
+          "shortDesc": "Change both numbers to make it easier",
+          "targetObjective": "Change both numbers to make it easier",
+          "stepByStep": [
+            "Watch and listen.",
+            "Add the same to both numbers. The difference does not change.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Add the same to both numbers. The difference does not change.",
+          "audioPrompt": "Change both numbers to make it easier"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "prek-math-take-away",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Your ages differ by the same number every year. Talk about why.",
+      "trajectoryLevel": "g3-m04-05",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m04-practice",
+      "title": "Practice: Taking Away Big Numbers",
+      "concept": "Taking Away Big Numbers",
+      "conceptKey": "g3-m04-practice",
+      "requires": [
+        "g3-m04-01",
+        "g3-m04-02",
+        "g3-m04-03",
+        "g3-m04-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 24,
+        "question": {
+          "practice": true,
+          "modes": [
+            "m04-01",
+            "m04-02",
+            "m04-03",
+            "m04-04"
+          ],
+          "challenge": "m04-challenge",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "mode": "board",
+          "tier": "intermediate",
+          "difficultyColor": "emerald",
+          "category": "Taking Away Big Numbers",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Try a mix on your own.",
+          "stepByStep": [
+            "Read or listen to each question.",
+            "Take your time.",
+            "Check your work before you go on."
+          ],
+          "kidTip": "Add what is left to what was taken. Do you get the start?",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+      "trajectoryLevel": "g3-m04-practice",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m05-01",
+      "title": "Fair Swap",
+      "concept": "Swap notes for the same value",
+      "conceptKey": "g3-m05-01",
+      "requires": [],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 25,
+        "question": {
+          "mode": "m05-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Riel at the Shop",
+          "shortDesc": "Swap notes for the same value",
+          "targetObjective": "Swap notes for the same value",
+          "stepByStep": [
+            "Watch and listen.",
+            "Add up the notes first. Both sides must be worth the same.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Add up the notes first. Both sides must be worth the same.",
+          "audioPrompt": "Swap notes for the same value"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Give your child a 5,000-riel note. Ask for other notes worth the same.",
+      "trajectoryLevel": "g3-m05-01",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m05-02",
+      "title": "Stay Under the Limit",
+      "concept": "Buy things without spending too much",
+      "conceptKey": "g3-m05-02",
+      "requires": [
+        "g3-m05-01"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 26,
+        "question": {
+          "mode": "m05-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Riel at the Shop",
+          "shortDesc": "Buy things without spending too much",
+          "targetObjective": "Buy things without spending too much",
+          "stepByStep": [
+            "Watch and listen.",
+            "Add the prices before you choose. Is it more than you have?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Add the prices before you choose. Is it more than you have?",
+          "audioPrompt": "Buy things without spending too much"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Before shopping, agree on a limit. Let your child keep the total.",
+      "trajectoryLevel": "g3-m05-02",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m05-03",
+      "title": "Give the Change",
+      "concept": "Give change from up to 10,000 riel",
+      "conceptKey": "g3-m05-03",
+      "requires": [
+        "g3-m05-02"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 27,
+        "question": {
+          "mode": "m05-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Riel at the Shop",
+          "shortDesc": "Give change from up to 10,000 riel",
+          "targetObjective": "Give change from up to 10,000 riel",
+          "stepByStep": [
+            "Watch and listen.",
+            "Find the total. Then count up to what was paid.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Find the total. Then count up to what was paid.",
+          "audioPrompt": "Give change from up to 10,000 riel"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Play shop with real prices. Take turns giving the change.",
+      "trajectoryLevel": "g3-m05-03",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m05-04",
+      "title": "Check the Receipt",
+      "concept": "Check a total and the change",
+      "conceptKey": "g3-m05-04",
+      "requires": [
+        "g3-m05-03"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 28,
+        "question": {
+          "mode": "m05-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Riel at the Shop",
+          "shortDesc": "Check a total and the change",
+          "targetObjective": "Check a total and the change",
+          "stepByStep": [
+            "Watch and listen.",
+            "Work out the total first. Then work out the change.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Work out the total first. Then work out the change.",
+          "audioPrompt": "Check a total and the change"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Keep a small receipt. Check the total together at home.",
+      "trajectoryLevel": "g3-m05-04",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m05-05",
+      "title": "Extra · Every Way to Pay",
+      "concept": "Find every way to pay a price",
+      "conceptKey": "g3-m05-05",
+      "requires": [
+        "g3-m05-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 29,
+        "question": {
+          "mode": "m05-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Riel at the Shop",
+          "shortDesc": "Find every way to pay a price",
+          "targetObjective": "Find every way to pay a price",
+          "stepByStep": [
+            "Watch and listen.",
+            "Use the biggest note as much as you can. Then use one fewer.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Use the biggest note as much as you can. Then use one fewer.",
+          "audioPrompt": "Find every way to pay a price"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Ask for all the ways to pay 2,000 riel with 500 and 1,000 notes.",
+      "trajectoryLevel": "g3-m05-05",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m05-practice",
+      "title": "Practice: Riel at the Shop",
+      "concept": "Riel at the Shop",
+      "conceptKey": "g3-m05-practice",
+      "requires": [
+        "g3-m05-01",
+        "g3-m05-02",
+        "g3-m05-03",
+        "g3-m05-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 30,
+        "question": {
+          "practice": true,
+          "modes": [
+            "m05-01",
+            "m05-02",
+            "m05-03",
+            "m05-04"
+          ],
+          "challenge": "m05-challenge",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "mode": "board",
+          "tier": "intermediate",
+          "difficultyColor": "emerald",
+          "category": "Riel at the Shop",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Try a mix on your own.",
+          "stepByStep": [
+            "Read or listen to each question.",
+            "Take your time.",
+            "Check your work before you go on."
+          ],
+          "kidTip": "Work out the total first. Then work out the change.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+      "trajectoryLevel": "g3-m05-practice",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
       "id": "m09-01",
       "title": "Which Number Is Missing?",
       "concept": "Tell the number of groups from the number in each",
@@ -8,7 +1423,7 @@
       "requires": [],
       "activity": "grade3-math/fit",
       "params": {
-        "level": 1,
+        "level": 31,
         "question": {
           "mode": "m09-01",
           "questionsPerRound": 5,
@@ -54,7 +1469,7 @@
       ],
       "activity": "grade3-math/fit",
       "params": {
-        "level": 2,
+        "level": 32,
         "question": {
           "mode": "m09-02",
           "questionsPerRound": 5,
@@ -100,7 +1515,7 @@
       ],
       "activity": "grade3-math/fit",
       "params": {
-        "level": 3,
+        "level": 33,
         "question": {
           "mode": "m09-03",
           "questionsPerRound": 5,
@@ -146,7 +1561,7 @@
       ],
       "activity": "grade3-math/fit",
       "params": {
-        "level": 4,
+        "level": 34,
         "question": {
           "mode": "m09-04",
           "questionsPerRound": 5,
@@ -192,7 +1607,7 @@
       ],
       "activity": "grade3-math/fit",
       "params": {
-        "level": 5,
+        "level": 35,
         "question": {
           "mode": "m09-05",
           "questionsPerRound": 5,
@@ -241,7 +1656,7 @@
       ],
       "activity": "grade3-math/fit",
       "params": {
-        "level": 6,
+        "level": 36,
         "question": {
           "practice": true,
           "modes": [

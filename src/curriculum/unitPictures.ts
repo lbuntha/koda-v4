@@ -79,5 +79,5 @@ export const UNIT_PICTURES: Readonly<Record<string, string>> = {
   u512: "frog", u514: "book", u516: "balloon", u518: "car", u520: "kite", u522: "home-stilts", u524: "home-float", u526: "plate",
   u528: "pizza", u530: "pencil-big", u532: "bucket", u534: "clock", u536: "cube-green", u538: "flag", u540: "home-tent",
   // Grade 3 Math
-  u562: "van",
+  u564: "box", u566: "ladder-big", u568: "basket", u570: "egg", u572: "note-1000", u562: "van",
 };

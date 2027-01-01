@@ -310,6 +310,12 @@ export const EASIER: Readonly<Record<string, Readonly<Record<string, string>>>> 
   "grade3-math": {
     "m22-02": "m09-01 m09-03 m09-05",
     "m22-05": "m09-02",
+    "m02-02": "m01-01 m01-03",
+    "m02-03": "m01-02",
+    "m03-01": "m02-01 m02-02",
+    "m10-04": "m03-02 m03-03",
+    "m11-04": "m04-02 m04-03",
+    "m16-05": "m05-03 m05-04",
   },
   "grade2-science": {
     "keep-a-chart": "s01-01 s01-04",
