@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { WeekGrowth } from "./WeekGrowth";
-import { Check, ChevronRight, Copy, Printer } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Copy, Printer } from "lucide-react";
 import { withGrade } from "../../lib/grades";
 import { formatDate, formatNumber, translate, useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
@@ -24,6 +24,11 @@ import { useStreakOn } from "../../lib/streak";
  * parent, from the same fold (`buildJournal`). A day only appears when
  * something was finished or read, so the list never shows empty days.
  */
+
+/** Days drawn at first and added by each "Older days", and rows a day shows before "Show all": a busy month is hundreds of rows, too many for a slow phone at once. */
+const DAYS_SHOWN = 5;
+const DAYS_MORE = 10;
+const ROWS_SHOWN = 4;
 
 type Translate = ReturnType<typeof useT>["t"];
 
@@ -172,21 +177,21 @@ const CopyDay: React.FC<{ entry: HandbookEntry }> = ({ entry }) => {
 };
 
 /** One day: the date, then a clean row per book or lesson — what it was, and how it went. */
-const DayCard: React.FC<{ day: JournalDay; titles: Record<string, string>; onOpen?: (target: JournalTarget) => void }> = ({ day, titles, onOpen }) => {
+const DayCard = React.memo(function DayCard({ day, titles, onOpen }: { day: JournalDay; titles: Record<string, string>; onOpen?: (target: JournalTarget) => void }) {
+  const [all, setAll] = useState(false);
   const { t, language } = useT();
   const entry = handbookEntry(day, titles, t, language);
-  const books = day.books.filter((b) => b.pages > 0 || b.finished || b.quiz);
-  const icons: React.ReactNode[] = [
-    ...books.map(() => <UIArtIcon id="menu-library" className="h-10 w-10" />),
-    ...day.lessons.map((lesson) => {
-      const name = lessonNameOf(lesson);
-      return name.art ? (
-        <UIArtIcon id={name.art as React.ComponentProps<typeof UIArtIcon>["id"]} className="h-10 w-10" />
-      ) : (
-        <UILessonIcon name={name.iconName} tone={name.iconTone} />
-      );
-    }),
-  ];
+  /* One row over is shown rather than hidden behind a button of the same height. */
+  const rows = all || entry.rows.length <= ROWS_SHOWN + 1 ? entry.rows : entry.rows.slice(0, ROWS_SHOWN);
+  const iconOf = (target: JournalTarget) => {
+    if (target.kind === "book") return <UIArtIcon id="menu-library" className="h-10 w-10" />;
+    const name = lessonNameOf(target);
+    return name.art ? (
+      <UIArtIcon id={name.art as React.ComponentProps<typeof UIArtIcon>["id"]} className="h-10 w-10" />
+    ) : (
+      <UILessonIcon name={name.iconName} tone={name.iconTone} />
+    );
+  };
   return (
     <li className={themeSystem.card("default", "p-4")} data-testid="journal-day">
       <div className="flex items-start justify-between gap-2">
@@ -197,10 +202,10 @@ const DayCard: React.FC<{ day: JournalDay; titles: Record<string, string>; onOpe
         <CopyDay entry={entry} />
       </div>
       <ul className="mt-2 divide-y divide-line">
-        {entry.rows.map((row, i) => {
+        {rows.map((row, i) => {
           const inner = (
             <>
-            <span className="shrink-0">{icons[i]}</span>
+            <span className="shrink-0">{iconOf(row.target)}</span>
             <span className="min-w-0 flex-1">
               <span className="block break-words font-bold text-ink">{row.title}</span>
               <span className="block text-sm tabular-nums text-muted">{row.detail}</span>
@@ -234,9 +239,14 @@ const DayCard: React.FC<{ day: JournalDay; titles: Record<string, string>; onOpe
           );
         })}
       </ul>
+      {rows.length < entry.rows.length && (
+        <UIButton variant="ghost" fullWidth icon={<ChevronDown />} onClick={() => setAll(true)}>
+          {t("journal.showAll", { count: entry.rows.length })}
+        </UIButton>
+      )}
     </li>
   );
-};
+});
 
 export const LearningJournal: React.FC<{
   learnerId: string;
@@ -250,6 +260,7 @@ export const LearningJournal: React.FC<{
   const showStreak = useStreakOn();
   const { journal, titles, settled, offline } = useLearningJournal(learnerId);
   const { summary, days } = journal;
+  const [shown, setShown] = useState(DAYS_SHOWN);
   const talent = useTalentRows(days);
   const title = learnerName ? t("journal.titleFor", { name: learnerName }) : t("journal.title");
   const thisWeek = summary.week.filter(Boolean).length;
@@ -332,10 +343,15 @@ export const LearningJournal: React.FC<{
             </UIButton>
           </div>
           <ol className="space-y-3">
-            {days.map((day) => (
+            {days.slice(0, shown).map((day) => (
               <DayCard key={day.day} day={day} titles={titles} onOpen={onOpen} />
             ))}
           </ol>
+          {shown < days.length && (
+            <UIButton variant="secondary" fullWidth icon={<ChevronDown />} onClick={() => setShown(shown + DAYS_MORE)}>
+              {t("journal.older")}
+            </UIButton>
+          )}
         </>
       )}
     </section>

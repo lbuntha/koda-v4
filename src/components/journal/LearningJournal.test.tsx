@@ -15,8 +15,9 @@ const events: JournalEvent[] = [
   at(4, { questionsAnswered: 5, correctFirstTry: 4, durationMs: 120_000 }),
 ];
 
+let shownEvents = events;
 vi.mock("../../lib/learningJournal", () => ({
-  useLearningJournal: () => ({ journal: buildJournal(events), titles: { "cat@2": "The Little Cat" }, settled: true, offline: false }),
+  useLearningJournal: () => ({ journal: buildJournal(shownEvents), titles: { "cat@2": "The Little Cat" }, settled: true, offline: false }),
 }));
 
 describe("LearningJournal", () => {
@@ -88,5 +89,25 @@ describe("LearningJournal", () => {
     unmount();
     render(<LearningJournal learnerId="l_1" />);
     expect(screen.queryByRole("region", { name: "This week's growth" })).toBeNull();
+  });
+
+  it("draws a busy month a little at a time", async () => {
+    const { LearningJournal } = await import("./LearningJournal");
+    const { shiftDay } = await import("../../lib/learning/journal");
+    shownEvents = Array.from({ length: 12 }, (_, d) => Array.from({ length: 7 }, (_, i) =>
+      at(1, { id: `m${d}-${i}`, localDay: shiftDay(today, -d), lessonId: `lesson-${i}`, questionsAnswered: 5, correctFirstTry: 4 }))).flat();
+    try {
+      render(<LearningJournal learnerId="l_1" />);
+      expect(screen.getAllByTestId("journal-day")).toHaveLength(5);
+      const first = within(screen.getAllByTestId("journal-day")[0]);
+      expect(first.getAllByText("4/5 right")).toHaveLength(4);
+      fireEvent.click(first.getByRole("button", { name: "Show all 7" }));
+      expect(first.getAllByText("4/5 right")).toHaveLength(7);
+      fireEvent.click(screen.getByRole("button", { name: "Older days" }));
+      expect(screen.getAllByTestId("journal-day")).toHaveLength(12);
+      expect(screen.queryByRole("button", { name: "Older days" })).toBeNull();
+    } finally {
+      shownEvents = events;
+    }
   });
 });

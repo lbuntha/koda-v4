@@ -7646,6 +7646,8 @@
       "read": "Read",
       "practised": "Practised"
     },
+    "showAll": "Show all {count}",
+    "older": "Older days",
     "print": "Print this week",
     "offline": "Can't reach Koda right now. Showing what this device has.",
     "empty": "Nothing here yet. Read a book or finish a lesson and it shows up here.",
