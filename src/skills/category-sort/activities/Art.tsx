@@ -4,7 +4,12 @@ import { Picture } from '../../kit/early/Picture';
 export function Art({ id }: { id: string }) {
   const key = useId().replace(/:/g, '');
   if (!['broccoli', 'onion', 'eggplant'].includes(id))
-    return <Picture name={id} className={id === 'carrot-middle' ? 'cs-carrot' : ''} />;
+    return (
+      <Picture
+        name={id}
+        className={id === 'carrot-middle' ? 'cs-carrot' : ''}
+      />
+    );
   const color =
     id === 'onion'
       ? ['#fff4c3', '#faad47', '#a94820']

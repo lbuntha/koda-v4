@@ -109,7 +109,7 @@
         "play": {
           "audioPrompt": "Sort the cards from the bottom up.",
           "targetObjective": "Sort the cards from the bottom up.",
-          "kidTip": "The cards below come with it.",
+          "kidTip": "Start with the bottom card.",
           "stepByStep": [
             "Drag a card or tap it, then tap a folder.",
             "Move matching cards together."
@@ -127,7 +127,7 @@
     {
       "id": "stacks",
       "title": "Smart Stacks",
-      "concept": "Sort the cards from the bottom up.",
+      "concept": "Fill the open folders. Stack the other cards.",
       "conceptKey": "category-sort-stacks",
       "requires": [],
       "activity": "category-sort/board",
@@ -138,12 +138,12 @@
           "questionsPerRound": 3
         },
         "play": {
-          "audioPrompt": "Sort the cards from the bottom up.",
-          "targetObjective": "Sort the cards from the bottom up.",
-          "kidTip": "The cards below come with it.",
+          "audioPrompt": "Fill the open folders. Stack the other cards.",
+          "targetObjective": "Fill the open folders. Stack the other cards.",
+          "kidTip": "Start with the bottom card.",
           "stepByStep": [
             "Drag a card or tap it, then tap a folder.",
-            "Move matching cards together."
+            "Put a card under a matching card, or on an empty ribbon."
           ]
         }
       },
@@ -158,7 +158,7 @@
     {
       "id": "challenge",
       "title": "Five Folders",
-      "concept": "Sort the cards from the bottom up.",
+      "concept": "Fill the open folders. Stack the other cards.",
       "conceptKey": "category-sort-challenge",
       "requires": [],
       "activity": "category-sort/board",
@@ -169,12 +169,12 @@
           "questionsPerRound": 3
         },
         "play": {
-          "audioPrompt": "Sort the cards from the bottom up.",
-          "targetObjective": "Sort the cards from the bottom up.",
-          "kidTip": "The cards below come with it.",
+          "audioPrompt": "Fill the open folders. Stack the other cards.",
+          "targetObjective": "Fill the open folders. Stack the other cards.",
+          "kidTip": "Start with the bottom card.",
           "stepByStep": [
             "Drag a card or tap it, then tap a folder.",
-            "Move matching cards together."
+            "Put a card under a matching card, or on an empty ribbon."
           ]
         }
       },
@@ -251,7 +251,7 @@
     {
       "id": "nature",
       "title": "Nature Trails",
-      "concept": "Sort the cards from the bottom up.",
+      "concept": "Fill the open folders. Stack the other cards.",
       "conceptKey": "category-sort-nature",
       "requires": [],
       "activity": "category-sort/board",
@@ -262,12 +262,12 @@
           "questionsPerRound": 3
         },
         "play": {
-          "audioPrompt": "Sort the cards from the bottom up.",
-          "targetObjective": "Sort the cards from the bottom up.",
-          "kidTip": "The cards below come with it.",
+          "audioPrompt": "Fill the open folders. Stack the other cards.",
+          "targetObjective": "Fill the open folders. Stack the other cards.",
+          "kidTip": "Start with the bottom card.",
           "stepByStep": [
             "Drag a card or tap it, then tap a folder.",
-            "Move matching cards together."
+            "Put a card under a matching card, or on an empty ribbon."
           ]
         }
       },
@@ -282,7 +282,7 @@
     {
       "id": "home",
       "title": "At Home",
-      "concept": "Sort the cards from the bottom up.",
+      "concept": "Fill the open folders. Stack the other cards.",
       "conceptKey": "category-sort-home",
       "requires": [],
       "activity": "category-sort/board",
@@ -293,12 +293,12 @@
           "questionsPerRound": 3
         },
         "play": {
-          "audioPrompt": "Sort the cards from the bottom up.",
-          "targetObjective": "Sort the cards from the bottom up.",
-          "kidTip": "The cards below come with it.",
+          "audioPrompt": "Fill the open folders. Stack the other cards.",
+          "targetObjective": "Fill the open folders. Stack the other cards.",
+          "kidTip": "Start with the bottom card.",
           "stepByStep": [
             "Drag a card or tap it, then tap a folder.",
-            "Move matching cards together."
+            "Put a card under a matching card, or on an empty ribbon."
           ]
         }
       },
@@ -313,7 +313,7 @@
     {
       "id": "detective",
       "title": "Word Detective",
-      "concept": "Sort the cards from the bottom up.",
+      "concept": "Fill the open folders. Stack the other cards.",
       "conceptKey": "category-sort-detective",
       "requires": [],
       "activity": "category-sort/board",
@@ -324,12 +324,12 @@
           "questionsPerRound": 3
         },
         "play": {
-          "audioPrompt": "Sort the cards from the bottom up.",
-          "targetObjective": "Sort the cards from the bottom up.",
-          "kidTip": "The cards below come with it.",
+          "audioPrompt": "Fill the open folders. Stack the other cards.",
+          "targetObjective": "Fill the open folders. Stack the other cards.",
+          "kidTip": "Start with the bottom card.",
           "stepByStep": [
             "Drag a card or tap it, then tap a folder.",
-            "Move matching cards together."
+            "Put a card under a matching card, or on an empty ribbon."
           ]
         }
       },
@@ -344,7 +344,7 @@
     {
       "id": "champion",
       "title": "Sorting Champion",
-      "concept": "Sort the cards from the bottom up.",
+      "concept": "Fill the open folders. Stack the other cards.",
       "conceptKey": "category-sort-champion",
       "requires": [],
       "activity": "category-sort/board",
@@ -355,12 +355,12 @@
           "questionsPerRound": 3
         },
         "play": {
-          "audioPrompt": "Sort the cards from the bottom up.",
-          "targetObjective": "Sort the cards from the bottom up.",
-          "kidTip": "The cards below come with it.",
+          "audioPrompt": "Fill the open folders. Stack the other cards.",
+          "targetObjective": "Fill the open folders. Stack the other cards.",
+          "kidTip": "Start with the bottom card.",
           "stepByStep": [
             "Drag a card or tap it, then tap a folder.",
-            "Move matching cards together."
+            "Put a card under a matching card, or on an empty ribbon."
           ]
         }
       },

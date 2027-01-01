@@ -4,6 +4,10 @@ export function voiceLines(lang: string) {
   return [
     'sort',
     'linked',
+    'plan',
+    'closed',
+    'opened',
+    'ribbon',
     'hint',
     'pick',
     'bottom',

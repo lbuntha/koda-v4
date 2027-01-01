@@ -15,9 +15,12 @@ export const sheet: WorksheetSource<Params> = {
         (index % 3) + 1,
         (setup.seed ?? 'paper') + ':' + turn + ':' + index,
       );
-      const target = board.folders[Math.floor(index / 3) % board.folders.length];
+      const target =
+        board.folders[Math.floor(index / 3) % board.folders.length];
       const all = board.columns.flat();
-      const choices = all.filter((c, i) => all.findIndex((v) => v.group === c.group) === i);
+      const choices = all.filter(
+        (c, i) => all.findIndex((v) => v.group === c.group) === i,
+      );
       const expected = choices.find((c) => c.group === target)!.id;
       const key = target + '/' + choices.map((c) => c.id).join('/');
       if (!seen.has(key) || turn === 15) {
@@ -27,7 +30,10 @@ export const sheet: WorksheetSource<Params> = {
     }
   },
   prompt: ({ target }: Task) => t(target),
-  printed: ({ target, expected }: Task) => ({ text: t(target) + ' — ' + t('paper'), answer: t(expected) }),
+  printed: ({ target, expected }: Task) => ({
+    text: t(target) + ' — ' + t('paper'),
+    answer: t(expected),
+  }),
   method: () => [t('describe'), t('which')],
   figure: ({ choices }: Task) => (
     <span className="inline-flex gap-2 flex-wrap">

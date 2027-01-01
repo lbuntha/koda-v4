@@ -1,5 +1,13 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
-import { Check, Hand, Layers, Undo2, Zap } from 'lucide-react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+} from 'react';
+import { Check, Hand, Layers, Lock, Undo2, Zap } from 'lucide-react';
 import { useT } from '../../../lib/i18n';
 import type { ActivityProps } from '../../types';
 import {
@@ -13,8 +21,11 @@ import {
 import { playChrome } from '../../kit/round/answerSound';
 import { skillLocales } from '../../kit/i18n';
 import {
+  canClear,
   deal,
   move,
+  openFolders,
+  slipsAllowed,
   tail,
   groups,
   levels,
@@ -45,11 +56,37 @@ const hues: Record<Group, number> = {
   shapes: 16,
   travel: 170,
 };
-export type Params = { seed?: string; stage?: number; question?: { stage?: number; seed?: string } };
+export type Params = {
+  seed?: string;
+  stage?: number;
+  question?: { stage?: number; seed?: string };
+};
 type Props = ActivityProps<Params>;
 type Question = RoundQuestion & { deal: Deal };
 type Game = { board: Deal; streak: number };
-type Drag = { x: number; y: number; id: string; pointer: number; active: boolean };
+type Drag = {
+  x: number;
+  y: number;
+  id: string;
+  pointer: number;
+  active: boolean;
+};
+/** What the child is asked to do on this kind of board. */
+const taskOf = ({
+  linked,
+  open,
+  folders,
+}: {
+  linked: boolean;
+  open: number;
+  folders: number;
+}) => (open < folders ? 'plan' : linked ? 'linked' : 'sort');
+/** How long a word looks. Khmer marks sit on their letter, and its letters are a little wider. */
+const letters = (word: string) =>
+  word.replace(/[\p{M}\u200b]/gu, '').length +
+  (/[\u1780-\u17ff]/.test(word) ? 2 : 0);
+/** The longest word a card can show without breaking it. Longer ones come as pictures. */
+const LONGEST: Record<number, number> = { 4: 9, 5: 8 };
 const count = (board: Deal) => board.columns.flat().length;
 export function Sort({ params, koda, lesson, onComplete }: Props) {
   useT();
@@ -63,7 +100,7 @@ export function Sort({ params, koda, lesson, onComplete }: Props) {
         id: ['category', stage, seed.current, index].join('-'),
         taskKind: 'category-sort',
         deal: board,
-        prompt: t(board.linked ? 'linked' : 'sort'),
+        prompt: t(taskOf({ ...board, folders: board.folders.length })),
         itemCount: count(board),
         expected: 'sorted',
       };
@@ -77,7 +114,7 @@ export function Sort({ params, koda, lesson, onComplete }: Props) {
     totalQuestions: 3,
     nextQuestion,
     levelNumber: lesson?.levelNumber ?? 1,
-    intro: speech ? t(levels[stage]?.linked ? 'linked' : 'sort') : undefined,
+    intro: speech ? t(taskOf(levels[stage] ?? levels[0])) : undefined,
   });
   const q = round.question as Question;
   return <Table key={q.id} {...{ q, round, koda, lesson, stage, speech }} />;
@@ -115,13 +152,23 @@ function Table({
   const warning = useRef(0);
   const sparkle = useRef(0);
   const retry = useRef(false);
+  const missed = useRef<string[]>([]);
   const lastVoice = useRef(0);
   const motion = useMotionOK();
   const total = count(q.deal);
   const remaining = count(board);
+  const task = taskOf({ ...board, folders: board.folders.length });
+  const open = openFolders(board);
+  const stuck = useMemo(
+    () => board.open < board.folders.length && !canClear(board),
+    [board],
+  );
   const disabled = busy || !!round.feedback;
   const say = async (key: string) => {
-    if (speech) await koda.speech.say(t(key), { rate: koda.config.get('speechRate', 0.94) });
+    if (speech)
+      await koda.speech.say(t(key), {
+        rate: koda.config.get('speechRate', 0.94),
+      });
   };
   const guide = useTogether({
     questionId: q.id,
@@ -142,7 +189,11 @@ function Table({
   );
   const items = tail(board, picked);
   const nodes = (id: string) =>
-    tail(board, id).map((card) => root.current!.querySelector<HTMLElement>('[data-card="' + card.id + '"]')!);
+    tail(board, id).map((card) =>
+      root.current!.querySelector<HTMLElement>(
+        '[data-card="' + card.id + '"]',
+      )!,
+    );
   function clearDrag() {
     root.current?.querySelectorAll<HTMLElement>('.cs-lift').forEach((el) => {
       el.classList.remove('cs-lift');
@@ -166,7 +217,10 @@ function Table({
         for (const el of nodes(id)) {
           const transform = getComputedStyle(el).transform;
           if (transform !== 'none')
-            el.animate?.([{ transform }, { transform: 'none' }], { duration: 235, easing: 'ease-out' });
+            el.animate?.([{ transform }, { transform: 'none' }], {
+              duration: 235,
+              easing: 'ease-out',
+            });
         }
       clearDrag();
       if (result === 'cancel') return;
@@ -176,21 +230,27 @@ function Table({
         setFocus(id);
         retry.current = true;
         void say('wrong');
-        round.submit({
-          correct: false,
-          title: t('wrong'),
-          message: t('hint'),
-          given: id + '-' + target.folder,
-        });
+        // A slip or two on a big board is forgiven. The same card twice, or many slips, counts.
+        const again = missed.current.includes(id);
+        missed.current.push(id);
+        if (again || missed.current.length > slipsAllowed(q.deal))
+          round.submit({
+            correct: false,
+            title: t('wrong'),
+            message: t('hint'),
+            given: id + '-' + target.folder,
+          });
       }
-      if (result === 'mixed') void say('mixed');
+      if (result === 'mixed' || result === 'closed') void say(result);
       warn(id, result);
       return;
     }
     const folder = 'folder' in target;
     const flying = tail(board, id);
     const to = root.current!.querySelector<HTMLElement>(
-      'folder' in target ? '[data-folder="' + target.folder + '"]' : '[data-col="' + target.column + '"]',
+      'folder' in target
+        ? '[data-folder="' + target.folder + '"]'
+        : '[data-col="' + target.column + '"]',
     )!;
     lock(true);
     if (folder && motion && typeof to.animate === 'function') {
@@ -199,26 +259,54 @@ function Table({
         const r = node.getBoundingClientRect();
         const from = getComputedStyle(node).transform;
         // The bounding box already includes the drag offset. Animate to the folder in the card's local coordinates.
-        const offset = from === 'none' ? { e: 0, f: 0 } : new DOMMatrixReadOnly(from);
+        const offset =
+          from === 'none' ? { e: 0, f: 0 } : new DOMMatrixReadOnly(from);
         const dx = end.left + end.width / 2 - r.left - r.width / 2 + offset.e,
           dy = end.top + end.height / 2 - r.top - r.height / 2 + offset.f;
         node.classList.add('cs-lift');
         node.animate(
-          [{ transform: from }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.28)', opacity: 0 }],
-          { duration: 270, delay: i * 38, easing: 'cubic-bezier(.24,.7,.4,1)', fill: 'forwards' },
+          [
+            { transform: from },
+            {
+              transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.28)',
+              opacity: 0,
+            },
+          ],
+          {
+            duration: 270,
+            delay: i * 38,
+            easing: 'cubic-bezier(.24,.7,.4,1)',
+            fill: 'forwards',
+          },
         );
       });
     }
     const finish = () => {
       if ('folder' in target) {
-        const full = !result.columns.some((col) => col.some((c) => c.group === target.folder));
-        const phrase = retry.current ? 'again' : flying.length > 1 ? 'stack' : full ? 'full' : 'nice';
+        const full = !result.columns.some((col) =>
+          col.some((c) => c.group === target.folder),
+        );
+        const opened = openFolders(result).some((g) => !open.includes(g));
+        const phrase = opened
+          ? 'opened'
+          : retry.current
+            ? 'again'
+            : flying.length > 1
+              ? 'stack'
+              : full
+                ? 'full'
+                : 'nice';
         if (full || flying.length > 1) {
           reward(target.folder);
           clearTimeout(sparkle.current);
           sparkle.current = window.setTimeout(() => reward(null), 900);
         }
-        if (count(result) === 0 || retry.current || performance.now() - lastVoice.current > 3400) {
+        if (
+          count(result) === 0 ||
+          opened ||
+          retry.current ||
+          performance.now() - lastVoice.current > 3400
+        ) {
           void say(count(result) === 0 ? 'done' : phrase);
           lastVoice.current = performance.now();
         }
@@ -228,14 +316,22 @@ function Table({
       lock(false);
       pick('');
       notice('');
-      remember((h) => [...h.slice(-24), game]);
+      remember((h) => [...h.slice(-80), game]);
       setGame({ board: result, streak: streak + (folder ? flying.length : 0) });
       if (count(result) === 0)
-        round.submit({ correct: true, title: t('done'), message: t('correct'), given: 'sorted' });
+        round.submit({
+          correct: true,
+          title: t('done'),
+          message: t('correct'),
+          given: 'sorted',
+        });
       else playChrome(koda, folder ? 'clink' : 'pop');
     };
     if (folder && motion && typeof to.animate === 'function')
-      pending.current = window.setTimeout(finish, 275 + (flying.length - 1) * 38);
+      pending.current = window.setTimeout(
+        finish,
+        275 + (flying.length - 1) * 38,
+      );
     else finish();
   }
   function select(card: Card, column: number) {
@@ -270,7 +366,13 @@ function Table({
     blockClick.current = false;
     if (helping) return;
     touch(true);
-    drag.current = { x: e.clientX, y: e.clientY, id, pointer: e.pointerId, active: false };
+    drag.current = {
+      x: e.clientX,
+      y: e.clientY,
+      id,
+      pointer: e.pointerId,
+      active: false,
+    };
     e.currentTarget.setPointerCapture(e.pointerId);
   }
   function dropAt(x: number, y: number) {
@@ -292,11 +394,13 @@ function Table({
     }
     for (const node of nodes(d.id)) {
       node.classList.add('cs-lift');
-      node.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(-3deg)';
+      node.style.transform =
+        'translate(' + dx + 'px,' + dy + 'px) rotate(-3deg)';
     }
     root.current?.querySelector('.cs-over')?.classList.remove('cs-over');
     const target = dropAt(e.clientX, e.clientY);
-    if (target?.dataset.folder || board.linked) target?.classList.add('cs-over');
+    if (target?.dataset.folder || board.linked)
+      target?.classList.add('cs-over');
   }
   function release(e: PointerEvent<HTMLButtonElement>) {
     const d = drag.current;
@@ -304,13 +408,18 @@ function Table({
     drag.current = null;
     if (!d.active) return;
     const target = dropAt(e.clientX, e.clientY);
-    if (target?.dataset.folder) place(d.id, { folder: target.dataset.folder as Group });
-    else if (board.linked && target?.dataset.col) place(d.id, { column: Number(target.dataset.col) });
+    if (target?.dataset.folder)
+      place(d.id, { folder: target.dataset.folder as Group });
+    else if (board.linked && target?.dataset.col)
+      place(d.id, { column: Number(target.dataset.col) });
     else clearDrag();
   }
   const hint =
     tip ||
-    (picked && items.some((c) => c.group !== items[0]?.group) ? 'mixed' : null) ||
+    (stuck ? 'stuck' : null) ||
+    (picked && items.some((c) => c.group !== items[0]?.group)
+      ? 'mixed'
+      : null) ||
     (picked ? 'choose' : board.linked ? 'bottom' : 'pick');
   const height = Math.max(...board.columns.map((c) => c.length), board.count);
   const demo = stage === 0 && !touched && round.index === 1 && motion;
@@ -318,7 +427,9 @@ function Table({
     if (!demo) return;
     const hand = root.current?.querySelector<SVGElement>('.cs-hand');
     const first = q.deal.columns[0].at(-1)!;
-    const folder = root.current?.querySelector<HTMLElement>('[data-folder="' + first.group + '"]');
+    const folder = root.current?.querySelector<HTMLElement>(
+      '[data-folder="' + first.group + '"]',
+    );
     if (!hand || !folder || !hand.animate) return;
     const a = hand.getBoundingClientRect(),
       b = folder.getBoundingClientRect();
@@ -351,7 +462,13 @@ function Table({
       totalQuestions={3}
       compactPrompt
       prompt={q.prompt ?? ''}
-      hints={board.linked ? [t('bottom'), t('pair')] : [t('hint'), t('pick')]}
+      hints={
+        task === 'plan'
+          ? [t('bottom'), t('ribbon')]
+          : board.linked
+            ? [t('bottom'), t('pair')]
+            : [t('hint'), t('pick')]
+      }
       onExit={() => koda.ui.exit()}
       iconName="shapes"
       iconTone="purple"
@@ -366,7 +483,7 @@ function Table({
         speech
           ? () => {
               round.useSupport('audio_replay');
-              void say(board.linked ? 'linked' : 'sort');
+              void say(task);
             }
           : undefined
       }
@@ -376,7 +493,9 @@ function Table({
         lang={language}
         className="cs-board"
         data-size={board.folders.length}
-        style={{ '--n': board.folders.length, '--rows': height } as CSSProperties}
+        style={
+          { '--n': board.folders.length, '--rows': height } as CSSProperties
+        }
       >
         <div className="cs-top">
           <span>
@@ -404,16 +523,28 @@ function Table({
         </div>
         <div className="cs-folders">
           {board.folders.map((g) => {
-            const left = board.columns.flat().filter((c) => c.group === g).length;
+            const left = board.columns
+              .flat()
+              .filter((c) => c.group === g).length;
+            const closed = left > 0 && !open.includes(g);
             return (
               <button
                 type="button"
                 key={g}
                 data-folder={g}
                 disabled={disabled || helping}
-                aria-label={t(g) + ' ' + (board.count - left) + ' / ' + board.count}
+                aria-label={
+                  t(g) +
+                  ' ' +
+                  (board.count - left) +
+                  ' / ' +
+                  board.count +
+                  (closed ? ' · ' + t('closedName') : '')
+                }
                 style={{ '--h': hues[g] } as CSSProperties}
-                className={'cs-folder ' + (!left ? 'cs-done' : '')}
+                className={
+                  'cs-folder ' + (!left ? 'cs-done' : closed ? 'cs-closed' : '')
+                }
                 onClick={() => {
                   if (picked) place(picked, { folder: g });
                   else {
@@ -433,11 +564,15 @@ function Table({
                     <i key={j} className={j < board.count - left ? 'on' : ''} />
                   ))}
                 </span>
+                {closed && <Lock className="cs-lock" />}
                 {!left && <Check className="cs-check" />}
                 {celebrate === g && motion && (
                   <span aria-hidden className="cs-party">
                     {Array.from({ length: 10 }, (_, i) => (
-                      <i key={i} style={{ '--angle': i * 36 + 'deg' } as CSSProperties} />
+                      <i
+                        key={i}
+                        style={{ '--angle': i * 36 + 'deg' } as CSSProperties}
+                      />
                     ))}
                   </span>
                 )}
@@ -490,8 +625,16 @@ function Table({
                   }}
                 >
                   {board.linked && <i className="cs-clasp" />}
-                  {card.word ? <span>{t(card.id)}</span> : <Art id={card.id} />}
-                  {demo && i === 0 && j === col.length - 1 && <Hand className="cs-hand" fill="white" />}
+                  {card.word &&
+                  letters(t(card.id)) <=
+                    (LONGEST[board.folders.length] ?? 99) ? (
+                    <span>{t(card.id)}</span>
+                  ) : (
+                    <Art id={card.id} />
+                  )}
+                  {demo && i === 0 && j === col.length - 1 && (
+                    <Hand className="cs-hand" fill="white" />
+                  )}
                 </button>
               ))}
             </div>

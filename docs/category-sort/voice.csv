@@ -1,9 +1,13 @@
 Key,English,Khmer
 sort,Put each card in its folder.,ដាក់កាតនីមួយៗក្នុងថតរបស់វា។
 linked,Sort the cards from the bottom up.,ចាត់ក្រុមកាតពីក្រោមឡើងលើ។
+plan,Fill the open folders. Stack the other cards.,បំពេញថតដែលបើក។ ដាក់កាតផ្សេងទៀតជាជង់។
+closed,This folder is still closed. Fill an open folder first.,ថតនេះមិនទាន់បើកទេ។ បំពេញថតដែលបើកជាមុនសិន។
+opened,A new folder is open!,ថតថ្មីបើកហើយ!
+ribbon,"Put a card under a matching card, or on an empty ribbon.",ដាក់កាតក្រោមកាតក្រុមដូចគ្នា ឬលើខ្សែទទេ។
 hint,Look at the picture on each folder.,មើលរូបនៅលើថតនីមួយៗ។
 pick,"Drag a card or tap it, then tap a folder.",អូសកាត ឬចុចកាត រួចចុចថត។
-bottom,The cards below come with it.,កាតនៅខាងក្រោមនឹងទៅជាមួយដែរ។
+bottom,Start with the bottom card.,ចាប់ផ្ដើមពីកាតខាងក្រោមគេ។
 pair,Move matching cards together.,ផ្លាស់ទីកាតដែលស្ថិតក្នុងក្រុមតែមួយជាមួយគ្នា។
 choose,Which folder fits?,តើថតណាដែលត្រូវគ្នា?
 follow,"Tap the card, then look at the folders.",ចុចកាត រួចមើលថត។
@@ -16,14 +20,14 @@ again,You got it this time!,លើកនេះធ្វើត្រូវហើ�
 done,All sorted!,ចាត់ក្រុមរួចហើយ!
 correct,You found every group.,អ្នករកឃើញគ្រប់ក្រុមហើយ។
 fruit,Fruit,ផ្លែឈើ
-animals,Land animals,សត្វលើគោក
+animals,Animals,សត្វ
 travel,Vehicles,យានជំនិះ
 furniture,Furniture,គ្រឿងសង្ហារិម
 sea,Sea life,សត្វសមុទ្រ
 shapes,Shapes,រាង
-vegetables,Vegetables,បន្លែ
+vegetables,Veggies,បន្លែ
 body,Body parts,រាងកាយ
-music,Instruments,ឧបករណ៍តន្ត្រី
+music,Music,តន្ត្រី
 kitchen,Kitchen,ផ្ទះបាយ
 jobs,Jobs,មុខរបរ
 plants,Plant parts,ផ្នែករុក្ខជាតិ
@@ -41,11 +45,18 @@ cow,Cow,គោ
 sheep,Sheep,ចៀម
 horse,Horse,សេះ
 goat,Goat,ពពែ
+pig,Pig,ជ្រូក
+elephant,Elephant,ដំរី
+rabbit,Rabbit,ទន្សាយ
+monkey,Monkey,ស្វា
+lion,Lion,តោ
 train,Train,រថភ្លើង
 car,Car,ឡាន
 bus,Bus,ឡានក្រុង
 ship,Ship,កប៉ាល់
 boat,Boat,ទូក
+van,Van,ឡានវ៉ាន់
+jet,Plane,យន្តហោះ
 chair,Chair,កៅអី
 sofa-middle,Sofa,សាឡុង
 table,Table,តុ
@@ -55,6 +66,7 @@ octopus,Octopus,មឹកយក្ស
 whale,Whale,ត្រីបាឡែន
 crab,Crab,ក្តាម
 fish,Fish,ត្រី
+shell,Seashell,សំបកខ្យងសមុទ្រ
 circle-blue,Circle,រង្វង់
 square-purple,Square,ការេ
 triangle-red,Triangle,ត្រីកោណ
@@ -76,18 +88,23 @@ guitar,Guitar,ហ្គីតា
 drum,Drum,ស្គរ
 xylophone,Xylophone,រនាត
 gong,Gong,គង
+bell,Bell,កណ្ដឹង
 fork,Fork,សម
 spoon,Spoon,ស្លាបព្រា
 bowl,Bowl,ចានគោម
 pan,Pan,ខ្ទះ
 plate,Plate,ចាន
 teapot,Teapot,ប៉ាន់តែ
+cup,Cup,កែវ
+pot,Pot,ឆ្នាំង
 doctor,Doctor,គ្រូពេទ្យ
 teacher,Teacher,គ្រូបង្រៀន
 baker,Baker,អ្នកដុតនំ
 farmer,Farmer,កសិករ
 nurse,Nurse,គិលានុបដ្ឋាក
 firefighter,Firefighter,អ្នកពន្លត់អគ្គិភ័យ
+driver,Driver,អ្នកបើកឡាន
+police,Police officer,ប៉ូលិស
 leaf,Leaf,ស្លឹក
 flower,Flower,ផ្កា
 roots,Roots,ឫស
@@ -98,15 +115,20 @@ snow,Snow,ព្រិល
 cloud,Cloud,ពពក
 storm,Storm,ព្យុះ
 hail,Hail,ព្រិលទឹកកក
+sun,Sunshine,ពន្លឺថ្ងៃ
 ball,Ball,បាល់
 kite,Kite,ខ្លែង
 doll,Doll,តុក្កតា
 balloon,Balloon,ប៉េងប៉ោង
+yo-yo,Yo-yo,យ៉ូយ៉ូ
 bee,Bee,ឃ្មុំ
 butterfly,Butterfly,មេអំបៅ
 ant,Ant,ស្រមោច
 firefly,Firefly,អំពិលអំពែក
+bug,Ladybug,អណ្ដើកមាស
+caterpillar,Caterpillar,ដង្កូវ
 dress,Dress,រ៉ូប
 hat,Hat,មួក
 shoe,Shoe,ស្បែកជើង
 sock,Sock,ស្រោមជើង
+cap,Cap,មួកកាតិប
