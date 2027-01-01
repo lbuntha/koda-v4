@@ -28,7 +28,7 @@ import { CacheableResponsePlugin } from "workbox-cacheable-response";
 import { safeParse } from "./pushPayload";
 
 // The worker is type-checked without Vite's own types; the build fills this in.
-declare global { interface ImportMeta { readonly env: { readonly VITE_API_BASE?: string } } }
+declare global { interface ImportMeta { readonly env: { readonly VITE_API_BASE?: string; readonly DEV: boolean } } }
 const API_BASE: string = import.meta.env.VITE_API_BASE ?? "/v1";
 
 // File-scoped, because this module has imports: it shadows the global `self`

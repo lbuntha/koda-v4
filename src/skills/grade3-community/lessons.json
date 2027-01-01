@@ -2674,10 +2674,10 @@
           "targetObjective": "Whose story is missing?",
           "stepByStep": [
             "Watch and listen.",
-            "Who else did this change touch?",
+            "Who else did this change affect?",
             "Tap Check when you are ready."
           ],
-          "kidTip": "Who else did this change touch?",
+          "kidTip": "Who else did this change affect?",
           "audioPrompt": "Whose story is missing?"
         }
       },
