@@ -62,7 +62,7 @@ cleanupOutdatedCaches();
 registerRoute(
   new NavigationRoute(createHandlerBoundToURL("/index.html"), {
     // In dev, Vite serves the game preview as its own HTML entry.
-    denylist: [/^\/api\//, ...(import.meta.env.DEV ? [/^\/docs\/duck-trail\/preview\.html(?:\?|$)/] : [])],
+    denylist: [/^\/api\//, ...(import.meta.env.DEV ? [/^\/docs\/category-sort\/preview\.html(?:\?|$)/] : [])],
   }),
 );
 

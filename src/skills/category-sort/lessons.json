@@ -1,0 +1,376 @@
+{
+  "lessons": [
+    {
+      "id": "first",
+      "title": "First Folders",
+      "concept": "Put each card in its folder.",
+      "conceptKey": "category-sort-first",
+      "requires": [],
+      "activity": "category-sort/board",
+      "params": {
+        "level": 1,
+        "question": {
+          "stage": 0,
+          "questionsPerRound": 3
+        },
+        "play": {
+          "audioPrompt": "Put each card in its folder.",
+          "targetObjective": "Put each card in its folder.",
+          "kidTip": "Look at the picture on each folder.",
+          "stepByStep": [
+            "Drag a card or tap it, then tap a folder.",
+            "Look at the picture on each folder."
+          ]
+        }
+      },
+      "difficulty": "Easy",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "ageBand": [
+        4,
+        6
+      ]
+    },
+    {
+      "id": "groups",
+      "title": "Find the Group",
+      "concept": "Put each card in its folder.",
+      "conceptKey": "category-sort-groups",
+      "requires": [],
+      "activity": "category-sort/board",
+      "params": {
+        "level": 2,
+        "question": {
+          "stage": 1,
+          "questionsPerRound": 3
+        },
+        "play": {
+          "audioPrompt": "Put each card in its folder.",
+          "targetObjective": "Put each card in its folder.",
+          "kidTip": "Look at the picture on each folder.",
+          "stepByStep": [
+            "Drag a card or tap it, then tap a folder.",
+            "Look at the picture on each folder."
+          ]
+        }
+      },
+      "difficulty": "Easy",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "ageBand": [
+        5,
+        7
+      ]
+    },
+    {
+      "id": "words",
+      "title": "Pictures and Words",
+      "concept": "Put each card in its folder.",
+      "conceptKey": "category-sort-words",
+      "requires": [],
+      "activity": "category-sort/board",
+      "params": {
+        "level": 3,
+        "question": {
+          "stage": 2,
+          "questionsPerRound": 3
+        },
+        "play": {
+          "audioPrompt": "Put each card in its folder.",
+          "targetObjective": "Put each card in its folder.",
+          "kidTip": "Look at the picture on each folder.",
+          "stepByStep": [
+            "Drag a card or tap it, then tap a folder.",
+            "Look at the picture on each folder."
+          ]
+        }
+      },
+      "difficulty": "Medium",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "ageBand": [
+        6,
+        9
+      ]
+    },
+    {
+      "id": "linked",
+      "title": "Linked Cards",
+      "concept": "Sort the cards from the bottom up.",
+      "conceptKey": "category-sort-linked",
+      "requires": [],
+      "activity": "category-sort/board",
+      "params": {
+        "level": 4,
+        "question": {
+          "stage": 3,
+          "questionsPerRound": 3
+        },
+        "play": {
+          "audioPrompt": "Sort the cards from the bottom up.",
+          "targetObjective": "Sort the cards from the bottom up.",
+          "kidTip": "The cards below come with it.",
+          "stepByStep": [
+            "Drag a card or tap it, then tap a folder.",
+            "Move matching cards together."
+          ]
+        }
+      },
+      "difficulty": "Medium",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "ageBand": [
+        6,
+        9
+      ]
+    },
+    {
+      "id": "stacks",
+      "title": "Smart Stacks",
+      "concept": "Sort the cards from the bottom up.",
+      "conceptKey": "category-sort-stacks",
+      "requires": [],
+      "activity": "category-sort/board",
+      "params": {
+        "level": 5,
+        "question": {
+          "stage": 4,
+          "questionsPerRound": 3
+        },
+        "play": {
+          "audioPrompt": "Sort the cards from the bottom up.",
+          "targetObjective": "Sort the cards from the bottom up.",
+          "kidTip": "The cards below come with it.",
+          "stepByStep": [
+            "Drag a card or tap it, then tap a folder.",
+            "Move matching cards together."
+          ]
+        }
+      },
+      "difficulty": "Hard",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "ageBand": [
+        7,
+        11
+      ]
+    },
+    {
+      "id": "challenge",
+      "title": "Five Folders",
+      "concept": "Sort the cards from the bottom up.",
+      "conceptKey": "category-sort-challenge",
+      "requires": [],
+      "activity": "category-sort/board",
+      "params": {
+        "level": 6,
+        "question": {
+          "stage": 5,
+          "questionsPerRound": 3
+        },
+        "play": {
+          "audioPrompt": "Sort the cards from the bottom up.",
+          "targetObjective": "Sort the cards from the bottom up.",
+          "kidTip": "The cards below come with it.",
+          "stepByStep": [
+            "Drag a card or tap it, then tap a folder.",
+            "Move matching cards together."
+          ]
+        }
+      },
+      "difficulty": "Hard",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "ageBand": [
+        8,
+        12
+      ]
+    },
+    {
+      "id": "around",
+      "title": "Around Me",
+      "concept": "Put each card in its folder.",
+      "conceptKey": "category-sort-around",
+      "requires": [],
+      "activity": "category-sort/board",
+      "params": {
+        "level": 7,
+        "question": {
+          "stage": 6,
+          "questionsPerRound": 3
+        },
+        "play": {
+          "audioPrompt": "Put each card in its folder.",
+          "targetObjective": "Put each card in its folder.",
+          "kidTip": "Look at the picture on each folder.",
+          "stepByStep": [
+            "Drag a card or tap it, then tap a folder.",
+            "Look at the picture on each folder."
+          ]
+        }
+      },
+      "difficulty": "Easy",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "ageBand": [
+        4,
+        6
+      ]
+    },
+    {
+      "id": "people",
+      "title": "People and Things",
+      "concept": "Put each card in its folder.",
+      "conceptKey": "category-sort-people",
+      "requires": [],
+      "activity": "category-sort/board",
+      "params": {
+        "level": 8,
+        "question": {
+          "stage": 7,
+          "questionsPerRound": 3
+        },
+        "play": {
+          "audioPrompt": "Put each card in its folder.",
+          "targetObjective": "Put each card in its folder.",
+          "kidTip": "Look at the picture on each folder.",
+          "stepByStep": [
+            "Drag a card or tap it, then tap a folder.",
+            "Look at the picture on each folder."
+          ]
+        }
+      },
+      "difficulty": "Easy",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "ageBand": [
+        5,
+        7
+      ]
+    },
+    {
+      "id": "nature",
+      "title": "Nature Trails",
+      "concept": "Sort the cards from the bottom up.",
+      "conceptKey": "category-sort-nature",
+      "requires": [],
+      "activity": "category-sort/board",
+      "params": {
+        "level": 9,
+        "question": {
+          "stage": 8,
+          "questionsPerRound": 3
+        },
+        "play": {
+          "audioPrompt": "Sort the cards from the bottom up.",
+          "targetObjective": "Sort the cards from the bottom up.",
+          "kidTip": "The cards below come with it.",
+          "stepByStep": [
+            "Drag a card or tap it, then tap a folder.",
+            "Move matching cards together."
+          ]
+        }
+      },
+      "difficulty": "Medium",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "ageBand": [
+        6,
+        9
+      ]
+    },
+    {
+      "id": "home",
+      "title": "At Home",
+      "concept": "Sort the cards from the bottom up.",
+      "conceptKey": "category-sort-home",
+      "requires": [],
+      "activity": "category-sort/board",
+      "params": {
+        "level": 10,
+        "question": {
+          "stage": 9,
+          "questionsPerRound": 3
+        },
+        "play": {
+          "audioPrompt": "Sort the cards from the bottom up.",
+          "targetObjective": "Sort the cards from the bottom up.",
+          "kidTip": "The cards below come with it.",
+          "stepByStep": [
+            "Drag a card or tap it, then tap a folder.",
+            "Move matching cards together."
+          ]
+        }
+      },
+      "difficulty": "Medium",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "ageBand": [
+        6,
+        9
+      ]
+    },
+    {
+      "id": "detective",
+      "title": "Word Detective",
+      "concept": "Sort the cards from the bottom up.",
+      "conceptKey": "category-sort-detective",
+      "requires": [],
+      "activity": "category-sort/board",
+      "params": {
+        "level": 11,
+        "question": {
+          "stage": 10,
+          "questionsPerRound": 3
+        },
+        "play": {
+          "audioPrompt": "Sort the cards from the bottom up.",
+          "targetObjective": "Sort the cards from the bottom up.",
+          "kidTip": "The cards below come with it.",
+          "stepByStep": [
+            "Drag a card or tap it, then tap a folder.",
+            "Move matching cards together."
+          ]
+        }
+      },
+      "difficulty": "Hard",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "ageBand": [
+        7,
+        11
+      ]
+    },
+    {
+      "id": "champion",
+      "title": "Sorting Champion",
+      "concept": "Sort the cards from the bottom up.",
+      "conceptKey": "category-sort-champion",
+      "requires": [],
+      "activity": "category-sort/board",
+      "params": {
+        "level": 12,
+        "question": {
+          "stage": 11,
+          "questionsPerRound": 3
+        },
+        "play": {
+          "audioPrompt": "Sort the cards from the bottom up.",
+          "targetObjective": "Sort the cards from the bottom up.",
+          "kidTip": "The cards below come with it.",
+          "stepByStep": [
+            "Drag a card or tap it, then tap a folder.",
+            "Move matching cards together."
+          ]
+        }
+      },
+      "difficulty": "Hard",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "ageBand": [
+        8,
+        12
+      ]
+    }
+  ]
+}

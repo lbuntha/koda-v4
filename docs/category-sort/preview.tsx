@@ -1,11 +1,11 @@
 // Vite-only preview. No learning context, rewards or changes to family preferences.
 import { createRoot } from 'react-dom/client';
 import '../../src/index.css';
-import { skill } from '../../src/skills/duck-trail';
+import { skill } from '../../src/skills/category-sort';
 import { withLessonEdits } from '../../src/lib/lessonContent';
 import { createKodaSDK } from '../../src/skills/sdk/createKodaSDK';
 import { skillLocales } from '../../src/skills/kit/i18n';
-const { t } = skillLocales('duck-trail');
+const { t } = skillLocales('category-sort');
 const root = createRoot(document.getElementById('root')!);
 const lessons = skill.lessons.map((l) => withLessonEdits(skill.manifest.id, l));
 const stage = new URLSearchParams(location.search).get('stage');
@@ -16,7 +16,7 @@ const open = (i: number) => {
 if (index < 0) {
   root.render(
     <main className="mx-auto grid max-w-lg gap-4 p-6">
-      <img className="rounded-3xl" src="./concept.png" alt="" />
+      <img className="mx-auto w-32" src="/skills/category-sort/folders.svg" alt="" />
       <h1 className="text-3xl font-black">{t('title')}</h1>
       {lessons.map((lesson, i) => (
         <button

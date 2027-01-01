@@ -6,7 +6,7 @@ describe("skills load in two halves", () => {
     expect(SKILLS.map((skill) => skill.manifest.id)).toEqual([
       "counting", "addition", "subtraction", "multiplication", "division",
       "fractions", "observation", "bottle-sort", "color-sweeper", "cross-math",
-      "dot-connect", "sudoku", "number-merge", "box-split", "duck-trail", "measurement",
+      "dot-connect", "sudoku", "number-merge", "box-split", "category-sort", "measurement",
       "science", "reverse-math", "market-day", "tile-match", "tangram",
       "counting-adventure", "cube-play", "prek-math", "prek-words", "prek-art", "kindergarten-math", "kindergarten-community", "kindergarten-science", "kindergarten-english", "grade1-math", "grade1-english", "grade1-science", "grade1-community", "grade2-math", "grade2-english", "grade2-science", "grade2-community", "grade3-math", "grade3-science", "grade3-english",
     ]);

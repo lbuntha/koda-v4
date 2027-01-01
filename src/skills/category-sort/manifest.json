@@ -1,0 +1,56 @@
+{
+  "id": "category-sort",
+  "name": "Category Sort",
+  "version": "0.1.0",
+  "description": "Sort pictures and words into folders. Plan how to move linked cards and clear the board.",
+  "category": "core",
+  "author": "Koda Learning Lab",
+  "iconName": "Folders",
+  "tagline": "Find the group. Fill the folders.",
+  "thumbnail": "/skills/category-sort/folders.svg",
+  "game": "logic",
+  "status": "draft",
+  "audience": {
+    "ages": [
+      4,
+      12
+    ],
+    "category": "logic-and-planning"
+  },
+  "topics": [
+    "categories",
+    "vocabulary",
+    "classification",
+    "planning"
+  ],
+  "teaches": [
+    "category-sort-first",
+    "category-sort-groups",
+    "category-sort-words",
+    "category-sort-linked",
+    "category-sort-stacks",
+    "category-sort-challenge",
+    "category-sort-around",
+    "category-sort-people",
+    "category-sort-nature",
+    "category-sort-home",
+    "category-sort-detective",
+    "category-sort-champion"
+  ],
+  "requires": [],
+  "features": [],
+  "settings": {
+    "speechRate": 0.94
+  },
+  "settingsSchema": [],
+  "standard": {
+    "features": [
+      "audio_speech",
+      "learn_together",
+      "sound_chimes"
+    ],
+    "settings": [
+      "speechRate"
+    ]
+  }
+}

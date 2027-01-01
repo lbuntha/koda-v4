@@ -14,7 +14,7 @@ import "./kit/i18n";
 const SKILL_IDS = [
   "counting", "addition", "subtraction", "multiplication", "division",
   "fractions", "observation", "bottle-sort", "color-sweeper", "cross-math",
-  "dot-connect", "sudoku", "number-merge", "box-split", "duck-trail", "measurement",
+  "dot-connect", "sudoku", "number-merge", "box-split", "category-sort", "measurement",
   "science", "reverse-math", "market-day", "tile-match", "tangram", "counting-adventure", "cube-play",
   "prek-math",
   "prek-words",
