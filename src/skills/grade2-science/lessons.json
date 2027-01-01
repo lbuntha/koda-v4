@@ -1583,10 +1583,10 @@
           "targetObjective": "Practice — Motion and forces",
           "stepByStep": [
             "Test the surface only. Pick a fair partner.",
-            "Keep the ramp and the cart the same.",
+            "Keep the ramp and the load the same.",
             "Check"
           ],
-          "kidTip": "Keep the ramp and the cart the same.",
+          "kidTip": "Keep the ramp and the load the same.",
           "audioPrompt": "Test the surface only. Pick a fair partner."
         }
       },
@@ -1594,7 +1594,7 @@
       "icon": "kit-target",
       "iconName": "flask-conical",
       "iconTone": "cyan",
-      "pedagogyTip": "Keep the ramp and the cart the same.",
+      "pedagogyTip": "Keep the ramp and the load the same.",
       "trajectoryLevel": "g2-s05-practice",
       "ageBand": [
         7,

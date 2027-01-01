@@ -8,6 +8,7 @@ import { deck, t, type Question, type Params } from './round';
 import { Evidence, Results } from './Evidence';
 import { Picture } from '../kit/early/Picture';
 import { picturesOf } from './pictures';
+import { ChoiceArt, SOAKS } from './Scenes';
 import './science.css';
 
 interface Work {
@@ -192,7 +193,7 @@ export function Science({ params, koda, level, onComplete, lesson }: ActivityPro
       tap={q.numeric ? 'entry' : 'choice-' + q.choices.indexOf(q.solution.at(-1)!)}
     >
       <div key={q.id} className="sci-board mx-auto grid w-full max-w-xl gap-3 text-ink">
-        {(!trial || first) && <Evidence q={q} />}
+        {(!trial || first) && <Evidence q={q} picks={w.picks} />}
         {first && q.kind === 'bridge' && (
           <div className="flex flex-wrap items-center justify-center gap-2">
             {t('sheets')}
@@ -212,9 +213,9 @@ export function Science({ params, koda, level, onComplete, lesson }: ActivityPro
         )}
         {first && q.kind === 'water' && (
           <div className="flex justify-center gap-8">
-            {trial.names.map((name) => (
+            {trial.names.map((name, i) => (
               <div key={name} className="text-center font-bold">
-                <div className="mx-auto mb-1 h-9 w-14 rounded-lg border-b-4 border-teal-700 bg-teal-400" />
+                <Picture name={SOAKS[trial.results[i]]} className="mx-auto mb-1 h-16 w-16 object-contain" />
                 {name}
               </div>
             ))}
@@ -299,6 +300,7 @@ export function Science({ params, koda, level, onComplete, lesson }: ActivityPro
                 onClick={() => toggle(v)}
               >
                 {shown && <Picture name={shown[i]} className="mx-auto h-16 w-16 object-contain" />}
+                {!first && <ChoiceArt q={q} value={v} index={i} />}
                 {v}
               </Press>
             ))}

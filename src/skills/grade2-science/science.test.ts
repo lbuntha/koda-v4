@@ -73,4 +73,13 @@ describe('Science Explorers • Grade 2', () => {
     expect(picturesOf('s06-03', ['egg', 'tadpole', 'frog'])).toEqual(['frog-eggs', 'tadpole', 'frog']);
     expect(picturesOf('s01-02', ['ruler', 'clock'])).toBeUndefined();
   });
+  it('keeps drawn amounts small enough to count', () => {
+    for (const mode of ['s01-04', 's02-05', 's02-06', 's11-06', 's16-06']) {
+      for (let seed = 0; seed < 20; seed++) {
+        const q = deck({ mode, seed: 'count' + seed })(2);
+        const amounts = [...q.rows.slice(q.kind === 'read' || q.kind === 'limit' ? 1 : 0).flatMap((r) => r.slice(q.kind === 'read' ? 0 : 1)), ...q.diagram];
+        expect(Math.max(...amounts.map(Number)), mode).toBeLessThanOrEqual(13);
+      }
+    }
+  });
 });

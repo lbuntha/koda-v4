@@ -54,7 +54,7 @@
   "report": "Report",
   "path": "Path",
   "key": "Map key",
-  "limit": "Maximum",
+  "limit": "At most",
   "pairTip": "Check each tool against both surfaces.",
   "routeTip": "Try another turn before the blocked square.",
   "places": "School;Shop;Clinic;Park;Farm;Library;Bridge;Gate;Garden;Market",
@@ -169,7 +169,7 @@
       "0": "·"
     },
     "c04-06": {
-      "0": "Cost tokens;Days"
+      "0": "Coins;Days"
     },
     "c04-practice": {
       "0": "·"
@@ -379,7 +379,7 @@
       "0": "Trees"
     },
     "c15-06": {
-      "0": "Days;Tokens"
+      "0": "Days;Coins"
     },
     "c15-practice": {
       "0": "·"
@@ -452,5 +452,6 @@
   "payment": "Buy the cheaper item. Make the change.",
   "tieLast": "If the vote ties, the last name on the list goes next.",
   "inStory": "This family took part in",
-  "allStory": "Every family took part in"
+  "allStory": "Every family took part in",
+  "has": "Has"
 }

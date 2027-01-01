@@ -45,6 +45,8 @@ export interface Card extends RoundQuestion {
 const catalog: Record<string, { kind: string; pic: string }> = activities;
 const mixer = createMixer();
 const abc = ['A', 'B', 'C'];
+/** A phrase as it reads inside a sentence. */
+const inside = (phrase: string) => phrase[0].toLowerCase() + phrase.slice(1);
 export function deck(params: Params, paper = false) {
   const { mode = 'c01-03', modes = [], practice, seed } = { ...params, ...params.question };
   const offset = seed
@@ -63,9 +65,11 @@ export function deck(params: Params, paper = false) {
     const { shuffle } = mix;
     if (seed || paper || practice) pace = 0;
     const [lo, hi] = adaptRange([2, 9], pace, !!seed);
-    const a = lo + (row % (hi - lo + 1)),
-      b = a + 1 + (row % 4),
-      c = b + 1 + (row % 3);
+    // Amounts that are drawn one by one stay small enough to count.
+    const drawn = ['min', 'site', 'allocate', 'split', 'save'].includes(kind);
+    const a = drawn ? (kind === 'split' ? 3 : 1) + (row % 4) : lo + (row % (hi - lo + 1)),
+      b = a + 1 + (drawn ? (row >> 2) % 2 : row % 4),
+      c = b + 1 + (drawn ? (row >> 3) % 2 : row % 3);
     const pick = <T>(arr: T[], d = 0) => arr[(row + d) % arr.length];
     const pool = words('cards.' + topic + '.0');
     const q: Card = {
@@ -145,7 +149,7 @@ export function deck(params: Params, paper = false) {
       q.clue = pool[0];
       one(abc[values.indexOf(a)], abc);
     } else if (kind === 'site') {
-      q.clue = t('limit') + ' · ' + b;
+      q.clue = t('limit') + ' ' + b;
       const rows = shuffle([
         [a, b],
         [a, c],
@@ -198,7 +202,7 @@ export function deck(params: Params, paper = false) {
       const needs = shuffle([a, b]);
       q.clue = t('total') + ' ' + (a + b);
       q.rows = [
-        ['', t('need'), t('before')],
+        ['', t('need'), t('has')],
         ...needs.map((v, i) => [people[i], String(v + 2 + i), String(2 + i)]),
       ];
       number(needs, people);
@@ -260,7 +264,7 @@ export function deck(params: Params, paper = false) {
 
         if (kind === 'history') {
           const reason = words('cause')[r];
-          q.clue = words('effect')[r] + ' ' + t('because') + ' ' + reason;
+          q.clue = words('effect')[r] + ' ' + t('because') + ' ' + inside(reason);
           order([...facts, reason], [...facts, reason, words('cause')[next]]);
         } else order(facts);
       }
@@ -268,7 +272,7 @@ export function deck(params: Params, paper = false) {
       const causes = words('cause'),
         effects = words('effect');
       const explicit = kind === 'reason' || row % 2 === 0;
-      q.clue = explicit ? effects[r] + ' ' + t('because') + ' ' + causes[r] : causes[r] + ' → ' + effects[r];
+      q.clue = explicit ? effects[r] + ' ' + t('because') + ' ' + inside(causes[r]) : causes[r] + ', ' + t('then') + ' ' + inside(effects[r]);
       if (kind === 'cause') one(t(explicit ? 'why' : 'when'), [t('why'), t('when')]);
       else one(causes[r], [causes[r], causes[next], causes[(r + 2) % 6]]);
     } else if (kind.startsWith('bio')) {
@@ -318,7 +322,9 @@ export function deck(params: Params, paper = false) {
       many(inList, [...inList, pick(nations.slice(4)), pick(nations.slice(4), 1)]);
     } else if (kind === 'trade') {
       const countries = words('countries');
-      const route = [pick(countries), pick(countries, 2), pick(countries, 4)];
+      // Laos has no coast, so it is never the port.
+      const port = countries[(row + 2) % 10 === 2 ? 3 : (row + 2) % 10];
+      const route = [pick(countries), port, pick(countries, 4)];
       q.rows = shuffle(words('shipping').map((label, i) => [label, route[i]]));
       order(route);
     } else {

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { describeSkillContract, describeActivitySmoke, describeSkillLocales } from '../kit/testing';
 import { skill } from '.';
+import { picturesOf } from './pictures';
 import { deck } from './round';
 import { correct, solution } from './Atlas';
 import lessons from './lessons.json';
@@ -39,5 +40,20 @@ describe('Grade 2 World Explorers', () => {
       changes.add(change);
     }
     expect([...changes].some((change) => change % 500 !== 0)).toBe(true);
+  });
+  it('never ships goods through a port in Laos', () => {
+    for (let seed = 0; seed < 30; seed++) {
+      const [seller, port, buyer] = deck({ mode: 'c14-05', seed: 'trade' + seed })(1).answer;
+      expect(port).not.toBe('Laos');
+      expect(new Set([seller, port, buyer]).size).toBe(3);
+    }
+  });
+  it('asks for the continent without naming the numbers', () => {
+    expect(deck({ mode: 'c14-01', seed: 'map' })(1).rows).toEqual([]);
+    expect(deck({ mode: 'c02-05', seed: 'map' })(1).rows).toHaveLength(3);
+  });
+  it('shows a picture on every answer or on none', () => {
+    expect(picturesOf(['School', 'Farm'])).toEqual(['school', 'farm']);
+    expect(picturesOf(['School', 'Bridge'])).toBeUndefined();
   });
 });

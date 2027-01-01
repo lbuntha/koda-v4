@@ -31,7 +31,7 @@ c01-06,kidTip,Find the closed road first. Which ways are left?,រកផ្ល�
 c01-practice,audioPrompt,Take the open bridge to the market.,ឆ្លងស្ពានបើកទៅផ្សារ។
 c02-01,audioPrompt,Which map would you use?,ត្រូវប្រើផែនទីណា?
 c02-01,kidTip,"Does it show hills and rivers, or roads and houses?",គិតពីផ្លូវឬទម្រង់ដី។
-c02-02,audioPrompt,Locate Cambodia on the regional diagram.,រកកម្ពុជាលើគំនូសតាងតំបន់។
+c02-02,audioPrompt,Find Cambodia on this map.,រកប្រទេសកម្ពុជាលើផែនទីនេះ។
 c02-02,kidTip,Find the sea and the countries next to it.,កម្ពុជានៅខាងត្បូងឡាវ ខាងលិចវៀតណាម។
 c02-03,audioPrompt,Trace the river to the sea.,តាមទន្លេទៅសមុទ្រ។
 c02-03,kidTip,Follow the blue line until it reaches the sea.,ដើរតាមខ្សែពណ៌ខៀវ។
@@ -54,7 +54,7 @@ c03-05,audioPrompt,Why did this family move?,គ្រួសារនេះផ�
 c03-05,kidTip,Find the line that says why.,អានមូលហេតុក្នុងរឿង។
 c03-06,audioPrompt,Pick what stayed and then what was added.,ជ្រើសអ្វីដែលនៅដដែល រួចអ្វីដែលបន្ថែម។
 c03-06,kidTip,What is new? What is still there?,ប្រៀបធៀបមុននិងក្រោយ។
-c03-practice,audioPrompt,Choose a collection site close to both stops.,ជ្រើសកន្លែងប្រមូលដែលជិតចំណតទាំងពីរ។
+c03-practice,audioPrompt,Which place is close to both stops?,កន្លែងណាជិតចំណតទាំងពីរ?
 c04-01,audioPrompt,Whose responsibility is this?,នេះជាភារកិច្ចរបស់អ្នកណា?
 c04-01,kidTip,"Who would do this job: a family, a school or everyone?",គិតពីផ្ទះ សាលា និងទីសាធារណៈ។
 c04-02,audioPrompt,What is this rule for?,ច្បាប់នេះមានគោលបំណងអ្វី?
@@ -63,9 +63,9 @@ c04-03,audioPrompt,Which service can help?,សេវាណាអាចជួយ�
 c04-03,kidTip,What does this person need?,រកក្រុមដែលដោះស្រាយបញ្ហានេះ។
 c04-04,audioPrompt,Assign the request to the town team.,បញ្ជូនសំណើទៅក្រុមក្រុង។
 c04-04,kidTip,Read the job. Who can do it?,អានភារកិច្ចរបស់ក្រុម។
-c04-05,audioPrompt,Share tokens to meet both needs exactly.,ចែកថូខឹនតាមតម្រូវការទាំងពីរឱ្យគត់។
-c04-05,kidTip,You have only so many. Who needs one first?,ចែកមួយក្រុមម្ដង។
-c04-06,audioPrompt,Which plan stays within both public limits?,គម្រោងណាគោរពកម្រិតទាំងពីរ?
+c04-05,audioPrompt,Share the coins so each child gets what they need.,ចែកកាក់ឱ្យម្នាក់ៗបានគ្រប់តាមតម្រូវការ។
+c04-05,kidTip,How many more does each one need?,ម្នាក់ៗត្រូវការប៉ុន្មានទៀត?
+c04-06,audioPrompt,Which plan keeps to both rules?,គម្រោងណាត្រូវតាមច្បាប់ទាំងពីរ?
 c04-06,kidTip,Read the rule. Does the idea fit it?,ពិនិត្យច្បាប់ទាំងពីរ។
 c04-practice,audioPrompt,Choose both teams in request order.,ជ្រើសក្រុមទាំងពីរតាមលំដាប់សំណើ។
 c05-01,audioPrompt,Which activity does only the first child want?,សកម្មភាពណាដែលមានតែកុមារទីមួយចង់ធ្វើ?
@@ -74,11 +74,11 @@ c05-02,audioPrompt,Which goal do they share?,ពួកគេមានគោល�
 c05-02,kidTip,Find something they both say yes to.,រកអ្វីដែលអ្នកទាំងពីរចង់ធ្វើ។
 c05-03,audioPrompt,Give everyone one turn. Follow the starting rule.,ឱ្យម្នាក់មួយវេនតាមលំដាប់កំណត់។
 c05-03,kidTip,Has everyone had the same number of turns?,កុំឱ្យអ្នកណាបានពីរវេន។
-c05-04,audioPrompt,Record how many votes each choice received.,កត់ចំនួនសន្លឹកឆ្នោតសម្រាប់ជម្រើសនីមួយៗ។
+c05-04,audioPrompt,How many votes did each one get?,តើនីមួយៗបានប៉ុន្មានសំឡេង?
 c05-04,kidTip,Mark one vote for each person.,រាប់មួយសំឡេងម្ដង។
 c05-05,audioPrompt,Use the tie rule agreed before voting.,ប្រើក្បួនស្មើសំឡេងដែលបានព្រមព្រៀង។
 c05-05,kidTip,It is a tie. What did they agree to do?,ពិនិត្យក្បួនមុនបោះឆ្នោត។
-c05-06,audioPrompt,Share the time equally. Explain the compromise.,ចែកពេលស្មើគ្នា ហើយពន្យល់ការសម្រុះសម្រួល។
+c05-06,audioPrompt,Share the time equally. Say why it is fair.,ចែកពេលស្មើគ្នា។ ប្រាប់ថាហេតុអ្វីបានយុត្តិធម៌។
 c05-06,kidTip,What does each person get? What does each give up?,គិតពីពេលដែលម្នាក់ៗទទួលបាន។
 c05-practice,audioPrompt,Apply the turn rule to this new tied vote.,ប្រើក្បួនវេនពេលសំឡេងស្មើគ្នា។
 c06-01,audioPrompt,"Resource, work or tool?",ធនធាន ការងារ ឬឧបករណ៍?
@@ -89,8 +89,8 @@ c06-03,audioPrompt,Who makes what this customer needs?,តើអ្នកណា�
 c06-03,kidTip,Who made it? Who needs it?,រកអ្នកផលិត។
 c06-04,audioPrompt,Good or service?,ទំនិញឬសេវា?
 c06-04,kidTip,"Is it a thing, or something done for you?",វាជារបស់ឬការងារដែលធ្វើឱ្យអ្នក?
-c06-05,audioPrompt,Which step limits output per hour?,ជំហានណាកំណត់បរិមាណផលិតក្នុងមួយម៉ោង?
-c06-05,kidTip,Where is everything waiting?,រកជំហានដែលផលិតតិចបំផុត។
+c06-05,audioPrompt,Which step is the slowest?,ជំហានណាយឺតជាងគេ?
+c06-05,kidTip,Find the step that makes the fewest.,រកជំហានដែលផលិតតិចបំផុត។
 c06-06,audioPrompt,Which step stops without the missing input?,ជំហានណាឈប់បើខ្វះវត្ថុនេះ?
 c06-06,kidTip,Which step needs the missing thing?,រកជំហានដែលប្រើវា។
 c06-practice,audioPrompt,Find the delayed step in the basket workshop.,រកជំហានយឺតក្នុងកន្លែងធ្វើកន្ត្រក។
@@ -111,7 +111,7 @@ c08-01,audioPrompt,Is it a public sign or a national symbol?,ស្លាកស�
 c08-01,kidTip,"Does it tell you what to do, or stand for a country?",មើលថាតំណាងឱ្យប្រទេសឬប្រាប់អ្វីត្រូវធ្វើ។
 c08-02,audioPrompt,Use the caption. What does the symbol show?,អានចំណងជើង។ និមិត្តសញ្ញាបង្ហាញអ្វី?
 c08-02,kidTip,Read the words under the picture.,រកពាក្យពណ៌នារូបភាព។
-c08-03,audioPrompt,Find the place named in the caption.,រកទីតាំងក្នុងចំណងជើង។
+c08-03,audioPrompt,Find this place on the map.,រកទីនេះលើផែនទី។
 c08-03,kidTip,Find the name on the map. Then check the key.,មើលសញ្ញាសម្គាល់ផែនទី។
 c08-04,audioPrompt,Which symbol is on the named flag?,ទង់ជាតិដែលបានប្រាប់មានរូបអ្វី?
 c08-04,kidTip,"Look at the colours, then the shapes.",ប្រៀបធៀបរាងកណ្ដាល។
@@ -119,7 +119,7 @@ c08-05,audioPrompt,What was this place used for?,ទីនេះធ្លាប�
 c08-05,kidTip,What did people do there long ago?,អានតម្រុយពីអតីតកាល។
 c08-06,audioPrompt,What would preserving it protect?,ការថែរក្សាវាជួយការពារអ្វី?
 c08-06,kidTip,What would people lose if it were gone?,គិតពីអ្វីដែលមនុស្សជំនាន់ក្រោយអាចរៀន។
-c08-practice,audioPrompt,Use a second caption to locate a Cambodian site.,រកទីតាំងកម្ពុជាតាមចំណងជើងថ្មី។
+c08-practice,audioPrompt,Read the clue. Find the place on the map.,អានតម្រុយ។ រកទីនោះលើផែនទី។
 c09-01,audioPrompt,Put the family events in calendar order.,តម្រៀបព្រឹត្តិការណ៍គ្រួសារតាមប្រតិទិន។
 c09-01,kidTip,"Find the month, then the day.",មើលខែមុនថ្ងៃ។
 c09-02,audioPrompt,Who told this part of the story?,តើអ្នកណានិយាយរឿងនេះ?
@@ -139,11 +139,11 @@ c10-02,audioPrompt,Which event goes in the gap?,ព្រឹត្តិកា�
 c10-02,kidTip,Which year comes before the gap? Which comes after?,រកឆ្នាំនៅចន្លោះ។
 c10-03,audioPrompt,How many whole years passed?,កន្លងផុតប៉ុន្មានឆ្នាំគត់?
 c10-03,kidTip,Jump from the first year to the next.,ដកឆ្នាំដំបូងពីឆ្នាំចុងក្រោយ។
-c10-04,audioPrompt,Does the account give a reason or only an order?,រឿងនេះប្រាប់ហេតុផលឬតែលំដាប់?
+c10-04,audioPrompt,"Does it say why, or only what came next?",តើវាប្រាប់មូលហេតុ ឬតែអ្វីកើតបន្ទាប់?
 c10-04,kidTip,"Does it only come next, or does it say why?",រកពាក្យដែលពន្យល់មូលហេតុ។
 c10-05,audioPrompt,What caused the change in this story?,អ្វីបណ្ដាលឱ្យប្រែប្រួលក្នុងរឿងនេះ?
 c10-05,kidTip,Look for words such as because or so.,រកពាក្យ ព្រោះ ឬ ដោយសារ។
-c10-06,audioPrompt,Pick the lasting feature and then the new one.,ជ្រើសអ្វីដែលនៅដដែល រួចអ្វីដែលថ្មី។
+c10-06,audioPrompt,Pick what stayed. Then pick what is new.,ជ្រើសអ្វីដែលនៅដដែល រួចអ្វីដែលថ្មី។
 c10-06,kidTip,What is new? What stayed the same?,មើលទាំងមុននិងក្រោយ។
 c10-practice,audioPrompt,Order the records and pick the stated cause.,តម្រៀបកំណត់ត្រា រួចរកមូលហេតុ។
 c11-01,audioPrompt,Match the person to a year and place.,ផ្គូផ្គងមនុស្សនឹងឆ្នាំនិងទីកន្លែង។
@@ -154,14 +154,14 @@ c11-03,audioPrompt,"Order the need, the action and the result.",តម្រៀ�
 c11-03,kidTip,What did they do first?,រកតម្រូវការមុន។
 c11-04,audioPrompt,Which result followed the action?,តើសកម្មភាពនាំឱ្យមានលទ្ធផលអ្វី?
 c11-04,kidTip,What was different after they did it?,អានលទ្ធផលដែលបានកត់ទុក។
-c11-05,audioPrompt,What did both people contribute?,តើអ្នកទាំងពីររួមចំណែកដូចគ្នាដូចម្ដេច?
+c11-05,audioPrompt,What did these two people do?,តើអ្នកទាំងពីរនេះបានធ្វើអ្វី?
 c11-05,kidTip,What did both people do for others?,មើលការងាររបស់អ្នកទាំងពីរ។
-c11-06,audioPrompt,Choose the action and result. Explain the contribution.,ជ្រើសសកម្មភាពនិងលទ្ធផល រួចពន្យល់ស្នាដៃ។
+c11-06,audioPrompt,Pick what they did and what came of it.,ជ្រើសអ្វីដែលពួកគេបានធ្វើ និងលទ្ធផលរបស់វា។
 c11-06,kidTip,Pick one thing they did and what came from it.,រកភស្តុតាងពីរ។
 c11-practice,audioPrompt,Match each person to an action in source order.,ផ្គូផ្គងមនុស្សនឹងសកម្មភាពតាមលំដាប់ប្រភព។
 c13-01,audioPrompt,Which province contains this place?,ទីនេះនៅខេត្តណា?
 c13-01,kidTip,Connect the place to its province.,គិតពីខេត្តនិងទីរួមខេត្ត។
-c13-02,audioPrompt,Find Phnom Penh on this town map.,រកភ្នំពេញលើផែនទីក្រុង។
+c13-02,audioPrompt,Find Phnom Penh on this map.,រកភ្នំពេញលើផែនទីនេះ។
 c13-02,kidTip,Look near the meeting of the rivers.,រករាជធានីក្បែរទន្លេមេគង្គ។
 c13-03,audioPrompt,Follow the Mekong downstream.,តម្រៀបតាមខ្សែទឹកមេគង្គ។
 c13-03,kidTip,Start upstream in the north.,ចាប់ពីភាគខាងជើង។
@@ -172,7 +172,7 @@ c13-05,kidTip,Look for a shared land border.,រកប្រទេសដែល�
 c13-06,audioPrompt,Which work fits the local resource?,ការងារណាសមនឹងធនធានក្នុងតំបន់?
 c13-06,kidTip,Match the resource to the job.,គិតពីទីកន្លែងនិងធនធាន។
 c13-practice,audioPrompt,Plan a visit. Find the place on the map.,រកទីតាំងដើម្បីរៀបគម្រោងទស្សនា។
-c14-01,audioPrompt,Locate the continent on the world map.,រកទ្វីបលើផែនទីពិភពលោក។
+c14-01,audioPrompt,Find this continent on the world map.,រកទ្វីបនេះលើផែនទីពិភពលោក។
 c14-01,kidTip,Use the marker on the land.,មើលចំណុចសម្គាល់លើដី។
 c14-02,audioPrompt,Choose the country for this capital.,រាជធានីនេះនៅប្រទេសណា?
 c14-02,kidTip,Match the city to its country.,គិតពីឈ្មោះរាជធានីនិងប្រទេស។
@@ -197,17 +197,17 @@ c15-05,audioPrompt,Share the trees equally between two parks.,ចែកដើម
 c15-05,kidTip,Make two equal groups.,មួយសួនទទួលពាក់កណ្ដាល។
 c15-06,audioPrompt,Pick a park plan that meets both limits.,ជ្រើសគម្រោងសួនតាមលក្ខខណ្ឌទាំងពីរ។
 c15-06,kidTip,Check days and supplies separately.,ពិនិត្យចំនួនថ្ងៃនិងធនធាន។
-c15-practice,audioPrompt,Distribute supplies to both clean-up teams.,បែងចែកសម្ភារៈឱ្យក្រុមសម្អាតពីរ។
+c15-practice,audioPrompt,Share the supplies so each child gets what they need.,ចែកសម្ភារៈឱ្យម្នាក់ៗបានគ្រប់តាមតម្រូវការ។
 c16-01,audioPrompt,Meet the class priority first.,បំពេញតម្រូវការចម្បងរបស់ថ្នាក់មុន។
 c16-01,kidTip,Which item does the class need now?,រកអ្វីដែលចាំបាច់។
 c16-02,audioPrompt,Which action led to this result?,សកម្មភាពណានាំឱ្យមានលទ្ធផលនេះ?
 c16-02,kidTip,Find the stated reason.,រកទំនាក់ទំនងរវាងសកម្មភាពនិងលទ្ធផល។
-c16-03,audioPrompt,Negotiate a choice both groups accept.,ជ្រើសអ្វីដែលក្រុមទាំងពីរយល់ព្រម។
+c16-03,audioPrompt,Which choice do both groups accept?,ក្រុមទាំងពីរយល់ព្រមលើអ្វី?
 c16-03,kidTip,Compare both lists.,រកអ្វីដែលមានក្នុងបញ្ជីទាំងពីរ។
 c16-04,audioPrompt,Assign each task to the right team.,ប្រគល់ការងារឱ្យក្រុមត្រឹមត្រូវ។
 c16-04,kidTip,Read each team’s job.,អានជំនាញក្រុមនីមួយៗ។
-c16-05,audioPrompt,Allocate the limited supplies.,បែងចែកសម្ភារៈដែលមានកំណត់។
-c16-05,kidTip,Count what is needed altogether.,រាប់ធនធានសរុបមុន។
+c16-05,audioPrompt,Share the supplies so each child gets what they need.,ចែកសម្ភារៈឱ្យម្នាក់ៗបានគ្រប់តាមតម្រូវការ។
+c16-05,kidTip,How many more does each one need?,ម្នាក់ៗត្រូវការប៉ុន្មានទៀត?
 c16-06,audioPrompt,Place the clinic beside the school and the park.,ដាក់មណ្ឌលសុខភាពជាប់សាលានិងសួន។
 c16-06,kidTip,Find a square sharing an edge with both places.,រកក្រឡាដែលប៉ះទាំងពីរតាមជ្រុង។
 c16-practice,audioPrompt,Choose a site that serves both places.,រកទីតាំងដែលបម្រើកន្លែងទាំងពីរ។

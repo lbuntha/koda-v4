@@ -155,7 +155,7 @@
       "0": "Pull;Push apart"
     },
     "s05-practice": {
-      "0": "Surface;Ramp;Cart"
+      "0": "Surface;Ramp;Load"
     },
     "s06-01": {
       "0": "feathers + a flat bill:duck;fur + long ears:rabbit;scales + gills:fish;8 legs + silk:spider;6 legs + scaly wings:butterfly;hard shell + four legs:turtle"
@@ -170,7 +170,7 @@
       "0": "gills:breathe in water;webbed feet:paddle;wings of a bee:fly;eyes:see;ears:hear;sharp front teeth:gnaw"
     },
     "s06-05": {
-      "0": "Spots;Stripes;Colour code"
+      "0": "Spots;Stripes;Colour"
     },
     "s06-06": {
       "0": "●;◆;▲"
@@ -423,5 +423,7 @@
   "about": {
     "tagline": "Predict, test and explain with evidence.",
     "description": "Try model tests with materials, living things, the Earth, light and water. In English and Khmer."
-  }
+  },
+  "parent": "Parent",
+  "young": "Young"
 }

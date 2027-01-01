@@ -1,6 +1,7 @@
 import { Picture } from '../kit/early/Picture';
 import { type Question, t } from './round';
 import { pictureOf, picturesOf } from './pictures';
+import { drawsClue, Scene, Span } from './Scenes';
 
 function Diagram({ q }: { q: Question }) {
   const [a, b] = q.diagram;
@@ -102,40 +103,41 @@ function Diagram({ q }: { q: Question }) {
   return null;
 }
 
-export function Evidence({ q }: { q: Question }) {
+/** Questions whose numbers are drawn; the rest write them in a table. */
+const DRAWN = ['same', 'change', 'two', 'limit', 'low', 'high', 'sum', 'gap', 'loss', 'read', 'route', 'count', 'poles', 'sieve'];
+
+export function Evidence({ q, picks = [] }: { q: Question; picks?: string[] }) {
+  const drawn = DRAWN.includes(q.kind);
   const groups =
     q.kind === 'diverse' ? [q.items.slice(0, q.diagram[0]), q.items.slice(q.diagram[0])] : [q.items];
   // The clue's own picture; or none, when the answers bring theirs.
-  const pic = pictureOf(q.topic, q.clue) ?? (!q.trial && picturesOf(q.topic, q.choices) ? '' : q.pic);
+  const pic = drawn ? '' : pictureOf(q.topic, q.clue) ?? (!q.trial && picturesOf(q.topic, q.choices) ? '' : q.pic);
   if (!pic && !q.clue && !q.diagram.length && !q.items.length && !q.rows.length) return null;
   return (
     <div className="sci-evidence">
       {pic && !q.diagram.length && !q.items.length && (
         <Picture name={pic} className="mx-auto h-20 w-20 object-contain" />
       )}
-      {q.clue && <p className="whitespace-pre-wrap">{q.clue}</p>}
+      {q.clue && !drawsClue(q) && <p className="whitespace-pre-wrap">{q.clue}</p>}
       <Diagram q={q} />
+      {drawn && <Scene q={q} />}
+      {q.kind === 'build' && <Span total={q.diagram[0]} picks={picks} choices={q.choices} />}
       {groups.map(
         (group, k) =>
+          !drawn &&
           group.length > 0 && (
             <div className="flex flex-wrap items-center justify-center gap-1" key={k}>
               {groups.length > 1 && <b>{k ? 'B' : 'A'}</b>}
-              {group.map((item, i) =>
-                q.kind === 'count' ? (
-                  <span className="px-1 text-3xl" key={i}>
-                    {item}
-                  </span>
-                ) : (
-                  <div key={i}>
-                    <Picture name={item} className={q.kind === 'rocks' ? 'h-16 w-16' : 'h-8 w-8'} />
-                    {q.kind === 'rocks' && 'ABC'[i]}
-                  </div>
-                ),
-              )}
+              {group.map((item, i) => (
+                <div key={i}>
+                  <Picture name={item} className={q.kind === 'rocks' ? 'h-16 w-16' : 'h-8 w-8'} />
+                  {q.kind === 'rocks' && 'ABC'[i]}
+                </div>
+              ))}
             </div>
           ),
       )}
-      {q.rows.length > 0 && (
+      {!drawn && q.rows.length > 0 && (
         <table className="mx-auto">
           <tbody>
             {q.rows.map((row, i) => (

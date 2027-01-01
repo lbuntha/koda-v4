@@ -44356,7 +44356,7 @@
     "lessons": [
       {
         "id": "c01-01",
-        "title": "Extra · Design a legend",
+        "title": "Extra · Finish the Map Key",
         "concept": "Design a legend",
         "conceptKey": "g2-c01-01",
         "requires": [],
@@ -44400,7 +44400,7 @@
       },
       {
         "id": "c01-02",
-        "title": "Extra · Place landmarks on a grid",
+        "title": "Extra · Put the School on the Map",
         "concept": "Place landmarks on a grid",
         "conceptKey": "g2-c01-02",
         "requires": [],
@@ -44444,7 +44444,7 @@
       },
       {
         "id": "c01-03",
-        "title": "Follow compass steps",
+        "title": "North, South, East, West",
         "concept": "Follow compass steps",
         "conceptKey": "g2-c01-03",
         "requires": [],
@@ -44488,7 +44488,7 @@
       },
       {
         "id": "c01-04",
-        "title": "Count distance in equal grid units",
+        "title": "How Many Steps?",
         "concept": "Count distance in equal grid units",
         "conceptKey": "g2-c01-04",
         "requires": [],
@@ -44534,7 +44534,7 @@
       },
       {
         "id": "c01-05",
-        "title": "Draw two legal routes",
+        "title": "Two Ways to School",
         "concept": "Draw two legal routes",
         "conceptKey": "g2-c01-05",
         "requires": [],
@@ -44578,7 +44578,7 @@
       },
       {
         "id": "c01-06",
-        "title": "Choose a route under a closure",
+        "title": "The Road Is Closed",
         "concept": "Choose a route under a closure",
         "conceptKey": "g2-c01-06",
         "requires": [],
@@ -44655,10 +44655,10 @@
             "targetObjective": "Practice — Make and use maps",
             "stepByStep": [
               "Take the open bridge to the market.",
-              "Use the evidence on your own.",
+              "Count the steps to the bridge.",
               "Check"
             ],
-            "kidTip": "Use the evidence on your own.",
+            "kidTip": "Count the steps to the bridge.",
             "audioPrompt": "Take the open bridge to the market."
           }
         },
@@ -44666,7 +44666,7 @@
         "icon": "kit-target",
         "iconName": "globe",
         "iconTone": "cyan",
-        "pedagogyTip": "Use the evidence on your own.",
+        "pedagogyTip": "Count the steps to the bridge.",
         "trajectoryLevel": "g2-c01-practice",
         "ageBand": [
           7,
@@ -44678,7 +44678,7 @@
       },
       {
         "id": "c02-01",
-        "title": "Extra · Compare a physical map and a street map",
+        "title": "Extra · Which Map Do I Need?",
         "concept": "Compare a physical map and a street map",
         "conceptKey": "g2-c02-01",
         "requires": [],
@@ -44722,7 +44722,7 @@
       },
       {
         "id": "c02-02",
-        "title": "Locate Cambodia on a regional inset",
+        "title": "Where Is Cambodia?",
         "concept": "Locate Cambodia on a regional inset",
         "conceptKey": "g2-c02-02",
         "requires": [],
@@ -44739,15 +44739,15 @@
             "tier": "beginner",
             "difficultyColor": "emerald",
             "category": "Land, water and location",
-            "shortDesc": "Locate Cambodia on the regional diagram.",
+            "shortDesc": "Find Cambodia on this map.",
             "targetObjective": "Locate Cambodia on a regional inset",
             "stepByStep": [
-              "Locate Cambodia on the regional diagram.",
+              "Find Cambodia on this map.",
               "Find the sea and the countries next to it.",
               "Check"
             ],
             "kidTip": "Find the sea and the countries next to it.",
-            "audioPrompt": "Locate Cambodia on the regional diagram."
+            "audioPrompt": "Find Cambodia on this map."
           }
         },
         "difficulty": "Easy",
@@ -44766,7 +44766,7 @@
       },
       {
         "id": "c02-03",
-        "title": "Trace a river to its mouth",
+        "title": "Follow the River to the Sea",
         "concept": "Trace a river to its mouth",
         "conceptKey": "g2-c02-03",
         "requires": [],
@@ -44810,7 +44810,7 @@
       },
       {
         "id": "c02-04",
-        "title": "Distinguish island and peninsula",
+        "title": "Island or Peninsula?",
         "concept": "Distinguish island and peninsula",
         "conceptKey": "g2-c02-04",
         "requires": [],
@@ -44854,7 +44854,7 @@
       },
       {
         "id": "c02-05",
-        "title": "Locate oceans and continents using a key",
+        "title": "Lands and Oceans",
         "concept": "Locate oceans and continents using a key",
         "conceptKey": "g2-c02-05",
         "requires": [],
@@ -44898,7 +44898,7 @@
       },
       {
         "id": "c02-06",
-        "title": "Extra · Use terrain to compare routes",
+        "title": "Extra · The Flattest Way",
         "concept": "Use terrain to compare routes",
         "conceptKey": "g2-c02-06",
         "requires": [],
@@ -44975,10 +44975,10 @@
             "targetObjective": "Practice — Land, water and location",
             "stepByStep": [
               "Tap where the peninsula joins the mainland.",
-              "Use the evidence on your own.",
+              "Look for the thin strip of land.",
               "Check"
             ],
-            "kidTip": "Use the evidence on your own.",
+            "kidTip": "Look for the thin strip of land.",
             "audioPrompt": "Tap where the peninsula joins the mainland."
           }
         },
@@ -44986,7 +44986,7 @@
         "icon": "kit-target",
         "iconName": "globe",
         "iconTone": "cyan",
-        "pedagogyTip": "Use the evidence on your own.",
+        "pedagogyTip": "Look for the thin strip of land.",
         "trajectoryLevel": "g2-c02-practice",
         "ageBand": [
           7,
@@ -44998,7 +44998,7 @@
       },
       {
         "id": "c03-01",
-        "title": "Extra · Count mapped buildings in equal areas",
+        "title": "Extra · Count the Houses",
         "concept": "Count mapped buildings in equal areas",
         "conceptKey": "g2-c03-01",
         "requires": [],
@@ -45042,7 +45042,7 @@
       },
       {
         "id": "c03-02",
-        "title": "Compare two settlements",
+        "title": "The Same in Both Places",
         "concept": "Compare two settlements",
         "conceptKey": "g2-c03-02",
         "requires": [],
@@ -45086,7 +45086,7 @@
       },
       {
         "id": "c03-03",
-        "title": "Link land use to a resource",
+        "title": "Why Work Here?",
         "concept": "Link land use to a resource",
         "conceptKey": "g2-c03-03",
         "requires": [],
@@ -45130,7 +45130,7 @@
       },
       {
         "id": "c03-04",
-        "title": "Map a delivery route",
+        "title": "Shop First, Then School",
         "concept": "Map a delivery route",
         "conceptKey": "g2-c03-04",
         "requires": [],
@@ -45174,7 +45174,7 @@
       },
       {
         "id": "c03-05",
-        "title": "Extra · Interpret a reason for moving",
+        "title": "Extra · Why Did They Move?",
         "concept": "Interpret a reason for moving",
         "conceptKey": "g2-c03-05",
         "requires": [],
@@ -45218,7 +45218,7 @@
       },
       {
         "id": "c03-06",
-        "title": "Find a change and a continuity",
+        "title": "What Stayed? What Is New?",
         "concept": "Find a change and a continuity",
         "conceptKey": "g2-c03-06",
         "requires": [],
@@ -45291,22 +45291,22 @@
             "tier": "beginner",
             "difficultyColor": "emerald",
             "category": "Communities and change",
-            "shortDesc": "Choose a collection site close to both stops.",
+            "shortDesc": "Which place is close to both stops?",
             "targetObjective": "Practice — Communities and change",
             "stepByStep": [
-              "Choose a collection site close to both stops.",
-              "Use the evidence on your own.",
+              "Which place is close to both stops?",
+              "Check both distances.",
               "Check"
             ],
-            "kidTip": "Use the evidence on your own.",
-            "audioPrompt": "Choose a collection site close to both stops."
+            "kidTip": "Check both distances.",
+            "audioPrompt": "Which place is close to both stops?"
           }
         },
         "difficulty": "Easy",
         "icon": "kit-target",
         "iconName": "globe",
         "iconTone": "cyan",
-        "pedagogyTip": "Use the evidence on your own.",
+        "pedagogyTip": "Check both distances.",
         "trajectoryLevel": "g2-c03-practice",
         "ageBand": [
           7,
@@ -45318,7 +45318,7 @@
       },
       {
         "id": "c04-01",
-        "title": "Distinguish household, school and public tasks",
+        "title": "Whose Job Is It?",
         "concept": "Distinguish household, school and public tasks",
         "conceptKey": "g2-c04-01",
         "requires": [],
@@ -45362,7 +45362,7 @@
       },
       {
         "id": "c04-02",
-        "title": "Identify the purpose of a rule",
+        "title": "What Is the Rule For?",
         "concept": "Identify the purpose of a rule",
         "conceptKey": "g2-c04-02",
         "requires": [],
@@ -45406,7 +45406,7 @@
       },
       {
         "id": "c04-03",
-        "title": "Match a service to a need",
+        "title": "Who Can Help?",
         "concept": "Match a service to a need",
         "conceptKey": "g2-c04-03",
         "requires": [],
@@ -45450,7 +45450,7 @@
       },
       {
         "id": "c04-04",
-        "title": "Extra · Assign duties in a fictional council",
+        "title": "Extra · Send It to the Right Team",
         "concept": "Assign duties in a fictional council",
         "conceptKey": "g2-c04-04",
         "requires": [],
@@ -45494,7 +45494,7 @@
       },
       {
         "id": "c04-05",
-        "title": "Extra · Allocate limited service tokens",
+        "title": "Extra · Share the Coins",
         "concept": "Allocate limited service tokens",
         "conceptKey": "g2-c04-05",
         "requires": [],
@@ -45511,22 +45511,22 @@
             "tier": "beginner",
             "difficultyColor": "emerald",
             "category": "Public decisions",
-            "shortDesc": "Share tokens to meet both needs exactly.",
+            "shortDesc": "Share the coins so each child gets what they need.",
             "targetObjective": "Allocate limited service tokens",
             "stepByStep": [
-              "Share tokens to meet both needs exactly.",
-              "You have only so many. Who needs one first?",
+              "Share the coins so each child gets what they need.",
+              "How many more does each one need?",
               "Check"
             ],
-            "kidTip": "You have only so many. Who needs one first?",
-            "audioPrompt": "Share tokens to meet both needs exactly."
+            "kidTip": "How many more does each one need?",
+            "audioPrompt": "Share the coins so each child gets what they need."
           }
         },
         "difficulty": "Easy",
         "icon": "kit-globe",
         "iconName": "globe",
         "iconTone": "cyan",
-        "pedagogyTip": "You have only so many. Who needs one first?",
+        "pedagogyTip": "How many more does each one need?",
         "trajectoryLevel": "g2-c04-05",
         "ageBand": [
           7,
@@ -45538,7 +45538,7 @@
       },
       {
         "id": "c04-06",
-        "title": "Check a proposal against a public rule",
+        "title": "Which Plan Fits the Rules?",
         "concept": "Check a proposal against a public rule",
         "conceptKey": "g2-c04-06",
         "requires": [],
@@ -45555,15 +45555,15 @@
             "tier": "beginner",
             "difficultyColor": "emerald",
             "category": "Public decisions",
-            "shortDesc": "Which plan stays within both public limits?",
+            "shortDesc": "Which plan keeps to both rules?",
             "targetObjective": "Check a proposal against a public rule",
             "stepByStep": [
-              "Which plan stays within both public limits?",
+              "Which plan keeps to both rules?",
               "Read the rule. Does the idea fit it?",
               "Check"
             ],
             "kidTip": "Read the rule. Does the idea fit it?",
-            "audioPrompt": "Which plan stays within both public limits?"
+            "audioPrompt": "Which plan keeps to both rules?"
           }
         },
         "difficulty": "Easy",
@@ -45615,10 +45615,10 @@
             "targetObjective": "Practice — Public decisions",
             "stepByStep": [
               "Choose both teams in request order.",
-              "Use the evidence on your own.",
+              "Look at the job list.",
               "Check"
             ],
-            "kidTip": "Use the evidence on your own.",
+            "kidTip": "Look at the job list.",
             "audioPrompt": "Choose both teams in request order."
           }
         },
@@ -45626,7 +45626,7 @@
         "icon": "kit-target",
         "iconName": "globe",
         "iconTone": "cyan",
-        "pedagogyTip": "Use the evidence on your own.",
+        "pedagogyTip": "Look at the job list.",
         "trajectoryLevel": "g2-c04-practice",
         "ageBand": [
           7,
@@ -45638,7 +45638,7 @@
       },
       {
         "id": "c05-01",
-        "title": "Extra · Identify interests in two accounts",
+        "title": "Extra · What Do I Want?",
         "concept": "Identify interests in two accounts",
         "conceptKey": "g2-c05-01",
         "requires": [],
@@ -45682,7 +45682,7 @@
       },
       {
         "id": "c05-02",
-        "title": "Find an agreed goal",
+        "title": "What Do We Both Want?",
         "concept": "Find an agreed goal",
         "conceptKey": "g2-c05-02",
         "requires": [],
@@ -45726,7 +45726,7 @@
       },
       {
         "id": "c05-03",
-        "title": "Design a fair turn sequence",
+        "title": "Everyone Gets a Turn",
         "concept": "Design a fair turn sequence",
         "conceptKey": "g2-c05-03",
         "requires": [],
@@ -45770,7 +45770,7 @@
       },
       {
         "id": "c05-04",
-        "title": "Record a ballot",
+        "title": "Count the Votes",
         "concept": "Record a ballot",
         "conceptKey": "g2-c05-04",
         "requires": [],
@@ -45787,15 +45787,15 @@
             "tier": "beginner",
             "difficultyColor": "emerald",
             "category": "Voice and fairness",
-            "shortDesc": "Record how many votes each choice received.",
+            "shortDesc": "How many votes did each one get?",
             "targetObjective": "Record a ballot",
             "stepByStep": [
-              "Record how many votes each choice received.",
+              "How many votes did each one get?",
               "Mark one vote for each person.",
               "Check"
             ],
             "kidTip": "Mark one vote for each person.",
-            "audioPrompt": "Record how many votes each choice received."
+            "audioPrompt": "How many votes did each one get?"
           }
         },
         "difficulty": "Easy",
@@ -45814,7 +45814,7 @@
       },
       {
         "id": "c05-05",
-        "title": "Resolve a tie using a prior rule",
+        "title": "It Is a Tie!",
         "concept": "Resolve a tie using a prior rule",
         "conceptKey": "g2-c05-05",
         "requires": [],
@@ -45858,7 +45858,7 @@
       },
       {
         "id": "c05-06",
-        "title": "Extra · Explain a fair compromise",
+        "title": "Extra · Share the Time",
         "concept": "Explain a fair compromise",
         "conceptKey": "g2-c05-06",
         "requires": [],
@@ -45875,15 +45875,15 @@
             "tier": "beginner",
             "difficultyColor": "emerald",
             "category": "Voice and fairness",
-            "shortDesc": "Share the time equally. Explain the compromise.",
+            "shortDesc": "Share the time equally. Say why it is fair.",
             "targetObjective": "Explain a fair compromise",
             "stepByStep": [
-              "Share the time equally. Explain the compromise.",
+              "Share the time equally. Say why it is fair.",
               "What does each person get? What does each give up?",
               "Check"
             ],
             "kidTip": "What does each person get? What does each give up?",
-            "audioPrompt": "Share the time equally. Explain the compromise."
+            "audioPrompt": "Share the time equally. Say why it is fair."
           }
         },
         "difficulty": "Easy",
@@ -45935,10 +45935,10 @@
             "targetObjective": "Practice — Voice and fairness",
             "stepByStep": [
               "Apply the turn rule to this new tied vote.",
-              "Use the evidence on your own.",
+              "Read the rule.",
               "Check"
             ],
-            "kidTip": "Use the evidence on your own.",
+            "kidTip": "Read the rule.",
             "audioPrompt": "Apply the turn rule to this new tied vote."
           }
         },
@@ -45946,7 +45946,7 @@
         "icon": "kit-target",
         "iconName": "globe",
         "iconTone": "cyan",
-        "pedagogyTip": "Use the evidence on your own.",
+        "pedagogyTip": "Read the rule.",
         "trajectoryLevel": "g2-c05-practice",
         "ageBand": [
           7,
@@ -45958,7 +45958,7 @@
       },
       {
         "id": "c06-01",
-        "title": "Separate natural resources, labor and tools",
+        "title": "From Nature, Work or Tool?",
         "concept": "Separate natural resources, labor and tools",
         "conceptKey": "g2-c06-01",
         "requires": [],
@@ -46002,7 +46002,7 @@
       },
       {
         "id": "c06-02",
-        "title": "Sequence a supply chain",
+        "title": "From Start to Shop",
         "concept": "Sequence a supply chain",
         "conceptKey": "g2-c06-02",
         "requires": [],
@@ -46046,7 +46046,7 @@
       },
       {
         "id": "c06-03",
-        "title": "Match producers to customers",
+        "title": "Who Makes It?",
         "concept": "Match producers to customers",
         "conceptKey": "g2-c06-03",
         "requires": [],
@@ -46090,7 +46090,7 @@
       },
       {
         "id": "c06-04",
-        "title": "Extra · Connect goods and services",
+        "title": "Extra · Thing or Help?",
         "concept": "Connect goods and services",
         "conceptKey": "g2-c06-04",
         "requires": [],
@@ -46134,7 +46134,7 @@
       },
       {
         "id": "c06-05",
-        "title": "Identify a bottleneck",
+        "title": "The Slowest Step",
         "concept": "Identify a bottleneck",
         "conceptKey": "g2-c06-05",
         "requires": [],
@@ -46151,22 +46151,22 @@
             "tier": "intermediate",
             "difficultyColor": "sky",
             "category": "Resources and production",
-            "shortDesc": "Which step limits output per hour?",
+            "shortDesc": "Which step is the slowest?",
             "targetObjective": "Identify a bottleneck",
             "stepByStep": [
-              "Which step limits output per hour?",
-              "Where is everything waiting?",
+              "Which step is the slowest?",
+              "Find the step that makes the fewest.",
               "Check"
             ],
-            "kidTip": "Where is everything waiting?",
-            "audioPrompt": "Which step limits output per hour?"
+            "kidTip": "Find the step that makes the fewest.",
+            "audioPrompt": "Which step is the slowest?"
           }
         },
         "difficulty": "Medium",
         "icon": "kit-globe",
         "iconName": "globe",
         "iconTone": "cyan",
-        "pedagogyTip": "Where is everything waiting?",
+        "pedagogyTip": "Find the step that makes the fewest.",
         "trajectoryLevel": "g2-c06-05",
         "ageBand": [
           7,
@@ -46178,7 +46178,7 @@
       },
       {
         "id": "c06-06",
-        "title": "Extra · Predict the effect of a missing input",
+        "title": "Extra · Something Is Missing",
         "concept": "Predict the effect of a missing input",
         "conceptKey": "g2-c06-06",
         "requires": [],
@@ -46255,10 +46255,10 @@
             "targetObjective": "Practice — Resources and production",
             "stepByStep": [
               "Find the delayed step in the basket workshop.",
-              "Use the evidence on your own.",
+              "Read what each step needs.",
               "Check"
             ],
-            "kidTip": "Use the evidence on your own.",
+            "kidTip": "Read what each step needs.",
             "audioPrompt": "Find the delayed step in the basket workshop."
           }
         },
@@ -46266,7 +46266,7 @@
         "icon": "kit-target",
         "iconName": "globe",
         "iconTone": "cyan",
-        "pedagogyTip": "Use the evidence on your own.",
+        "pedagogyTip": "Read what each step needs.",
         "trajectoryLevel": "g2-c06-practice",
         "ageBand": [
           7,
@@ -46278,7 +46278,7 @@
       },
       {
         "id": "c07-01",
-        "title": "Identify a goal under scarcity",
+        "title": "What Do I Need Most?",
         "concept": "Identify a goal under scarcity",
         "conceptKey": "g2-c07-01",
         "requires": [],
@@ -46322,7 +46322,7 @@
       },
       {
         "id": "c07-02",
-        "title": "Compare two affordable options",
+        "title": "Pay and Get Change",
         "concept": "Compare two affordable options",
         "conceptKey": "g2-c07-02",
         "requires": [],
@@ -46366,7 +46366,7 @@
       },
       {
         "id": "c07-03",
-        "title": "Extra · Identify the forgone choice",
+        "title": "Extra · What Did You Give Up?",
         "concept": "Identify the forgone choice",
         "conceptKey": "g2-c07-03",
         "requires": [],
@@ -46410,7 +46410,7 @@
       },
       {
         "id": "c07-04",
-        "title": "Extra · Make an exchange meeting both needs",
+        "title": "Extra · Trade With a Friend",
         "concept": "Make an exchange meeting both needs",
         "conceptKey": "g2-c07-04",
         "requires": [],
@@ -46454,7 +46454,7 @@
       },
       {
         "id": "c07-05",
-        "title": "Build a savings table",
+        "title": "Save a Little Each Time",
         "concept": "Build a savings table",
         "conceptKey": "g2-c07-05",
         "requires": [],
@@ -46498,7 +46498,7 @@
       },
       {
         "id": "c07-06",
-        "title": "Meet two needs under a budget",
+        "title": "Two Things, One Budget",
         "concept": "Meet two needs under a budget",
         "conceptKey": "g2-c07-06",
         "requires": [],
@@ -46575,10 +46575,10 @@
             "targetObjective": "Practice — Choices, saving and exchange",
             "stepByStep": [
               "Find every snack and drink pair within budget.",
-              "Use the evidence on your own.",
+              "Check every pair.",
               "Check"
             ],
-            "kidTip": "Use the evidence on your own.",
+            "kidTip": "Check every pair.",
             "audioPrompt": "Find every snack and drink pair within budget."
           }
         },
@@ -46586,7 +46586,7 @@
         "icon": "kit-target",
         "iconName": "globe",
         "iconTone": "cyan",
-        "pedagogyTip": "Use the evidence on your own.",
+        "pedagogyTip": "Check every pair.",
         "trajectoryLevel": "g2-c07-practice",
         "ageBand": [
           7,
@@ -46598,7 +46598,7 @@
       },
       {
         "id": "c08-01",
-        "title": "Separate a sign from a national symbol",
+        "title": "Sign or Symbol?",
         "concept": "Separate a sign from a national symbol",
         "conceptKey": "g2-c08-01",
         "requires": [],
@@ -46642,7 +46642,7 @@
       },
       {
         "id": "c08-02",
-        "title": "Read a symbol caption",
+        "title": "What Does It Show?",
         "concept": "Read a symbol caption",
         "conceptKey": "g2-c08-02",
         "requires": [],
@@ -46686,7 +46686,7 @@
       },
       {
         "id": "c08-03",
-        "title": "Place a landmark on a sourced map",
+        "title": "Find the Old Temple",
         "concept": "Place a landmark on a sourced map",
         "conceptKey": "g2-c08-03",
         "requires": [],
@@ -46703,15 +46703,15 @@
             "tier": "intermediate",
             "difficultyColor": "sky",
             "category": "Symbols and heritage",
-            "shortDesc": "Find the place named in the caption.",
+            "shortDesc": "Find this place on the map.",
             "targetObjective": "Place a landmark on a sourced map",
             "stepByStep": [
-              "Find the place named in the caption.",
+              "Find this place on the map.",
               "Find the name on the map. Then check the key.",
               "Check"
             ],
             "kidTip": "Find the name on the map. Then check the key.",
-            "audioPrompt": "Find the place named in the caption."
+            "audioPrompt": "Find this place on the map."
           }
         },
         "difficulty": "Medium",
@@ -46730,7 +46730,7 @@
       },
       {
         "id": "c08-04",
-        "title": "Extra · Compare two flag designs",
+        "title": "Extra · Look at the Flags",
         "concept": "Compare two flag designs",
         "conceptKey": "g2-c08-04",
         "requires": [],
@@ -46774,7 +46774,7 @@
       },
       {
         "id": "c08-05",
-        "title": "Match a landmark to a historical use",
+        "title": "What Was It For?",
         "concept": "Match a landmark to a historical use",
         "conceptKey": "g2-c08-05",
         "requires": [],
@@ -46818,7 +46818,7 @@
       },
       {
         "id": "c08-06",
-        "title": "Extra · Explain why people preserve a site",
+        "title": "Extra · Why Keep Old Things?",
         "concept": "Explain why people preserve a site",
         "conceptKey": "g2-c08-06",
         "requires": [],
@@ -46891,22 +46891,22 @@
             "tier": "intermediate",
             "difficultyColor": "sky",
             "category": "Symbols and heritage",
-            "shortDesc": "Use a second caption to locate a Cambodian site.",
+            "shortDesc": "Read the clue. Find the place on the map.",
             "targetObjective": "Practice — Symbols and heritage",
             "stepByStep": [
-              "Use a second caption to locate a Cambodian site.",
-              "Use the evidence on your own.",
+              "Read the clue. Find the place on the map.",
+              "Use the numbers on the map.",
               "Check"
             ],
-            "kidTip": "Use the evidence on your own.",
-            "audioPrompt": "Use a second caption to locate a Cambodian site."
+            "kidTip": "Use the numbers on the map.",
+            "audioPrompt": "Read the clue. Find the place on the map."
           }
         },
         "difficulty": "Medium",
         "icon": "kit-target",
         "iconName": "globe",
         "iconTone": "cyan",
-        "pedagogyTip": "Use the evidence on your own.",
+        "pedagogyTip": "Use the numbers on the map.",
         "trajectoryLevel": "g2-c08-practice",
         "ageBand": [
           7,
@@ -46918,7 +46918,7 @@
       },
       {
         "id": "c09-01",
-        "title": "Place events on a calendar",
+        "title": "Family Days in Order",
         "concept": "Place events on a calendar",
         "conceptKey": "g2-c09-01",
         "requires": [],
@@ -46962,7 +46962,7 @@
       },
       {
         "id": "c09-02",
-        "title": "Identify who tells each account",
+        "title": "Who Told This?",
         "concept": "Identify who tells each account",
         "conceptKey": "g2-c09-02",
         "requires": [],
@@ -47006,7 +47006,7 @@
       },
       {
         "id": "c09-03",
-        "title": "Find a shared detail",
+        "title": "The Same in Both Stories",
         "concept": "Find a shared detail",
         "conceptKey": "g2-c09-03",
         "requires": [],
@@ -47050,7 +47050,7 @@
       },
       {
         "id": "c09-04",
-        "title": "Find a difference",
+        "title": "Only One Story Says It",
         "concept": "Find a difference",
         "conceptKey": "g2-c09-04",
         "requires": [],
@@ -47094,7 +47094,7 @@
       },
       {
         "id": "c09-05",
-        "title": "Extra · Separate a personal custom from a general claim",
+        "title": "Extra · One Family or Everyone?",
         "concept": "Separate a personal custom from a general claim",
         "conceptKey": "g2-c09-05",
         "requires": [],
@@ -47138,7 +47138,7 @@
       },
       {
         "id": "c09-06",
-        "title": "Extra · Retell from another point of view",
+        "title": "Extra · Tell Their Story",
         "concept": "Retell from another point of view",
         "conceptKey": "g2-c09-06",
         "requires": [],
@@ -47215,10 +47215,10 @@
             "targetObjective": "Practice — Celebrations and perspectives",
             "stepByStep": [
               "Which detail is missing from both stories?",
-              "Use the evidence on your own.",
+              "Read both stories.",
               "Check"
             ],
-            "kidTip": "Use the evidence on your own.",
+            "kidTip": "Read both stories.",
             "audioPrompt": "Which detail is missing from both stories?"
           }
         },
@@ -47226,7 +47226,7 @@
         "icon": "kit-target",
         "iconName": "globe",
         "iconTone": "cyan",
-        "pedagogyTip": "Use the evidence on your own.",
+        "pedagogyTip": "Read both stories.",
         "trajectoryLevel": "g2-c09-practice",
         "ageBand": [
           7,
@@ -47238,7 +47238,7 @@
       },
       {
         "id": "c10-01",
-        "title": "Order dated images",
+        "title": "Oldest to Newest",
         "concept": "Order dated images",
         "conceptKey": "g2-c10-01",
         "requires": [],
@@ -47282,7 +47282,7 @@
       },
       {
         "id": "c10-02",
-        "title": "Place a missing event",
+        "title": "What Goes in the Gap?",
         "concept": "Place a missing event",
         "conceptKey": "g2-c10-02",
         "requires": [],
@@ -47326,7 +47326,7 @@
       },
       {
         "id": "c10-03",
-        "title": "Extra · Compare whole-year intervals",
+        "title": "Extra · How Many Years?",
         "concept": "Compare whole-year intervals",
         "conceptKey": "g2-c10-03",
         "requires": [],
@@ -47372,7 +47372,7 @@
       },
       {
         "id": "c10-04",
-        "title": "Distinguish sequence from cause",
+        "title": "Why, or Just Next?",
         "concept": "Distinguish sequence from cause",
         "conceptKey": "g2-c10-04",
         "requires": [],
@@ -47389,15 +47389,15 @@
             "tier": "intermediate",
             "difficultyColor": "sky",
             "category": "Chronology and cause",
-            "shortDesc": "Does the account give a reason or only an order?",
+            "shortDesc": "Does it say why, or only what came next?",
             "targetObjective": "Distinguish sequence from cause",
             "stepByStep": [
-              "Does the account give a reason or only an order?",
+              "Does it say why, or only what came next?",
               "Does it only come next, or does it say why?",
               "Check"
             ],
             "kidTip": "Does it only come next, or does it say why?",
-            "audioPrompt": "Does the account give a reason or only an order?"
+            "audioPrompt": "Does it say why, or only what came next?"
           }
         },
         "difficulty": "Medium",
@@ -47416,7 +47416,7 @@
       },
       {
         "id": "c10-05",
-        "title": "Connect a stated cause and consequence",
+        "title": "What Made It Happen?",
         "concept": "Connect a stated cause and consequence",
         "conceptKey": "g2-c10-05",
         "requires": [],
@@ -47460,7 +47460,7 @@
       },
       {
         "id": "c10-06",
-        "title": "Extra · Identify change alongside continuity",
+        "title": "Extra · Then and Now",
         "concept": "Identify change alongside continuity",
         "conceptKey": "g2-c10-06",
         "requires": [],
@@ -47477,15 +47477,15 @@
             "tier": "intermediate",
             "difficultyColor": "sky",
             "category": "Chronology and cause",
-            "shortDesc": "Pick the lasting feature and then the new one.",
+            "shortDesc": "Pick what stayed. Then pick what is new.",
             "targetObjective": "Identify change alongside continuity",
             "stepByStep": [
-              "Pick the lasting feature and then the new one.",
+              "Pick what stayed. Then pick what is new.",
               "What is new? What stayed the same?",
               "Check"
             ],
             "kidTip": "What is new? What stayed the same?",
-            "audioPrompt": "Pick the lasting feature and then the new one."
+            "audioPrompt": "Pick what stayed. Then pick what is new."
           }
         },
         "difficulty": "Medium",
@@ -47537,10 +47537,10 @@
             "targetObjective": "Practice — Chronology and cause",
             "stepByStep": [
               "Order the records and pick the stated cause.",
-              "Use the evidence on your own.",
+              "Use the years and the reason.",
               "Check"
             ],
-            "kidTip": "Use the evidence on your own.",
+            "kidTip": "Use the years and the reason.",
             "audioPrompt": "Order the records and pick the stated cause."
           }
         },
@@ -47548,7 +47548,7 @@
         "icon": "kit-target",
         "iconName": "globe",
         "iconTone": "cyan",
-        "pedagogyTip": "Use the evidence on your own.",
+        "pedagogyTip": "Use the years and the reason.",
         "trajectoryLevel": "g2-c10-practice",
         "ageBand": [
           7,
@@ -47560,7 +47560,7 @@
       },
       {
         "id": "c11-01",
-        "title": "Extra · Locate a person in time and place",
+        "title": "Extra · When and Where?",
         "concept": "Locate a person in time and place",
         "conceptKey": "g2-c11-01",
         "requires": [],
@@ -47604,7 +47604,7 @@
       },
       {
         "id": "c11-02",
-        "title": "Identify a community problem",
+        "title": "What Was the Problem?",
         "concept": "Identify a community problem",
         "conceptKey": "g2-c11-02",
         "requires": [],
@@ -47648,7 +47648,7 @@
       },
       {
         "id": "c11-03",
-        "title": "Sequence actions in a biography",
+        "title": "First, Next, Last",
         "concept": "Sequence actions in a biography",
         "conceptKey": "g2-c11-03",
         "requires": [],
@@ -47692,7 +47692,7 @@
       },
       {
         "id": "c11-04",
-        "title": "Link an action to a documented result",
+        "title": "What Came of It?",
         "concept": "Link an action to a documented result",
         "conceptKey": "g2-c11-04",
         "requires": [],
@@ -47736,7 +47736,7 @@
       },
       {
         "id": "c11-05",
-        "title": "Extra · Compare a Cambodian and an international example",
+        "title": "Extra · Two People Who Helped",
         "concept": "Compare a Cambodian and an international example",
         "conceptKey": "g2-c11-05",
         "requires": [],
@@ -47753,15 +47753,15 @@
             "tier": "intermediate",
             "difficultyColor": "sky",
             "category": "People and contributions",
-            "shortDesc": "What did both people contribute?",
+            "shortDesc": "What did these two people do?",
             "targetObjective": "Compare a Cambodian and an international example",
             "stepByStep": [
-              "What did both people contribute?",
+              "What did these two people do?",
               "What did both people do for others?",
               "Check"
             ],
             "kidTip": "What did both people do for others?",
-            "audioPrompt": "What did both people contribute?"
+            "audioPrompt": "What did these two people do?"
           }
         },
         "difficulty": "Medium",
@@ -47780,7 +47780,7 @@
       },
       {
         "id": "c11-06",
-        "title": "Explain a contribution using two facts",
+        "title": "Tell What They Did",
         "concept": "Explain a contribution using two facts",
         "conceptKey": "g2-c11-06",
         "requires": [],
@@ -47797,15 +47797,15 @@
             "tier": "intermediate",
             "difficultyColor": "sky",
             "category": "People and contributions",
-            "shortDesc": "Choose the action and result. Explain the contribution.",
+            "shortDesc": "Pick what they did and what came of it.",
             "targetObjective": "Explain a contribution using two facts",
             "stepByStep": [
-              "Choose the action and result. Explain the contribution.",
+              "Pick what they did and what came of it.",
               "Pick one thing they did and what came from it.",
               "Check"
             ],
             "kidTip": "Pick one thing they did and what came from it.",
-            "audioPrompt": "Choose the action and result. Explain the contribution."
+            "audioPrompt": "Pick what they did and what came of it."
           }
         },
         "difficulty": "Medium",
@@ -47857,10 +47857,10 @@
             "targetObjective": "Practice — People and contributions",
             "stepByStep": [
               "Match each person to an action in source order.",
-              "Use the evidence on your own.",
+              "Read the name, then the action.",
               "Check"
             ],
-            "kidTip": "Use the evidence on your own.",
+            "kidTip": "Read the name, then the action.",
             "audioPrompt": "Match each person to an action in source order."
           }
         },
@@ -47868,7 +47868,7 @@
         "icon": "kit-target",
         "iconName": "globe",
         "iconTone": "cyan",
-        "pedagogyTip": "Use the evidence on your own.",
+        "pedagogyTip": "Read the name, then the action.",
         "trajectoryLevel": "g2-c11-practice",
         "ageBand": [
           7,
@@ -47941,15 +47941,15 @@
             "tier": "advanced",
             "difficultyColor": "violet",
             "category": "Explore Cambodia",
-            "shortDesc": "Find Phnom Penh on this town map.",
+            "shortDesc": "Find Phnom Penh on this map.",
             "targetObjective": "Find Phnom Penh",
             "stepByStep": [
-              "Find Phnom Penh on this town map.",
+              "Find Phnom Penh on this map.",
               "Look near the meeting of the rivers.",
               "Check"
             ],
             "kidTip": "Look near the meeting of the rivers.",
-            "audioPrompt": "Find Phnom Penh on this town map."
+            "audioPrompt": "Find Phnom Penh on this map."
           }
         },
         "difficulty": "Hard",
@@ -48100,7 +48100,7 @@
       },
       {
         "id": "c13-06",
-        "title": "Extra · Local livelihoods",
+        "title": "Extra · Work That Fits the Place",
         "concept": "Local livelihoods",
         "conceptKey": "g2-c13-06",
         "requires": [],
@@ -48177,10 +48177,10 @@
             "targetObjective": "Practice — Explore Cambodia",
             "stepByStep": [
               "Plan a visit. Find the place on the map.",
-              "Use the evidence on your own.",
+              "Look for the nearest town.",
               "Check"
             ],
-            "kidTip": "Use the evidence on your own.",
+            "kidTip": "Look for the nearest town.",
             "audioPrompt": "Plan a visit. Find the place on the map."
           }
         },
@@ -48188,7 +48188,7 @@
         "icon": "kit-target",
         "iconName": "globe",
         "iconTone": "cyan",
-        "pedagogyTip": "Use the evidence on your own.",
+        "pedagogyTip": "Look for the nearest town.",
         "trajectoryLevel": "g2-c13-practice",
         "ageBand": [
           7,
@@ -48200,7 +48200,7 @@
       },
       {
         "id": "c14-01",
-        "title": "Locate continents",
+        "title": "Find the Continent",
         "concept": "Locate continents",
         "conceptKey": "g2-c14-01",
         "requires": [],
@@ -48217,15 +48217,15 @@
             "tier": "advanced",
             "difficultyColor": "violet",
             "category": "Our connected world",
-            "shortDesc": "Locate the continent on the world map.",
+            "shortDesc": "Find this continent on the world map.",
             "targetObjective": "Locate continents",
             "stepByStep": [
-              "Locate the continent on the world map.",
+              "Find this continent on the world map.",
               "Use the marker on the land.",
               "Check"
             ],
             "kidTip": "Use the marker on the land.",
-            "audioPrompt": "Locate the continent on the world map."
+            "audioPrompt": "Find this continent on the world map."
           }
         },
         "difficulty": "Hard",
@@ -48244,7 +48244,7 @@
       },
       {
         "id": "c14-02",
-        "title": "Extra · Countries and capitals",
+        "title": "Extra · Countries and Capitals",
         "concept": "Countries and capitals",
         "conceptKey": "g2-c14-02",
         "requires": [],
@@ -48497,10 +48497,10 @@
             "targetObjective": "Practice — Our connected world",
             "stepByStep": [
               "Order the stops for an overseas delivery.",
-              "Use the evidence on your own.",
+              "Find where it starts.",
               "Check"
             ],
-            "kidTip": "Use the evidence on your own.",
+            "kidTip": "Find where it starts.",
             "audioPrompt": "Order the stops for an overseas delivery."
           }
         },
@@ -48508,7 +48508,7 @@
         "icon": "kit-target",
         "iconName": "globe",
         "iconTone": "cyan",
-        "pedagogyTip": "Use the evidence on your own.",
+        "pedagogyTip": "Find where it starts.",
         "trajectoryLevel": "g2-c14-practice",
         "ageBand": [
           7,
@@ -48564,7 +48564,7 @@
       },
       {
         "id": "c15-02",
-        "title": "Extra · Clean water and litter",
+        "title": "Extra · The Cleanest Canal",
         "concept": "Clean water and litter",
         "conceptKey": "g2-c15-02",
         "requires": [],
@@ -48740,7 +48740,7 @@
       },
       {
         "id": "c15-06",
-        "title": "Extra · Improve the park",
+        "title": "Extra · A Better Park",
         "concept": "Improve the park",
         "conceptKey": "g2-c15-06",
         "requires": [],
@@ -48813,22 +48813,22 @@
             "tier": "advanced",
             "difficultyColor": "violet",
             "category": "My environment and community",
-            "shortDesc": "Distribute supplies to both clean-up teams.",
+            "shortDesc": "Share the supplies so each child gets what they need.",
             "targetObjective": "Practice — My environment and community",
             "stepByStep": [
-              "Distribute supplies to both clean-up teams.",
-              "Use the evidence on your own.",
+              "Share the supplies so each child gets what they need.",
+              "Check what each child still needs.",
               "Check"
             ],
-            "kidTip": "Use the evidence on your own.",
-            "audioPrompt": "Distribute supplies to both clean-up teams."
+            "kidTip": "Check what each child still needs.",
+            "audioPrompt": "Share the supplies so each child gets what they need."
           }
         },
         "difficulty": "Hard",
         "icon": "kit-target",
         "iconName": "globe",
         "iconTone": "cyan",
-        "pedagogyTip": "Use the evidence on your own.",
+        "pedagogyTip": "Check what each child still needs.",
         "trajectoryLevel": "g2-c15-practice",
         "ageBand": [
           7,
@@ -48884,7 +48884,7 @@
       },
       {
         "id": "c16-02",
-        "title": "Extra · Actions and consequences",
+        "title": "Extra · What Led to This?",
         "concept": "Actions and consequences",
         "conceptKey": "g2-c16-02",
         "requires": [],
@@ -48945,15 +48945,15 @@
             "tier": "advanced",
             "difficultyColor": "violet",
             "category": "Young decision makers",
-            "shortDesc": "Negotiate a choice both groups accept.",
+            "shortDesc": "Which choice do both groups accept?",
             "targetObjective": "Negotiate a choice",
             "stepByStep": [
-              "Negotiate a choice both groups accept.",
+              "Which choice do both groups accept?",
               "Compare both lists.",
               "Check"
             ],
             "kidTip": "Compare both lists.",
-            "audioPrompt": "Negotiate a choice both groups accept."
+            "audioPrompt": "Which choice do both groups accept?"
           }
         },
         "difficulty": "Hard",
@@ -49033,22 +49033,22 @@
             "tier": "advanced",
             "difficultyColor": "violet",
             "category": "Young decision makers",
-            "shortDesc": "Allocate the limited supplies.",
+            "shortDesc": "Share the supplies so each child gets what they need.",
             "targetObjective": "Limited supplies",
             "stepByStep": [
-              "Allocate the limited supplies.",
-              "Count what is needed altogether.",
+              "Share the supplies so each child gets what they need.",
+              "How many more does each one need?",
               "Check"
             ],
-            "kidTip": "Count what is needed altogether.",
-            "audioPrompt": "Allocate the limited supplies."
+            "kidTip": "How many more does each one need?",
+            "audioPrompt": "Share the supplies so each child gets what they need."
           }
         },
         "difficulty": "Hard",
         "icon": "kit-globe",
         "iconName": "globe",
         "iconTone": "cyan",
-        "pedagogyTip": "Count what is needed altogether.",
+        "pedagogyTip": "How many more does each one need?",
         "trajectoryLevel": "g2-c16-05",
         "ageBand": [
           7,
@@ -49060,7 +49060,7 @@
       },
       {
         "id": "c16-06",
-        "title": "Extra · Plan a neighbourhood",
+        "title": "Extra · Where Does the Clinic Go?",
         "concept": "Plan a neighbourhood",
         "conceptKey": "g2-c16-06",
         "requires": [],
@@ -49137,10 +49137,10 @@
             "targetObjective": "Practice — Young decision makers",
             "stepByStep": [
               "Choose a site that serves both places.",
-              "Use the evidence on your own.",
+              "Look for a place in between.",
               "Check"
             ],
-            "kidTip": "Use the evidence on your own.",
+            "kidTip": "Look for a place in between.",
             "audioPrompt": "Choose a site that serves both places."
           }
         },
@@ -49148,7 +49148,7 @@
         "icon": "kit-target",
         "iconName": "globe",
         "iconTone": "cyan",
-        "pedagogyTip": "Use the evidence on your own.",
+        "pedagogyTip": "Look for a place in between.",
         "trajectoryLevel": "g2-c16-practice",
         "ageBand": [
           7,
@@ -49160,7 +49160,7 @@
       },
       {
         "id": "c12-01",
-        "title": "Extra · Focus a question about a public place",
+        "title": "Extra · Ask a Good Question",
         "concept": "Focus a question about a public place",
         "conceptKey": "g2-c12-01",
         "requires": [],
@@ -49204,7 +49204,7 @@
       },
       {
         "id": "c12-02",
-        "title": "Select a map, photo or interview",
+        "title": "Where Can I Find Out?",
         "concept": "Select a map, photo or interview",
         "conceptKey": "g2-c12-02",
         "requires": [],
@@ -49248,7 +49248,7 @@
       },
       {
         "id": "c12-03",
-        "title": "Identify a source date and maker",
+        "title": "Who Wrote It, and When?",
         "concept": "Identify a source date and maker",
         "conceptKey": "g2-c12-03",
         "requires": [],
@@ -49292,7 +49292,7 @@
       },
       {
         "id": "c12-04",
-        "title": "Compare conflicting reports",
+        "title": "The Reports Do Not Match",
         "concept": "Compare conflicting reports",
         "conceptKey": "g2-c12-04",
         "requires": [],
@@ -49336,7 +49336,7 @@
       },
       {
         "id": "c12-05",
-        "title": "Mark insufficient evidence",
+        "title": "Do We Know Enough?",
         "concept": "Mark insufficient evidence",
         "conceptKey": "g2-c12-05",
         "requires": [],
@@ -49380,7 +49380,7 @@
       },
       {
         "id": "c12-06",
-        "title": "Extra · Present a claim with its source",
+        "title": "Extra · Say Who Told You",
         "concept": "Present a claim with its source",
         "conceptKey": "g2-c12-06",
         "requires": [],
@@ -49457,10 +49457,10 @@
             "targetObjective": "Practice — Investigate a local question",
             "stepByStep": [
               "Which report supports the latest path status? Cite its year.",
-              "Use the evidence on your own.",
+              "Compare the dates.",
               "Check"
             ],
-            "kidTip": "Use the evidence on your own.",
+            "kidTip": "Compare the dates.",
             "audioPrompt": "Which report supports the latest path status? Cite its year."
           }
         },
@@ -49468,7 +49468,7 @@
         "icon": "kit-target",
         "iconName": "globe",
         "iconTone": "cyan",
-        "pedagogyTip": "Use the evidence on your own.",
+        "pedagogyTip": "Compare the dates.",
         "trajectoryLevel": "g2-c12-practice",
         "ageBand": [
           7,
@@ -65424,10 +65424,10 @@
             "targetObjective": "Practice — Motion and forces",
             "stepByStep": [
               "Test the surface only. Pick a fair partner.",
-              "Keep the ramp and the cart the same.",
+              "Keep the ramp and the load the same.",
               "Check"
             ],
-            "kidTip": "Keep the ramp and the cart the same.",
+            "kidTip": "Keep the ramp and the load the same.",
             "audioPrompt": "Test the surface only. Pick a fair partner."
           }
         },
@@ -65435,7 +65435,7 @@
         "icon": "kit-target",
         "iconName": "flask-conical",
         "iconTone": "cyan",
-        "pedagogyTip": "Keep the ramp and the cart the same.",
+        "pedagogyTip": "Keep the ramp and the load the same.",
         "trajectoryLevel": "g2-s05-practice",
         "ageBand": [
           7,

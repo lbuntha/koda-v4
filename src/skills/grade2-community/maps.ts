@@ -107,7 +107,8 @@ export function makeMap(q: Card, row: number, mix: Mixer) {
     q.options = [...numbers].sort();
     q.answer = [numbers[ids.indexOf(target)]];
     q.clue = kind === 'siteMap' ? labels[target] + ' · ' + words('captions')[target] : labels[target];
-    if (kind === 'siteMap' || kind === 'world') q.rows = shuffle(ids.map((i, n) => [numbers[n], labels[i]]));
+    // A key names the numbers, but not where the child must know the continent.
+    if (kind === 'siteMap' || q.topic === 'c02-05') q.rows = ids.map((i, n) => [numbers[n], labels[i]]).sort(([a], [b]) => Number(a) - Number(b));
     return true;
   }
   if (kind === 'mekong') {

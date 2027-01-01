@@ -110,9 +110,11 @@ export function deck(params: Params, paper = false) {
       q.choices = shuffle(values);
       if (q.choices.join() === values.join()) q.choices.push(q.choices.shift()!);
     };
-    const a = lo + (row % (hi - lo + 1)),
-      b = a + n(1, 5),
-      c = b + n(1, 4);
+    // Amounts that are drawn one by one stay small enough to count.
+    const drawn = ['limit', 'build', 'low', 'high', 'sum', 'read'].includes(kind);
+    const a = drawn ? (kind === 'build' ? 2 : 1) + (row % 4) : lo + (row % (hi - lo + 1)),
+      b = a + n(1, drawn ? 2 : 5),
+      c = b + n(1, drawn ? 2 : 4);
     if (trials.includes(kind)) {
       const low = kind === 'lowTrial';
       let names = ['A', 'B'],
@@ -275,7 +277,7 @@ export function deck(params: Params, paper = false) {
       q.rows = [['1', '2', '3'], heights.map(String)];
       write(heights[day]);
     } else if (kind === 'same' || kind === 'change' || kind === 'two') {
-      const target = kind === 'two' || topic.endsWith('practice') ? 0 : row % 3;
+      const target = kind === 'two' || (kind === 'change' && topic.endsWith('practice')) ? 0 : row % 3;
       const fields = pool.slice(0, 3);
       const first = fields.map(() => n(1, 4));
       if (topic === 's06-practice') first[0] = 2;
@@ -307,7 +309,7 @@ export function deck(params: Params, paper = false) {
         single(String(keys.indexOf(target) + 1), ['1', '2', '3']);
       }
     } else if (kind === 'limit') {
-      q.clue = pool[0] + ' ≤ ' + b + ' · ' + pool[1] + ' ≥ ' + b;
+      q.clue = pool[0] + ': ' + t('maximum') + ' ' + b + '\n' + pool[1] + ': ' + t('minimum') + ' ' + b;
       const designs = shuffle([
         [a, c],
         [a, a],
@@ -319,6 +321,7 @@ export function deck(params: Params, paper = false) {
       q.clue = t('countBlocks') + ' ' + pool[0] + ' = ' + (a + b);
       q.choices = shuffle([a, b, b + 1].map(String));
       q.solution = [String(a), String(b)];
+      q.diagram = [a + b];
     } else if (kind === 'arrow') {
       q.diagram = [row % 4, 1 + (row % 3)];
       single(['→', '↓', '←', '↑'][row % 4], ['→', '↓', '←', '↑']);
@@ -381,6 +384,7 @@ export function deck(params: Params, paper = false) {
         ].map((v) => v.map(String)),
       );
       q.clue = t('height') + ' ' + b + ' m';
+      q.diagram = [b];
       q.rows = roads.map((v, i) => [letters[i], v[0] + ' m', v[1]]);
       single(letters[roads.findIndex(([x, y]) => Number(x) < b && y === pool[0])], letters);
     } else if (kind === 'signal') {

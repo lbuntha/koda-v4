@@ -8,6 +8,8 @@ import { deck, t, type Params, type Card } from './round';
 import { adjacent, routeOK, cell } from './maps';
 import { priceFor, riel } from './market';
 import { BoardView } from './Board';
+import { Picture } from '../kit/early/Picture';
+import { picturesOf } from './pictures';
 import './atlas.css';
 
 export interface Work {
@@ -183,6 +185,8 @@ export function Atlas({ params, koda, lesson, level, onComplete }: ActivityProps
     if (correct(q, w)) g.right(given, t(early.round.attempt > 1 ? 'retry' : 'praise'));
     else g.wrong('check', given, q.tip);
   };
+  // Cards above already show the goods.
+  const shown = q.images.length ? undefined : picturesOf(q.options);
   const demo = solution(q);
   const money = q.kind === 'changeMoney';
   const tap = money
@@ -224,12 +228,13 @@ export function Atlas({ params, koda, lesson, level, onComplete }: ActivityProps
             {q.options.map((v, i) => (
               <Press
                 key={v}
-                className="we-choice"
+                className={'we-choice' + (shown ? ' we-picture' : '')}
                 pressed={w.picks.includes(v)}
                 name={'option-' + i}
                 disabled={locked}
                 onClick={() => toggle(v)}
               >
+                {shown && <Picture name={shown[i]} className="mx-auto size-16 object-contain" />}
                 {v}
               </Press>
             ))}
@@ -296,7 +301,6 @@ export function Atlas({ params, koda, lesson, level, onComplete }: ActivityProps
             ))}
           </div>
         )}
-        {q.express && !early.demo && <Explain disabled={locked} />}
         <div className="flex gap-2">
           {(walking || q.ordered) && (
             <Press
@@ -324,6 +328,8 @@ export function Atlas({ params, koda, lesson, level, onComplete }: ActivityProps
             onClick={submit}
           />
         </div>
+        {/* Optional, so it waits below the button. */}
+        {q.express && !early.demo && <Explain disabled={locked} />}
       </div>
     </GuidedView>
   );
