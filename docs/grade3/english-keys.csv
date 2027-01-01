@@ -61,23 +61,23 @@ e02-01.7,place,,mis/place
 e02-01.8,like,,dis/like
 e02-01.9,count,,mis/count
 e02-01.10,appear,,dis/appear
-e02-02.1,miscount,,I got the total wrong. I must have made a miscount.
-e02-02.2,disconnect,,I pulled out the plug to disconnect the lamp.
-e02-02.3,mislead,,The sign pointed the wrong way. It could mislead travelers.
-e02-02.4,disappear,,The rabbit went out of sight. We saw it disappear.
-e02-02.5,misplace,,I put my keys in the wrong spot. I often misplace them.
-e02-02.6,disagree,,We have opposite views. We disagree.
-e02-02.7,misread,,I read the label wrongly. I misread it.
-e02-02.8,distrust,,I do not trust that claim. I distrust it.
-e02-02.9,misspell,,"If you write a word wrongly, you misspell it."
-e02-02.10,disobey,,"If you refuse to follow a rule, you disobey it."
+e02-02.1,miscount,,I got the total wrong. I must have made a ___.
+e02-02.2,disconnect,,I pulled out the plug to ___ the lamp.
+e02-02.3,mislead,,The sign pointed the wrong way. It could ___ travelers.
+e02-02.4,disappear,,The rabbit went out of sight. We saw it ___.
+e02-02.5,misplace,,I put my keys in the wrong spot. I often ___ them.
+e02-02.6,disagree,,We have opposite views. We ___.
+e02-02.7,misread,,I read the label wrongly. I ___ it.
+e02-02.8,distrust,,I do not trust that claim. I ___ it.
+e02-02.9,misspell,,"If you write a word wrongly, you ___ it."
+e02-02.10,disobey,,"If you refuse to follow a rule, you ___ it."
 e02-03.1,hope → ful,,Full of hope
 e02-03.2,care → less,,Without care
 e02-03.3,help → ful,,Full of help
 e02-03.4,harm → less,,Without harm
 e02-03.5,joy → ful,,Full of joy
 e02-03.6,fear → less,,Without fear
-e02-03.7,colour → ful,,Full of colour
+e02-03.7,color → ful,,Full of color
 e02-03.8,power → less,,Without power
 e02-03.9,peace → ful,,Full of peace
 e02-03.10,pain → less,,Without pain
@@ -136,7 +136,7 @@ e03-03.10,delayed,,delay + ed
 e03-04.1,bee,,A bee flew past.
 e03-04.2,hear,,I can hear the music.
 e03-04.3,write,,Please write your name.
-e03-04.4,two,,We ate two pears.
+e03-04.4,two,,We ate ___ pears.
 e03-04.5,sea,,A boat crossed the sea.
 e03-04.6,flour,,We need flour for bread.
 e03-04.7,tear,,A tear runs down my cheek.
@@ -165,67 +165,56 @@ e03-05.10,skating,,"Base word: skate
 My spelling: skateing"
 e03-practice.1,hopped gliding hurried,,The frog hoppped. A duck was glideing. A chick hurryed home.
 e03-practice.2,stopped waving carried,,We stoped. Dad was waveing. I carryed the bags.
-e04-01.1,On the red bench / Mina waited.,,"On the red bench, Mina waited."
-e04-01.2,By the quiet pond / Dara waited.,,"By the quiet pond, Dara waited."
-e04-01.3,Behind the blue gate / Jo waited.,,"Behind the blue gate, Jo waited."
-e04-01.4,Under a tall tree / Lina waited.,,"Under a tall tree, Lina waited."
-e04-01.5,At the bus stop / Arun waited.,,"At the bus stop, Arun waited."
-e04-01.6,Next to the river / Kim waited.,,"Next to the river, Kim waited."
-e04-01.7,Near the old bridge / Sori waited.,,"Near the old bridge, Sori waited."
-e04-01.8,Inside the tent / Maya waited.,,"Inside the tent, Maya waited."
-e04-01.9,Beside the front steps / Ben waited.,,"Beside the front steps, Ben waited."
-e04-01.10,At the school fair / Mali waited.,,"At the school fair, Mali waited."
-e04-02.1,What → did → Mina → draw → ?,,Mina · draw
-e04-02.2,What → did → Dara → read → ?,,Dara · read
-e04-02.3,What → did → Jo → plant → ?,,Jo · plant
-e04-02.4,What → did → Lina → cook → ?,,Lina · cook
-e04-02.5,What → did → Arun → bring → ?,,Arun · bring
-e04-02.6,What → did → Kim → make → ?,,Kim · make
-e04-02.7,What → did → Sori → find → ?,,Sori · find
-e04-02.8,What → did → Maya → choose → ?,,Maya · choose
-e04-02.9,What → did → Ben → build → ?,,Ben · build
-e04-02.10,What → did → Mali → wear → ?,,Mali · wear
+e04-01.1,"After the long rain, / the frogs began to sing.",,"After the long rain, the frogs began to sing."
+e04-01.2,The old man / with the red hat / sold us mangoes.,,The old man with the red hat sold us mangoes.
+e04-01.3,My little sister / fed the chickens / before school.,,My little sister fed the chickens before school.
+e04-01.4,Three boats / drifted slowly / down the river.,,Three boats drifted slowly down the river.
+e04-01.5,"When the bell rang, / we ran / to the gate.",,"When the bell rang, we ran to the gate."
+e04-01.6,The smell of warm bread / filled the kitchen.,,The smell of warm bread filled the kitchen.
+e04-01.7,A girl in a blue dress / waved from the bridge.,,A girl in a blue dress waved from the bridge.
+e04-01.8,"Every Sunday morning, / Grandpa waters / his orchids.",,"Every Sunday morning, Grandpa waters his orchids."
+e04-01.9,The baby elephant / held its mother’s tail.,,The baby elephant held its mother’s tail.
+e04-01.10,"Near the top of the hill, / we stopped / to rest.",,"Near the top of the hill, we stopped to rest."
+e04-02.1,We are asking Grandma to eat with us.,,"“Let’s eat, Grandma!”"
+e04-02.2,"The speaker is asking, and sounds surprised.",,“You found my shoe?”
+e04-02.3,There are four things to bring.,,"Bring paper, glue, string and tape."
+e04-02.4,"Say the first word strongly, then pause.",,“Stop! The bridge is broken.”
+e04-02.5,"Pause first, then ask.",,“Wait … did you hear that?”
+e04-02.6,Sok is my cousin.,,"Sok, my cousin, plays the drum."
+e04-02.7,Dogs may come in.,,"“No, dogs are allowed.”"
+e04-02.8,We ate at noon.,,We visited the farm. At noon we ate.
+e04-02.9,Lin cannot swim.,,"“I can’t swim,” said Lin."
+e04-02.10,Vanna is looking for Dad.,,“Where is Dad?” asked Vanna.
 e04-03.1,the kite,,a kite. It flew high.
 e04-03.2,the book,,a book. It had fifty pages.
 e04-03.3,the cup,,a cup. It held tea.
 e04-03.4,the ball,,a ball. It bounced high.
 e04-03.5,the bag,,a bag. It held the schoolbooks.
 e04-03.6,the drum,,a drum. It made a beat.
-e04-03.7,the banner,,"Then Jo tied the squares together to make a banner.
-We carried it down the hall before the library opened."
+e04-03.7,the banner,,"Our class wanted to surprise the librarian. We collected scraps of bright paper and cut them into little squares. Jo found a long piece of string in the craft cupboard. Each of us wrote a thank-you note on one square. Then Jo tied the squares together to make a banner. We carried it down the hall before the library opened. When the librarian came in, she stopped at the door and read every message twice. Then she gave us a hug."
 e04-03.8,the pencil,,a pencil. It had a broken point.
 e04-03.9,the box,,a box. It had a lid.
 e04-03.10,the gift,,a gift. It was wrapped in ribbon.
-e04-04.1,water,,I drank a cup of sand.
-e04-04.2,heads,,We wore hats on our toes.
-e04-04.3,river,,The boat floated on a cloud.
-e04-04.4,pencil,,I wrote my name with a spoon.
-e04-04.5,stream,,A fish swam up a tree.
-e04-04.6,book,,We read a story from a carrot.
-e04-04.7,shoes,,I tied the laces of my hat.
-e04-04.8,night,,At midnight it was the middle of the morning.
-e04-04.9,spoon,,We ate soup with a pencil.
-e04-04.10,hair,,I tied a ribbon in my soup.
-e04-05.1,Mina,,"“Can we play?” asked Mali.
-“Yes, after lunch,” said Mina."
-e04-05.2,Mina,,"“Can we play?” asked Dara.
-“Yes, after lunch,” said Mina."
-e04-05.3,Jo,,"“Can we play?” asked Dara.
-“Yes, after lunch,” said Jo."
-e04-05.4,Jo,,"“Can we play?” asked Lina.
-“Yes, after lunch,” said Jo."
-e04-05.5,Arun,,"“Can we play?” asked Lina.
-“Yes, after lunch,” said Arun."
-e04-05.6,Arun,,"“Can we play?” asked Kim.
-“Yes, after lunch,” said Arun."
-e04-05.7,Sori,,"“Can we play?” asked Kim.
-“Yes, after lunch,” said Sori."
-e04-05.8,Sori,,"“Can we play?” asked Maya.
-“Yes, after lunch,” said Sori."
-e04-05.9,Ben,,"“Can we play?” asked Maya.
-“Yes, after lunch,” said Ben."
-e04-05.10,Ben,,"“Can we play?” asked Mali.
-“Yes, after lunch,” said Ben."
+e04-04.1,water,,"I was thirsty, so I drank a cup of wafer."
+e04-04.2,print,,Grandpa put on his glasses to read the small point.
+e04-04.3,lake,,The boat sailed slowly across the leak.
+e04-04.4,loud,,We heard a cloud bang outside.
+e04-04.5,nest,,The bird sat on its next to keep the eggs warm.
+e04-04.6,knife,,Dad cut the bread with a sharp knight.
+e04-04.7,tired,,She was so tried that she fell asleep.
+e04-04.8,quiet,,"The baby is asleep, so please be quite."
+e04-04.9,desert,,We crossed the dry dessert on a camel.
+e04-04.10,broom,,He swept the floor with a bloom.
+e04-05.1,Grandpa,,"“My wheel is loose, Grandpa,” said Nary. “Bring me the small wrench.”"
+e04-05.2,Dara,,"Dara knocked on the door. “Is Phal home?” “He is at the market,” said Phal’s mother."
+e04-05.3,Elephant,,"“I am too tired to walk,” said Mouse. Elephant knelt down. “Climb on my back.”"
+e04-05.4,Sok,,The teacher held up a muddy shoe. “Whose is this?” Sok looked at his one bare foot. “Oh! It is mine.”
+e04-05.5,The ticket seller,,"“Two tickets, please,” said Mum. “That will be four dollars.”"
+e04-05.6,Ben,,"Lin whispered to the kitten, “Do not be afraid.” Ben laughed. “She is not afraid. She is hungry!”"
+e04-05.7,Arun,,“Did you water the seeds?” Mum asked. “I forgot!” Arun ran for the can.
+e04-05.8,Maya,,"“Guess what is in my bag,” said Maya. “Is it a book?” asked Kim. “No. It is round, and it bounces.”"
+e04-05.9,The doctor,,"The doctor smiled. “Open your mouth wide.” “Aaah,” said Jo."
+e04-05.10,Fox,,"Fox looked up at the tree. “Sing for me, Crow.” Crow kept her beak shut."
 e04-practice.1,"By the school gate → Lin said, → “I can carry that.” → Lin",,"By the school gate, Lin said, “I can carry that.”"
 e04-practice.2,"Beside the river → An said, → “I can carry that.” → An",,"Beside the river, An said, “I can carry that.”"
 e05-01.1,fly a kite,,The string snapped. She tied the ends together.
@@ -234,7 +223,7 @@ e05-01.3,water the beans,,The hose was split. Jo filled a cup at the tap.
 e05-01.4,visit Grandma,,The road was flooded. She took the ferry.
 e05-01.5,finish a drawing,,His pencil broke. He borrowed a pen.
 e05-01.6,keep a puppy dry,,Rain soaked the yard. Kim opened an umbrella over the puppy.
-e05-01.7,Make room for the new pupil,,She slid closer to the window and waved to the new pupil. Then she pointed to the empty space beside her.
+e05-01.7,Make room for the new pupil,,"The afternoon bus was nearly full. Nita noticed a new pupil standing by the door with a heavy bag. The pupil looked down the row of seats but did not move. Nita had been saving the space beside her for a friend. She looked out of the window and saw her friend riding home on a bike. Quickly, Nita put her own bag on her lap. She slid closer to the window and waved to the new pupil. Then she pointed to the empty space beside her."
 e05-01.8,play the drum,,A drumstick rolled away. Maya found the spare stick.
 e05-01.9,light the tent,,The lamp went out. Ben put new batteries in the lamp.
 e05-01.10,carry a parcel,,The bag tore. Mali found a strong box.
@@ -258,120 +247,110 @@ e05-03.7,"“Take my umbrella,” Arun offered.",,"“Take my umbrella,” Arun 
 e05-03.8,"“I can lift the other end,” she said.",,"“I can lift the other end,” she said."
 e05-03.9,"“Try my ticket,” Sori said to a friend without one.",,"“Try my ticket,” Sori said to a friend without one."
 e05-03.10,"“You may borrow my pencil,” Lin said.",,"“You may borrow my pencil,” Lin said."
-e05-04.1,She wanted to mend the line.,,The string snapped. She tied the ends together.
-e05-04.2,He needed another way to give it back.,,The library door was locked. He used the return slot.
-e05-04.3,The cup could carry water.,,The hose was split. Jo filled a cup at the tap.
-e05-04.4,The boat crossed the water.,,The road was flooded. She took the ferry.
-e05-04.5,He needed something to draw with.,,His pencil broke. He borrowed a pen.
-e05-04.6,The umbrella kept the rain off.,,Rain soaked the yard. Kim opened an umbrella over the puppy.
-e05-04.7,Dad could help with the time.,,The alarm clock broke. Sori asked Dad to call at six.
-e05-04.8,She needed another stick.,,A drumstick rolled away. Maya found the spare stick.
-e05-04.9,The lamp needed power.,,The lamp went out. Ben put new batteries in the lamp.
-e05-04.10,The box held the parcel.,,The bag tore. Mali found a strong box.
-e05-05.1,carry a parcel,,Mali wanted to carry a parcel.
-e05-05.2,fly a kite,,Mina wanted to fly a kite.
-e05-05.3,return a book,,Dara wanted to return a book.
-e05-05.4,water the beans,,Jo wanted to water the beans.
-e05-05.5,visit Grandma,,Lina wanted to visit Grandma.
-e05-05.6,finish a drawing,,Arun wanted to finish a drawing.
-e05-05.7,keep a puppy dry,,Kim wanted to keep a puppy dry.
-e05-05.8,wake up on time,,Sori wanted to wake up on time.
-e05-05.9,play the drum,,Maya wanted to play the drum.
-e05-05.10,light the tent,,Ben wanted to light the tent.
+e05-04.1,She wanted to mend the line.,,Mina wanted to fly a kite. The string snapped. She tied the ends together.
+e05-04.2,He needed another way to give it back.,,Dara wanted to return a book. The library door was locked. He used the return slot.
+e05-04.3,The cup could carry water.,,Jo wanted to water the beans. The hose was split. Jo filled a cup at the tap.
+e05-04.4,The boat crossed the water.,,Lina wanted to visit Grandma. The road was flooded. She took the ferry.
+e05-04.5,He needed something to draw with.,,Arun wanted to finish a drawing. His pencil broke. He borrowed a pen.
+e05-04.6,The umbrella kept the rain off.,,Kim wanted to keep a puppy dry. Rain soaked the yard. Kim opened an umbrella over the puppy.
+e05-04.7,Dad could help with the time.,,Sori wanted to wake up on time. The alarm clock broke. Sori asked Dad to call at six.
+e05-04.8,She needed another stick.,,Maya wanted to play the drum. A drumstick rolled away. Maya found the spare stick.
+e05-04.9,The lamp needed power.,,Ben wanted to light the tent. The lamp went out. Ben put new batteries in the lamp.
+e05-04.10,The box held the parcel.,,Mali wanted to carry a parcel. The bag tore. Mali found a strong box.
+e05-05.1,To find his shoe,,Nary and Sok both ran to the river. Nary took pictures of the boat race. Sok looked under every bush for his missing shoe.
+e05-05.2,To go swimming,,Lin and her brother both got up at five. Lin packed her swimming things. Her brother lit the fire for breakfast.
+e05-05.3,To make jam,,Grandma and Dara both bought mangoes. Dara ate his at the gate. Grandma put hers into jars with sugar.
+e05-05.4,To meet people,,Maya and Ben both joined the chess club. Maya had won every game at home. Ben was new in town and sat alone at lunch.
+e05-05.5,To clear the smoke,,Arun and Mum both opened windows. Arun leaned out to call his friend. Mum waved the smoke away from the stove.
+e05-05.6,To get a bone,,Rabbit and Fox both dug by the fence. Rabbit made a room for her babies. Fox had smelled a buried bone.
+e05-05.7,To give a present,,Kim and Jo both saved their coins. Jo kept his beside a picture of a bike. Kim bought a card and a ribbon for her sister.
+e05-05.8,He hoped for rain,,The farmer and the boy both looked up at the sky. The boy held the string of his kite. The farmer thought about his dry rice field.
+e05-05.9,To understand the sums,,Sori and Vanna both stayed after class. Vanna had lost her pencil case. Sori asked the teacher to explain the sums again.
+e05-05.10,He did not want to spill it,,Phal and his dog both walked slowly. The dog stopped to sniff every tree. Phal was carrying a bowl of hot soup.
 e05-practice.1,"“The new plants still need water,” she said.",,"“The new plants still need water,” she said."
 e05-practice.2,"“I left the gate open,” the gardener said.",,"“I left the gate open,” the gardener said."
-e06-01.1,The string snapped. → She tied the ends together.,,The string snapped. She tied the ends together.
-e06-01.2,The library door was locked. → He used the return slot.,,The library door was locked. He used the return slot.
-e06-01.3,The hose was split. → Jo filled a cup at the tap.,,The hose was split. Jo filled a cup at the tap.
-e06-01.4,The road was flooded. → She took the ferry.,,The road was flooded. She took the ferry.
-e06-01.5,His pencil broke. → He borrowed a pen.,,His pencil broke. He borrowed a pen.
-e06-01.6,Rain soaked the yard. → Kim opened an umbrella over the puppy.,,Rain soaked the yard. Kim opened an umbrella over the puppy.
-e06-01.7,The alarm clock broke. → Sori asked Dad to call at six.,,The alarm clock broke. Sori asked Dad to call at six.
-e06-01.8,A drumstick rolled away. → Maya found the spare stick.,,A drumstick rolled away. Maya found the spare stick.
-e06-01.9,The lamp went out. → Ben put new batteries in the lamp.,,The lamp went out. Ben put new batteries in the lamp.
-e06-01.10,The bag tore. → Mali found a strong box.,,The bag tore. Mali found a strong box.
-e06-02.1,The string snapped. → She tied the ends together. → The kite flew again.,,The string snapped. She tied the ends together. The kite flew again.
-e06-02.2,The library door was locked. → He used the return slot. → The book slid inside.,,The library door was locked. He used the return slot. The book slid inside.
-e06-02.3,The hose was split. → Jo filled a cup at the tap. → The soil was damp again.,,The hose was split. Jo filled a cup at the tap. The soil was damp again.
-e06-02.4,The road was flooded. → She took the ferry. → Grandma met her at the dock.,,The road was flooded. She took the ferry. Grandma met her at the dock.
-e06-02.5,His pencil broke. → He borrowed a pen. → The picture was complete.,,His pencil broke. He borrowed a pen. The picture was complete.
-e06-02.6,Rain soaked the yard. → Kim opened an umbrella over the puppy. → The puppy stayed dry.,,Rain soaked the yard. Kim opened an umbrella over the puppy. The puppy stayed dry.
-e06-02.7,The alarm clock broke. → Sori asked Dad to call at six. → Sori woke at six.,,The alarm clock broke. Sori asked Dad to call at six. Sori woke at six.
-e06-02.8,A drumstick rolled away. → Maya found the spare stick. → The beat began.,,A drumstick rolled away. Maya found the spare stick. The beat began.
-e06-02.9,The lamp went out. → Ben put new batteries in the lamp. → The tent lit up.,,The lamp went out. Ben put new batteries in the lamp. The tent lit up.
-e06-02.10,The bag tore. → Mali found a strong box. → The parcel got home safely.,,The bag tore. Mali found a strong box. The parcel got home safely.
-e06-03.1,A repair can give something a second chance.,,The string snapped. She tied the ends together. The kite flew again.
-e06-03.2,There may be another way in.,,The library door was locked. He used the return slot. The book slid inside.
-e06-03.3,Use what you have to solve a problem.,,The hose was split. Jo filled a cup at the tap. The soil was damp again.
-e06-03.4,A different route can get you there.,,The road was flooded. She took the ferry. Grandma met her at the dock.
-e06-03.5,It helps to ask for what you need.,,His pencil broke. He borrowed a pen. The picture was complete.
-e06-03.6,A small action can protect another.,,Rain soaked the yard. Kim opened an umbrella over the puppy. The puppy stayed dry.
-e06-03.7,A big job can be split into smaller jobs.,,She broke the twig into four shorter pieces and carried them up one by one.
-e06-03.8,A spare can save the day.,,A drumstick rolled away. Maya found the spare stick. The beat began.
-e06-03.9,Check the power before giving up.,,The lamp went out. Ben put new batteries in the lamp. The tent lit up.
-e06-03.10,A strong container protects what is inside.,,The bag tore. Mali found a strong box. The parcel got home safely.
-e06-04.1,The string snapped. → She tied the ends together.,,The string snapped. / She tied the ends together.
-e06-04.2,The library door was locked. → He used the return slot.,,The library door was locked. / He used the return slot.
-e06-04.3,The hose was split. → Jo filled a cup at the tap.,,The hose was split. / Jo filled a cup at the tap.
-e06-04.4,The road was flooded. → She took the ferry.,,The road was flooded. / She took the ferry.
-e06-04.5,His pencil broke. → He borrowed a pen.,,His pencil broke. / He borrowed a pen.
-e06-04.6,Rain soaked the yard. → Kim opened an umbrella over the puppy.,,Rain soaked the yard. / Kim opened an umbrella over the puppy.
-e06-04.7,The alarm clock broke. → Sori asked Dad to call at six.,,The alarm clock broke. / Sori asked Dad to call at six.
-e06-04.8,A drumstick rolled away. → Maya found the spare stick.,,A drumstick rolled away. / Maya found the spare stick.
-e06-04.9,The lamp went out. → Ben put new batteries in the lamp.,,The lamp went out. / Ben put new batteries in the lamp.
-e06-04.10,The bag tore. → Mali found a strong box.,,The bag tore. / Mali found a strong box.
-e06-05.1,Sharing helps others.,,"A · A fox shared a meal with a mouse.
-B · A bird gave half its seeds to a new friend."
-e06-05.2,Keep trying.,,"A · A slow snail kept climbing until it reached the leaf.
-B · A bee tried many flowers before it found nectar."
-e06-05.3,Showing off can cost you.,,"A · A crow lost its cheese while showing off.
-B · A frog boasted and fell off its log."
-e06-05.4,Small friends can help big ones.,,"A · A mouse freed a lion by chewing a rope.
-B · A tiny ant woke a sleeping bear before the flood."
-e06-05.5,Plan ahead.,,"A · A squirrel stored food before winter.
-B · A spider fixed its web before the storm."
-e06-05.6,Teamwork helps.,,"A · Two mice lifted a lid together.
-B · Three birds pulled a branch together."
-e06-05.7,Slow down and take care.,,"A · A duck rushed and dropped an egg.
-B · A rabbit ran without looking and tripped."
-e06-05.8,Honesty builds trust.,,"A · A bear admitted breaking a pot and earned trust.
-B · A fish told the truth about a missing shell and kept a friend."
-e06-05.9,Listen to useful advice.,,"A · A lamb listened to a warning and avoided a hole.
-B · A cat followed good advice and stayed safe."
-e06-05.10,Greed can lead to loss.,,"A · A dog chased a second bone and lost the first.
-B · A jay grabbed too many nuts and dropped them all."
+e06-01.1,The first stone was too far away. → She laid a plank from the bank to the stone.,,Nary wanted to cross the stream.
+e06-01.2,Nobody stopped at his table. → He fanned a hot old man for free.,,Vuth wanted to sell his paper fans.
+e06-01.3,The branch was too high for her. → She asked Monkey to shake the tree.,,Turtle wanted the ripe mangoes.
+e06-01.4,She mixed up the same five words. → She wrote them on cards and practiced every night.,,Pisey wanted to win the spelling contest.
+e06-01.5,A puppy barked and barked at the gate. → He got up and gave it a bowl of water.,,Grandpa wanted to sleep in his hammock.
+e06-01.6,He ran out of blue halfway. → He used white paint to add clouds.,,Tola wanted to paint the whole wall blue.
+e06-01.7,"The water was too low for her beak. → She dropped in stones, one by one.",,Crow wanted to drink from a tall jar.
+e06-01.8,It was too dark to see. → She stood still and listened.,,Srey wanted to find her lost hen.
+e06-01.9,He had no basket. → He lined his hat with soft grass.,,Rith wanted to carry ten eggs home.
+e06-01.10,They met in the middle. → One goat lay down so the other could step over.,,Two goats wanted to cross a narrow bridge.
+e06-02.1,The first stone was too far away. → She laid a plank from the bank to the stone. → She crossed with dry feet.,,Nary wanted to cross the stream.
+e06-02.2,Nobody stopped at his table. → He fanned a hot old man for free. → Soon a line of people wanted fans.,,Vuth wanted to sell his paper fans.
+e06-02.3,The branch was too high for her. → She asked Monkey to shake the tree. → They shared the fallen mangoes.,,Turtle wanted the ripe mangoes.
+e06-02.4,"She mixed up the same five words. → She wrote them on cards and practiced every night. → On the day, she spelled all five.",,Pisey wanted to win the spelling contest.
+e06-02.5,A puppy barked and barked at the gate. → He got up and gave it a bowl of water. → The puppy lay down and was quiet.,,Grandpa wanted to sleep in his hammock.
+e06-02.6,He ran out of blue halfway. → He used white paint to add clouds. → Everyone loved his sky.,,Tola wanted to paint the whole wall blue.
+e06-02.7,"The water was too low for her beak. → She dropped in stones, one by one. → The water rose to the top.",,Crow wanted to drink from a tall jar.
+e06-02.8,It was too dark to see. → She stood still and listened. → A soft cluck came from the barn.,,Srey wanted to find her lost hen.
+e06-02.9,He had no basket. → He lined his hat with soft grass. → Not one egg broke.,,Rith wanted to carry ten eggs home.
+e06-02.10,They met in the middle. → One goat lay down so the other could step over. → Both goats reached the other side.,,Two goats wanted to cross a narrow bridge.
+e06-03.1,Look for a way before you turn back.,,Nary wanted to cross the stream. The first stone was too far away. She laid a plank from the bank to the stone. She crossed with dry feet.
+e06-03.2,Show people how you can help.,,Vuth wanted to sell his paper fans. Nobody stopped at his table. He fanned a hot old man for free. Soon a line of people wanted fans.
+e06-03.3,Friends can do together what one cannot do alone.,,Turtle wanted the ripe mangoes. The branch was too high for her. She asked Monkey to shake the tree. They shared the fallen mangoes.
+e06-03.4,Practice makes hard things easier.,,"Pisey wanted to win the spelling contest. She mixed up the same five words. She wrote them on cards and practiced every night. On the day, she spelled all five."
+e06-03.5,Find out what someone needs.,,Grandpa wanted to sleep in his hammock. A puppy barked and barked at the gate. He got up and gave it a bowl of water. The puppy lay down and was quiet.
+e06-03.6,A problem can lead to a new idea.,,Tola wanted to paint the whole wall blue. He ran out of blue halfway. He used white paint to add clouds. Everyone loved his sky.
+e06-03.7,A big job can be split into smaller jobs.,,"A tiny bird wanted to build a nest high in a tree. Each time she picked up a long twig, one end dragged on the ground. She tried pulling it by the tip. Then she tried holding it in the middle. The twig was still too heavy. A mouse watched from a hole by the roots. “Why do you need such a long stick?” he asked. The bird thought for a moment. She broke the twig into four shorter pieces and carried them up one by one. By sunset, the nest was ready. As the last of the daylight faded, the mouse looked up and saw a small head peeking over the edge."
+e06-03.8,"When one way fails, try another.",,Srey wanted to find her lost hen. It was too dark to see. She stood still and listened. A soft cluck came from the barn.
+e06-03.9,"Use what you have, and take care.",,Rith wanted to carry ten eggs home. He had no basket. He lined his hat with soft grass. Not one egg broke.
+e06-03.10,Giving way can help everyone.,,Two goats wanted to cross a narrow bridge. They met in the middle. One goat lay down so the other could step over. Both goats reached the other side.
+e06-04.1,The first stone was too far away. → She laid a plank from the bank to the stone.,,A heron stood in the reeds. Nary wanted to cross the stream. The first stone was too far away. She laid a plank from the bank to the stone. She crossed with dry feet.
+e06-04.2,Nobody stopped at his table. → He fanned a hot old man for free.,,Vuth wanted to sell his paper fans. Nobody stopped at his table. He fanned a hot old man for free. Soon a line of people wanted fans. The sun was high.
+e06-04.3,The branch was too high for her. → She asked Monkey to shake the tree.,,Turtle wanted the ripe mangoes. It was the end of the dry season. The branch was too high for her. She asked Monkey to shake the tree. They shared the fallen mangoes.
+e06-04.4,She mixed up the same five words. → She wrote them on cards and practiced every night.,,"Pisey wanted to win the spelling contest. She mixed up the same five words. She wrote them on cards and practiced every night. On the day, she spelled all five. Her desk was by the door."
+e06-04.5,A puppy barked and barked at the gate. → He got up and gave it a bowl of water.,,His hammock was green. Grandpa wanted to sleep in his hammock. A puppy barked and barked at the gate. He got up and gave it a bowl of water. The puppy lay down and was quiet.
+e06-04.6,He ran out of blue halfway. → He used white paint to add clouds.,,Tola wanted to paint the whole wall blue. He ran out of blue halfway. He used white paint to add clouds. Everyone loved his sky. The wall faced the street.
+e06-04.7,"The water was too low for her beak. → She dropped in stones, one by one.",,"Crow wanted to drink from a tall jar. The jar stood by a well. The water was too low for her beak. She dropped in stones, one by one. The water rose to the top."
+e06-04.8,It was too dark to see. → She stood still and listened.,,Srey wanted to find her lost hen. It was too dark to see. She stood still and listened. A soft cluck came from the barn. Her hen was called Pip.
+e06-04.9,He had no basket. → He lined his hat with soft grass.,,The path went past a school. Rith wanted to carry ten eggs home. He had no basket. He lined his hat with soft grass. Not one egg broke.
+e06-04.10,They met in the middle. → One goat lay down so the other could step over.,,Two goats wanted to cross a narrow bridge. They met in the middle. One goat lay down so the other could step over. Both goats reached the other side. The river ran fast below.
+e06-05.1,Sharing helps others.,,A · A fox shared a meal with a mouse. B · A bird gave half its seeds to a new friend.
+e06-05.2,Keep trying.,,A · A slow snail kept climbing until it reached the leaf. B · A bee tried many flowers before it found nectar.
+e06-05.3,Showing off can cost you.,,A · A crow lost its cheese while showing off. B · A frog boasted and fell off its log.
+e06-05.4,Small friends can help big ones.,,A · A mouse freed a lion by chewing a rope. B · A tiny ant woke a sleeping bear before the flood.
+e06-05.5,Plan ahead.,,A · A squirrel stored food before winter. B · A spider fixed its web before the storm.
+e06-05.6,Teamwork helps.,,A · Two mice lifted a lid together. B · Three birds pulled a branch together.
+e06-05.7,Slow down and take care.,,A · A duck rushed and dropped an egg. B · A rabbit ran without looking and tripped.
+e06-05.8,Honesty builds trust.,,A · A bear admitted breaking a pot and earned trust. B · A fish told the truth about a missing shell and kept a friend.
+e06-05.9,Listen to useful advice.,,A · A lamb listened to a warning and avoided a hole. B · A cat followed good advice and stayed safe.
+e06-05.10,Greed can lead to loss.,,A · A dog chased a second bone and lost the first. B · A jay grabbed too many nuts and dropped them all.
 e06-practice.1,Sok pulled the handle. → Lin pushed the back.,,Sok pulled the handle. Lin pushed the back.
 e06-practice.2,Maya held up the pole. → Kim tied the rope.,,Maya held up the pole. Kim tied the rope.
-e07-01.1,Mina,,"I am Mina, and this is my diary."
-e07-01.2,Dara,,"I am Dara, and this is my diary."
-e07-01.3,Jo,,"I am Jo, and this is my diary."
-e07-01.4,Lina,,"I am Lina, and this is my diary."
-e07-01.5,Arun,,"I am Arun, and this is my diary."
-e07-01.6,Kim,,"I am Kim, and this is my diary."
-e07-01.7,Sori,,"I am Sori, and this is my diary."
-e07-01.8,Maya,,"I am Maya, and this is my diary."
-e07-01.9,Ben,,"I am Ben, and this is my diary."
-e07-01.10,Mali,,"I am Mali, and this is my diary."
-e07-02.1,“It is time to go!”,,“It is time to go!”
-e07-02.2,“It is time to go!”,,“It is time to go!”
-e07-02.3,“It is time to go!”,,“It is time to go!”
-e07-02.4,“It is time to go!”,,“It is time to go!”
-e07-02.5,“It is time to go!”,,“It is time to go!”
-e07-02.6,“It is time to go!”,,“It is time to go!”
-e07-02.7,“It is time to go!”,,“It is time to go!”
-e07-02.8,“It is time to go!”,,“It is time to go!”
-e07-02.9,“It is time to go!”,,“It is time to go!”
-e07-02.10,“It is time to go!”,,“It is time to go!”
-e07-03.1,Dislikes it,,"On the red bench, Mina said, “I cannot wait to leave this awful place.”"
-e07-03.2,Enjoys it,,"By the quiet pond, Dara said, “I hope we can stay all day!”"
-e07-03.3,Dislikes it,,"Behind the blue gate, Jo said, “I cannot wait to leave this awful place.”"
-e07-03.4,Enjoys it,,"Under a tall tree, Lina said, “I hope we can stay all day!”"
-e07-03.5,Dislikes it,,"At the bus stop, Arun said, “I cannot wait to leave this awful place.”"
-e07-03.6,Enjoys it,,"Next to the river, Kim said, “I hope we can stay all day!”"
-e07-03.7,Now finds the lot interesting,,Now I take my lunch there every day. I would hate to miss the next surprise.
-e07-03.8,Enjoys it,,"Inside the tent, Maya said, “I hope we can stay all day!”"
-e07-03.9,Dislikes it,,"Beside the front steps, Ben said, “I cannot wait to leave this awful place.”"
-e07-03.10,Enjoys it,,"At the school fair, Mali said, “I hope we can stay all day!”"
+e07-01.1,A turtle,,"My shell feels heavy today, but it is my home. I carried it past the pond and saw Frog."
+e07-01.2,Someone outside the story,,Mina hugged her kite. She did not see the storm coming.
+e07-01.3,A child,,Dad lifted me onto his shoulders. From up there I could see the whole parade.
+e07-01.4,Another pupil,,"“You are late,” Mrs. Chan told Dara. I hid my own late slip behind my back."
+e07-01.5,Someone outside the story,,"Crow dropped a stone into the jar. She waited, and the water rose."
+e07-01.6,A pen,,"They left me on the desk all night. In the morning a hand picked me up, and I wrote a poem."
+e07-01.7,Someone outside the story,,“I won!” said Lina. Jo laughed and shook her hand.
+e07-01.8,Ben’s brother or sister,,My brother Ben burned the rice again. We all ate bananas.
+e07-01.9,Kim’s dog,,"I wag my tail when Kim fills my bowl. “Good girl,” she says."
+e07-01.10,A pupil,,"Our teacher, Mr. Sok, showed us a snail. I had never seen one so close."
+e07-02.1,“Your bus is here!” she called.,,Mum looked at the clock. She told us to hurry. “Your bus is here!” she called. We grabbed our bags.
+e07-02.2,“Is anybody in there?” Ben asked.,,“Is anybody in there?” Ben asked. Nobody answered. Ben said later that he was scared. The door creaked.
+e07-02.3,"“We can watch them instead,” she said.",,"The sign said No Fishing. Lin put her net away. “We can watch them instead,” she said. Two fish jumped."
+e07-02.4,"“Look, it is following us!” I said.",,"Grandma says the moon is a lamp. I think it is a coin. “Look, it is following us!” I said. The car turned."
+e07-02.5,"“Something is moving,” he whispered.",,"Sok thought the box was empty. He shook it. “Something is moving,” he whispered. He put it down fast."
+e07-02.6,"“Pass me the rope,” said Jo.",,"“Pass me the rope,” said Jo. Kim heard her and ran. She told Jo to hold on. The boat stopped drifting."
+e07-02.7,“Is it a shadow?” I asked.,,The teacher asked us a riddle. My hand went up. Everyone turned to look. “Is it a shadow?” I asked.
+e07-02.8,"“You can share my blanket,” said Arun.",,"Dara wished he had a coat. “You can share my blanket,” said Arun. Dara thanked him. The wind blew harder."
+e07-02.9,"“Louder, please!” a man shouted.",,"Maya told us she was nervous. Then she began to sing. “Louder, please!” a man shouted. She smiled and began again."
+e07-02.10,“Hello?” he said.,,The parrot made a sound like a phone. Dad ran to answer it. “Hello?” he said. The parrot seemed to laugh.
+e07-03.1,The bridge is useful.,,The new bridge is finished at last. Nobody has to wade across with their shoes in their hands.
+e07-03.2,The game is not for me.,,Everyone talks about the new game. I tried it twice and went back to my book.
+e07-03.3,My dog is fine as he is.,,Some people call my dog lazy. I say he is saving his energy for dinner.
+e07-03.4,The meal was a disappointment.,,"We waited an hour, and then the soup came cold. At least the bread was good."
+e07-03.5,There are too many rules.,,Another new rule? Soon we will need a rule for breathing.
+e07-03.6,The songs are special.,,My grandmother’s songs are slow and old. I ask for them every night.
+e07-03.7,Now finds the lot interesting,,"I used to think the empty lot behind our school was the most boring place in town. There was a broken bench, a patch of grass and a single tree. At lunch I always ran past it on my way to the ball field. One morning, my friend handed me a small notebook. “Sit under that tree for ten minutes,” she said. “Write down everything that moves.” First I saw two ants carrying crumbs. Then a green lizard came out of a crack in the bench. Above me, a bird was weaving grass into a nest. Now I take my lunch there every day. I would hate to miss the next surprise. I still carry my notebook, too."
+e07-03.8,It was interesting.,,The museum was small. I could have stayed in the first room all day.
+e07-03.9,I miss the tree.,,They cut down the old tree to park six cars. At noon I still look for its shade.
+e07-03.10,Camping was fun after all.,,I was sure camping would be awful. On Sunday I did not want to go home.
 e07-04.1,It reflected the sky.,,The lake was like a mirror.
 e07-04.2,It felt fluffy.,,The pillow was soft as a cloud.
 e07-04.3,He ran quickly.,,The boy ran like the wind.
@@ -382,16 +361,16 @@ e07-04.7,It felt solid.,,The ice was as hard as stone.
 e07-04.8,It fluttered.,,The kite danced like a butterfly.
 e07-04.9,She moved slowly.,,She moved like a snail.
 e07-04.10,It covered the ground.,,The snow looked like a blanket.
-e07-05.1,Come home soon.,,Come home soon.
-e07-05.2,One more try.,,One more try.
-e07-05.3,I can wait.,,I can wait.
-e07-05.4,The wind sings.,,The wind sings.
-e07-05.5,Keep on going.,,Keep on going.
-e07-05.6,Come home soon.,,Come home soon.
-e07-05.7,One more try.,,One more try.
-e07-05.8,I can wait.,,I can wait.
-e07-05.9,The wind sings.,,The wind sings.
-e07-05.10,Keep on going.,,Keep on going.
+e07-05.1,Now we can tell the child is sleepy.,,I am not tired. The stars come out. My book falls on my nose. I am not tired.
+e07-05.2,Now the speaker is trying to be brave.,,It is only the wind. Something taps the glass. Something says my name. It is only the wind.
+e07-05.3,Now the child is reading in secret.,,One more page. Mum turns off the light. I find my little lamp. One more page.
+e07-05.4,Now it is calm again after a splash.,,The pond is still. A frog leaps in. The rings grow wide and fade. The pond is still.
+e07-05.5,Now the speaker fears there is none left.,,Save me some cake. The plates go round. I wash the very last pan. Save me some cake.
+e07-05.6,Now we can see that help is needed.,,I can do it myself. The string is a knot. The knot is a ball. I can do it myself.
+e07-05.7,Now the speaker knows he is coming back.,,Grandpa’s chair is empty. I miss his big laugh. Then I hear his boat come in. Grandpa’s chair is empty.
+e07-05.8,Now they have to work harder.,,"Row, row together. The rain begins. The other boat pulls ahead. Row, row together."
+e07-05.9,Now we know what a small thing can do.,,It is just a small seed. Roots push down. A green tip breaks the soil. It is just a small seed.
+e07-05.10,Now the child is walking alone.,,"Left foot, right foot. I hold Dad’s hand. He lets me go. Left foot, right foot."
 e07-practice.1,Rain on the roof,,"Poem · Rain drums on my roof. My paper boat sails.
 Diary · Rain hit the roof. I stayed in bed."
 e07-practice.2,Puddles,,"Poem · Puddles shine like mirrors. Sparrows sing.
@@ -426,143 +405,100 @@ e08-03.7,They mend flat tires. → They fix loose chains.,,They mend flat tires.
 e08-03.8,Empty cans become drums. → We turn bottles into shakers.,,Empty cans become drums. / We turn bottles into shakers.
 e08-03.9,Cake sales paid for comics. → Ticket sales bought storybooks.,,Cake sales paid for comics. / Ticket sales bought storybooks.
 e08-03.10,They paint walls with flowers. → They hang colorful pictures in the hall.,,They paint walls with flowers. / They hang colorful pictures in the hall.
-e08-04.1,The garden gives us food.,,Our class picks beans for lunch. We also grow pumpkins for soup.
-e08-04.2,The stop gives shelter.,,The roof blocks rain. A side wall keeps out the wind.
-e08-04.3,People can borrow more than books.,,The library lends puzzles. It also lends games.
-e08-04.4,The class saves paper.,,We use both sides of each sheet. We make notebooks from scraps.
-e08-04.5,The playground has places to rest.,,Two benches sit under a tree. There is a shady hut too.
-e08-04.6,Our kitchen saves water.,,We turn off the tap while scrubbing. We rinse fruit in a bowl instead of running water.
-e08-04.7,Choosing portions helped the school waste less food.,,By Friday there was less than half a bucket of rice left.
-e08-04.8,We make instruments from old things.,,Empty cans become drums. We turn bottles into shakers.
-e08-04.9,The fair raises money for books.,,Cake sales paid for comics. Ticket sales bought storybooks.
-e08-04.10,Members brighten the school.,,They paint walls with flowers. They hang colorful pictures in the hall.
-e08-05.1,School garden,,Our class picks beans for lunch. We also grow pumpkins for soup.
-e08-05.2,Bus stop,,The roof blocks rain. A side wall keeps out the wind.
-e08-05.3,Library,,The library lends puzzles. It also lends games.
-e08-05.4,Classroom,,We use both sides of each sheet. We make notebooks from scraps.
-e08-05.5,Playground,,Two benches sit under a tree. There is a shady hut too.
-e08-05.6,Kitchen,,We turn off the tap while scrubbing. We rinse fruit in a bowl instead of running water.
-e08-05.7,Bike club,,They mend flat tires. They fix loose chains.
-e08-05.8,Music room,,Empty cans become drums. We turn bottles into shakers.
-e08-05.9,School fair,,Cake sales paid for comics. Ticket sales bought storybooks.
-e08-05.10,Art club,,They paint walls with flowers. They hang colorful pictures in the hall.
-e08-practice.1,Seeds travel in different ways.,,"Some seeds ride on animal fur.
-
-Others float on water."
-e08-practice.2,We saved seeds and planted them.,,"Our class saved seeds from a pumpkin.
-
-We planted them in pots by the window."
-e09-01.1,Bean jar,,Bean jar · Water the soil
-e09-01.2,Paper kite,,Paper kite · Tie on a string
-e09-01.3,Book cover,,Book cover · Wrap the book
-e09-01.4,Parcel,,Parcel · Seal the box
-e09-01.5,School bell,,School bell · Ring it
-e09-01.6,Garden pond,,Garden pond · Add water
-e09-01.7,Fruit salad,,Fruit salad · Mix the pieces
-e09-01.8,Letter,,Letter · Put it in an envelope
-e09-01.9,Map,,Map · Add a key
-e09-01.10,Rain gauge,,Rain gauge · Set the jar outside
-e09-02.1,Soak a bean → Plant it → Water the soil,,"Bean jar
-First: Soak a bean. Last: Water the soil."
-e09-02.2,Draw a shape → Cut it out → Tie on a string,,"Paper kite
-First: Draw a shape. Last: Tie on a string."
-e09-02.3,Measure the book → Cut the paper to size → Wrap the book,,"Book cover
-First: Measure the book. Last: Wrap the book."
-e09-02.4,Choose a box → Put the gift inside → Seal the box,,"Parcel
-First: Choose a box. Last: Seal the box."
-e09-02.5,Choose a post → Hang the bell → Ring it,,"School bell
-First: Choose a post. Last: Ring it."
-e09-02.6,Dig a hole → Line it → Add water,,"Garden pond
-First: Dig a hole. Last: Add water."
-e09-02.7,Wash the fruit → Cut it → Mix the pieces,,"Fruit salad
-First: Wash the fruit. Last: Mix the pieces."
-e09-02.8,Write a note → Fold it → Put it in an envelope,,"Letter
-First: Write a note. Last: Put it in an envelope."
-e09-02.9,Draw the roads → Mark the school → Add a key,,"Map
-First: Draw the roads. Last: Add a key."
-e09-02.10,Find a jar → Mark a scale → Set the jar outside,,"Rain gauge
-First: Find a jar. Last: Set the jar outside."
-e09-03.1,bright red,,"Bean jar
-A · It is bright red and heavy.
-B · It is light but bright red."
-e09-03.2,made by hand,,"Paper kite
-A · It is made by hand and heavy.
-B · It is light but made by hand."
-e09-03.3,small,,"Book cover
-A · It is small and heavy.
-B · It is light but small."
-e09-03.4,new,,"Parcel
-A · It is new and heavy.
-B · It is light but new."
-e09-03.5,very old,,"School bell
-A · It is very old and heavy.
-B · It is light but very old."
-e09-03.6,bright red,,"Garden pond
-A · It is bright red and heavy.
-B · It is light but bright red."
-e09-03.7,made by hand,,"Fruit salad
-A · It is made by hand and heavy.
-B · It is light but made by hand."
-e09-03.8,small,,"Letter
-A · It is small and heavy.
-B · It is light but small."
-e09-03.9,new,,"Map
-A · It is new and heavy.
-B · It is light but new."
-e09-03.10,very old,,"Rain gauge
-A · It is very old and heavy.
-B · It is light but very old."
-e09-04.1,The soil dried out,,"Bean jar
-The soil dried out, so the seedling wilted."
-e09-04.2,The string broke,,"Paper kite
-The string broke, so the kite blew away."
-e09-04.3,The cover got wet,,"Book cover
-The cover got wet, so the paper tore."
-e09-04.4,The lid was open,,"Parcel
-The lid was open, so the gift fell out."
-e09-04.5,The bell rang,,"School bell
-The bell rang, so we lined up."
-e09-04.6,The liner leaked,,"Garden pond
-The liner leaked, so the pond emptied."
-e09-04.7,The new shed shaded the first bed.,,The class concluded that the soil in the first bed stayed damp longer because the shed shaded it for much of the day.
-e09-04.8,I forgot the address,,"Letter
-I forgot the address, so the letter came back."
-e09-04.9,The ink ran,,"Map
-The ink ran, so we could not read the map."
-e09-04.10,Rain filled the jar,,"Rain gauge
-Rain filled the jar, so the water level rose."
-e09-05.1,The soil dried out → The seedling wilted,,The seedling wilted because the soil dried out.
-e09-05.2,The string broke → The kite blew away,,The kite blew away because the string broke.
-e09-05.3,The cover got wet → The paper tore,,The paper tore because the cover got wet.
-e09-05.4,The lid was open → The gift fell out,,The gift fell out because the lid was open.
-e09-05.5,The bell rang → We lined up,,We lined up because the bell rang.
-e09-05.6,The liner leaked → The pond emptied,,The pond emptied because the liner leaked.
-e09-05.7,The bowl tipped → Fruit spilled,,Fruit spilled because the bowl tipped.
-e09-05.8,I forgot the address → The letter came back,,The letter came back because I forgot the address.
-e09-05.9,The ink ran → We could not read the map,,We could not read the map because the ink ran.
-e09-05.10,Rain filled the jar → The water level rose,,The water level rose because rain filled the jar.
+e08-04.1,Ants share news with smells.,,"Ants leave a smell on the ground when they find food. Other ants follow it. When the food is gone, they stop leaving the smell, and it fades."
+e08-04.2,Pumps have made life in the town easier.,,People in our town once carried water from the river. It took an hour each way. Now a pump stands on every street. Children have more time for school.
+e08-04.3,Bats help farmers by eating insects.,,Bats sleep all day in dark caves. At night they eat thousands of insects. Farmers near the caves find fewer pests on their rice.
+e08-04.4,Bamboo grows fast and is useful.,,"Bamboo grows very fast. Some kinds grow taller than a child in a week. People use it to build houses, baskets and bridges."
+e08-04.5,A bus lane has made market day less crowded.,,"On market day, the road was always full by six. Cars and carts moved slowly. Now buses have a lane of their own. More people leave their cars at home."
+e08-04.6,Dark beaches help sea turtles.,,Sea turtles lay their eggs in the sand at night. Bright lights confuse them. One village turns off its beach lamps in egg season. More turtles come ashore now.
+e08-04.7,Choosing portions helped the school waste less food.,,"On Monday, the school cook showed our class a bucket of leftover rice. It was almost full. She explained that some children could not finish the large scoop they received at lunch. We decided to try an experiment. On Tuesday, each child chose a small scoop or a large one. Anyone who was still hungry could go back for more. At the end of lunch we weighed the food left on plates. We did the same thing each day for the rest of the week. By Friday there was less than half a bucket of rice left. Several children went back for another scoop, and everyone had enough to eat. Next week the cook will offer a choice of portions for soup as well. Our class will keep a record of what is left."
+e08-04.8,"Salt was once rare, but now it is common.",,"Salt was once hard to get. In some places people traded gold for it. Today it costs very little, and most kitchens have some."
+e08-04.9,A cactus is built for dry places.,,A cactus has a thick stem that holds water. Its spines keep thirsty animals away. Its roots spread wide to catch the rain.
+e08-04.10,Mr. Ly turns old tires into planters.,,Mr. Ly used to throw away old tires. Now he fills them with soil. Beans and flowers grow in them outside his shop.
+e08-05.1,How Ants Leave Messages,,"Ants leave a smell on the ground when they find food. Other ants follow it. When the food is gone, they stop leaving the smell, and it fades."
+e08-05.2,How Pumps Changed a Town,,People in our town once carried water from the river. It took an hour each way. Now a pump stands on every street. Children have more time for school.
+e08-05.3,Night Helpers for Farmers,,Bats sleep all day in dark caves. At night they eat thousands of insects. Farmers near the caves find fewer pests on their rice.
+e08-05.4,A Fast and Useful Plant,,"Bamboo grows very fast. Some kinds grow taller than a child in a week. People use it to build houses, baskets and bridges."
+e08-05.5,A Better Way to Market,,"On market day, the road was always full by six. Cars and carts moved slowly. Now buses have a lane of their own. More people leave their cars at home."
+e08-05.6,Lights Off for Turtles,,Sea turtles lay their eggs in the sand at night. Bright lights confuse them. One village turns off its beach lamps in egg season. More turtles come ashore now.
+e08-05.7,Sharing One Football,,Our school had one old football. Every class wanted it at break. The classes made a timetable. Now each class has the ball once a week.
+e08-05.8,"Salt, Then and Now",,"Salt was once hard to get. In some places people traded gold for it. Today it costs very little, and most kitchens have some."
+e08-05.9,Made for the Desert,,A cactus has a thick stem that holds water. Its spines keep thirsty animals away. Its roots spread wide to catch the rain.
+e08-05.10,A Garden in Old Tires,,Mr. Ly used to throw away old tires. Now he fills them with soil. Beans and flowers grow in them outside his shop.
+e08-practice.1,Seeds travel in different ways.,,Some seeds ride on animal fur.  Others float on water.
+e08-practice.2,We saved seeds and planted them.,,Our class saved seeds from a pumpkin.  We planted them in pots by the window.
+e09-01.1,Problems and Fixes,,Book: Growing Beans
+e09-01.2,Choosing Materials,,Book: Kites of the World
+e09-01.3,Map of the Streets,,Book: Our Town
+e09-01.4,The First Year,,Book: Elephants
+e09-01.5,Make a Rain Gauge,,Book: Rain
+e09-01.6,Your Body on the Move,,Book: The Human Body
+e09-01.7,Step by Step,,Book: Cooking Rice
+e09-01.8,Staying Safe,,Book: Bees
+e09-01.9,Boats Long Ago,,Book: Boats
+e09-01.10,The Moon Changes Shape,,Book: The Moon
+e09-02.1,Soak the bean → Plant the bean → Water the soil,,"Before you plant the bean, soak it. Water the soil last."
+e09-02.2,Draw the shape → Cut it out → Tie on the string,,Tie on the string at the end. Draw the shape before you cut it out.
+e09-02.3,Measure the book → Cut the paper → Wrap the book,,"Wrap the book after you cut the paper. To get the size right, measure the book first."
+e09-02.4,Choose a box → Put the gift inside → Seal the box,,"Seal the box only after the gift is inside. Before all that, choose a box."
+e09-02.5,Choose a post → Hang the bell → Ring the bell,,Ring the bell last of all. Hang it once you have chosen a post.
+e09-02.6,Dig the hole → Line the hole → Add water,,Line the hole after you dig it. Then add water.
+e09-02.7,Wash the fruit → Cut the fruit → Mix the pieces,,Cut the fruit after you wash it. Mix the pieces last.
+e09-02.8,Write the note → Fold the note → Put it in an envelope,,Fold the note when you have written it. Then put it in an envelope.
+e09-02.9,Draw the roads → Mark the school → Add a key,,"Add a key at the end. Before you mark the school, draw the roads."
+e09-02.10,Find a jar → Mark a scale → Set the jar outside,,Set the jar outside after you mark a scale on it. First you must find a jar.
+e09-03.1,Lay eggs in water,,"A frog has smooth, wet skin. It lays its eggs in water. A toad has dry, bumpy skin. Water is where it lays its eggs too."
+e09-03.2,Leave at eight,,The bus leaves at eight and stops in every village. The train is faster and stops once. It leaves at eight as well.
+e09-03.3,Can look round,,"The sun makes its own light. It looks round in the sky. The moon only reflects light. When it is full, it looks round."
+e09-03.4,Have a wooden floor,,A stilt house stands high above the flood. Its floor is wood. A river house floats on barrels. It has a wooden floor as well.
+e09-03.5,Have four wings,,A honeybee has four wings. It lives with thousands of others. A butterfly lives alone. It also flies with four wings.
+e09-03.6,Feed many families,,Rice often grows in wet fields. It feeds many families. Corn grows in dry fields. Many families eat it every day.
+e09-03.7,Have strings,,A violin has strings. You play it with a bow. A guitar has strings too. You play it with your fingers.
+e09-03.8,Can be kept,,"A letter takes days to arrive. You can keep it for years. An email arrives at once. You can save it for years, too."
+e09-03.9,Go to school on foot,,Sok gets up early to feed the hens. Then he walks to school. Lin gets up late. She has to run to school.
+e09-03.10,Have fresh water,,A lake has land all around it. This one is full of fresh water. A river flows toward the sea. Its water is fresh as well.
+e09-04.1,It had no water.,,"The pot had good soil and plenty of light. But over the long holiday, nobody came in to water it."
+e09-04.2,The string broke.,,"The wind was no stronger than before. But the old string had worn thin, and it broke."
+e09-04.3,The paper was wet.,,"Jo turned the page gently. But rain had soaked the new notebook, and the paper came apart."
+e09-04.4,The lid was open.,,"The box was strong, but the lid had been left open. On the first bump, out fell the gift."
+e09-04.5,The bell rang.,,They were still enjoying their game when the bell rang. They lined up at once.
+e09-04.6,The liner leaked.,,"It had rained all week, yet the water kept going down. Then we found a long tear in the liner."
+e09-04.7,The new shed shaded the first bed.,,"The class garden has two raised beds. Both have the same kind of soil. Each bed gets a full watering can of water every morning. Last month the children noticed that one bed stayed damp much longer than the other. They wanted to find out why. The class made a map of the garden. At nine in the morning, both beds were in the sun. By eleven, the shadow of a new shed had reached the first bed. At noon, the entire first bed was in shade. The second bed stayed in bright sunlight until late afternoon. The children put two small dishes of water near the plants. The dish in the sun lost more water during the day. The class concluded that the soil in the first bed stayed damp longer because the shed shaded it for much of the day."
+e09-04.8,The address was not complete.,,The stamp was on and the envelope was sealed. But I had left off the house number.
+e09-04.9,The ink had run.,,We had plenty of light. But the ink had run in the rain.
+e09-04.10,It rained all night.,,We emptied the jar every evening. But that night it rained until morning.
+e09-05.1,The tap broke → The soil dried out → The plants wilted,,The plants wilted because the soil was dry. The soil was dry because the tap broke.
+e09-05.2,The road flooded → The bus was late → We missed the boat,,We missed the boat because the bus was late. The bus was late because the road flooded.
+e09-05.3,A cat ran past → The dog barked → The baby woke,,The baby woke because the dog barked. The dog barked because a cat ran past.
+e09-05.4,The phone rang → Dad forgot the cake → The cake burned,,The cake burned because Dad forgot it. He forgot it because the phone rang.
+e09-05.5,A truck went by → The shelf shook → The lamp fell,,The lamp fell because the shelf shook. The shelf shook because a truck went by.
+e09-05.6,The window broke → The room grew cold → We wore coats,,We wore coats because the room was cold. It was cold because the window was broken.
+e09-05.7,We planted flowers → Insects came → The birds came back,,The birds came back because there were insects. There were insects because we planted flowers.
+e09-05.8,Kim forgot her book → She went home again → She was late,,Kim was late because she went home again. She went home because she had forgotten her book.
+e09-05.9,The days grew warm → The snow melted → The river rose,,The river rose because the snow melted. The snow melted because the days grew warm.
+e09-05.10,The team practiced → They passed well → They won,,The team won because they passed well. They passed well because they had practiced.
 e09-practice.1,Rain weighed down the leaves → The leaves bent,,The leaves bent because rain weighed them down.
 e09-practice.2,Strong wind → A branch fell,,The tree lost a branch because the wind blew hard.
-e10-01.1,very small,,"It was tiny, which means very small."
-e10-01.2,slightly wet,,"It was damp, which means slightly wet."
-e10-01.3,very fast,,"It was rapid, which means very fast."
-e10-01.4,making no sound,,"It was silent, which means making no sound."
-e10-01.5,easy to break,,"It was fragile, which means easy to break."
-e10-01.6,very old,,"It was ancient, which means very old."
-e10-01.7,easy to break,,"If a helper says a toy is fragile, it means the toy can break easily."
-e10-01.8,showing good manners,,"It was polite, which means showing good manners."
-e10-01.9,peaceful,,"It was calm, which means peaceful."
-e10-01.10,not common,,"It was rare, which means not common."
-e10-02.1,very small,,"The first was tiny, but the second was huge."
-e10-02.2,slightly wet,,"The first was damp, but the second was dry."
-e10-02.3,very fast,,"The first was rapid, but the second was slow."
-e10-02.4,making no sound,,"The first was silent, but the second was noisy."
-e10-02.5,easy to break,,"The first was fragile, but the second was strong."
-e10-02.6,very old,,"The first was ancient, but the second was new."
-e10-02.7,full of light,,"The first was bright, but the second was dark."
-e10-02.8,showing good manners,,"The first was polite, but the second was rude."
-e10-02.9,peaceful,,"The first was calm, but the second was stormy."
-e10-02.10,not common,,"The first was rare, but the second was common."
+e10-01.1,slightly wet,,"The cave walls were damp, or slightly wet."
+e10-01.2,very fast,,The cheetah is a rapid runner. No other animal on land is faster.
+e10-01.3,with no sound,,The hall was silent. You could not hear one sound.
+e10-01.4,very old,,These stones are ancient. People carved them a thousand years ago.
+e10-01.5,without flavor,,The soup was tasteless. It had no flavor at all.
+e10-01.6,glad to share,,Mr. Lim is generous. He gives away half of his mangoes.
+e10-01.7,easy to break,,"Visitors to our school fair will see a small repair shop beside the main gate. The shop is run by three older students and a teacher. You can bring a book with torn pages or a toy with a loose wheel. Please put your name on a tag so the helpers can return your things to you. Some repairs need more time than others. If a helper says a toy is fragile, it means the toy can break easily. A fragile toy goes on a soft mat while it waits. The helpers never pile other toys on top of it. They use a separate tray for each set of small parts. At the end of the day, the helpers will wrap each repaired toy in paper. Please keep your tag. When you come back, show the tag to the student at the desk. The shop closes an hour before the fair ends."
+e10-01.8,not wide,,The path was so narrow that only one person could walk on it at a time.
+e10-01.9,land with fruit trees,,"Beside the house is an orchard, a place where fruit trees grow."
+e10-01.10,animals that hunt,,"Predators, such as owls and snakes, hunt other animals."
+e10-02.1,shy,,"The puppy was timid, but its brother ran up to everyone."
+e10-02.2,bumpy,,"The outside of the fruit is rough, but inside it is smooth."
+e10-02.3,easy,,"I thought the test would be simple, but it was really hard."
+e10-02.4,full of people,,"This street is usually crowded, but today it is empty."
+e10-02.5,careful,,"Jo is always cautious, but today she ran out without looking."
+e10-02.6,short,,"The first speech was brief, but the second went on for an hour."
+e10-02.7,poisonous,,"Some mushrooms are safe to eat, but others are toxic."
+e10-02.8,strong,,"The old bridge was sturdy, but the new one shook."
+e10-02.9,happy,,"Ben is cheerful in the morning, but his sister is grumpy."
+e10-02.10,not often seen,,"Most birds here are common, but this one is rare."
 e10-03.1,animal,,A BAT flew at sunset.
 e10-03.2,edge of a river,,We sat on the river BANK.
 e10-03.3,make a sound,,A dog began to BARK.
@@ -595,16 +531,16 @@ e10-05.9,We stopped working.,,We called it a day after work.
 e10-05.10,I am very happy.,,I am on top of the world after winning.
 e10-practice.1,Move bags off the path. → Leave space for walkers.,,Move bags off the path. Leave space for walkers.
 e10-practice.2,Speak in whispers. → Turn off loud music.,,Speak in whispers. Turn off loud music.
-e11-01.1,The little rabbit → hides near Mina.,,Who? → What happens?
-e11-01.2,The little fox → hides near Dara.,,Who? → What happens?
-e11-01.3,The little frog → hides near Jo.,,Who? → What happens?
-e11-01.4,The little duck → hides near Lina.,,Who? → What happens?
-e11-01.5,The little bird → hides near Arun.,,Who? → What happens?
-e11-01.6,The little owl → hides near Kim.,,Who? → What happens?
-e11-01.7,The little fish → hides near Sori.,,Who? → What happens?
-e11-01.8,The little cat → hides near Maya.,,Who? → What happens?
-e11-01.9,The little dog → hides near Ben.,,Who? → What happens?
-e11-01.10,The little bee → hides near Mali.,,Who? → What happens?
+e11-01.1,The woman with the blue scarf → sells sweet corn.,,At the market
+e11-01.2,Our new teacher → speaks three languages.,,In the classroom
+e11-01.3,Two small otters → slid down the bank.,,By the river
+e11-01.4,My baby brother → is learning to walk.,,At home
+e11-01.5,A flock of white birds → flew over our roof.,,In the sky
+e11-01.6,The truck with the broken light → needs a new bulb.,,At the garage
+e11-01.7,The tallest tree → fell in the storm.,,In the forest
+e11-01.8,My cousin and I → rode the big wheel.,,At the fair
+e11-01.9,The smell of ginger → filled the whole room.,,In the kitchen
+e11-01.10,The hungry goats → ate Grandpa’s hat.,,At the farm
 e11-02.1,walks,,Every day Mina walks to school.
 e11-02.2,went,,Yesterday Dara and I went home.
 e11-02.3,waters,,Every day Jo waters the plants.
@@ -615,16 +551,16 @@ e11-02.7,tries,,Each day Sori tries a new game.
 e11-02.8,drank,,Yesterday Maya and I drank tea.
 e11-02.9,catches,,Each morning Ben catches the ball.
 e11-02.10,gave,,Yesterday Mali and I gave a talk.
-e11-03.1,so,,The soil dried out so the seedling wilted.
-e11-03.2,because,,The kite blew away because the string broke.
-e11-03.3,so,,The cover got wet so the paper tore.
-e11-03.4,because,,The gift fell out because the lid was open.
-e11-03.5,so,,The bell rang so we lined up.
-e11-03.6,because,,The pond emptied because the liner leaked.
-e11-03.7,so,,The bowl tipped so fruit spilled.
-e11-03.8,because,,The letter came back because I forgot the address.
-e11-03.9,so,,The ink ran so we could not read the map.
-e11-03.10,because,,The water level rose because rain filled the jar.
+e11-03.1,so,,"The soil dried out, ___ the seedling wilted."
+e11-03.2,because,,The kite blew away ___ the string broke.
+e11-03.3,but,,"The ball was old, ___ it still bounced."
+e11-03.4,because,,The gift fell out ___ the lid was open.
+e11-03.5,so,,"We were hungry, ___ we cooked some rice."
+e11-03.6,but,,"I called her name, ___ she did not hear me."
+e11-03.7,so,,"The road was flooded, ___ we took a boat."
+e11-03.8,because,,The letter came back ___ I forgot the address.
+e11-03.9,but,,"We looked everywhere, ___ we could not find the key."
+e11-03.10,because,,The jar overflowed ___ it rained all night.
 e11-04.1,Mina waved. We smiled.,,Mina waved we smiled
 e11-04.2,Dara called. We listened.,,Dara called we listened
 e11-04.3,Jo stopped. We waited.,,Jo stopped we waited
@@ -635,16 +571,16 @@ e11-04.7,Sori left. We stayed.,,Sori left we stayed
 e11-04.8,Maya tripped. We helped.,,Maya tripped we helped
 e11-04.9,Ben whispered. We listened.,,Ben whispered we listened
 e11-04.10,Mali laughed. We grinned.,,Mali laughed we grinned
-e11-05.1,"When the bell rang, → Mina smiled.",,Mina smiled when the bell rang.
-e11-05.2,"When the sun rose, → Dara smiled.",,Dara smiled when the sun rose.
-e11-05.3,"When the music stopped, → Jo smiled.",,Jo smiled when the music stopped.
-e11-05.4,"When the bus came, → Lina smiled.",,Lina smiled when the bus came.
-e11-05.5,"When the rain ended, → Arun smiled.",,Arun smiled when the rain ended.
-e11-05.6,"When the dog jumped, → Kim smiled.",,Kim smiled when the dog jumped.
-e11-05.7,"When the game began, → Sori smiled.",,Sori smiled when the game began.
-e11-05.8,"When the wind blew, → Maya smiled.",,Maya smiled when the wind blew.
-e11-05.9,"When the cat purred, → Ben smiled.",,Ben smiled when the cat purred.
-e11-05.10,"When the lamp lit up, → Mali smiled.",,Mali smiled when the lamp lit up.
+e11-05.1,"When the power went out, → we lit the lamps.",,We lit the lamps when the power went out.
+e11-05.2,"Before he ate, → Dara washed his hands.",,Dara washed his hands before he ate.
+e11-05.3,"After the rain stopped, → the birds sang.",,The birds sang after the rain stopped.
+e11-05.4,"While she draws, → Lin hums.",,Lin hums while she draws.
+e11-05.5,"Before I ran outside, → I put on my shoes.",,I put on my shoes before I ran outside.
+e11-05.6,"When the guests came, → the cat hid.",,The cat hid when the guests came.
+e11-05.7,"After the song ended, → we clapped.",,We clapped after the song ended.
+e11-05.8,"While the rice cooks, → Mum reads.",,Mum reads while the rice cooks.
+e11-05.9,"Before the sun rose, → Jo woke up.",,Jo woke up before the sun rose.
+e11-05.10,"When the driver came back, → the bus left.",,The bus left when the driver came back.
 e11-practice.1,Wash the cup and then dry it.,,Club rules · Wash the cup. Dry it.
 e11-practice.2,Sign your name and then take a seat.,,Club rules · Sign your name. Take a seat.
 e12-01.1,is,,The box of pens ___ here. (is / are)
@@ -677,36 +613,16 @@ e12-03.7,wider,,This road is wider than that one.
 e12-03.8,smallest,,This seed is the smallest of all three.
 e12-03.9,happier,,This child is happier than that one.
 e12-03.10,largest,,This pond is the largest of all three.
-e12-04.1,Mina,,"Mali met Mina. They had a kite.
-Only Mina had the kite.
-___ had a kite."
-e12-04.2,Dara,,"Dara met Mina. They had a book.
-Only Dara had the book.
-___ had a book."
-e12-04.3,Jo,,"Dara met Jo. They had a cup.
-Only Jo had the cup.
-___ had a cup."
-e12-04.4,Lina,,"Lina met Jo. They had a ball.
-Only Lina had the ball.
-___ had a ball."
-e12-04.5,Arun,,"Lina met Arun. They had a bag.
-Only Arun had the bag.
-___ had a bag."
-e12-04.6,Kim,,"Kim met Arun. They had a drum.
-Only Kim had the drum.
-___ had a drum."
-e12-04.7,Sori,,"Kim met Sori. They had a lamp.
-Only Sori had the lamp.
-___ had a lamp."
-e12-04.8,Maya,,"Maya met Sori. They had a pencil.
-Only Maya had the pencil.
-___ had a pencil."
-e12-04.9,Ben,,"Maya met Ben. They had a box.
-Only Ben had the box.
-___ had a box."
-e12-04.10,Mali,,"Mali met Ben. They had a gift.
-Only Mali had the gift.
-___ had a gift."
+e12-04.1,Mina,,Mina
+e12-04.2,Ben,,Ben
+e12-04.3,Maya,,Maya
+e12-04.4,Kim,,Kim
+e12-04.5,Sok,,Sok
+e12-04.6,Nary,,Nary
+e12-04.7,Grandpa,,Grandpa
+e12-04.8,Sori,,Sori
+e12-04.9,Rith,,Rith
+e12-04.10,Ben,,Ben
 e12-05.1,quiet,,The sound was ___. (quiet)
 e12-05.2,quickly,,The child moved ___. (quick)
 e12-05.3,soft,,The sound was ___. (soft)
@@ -771,159 +687,159 @@ e13-05.9,it's,,The dog knows ___ lunch time.
 e13-05.10,its,,The bee knows ___ hive.
 e13-practice.1,"Mina said, “We won.”",,mina said we won
 e13-practice.2,"Jo said, “I can swim.”",,jo said i can swim
-e14-01.1,On the red bench → The string snapped.,,"On the red bench, Mina wanted to fly a kite. The string snapped."
-e14-01.2,By the quiet pond → The library door was locked.,,"By the quiet pond, Dara wanted to return a book. The library door was locked."
-e14-01.3,Behind the blue gate → The hose was split.,,"Behind the blue gate, Jo wanted to water the beans. The hose was split."
-e14-01.4,Under a tall tree → The road was flooded.,,"Under a tall tree, Lina wanted to visit Grandma. The road was flooded."
-e14-01.5,At the bus stop → His pencil broke.,,"At the bus stop, Arun wanted to finish a drawing. His pencil broke."
-e14-01.6,Next to the river → Rain soaked the yard.,,"Next to the river, Kim wanted to keep a puppy dry. Rain soaked the yard."
-e14-01.7,Near the old bridge → The alarm clock broke.,,"Near the old bridge, Sori wanted to wake up on time. The alarm clock broke."
-e14-01.8,Inside the tent → A drumstick rolled away.,,"Inside the tent, Maya wanted to play the drum. A drumstick rolled away."
-e14-01.9,Beside the front steps → The lamp went out.,,"Beside the front steps, Ben wanted to light the tent. The lamp went out."
-e14-01.10,At the school fair → The bag tore.,,"At the school fair, Mali wanted to carry a parcel. The bag tore."
-e14-02.1,On the red bench,,"On the red bench, Mina wanted to fly a kite. The string snapped."
-e14-02.2,By the quiet pond,,"By the quiet pond, Dara wanted to return a book. The library door was locked."
-e14-02.3,Behind the blue gate,,"Behind the blue gate, Jo wanted to water the beans. The hose was split."
-e14-02.4,Under a tall tree,,"Under a tall tree, Lina wanted to visit Grandma. The road was flooded."
-e14-02.5,At the bus stop,,"At the bus stop, Arun wanted to finish a drawing. His pencil broke."
-e14-02.6,Next to the river,,"Next to the river, Kim wanted to keep a puppy dry. Rain soaked the yard."
-e14-02.7,Near the old bridge,,"Near the old bridge, Sori wanted to wake up on time. The alarm clock broke."
-e14-02.8,Inside the tent,,"Inside the tent, Maya wanted to play the drum. A drumstick rolled away."
-e14-02.9,Beside the front steps,,"Beside the front steps, Ben wanted to light the tent. The lamp went out."
-e14-02.10,At the school fair,,"At the school fair, Mali wanted to carry a parcel. The bag tore."
-e14-03.1,She tied the ends together.,,She tied the ends together.
-e14-03.2,He used the return slot.,,He used the return slot.
-e14-03.3,Jo filled a cup at the tap.,,Jo filled a cup at the tap.
-e14-03.4,She took the ferry.,,She took the ferry.
-e14-03.5,He borrowed a pen.,,He borrowed a pen.
-e14-03.6,Kim opened an umbrella over the puppy.,,Kim opened an umbrella over the puppy.
-e14-03.7,Sori asked Dad to call at six.,,Sori asked Dad to call at six.
-e14-03.8,Maya found the spare stick.,,Maya found the spare stick.
-e14-03.9,Ben put new batteries in the lamp.,,Ben put new batteries in the lamp.
-e14-03.10,Mali found a strong box.,,Mali found a strong box.
-e14-04.1,The kite flew again.,,"On the red bench, Mina wanted to fly a kite. The string snapped. She tied the ends together."
-e14-04.2,The book slid inside.,,"By the quiet pond, Dara wanted to return a book. The library door was locked. He used the return slot."
-e14-04.3,The soil was damp again.,,"Behind the blue gate, Jo wanted to water the beans. The hose was split. Jo filled a cup at the tap."
-e14-04.4,Grandma met her at the dock.,,"Under a tall tree, Lina wanted to visit Grandma. The road was flooded. She took the ferry."
-e14-04.5,The picture was complete.,,"At the bus stop, Arun wanted to finish a drawing. His pencil broke. He borrowed a pen."
-e14-04.6,The puppy stayed dry.,,"Next to the river, Kim wanted to keep a puppy dry. Rain soaked the yard. Kim opened an umbrella over the puppy."
-e14-04.7,Dara reached the stage and played his first note.,,"There was the flute, still wrapped in its green cloth."
-e14-04.8,The beat began.,,"Inside the tent, Maya wanted to play the drum. A drumstick rolled away. Maya found the spare stick."
-e14-04.9,The tent lit up.,,"Beside the front steps, Ben wanted to light the tent. The lamp went out. Ben put new batteries in the lamp."
-e14-04.10,The parcel got home safely.,,"At the school fair, Mali wanted to carry a parcel. The bag tore. Mali found a strong box."
-e14-05.1,"“I have a plan,” said Mina.",,"“I have a plan,” said Mina."
-e14-05.2,"“I have a plan,” said Dara.",,"“I have a plan,” said Dara."
-e14-05.3,"“I have a plan,” said Jo.",,"“I have a plan,” said Jo."
-e14-05.4,"“I have a plan,” said Lina.",,"“I have a plan,” said Lina."
-e14-05.5,"“I have a plan,” said Arun.",,"“I have a plan,” said Arun."
-e14-05.6,"“I have a plan,” said Kim.",,"“I have a plan,” said Kim."
-e14-05.7,"“I have a plan,” said Sori.",,"“I have a plan,” said Sori."
-e14-05.8,"“I have a plan,” said Maya.",,"“I have a plan,” said Maya."
-e14-05.9,"“I have a plan,” said Ben.",,"“I have a plan,” said Ben."
-e14-05.10,"“I have a plan,” said Mali.",,"“I have a plan,” said Mali."
+e14-01.1,Behind the night market → A loud drum had scared it away.,,"Behind the night market, Nary was looking for her cat. A loud drum had scared it away. She shook a box of dry fish."
+e14-01.2,"On the last bus → The bus stopped with a jerk, and the box slid.",,"On the last bus, Vuth was taking a birthday cake home. The bus stopped with a jerk, and the box slid. He caught it with his knees."
+e14-01.3,At the top of the hill → There was no wind at all.,,"At the top of the hill, Pisey wanted to fly her kite. There was no wind at all. She ran down the slope with the string."
+e14-01.4,In the empty classroom → The only brush was stiff with old paint.,,"In the empty classroom, Tola had to finish the class poster. The only brush was stiff with old paint. He dipped his fingers in the paint."
+e14-01.5,Under the wooden bridge → His hook caught on a root.,,"Under the wooden bridge, Rith was fishing for supper. His hook caught on a root. He slid into the water and felt for the hook."
+e14-01.6,Outside the clinic → He would not stop crying.,,"Outside the clinic, Srey was looking after her baby brother. He would not stop crying. She made a puppet from her sock."
+e14-01.7,At the edge of the rice field → It lay down in the mud.,,"At the edge of the rice field, Sophal was leading the cow home. It lay down in the mud. She held fresh grass in front of its nose."
+e14-01.8,In Grandma’s kitchen → There was only one egg left.,,"In Grandma’s kitchen, Bora wanted to make pancakes for everyone. There was only one egg left. He mashed a banana into the bowl."
+e14-01.9,On the school stage → Her mind went blank.,,"On the school stage, Maly had to say the first line. Her mind went blank. She looked at the paper moon and remembered."
+e14-01.10,On the path to school → He could not see the way.,,"On the path to school, Kosal was walking in thick fog. He could not see the way. He followed the sound of the school bell."
+e14-02.1,"Behind the night market, Nary was looking for her cat. A loud drum had scared it away.",,Story plan Who: Nary Where: behind the night market
+e14-02.2,"On the last bus, Vuth was taking a birthday cake home. The bus stopped with a jerk, and the box slid.",,Story plan Who: Vuth Where: on the last bus
+e14-02.3,"At the top of the hill, Pisey wanted to fly her kite. There was no wind at all.",,Story plan Who: Pisey Where: at the top of the hill
+e14-02.4,"In the empty classroom, Tola had to finish the class poster. The only brush was stiff with old paint.",,Story plan Who: Tola Where: in the empty classroom
+e14-02.5,"Under the wooden bridge, Rith was fishing for supper. His hook caught on a root.",,Story plan Who: Rith Where: under the wooden bridge
+e14-02.6,"Outside the clinic, Srey was looking after her baby brother. He would not stop crying.",,Story plan Who: Srey Where: outside the clinic
+e14-02.7,"At the edge of the rice field, Sophal was leading the cow home. It lay down in the mud.",,Story plan Who: Sophal Where: at the edge of the rice field
+e14-02.8,"In Grandma’s kitchen, Bora wanted to make pancakes for everyone. There was only one egg left.",,Story plan Who: Bora Where: in Grandma’s kitchen
+e14-02.9,"On the school stage, Maly had to say the first line. Her mind went blank.",,Story plan Who: Maly Where: on the school stage
+e14-02.10,"On the path to school, Kosal was walking in thick fog. He could not see the way.",,Story plan Who: Kosal Where: on the path to school
+e14-03.1,The fish box rattled as Nary crept between the carts.,,"Behind the night market, Nary was looking for her cat. A loud drum had scared it away."
+e14-03.2,Vuth’s knees slammed together around the sliding box.,,"On the last bus, Vuth was taking a birthday cake home. The bus stopped with a jerk, and the box slid."
+e14-03.3,"Pisey’s feet thudded down the slope, the string flying behind her.",,"At the top of the hill, Pisey wanted to fly her kite. There was no wind at all."
+e14-03.4,Cold blue paint squelched between Tola’s fingers.,,"In the empty classroom, Tola had to finish the class poster. The only brush was stiff with old paint."
+e14-03.5,Rith slipped into the brown water with hardly a splash.,,"Under the wooden bridge, Rith was fishing for supper. His hook caught on a root."
+e14-03.6,The sock puppet wiggled and squeaked.,,"Outside the clinic, Srey was looking after her baby brother. He would not stop crying."
+e14-03.7,Wet grass swung in front of the cow’s twitching nose.,,"At the edge of the rice field, Sophal was leading the cow home. It lay down in the mud."
+e14-03.8,The banana squashed softly under Bora’s fork.,,"In Grandma’s kitchen, Bora wanted to make pancakes for everyone. There was only one egg left."
+e14-03.9,Maly’s eyes shot up to the silver moon above the stage.,,"On the school stage, Maly had to say the first line. Her mind went blank."
+e14-03.10,"Ding, ding! Kosal turned his ear to the fog and stepped forward.",,"On the path to school, Kosal was walking in thick fog. He could not see the way."
+e14-04.1,The cat crept out from under a cart.,,"Behind the night market, Nary was looking for her cat. A loud drum had scared it away. She shook a box of dry fish."
+e14-04.2,The cake got home with only one dent.,,"On the last bus, Vuth was taking a birthday cake home. The bus stopped with a jerk, and the box slid. He caught it with his knees."
+e14-04.3,The kite lifted over the rooftops.,,"At the top of the hill, Pisey wanted to fly her kite. There was no wind at all. She ran down the slope with the string."
+e14-04.4,Ten bright fingerprints filled the last space.,,"In the empty classroom, Tola had to finish the class poster. The only brush was stiff with old paint. He dipped his fingers in the paint."
+e14-04.5,That night the family ate fried fish.,,"Under the wooden bridge, Rith was fishing for supper. His hook caught on a root. He slid into the water and felt for the hook."
+e14-04.6,The baby giggled and then fell asleep.,,"Outside the clinic, Srey was looking after her baby brother. He would not stop crying. She made a puppet from her sock."
+e14-04.7,Dara reached the stage and played his first note.,,"The school concert was due to start in ten minutes. Inside the hall, parents filled the rows of chairs. Outside, Dara searched his bag for the little wooden flute his grandfather had made. He found a pencil, a piece of string and the program for the concert. There was no flute. Dara tried to remember the last time he had played it. Before lunch he had practiced under the mango tree. After lunch he had helped carry chairs from the classroom. He ran back to the tree. Only a few leaves lay on the ground. At the classroom door he stopped. A row of chairs stood against the wall. One chair had a bright ribbon tied to its back. Dara remembered tying that ribbon there to mark the chair where he had put his instrument. He hurried across the room and looked under the seat. There was the flute, still wrapped in its green cloth. From the hall he heard his teacher calling his name. He carefully tucked the cloth into his pocket and ran toward the stage."
+e14-04.8,Everybody asked for more pancakes.,,"In Grandma’s kitchen, Bora wanted to make pancakes for everyone. There was only one egg left. He mashed a banana into the bowl."
+e14-04.9,"“The moon is late,” she began, and the play went on.",,"On the school stage, Maly had to say the first line. Her mind went blank. She looked at the paper moon and remembered."
+e14-04.10,He reached the gate just in time.,,"On the path to school, Kosal was walking in thick fog. He could not see the way. He followed the sound of the school bell."
+e14-05.1,“Wait here. I know what she likes to eat!”,,"Behind the night market, Nary was looking for her cat. A loud drum had scared it away."
+e14-05.2,"“Hold on, cake! I have got you.”",,"On the last bus, Vuth was taking a birthday cake home. The bus stopped with a jerk, and the box slid."
+e14-05.3,"“If the wind will not come, I will make my own.”",,"At the top of the hill, Pisey wanted to fly her kite. There was no wind at all."
+e14-05.4,“Who needs a brush? I have ten fingers!”,,"In the empty classroom, Tola had to finish the class poster. The only brush was stiff with old paint."
+e14-05.5,“I am not leaving my best hook down there.”,,"Under the wooden bridge, Rith was fishing for supper. His hook caught on a root."
+e14-05.6,"“Look who has come to see you, little one!”",,"Outside the clinic, Srey was looking after her baby brother. He would not stop crying."
+e14-05.7,“Come on. Your supper is this way.”,,"At the edge of the rice field, Sophal was leading the cow home. It lay down in the mud."
+e14-05.8,“One egg? Then I need something else.”,,"In Grandma’s kitchen, Bora wanted to make pancakes for everyone. There was only one egg left."
+e14-05.9,“I know this. Give me one second.”,,"On the school stage, Maly had to say the first line. Her mind went blank."
+e14-05.10,"“I cannot see it, but I can hear it.”",,"On the path to school, Kosal was walking in thick fog. He could not see the way."
 e14-practice.1,The trail of string,,Lin lost a parcel. A trail of packing string led to a bench.
 e14-practice.2,The name on the box,,Sam lost a parcel. The driver found a box with Sam’s name.
-e15-01.1,A · Our class picks beans for lunch. → B · We also grow pumpkins for soup.,,A · Our class picks beans for lunch. / B · We also grow pumpkins for soup.
-e15-01.2,A · The roof blocks rain. → B · A side wall keeps out the wind.,,A · The roof blocks rain. / B · A side wall keeps out the wind.
-e15-01.3,A · The library lends puzzles. → B · It also lends games.,,A · The library lends puzzles. / B · It also lends games.
-e15-01.4,A · We use both sides of each sheet. → B · We make notebooks from scraps.,,A · We use both sides of each sheet. / B · We make notebooks from scraps.
-e15-01.5,A · Two benches sit under a tree. → B · There is a shady hut too.,,A · Two benches sit under a tree. / B · There is a shady hut too.
-e15-01.6,A · We turn off the tap while scrubbing. → B · We rinse fruit in a bowl instead of running water.,,A · We turn off the tap while scrubbing. / B · We rinse fruit in a bowl instead of running water.
-e15-01.7,A · They mend flat tires. → B · They fix loose chains.,,A · They mend flat tires. / B · They fix loose chains.
-e15-01.8,A · Empty cans become drums. → B · We turn bottles into shakers.,,A · Empty cans become drums. / B · We turn bottles into shakers.
-e15-01.9,A · Cake sales paid for comics. → B · Ticket sales bought storybooks.,,A · Cake sales paid for comics. / B · Ticket sales bought storybooks.
-e15-01.10,A · They paint walls with flowers. → B · They hang colorful pictures in the hall.,,A · They paint walls with flowers. / B · They hang colorful pictures in the hall.
-e15-02.1,Our class picks beans for lunch. → We also grow pumpkins for soup.,,Our class picks beans for lunch. We also grow pumpkins for soup.
-e15-02.2,The roof blocks rain. → A side wall keeps out the wind.,,The roof blocks rain. A side wall keeps out the wind.
-e15-02.3,The library lends puzzles. → It also lends games.,,The library lends puzzles. It also lends games.
-e15-02.4,We use both sides of each sheet. → We make notebooks from scraps.,,We use both sides of each sheet. We make notebooks from scraps.
-e15-02.5,Two benches sit under a tree. → There is a shady hut too.,,Two benches sit under a tree. There is a shady hut too.
-e15-02.6,We turn off the tap while scrubbing. → We rinse fruit in a bowl instead of running water.,,We turn off the tap while scrubbing. We rinse fruit in a bowl instead of running water.
-e15-02.7,They mend flat tires. → They fix loose chains.,,They mend flat tires. They fix loose chains.
-e15-02.8,Empty cans become drums. → We turn bottles into shakers.,,Empty cans become drums. We turn bottles into shakers.
-e15-02.9,Cake sales paid for comics. → Ticket sales bought storybooks.,,Cake sales paid for comics. Ticket sales bought storybooks.
-e15-02.10,They paint walls with flowers. → They hang colorful pictures in the hall.,,They paint walls with flowers. They hang colorful pictures in the hall.
-e15-03.1,We also grow pumpkins for soup.,,B · We also grow pumpkins for soup.
-e15-03.2,A side wall keeps out the wind.,,B · A side wall keeps out the wind.
-e15-03.3,It also lends games.,,B · It also lends games.
-e15-03.4,We make notebooks from scraps.,,B · We make notebooks from scraps.
-e15-03.5,There is a shady hut too.,,B · There is a shady hut too.
-e15-03.6,We rinse fruit in a bowl instead of running water.,,B · We rinse fruit in a bowl instead of running water.
-e15-03.7,Water came out slowly beside each plant.,,Water came out very slowly and reached the soil next to each stem.
-e15-03.8,We turn bottles into shakers.,,B · We turn bottles into shakers.
-e15-03.9,Ticket sales bought storybooks.,,B · Ticket sales bought storybooks.
-e15-03.10,They hang colorful pictures in the hall.,,B · They hang colorful pictures in the hall.
-e15-04.1,The garden gives us food.,,Our class picks beans for lunch. We also grow pumpkins for soup.
-e15-04.2,The stop gives shelter.,,The roof blocks rain. A side wall keeps out the wind.
-e15-04.3,People can borrow more than books.,,The library lends puzzles. It also lends games.
-e15-04.4,The class saves paper.,,We use both sides of each sheet. We make notebooks from scraps.
-e15-04.5,The playground has places to rest.,,Two benches sit under a tree. There is a shady hut too.
-e15-04.6,Our kitchen saves water.,,We turn off the tap while scrubbing. We rinse fruit in a bowl instead of running water.
-e15-04.7,Members help with repairs.,,They mend flat tires. They fix loose chains.
-e15-04.8,We make instruments from old things.,,Empty cans become drums. We turn bottles into shakers.
-e15-04.9,The fair raises money for books.,,Cake sales paid for comics. Ticket sales bought storybooks.
-e15-04.10,Members brighten the school.,,They paint walls with flowers. They hang colorful pictures in the hall.
-e15-05.1,A young plant,,School garden display
-e15-05.2,An umbrella,,Bus stop display
-e15-05.3,A book,,Library display
-e15-05.4,A pencil,,Classroom display
-e15-05.5,A bench,,Playground display
-e15-05.6,Water,,Kitchen display
-e15-05.7,A bell,,Bike club display
-e15-05.8,A drum,,Music room display
-e15-05.9,A cake,,School fair display
-e15-05.10,A flower,,Art club display
+e15-01.1,A · A coconut shell can be used as a bowl. → B · The hairy husk can be made into rope.,,A · A coconut shell can be used as a bowl. A · Coconut trees are tall. B · The hairy husk can be made into rope.
+e15-01.2,A · An owl’s soft feathers make almost no noise. → B · Its big eyes see well in the dark.,,B · Some owls are white. A · An owl’s soft feathers make almost no noise. B · Its big eyes see well in the dark.
+e15-01.3,A · Sellers bring fruit to this market by boat. → B · Shoppers paddle from stall to stall.,,A · Sellers bring fruit to this market by boat. B · Shoppers paddle from stall to stall. A · Some boats are painted green.
+e15-01.4,A · Soap loosens dirt and germs on your skin. → B · Running water carries them away.,,A · Soap loosens dirt and germs on your skin. B · Some soap smells of lime. B · Running water carries them away.
+e15-01.5,A · An elephant picks up leaves with its trunk. → B · It also sprays itself with water from its trunk.,,A · Elephants have gray skin. A · An elephant picks up leaves with its trunk. B · It also sprays itself with water from its trunk.
+e15-01.6,A · A helmet has soft foam inside. → B · Its hard shell spreads out a bump.,,A · A helmet has soft foam inside. B · Its hard shell spreads out a bump. B · Helmets come in many colors.
+e15-01.7,A · Mangrove roots hold the mud in place. → B · The thick trees slow down big waves.,,A · Mangrove roots hold the mud in place. A · Mangrove leaves are green. B · The thick trees slow down big waves.
+e15-01.8,A · A bicycle needs no fuel. → B · Riding one makes your heart strong.,,B · Some bicycles have bells. A · A bicycle needs no fuel. B · Riding one makes your heart strong.
+e15-01.9,A · Silkworms spin long threads. → B · Weavers turn the threads into shiny cloth.,,A · Silkworms spin long threads. B · Weavers turn the threads into shiny cloth. A · Silkworms are pale.
+e15-01.10,A · Your body repairs itself while you sleep. → B · Your brain sorts what you learned that day.,,A · Your body repairs itself while you sleep. B · Some people sleep with a fan on. B · Your brain sorts what you learned that day.
+e15-02.1,A coconut shell can be used as a bowl. → The hairy husk can be made into rope.,,People use many parts of the coconut.
+e15-02.2,An owl’s soft feathers make almost no noise. → Its big eyes see well in the dark.,,Owls are built to hunt at night.
+e15-02.3,Sellers bring fruit to this market by boat. → Shoppers paddle from stall to stall.,,This market happens on the water.
+e15-02.4,Soap loosens dirt and germs on your skin. → Running water carries them away.,,Washing with soap and water cleans your hands.
+e15-02.5,An elephant picks up leaves with its trunk. → It also sprays itself with water from its trunk.,,A trunk can do many jobs.
+e15-02.6,A helmet has soft foam inside. → Its hard shell spreads out a bump.,,A helmet protects your head.
+e15-02.7,Mangrove roots hold the mud in place. → The thick trees slow down big waves.,,Mangroves protect the coast.
+e15-02.8,A bicycle needs no fuel. → Riding one makes your heart strong.,,Cycling is good for you and for the air.
+e15-02.9,Silkworms spin long threads. → Weavers turn the threads into shiny cloth.,,Silk cloth begins with a small worm.
+e15-02.10,Your body repairs itself while you sleep. → Your brain sorts what you learned that day.,,Sleep helps your body and your brain.
+e15-03.1,The hairy husk can be made into rope.,,A · A coconut shell can be used as a bowl. Coconut trees are tall. B · The hairy husk can be made into rope.
+e15-03.2,Its big eyes see well in the dark.,,A · An owl’s soft feathers make almost no noise. Some owls are white. B · Its big eyes see well in the dark.
+e15-03.3,Shoppers paddle from stall to stall.,,A · Sellers bring fruit to this market by boat. Some boats are painted green. B · Shoppers paddle from stall to stall.
+e15-03.4,Running water carries them away.,,A · Soap loosens dirt and germs on your skin. Some soap smells of lime. B · Running water carries them away.
+e15-03.5,It also sprays itself with water from its trunk.,,A · An elephant picks up leaves with its trunk. Elephants have gray skin. B · It also sprays itself with water from its trunk.
+e15-03.6,Its hard shell spreads out a bump.,,A · A helmet has soft foam inside. Helmets come in many colors. B · Its hard shell spreads out a bump.
+e15-03.7,Water came out slowly beside each plant.,,"A · From the school garden notebook When the tomato plants were small, the class watered them with a large can. Each child took a turn carrying the can from the tap to the garden. The children often spilled water on the path. On hot days, the surface of the soil was dry again by lunchtime. The class wanted a way to carry less water and still give each plant enough. B · From a letter by the garden club We collected clean bottles and asked our teacher to make tiny holes near the bottom of each one. We placed a bottle beside every tomato plant. Each morning we filled the bottles at the garden. Water came out very slowly and reached the soil next to each stem. By lunchtime the soil around the roots was still damp. We used fewer cans of water on the path that week. Now a different pair of students checks the bottles after lunch each day. They look for blocked holes and note which plants need more water each morning."
+e15-03.8,Riding one makes your heart strong.,,A · A bicycle needs no fuel. Some bicycles have bells. B · Riding one makes your heart strong.
+e15-03.9,Weavers turn the threads into shiny cloth.,,A · Silkworms spin long threads. Silkworms are pale. B · Weavers turn the threads into shiny cloth.
+e15-03.10,Your brain sorts what you learned that day.,,A · Your body repairs itself while you sleep. Some people sleep with a fan on. B · Your brain sorts what you learned that day.
+e15-04.1,People use many parts of the coconut.,,A · A coconut shell can be used as a bowl. Coconut trees are tall. B · The hairy husk can be made into rope.
+e15-04.2,Owls are built to hunt at night.,,A · An owl’s soft feathers make almost no noise. Some owls are white. B · Its big eyes see well in the dark.
+e15-04.3,This market happens on the water.,,A · Sellers bring fruit to this market by boat. Some boats are painted green. B · Shoppers paddle from stall to stall.
+e15-04.4,Washing with soap and water cleans your hands.,,A · Soap loosens dirt and germs on your skin. Some soap smells of lime. B · Running water carries them away.
+e15-04.5,A trunk can do many jobs.,,A · An elephant picks up leaves with its trunk. Elephants have gray skin. B · It also sprays itself with water from its trunk.
+e15-04.6,A helmet protects your head.,,A · A helmet has soft foam inside. Helmets come in many colors. B · Its hard shell spreads out a bump.
+e15-04.7,Mangroves protect the coast.,,A · Mangrove roots hold the mud in place. Mangrove leaves are green. B · The thick trees slow down big waves.
+e15-04.8,Cycling is good for you and for the air.,,A · A bicycle needs no fuel. Some bicycles have bells. B · Riding one makes your heart strong.
+e15-04.9,Silk cloth begins with a small worm.,,A · Silkworms spin long threads. Silkworms are pale. B · Weavers turn the threads into shiny cloth.
+e15-04.10,Sleep helps your body and your brain.,,A · Your body repairs itself while you sleep. Some people sleep with a fan on. B · Your brain sorts what you learned that day.
+e15-05.1,A seedling reaches up for the light.,,For the garden wall
+e15-05.2,An umbrella keeps the rain off your head.,,For the weather board
+e15-05.3,A bee carries pollen from flower to flower.,,For the nature table
+e15-05.4,Ice melts as it gets warmer.,,For the science corner
+e15-05.5,This caterpillar will become a butterfly.,,For the nature table
+e15-05.6,Tall legs keep this house above the flood.,,For a page about homes
+e15-05.7,A map shows the way from place to place.,,For the travel shelf
+e15-05.8,The bell tells us when to line up.,,For the school gate
+e15-05.9,A lamp helps us read after dark.,,For the reading corner
+e15-05.10,A spider’s web is a trap for insects.,,For the nature table
 e15-practice.1,A · Hooks catch on fur. → B · Wind carries light seeds.,,A · Hooks catch on fur. B · Wind carries light seeds.
 e15-practice.2,A · Some seeds float in water. → B · Birds carry fruit away.,,A · Some seeds float in water. B · Birds carry fruit away.
-e16-01.1,We should add a bench.,,Question · Should we add a bench?
-e16-01.2,We should open the library earlier.,,Question · Should we open the library earlier?
-e16-01.3,We should plant a tree.,,Question · Should we plant a tree?
-e16-01.4,We should buy another ball.,,Question · Should we buy another ball?
-e16-01.5,We should collect spare pencils.,,Question · Should we collect spare pencils?
-e16-01.6,We should add a map.,,Question · Should we add a map?
-e16-01.7,We should buy a lamp.,,Question · Should we buy a lamp?
-e16-01.8,We should make a school garden.,,Question · Should we make a school garden?
-e16-01.9,We should start a music club.,,Question · Should we start a music club?
-e16-01.10,We should put up a clock.,,Question · Should we put up a clock?
-e16-02.1,We need a place to rest.,,We should add a bench. We need a place to rest.
-e16-02.2,Readers need time before class.,,We should open the library earlier. Readers need time before class.
-e16-02.3,The yard needs shade.,,We should plant a tree. The yard needs shade.
-e16-02.4,Two teams want to play at once.,,We should buy another ball. Two teams want to play at once.
-e16-02.5,Writers need something to write with.,,We should collect spare pencils. Writers need something to write with.
-e16-02.6,Visitors need directions.,,We should add a map. Visitors need directions.
-e16-02.7,The desk needs light.,,We should buy a lamp. The desk needs light.
-e16-02.8,The class wants to grow food.,,We should make a school garden. The class wants to grow food.
-e16-02.9,Children want to play together.,,We should start a music club. Children want to play together.
-e16-02.10,We need to know when to leave.,,We should put up a clock. We need to know when to leave.
+e16-01.1,Our break should be ten minutes longer.,,Should we have a longer break?
+e16-01.2,Pets should stay at home on school days.,,Should pets come to school?
+e16-01.3,We should plant a mango tree by the gate.,,Should we plant a tree?
+e16-01.4,Our class should visit the museum in March.,,Where should our class trip go?
+e16-01.5,Homework should take only twenty minutes.,,Should homework be shorter?
+e16-01.6,We should choose our own clothes on Fridays.,,Should we wear a uniform?
+e16-01.7,We should start a drumming club.,,Which club should we start?
+e16-01.8,The library should buy twenty comics this year.,,Should the library buy comics?
+e16-01.9,Phones should stay in bags during lessons.,,Should phones be used in class?
+e16-01.10,We should turn old bottles into flower pots.,,What should we do with old bottles?
+e16-02.1,We need a place to rest.,,We should add a bench.
+e16-02.2,Readers need time before class.,,We should open the library earlier.
+e16-02.3,The yard needs shade.,,We should plant a tree.
+e16-02.4,Two teams want to play at once.,,We should buy another ball.
+e16-02.5,Writers need something to write with.,,We should collect spare pencils.
+e16-02.6,Visitors need directions.,,We should add a map.
+e16-02.7,The desk needs light.,,We should buy a lamp.
+e16-02.8,The class wants to grow food.,,We should make a school garden.
+e16-02.9,Children want to play together.,,We should start a music club.
+e16-02.10,We need to know when to leave.,,We should put up a clock.
 e16-03.1,Six children had to sit on the ground.,,Six children had to sit on the ground.
 e16-03.2,Eight readers waited outside before opening.,,Eight readers waited outside before opening.
 e16-03.3,At noon no part of the yard was shaded.,,At noon no part of the yard was shaded.
 e16-03.4,One team waited for the only ball.,,One team waited for the only ball.
 e16-03.5,Three children had no pencil yesterday.,,Three children had no pencil yesterday.
 e16-03.6,Five families asked how to find the hall.,,Five families asked how to find the hall.
-e16-03.7,Many pupils looked for shade each day.,,More than half the children who came outside each day spent part of the break looking for shade.
+e16-03.7,Many pupils looked for shade each day.,,"Our class has money for one change to the playground. Some pupils would like a new goal for the football team. Others want a covered place to sit during the lunch break. Our teacher asked us to collect facts before we decide which idea to support. On Monday, three children counted the pupils who used the playground. They counted again on Tuesday and Wednesday. More than half the children who came outside each day spent part of the break looking for shade. The only bench stood in full sun. At noon, several younger children sat on the ground behind a wall because it was the only cool spot they could find. The football team also kept a record. Players used two bags to mark the goal during four games last week. They said a real goal would make it easier to see when a team scored. Both groups have a reason to ask for help. On Friday each pupil will get one minute to make a case to the class. After everyone has spoken, the class will vote on the two proposals. The teacher will write down the reasons for the decision and send them to the principal."
 e16-03.8,Most pupils voted to grow beans.,,Most pupils voted to grow beans.
 e16-03.9,Ten pupils asked for a band.,,Ten pupils asked for a band.
 e16-03.10,Six pupils missed the bus after losing track of time.,,Six pupils missed the bus after losing track of time.
-e16-04.1,Could we please add a bench?,,To the principal: We should add a bench.
-e16-04.2,Could we please open the library earlier?,,To the principal: We should open the library earlier.
-e16-04.3,Could we please plant a tree?,,To the principal: We should plant a tree.
-e16-04.4,Could we please buy another ball?,,To the principal: We should buy another ball.
-e16-04.5,Could we please collect spare pencils?,,To the principal: We should collect spare pencils.
-e16-04.6,Could we please add a map?,,To the principal: We should add a map.
-e16-04.7,Could we please buy a lamp?,,To the principal: We should buy a lamp.
-e16-04.8,Could we please make a school garden?,,To the principal: We should make a school garden.
-e16-04.9,Could we please start a music club?,,To the principal: We should start a music club.
-e16-04.10,Could we please put up a clock?,,To the principal: We should put up a clock.
-e16-05.1,It might cost too much.,,It might cost too much.
-e16-05.2,We may need more space.,,We may need more space.
-e16-05.3,Who will look after it?,,Who will look after it?
-e16-05.4,It might cost too much.,,It might cost too much.
-e16-05.5,We may need more space.,,We may need more space.
-e16-05.6,Who will look after it?,,Who will look after it?
-e16-05.7,It might cost too much.,,It might cost too much.
-e16-05.8,We may need more space.,,We may need more space.
-e16-05.9,Who will look after it?,,Who will look after it?
-e16-05.10,It might cost too much.,,It might cost too much.
+e16-04.1,Could we please have a bench by the gate? Small children get tired there.,,About: a bench
+e16-04.2,Stop. Look both ways. Then hold my hand.,,About: crossing the road
+e16-04.3,We learned to measure angles. Bring your ruler tomorrow.,,About: today’s lesson
+e16-04.4,It is a puzzle. You move blocks to fill a line.,,About: a computer game
+e16-04.5,"Excuse me, could you stop at the clinic, please?",,About: your stop
+e16-04.6,Lunch is at noon in the hall next to the garden.,,About: lunch
+e16-04.7,"Sorry, our ball is in your garden. May we get it?",,About: a lost ball
+e16-04.8,Please join us on Saturday at eight to clean the river bank.,,About: a clean-up day
+e16-04.9,Thank you for the soup. Could we have it again on Friday?,,About: the soup
+e16-04.10,"The market is on the left, after the big bridge.",,About: the market
+e16-05.1,We could build one from old wood.,,We should add a bench. “It might cost too much.”
+e16-05.2,Two parents have offered to help.,,We should open the library earlier. “Nobody will be there to help.”
+e16-05.3,Each class can take one week.,,We should plant a tree. “Who will water it?”
+e16-05.4,We can play after lessons are over.,,We should start a music club. “It will be too noisy.”
+e16-05.5,Dogs can stay on a leash behind the fence.,,We should have a pet day. “Some children are afraid of dogs.”
+e16-05.6,The shop can lend cloth bags.,,The shop should stop giving plastic bags. “People will forget their own bags.”
+e16-05.7,We could start ten minutes earlier.,,We should have a longer lunch. “Then school will finish later.”
+e16-05.8,We can use paint made for outdoors.,,We should paint the outside wall. “Rain may wash the paint off.”
+e16-05.9,We can put a good story beside each comic.,,The library should buy comics. “Children will stop reading long books.”
+e16-05.10,Beans can climb up the fence.,,We should grow vegetables. “There is no space.”
 e16-practice.1,Seven readers could not hear over the noise.,,We need a quiet reading corner.
 e16-practice.2,Five readers had to stand.,,We need more seats in the reading corner.

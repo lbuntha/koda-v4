@@ -23,9 +23,6 @@
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-.reader-tools img {
-  margin-left: auto;
-}
 .reader-caption {
   justify-content: space-between;
   font-weight: 750;
@@ -39,6 +36,19 @@
   max-height: 38vh;
   overflow: auto;
   padding-right: 0.38rem;
+}
+.reader-more {
+  mask-image: linear-gradient(#000 calc(100% - 3rem), #0003);
+}
+.reader-passage {
+  display: grid;
+  gap: 0.4rem;
+}
+.reader-board .reader-passage button {
+  justify-self: center;
+  color: #154b84;
+  background: #e4f1ff;
+  border-color: #2a77c8;
 }
 .reader-board .reader-large {
   font-size: 1.38rem;

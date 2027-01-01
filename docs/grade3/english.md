@@ -80,10 +80,10 @@ Teaches: Read for meaning. Inspect `grade2-english/e06-04` for the entry skill. 
 |Lesson|Title|Child action|Input|Hint|
 |---|---|---|---|---|
 |e04-01|Words That Go Together|Group meaningful phrases|build|Keep related words together|
-|e04-02|Let the Marks Guide You|Track punctuation|build|Follow the reader's breaks|
+|e04-02|Let the Marks Guide You|Track punctuation|evidence|Look at each mark. Would you pause, ask or shout?|
 |e04-03|What Does It Refer To?|Resolve a pronoun across sentences|evidence|Match singular and plural clues|
-|e04-04|Wait, That Made No Sense|Notice and repair lost meaning|evidence|Reread around the odd line|
-|e04-05 · extra|Read Two Voices|Perform two characters|compose|Change your voice for each character|
+|e04-04|Wait, That Made No Sense|Notice and repair lost meaning|evidence|Which word looks almost the same?|
+|e04-05 · extra|Read Two Voices|Perform two characters|compose|Who would say that?|
 
 **Independent challenge** · Mark phrase breaks and identify who offered help.
 
@@ -101,7 +101,7 @@ Teaches: Motives and evidence. Inspect `grade2-english/e07-06` for the entry ski
 |e05-02|How Do They Feel?|Infer a feeling from action|evidence|Look at what changed|
 |e05-03|Show Me the Line|Mark the supporting line|evidence|Which action shows it?|
 |e05-04|Explain the Choice|Explain a decision|compose|Connect goal and choice|
-|e05-05 · extra|Two People, Two Reasons|Contrast two motives|evidence|Compare what each wants|
+|e05-05 · extra|Two People, Two Reasons|Contrast two motives|evidence|Find the name in the question first|
 
 **Independent challenge** · Infer why a gardener returns at dusk and cite the clue.
 
@@ -129,11 +129,11 @@ Teaches: Narrators and poems. Inspect `grade2-english/e07-01` for the entry skil
 
 |Lesson|Title|Child action|Input|Hint|
 |---|---|---|---|---|
-|e07-01|Who Tells the Story?|Locate the narrator|evidence|Who tells the whole story?|
+|e07-01|Who Tells the Story?|Locate the narrator|evidence|Look for I, me and my|
 |e07-02|Spoken or Told?|Separate dialogue and narration|evidence|Track quotation marks|
 |e07-03|What Does the Speaker Think?|Infer a speaker’s view|evidence|Which words show an opinion?|
 |e07-04|Like a What?|Interpret a simple comparison|evidence|Find a shared quality|
-|e07-05 · extra|Why Say It Again?|Explain a repeated line|compose|What changed on the second reading?|
+|e07-05 · extra|Why Say It Again?|Explain a repeated line|compose|What happened between the two lines?|
 
 **Independent challenge** · Compare a poem and diary about the same rainy day.
 
@@ -166,11 +166,11 @@ Teaches: Information structures. Inspect `grade2-english/e10-03` for the entry s
 
 |Lesson|Title|Child action|Input|Hint|
 |---|---|---|---|---|
-|e09-01|Use the Headings|Follow headings and captions|evidence|Preview labels first|
+|e09-01|Use the Headings|Follow headings and captions|evidence|What would each part tell you?|
 |e09-02|Put the Steps in Order|Order process steps|order|Find the time signals|
 |e09-03|Alike and Different|Compare two descriptions|evidence|Use the same feature|
 |e09-04|What Made It Happen?|Trace cause and result|evidence|Ask what changed and why|
-|e09-05 · extra|Turn Words into a Diagram|Turn prose into a diagram|build|Keep arrows consistent|
+|e09-05 · extra|Turn Words into a Diagram|Turn prose into a diagram|build|Ask why. Then ask why again|
 
 **Independent challenge** · Complete a cause diagram from a new illustrated report.
 
@@ -194,7 +194,7 @@ Teaches: Sentence workshop. Inspect `grade2-english/e12-05` for the entry skill.
 
 |Lesson|Title|Child action|Input|Hint|
 |---|---|---|---|---|
-|e11-01|Who Does What?|Find subject and predicate|build|Who does what?|
+|e11-01|Who Does What?|Find subject and predicate|build|Who or what is it about? What happens?|
 |e11-02|Finish the Sentence|Repair a fragment using the subject and a tense cue|entry|Read the time words first|
 |e11-03|Join Two Ideas|Join clauses with a conjunction|build|Match the relationship|
 |e11-04|Two Sentences, Not One|Correct run-ons|entry|Find two complete ideas|
@@ -211,7 +211,7 @@ Teaches: Grammar in context. Inspect `grade2-english/e13-06` for the entry skill
 |e12-01|Find the Real Subject|Match the verb across an intervening phrase|entry|Ignore the noun inside the extra phrase|
 |e12-02|Two Verbs, One Time|Keep regular and irregular verbs in the same tense|entry|Use the first verb as a time clue|
 |e12-03|Big, Bigger, Biggest|Write comparative and superlative forms in context|entry|Compare two with -er and one in a group with -est|
-|e12-04|Who Do You Mean?|Clarify pronoun reference|entry|Could two people match?|
+|e12-04|Who Do You Mean?|Clarify pronoun reference|entry|Who is that part true about?|
 |e12-05 · extra|Quick or Quickly?|Compare using adjectives and adverbs|entry|What is being described?|
 
 **Independent challenge** · Repair an account that shifts time and speaker.
@@ -237,10 +237,10 @@ Teaches: Narrative writing. Inspect `grade2-english/e16-06` for the entry skill.
 |Lesson|Title|Child action|Input|Hint|
 |---|---|---|---|---|
 |e14-01|Plan the Story|Plan a setting and challenge|build|Give the character a goal|
-|e14-02|Start the Story|Draft a connected opening|compose|Orient a new reader|
-|e14-03|Show What Happened|Develop action with detail|compose|Show what the character did|
+|e14-02|Start the Story|Draft a connected opening|compose|Look for a person, a place and a problem|
+|e14-03|Show What Happened|Develop action with detail|compose|Close your eyes. Can you picture it?|
 |e14-04|Fix the Ending|Revise an ending|compose|Resolve the opening challenge|
-|e14-05 · extra|Let Them Talk|Add purposeful dialogue|compose|Let a character reveal a choice|
+|e14-05 · extra|Let Them Talk|Add purposeful dialogue|compose|Do the words fit the problem?|
 
 **Independent challenge** · Write and revise a scene about a lost parcel.
 
@@ -277,11 +277,11 @@ Teaches: Opinion and revision. Inspect `grade2-english/e18-04` for the entry ski
 
 |Lesson|Title|Child action|Input|Hint|
 |---|---|---|---|---|
-|e16-01|Say What You Think|State a specific position|compose|Name the decision|
+|e16-01|Say What You Think|State a specific position|compose|Could someone agree or disagree?|
 |e16-02|Give Your Reasons|Support it with reasons|compose|Ask why it matters|
 |e16-03|Back It Up|Link evidence to a reason|evidence|Point to a relevant fact|
-|e16-04|Write for Your Reader|Revise for an audience|compose|Consider what readers need|
-|e16-05 · extra|What If They Disagree?|Answer another view respectfully|compose|Acknowledge a concern|
+|e16-04|Write for Your Reader|Revise for an audience|compose|What does this reader need to know?|
+|e16-05 · extra|What If They Disagree?|Answer another view respectfully|compose|Does it answer the worry?|
 
 **Independent challenge** · Write to a class about a reading corner and revise after feedback.
 

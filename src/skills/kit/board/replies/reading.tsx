@@ -1,5 +1,12 @@
-import { useState } from 'react';
-import { BookOpen, PencilLine, Pin, Check, RotateCcw } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  ArrowDown,
+  BookOpen,
+  PencilLine,
+  Pin,
+  Check,
+  RotateCcw,
+} from 'lucide-react';
 import { Press } from '../../early';
 import { Picture } from '../../early/Picture';
 import {
@@ -47,7 +54,11 @@ export function ReadingPaper({ card }: { card: ReadingCard }) {
       {card.mode === 'type' ? (
         <span>____________________________________</span>
       ) : card.mode === 'pin' ? (
-        <span>{card.options.includes('Not enough evidence') ? '□ Not enough evidence' : ''}</span>
+        <span>
+          {card.options.includes('Not enough evidence')
+            ? '□ Not enough evidence'
+            : ''}
+        </span>
       ) : (
         <span>{card.options.join('   /   ')}</span>
       )}
@@ -68,10 +79,17 @@ export function ReadingPaper({ card }: { card: ReadingCard }) {
   );
 }
 
-const blank = (): WritingDraft => ({ plan: [], first: '', revision: null, checks: [] });
+const blank = (): WritingDraft => ({
+  plan: [],
+  first: '',
+  revision: null,
+  checks: [],
+});
 function Composer({ reply: q, draftOwner, live, solved, move, made }: Props) {
   const key = draftOwner ? draftKey(draftOwner, q.ref) : undefined;
-  const [draft, setDraft] = useState(() => (key && loadWriting(key)) || blank());
+  const [draft, setDraft] = useState(
+    () => (key && loadWriting(key)) || blank(),
+  );
   const [notice, notify] = useState('');
   const [original, showOriginal] = useState(false);
   const locked = !live || solved;
@@ -81,7 +99,8 @@ function Composer({ reply: q, draftOwner, live, solved, move, made }: Props) {
     .trim()
     .split(/[.!?]+/)
     .filter((s) => /[a-z0-9]/i.test(s)).length;
-  const confirm = (yes: boolean) => move((now) => ({ ...now, held: yes ? 1 : -1 }));
+  const confirm = (yes: boolean) =>
+    move((now) => ({ ...now, held: yes ? 1 : -1 }));
   function change(patch: Partial<WritingDraft>) {
     if (made.held === 1) confirm(false);
     setDraft({ ...draft, ...patch });
@@ -94,7 +113,9 @@ function Composer({ reply: q, draftOwner, live, solved, move, made }: Props) {
         Writing desk
       </strong>
       <p>{q.write}</p>
-      <p className="text-sm">Plan first. Pick two cards in the order you want.</p>
+      <p className="text-sm">
+        Plan first. Pick two cards in the order you want.
+      </p>
       <div className="reader-tools">
         {q.plan?.map((v, i) => {
           const at = draft.plan.indexOf(v);
@@ -106,7 +127,12 @@ function Composer({ reply: q, draftOwner, live, solved, move, made }: Props) {
               disabled={locked}
               pressed={at >= 0}
               onClick={() =>
-                change({ plan: at >= 0 ? draft.plan.filter((x) => x !== v) : [...draft.plan, v].slice(-2) })
+                change({
+                  plan:
+                    at >= 0
+                      ? draft.plan.filter((x) => x !== v)
+                      : [...draft.plan, v].slice(-2),
+                })
               }
             >
               {at >= 0 ? at + 1 + ' · ' : ''}
@@ -121,15 +147,22 @@ function Composer({ reply: q, draftOwner, live, solved, move, made }: Props) {
           {draft.revision !== null && (
             <details>
               <summary>Compare versions</summary>
-              <p className="whitespace-pre-wrap">{original ? draft.revision : draft.first}</p>
-              <button type="button" disabled={locked} onClick={() => showOriginal(!original)}>
+              <p className="whitespace-pre-wrap">
+                {original ? draft.revision : draft.first}
+              </p>
+              <button
+                type="button"
+                disabled={locked}
+                onClick={() => showOriginal(!original)}
+              >
                 <RotateCcw size={16} />
                 Edit {original ? 'revision' : 'original'}
               </button>
             </details>
           )}
           <label>
-            {draft.revision === null || original ? 'First draft' : 'Revision'} · Write 1–3 sentences
+            {draft.revision === null || original ? 'First draft' : 'Revision'} ·
+            Write 1–3 sentences
             <textarea
               rows={3}
               maxLength={600}
@@ -172,7 +205,10 @@ function Composer({ reply: q, draftOwner, live, solved, move, made }: Props) {
               </label>
             ))}
           </fieldset>
-          <small>Only the question above is scored. Your writing and check marks are yours.</small>
+          <small>
+            Only the question above is scored. Your writing and check marks are
+            yours.
+          </small>
           <button
             type="button"
             data-early="share"
@@ -181,7 +217,11 @@ function Composer({ reply: q, draftOwner, live, solved, move, made }: Props) {
             onClick={() => {
               confirm(made.held !== 1);
               if (key && made.held !== 1)
-                notify(saveWriting(key, draft) ? 'Saved on this device.' : 'Could not save on this device.');
+                notify(
+                  saveWriting(key, draft)
+                    ? 'Saved on this device.'
+                    : 'Could not save on this device.',
+                );
             }}
           >
             {made.held === 1 ? (
@@ -201,7 +241,11 @@ function Composer({ reply: q, draftOwner, live, solved, move, made }: Props) {
             disabled={locked}
             type="button"
             onClick={() =>
-              notify(saveWriting(key, draft) ? 'Saved on this device.' : 'Could not save on this device.')
+              notify(
+                saveWriting(key, draft)
+                  ? 'Saved on this device.'
+                  : 'Could not save on this device.',
+              )
             }
           >
             Save draft
@@ -213,7 +257,11 @@ function Composer({ reply: q, draftOwner, live, solved, move, made }: Props) {
               if (window.confirm('Discard both versions and your plan?')) {
                 showOriginal(false);
                 change(blank());
-                notify(saveWriting(key, null) ? 'Discarded.' : 'Could not delete the saved copy.');
+                notify(
+                  saveWriting(key, null)
+                    ? 'Discarded.'
+                    : 'Could not delete the saved copy.',
+                );
               }
             }}
           >
@@ -223,6 +271,56 @@ function Composer({ reply: q, draftOwner, live, solved, move, made }: Props) {
       )}
       <small role="status">{notice}</small>
     </section>
+  );
+}
+
+/** The text. A long one scrolls in its own box, and says so until the end is on screen. */
+function Passage({ text, large }: { text: string; large: boolean }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
+  const look = () => {
+    const el = box.current;
+    if (el) setMore(el.scrollHeight - el.clientHeight - el.scrollTop > 12);
+  };
+  useEffect(() => {
+    look();
+    if (typeof ResizeObserver === 'undefined' || !box.current) return;
+    const watch = new ResizeObserver(look);
+    watch.observe(box.current);
+    return () => watch.disconnect();
+  }, [text, large]);
+  return (
+    <div className="reader-passage">
+      <div
+        ref={box}
+        onScroll={look}
+        className={
+          'reader-text ' +
+          (large ? 'reader-large ' : '') +
+          (more ? 'reader-more' : '')
+        }
+        tabIndex={more ? 0 : undefined}
+      >
+        {text.split('\n').map((p, i) => (
+          <p key={i}>{p}</p>
+        ))}
+      </div>
+      {more && (
+        <button
+          type="button"
+          data-early="more"
+          onClick={() =>
+            box.current?.scrollBy?.({
+              top: box.current.clientHeight * 0.75,
+              behavior: 'smooth',
+            })
+          }
+        >
+          <ArrowDown size={18} />
+          More to read
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -270,26 +368,15 @@ export function Reading(props: Props) {
           >
             {method ? 'Hide steps' : 'Steps'}
           </button>
-          {solved && q.image ? (
-            <Picture name={q.image} className="size-14 object-contain" />
-          ) : (
-            <Picture
-              name={q.write ? 'pen' : pin ? 'book' : order ? 'box' : 'pencil-big'}
-              className="size-12 object-contain"
-            />
-          )}
         </div>
         {method && <p className="reader-idea">{idea}</p>}
         {q.lead && <p className="font-bold">{q.lead}</p>}
         {q.diagram && <Diagram names={q.diagram} />}
-        {!pin && (
-          <div className={'reader-text ' + (focus ? 'reader-large' : '')} tabIndex={q.anchor ? 0 : undefined}>
-            {q.page.split('\n').map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-          </div>
-        )}
+        {!pin && <Passage text={q.page} large={focus} />}
         {pin && <small>Read all the lines. Tap to pin or unpin.</small>}
+        {solved && q.image && (
+          <Picture name={q.image} className="mx-auto size-28 object-contain" />
+        )}
       </div>
       <div className="reader-caption">
         <Instructions card={q} />
@@ -327,7 +414,11 @@ export function Reading(props: Props) {
         />
       ) : (
         <div
-          className={'reader-options ' + (pin ? 'reader-lines ' : '') + (focus && pin ? 'reader-large' : '')}
+          className={
+            'reader-options ' +
+            (pin ? 'reader-lines ' : '') +
+            (focus && pin ? 'reader-large' : '')
+          }
         >
           {q.options.map((v, i) => {
             const at = made.list.indexOf(i);
@@ -340,7 +431,9 @@ export function Reading(props: Props) {
                 pressed={at >= 0}
                 onClick={() => select(i)}
               >
-                {pin && <Pin size={17} fill={at >= 0 ? 'currentColor' : 'none'} />}
+                {pin && (
+                  <Pin size={17} fill={at >= 0 ? 'currentColor' : 'none'} />
+                )}
                 {at >= 0 && order && <strong>{at + 1}</strong>}
                 {v}
               </Press>

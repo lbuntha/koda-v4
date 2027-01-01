@@ -256,10 +256,10 @@
           "targetObjective": "Practice: Long Words",
           "stepByStep": [
             "Read the sign. Which place does it describe?",
-            "Check the details in the new text.",
+            "Find the words that fit only one place.",
             "Check your answer."
           ],
-          "kidTip": "Check the details in the new text.",
+          "kidTip": "Find the words that fit only one place.",
           "audioPrompt": "Read the sign. Which place does it describe?"
         }
       },
@@ -267,7 +267,7 @@
       "icon": "kit-target",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Check the details in the new text.",
+      "pedagogyTip": "Find the words that fit only one place.",
       "trajectoryLevel": "g3-e01-practice",
       "ageBand": [
         8,
@@ -533,10 +533,10 @@
           "targetObjective": "Practice: Word Parts",
           "stepByStep": [
             "Use the word parts. Which explanation fits?",
-            "Check the details in the new text.",
+            "Split the long word into its parts.",
             "Check your answer."
           ],
-          "kidTip": "Check the details in the new text.",
+          "kidTip": "Split the long word into its parts.",
           "audioPrompt": "Use the word parts. Which explanation fits?"
         }
       },
@@ -544,7 +544,7 @@
       "icon": "kit-target",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Check the details in the new text.",
+      "pedagogyTip": "Split the long word into its parts.",
       "trajectoryLevel": "g3-e02-practice",
       "ageBand": [
         8,
@@ -810,10 +810,10 @@
           "targetObjective": "Practice: Spelling Choices",
           "stepByStep": [
             "Correct all three verbs in the journal. Type them in order with spaces.",
-            "Check the details in the new text.",
+            "Say the base word. Then check the ending.",
             "Check your answer."
           ],
-          "kidTip": "Check the details in the new text.",
+          "kidTip": "Say the base word. Then check the ending.",
           "audioPrompt": "Correct all three verbs in the journal. Type them in order with spaces."
         }
       },
@@ -821,7 +821,7 @@
       "icon": "kit-target",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Check the details in the new text.",
+      "pedagogyTip": "Say the base word. Then check the ending.",
       "trajectoryLevel": "g3-e03-practice",
       "ageBand": [
         8,
@@ -850,15 +850,15 @@
           "tier": "beginner",
           "difficultyColor": "emerald",
           "category": "Read It Well",
-          "shortDesc": "Which reading keeps the opening phrase together?",
+          "shortDesc": "Which reading keeps the words that belong together?",
           "targetObjective": "Group meaningful phrases",
           "stepByStep": [
-            "Which reading keeps the opening phrase together?",
+            "Which reading keeps the words that belong together?",
             "Keep related words together.",
             "Check your answer."
           ],
           "kidTip": "Keep related words together.",
-          "audioPrompt": "Which reading keeps the opening phrase together?"
+          "audioPrompt": "Which reading keeps the words that belong together?"
         }
       },
       "difficulty": "Easy",
@@ -894,22 +894,22 @@
           "tier": "beginner",
           "difficultyColor": "emerald",
           "category": "Read It Well",
-          "shortDesc": "Put the tiles together to make a question. Start with the question word.",
+          "shortDesc": "Look at the marks. What do they tell you?",
           "targetObjective": "Track punctuation",
           "stepByStep": [
-            "Put the tiles together to make a question. Start with the question word.",
-            "Follow the reader's breaks.",
+            "Look at the marks. What do they tell you?",
+            "Look at each mark. Would you pause, ask or shout?",
             "Check your answer."
           ],
-          "kidTip": "Follow the reader's breaks.",
-          "audioPrompt": "Put the tiles together to make a question. Start with the question word."
+          "kidTip": "Look at each mark. Would you pause, ask or shout?",
+          "audioPrompt": "Look at the marks. What do they tell you?"
         }
       },
       "difficulty": "Easy",
       "icon": "kit-letters",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Follow the reader's breaks.",
+      "pedagogyTip": "Look at each mark. Would you pause, ask or shout?",
       "trajectoryLevel": "g3-e04-02",
       "ageBand": [
         8,
@@ -982,22 +982,22 @@
           "tier": "beginner",
           "difficultyColor": "emerald",
           "category": "Read It Well",
-          "shortDesc": "Repair the odd word so the sentence makes sense.",
+          "shortDesc": "One word was read wrongly. Which word should it be?",
           "targetObjective": "Notice and repair lost meaning",
           "stepByStep": [
-            "Repair the odd word so the sentence makes sense.",
-            "Reread around the odd line.",
+            "One word was read wrongly. Which word should it be?",
+            "Which word looks almost the same?",
             "Check your answer."
           ],
-          "kidTip": "Reread around the odd line.",
-          "audioPrompt": "Repair the odd word so the sentence makes sense."
+          "kidTip": "Which word looks almost the same?",
+          "audioPrompt": "One word was read wrongly. Which word should it be?"
         }
       },
       "difficulty": "Easy",
       "icon": "kit-letters",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Reread around the odd line.",
+      "pedagogyTip": "Which word looks almost the same?",
       "trajectoryLevel": "g3-e04-04",
       "ageBand": [
         8,
@@ -1026,22 +1026,22 @@
           "tier": "beginner",
           "difficultyColor": "emerald",
           "category": "Read It Well",
-          "shortDesc": "Who speaks second? Then perform both parts.",
+          "shortDesc": "Work out who is speaking. Then read both voices.",
           "targetObjective": "Perform two characters",
           "stepByStep": [
-            "Who speaks second? Then perform both parts.",
-            "Change your voice for each character.",
+            "Work out who is speaking. Then read both voices.",
+            "Who would say that?",
             "Check your answer."
           ],
-          "kidTip": "Change your voice for each character.",
-          "audioPrompt": "Who speaks second? Then perform both parts."
+          "kidTip": "Who would say that?",
+          "audioPrompt": "Work out who is speaking. Then read both voices."
         }
       },
       "difficulty": "Easy",
       "icon": "kit-letters",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Change your voice for each character.",
+      "pedagogyTip": "Who would say that?",
       "trajectoryLevel": "g3-e04-05",
       "ageBand": [
         8,
@@ -1087,10 +1087,10 @@
           "targetObjective": "Practice: Read It Well",
           "stepByStep": [
             "Build the line in phrases. Finish with the name of the helper.",
-            "Check the details in the new text.",
+            "Where would you take a breath?",
             "Check your answer."
           ],
-          "kidTip": "Check the details in the new text.",
+          "kidTip": "Where would you take a breath?",
           "audioPrompt": "Build the line in phrases. Finish with the name of the helper."
         }
       },
@@ -1098,7 +1098,7 @@
       "icon": "kit-target",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Check the details in the new text.",
+      "pedagogyTip": "Where would you take a breath?",
       "trajectoryLevel": "g3-e04-practice",
       "ageBand": [
         8,
@@ -1303,22 +1303,22 @@
           "tier": "beginner",
           "difficultyColor": "emerald",
           "category": "Why Did They Do It?",
-          "shortDesc": "Which goal belongs only to the second character?",
+          "shortDesc": "Two people do the same thing. Read the question about one of them.",
           "targetObjective": "Contrast two motives",
           "stepByStep": [
-            "Which goal belongs only to the second character?",
-            "Compare what each wants.",
+            "Two people do the same thing. Read the question about one of them.",
+            "Find the name in the question first.",
             "Check your answer."
           ],
-          "kidTip": "Compare what each wants.",
-          "audioPrompt": "Which goal belongs only to the second character?"
+          "kidTip": "Find the name in the question first.",
+          "audioPrompt": "Two people do the same thing. Read the question about one of them."
         }
       },
       "difficulty": "Easy",
       "icon": "kit-letters",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Compare what each wants.",
+      "pedagogyTip": "Find the name in the question first.",
       "trajectoryLevel": "g3-e05-05",
       "ageBand": [
         8,
@@ -1364,10 +1364,10 @@
           "targetObjective": "Practice: Why Did They Do It?",
           "stepByStep": [
             "Pin the line that explains why the gardener came back at dusk.",
-            "Check the details in the new text.",
+            "Which line gives a reason?",
             "Check your answer."
           ],
-          "kidTip": "Check the details in the new text.",
+          "kidTip": "Which line gives a reason?",
           "audioPrompt": "Pin the line that explains why the gardener came back at dusk."
         }
       },
@@ -1375,7 +1375,7 @@
       "icon": "kit-target",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Check the details in the new text.",
+      "pedagogyTip": "Which line gives a reason?",
       "trajectoryLevel": "g3-e05-practice",
       "ageBand": [
         8,
@@ -1404,15 +1404,15 @@
           "tier": "beginner",
           "difficultyColor": "emerald",
           "category": "Story and Message",
-          "shortDesc": "Build the pair with the problem first and the response second.",
+          "shortDesc": "Pick the problem. Then pick what was done about it.",
           "targetObjective": "Connect problem and response",
           "stepByStep": [
-            "Build the pair with the problem first and the response second.",
+            "Pick the problem. Then pick what was done about it.",
             "What went wrong first?",
             "Check your answer."
           ],
           "kidTip": "What went wrong first?",
-          "audioPrompt": "Build the pair with the problem first and the response second."
+          "audioPrompt": "Pick the problem. Then pick what was done about it."
         }
       },
       "difficulty": "Easy",
@@ -1641,10 +1641,10 @@
           "targetObjective": "Practice: Story and Message",
           "stepByStep": [
             "Pin two actions that show how teamwork solved the problem.",
-            "Check the details in the new text.",
+            "Who did something to help?",
             "Check your answer."
           ],
-          "kidTip": "Check the details in the new text.",
+          "kidTip": "Who did something to help?",
           "audioPrompt": "Pin two actions that show how teamwork solved the problem."
         }
       },
@@ -1652,7 +1652,7 @@
       "icon": "kit-target",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Check the details in the new text.",
+      "pedagogyTip": "Who did something to help?",
       "trajectoryLevel": "g3-e06-practice",
       "ageBand": [
         8,
@@ -1681,22 +1681,22 @@
           "tier": "intermediate",
           "difficultyColor": "sky",
           "category": "Who Is Speaking?",
-          "shortDesc": "Who tells the story in their own words?",
+          "shortDesc": "Who is telling this?",
           "targetObjective": "Locate the narrator",
           "stepByStep": [
-            "Who tells the story in their own words?",
-            "Who tells the whole story?",
+            "Who is telling this?",
+            "Look for I, me and my.",
             "Check your answer."
           ],
-          "kidTip": "Who tells the whole story?",
-          "audioPrompt": "Who tells the story in their own words?"
+          "kidTip": "Look for I, me and my.",
+          "audioPrompt": "Who is telling this?"
         }
       },
       "difficulty": "Medium",
       "icon": "kit-letters",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Who tells the whole story?",
+      "pedagogyTip": "Look for I, me and my.",
       "trajectoryLevel": "g3-e07-01",
       "ageBand": [
         8,
@@ -1725,15 +1725,15 @@
           "tier": "intermediate",
           "difficultyColor": "sky",
           "category": "Who Is Speaking?",
-          "shortDesc": "Pin the words spoken aloud.",
+          "shortDesc": "Pin the line with words spoken aloud.",
           "targetObjective": "Separate dialogue and narration",
           "stepByStep": [
-            "Pin the words spoken aloud.",
+            "Pin the line with words spoken aloud.",
             "Track quotation marks.",
             "Check your answer."
           ],
           "kidTip": "Track quotation marks.",
-          "audioPrompt": "Pin the words spoken aloud."
+          "audioPrompt": "Pin the line with words spoken aloud."
         }
       },
       "difficulty": "Medium",
@@ -1769,15 +1769,15 @@
           "tier": "intermediate",
           "difficultyColor": "sky",
           "category": "Who Is Speaking?",
-          "shortDesc": "How does the speaker feel about this place?",
+          "shortDesc": "What does the speaker think?",
           "targetObjective": "Infer a speaker’s view",
           "stepByStep": [
-            "How does the speaker feel about this place?",
+            "What does the speaker think?",
             "Which words show an opinion?",
             "Check your answer."
           ],
           "kidTip": "Which words show an opinion?",
-          "audioPrompt": "How does the speaker feel about this place?"
+          "audioPrompt": "What does the speaker think?"
         }
       },
       "difficulty": "Medium",
@@ -1857,22 +1857,22 @@
           "tier": "intermediate",
           "difficultyColor": "sky",
           "category": "Who Is Speaking?",
-          "shortDesc": "Find the repeated line. Explain what it adds.",
+          "shortDesc": "The last line repeats the first. What is different now? Then explain the repeat.",
           "targetObjective": "Explain a repeated line",
           "stepByStep": [
-            "Find the repeated line. Explain what it adds.",
-            "What changed on the second reading?",
+            "The last line repeats the first. What is different now? Then explain the repeat.",
+            "What happened between the two lines?",
             "Check your answer."
           ],
-          "kidTip": "What changed on the second reading?",
-          "audioPrompt": "Find the repeated line. Explain what it adds."
+          "kidTip": "What happened between the two lines?",
+          "audioPrompt": "The last line repeats the first. What is different now? Then explain the repeat."
         }
       },
       "difficulty": "Medium",
       "icon": "kit-letters",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "What changed on the second reading?",
+      "pedagogyTip": "What happened between the two lines?",
       "trajectoryLevel": "g3-e07-05",
       "ageBand": [
         8,
@@ -1918,10 +1918,10 @@
           "targetObjective": "Practice: Who Is Speaking?",
           "stepByStep": [
             "Which detail appears in both the poem and the diary?",
-            "Check the details in the new text.",
+            "Check each detail in both texts.",
             "Check your answer."
           ],
-          "kidTip": "Check the details in the new text.",
+          "kidTip": "Check each detail in both texts.",
           "audioPrompt": "Which detail appears in both the poem and the diary?"
         }
       },
@@ -1929,7 +1929,7 @@
       "icon": "kit-target",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Check the details in the new text.",
+      "pedagogyTip": "Check each detail in both texts.",
       "trajectoryLevel": "g3-e07-practice",
       "ageBand": [
         8,
@@ -2134,15 +2134,15 @@
           "tier": "intermediate",
           "difficultyColor": "sky",
           "category": "The Big Idea",
-          "shortDesc": "Choose the heading that covers both details. Then write your own.",
+          "shortDesc": "Choose the heading that covers both paragraphs. Then write your own.",
           "targetObjective": "Choose a more precise heading",
           "stepByStep": [
-            "Choose the heading that covers both details. Then write your own.",
+            "Choose the heading that covers both paragraphs. Then write your own.",
             "Cover every paragraph.",
             "Check your answer."
           ],
           "kidTip": "Cover every paragraph.",
-          "audioPrompt": "Choose the heading that covers both details. Then write your own."
+          "audioPrompt": "Choose the heading that covers both paragraphs. Then write your own."
         }
       },
       "difficulty": "Medium",
@@ -2195,10 +2195,10 @@
           "targetObjective": "Practice: The Big Idea",
           "stepByStep": [
             "Choose the main point. Summarize both paragraphs.",
-            "Check the details in the new text.",
+            "Does it cover both paragraphs?",
             "Check your answer."
           ],
-          "kidTip": "Check the details in the new text.",
+          "kidTip": "Does it cover both paragraphs?",
           "audioPrompt": "Choose the main point. Summarize both paragraphs."
         }
       },
@@ -2206,7 +2206,7 @@
       "icon": "kit-target",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Check the details in the new text.",
+      "pedagogyTip": "Does it cover both paragraphs?",
       "trajectoryLevel": "g3-e08-practice",
       "ageBand": [
         8,
@@ -2235,22 +2235,22 @@
           "tier": "intermediate",
           "difficultyColor": "sky",
           "category": "Read to Find Out",
-          "shortDesc": "Which heading has the caption about the last step?",
+          "shortDesc": "Which part of the book would answer the question?",
           "targetObjective": "Follow headings and captions",
           "stepByStep": [
-            "Which heading has the caption about the last step?",
-            "Preview labels first.",
+            "Which part of the book would answer the question?",
+            "What would each part tell you?",
             "Check your answer."
           ],
-          "kidTip": "Preview labels first.",
-          "audioPrompt": "Which heading has the caption about the last step?"
+          "kidTip": "What would each part tell you?",
+          "audioPrompt": "Which part of the book would answer the question?"
         }
       },
       "difficulty": "Medium",
       "icon": "kit-letters",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Preview labels first.",
+      "pedagogyTip": "What would each part tell you?",
       "trajectoryLevel": "g3-e09-01",
       "ageBand": [
         8,
@@ -2279,15 +2279,15 @@
           "tier": "intermediate",
           "difficultyColor": "sky",
           "category": "Read to Find Out",
-          "shortDesc": "Put the process in the order the author gives.",
+          "shortDesc": "Use the time words. Put the steps in order.",
           "targetObjective": "Order process steps",
           "stepByStep": [
-            "Put the process in the order the author gives.",
+            "Use the time words. Put the steps in order.",
             "Find the time signals.",
             "Check your answer."
           ],
           "kidTip": "Find the time signals.",
-          "audioPrompt": "Put the process in the order the author gives."
+          "audioPrompt": "Use the time words. Put the steps in order."
         }
       },
       "difficulty": "Medium",
@@ -2323,15 +2323,15 @@
           "tier": "intermediate",
           "difficultyColor": "sky",
           "category": "Read to Find Out",
-          "shortDesc": "Which feature do both descriptions mention?",
+          "shortDesc": "Read about both. What is true of both?",
           "targetObjective": "Compare two descriptions",
           "stepByStep": [
-            "Which feature do both descriptions mention?",
+            "Read about both. What is true of both?",
             "Use the same feature.",
             "Check your answer."
           ],
           "kidTip": "Use the same feature.",
-          "audioPrompt": "Which feature do both descriptions mention?"
+          "audioPrompt": "Read about both. What is true of both?"
         }
       },
       "difficulty": "Medium",
@@ -2415,10 +2415,10 @@
           "targetObjective": "Turn prose into a diagram",
           "stepByStep": [
             "Build a diagram from cause to result.",
-            "Keep arrows consistent.",
+            "Ask why. Then ask why again.",
             "Check your answer."
           ],
-          "kidTip": "Keep arrows consistent.",
+          "kidTip": "Ask why. Then ask why again.",
           "audioPrompt": "Build a diagram from cause to result."
         }
       },
@@ -2426,7 +2426,7 @@
       "icon": "kit-letters",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Keep arrows consistent.",
+      "pedagogyTip": "Ask why. Then ask why again.",
       "trajectoryLevel": "g3-e09-05",
       "ageBand": [
         8,
@@ -2472,10 +2472,10 @@
           "targetObjective": "Practice: Read to Find Out",
           "stepByStep": [
             "Complete the illustrated cause diagram. Put the cause first.",
-            "Check the details in the new text.",
+            "Ask what happened first.",
             "Check your answer."
           ],
-          "kidTip": "Check the details in the new text.",
+          "kidTip": "Ask what happened first.",
           "audioPrompt": "Complete the illustrated cause diagram. Put the cause first."
         }
       },
@@ -2483,7 +2483,7 @@
       "icon": "kit-target",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Check the details in the new text.",
+      "pedagogyTip": "Ask what happened first.",
       "trajectoryLevel": "g3-e09-practice",
       "ageBand": [
         8,
@@ -2512,15 +2512,15 @@
           "tier": "intermediate",
           "difficultyColor": "sky",
           "category": "What Does It Mean?",
-          "shortDesc": "Which words explain the new word?",
+          "shortDesc": "Find the clue. What does the word at the top mean?",
           "targetObjective": "Use definition clues",
           "stepByStep": [
-            "Which words explain the new word?",
+            "Find the clue. What does the word at the top mean?",
             "Look after the unfamiliar word.",
             "Check your answer."
           ],
           "kidTip": "Look after the unfamiliar word.",
-          "audioPrompt": "Which words explain the new word?"
+          "audioPrompt": "Find the clue. What does the word at the top mean?"
         }
       },
       "difficulty": "Medium",
@@ -2556,15 +2556,15 @@
           "tier": "intermediate",
           "difficultyColor": "sky",
           "category": "What Does It Mean?",
-          "shortDesc": "Use the contrast. What does the first word mean?",
+          "shortDesc": "Look for “but”. What does the word at the top mean?",
           "targetObjective": "Use contrast clues",
           "stepByStep": [
-            "Use the contrast. What does the first word mean?",
+            "Look for “but”. What does the word at the top mean?",
             "Find the word that signals a turn.",
             "Check your answer."
           ],
           "kidTip": "Find the word that signals a turn.",
-          "audioPrompt": "Use the contrast. What does the first word mean?"
+          "audioPrompt": "Look for “but”. What does the word at the top mean?"
         }
       },
       "difficulty": "Medium",
@@ -2749,10 +2749,10 @@
           "targetObjective": "Practice: What Does It Mean?",
           "stepByStep": [
             "Pin the two lines that help explain the word in capitals.",
-            "Check the details in the new text.",
+            "Which lines tell you what to do?",
             "Check your answer."
           ],
-          "kidTip": "Check the details in the new text.",
+          "kidTip": "Which lines tell you what to do?",
           "audioPrompt": "Pin the two lines that help explain the word in capitals."
         }
       },
@@ -2760,7 +2760,7 @@
       "icon": "kit-target",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Check the details in the new text.",
+      "pedagogyTip": "Which lines tell you what to do?",
       "trajectoryLevel": "g3-e10-practice",
       "ageBand": [
         8,
@@ -2789,22 +2789,22 @@
           "tier": "intermediate",
           "difficultyColor": "sky",
           "category": "Build Sentences",
-          "shortDesc": "Build a sentence. Put the whole subject before the predicate.",
+          "shortDesc": "Build a whole sentence. One tile does not fit.",
           "targetObjective": "Find subject and predicate",
           "stepByStep": [
-            "Build a sentence. Put the whole subject before the predicate.",
-            "Who does what?",
+            "Build a whole sentence. One tile does not fit.",
+            "Who or what is it about? What happens?",
             "Check your answer."
           ],
-          "kidTip": "Who does what?",
-          "audioPrompt": "Build a sentence. Put the whole subject before the predicate."
+          "kidTip": "Who or what is it about? What happens?",
+          "audioPrompt": "Build a whole sentence. One tile does not fit."
         }
       },
       "difficulty": "Medium",
       "icon": "kit-letters",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Who does what?",
+      "pedagogyTip": "Who or what is it about? What happens?",
       "trajectoryLevel": "g3-e11-01",
       "ageBand": [
         8,
@@ -2877,15 +2877,15 @@
           "tier": "intermediate",
           "difficultyColor": "sky",
           "category": "Build Sentences",
-          "shortDesc": "Choose the word that shows the given connection.",
+          "shortDesc": "Which word joins the two ideas best?",
           "targetObjective": "Join clauses with a conjunction",
           "stepByStep": [
-            "Choose the word that shows the given connection.",
+            "Which word joins the two ideas best?",
             "Match the relationship.",
             "Check your answer."
           ],
           "kidTip": "Match the relationship.",
-          "audioPrompt": "Choose the word that shows the given connection."
+          "audioPrompt": "Which word joins the two ideas best?"
         }
       },
       "difficulty": "Medium",
@@ -2965,15 +2965,15 @@
           "tier": "advanced",
           "difficultyColor": "violet",
           "category": "Build Sentences",
-          "shortDesc": "Start with When. Build the sentence in two parts.",
+          "shortDesc": "Move the time part to the front. Keep the same meaning. One tile does not fit.",
           "targetObjective": "Move a dependent clause",
           "stepByStep": [
-            "Start with When. Build the sentence in two parts.",
+            "Move the time part to the front. Keep the same meaning. One tile does not fit.",
             "Keep the time relationship.",
             "Check your answer."
           ],
           "kidTip": "Keep the time relationship.",
-          "audioPrompt": "Start with When. Build the sentence in two parts."
+          "audioPrompt": "Move the time part to the front. Keep the same meaning. One tile does not fit."
         }
       },
       "difficulty": "Hard",
@@ -3026,10 +3026,10 @@
           "targetObjective": "Practice: Build Sentences",
           "stepByStep": [
             "Join the two steps using “and then”. Write one sentence.",
-            "Check the details in the new text.",
+            "Keep both steps in one sentence.",
             "Check your answer."
           ],
-          "kidTip": "Check the details in the new text.",
+          "kidTip": "Keep both steps in one sentence.",
           "audioPrompt": "Join the two steps using “and then”. Write one sentence."
         }
       },
@@ -3037,7 +3037,7 @@
       "icon": "kit-target",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Check the details in the new text.",
+      "pedagogyTip": "Keep both steps in one sentence.",
       "trajectoryLevel": "g3-e11-practice",
       "ageBand": [
         8,
@@ -3198,22 +3198,22 @@
           "tier": "advanced",
           "difficultyColor": "violet",
           "category": "Make Words Agree",
-          "shortDesc": "Replace the unclear pronoun with the right name.",
+          "shortDesc": "Work out who the small word means. Type the name.",
           "targetObjective": "Clarify pronoun reference",
           "stepByStep": [
-            "Replace the unclear pronoun with the right name.",
-            "Could two people match?",
+            "Work out who the small word means. Type the name.",
+            "Who is that part true about?",
             "Check your answer."
           ],
-          "kidTip": "Could two people match?",
-          "audioPrompt": "Replace the unclear pronoun with the right name."
+          "kidTip": "Who is that part true about?",
+          "audioPrompt": "Work out who the small word means. Type the name."
         }
       },
       "difficulty": "Hard",
       "icon": "kit-letters",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Could two people match?",
+      "pedagogyTip": "Who is that part true about?",
       "trajectoryLevel": "g3-e12-04",
       "ageBand": [
         8,
@@ -3303,10 +3303,10 @@
           "targetObjective": "Practice: Make Words Agree",
           "stepByStep": [
             "Keep the same narrator and past time. Write the two missing words.",
-            "Check the details in the new text.",
+            "Who is telling it, and when?",
             "Check your answer."
           ],
-          "kidTip": "Check the details in the new text.",
+          "kidTip": "Who is telling it, and when?",
           "audioPrompt": "Keep the same narrator and past time. Write the two missing words."
         }
       },
@@ -3314,7 +3314,7 @@
       "icon": "kit-target",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Check the details in the new text.",
+      "pedagogyTip": "Who is telling it, and when?",
       "trajectoryLevel": "g3-e12-practice",
       "ageBand": [
         8,
@@ -3580,10 +3580,10 @@
           "targetObjective": "Practice: Marks and Fixes",
           "stepByStep": [
             "Edit the quotation for the school paper. Add capitals and punctuation.",
-            "Check the details in the new text.",
+            "Find where the spoken words begin.",
             "Check your answer."
           ],
-          "kidTip": "Check the details in the new text.",
+          "kidTip": "Find where the spoken words begin.",
           "audioPrompt": "Edit the quotation for the school paper. Add capitals and punctuation."
         }
       },
@@ -3591,7 +3591,7 @@
       "icon": "kit-target",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Check the details in the new text.",
+      "pedagogyTip": "Find where the spoken words begin.",
       "trajectoryLevel": "g3-e13-practice",
       "ageBand": [
         8,
@@ -3664,22 +3664,22 @@
           "tier": "advanced",
           "difficultyColor": "violet",
           "category": "Write a Story",
-          "shortDesc": "Find the opening detail. Then write your opening.",
+          "shortDesc": "Which opening tells who, where and what goes wrong? Then write your own.",
           "targetObjective": "Draft a connected opening",
           "stepByStep": [
-            "Find the opening detail. Then write your opening.",
-            "Orient a new reader.",
+            "Which opening tells who, where and what goes wrong? Then write your own.",
+            "Look for a person, a place and a problem.",
             "Check your answer."
           ],
-          "kidTip": "Orient a new reader.",
-          "audioPrompt": "Find the opening detail. Then write your opening."
+          "kidTip": "Look for a person, a place and a problem.",
+          "audioPrompt": "Which opening tells who, where and what goes wrong? Then write your own."
         }
       },
       "difficulty": "Hard",
       "icon": "kit-letters",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Orient a new reader.",
+      "pedagogyTip": "Look for a person, a place and a problem.",
       "trajectoryLevel": "g3-e14-02",
       "ageBand": [
         8,
@@ -3708,22 +3708,22 @@
           "tier": "advanced",
           "difficultyColor": "violet",
           "category": "Write a Story",
-          "shortDesc": "Find the action. Add a detail a reader could hear or see.",
+          "shortDesc": "Which line lets you see or hear the action? Then write one.",
           "targetObjective": "Develop action with detail",
           "stepByStep": [
-            "Find the action. Add a detail a reader could hear or see.",
-            "Show what the character did.",
+            "Which line lets you see or hear the action? Then write one.",
+            "Close your eyes. Can you picture it?",
             "Check your answer."
           ],
-          "kidTip": "Show what the character did.",
-          "audioPrompt": "Find the action. Add a detail a reader could hear or see."
+          "kidTip": "Close your eyes. Can you picture it?",
+          "audioPrompt": "Which line lets you see or hear the action? Then write one."
         }
       },
       "difficulty": "Hard",
       "icon": "kit-letters",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Show what the character did.",
+      "pedagogyTip": "Close your eyes. Can you picture it?",
       "trajectoryLevel": "g3-e14-03",
       "ageBand": [
         8,
@@ -3796,22 +3796,22 @@
           "tier": "advanced",
           "difficultyColor": "violet",
           "category": "Write a Story",
-          "shortDesc": "Find the line of dialogue. Then give the character a new line.",
+          "shortDesc": "Which words show what the character decides? Then write a new line.",
           "targetObjective": "Add purposeful dialogue",
           "stepByStep": [
-            "Find the line of dialogue. Then give the character a new line.",
-            "Let a character reveal a choice.",
+            "Which words show what the character decides? Then write a new line.",
+            "Do the words fit the problem?",
             "Check your answer."
           ],
-          "kidTip": "Let a character reveal a choice.",
-          "audioPrompt": "Find the line of dialogue. Then give the character a new line."
+          "kidTip": "Do the words fit the problem?",
+          "audioPrompt": "Which words show what the character decides? Then write a new line."
         }
       },
       "difficulty": "Hard",
       "icon": "kit-letters",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Let a character reveal a choice.",
+      "pedagogyTip": "Do the words fit the problem?",
       "trajectoryLevel": "g3-e14-05",
       "ageBand": [
         8,
@@ -3857,10 +3857,10 @@
           "targetObjective": "Practice: Write a Story",
           "stepByStep": [
             "Choose the clue to the lost parcel. Write and revise the scene.",
-            "Check the details in the new text.",
+            "Which thing leads somewhere?",
             "Check your answer."
           ],
-          "kidTip": "Check the details in the new text.",
+          "kidTip": "Which thing leads somewhere?",
           "audioPrompt": "Choose the clue to the lost parcel. Write and revise the scene."
         }
       },
@@ -3868,7 +3868,7 @@
       "icon": "kit-target",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Check the details in the new text.",
+      "pedagogyTip": "Which thing leads somewhere?",
       "trajectoryLevel": "g3-e14-practice",
       "ageBand": [
         8,
@@ -4073,15 +4073,15 @@
           "tier": "advanced",
           "difficultyColor": "violet",
           "category": "Explain with Facts",
-          "shortDesc": "Choose the related detail. Write a caption for the picture.",
+          "shortDesc": "Which caption names it and explains something? Then write your own.",
           "targetObjective": "Caption a supporting diagram",
           "stepByStep": [
-            "Choose the related detail. Write a caption for the picture.",
+            "Which caption names it and explains something? Then write your own.",
             "Explain one visible detail.",
             "Check your answer."
           ],
           "kidTip": "Explain one visible detail.",
-          "audioPrompt": "Choose the related detail. Write a caption for the picture."
+          "audioPrompt": "Which caption names it and explains something? Then write your own."
         }
       },
       "difficulty": "Hard",
@@ -4134,10 +4134,10 @@
           "targetObjective": "Practice: Explain with Facts",
           "stepByStep": [
             "Pin a fact from each source. Explain seed travel and revise your explanation.",
-            "Check the details in the new text.",
+            "Look once in A and once in B.",
             "Check your answer."
           ],
-          "kidTip": "Check the details in the new text.",
+          "kidTip": "Look once in A and once in B.",
           "audioPrompt": "Pin a fact from each source. Explain seed travel and revise your explanation."
         }
       },
@@ -4145,7 +4145,7 @@
       "icon": "kit-target",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Check the details in the new text.",
+      "pedagogyTip": "Look once in A and once in B.",
       "trajectoryLevel": "g3-e15-practice",
       "ageBand": [
         8,
@@ -4174,22 +4174,22 @@
           "tier": "advanced",
           "difficultyColor": "violet",
           "category": "Share Your Opinion",
-          "shortDesc": "Choose a clear position. Then give your own view.",
+          "shortDesc": "Which one is a clear opinion? Then give your own view.",
           "targetObjective": "State a specific position",
           "stepByStep": [
-            "Choose a clear position. Then give your own view.",
-            "Name the decision.",
+            "Which one is a clear opinion? Then give your own view.",
+            "Could someone agree or disagree?",
             "Check your answer."
           ],
-          "kidTip": "Name the decision.",
-          "audioPrompt": "Choose a clear position. Then give your own view."
+          "kidTip": "Could someone agree or disagree?",
+          "audioPrompt": "Which one is a clear opinion? Then give your own view."
         }
       },
       "difficulty": "Hard",
       "icon": "kit-letters",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Name the decision.",
+      "pedagogyTip": "Could someone agree or disagree?",
       "trajectoryLevel": "g3-e16-01",
       "ageBand": [
         8,
@@ -4306,22 +4306,22 @@
           "tier": "advanced",
           "difficultyColor": "violet",
           "category": "Share Your Opinion",
-          "shortDesc": "Which request is polite? Rewrite it for the principal.",
+          "shortDesc": "Which message fits the reader? Then write to the principal.",
           "targetObjective": "Revise for an audience",
           "stepByStep": [
-            "Which request is polite? Rewrite it for the principal.",
-            "Consider what readers need.",
+            "Which message fits the reader? Then write to the principal.",
+            "What does this reader need to know?",
             "Check your answer."
           ],
-          "kidTip": "Consider what readers need.",
-          "audioPrompt": "Which request is polite? Rewrite it for the principal."
+          "kidTip": "What does this reader need to know?",
+          "audioPrompt": "Which message fits the reader? Then write to the principal."
         }
       },
       "difficulty": "Hard",
       "icon": "kit-letters",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Consider what readers need.",
+      "pedagogyTip": "What does this reader need to know?",
       "trajectoryLevel": "g3-e16-04",
       "ageBand": [
         8,
@@ -4350,22 +4350,22 @@
           "tier": "advanced",
           "difficultyColor": "violet",
           "category": "Share Your Opinion",
-          "shortDesc": "Find the concern. Reply to it respectfully.",
+          "shortDesc": "Which reply answers the worry politely? Then write your own.",
           "targetObjective": "Answer another view respectfully",
           "stepByStep": [
-            "Find the concern. Reply to it respectfully.",
-            "Acknowledge a concern.",
+            "Which reply answers the worry politely? Then write your own.",
+            "Does it answer the worry?",
             "Check your answer."
           ],
-          "kidTip": "Acknowledge a concern.",
-          "audioPrompt": "Find the concern. Reply to it respectfully."
+          "kidTip": "Does it answer the worry?",
+          "audioPrompt": "Which reply answers the worry politely? Then write your own."
         }
       },
       "difficulty": "Hard",
       "icon": "kit-letters",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Acknowledge a concern.",
+      "pedagogyTip": "Does it answer the worry?",
       "trajectoryLevel": "g3-e16-05",
       "ageBand": [
         8,
@@ -4411,10 +4411,10 @@
           "targetObjective": "Practice: Share Your Opinion",
           "stepByStep": [
             "Pick the relevant evidence. Write to your class and revise after feedback.",
-            "Check the details in the new text.",
+            "Which fact proves the need?",
             "Check your answer."
           ],
-          "kidTip": "Check the details in the new text.",
+          "kidTip": "Which fact proves the need?",
           "audioPrompt": "Pick the relevant evidence. Write to your class and revise after feedback."
         }
       },
@@ -4422,7 +4422,7 @@
       "icon": "kit-target",
       "iconName": "book",
       "iconTone": "indigo",
-      "pedagogyTip": "Check the details in the new text.",
+      "pedagogyTip": "Which fact proves the need?",
       "trajectoryLevel": "g3-e16-practice",
       "ageBand": [
         8,

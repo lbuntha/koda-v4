@@ -67,3 +67,10 @@ S01–S12 · 2027-01-01 · [Keys, reasons, sources and alternative-answer checks
 ### English Builders · draft review
 
 E01–E16 · 2027-01-01 · The author checked answer membership, distinct tiles, the quoted text for pinned evidence, and three-item checklists. Open writing has a separate, verifiable reading or editing question. Only that question is scored. The [blind review copy](english-blind-review.csv) leaves room for a second reader to answer before comparing the [key and supporting lines](english-keys.csv). Case numbers 1–8 are teaching or demonstration cases, 9–10 are reserved for mixed practice, and practice IDs have two separate transfers. Independent review is outstanding. Keep these units in draft until ambiguous wording and alternate answers have been resolved.
+
+## English reading pass (2027-01-01)
+
+- 481 questions were rewritten or given a third, believable choice. Add/keep and sound-alike lessons (E01-02, E01-05, E03-04) stay as pairs.
+- E06, E14 and E15 have their own stories and facts. None come from E05 or E08.
+- `english.test.tsx` keeps three choices, varied lengths, separate stories and one hint for each mixed practice.
+- `english-keys.csv` and `english-blind-review.csv` match the new questions. A second reader has not answered them yet.
