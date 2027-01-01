@@ -1,6 +1,8 @@
 import type { RoundQuestion } from "..";
 import { nextId, type Mixer } from "../early";
 import type { Paint, Parts, Token } from "../early/drawn/shapes";
+import type { MapLabel, MapName, Spot } from "./maps";
+import type { Plan, Trip } from "./maps/streets";
 
 /*
  * What every question on the work board is made of, in any grade: a line, a picture above, and
@@ -37,12 +39,18 @@ export type Scene =
   | { is: "signal"; by: "light" | "bell" }
   | { is: "noise"; cover: number }
   | { is: "pond"; from: number; state: "well" | "bare" | "dry" | "dirty" | "fished" }
+  /** From one maker to the next, and how many of each there are; `off` have stopped. */
+  | { is: "supply"; steps: { name: string; have: number; off?: number }[] }
   | { is: "slope"; steep?: boolean; heavy?: boolean; cover?: string; soil?: boolean }
   /** 0 is no wall. */
   | { is: "wall"; high: number }
   | { is: "bridge"; folded?: boolean; layers?: number; near?: boolean; blue?: boolean };
 
 export type Art =
+  /** One or two street plans, side by side, each with a way drawn on it. */
+  | { is: "streets"; maps: { title?: Line; plan: Plan; path?: number[] }[] }
+  /** A real map with names, and a journey. */
+  | { is: "atlas"; map: MapName; labels?: MapLabel[]; path?: Spot[]; halves?: boolean }
   /** A table in plain words. */
   | { is: "report"; title?: Line; head?: Cell[]; rows: Cell[][] }
   /** Carts on one ruler, and where each began. */
@@ -67,7 +75,7 @@ export type Art =
   /** Ten frames: `first` of one colour, then `then` of another. */
   | { is: "frames"; first: number; then: number }
   /** A number line. Only the numbers in `named` are written; `ask` is where the ? goes. */
-  | { is: "line"; from: number; to: number; by: number; named: number[]; marks?: number[]; ask?: number[]; /** One whole is this many steps: the names are fractions. */ whole?: number }
+  | { is: "line"; from: number; to: number; by: number; named: number[]; marks?: number[]; ask?: number[]; /** One whole is this many steps: the names are fractions. */ whole?: number; /** Write 1990, not 1,990. */ years?: boolean }
   | { is: "groups"; name: string; counts: number[] }
   | { is: "array"; name: string; rows: number; cols: number; split?: number }
   /** A whole over its parts; the one without a number is a ?. */
@@ -138,6 +146,10 @@ export interface ReadingCard {
   anchor?: boolean;
 }
 export type Reply =
+  /** Draw a way along the streets. */
+  | ({ type: "route" } & Trip)
+  /** Tap one of the places on a real map. */
+  | { type: "pin"; map: MapName; pins: Spot[]; right: number; find: Line; halves?: boolean; labels?: MapLabel[] }
   | ({ type: "reading"; ref: string; exactCase?: boolean } & ReadingCard)
   /** Guess, test three times, then say what it shows: one side, the other, or 2 for neither. A result in words is a key. */
   | { type: "trial"; sides: { label: Line; scene: Scene; results: (number | string)[] }[]; unit?: Line; same: Line; want: 0 | 1 | 2 }
@@ -165,9 +177,9 @@ export type Reply =
   /** Blocks on a mat. `goal` is where they should end up. */
   | { type: "blocks"; goal: "build" | "trade" | "other" | "take"; start: Places; n: number; take?: Places; total?: number }
   /** Put the flag on a tick, or draw to it. */
-  | { type: "mark"; from: number; to: number; by: number; named: number[]; want: number; look: "line" | "ruler" | "seats" | "strip"; whole?: number }
+  | { type: "mark"; from: number; to: number; by: number; named: number[]; want: number; look: "line" | "ruler" | "seats" | "strip"; whole?: number; years?: boolean }
   /** Make something from parts: one choice in each row. A row without `right` is the child's own, and any choice will do. */
-  | { type: "parts"; rows: { about?: Line; options: Line[]; right?: number }[] }
+  | { type: "parts"; rows: { about?: Line; options: Line[]; right?: number }[]; /** The child's own writing: shown as one text, with these to check it by. */ checks?: Line[] }
   /** Jump along a line, then write a number. */
   | { type: "hop"; start: number; from: number; to: number; hop: number; hops: number; line: string; want: number }
   | { type: "clock"; begin: number; want: number; steps: number[] }
@@ -269,6 +281,8 @@ export function expectedOf(reply: Reply): string {
     case "write": return [...reply.want, ...(reply.verdict === undefined ? [] : [reply.verdict ? "right" : "not right"])].join(", ");
     case "guess": return String(reply.kg);
     case "reading": return [...reply.answer, ...(reply.alternatives ?? [])].join(reply.alternatives ? " / " : " → ");
+    case "route": return `${reply.start} to ${reply.end}${reply.via === undefined ? "" : ` by ${reply.via}`}, ${reply.exact ?? reply.most ?? "any"}`;
+    case "pin": return reply.pins[reply.right].join(" ");
     case "trial": return ["A", "B", "same"][reply.want];
     case "plot": return reply.want.join(", ");
     case "column": return String(reply.op === "×" ? reply.a * reply.b : reply.op === "+" ? reply.a + reply.b : reply.a - reply.b);

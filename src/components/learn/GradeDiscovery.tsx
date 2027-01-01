@@ -43,6 +43,7 @@ const CATEGORY_PICTURES: Record<string, readonly string[]> = {
   "grade2-math": ["ladder-big", "box", "magnet", "egg", "apple-bitten", "note-1000", "seesaw", "basket", "frog", "book", "balloon", "car", "kite", "home-stilts", "home-float", "plate", "pizza", "pencil-big", "bucket", "clock", "cube-green", "flag", "home-tent"],
   "grade3-math": ["box", "ladder-big", "basket", "egg", "note-1000", "seedling", "spider", "tray", "jar", "box-front", "van", "letter", "book", "pizza", "orange", "rope", "bottle", "clock", "triangle-blue", "garden", "dice", "kite"],
   "grade2-community": ["map", "mountain", "city", "hospital", "hand", "basket", "jar", "angkor", "drum", "clock", "book", "cambodia", "boat", "bin-blue", "school", "pencil-big"],
+  "grade3-community": ["map", "river", "ship", "city", "hospital", "hand", "van", "note-1000", "angkor", "clock", "book", "phone"],
   "grade3-science": ["seesaw", "car", "magnet", "cup-glass", "lamp-on", "butterfly", "seedling", "pond", "rock", "river", "rain", "book"],
   "grade2-science": ["pencil-big", "sponge", "ice", "cup", "car", "frog", "seedling", "flower", "nest", "mountain", "rock", "cloud", "lamp-on", "heart", "water", "book"],
   "grade3-english": ["letter-big-a", "box", "pencil-big", "read", "kite", "fox", "drum", "book", "map", "key", "train", "clock", "pen", "gift", "seedling", "chair"],

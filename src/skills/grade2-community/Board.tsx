@@ -4,9 +4,9 @@ import { BLOCKS, Cup, Tally, TallyCard, type Look } from '../kit/early/Tally';
 import type { Card } from './round';
 import { pictureOf, picturesOf } from './pictures';
 import { cell } from './maps';
-import world from './world.svg';
-import region from './region.svg';
-import local from './local.svg';
+import world from '../kit/board/maps/world.svg';
+import region from '../kit/board/maps/region.svg';
+import local from '../kit/board/maps/local.svg';
 
 function Tile({ value }: { value: string }) {
   if (!value || value === 'land') return null;

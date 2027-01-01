@@ -66,6 +66,7 @@ export const CURRICULUM: Record<string, GradeSubject[]> = {
   ],
   "3": [
     of("math", "grade3-math", 132), of("english", "grade3-english", 96), of("science", "grade3-science", 72),
+    of("social", "grade3-community", 72),
     of("money", "market-day", 13),
   ],
   "4": [

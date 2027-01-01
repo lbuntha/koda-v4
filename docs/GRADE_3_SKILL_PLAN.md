@@ -12,6 +12,8 @@
 |[World Explorers](grade3/community.md)|12|48|12|12|Switch map layers, audit budgets and defend choices using sources|
 |Total|62|248|62|62|372 activities including 310 on the recommended path|
 
+**Status, 1 January 2027:** all four paths are built as drafts. Khmer reading, voice recording and publishing are left to the owner.
+
 ## How the experience changes
 
 1. **Make a prediction.** Show an explorable 3D situation. Ask what might happen or what information is missing. Save the first idea without penalizing curiosity.

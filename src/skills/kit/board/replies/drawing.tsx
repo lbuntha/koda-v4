@@ -17,14 +17,14 @@ import type { ReplyProps } from "./types";
 
 /** Move the flag along, or the pencil, one tick or a whole row at a time. */
 export const Mark: React.FC<ReplyProps<"mark">> = ({ reply, made, live, solved, move }) => {
-  const { from, to, by, named, look, whole } = reply, at = made.list[0], here = at ?? from;
+  const { from, to, by, named, look, whole, years } = reply, at = made.list[0], here = at ?? from;
   const go = (step: number) => () => move(() => { const next = here + step; return next < from || next > to ? null : { ...made, list: [next] }; });
   const jump = look === "seats" ? 10 : 0;
   const button = (name: string, step: number, child: React.ReactNode, label: string) => <Press key={name} name={name} label={label} onClick={go(step)} disabled={!live} className={`grid min-w-14 place-items-center px-3 text-base font-bold ${QUIET}`}>{child}</Press>;
   return (
     <div className="flex w-full flex-col items-center gap-3" data-at={here}>
       <div className={`${TRAY} ${edge(solved)}`}>
-        {look === "seats" ? <Seats seats={to} at={here} /> : look === "ruler" ? <DrawnLine long={to} to={here} /> : look === "strip" ? <Strip parts={to} shaded={here} /> : <NumberLine from={from} to={to} by={by} named={named} flag={here} whole={whole} />}
+        {look === "seats" ? <Seats seats={to} at={here} /> : look === "ruler" ? <DrawnLine long={to} to={here} /> : look === "strip" ? <Strip parts={to} shaded={here} /> : <NumberLine from={from} to={to} by={by} named={named} flag={here} whole={whole} years={years} />}
       </div>
       <div className="flex flex-wrap justify-center gap-2">
         {jump > 0 && button("row-back", -jump, "− 10", kt("back", { n: jump }))}

@@ -69433,6 +69433,3522 @@
     ]
   },
   {
+    "id": "grade3-community",
+    "name": "World Explorers",
+    "version": "0.1.0",
+    "description": "Draw routes on real maps, plan with riel, vote fairly and check what old records say.",
+    "category": "core",
+    "author": "Koda Learning Lab",
+    "iconName": "Globe",
+    "tagline": "Map it. Ask it. Show how you know.",
+    "thumbnail": "/skills/grade3-community/thumbnail.webp",
+    "grade": 3,
+    "status": "draft",
+    "audience": {
+      "ages": [
+        8,
+        9
+      ],
+      "category": "social-studies"
+    },
+    "topics": [
+      "places",
+      "school"
+    ],
+    "teaches": [
+      "g3-c01-01",
+      "g3-c01-02",
+      "g3-c01-03",
+      "g3-c01-04",
+      "g3-c01-05",
+      "g3-c01-practice",
+      "g3-c02-01",
+      "g3-c02-02",
+      "g3-c02-03",
+      "g3-c02-04",
+      "g3-c02-05",
+      "g3-c02-practice",
+      "g3-c03-01",
+      "g3-c03-02",
+      "g3-c03-03",
+      "g3-c03-04",
+      "g3-c03-05",
+      "g3-c03-practice",
+      "g3-c04-01",
+      "g3-c04-02",
+      "g3-c04-03",
+      "g3-c04-04",
+      "g3-c04-05",
+      "g3-c04-practice",
+      "g3-c05-01",
+      "g3-c05-02",
+      "g3-c05-03",
+      "g3-c05-04",
+      "g3-c05-05",
+      "g3-c05-practice",
+      "g3-c06-01",
+      "g3-c06-02",
+      "g3-c06-03",
+      "g3-c06-04",
+      "g3-c06-05",
+      "g3-c06-practice",
+      "g3-c07-01",
+      "g3-c07-02",
+      "g3-c07-03",
+      "g3-c07-04",
+      "g3-c07-05",
+      "g3-c07-practice",
+      "g3-c08-01",
+      "g3-c08-02",
+      "g3-c08-03",
+      "g3-c08-04",
+      "g3-c08-05",
+      "g3-c08-practice",
+      "g3-c09-01",
+      "g3-c09-02",
+      "g3-c09-03",
+      "g3-c09-04",
+      "g3-c09-05",
+      "g3-c09-practice",
+      "g3-c10-01",
+      "g3-c10-02",
+      "g3-c10-03",
+      "g3-c10-04",
+      "g3-c10-05",
+      "g3-c10-practice",
+      "g3-c11-01",
+      "g3-c11-02",
+      "g3-c11-03",
+      "g3-c11-04",
+      "g3-c11-05",
+      "g3-c11-practice",
+      "g3-c12-01",
+      "g3-c12-02",
+      "g3-c12-03",
+      "g3-c12-04",
+      "g3-c12-05",
+      "g3-c12-practice"
+    ],
+    "requires": [],
+    "features": [
+      {
+        "id": "audio_speech",
+        "name": "Spoken voice",
+        "description": "Reads each question aloud, speaks along as the child works, and speaks every hint. Turn off for a silent lesson.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "sound_chimes",
+        "name": "Sound chimes",
+        "description": "Short sounds for taps, right answers and a finished round.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "haptic_feedback",
+        "name": "Haptic vibration",
+        "description": "A small vibration with taps and answers, on phones that support it.",
+        "isEnabled": true,
+        "tag": "Haptic"
+      },
+      {
+        "id": "guide_coach",
+        "name": "Smart guide",
+        "description": "Lets the Smart guide speak up on its own when a child stalls or drops the technique. Off, it waits to be asked: the Hint button opens the same guide.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "learn_together",
+        "name": "Learn together",
+        "description": "After a second wrong answer, Koda offers to work the question through with the child, one step at a time. Sooner for a child it has helped before. Never in practice rounds.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "adaptive_questions",
+        "name": "Adjust to the child",
+        "description": "Two right answers in a row bring slightly harder questions, two misses easier ones, always inside the lesson's own range. Never in a race.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is \"Free lessons\" on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
+      },
+      {
+        "id": "koda_first",
+        "name": "Koda goes first",
+        "description": "A hand demonstrates the first move. Tap to start your own turn.",
+        "isEnabled": true,
+        "tag": "Support"
+      }
+    ],
+    "settings": {
+      "speechRate": 0.9,
+      "coachIdleSeconds": 8,
+      "hapticIntensity": "crisp",
+      "freeLessons": 5
+    },
+    "settingsSchema": [
+      {
+        "key": "speechRate",
+        "label": "Speech rate",
+        "help": "How fast Koda speaks questions, counting and hints.",
+        "type": "number",
+        "min": 0.5,
+        "max": 2,
+        "step": 0.05,
+        "unit": "x"
+      },
+      {
+        "key": "coachIdleSeconds",
+        "label": "Idle time before a hint",
+        "help": "Seconds with no taps before the one hint appears. Only used by \"Once, after idle\".",
+        "type": "number",
+        "min": 3,
+        "max": 120,
+        "step": 1,
+        "unit": "s"
+      },
+      {
+        "key": "hapticIntensity",
+        "label": "Haptic intensity",
+        "help": "Strength of the vibration on each tap.",
+        "type": "choice",
+        "options": [
+          {
+            "value": "subtle",
+            "label": "Subtle"
+          },
+          {
+            "value": "crisp",
+            "label": "Crisp"
+          },
+          {
+            "value": "strong",
+            "label": "Strong"
+          }
+        ]
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while \"Charge for later lessons\" is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
+      }
+    ],
+    "lessons": [
+      {
+        "id": "c01-01",
+        "title": "Read the Map Scale",
+        "concept": "How long is the purple way?",
+        "conceptKey": "g3-c01-01",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 1,
+          "question": {
+            "mode": "c01-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Maps and Routes",
+            "shortDesc": "How long is the purple way?",
+            "targetObjective": "How long is the purple way?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Look under the map. How long is one block?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Look under the map. How long is one block?",
+            "audioPrompt": "How long is the purple way?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Count the steps to a shop near home. Draw the way with one line for every 10 steps.",
+        "trajectoryLevel": "g3-c01-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c01-02",
+        "title": "How Long Is the Route?",
+        "concept": "Make a way with just the right length.",
+        "conceptKey": "g3-c01-02",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 2,
+          "question": {
+            "mode": "c01-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Maps and Routes",
+            "shortDesc": "Make a way with just the right length.",
+            "targetObjective": "Make a way with just the right length.",
+            "stepByStep": [
+              "Watch and listen.",
+              "Count the streets you walk along, not the crossings.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Count the streets you walk along, not the crossings.",
+            "audioPrompt": "Make a way with just the right length."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Walk two ways to the same place. Ask which one took more steps.",
+        "trajectoryLevel": "g3-c01-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c01-03",
+        "title": "The Road Is Closed",
+        "concept": "Some streets are closed. Draw the shortest open way.",
+        "conceptKey": "g3-c01-03",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 3,
+          "question": {
+            "mode": "c01-03",
+            "questionsPerRound": 3,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Maps and Routes",
+            "shortDesc": "Some streets are closed. Draw the shortest open way.",
+            "targetObjective": "Some streets are closed. Draw the shortest open way.",
+            "stepByStep": [
+              "Watch and listen.",
+              "Try another first street. Does it save a block?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Try another first street. Does it save a block?",
+            "audioPrompt": "Some streets are closed. Draw the shortest open way."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "On your next trip, ask: If this road closed, how would we go?",
+        "trajectoryLevel": "g3-c01-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c01-04",
+        "title": "Why This Way?",
+        "concept": "Which way is best, and why?",
+        "conceptKey": "g3-c01-04",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 4,
+          "question": {
+            "mode": "c01-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Maps and Routes",
+            "shortDesc": "Which way is best, and why?",
+            "targetObjective": "Which way is best, and why?",
+            "stepByStep": [
+              "Watch and listen.",
+              "First look for closed streets. Then count the blocks.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "First look for closed streets. Then count the blocks.",
+            "audioPrompt": "Which way is best, and why?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Let your child choose the way to school and give one reason.",
+        "trajectoryLevel": "g3-c01-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c01-05",
+        "title": "Draw Your Route",
+        "concept": "Draw your own way. Stop at every place.",
+        "conceptKey": "g3-c01-05",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 5,
+          "question": {
+            "mode": "c01-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Maps and Routes",
+            "shortDesc": "Draw your own way. Stop at every place.",
+            "targetObjective": "Draw your own way. Stop at every place.",
+            "stepByStep": [
+              "Watch and listen.",
+              "How many blocks is that? Go to the stop, then on to the end.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "How many blocks is that? Go to the stop, then on to the end.",
+            "audioPrompt": "Draw your own way. Stop at every place."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Draw a map of your street together. Add a scale.",
+        "trajectoryLevel": "g3-c01-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c01-practice",
+        "title": "Practice: Maps and Routes",
+        "concept": "Maps and Routes",
+        "conceptKey": "g3-c01-practice",
+        "requires": [
+          "g3-c01-01",
+          "g3-c01-02",
+          "g3-c01-03",
+          "g3-c01-04"
+        ],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 6,
+          "question": {
+            "practice": true,
+            "modes": [
+              "c01-01",
+              "c01-02",
+              "c01-03",
+              "c01-04"
+            ],
+            "challenge": "c01-challenge",
+            "questionsPerRound": 8
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Maps and Routes",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Try a mix on your own.",
+            "stepByStep": [
+              "Read or listen to each question.",
+              "Take your time.",
+              "Check your work before you go on."
+            ],
+            "kidTip": "First look for closed streets. Then count the blocks.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+        "trajectoryLevel": "g3-c01-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c02-01",
+        "title": "Find the River and the Lake",
+        "concept": "Find it on the map of Cambodia.",
+        "conceptKey": "g3-c02-01",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 7,
+          "question": {
+            "mode": "c02-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Rivers and Seasons",
+            "shortDesc": "Find it on the map of Cambodia.",
+            "targetObjective": "Find it on the map of Cambodia.",
+            "stepByStep": [
+              "Watch and listen.",
+              "Read the clue. Is it a line, a wide shape or a meeting place?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Read the clue. Is it a line, a wide shape or a meeting place?",
+            "audioPrompt": "Find it on the map of Cambodia."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Find the river nearest your home on a phone map. Follow it with a finger.",
+        "trajectoryLevel": "g3-c02-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c02-02",
+        "title": "Two Maps, One Province",
+        "concept": "Both maps show one place. What should be at the question mark?",
+        "conceptKey": "g3-c02-02",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 8,
+          "question": {
+            "mode": "c02-02",
+            "questionsPerRound": 3,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Rivers and Seasons",
+            "shortDesc": "Both maps show one place. What should be at the question mark?",
+            "targetObjective": "Both maps show one place. What should be at the question mark?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Find one place that is on both maps. Start from it.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Find one place that is on both maps. Start from it.",
+            "audioPrompt": "Both maps show one place. What should be at the question mark?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Compare a drawn map and a phone map of the same area.",
+        "trajectoryLevel": "g3-c02-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c02-03",
+        "title": "When the Water Rises",
+        "concept": "Compare the two months. Which bridge can you use in both?",
+        "conceptKey": "g3-c02-03",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 9,
+          "question": {
+            "mode": "c02-03",
+            "questionsPerRound": 3,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Rivers and Seasons",
+            "shortDesc": "Compare the two months. Which bridge can you use in both?",
+            "targetObjective": "Compare the two months. Which bridge can you use in both?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Look for the red mark. Water covers that bridge.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Look for the red mark. Water covers that bridge.",
+            "audioPrompt": "Compare the two months. Which bridge can you use in both?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Ask an older person how the roads change in the rainy season.",
+        "trajectoryLevel": "g3-c02-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c02-04",
+        "title": "Where Would You Build?",
+        "concept": "Which place fits both needs?",
+        "conceptKey": "g3-c02-04",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 10,
+          "question": {
+            "mode": "c02-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Rivers and Seasons",
+            "shortDesc": "Which place fits both needs?",
+            "targetObjective": "Which place fits both needs?",
+            "stepByStep": [
+              "Watch and listen.",
+              "The ground must be higher than the water. Then check the walk.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "The ground must be higher than the water. Then check the walk.",
+            "audioPrompt": "Which place fits both needs?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Look at a house on stilts. Ask why it was built that way.",
+        "trajectoryLevel": "g3-c02-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c02-05",
+        "title": "Make a Map Key",
+        "concept": "Make a map key. Give each thing a clear sign.",
+        "conceptKey": "g3-c02-05",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 11,
+          "question": {
+            "mode": "c02-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Rivers and Seasons",
+            "shortDesc": "Make a map key. Give each thing a clear sign.",
+            "targetObjective": "Make a map key. Give each thing a clear sign.",
+            "stepByStep": [
+              "Watch and listen.",
+              "Think of it from above. Is it long or wide? What colour is it?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Think of it from above. Is it long or wide? What colour is it?",
+            "audioPrompt": "Make a map key. Give each thing a clear sign."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Draw a room from above. Make a key with three signs.",
+        "trajectoryLevel": "g3-c02-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c02-practice",
+        "title": "Practice: Rivers and Seasons",
+        "concept": "Rivers and Seasons",
+        "conceptKey": "g3-c02-practice",
+        "requires": [
+          "g3-c02-01",
+          "g3-c02-02",
+          "g3-c02-03",
+          "g3-c02-04"
+        ],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 12,
+          "question": {
+            "practice": true,
+            "modes": [
+              "c02-01",
+              "c02-02",
+              "c02-03",
+              "c02-04"
+            ],
+            "challenge": "c02-challenge",
+            "questionsPerRound": 8
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Rivers and Seasons",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Try a mix on your own.",
+            "stepByStep": [
+              "Read or listen to each question.",
+              "Take your time.",
+              "Check your work before you go on."
+            ],
+            "kidTip": "The ground must be higher than the water. Then check the walk.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+        "trajectoryLevel": "g3-c02-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c03-01",
+        "title": "Country or Continent?",
+        "concept": "Is it a country or a continent?",
+        "conceptKey": "g3-c03-01",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 13,
+          "question": {
+            "mode": "c03-01",
+            "questionsPerRound": 3,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Our Place in the World",
+            "shortDesc": "Is it a country or a continent?",
+            "targetObjective": "Is it a country or a continent?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Ask: Is it inside something bigger on land?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Ask: Is it inside something bigger on land?",
+            "audioPrompt": "Is it a country or a continent?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Look at a label on clothes or food. Find the country, then the continent.",
+        "trajectoryLevel": "g3-c03-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c03-02",
+        "title": "In-Between Directions",
+        "concept": "Which place lies that way?",
+        "conceptKey": "g3-c03-02",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 14,
+          "question": {
+            "mode": "c03-02",
+            "questionsPerRound": 3,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Our Place in the World",
+            "shortDesc": "Which place lies that way?",
+            "targetObjective": "Which place lies that way?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Find the first direction. Then turn halfway to the second.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Find the first direction. Then turn halfway to the second.",
+            "audioPrompt": "Which place lies that way?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Use the morning sun to find east. Then point north-east.",
+        "trajectoryLevel": "g3-c03-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c03-03",
+        "title": "Cross a Border",
+        "concept": "Follow the line from the green dot. Put the countries in order.",
+        "conceptKey": "g3-c03-03",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 15,
+          "question": {
+            "mode": "c03-03",
+            "questionsPerRound": 3,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Our Place in the World",
+            "shortDesc": "Follow the line from the green dot. Put the countries in order.",
+            "targetObjective": "Follow the line from the green dot. Put the countries in order.",
+            "stepByStep": [
+              "Watch and listen.",
+              "A thin line on the map is a border. Watch for the purple line to cross it.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "A thin line on the map is a border. Watch for the purple line to cross it.",
+            "audioPrompt": "Follow the line from the green dot. Put the countries in order."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Plan a pretend bus trip. Name each country on the way.",
+        "trajectoryLevel": "g3-c03-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c03-04",
+        "title": "Two Ways to Send Goods",
+        "concept": "Which way should they send it, and why?",
+        "conceptKey": "g3-c03-04",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 16,
+          "question": {
+            "mode": "c03-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Our Place in the World",
+            "shortDesc": "Which way should they send it, and why?",
+            "targetObjective": "Which way should they send it, and why?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Will both be on time? If so, which costs less?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Will both be on time? If so, which costs less?",
+            "audioPrompt": "Which way should they send it, and why?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Pick something at home. Guess how it travelled to the shop.",
+        "trajectoryLevel": "g3-c03-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c03-05",
+        "title": "Halves of the World",
+        "concept": "North or south of the equator?",
+        "conceptKey": "g3-c03-05",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 17,
+          "question": {
+            "mode": "c03-05",
+            "questionsPerRound": 3,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Our Place in the World",
+            "shortDesc": "North or south of the equator?",
+            "targetObjective": "North or south of the equator?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Find the red line that goes from side to side.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Find the red line that goes from side to side.",
+            "audioPrompt": "North or south of the equator?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Draw a line around the middle of a ball. Talk about the top half and the bottom half.",
+        "trajectoryLevel": "g3-c03-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c03-practice",
+        "title": "Practice: Our Place in the World",
+        "concept": "Our Place in the World",
+        "conceptKey": "g3-c03-practice",
+        "requires": [
+          "g3-c03-01",
+          "g3-c03-02",
+          "g3-c03-03",
+          "g3-c03-04"
+        ],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 18,
+          "question": {
+            "practice": true,
+            "modes": [
+              "c03-01",
+              "c03-02",
+              "c03-03",
+              "c03-04"
+            ],
+            "challenge": "c03-challenge",
+            "questionsPerRound": 8
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Our Place in the World",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Try a mix on your own.",
+            "stepByStep": [
+              "Read or listen to each question.",
+              "Take your time.",
+              "Check your work before you go on."
+            ],
+            "kidTip": "Will both be on time? If so, which costs less?",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+        "trajectoryLevel": "g3-c03-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c04-01",
+        "title": "Then and Now",
+        "concept": "What changed in this town?",
+        "conceptKey": "g3-c04-01",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 19,
+          "question": {
+            "mode": "c04-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "A Town Grows",
+            "shortDesc": "What changed in this town?",
+            "targetObjective": "What changed in this town?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Check the years. Then compare one corner at a time.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Check the years. Then compare one corner at a time.",
+            "audioPrompt": "What changed in this town?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Ask a grandparent what stood near your home long ago.",
+        "trajectoryLevel": "g3-c04-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c04-02",
+        "title": "More People Each Year",
+        "concept": "How many more people from the first year to the last?",
+        "conceptKey": "g3-c04-02",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 20,
+          "question": {
+            "mode": "c04-02",
+            "questionsPerRound": 3,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "A Town Grows",
+            "shortDesc": "How many more people from the first year to the last?",
+            "targetObjective": "How many more people from the first year to the last?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Look at the years first. Which is oldest? Which is newest?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Look at the years first. Which is oldest? Which is newest?",
+            "audioPrompt": "How many more people from the first year to the last?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Write how many people lived in your home in two different years.",
+        "trajectoryLevel": "g3-c04-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c04-03",
+        "title": "What Does the Town Need?",
+        "concept": "Which need grew the most?",
+        "conceptKey": "g3-c04-03",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 21,
+          "question": {
+            "mode": "c04-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "A Town Grows",
+            "shortDesc": "Which need grew the most?",
+            "targetObjective": "Which need grew the most?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Subtract in each row. Compare how much each one grew.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Subtract in each row. Compare how much each one grew.",
+            "audioPrompt": "Which need grew the most?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Talk about one thing your street needs more of.",
+        "trajectoryLevel": "g3-c04-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c04-04",
+        "title": "Know It or Guess It?",
+        "concept": "Does the record say it, or is it a guess?",
+        "conceptKey": "g3-c04-04",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 22,
+          "question": {
+            "mode": "c04-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "A Town Grows",
+            "shortDesc": "Does the record say it, or is it a guess?",
+            "targetObjective": "Does the record say it, or is it a guess?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Read the record again. Can you point to the words?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Read the record again. Can you point to the words?",
+            "audioPrompt": "Does the record say it, or is it a guess?"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "When you hear news, ask: Do we know this, or is it a guess?",
+        "trajectoryLevel": "g3-c04-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c04-05",
+        "title": "Ask the Town",
+        "concept": "Write one question to find what is missing.",
+        "conceptKey": "g3-c04-05",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 23,
+          "question": {
+            "mode": "c04-05",
+            "questionsPerRound": 3,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "A Town Grows",
+            "shortDesc": "Write one question to find what is missing.",
+            "targetObjective": "Write one question to find what is missing.",
+            "stepByStep": [
+              "Watch and listen.",
+              "What does the town want to know? Ask only about that.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "What does the town want to know? Ask only about that.",
+            "audioPrompt": "Write one question to find what is missing."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Ask three people at home one question. Write their answers.",
+        "trajectoryLevel": "g3-c04-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c04-practice",
+        "title": "Practice: A Town Grows",
+        "concept": "A Town Grows",
+        "conceptKey": "g3-c04-practice",
+        "requires": [
+          "g3-c04-01",
+          "g3-c04-02",
+          "g3-c04-03",
+          "g3-c04-04"
+        ],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 24,
+          "question": {
+            "practice": true,
+            "modes": [
+              "c04-01",
+              "c04-02",
+              "c04-03",
+              "c04-04"
+            ],
+            "challenge": "c04-challenge",
+            "questionsPerRound": 8
+          },
+          "play": {
+            "mode": "board",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "A Town Grows",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Try a mix on your own.",
+            "stepByStep": [
+              "Read or listen to each question.",
+              "Take your time.",
+              "Check your work before you go on."
+            ],
+            "kidTip": "Read the record again. Can you point to the words?",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+        "trajectoryLevel": "g3-c04-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c05-01",
+        "title": "Whose Job Is It?",
+        "concept": "Who should do this?",
+        "conceptKey": "g3-c05-01",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 25,
+          "question": {
+            "mode": "c05-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Who Can Help?",
+            "shortDesc": "Who should do this?",
+            "targetObjective": "Who should do this?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Think about what each person does every day.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Think about what each person does every day.",
+            "audioPrompt": "Who should do this?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Walk through the market. Ask who keeps each part working.",
+        "trajectoryLevel": "g3-c05-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c05-02",
+        "title": "Send It to the Right Desk",
+        "concept": "Send each request to the right desk.",
+        "conceptKey": "g3-c05-02",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 26,
+          "question": {
+            "mode": "c05-02",
+            "questionsPerRound": 3,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Who Can Help?",
+            "shortDesc": "Send each request to the right desk.",
+            "targetObjective": "Send each request to the right desk.",
+            "stepByStep": [
+              "Watch and listen.",
+              "Read the list above. Which desk does this work?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Read the list above. Which desk does this work?",
+            "audioPrompt": "Send each request to the right desk."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Look at signs in an office. Ask what each desk does.",
+        "trajectoryLevel": "g3-c05-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c05-03",
+        "title": "Good for Me, Good for All",
+        "concept": "Who can use it: a few people or everyone?",
+        "conceptKey": "g3-c05-03",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 27,
+          "question": {
+            "mode": "c05-03",
+            "questionsPerRound": 3,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Who Can Help?",
+            "shortDesc": "Who can use it: a few people or everyone?",
+            "targetObjective": "Who can use it: a few people or everyone?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Could a stranger use it too?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Could a stranger use it too?",
+            "audioPrompt": "Who can use it: a few people or everyone?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "On a walk, count five things that everyone can use.",
+        "trajectoryLevel": "g3-c05-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c05-04",
+        "title": "Write a Request",
+        "concept": "Write a request about this problem.",
+        "conceptKey": "g3-c05-04",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 28,
+          "question": {
+            "mode": "c05-04",
+            "questionsPerRound": 3,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Who Can Help?",
+            "shortDesc": "Write a request about this problem.",
+            "targetObjective": "Write a request about this problem.",
+            "stepByStep": [
+              "Watch and listen.",
+              "A fact can be checked. Which line can someone go and check?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "A fact can be checked. Which line can someone go and check?",
+            "audioPrompt": "Write a request about this problem."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Write a short request together about something broken at home.",
+        "trajectoryLevel": "g3-c05-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c05-05",
+        "title": "Ask Again",
+        "concept": "What should they do next?",
+        "conceptKey": "g3-c05-05",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 29,
+          "question": {
+            "mode": "c05-05",
+            "questionsPerRound": 3,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Who Can Help?",
+            "shortDesc": "What should they do next?",
+            "targetObjective": "What should they do next?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Has the waiting time passed? If yes, go down one row.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Has the waiting time passed? If yes, go down one row.",
+            "audioPrompt": "What should they do next?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Talk about a time you had to ask twice. What helped?",
+        "trajectoryLevel": "g3-c05-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c05-practice",
+        "title": "Practice: Who Can Help?",
+        "concept": "Who Can Help?",
+        "conceptKey": "g3-c05-practice",
+        "requires": [
+          "g3-c05-01",
+          "g3-c05-02",
+          "g3-c05-03",
+          "g3-c05-04"
+        ],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 30,
+          "question": {
+            "practice": true,
+            "modes": [
+              "c05-01",
+              "c05-02",
+              "c05-03",
+              "c05-04"
+            ],
+            "challenge": "c05-challenge",
+            "questionsPerRound": 8
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Who Can Help?",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Try a mix on your own.",
+            "stepByStep": [
+              "Read or listen to each question.",
+              "Take your time.",
+              "Check your work before you go on."
+            ],
+            "kidTip": "A fact can be checked. Which line can someone go and check?",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+        "trajectoryLevel": "g3-c05-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c06-01",
+        "title": "Who Does It Touch?",
+        "concept": "Who will this change affect?",
+        "conceptKey": "g3-c06-01",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 31,
+          "question": {
+            "mode": "c06-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Decide Together",
+            "shortDesc": "Who will this change affect?",
+            "targetObjective": "Who will this change affect?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Who would have to do something in a new way?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Who would have to do something in a new way?",
+            "audioPrompt": "Who will this change affect?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Before changing a family plan, ask who it will touch.",
+        "trajectoryLevel": "g3-c06-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c06-02",
+        "title": "Test Each Idea",
+        "concept": "Which idea follows every rule?",
+        "conceptKey": "g3-c06-02",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 32,
+          "question": {
+            "mode": "c06-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Decide Together",
+            "shortDesc": "Which idea follows every rule?",
+            "targetObjective": "Which idea follows every rule?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Check the cost in each row. Then check who can join.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Check the cost in each row. Then check who can join.",
+            "audioPrompt": "Which idea follows every rule?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Choose a family outing. Set two rules first, then compare ideas.",
+        "trajectoryLevel": "g3-c06-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c06-03",
+        "title": "Count a Fair Vote",
+        "concept": "Count only the votes that follow the rule.",
+        "conceptKey": "g3-c06-03",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 33,
+          "question": {
+            "mode": "c06-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Decide Together",
+            "shortDesc": "Count only the votes that follow the rule.",
+            "targetObjective": "Count only the votes that follow the rule.",
+            "stepByStep": [
+              "Watch and listen.",
+              "Read the rule. How many papers must come out?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Read the rule. How many papers must come out?",
+            "audioPrompt": "Count only the votes that follow the rule."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Vote for dinner with paper votes. Agree on the rule first.",
+        "trajectoryLevel": "g3-c06-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c06-04",
+        "title": "When Votes Are Equal",
+        "concept": "Read the rule and the votes. What happens now?",
+        "conceptKey": "g3-c06-04",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 34,
+          "question": {
+            "mode": "c06-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Decide Together",
+            "shortDesc": "Read the rule and the votes. What happens now?",
+            "targetObjective": "Read the rule and the votes. What happens now?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Are the two biggest numbers the same?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Are the two biggest numbers the same?",
+            "audioPrompt": "Read the rule and the votes. What happens now?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Before a family vote, agree what to do if it is a tie.",
+        "trajectoryLevel": "g3-c06-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c06-05",
+        "title": "Make Room for Everyone",
+        "concept": "Change the rule so that more people can join.",
+        "conceptKey": "g3-c06-05",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 35,
+          "question": {
+            "mode": "c06-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Decide Together",
+            "shortDesc": "Change the rule so that more people can join.",
+            "targetObjective": "Change the rule so that more people can join.",
+            "stepByStep": [
+              "Watch and listen.",
+              "Who cannot join now? What is stopping them?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Who cannot join now? What is stopping them?",
+            "audioPrompt": "Change the rule so that more people can join."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Change one rule of a game so a younger child can play.",
+        "trajectoryLevel": "g3-c06-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c06-practice",
+        "title": "Practice: Decide Together",
+        "concept": "Decide Together",
+        "conceptKey": "g3-c06-practice",
+        "requires": [
+          "g3-c06-01",
+          "g3-c06-02",
+          "g3-c06-03",
+          "g3-c06-04"
+        ],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 36,
+          "question": {
+            "practice": true,
+            "modes": [
+              "c06-01",
+              "c06-02",
+              "c06-03",
+              "c06-04"
+            ],
+            "challenge": "c06-challenge",
+            "questionsPerRound": 8
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Decide Together",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Try a mix on your own.",
+            "stepByStep": [
+              "Read or listen to each question.",
+              "Take your time.",
+              "Check your work before you go on."
+            ],
+            "kidTip": "Are the two biggest numbers the same?",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+        "trajectoryLevel": "g3-c06-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c07-01",
+        "title": "What Does It Take?",
+        "concept": "Is it a material, a tool or work?",
+        "conceptKey": "g3-c07-01",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 37,
+          "question": {
+            "mode": "c07-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "From Farm to Market",
+            "shortDesc": "Is it a material, a tool or work?",
+            "targetObjective": "Is it a material, a tool or work?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Is it still in the thing at the end? Then it is a material.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Is it still in the thing at the end? Then it is a material.",
+            "audioPrompt": "Is it a material, a tool or work?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Cook together. Name one material, one tool and one job.",
+        "trajectoryLevel": "g3-c07-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c07-02",
+        "title": "Follow the Rice",
+        "concept": "Put the steps in order, from the start to the shop.",
+        "conceptKey": "g3-c07-02",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 38,
+          "question": {
+            "mode": "c07-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "From Farm to Market",
+            "shortDesc": "Put the steps in order, from the start to the shop.",
+            "targetObjective": "Put the steps in order, from the start to the shop.",
+            "stepByStep": [
+              "Watch and listen.",
+              "Which step starts with something from nature?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Which step starts with something from nature?",
+            "audioPrompt": "Put the steps in order, from the start to the shop."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Pick one food from dinner. Tell its trip from the farm to the plate.",
+        "trajectoryLevel": "g3-c07-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c07-03",
+        "title": "We Need Each Other",
+        "concept": "One maker stops. Who will run out first?",
+        "conceptKey": "g3-c07-03",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 39,
+          "question": {
+            "mode": "c07-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "From Farm to Market",
+            "shortDesc": "One maker stops. Who will run out first?",
+            "targetObjective": "One maker stops. Who will run out first?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Find what this maker makes. Look for it in the needs column.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Find what this maker makes. Look for it in the needs column.",
+            "audioPrompt": "One maker stops. Who will run out first?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Name three people whose work put breakfast on your table.",
+        "trajectoryLevel": "g3-c07-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c07-04",
+        "title": "When Something Runs Out",
+        "concept": "Which side sends more rice to the market?",
+        "conceptKey": "g3-c07-04",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 40,
+          "question": {
+            "mode": "c07-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "From Farm to Market",
+            "shortDesc": "Which side sends more rice to the market?",
+            "targetObjective": "Which side sends more rice to the market?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Count what still works at each step. Which step is the smallest?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Count what still works at each step. Which step is the smallest?",
+            "audioPrompt": "Which side sends more rice to the market?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Play shop. Take away one helper and see what slows down.",
+        "trajectoryLevel": "g3-c07-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c07-05",
+        "title": "Which Seller to Choose?",
+        "concept": "Which seller fits what we need?",
+        "conceptKey": "g3-c07-05",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 41,
+          "question": {
+            "mode": "c07-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "From Farm to Market",
+            "shortDesc": "Which seller fits what we need?",
+            "targetObjective": "Which seller fits what we need?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Cross out the sellers who are late too often. Then compare prices.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Cross out the sellers who are late too often. Then compare prices.",
+            "audioPrompt": "Which seller fits what we need?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Ask why your family buys from the same seller again.",
+        "trajectoryLevel": "g3-c07-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c07-practice",
+        "title": "Practice: From Farm to Market",
+        "concept": "From Farm to Market",
+        "conceptKey": "g3-c07-practice",
+        "requires": [
+          "g3-c07-01",
+          "g3-c07-02",
+          "g3-c07-03",
+          "g3-c07-04"
+        ],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 42,
+          "question": {
+            "practice": true,
+            "modes": [
+              "c07-01",
+              "c07-02",
+              "c07-03",
+              "c07-04"
+            ],
+            "challenge": "c07-challenge",
+            "questionsPerRound": 8
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "From Farm to Market",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Try a mix on your own.",
+            "stepByStep": [
+              "Read or listen to each question.",
+              "Take your time.",
+              "Check your work before you go on."
+            ],
+            "kidTip": "Count what still works at each step. Which step is the smallest?",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+        "trajectoryLevel": "g3-c07-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c08-01",
+        "title": "Money In, Money Out",
+        "concept": "Does the money come in or go out?",
+        "conceptKey": "g3-c08-01",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 43,
+          "question": {
+            "mode": "c08-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Plan Your Money",
+            "shortDesc": "Does the money come in or go out?",
+            "targetObjective": "Does the money come in or go out?",
+            "stepByStep": [
+              "Watch and listen.",
+              "After this, is there more money in the purse?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "After this, is there more money in the purse?",
+            "audioPrompt": "Does the money come in or go out?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Write down money in and money out for one day.",
+        "trajectoryLevel": "g3-c08-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c08-02",
+        "title": "Save First",
+        "concept": "Save first. Then pick two things you can pay for.",
+        "conceptKey": "g3-c08-02",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 44,
+          "question": {
+            "mode": "c08-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Plan Your Money",
+            "shortDesc": "Save first. Then pick two things you can pay for.",
+            "targetObjective": "Save first. Then pick two things you can pay for.",
+            "stepByStep": [
+              "Watch and listen.",
+              "How much is left after saving? Add two prices and check.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "How much is left after saving? Add two prices and check.",
+            "audioPrompt": "Save first. Then pick two things you can pay for."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Put savings in a jar before shopping, not after.",
+        "trajectoryLevel": "g3-c08-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c08-03",
+        "title": "What Did You Give Up?",
+        "concept": "You buy number 1. What is the next best thing you could buy?",
+        "conceptKey": "g3-c08-03",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 45,
+          "question": {
+            "mode": "c08-03",
+            "questionsPerRound": 3,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Plan Your Money",
+            "shortDesc": "You buy number 1. What is the next best thing you could buy?",
+            "targetObjective": "You buy number 1. What is the next best thing you could buy?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Start at number 2. Is there enough money for it?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Start at number 2. Is there enough money for it?",
+            "audioPrompt": "You buy number 1. What is the next best thing you could buy?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "After a choice, ask: What did we not choose?",
+        "trajectoryLevel": "g3-c08-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c08-04",
+        "title": "The Price Changed",
+        "concept": "Work out the new price. Then find the money left.",
+        "conceptKey": "g3-c08-04",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 46,
+          "question": {
+            "mode": "c08-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Plan Your Money",
+            "shortDesc": "Work out the new price. Then find the money left.",
+            "targetObjective": "Work out the new price. Then find the money left.",
+            "stepByStep": [
+              "Watch and listen.",
+              "Did the price go up or down? Add or subtract that much.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Did the price go up or down? Add or subtract that much.",
+            "audioPrompt": "Work out the new price. Then find the money left."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Compare the price of one food this week and next week.",
+        "trajectoryLevel": "g3-c08-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c08-05",
+        "title": "Which Is Better Value?",
+        "concept": "How much is just one from each bag?",
+        "conceptKey": "g3-c08-05",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 47,
+          "question": {
+            "mode": "c08-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Plan Your Money",
+            "shortDesc": "How much is just one from each bag?",
+            "targetObjective": "How much is just one from each bag?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Divide the price by how many there are.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Divide the price by how many there are.",
+            "audioPrompt": "How much is just one from each bag?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "At the shop, compare the price of one in a big bag and a small bag.",
+        "trajectoryLevel": "g3-c08-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c08-practice",
+        "title": "Practice: Plan Your Money",
+        "concept": "Plan Your Money",
+        "conceptKey": "g3-c08-practice",
+        "requires": [
+          "g3-c08-01",
+          "g3-c08-02",
+          "g3-c08-03",
+          "g3-c08-04"
+        ],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 48,
+          "question": {
+            "practice": true,
+            "modes": [
+              "c08-01",
+              "c08-02",
+              "c08-03",
+              "c08-04"
+            ],
+            "challenge": "c08-challenge",
+            "questionsPerRound": 8
+          },
+          "play": {
+            "mode": "board",
+            "tier": "intermediate",
+            "difficultyColor": "sky",
+            "category": "Plan Your Money",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Try a mix on your own.",
+            "stepByStep": [
+              "Read or listen to each question.",
+              "Take your time.",
+              "Check your work before you go on."
+            ],
+            "kidTip": "Did the price go up or down? Add or subtract that much.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+        "trajectoryLevel": "g3-c08-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c09-01",
+        "title": "Two People Remember",
+        "concept": "What do they both say?",
+        "conceptKey": "g3-c09-01",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 49,
+          "question": {
+            "mode": "c09-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Our Heritage",
+            "shortDesc": "What do they both say?",
+            "targetObjective": "What do they both say?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Read one person at a time. Then check the other.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Read one person at a time. Then check the other.",
+            "audioPrompt": "What do they both say?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Ask two people at home about the same day. Compare.",
+        "trajectoryLevel": "g3-c09-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c09-02",
+        "title": "Some Families or All?",
+        "concept": "Which sentence fits the count?",
+        "conceptKey": "g3-c09-02",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 50,
+          "question": {
+            "mode": "c09-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Our Heritage",
+            "shortDesc": "Which sentence fits the count?",
+            "targetObjective": "Which sentence fits the count?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Are the two numbers the same? Who did we not ask?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Are the two numbers the same? Who did we not ask?",
+            "audioPrompt": "Which sentence fits the count?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "When you hear “everyone does it”, ask who was counted.",
+        "trajectoryLevel": "g3-c09-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c09-03",
+        "title": "Match the Place and Date",
+        "concept": "Which temple is the note about?",
+        "conceptKey": "g3-c09-03",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 51,
+          "question": {
+            "mode": "c09-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Our Heritage",
+            "shortDesc": "Which temple is the note about?",
+            "targetObjective": "Which temple is the note about?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Find the rows with that date. Then check the place.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Find the rows with that date. Then check the place.",
+            "audioPrompt": "Which temple is the note about?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Visit or look at photos of a temple. Find when it was built.",
+        "trajectoryLevel": "g3-c09-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c09-04",
+        "title": "How Can We Keep It Safe?",
+        "concept": "What will stop this harm?",
+        "conceptKey": "g3-c09-04",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 52,
+          "question": {
+            "mode": "c09-04",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Our Heritage",
+            "shortDesc": "What will stop this harm?",
+            "targetObjective": "What will stop this harm?",
+            "stepByStep": [
+              "Watch and listen.",
+              "What is doing the harm: water, light, feet or hands?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "What is doing the harm: water, light, feet or hands?",
+            "audioPrompt": "What will stop this harm?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Choose an old thing at home. Find a safe place for it.",
+        "trajectoryLevel": "g3-c09-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c09-05",
+        "title": "Write a Kind Label",
+        "concept": "Write a label that is kind and true.",
+        "conceptKey": "g3-c09-05",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 53,
+          "question": {
+            "mode": "c09-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Our Heritage",
+            "shortDesc": "Write a label that is kind and true.",
+            "targetObjective": "Write a label that is kind and true.",
+            "stepByStep": [
+              "Watch and listen.",
+              "Read the note. Who told us? What did they say?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Read the note. Who told us? What did they say?",
+            "audioPrompt": "Write a label that is kind and true."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Write a label for a family photo. Say who told you about it.",
+        "trajectoryLevel": "g3-c09-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c09-practice",
+        "title": "Practice: Our Heritage",
+        "concept": "Our Heritage",
+        "conceptKey": "g3-c09-practice",
+        "requires": [
+          "g3-c09-01",
+          "g3-c09-02",
+          "g3-c09-03",
+          "g3-c09-04"
+        ],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 54,
+          "question": {
+            "practice": true,
+            "modes": [
+              "c09-01",
+              "c09-02",
+              "c09-03",
+              "c09-04"
+            ],
+            "challenge": "c09-challenge",
+            "questionsPerRound": 8
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Our Heritage",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Try a mix on your own.",
+            "stepByStep": [
+              "Read or listen to each question.",
+              "Take your time.",
+              "Check your work before you go on."
+            ],
+            "kidTip": "What is doing the harm: water, light, feet or hands?",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+        "trajectoryLevel": "g3-c09-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c10-01",
+        "title": "Build a Timeline",
+        "concept": "Put the flag on the right year.",
+        "conceptKey": "g3-c10-01",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 55,
+          "question": {
+            "mode": "c10-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "History Detectives",
+            "shortDesc": "Put the flag on the right year.",
+            "targetObjective": "Put the flag on the right year.",
+            "stepByStep": [
+              "Watch and listen.",
+              "How many years is one step? Count on from a year you can read.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "How many years is one step? Count on from a year you can read.",
+            "audioPrompt": "Put the flag on the right year."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Make a line of your child’s life. Mark each birthday evenly.",
+        "trajectoryLevel": "g3-c10-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c10-02",
+        "title": "Were They There?",
+        "concept": "Did this person see it, or hear about it later?",
+        "conceptKey": "g3-c10-02",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 56,
+          "question": {
+            "mode": "c10-02",
+            "questionsPerRound": 3,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "History Detectives",
+            "shortDesc": "Did this person see it, or hear about it later?",
+            "targetObjective": "Did this person see it, or hear about it later?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Was this person in that place on that day?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Was this person in that place on that day?",
+            "audioPrompt": "Did this person see it, or hear about it later?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "When someone tells a story, ask: Did you see it yourself?",
+        "trajectoryLevel": "g3-c10-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c10-03",
+        "title": "Two Stories Don't Match",
+        "concept": "Which part does not match?",
+        "conceptKey": "g3-c10-03",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 57,
+          "question": {
+            "mode": "c10-03",
+            "questionsPerRound": 3,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "History Detectives",
+            "shortDesc": "Which part does not match?",
+            "targetObjective": "Which part does not match?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Read across each row. Are both sides the same?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Read across each row. Are both sides the same?",
+            "audioPrompt": "Which part does not match?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "If two people disagree about a day, look for a photo or a ticket.",
+        "trajectoryLevel": "g3-c10-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c10-04",
+        "title": "What Happened, and Why?",
+        "concept": "Did the first thing cause the second?",
+        "conceptKey": "g3-c10-04",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 58,
+          "question": {
+            "mode": "c10-04",
+            "questionsPerRound": 3,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "History Detectives",
+            "shortDesc": "Did the first thing cause the second?",
+            "targetObjective": "Did the first thing cause the second?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Without the first thing, would the second still happen?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Without the first thing, would the second still happen?",
+            "audioPrompt": "Did the first thing cause the second?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Talk about today. Which thing caused another?",
+        "trajectoryLevel": "g3-c10-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c10-05",
+        "title": "Who Is Missing?",
+        "concept": "Whose story is missing?",
+        "conceptKey": "g3-c10-05",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 59,
+          "question": {
+            "mode": "c10-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "History Detectives",
+            "shortDesc": "Whose story is missing?",
+            "targetObjective": "Whose story is missing?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Who else did this change touch?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Who else did this change touch?",
+            "audioPrompt": "Whose story is missing?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "After a family story, ask who else could tell it.",
+        "trajectoryLevel": "g3-c10-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c10-practice",
+        "title": "Practice: History Detectives",
+        "concept": "History Detectives",
+        "conceptKey": "g3-c10-practice",
+        "requires": [
+          "g3-c10-01",
+          "g3-c10-02",
+          "g3-c10-03",
+          "g3-c10-04"
+        ],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 60,
+          "question": {
+            "practice": true,
+            "modes": [
+              "c10-01",
+              "c10-02",
+              "c10-03",
+              "c10-04"
+            ],
+            "challenge": "c10-challenge",
+            "questionsPerRound": 8
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "History Detectives",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Try a mix on your own.",
+            "stepByStep": [
+              "Read or listen to each question.",
+              "Take your time.",
+              "Check your work before you go on."
+            ],
+            "kidTip": "Without the first thing, would the second still happen?",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+        "trajectoryLevel": "g3-c10-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c11-01",
+        "title": "When Did They Live?",
+        "concept": "Who was alive in that year?",
+        "conceptKey": "g3-c11-01",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 61,
+          "question": {
+            "mode": "c11-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "People Who Helped",
+            "shortDesc": "Who was alive in that year?",
+            "targetObjective": "Who was alive in that year?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Check each row. Is the year between the two numbers?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Check each row. Is the year between the two numbers?",
+            "audioPrompt": "Who was alive in that year?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Find the birth years of two family members. Who was born first?",
+        "trajectoryLevel": "g3-c11-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c11-02",
+        "title": "What Did They Change?",
+        "concept": "What came of this work?",
+        "conceptKey": "g3-c11-02",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 62,
+          "question": {
+            "mode": "c11-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "People Who Helped",
+            "shortDesc": "What came of this work?",
+            "targetObjective": "What came of this work?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Which result is about the same thing?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Which result is about the same thing?",
+            "audioPrompt": "What came of this work?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Ask who helped your child this week, and what changed.",
+        "trajectoryLevel": "g3-c11-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c11-03",
+        "title": "One Person or a Team?",
+        "concept": "Which sentence fits the work record?",
+        "conceptKey": "g3-c11-03",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 63,
+          "question": {
+            "mode": "c11-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "People Who Helped",
+            "shortDesc": "Which sentence fits the work record?",
+            "targetObjective": "Which sentence fits the work record?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Is it the same name in every row?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Is it the same name in every row?",
+            "audioPrompt": "Which sentence fits the work record?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "After cleaning up together, say what each person did.",
+        "trajectoryLevel": "g3-c11-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c11-04",
+        "title": "Two Ways to Help",
+        "concept": "Read the question on top. Which way answers it?",
+        "conceptKey": "g3-c11-04",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 64,
+          "question": {
+            "mode": "c11-04",
+            "questionsPerRound": 3,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "People Who Helped",
+            "shortDesc": "Read the question on top. Which way answers it?",
+            "targetObjective": "Read the question on top. Which way answers it?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Find the row for this question. Is more better, or less?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Find the row for this question. Is more better, or less?",
+            "audioPrompt": "Read the question on top. Which way answers it?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Talk about two ways to help a neighbour. Which is quicker?",
+        "trajectoryLevel": "g3-c11-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c11-05",
+        "title": "Who Else Helped?",
+        "concept": "The sign names one person. Who else should it name?",
+        "conceptKey": "g3-c11-05",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 65,
+          "question": {
+            "mode": "c11-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "People Who Helped",
+            "shortDesc": "The sign names one person. Who else should it name?",
+            "targetObjective": "The sign names one person. Who else should it name?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Read the names in the record. Who is not on the sign?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Read the names in the record. Who is not on the sign?",
+            "audioPrompt": "The sign names one person. Who else should it name?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Look at a sign on a building. Ask who else built it.",
+        "trajectoryLevel": "g3-c11-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c11-practice",
+        "title": "Practice: People Who Helped",
+        "concept": "People Who Helped",
+        "conceptKey": "g3-c11-practice",
+        "requires": [
+          "g3-c11-01",
+          "g3-c11-02",
+          "g3-c11-03",
+          "g3-c11-04"
+        ],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 66,
+          "question": {
+            "practice": true,
+            "modes": [
+              "c11-01",
+              "c11-02",
+              "c11-03",
+              "c11-04"
+            ],
+            "challenge": "c11-challenge",
+            "questionsPerRound": 8
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "People Who Helped",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Try a mix on your own.",
+            "stepByStep": [
+              "Read or listen to each question.",
+              "Take your time.",
+              "Check your work before you go on."
+            ],
+            "kidTip": "Find the row for this question. Is more better, or less?",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+        "trajectoryLevel": "g3-c11-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c12-01",
+        "title": "Ask a Good Question",
+        "concept": "Write a question with one place and one time.",
+        "conceptKey": "g3-c12-01",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 67,
+          "question": {
+            "mode": "c12-01",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Ask Your Town",
+            "shortDesc": "Write a question with one place and one time.",
+            "targetObjective": "Write a question with one place and one time.",
+            "stepByStep": [
+              "Watch and listen.",
+              "Could you go there and count? When would you go?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Could you go there and count? When would you go?",
+            "audioPrompt": "Write a question with one place and one time."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Ask one question you can answer by counting for ten minutes.",
+        "trajectoryLevel": "g3-c12-01",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c12-02",
+        "title": "Pick Two Sources",
+        "concept": "Which of these help to answer the question?",
+        "conceptKey": "g3-c12-02",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 68,
+          "question": {
+            "mode": "c12-02",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Ask Your Town",
+            "shortDesc": "Which of these help to answer the question?",
+            "targetObjective": "Which of these help to answer the question?",
+            "stepByStep": [
+              "Watch and listen.",
+              "Would it have the answer in it?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Would it have the answer in it?",
+            "audioPrompt": "Which of these help to answer the question?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Find one answer in two places. Do they agree?",
+        "trajectoryLevel": "g3-c12-02",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c12-03",
+        "title": "Say It and Show Why",
+        "concept": "Say what is true. Then show how you know.",
+        "conceptKey": "g3-c12-03",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 69,
+          "question": {
+            "mode": "c12-03",
+            "questionsPerRound": 5,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Ask Your Town",
+            "shortDesc": "Say what is true. Then show how you know.",
+            "targetObjective": "Say what is true. Then show how you know.",
+            "stepByStep": [
+              "Watch and listen.",
+              "Find the biggest number. Which stop does it belong to?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Find the biggest number. Which stop does it belong to?",
+            "audioPrompt": "Say what is true. Then show how you know."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "When your child says something is best, ask for one fact.",
+        "trajectoryLevel": "g3-c12-03",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c12-04",
+        "title": "Something New Came In",
+        "concept": "Use the newer note to put the story right.",
+        "conceptKey": "g3-c12-04",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 70,
+          "question": {
+            "mode": "c12-04",
+            "questionsPerRound": 3,
+            "path": "core"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Ask Your Town",
+            "shortDesc": "Use the newer note to put the story right.",
+            "targetObjective": "Use the newer note to put the story right.",
+            "stepByStep": [
+              "Watch and listen.",
+              "Look at the months. Then read across each row.",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "Look at the months. Then read across each row.",
+            "audioPrompt": "Use the newer note to put the story right."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Look at a shop sign. Is the opening time still right?",
+        "trajectoryLevel": "g3-c12-04",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c12-05",
+        "title": "What We Still Don't Know",
+        "concept": "Write what we still do not know, and how to find out.",
+        "conceptKey": "g3-c12-05",
+        "requires": [],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 71,
+          "question": {
+            "mode": "c12-05",
+            "questionsPerRound": 5,
+            "path": "extra"
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Ask Your Town",
+            "shortDesc": "Write what we still do not know, and how to find out.",
+            "targetObjective": "Write what we still do not know, and how to find out.",
+            "stepByStep": [
+              "Watch and listen.",
+              "What does the record leave out?",
+              "Tap Check when you are ready."
+            ],
+            "kidTip": "What does the record leave out?",
+            "audioPrompt": "Write what we still do not know, and how to find out."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-globe",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Say one thing you do not know today. Plan how to find out.",
+        "trajectoryLevel": "g3-c12-05",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "c12-practice",
+        "title": "Practice: Ask Your Town",
+        "concept": "Ask Your Town",
+        "conceptKey": "g3-c12-practice",
+        "requires": [
+          "g3-c12-01",
+          "g3-c12-02",
+          "g3-c12-03",
+          "g3-c12-04"
+        ],
+        "activity": "grade3-community/board",
+        "params": {
+          "level": 72,
+          "question": {
+            "practice": true,
+            "modes": [
+              "c12-01",
+              "c12-02",
+              "c12-03",
+              "c12-04"
+            ],
+            "challenge": "c12-challenge",
+            "questionsPerRound": 8
+          },
+          "play": {
+            "mode": "board",
+            "tier": "advanced",
+            "difficultyColor": "violet",
+            "category": "Ask Your Town",
+            "shortDesc": "Try a mix on your own.",
+            "targetObjective": "Try a mix on your own.",
+            "stepByStep": [
+              "Read or listen to each question.",
+              "Take your time.",
+              "Check your work before you go on."
+            ],
+            "kidTip": "Look at the months. Then read across each row.",
+            "audioPrompt": "Try a mix on your own."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "globe",
+        "iconTone": "emerald",
+        "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+        "trajectoryLevel": "g3-c12-practice",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      }
+    ]
+  },
+  {
     "id": "grade3-english",
     "name": "English Builders",
     "version": "0.1.0",

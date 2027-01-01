@@ -64,6 +64,9 @@ A unit may be built only when this page says how its answers were checked. Grade
 ### Science design review
 S01–S12 · 2027-01-01 · [Keys, reasons, sources and alternative-answer checks](science-keys.md). Reviewed before implementation. Generated cases, Khmer wording and classroom use still need independent review.
 
+### World Explorers
+C01–C12 · 2027-01-01 · [Where each answer comes from, and sources for real places and people](community-keys.md). Code and tests check every kind of question. Khmer wording and classroom use still need a person.
+
 ### English Builders · draft review
 
 E01–E16 · 2027-01-01 · The author checked answer membership, distinct tiles, the quoted text for pinned evidence, and three-item checklists. Open writing has a separate, verifiable reading or editing question. Only that question is scored. The [blind review copy](english-blind-review.csv) leaves room for a second reader to answer before comparing the [key and supporting lines](english-keys.csv). Case numbers 1–8 are teaching or demonstration cases, 9–10 are reserved for mixed practice, and practice IDs have two separate transfers. Independent review is outstanding. Keep these units in draft until ambiguous wording and alternate answers have been resolved.

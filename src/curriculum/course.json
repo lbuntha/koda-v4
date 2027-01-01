@@ -8949,6 +8949,294 @@
       "lessons": [
         "grade3-english/e16-practice"
       ]
+    },
+    {
+      "id": "u676",
+      "unitNumber": 706,
+      "title": "Unit 706: Grade 3 — Maps and Routes",
+      "description": "How long is the purple way?",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade3-community/c01-01",
+        "grade3-community/c01-02",
+        "grade3-community/c01-03",
+        "grade3-community/c01-04",
+        "grade3-community/c01-05"
+      ]
+    },
+    {
+      "id": "u677",
+      "unitNumber": 707,
+      "title": "Unit 707: Practice — Maps and Routes",
+      "description": "Try a mix on your own.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-community/c01-practice"
+      ]
+    },
+    {
+      "id": "u678",
+      "unitNumber": 708,
+      "title": "Unit 708: Grade 3 — Rivers and Seasons",
+      "description": "Find it on the map of Cambodia.",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade3-community/c02-01",
+        "grade3-community/c02-02",
+        "grade3-community/c02-03",
+        "grade3-community/c02-04",
+        "grade3-community/c02-05"
+      ]
+    },
+    {
+      "id": "u679",
+      "unitNumber": 709,
+      "title": "Unit 709: Practice — Rivers and Seasons",
+      "description": "Try a mix on your own.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-community/c02-practice"
+      ]
+    },
+    {
+      "id": "u680",
+      "unitNumber": 710,
+      "title": "Unit 710: Grade 3 — Our Place in the World",
+      "description": "Is it a country or a continent?",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade3-community/c03-01",
+        "grade3-community/c03-02",
+        "grade3-community/c03-03",
+        "grade3-community/c03-04",
+        "grade3-community/c03-05"
+      ]
+    },
+    {
+      "id": "u681",
+      "unitNumber": 711,
+      "title": "Unit 711: Practice — Our Place in the World",
+      "description": "Try a mix on your own.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-community/c03-practice"
+      ]
+    },
+    {
+      "id": "u682",
+      "unitNumber": 712,
+      "title": "Unit 712: Grade 3 — A Town Grows",
+      "description": "What changed in this town?",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade3-community/c04-01",
+        "grade3-community/c04-02",
+        "grade3-community/c04-03",
+        "grade3-community/c04-04",
+        "grade3-community/c04-05"
+      ]
+    },
+    {
+      "id": "u683",
+      "unitNumber": 713,
+      "title": "Unit 713: Practice — A Town Grows",
+      "description": "Try a mix on your own.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-community/c04-practice"
+      ]
+    },
+    {
+      "id": "u684",
+      "unitNumber": 714,
+      "title": "Unit 714: Grade 3 — Who Can Help?",
+      "description": "Who should do this?",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade3-community/c05-01",
+        "grade3-community/c05-02",
+        "grade3-community/c05-03",
+        "grade3-community/c05-04",
+        "grade3-community/c05-05"
+      ]
+    },
+    {
+      "id": "u685",
+      "unitNumber": 715,
+      "title": "Unit 715: Practice — Who Can Help?",
+      "description": "Try a mix on your own.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-community/c05-practice"
+      ]
+    },
+    {
+      "id": "u686",
+      "unitNumber": 716,
+      "title": "Unit 716: Grade 3 — Decide Together",
+      "description": "Who will this change affect?",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade3-community/c06-01",
+        "grade3-community/c06-02",
+        "grade3-community/c06-03",
+        "grade3-community/c06-04",
+        "grade3-community/c06-05"
+      ]
+    },
+    {
+      "id": "u687",
+      "unitNumber": 717,
+      "title": "Unit 717: Practice — Decide Together",
+      "description": "Try a mix on your own.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-community/c06-practice"
+      ]
+    },
+    {
+      "id": "u688",
+      "unitNumber": 718,
+      "title": "Unit 718: Grade 3 — From Farm to Market",
+      "description": "Is it a material, a tool or work?",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade3-community/c07-01",
+        "grade3-community/c07-02",
+        "grade3-community/c07-03",
+        "grade3-community/c07-04",
+        "grade3-community/c07-05"
+      ]
+    },
+    {
+      "id": "u689",
+      "unitNumber": 719,
+      "title": "Unit 719: Practice — From Farm to Market",
+      "description": "Try a mix on your own.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-community/c07-practice"
+      ]
+    },
+    {
+      "id": "u690",
+      "unitNumber": 720,
+      "title": "Unit 720: Grade 3 — Plan Your Money",
+      "description": "Does the money come in or go out?",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade3-community/c08-01",
+        "grade3-community/c08-02",
+        "grade3-community/c08-03",
+        "grade3-community/c08-04",
+        "grade3-community/c08-05"
+      ]
+    },
+    {
+      "id": "u691",
+      "unitNumber": 721,
+      "title": "Unit 721: Practice — Plan Your Money",
+      "description": "Try a mix on your own.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-community/c08-practice"
+      ]
+    },
+    {
+      "id": "u692",
+      "unitNumber": 722,
+      "title": "Unit 722: Grade 3 — Our Heritage",
+      "description": "What do they both say?",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade3-community/c09-01",
+        "grade3-community/c09-02",
+        "grade3-community/c09-03",
+        "grade3-community/c09-04",
+        "grade3-community/c09-05"
+      ]
+    },
+    {
+      "id": "u693",
+      "unitNumber": 723,
+      "title": "Unit 723: Practice — Our Heritage",
+      "description": "Try a mix on your own.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-community/c09-practice"
+      ]
+    },
+    {
+      "id": "u694",
+      "unitNumber": 724,
+      "title": "Unit 724: Grade 3 — History Detectives",
+      "description": "Put the flag on the right year.",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade3-community/c10-01",
+        "grade3-community/c10-02",
+        "grade3-community/c10-03",
+        "grade3-community/c10-04",
+        "grade3-community/c10-05"
+      ]
+    },
+    {
+      "id": "u695",
+      "unitNumber": 725,
+      "title": "Unit 725: Practice — History Detectives",
+      "description": "Try a mix on your own.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-community/c10-practice"
+      ]
+    },
+    {
+      "id": "u696",
+      "unitNumber": 726,
+      "title": "Unit 726: Grade 3 — People Who Helped",
+      "description": "Who was alive in that year?",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade3-community/c11-01",
+        "grade3-community/c11-02",
+        "grade3-community/c11-03",
+        "grade3-community/c11-04",
+        "grade3-community/c11-05"
+      ]
+    },
+    {
+      "id": "u697",
+      "unitNumber": 727,
+      "title": "Unit 727: Practice — People Who Helped",
+      "description": "Try a mix on your own.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-community/c11-practice"
+      ]
+    },
+    {
+      "id": "u698",
+      "unitNumber": 728,
+      "title": "Unit 728: Grade 3 — Ask Your Town",
+      "description": "Write a question with one place and one time.",
+      "icon": "kit-globe",
+      "lessons": [
+        "grade3-community/c12-01",
+        "grade3-community/c12-02",
+        "grade3-community/c12-03",
+        "grade3-community/c12-04",
+        "grade3-community/c12-05"
+      ]
+    },
+    {
+      "id": "u699",
+      "unitNumber": 729,
+      "title": "Unit 729: Practice — Ask Your Town",
+      "description": "Try a mix on your own.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-community/c12-practice"
+      ]
     }
   ]
 }

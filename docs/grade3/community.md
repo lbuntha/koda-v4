@@ -4,6 +4,8 @@
 
 Ages 8–9, subject to classroom review. Lessons 01–04 are core. Lesson 05 is optional. The last task below each table is item eight of independent practice. Inspect each Grade 2 candidate against the entry task before linking it.
 
+Built on the shared work board, 1 January 2027: what the child does now is in [the answer review](community-keys.md).
+
 ## C01 · Maps and Routes · ផែនទី និងផ្លូវ
 
 Teaches: Map scale and routes. Inspect `grade2-community/c01-06` for the entry skill. **Town blocks** · Trace on a locked overhead grid then tilt to inspect.

@@ -4,6 +4,7 @@ import { PartsArt } from "../../early/drawn/shapes";
 import { Picture } from "../../early/Picture";
 import type { Art, Card } from "../question";
 import { inWords, toKhmer } from "../numerals";
+import { StreetsArt, WorldMap } from "../maps";
 import { kt, useSaid } from "../words";
 import { Blocks } from "./blocks";
 import { ChartArt, TableArt } from "./charts";
@@ -98,6 +99,8 @@ export const ArtView: React.FC<{ art: Art; small?: boolean }> = ({ art, small })
     );
     case "blocks": return <div className="flex w-full flex-wrap items-end justify-center gap-6">{art.sets.map((set, i) => <Blocks key={i} places={set} unit={art.sets.length > 1 ? 3 : 3.8} label={kt("blocks")} />)}</div>;
     case "frames": return <Frames first={art.first} then={art.then} />;
+    case "streets": return <StreetsArt art={art} />;
+    case "atlas": return <WorldMap {...art} />;
     case "line": return <NumberLine {...art} />;
     case "groups": return <div className="flex flex-wrap justify-center gap-2">{art.counts.map((count, i) => <Group key={i} name={art.name} count={count} small={small} />)}</div>;
     case "array": return <ArrayArt {...art} />;

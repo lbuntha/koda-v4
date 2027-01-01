@@ -1,0 +1,271 @@
+Lesson,Use,English,Khmer
+slip,ask,Koda made a mistake. Put it right.,Koda ធ្វើខុស។ សូមកែឱ្យត្រូវ។
+c01-challenge,ask,A new town. Find the shortest open way to school.,ទីក្រុងថ្មី។ រកផ្លូវបើកខ្លីបំផុតទៅសាលា។
+c02-challenge,ask,Look at the month. Take the rice by the shortest open way.,មើលខែ។ ដឹកអង្ករតាមផ្លូវបើកខ្លីបំផុត។
+c03-challenge,ask,Follow the ship. Which sentence tells its trip?,តាមកប៉ាល់។ តើប្រយោគណាប្រាប់ពីដំណើររបស់វា?
+c04-challenge,ask,Use the map and the survey. What should the town build?,ប្រើផែនទី និងការស្ទង់មតិ។ តើទីក្រុងគួរសង់អ្វី?
+c05-challenge,ask,Send this repair request. Pick the team and the best fact.,ផ្ញើសំណើជួសជុលនេះ។ រើសក្រុម និងការពិតល្អបំផុត។
+c06-challenge,ask,Make a fair week. Show that you heard both groups.,រៀបសប្ដាហ៍ឱ្យយុត្តិធម៌។ បង្ហាញថាអ្នកស្ដាប់ទាំងពីរក្រុម។
+c07-challenge,ask,"A road is closed. Take rice to the mill, then to the market.",ផ្លូវមួយបិទ។ ដឹកស្រូវទៅរោងម៉ាស៊ីន រួចទៅផ្សារ។
+c08-challenge,ask,Keep your savings. Pick three things under the new limit.,រក្សាប្រាក់សន្សំ។ រើសរបស់បី ក្រោមកម្រិតថ្មី។
+c09-challenge,ask,Two people told us. Which label is fair to both?,មនុស្សពីរនាក់ប្រាប់យើង។ តើស្លាកណាយុត្តិធម៌ចំពោះទាំងពីរ?
+c10-challenge,ask,An older record was found. Which sentence is right now?,គេរកឃើញកំណត់ត្រាចាស់ជាង។ តើប្រយោគណាត្រូវឥឡូវ?
+c11-challenge,ask,This sign is not fair. Write a better one.,ស្លាកនេះមិនយុត្តិធម៌។ សរសេរស្លាកល្អជាងនេះ។
+c12-challenge,ask,Where should the library van stop? Use both columns.,តើឡានបណ្ណាល័យគួរឈប់នៅណា? ប្រើជួរឈរទាំងពីរ។
+c02-03-wet,ask,Which bridge can you use only when the water is low?,តើស្ពានណាប្រើបានតែពេលទឹកទាប?
+c02-04-why,ask,This place is not a good one. What is wrong with it?,កន្លែងនេះមិនល្អទេ។ តើវាមានបញ្ហាអ្វី?
+c03-01-true,ask,Which sentence is true?,តើប្រយោគណាពិត?
+c03-02-map,ask,Go from the green dot along the line. Which way is that?,ទៅពីចំណុចបៃតងតាមបន្ទាត់។ តើនោះជាទិសណា?
+c03-03-count,ask,How many borders does this trip cross?,តើដំណើរនេះឆ្លងព្រំដែនប៉ុន្មាន?
+c03-05-pin,ask,Find the place in this part of the world.,រកកន្លែងក្នុងផ្នែកនេះនៃពិភពលោក។
+c05-01-rule,ask,"Is it a rule for all, or one person’s job?",តើវាជាក្បួនសម្រាប់ទាំងអស់គ្នា ឬជាការងាររបស់ម្នាក់?
+c06-03-win,ask,Take out the papers that do not count. Which idea wins?,ដកសន្លឹកដែលមិនរាប់ចេញ។ តើគំនិតណាឈ្នះ?
+c08-05-pick,ask,Which bag costs less for each one?,តើថង់ណាថ្លៃតិចជាងសម្រាប់មួយៗ?
+c09-01-first,ask,What does only the first person say?,តើអ្វីដែលមានតែអ្នកទីមួយនិយាយ?
+c09-01-second,ask,What does only the second person say?,តើអ្វីដែលមានតែអ្នកទីពីរនិយាយ?
+c09-03-map,ask,Read the note. Find the temple on the map.,អានកំណត់ចំណាំ។ រកប្រាសាទនៅលើផែនទី។
+c10-03-settle,ask,What could show which story is right?,តើអ្វីអាចបង្ហាញថារឿងណាត្រូវ?
+what,ask,I want to know,ខ្ញុំចង់ដឹង
+where,ask,Place,កន្លែង
+when,ask,Time,ពេលវេលា
+c01-01,ask,How long is the purple way?,តើផ្លូវពណ៌ស្វាយវែងប៉ុន្មាន?
+c01-02,ask,Make a way with just the right length.,គូសផ្លូវឱ្យវែងត្រូវតាមចំនួន។
+c01-03,ask,Some streets are closed. Draw the shortest open way.,ផ្លូវខ្លះបិទ។ គូសផ្លូវបើកដែលខ្លីបំផុត។
+c01-04,ask,"Which way is best, and why?",តើផ្លូវណាល្អជាង ហើយហេតុអ្វី?
+c01-05,ask,Draw your own way. Stop at every place.,គូរផ្លូវរបស់អ្នក។ ឈប់គ្រប់កន្លែង។
+c02-01,ask,Find it on the map of Cambodia.,រកវានៅលើផែនទីកម្ពុជា។
+c02-02,ask,Both maps show one place. What should be at the question mark?,ផែនទីពីរបង្ហាញកន្លែងតែមួយ។ តើត្រង់សញ្ញាសួរគឺជាអ្វី?
+c02-03,ask,Compare the two months. Which bridge can you use in both?,ប្រៀបធៀបខែទាំងពីរ។ តើស្ពានណាប្រើបានទាំងពីរខែ?
+c02-04,ask,Which place fits both needs?,តើកន្លែងណាត្រូវនឹងតម្រូវការទាំងពីរ?
+c02-05,ask,Make a map key. Give each thing a clear sign.,បង្កើតសញ្ញាផែនទី។ ឱ្យអ្វីៗមានសញ្ញាច្បាស់។
+c03-01,ask,Is it a country or a continent?,តើវាជាប្រទេស ឬជាទ្វីប?
+c03-02,ask,Which place lies that way?,តើកន្លែងណានៅទិសនោះ?
+c03-03,ask,Follow the line from the green dot. Put the countries in order.,តាមបន្ទាត់ពីចំណុចបៃតង។ រៀបប្រទេសតាមលំដាប់។
+c03-04,ask,"Which way should they send it, and why?",តើគួរដឹកតាមណា ហើយហេតុអ្វី?
+c03-05,ask,North or south of the equator?,តើនៅខាងជើង ឬខាងត្បូងអេក្វាទ័រ?
+c04-01,ask,What changed in this town?,តើទីក្រុងនេះមានអ្វីប្រែប្រួល?
+c04-02,ask,How many more people from the first year to the last?,តើមនុស្សកើនប៉ុន្មាននាក់ ពីឆ្នាំដំបូងដល់ឆ្នាំចុងក្រោយ?
+c04-03,ask,Which need grew the most?,តើតម្រូវការណាកើនច្រើនជាងគេ?
+c04-04,ask,"Does the record say it, or is it a guess?",តើកំណត់ត្រាប្រាប់ ឬគ្រាន់តែជាការទាយ?
+c04-05,ask,Write one question to find what is missing.,សរសេរសំណួរមួយ ដើម្បីរកអ្វីដែលខ្វះ។
+c05-01,ask,Who should do this?,តើនរណាគួរធ្វើការនេះ?
+c05-02,ask,Send each request to the right desk.,ផ្ញើសំណើនីមួយៗទៅតុត្រឹមត្រូវ។
+c05-03,ask,Who can use it: a few people or everyone?,តើនរណាប្រើបាន៖ មនុស្សខ្លះ ឬគ្រប់គ្នា?
+c05-04,ask,Write a request about this problem.,សរសេរសំណើអំពីបញ្ហានេះ។
+c05-05,ask,What should they do next?,តើពួកគេគួរធ្វើអ្វីបន្ទាប់?
+c06-01,ask,Who will this change affect?,តើការប្រែប្រួលនេះប៉ះពាល់នរណា?
+c06-02,ask,Which idea follows every rule?,តើគំនិតណាត្រូវតាមលក្ខខណ្ឌទាំងអស់?
+c06-03,ask,Count only the votes that follow the rule.,រាប់តែសំឡេងដែលត្រូវតាមក្បួន។
+c06-04,ask,Read the rule and the votes. What happens now?,អានក្បួន និងសំឡេង។ តើត្រូវធ្វើអ្វីឥឡូវ?
+c06-05,ask,Change the rule so that more people can join.,កែក្បួន ដើម្បីឱ្យមនុស្សច្រើនចូលរួមបាន។
+c07-01,ask,"Is it a material, a tool or work?",តើវាជាវត្ថុធាតុ ឧបករណ៍ ឬការងារ?
+c07-02,ask,"Put the steps in order, from the start to the shop.",រៀបជំហានតាមលំដាប់ ពីដើមរហូតដល់ហាង។
+c07-03,ask,One maker stops. Who will run out first?,អ្នកធ្វើម្នាក់ឈប់។ តើនរណានឹងអស់របស់ប្រើមុនគេ?
+c07-04,ask,Which side sends more rice to the market?,តើខាងណាផ្ញើអង្ករទៅផ្សារបានច្រើនជាង?
+c07-05,ask,Which seller fits what we need?,តើអ្នកលក់ណាត្រូវនឹងអ្វីដែលយើងត្រូវការ?
+c08-01,ask,Does the money come in or go out?,តើប្រាក់ចូល ឬប្រាក់ចេញ?
+c08-02,ask,Save first. Then pick two things you can pay for.,សន្សំមុន។ រួចរើសរបស់ពីរដែលអ្នកអាចទិញបាន។
+c08-03,ask,You buy number 1. What is the next best thing you could buy?,អ្នកទិញលេខ ១។ តើរបស់ល្អបន្ទាប់ដែលអ្នកអាចទិញបានគឺអ្វី?
+c08-04,ask,Work out the new price. Then find the money left.,គិតតម្លៃថ្មី។ រួចរកប្រាក់ដែលនៅសល់។
+c08-05,ask,How much is just one from each bag?,តើមួយពីថង់នីមួយៗថ្លៃប៉ុន្មាន?
+c09-01,ask,What do they both say?,តើអ្វីដែលទាំងពីរនាក់និយាយដូចគ្នា?
+c09-02,ask,Which sentence fits the count?,តើប្រយោគណាត្រូវនឹងចំនួនដែលរាប់?
+c09-03,ask,Which temple is the note about?,តើកំណត់ចំណាំនេះនិយាយពីប្រាសាទណា?
+c09-04,ask,What will stop this harm?,តើអ្វីអាចការពារកុំឱ្យខូច?
+c09-05,ask,Write a label that is kind and true.,សរសេរស្លាកដែលគួរសម និងពិត។
+c10-01,ask,Put the flag on the right year.,ដាក់ទង់លើឆ្នាំត្រឹមត្រូវ។
+c10-02,ask,"Did this person see it, or hear about it later?",តើអ្នកនេះឃើញផ្ទាល់ ឬឮតាមក្រោយ?
+c10-03,ask,Which part does not match?,តើចំណុចណាមិនត្រូវគ្នា?
+c10-04,ask,Did the first thing cause the second?,តើរឿងទីមួយបណ្ដាលឱ្យមានរឿងទីពីរទេ?
+c10-05,ask,Whose story is missing?,តើខ្វះរឿងរបស់នរណា?
+c11-01,ask,Who was alive in that year?,តើនរណានៅរស់ក្នុងឆ្នាំនោះ?
+c11-02,ask,What came of this work?,តើការងារនេះបានផលអ្វី?
+c11-03,ask,Which sentence fits the work record?,តើប្រយោគណាត្រូវនឹងកំណត់ត្រាការងារ?
+c11-04,ask,Read the question on top. Which way answers it?,អានសំណួរខាងលើ។ តើវិធីណាឆ្លើយវា?
+c11-05,ask,The sign names one person. Who else should it name?,ស្លាកមានឈ្មោះតែម្នាក់។ តើគួរដាក់ឈ្មោះនរណាទៀត?
+c12-01,ask,Write a question with one place and one time.,សរសេរសំណួរដែលមានកន្លែងមួយ និងពេលមួយ។
+c12-02,ask,Which of these help to answer the question?,តើអ្វីខ្លះជួយឆ្លើយសំណួរនេះ?
+c12-03,ask,Say what is true. Then show how you know.,និយាយអ្វីដែលពិត។ រួចបង្ហាញថាអ្នកដឹងដោយរបៀបណា។
+c12-04,ask,Use the newer note to put the story right.,ប្រើកំណត់ត្រាថ្មីដើម្បីកែរឿងឱ្យត្រូវ។
+c12-05,ask,"Write what we still do not know, and how to find out.",សរសេរអ្វីដែលយើងមិនទាន់ដឹង និងរបៀបរកវា។
+c01-01,teach,"I count the blocks. Each block is the same length, so I multiply.",ខ្ញុំរាប់ប្លុក។ ប្លុកនីមួយៗវែងស្មើគ្នា ដូច្នេះខ្ញុំគុណ។
+c01-02,teach,I change metres into blocks. Then I tap one crossing at a time.,ខ្ញុំប្ដូរម៉ែត្រទៅជាប្លុក។ រួចខ្ញុំចុចផ្លូវកែងម្ដងមួយ។
+c01-03,teach,I look for the red marks first. Then I go around them.,ខ្ញុំមើលសញ្ញាក្រហមមុន។ រួចខ្ញុំដើរវាង។
+c01-04,teach,I check if each way is open. Then I compare the lengths.,ខ្ញុំពិនិត្យថាផ្លូវបើកឬអត់។ រួចខ្ញុំប្រៀបធៀបប្រវែង។
+c01-05,teach,I work out the blocks first. Then I plan my stop.,ខ្ញុំគិតចំនួនប្លុកមុន។ រួចខ្ញុំគិតកន្លែងឈប់។
+c02-01,teach,Blue lines are rivers. A wide blue shape is a lake or the sea.,បន្ទាត់ពណ៌ខៀវជាទន្លេ។ ផ្ទៃខៀវធំជាបឹង ឬសមុទ្រ។
+c02-02,teach,I find a place that is on both maps. Then I count from there.,ខ្ញុំរកកន្លែងដែលមានលើផែនទីទាំងពីរ។ រួចខ្ញុំរាប់ពីទីនោះ។
+c02-03,teach,I look at the month on top. Then I check each bridge.,ខ្ញុំមើលខែនៅខាងលើ។ រួចខ្ញុំពិនិត្យស្ពានម្ដងមួយ។
+c02-04,teach,I check the water first. Then I check the walk to the road.,ខ្ញុំពិនិត្យទឹកមុន។ រួចខ្ញុំពិនិត្យចម្ងាយទៅផ្លូវ។
+c02-05,teach,I ask what it looks like from above. A river is a long blue line.,ខ្ញុំគិតថា មើលពីលើវាដូចអ្វី។ ទន្លេជាបន្ទាត់វែងពណ៌ខៀវ។
+c03-01,teach,A continent is very big. Many countries fit inside it.,ទ្វីបធំណាស់។ មានប្រទេសជាច្រើននៅក្នុងវា។
+c03-02,teach,North-east is halfway between north and east.,ទិសឦសាននៅចន្លោះទិសជើង និងទិសកើត។
+c03-03,teach,I start at the green dot. I say each country that the line goes through.,ខ្ញុំចាប់ផ្ដើមពីចំណុចបៃតង។ ខ្ញុំហៅឈ្មោះប្រទេសនីមួយៗដែលបន្ទាត់កាត់។
+c03-04,teach,First I check the days. Then I check the cost.,ខ្ញុំពិនិត្យចំនួនថ្ងៃមុន។ រួចខ្ញុំពិនិត្យតម្លៃ។
+c03-05,teach,The equator goes around the middle of the Earth. I look above it or below it.,អេក្វាទ័រនៅកណ្ដាលផែនដី។ ខ្ញុំមើលខាងលើ ឬខាងក្រោមវា។
+c04-01,teach,I put my finger on one corner. I look at the same corner on the other map.,ខ្ញុំដាក់ម្រាមដៃលើជ្រុងមួយ។ ខ្ញុំមើលជ្រុងដដែលលើផែនទីម្ខាងទៀត។
+c04-02,teach,"The years are mixed up. I find the first and the last, then I subtract.",ឆ្នាំច្របូកច្របល់គ្នា។ ខ្ញុំរកឆ្នាំដំបូង និងចុងក្រោយ រួចខ្ញុំដក។
+c04-03,teach,I do not look for the biggest number. I look for the biggest change.,ខ្ញុំមិនរកចំនួនធំជាងគេទេ។ ខ្ញុំរកអ្វីដែលកើនច្រើនជាងគេ។
+c04-04,teach,"I find the same fact in the record. If it is not there, it is a guess.",ខ្ញុំរកព័ត៌មាននោះក្នុងកំណត់ត្រា។ បើគ្មានទេ នោះជាការទាយ។
+c04-05,teach,I look for what the town does not know. Then I ask about that.,ខ្ញុំរកអ្វីដែលទីក្រុងមិនទាន់ដឹង។ រួចខ្ញុំសួរពីរឿងនោះ។
+c05-01,teach,I ask who has this job. I do not ask who is nearest.,ខ្ញុំសួរថា នរណាទទួលការងារនេះ។ ខ្ញុំមិនសួរថា នរណានៅជិតទេ។
+c05-02,teach,I read what each desk does. Then I match the request.,ខ្ញុំអានថាតុនីមួយៗធ្វើអ្វី។ រួចខ្ញុំផ្គូផ្គងសំណើ។
+c05-03,teach,I ask who can use it. My own bike is for me. A street light is for everyone.,ខ្ញុំសួរថានរណាប្រើបាន។ កង់ខ្ញុំសម្រាប់ខ្ញុំ។ ភ្លើងផ្លូវសម្រាប់គ្រប់គ្នា។
+c05-04,teach,I say what we need. I add one fact. Then I ask politely.,ខ្ញុំប្រាប់អ្វីដែលយើងត្រូវការ។ ខ្ញុំដាក់ការពិតមួយ។ រួចខ្ញុំសុំដោយគួរសម។
+c05-05,teach,I check how many days they must wait. Then I read the next step.,ខ្ញុំពិនិត្យថាត្រូវរង់ចាំប៉ុន្មានថ្ងៃ។ រួចខ្ញុំអានជំហានបន្ទាប់។
+c06-01,teach,"I ask who uses this place, and when.",ខ្ញុំសួរថា នរណាប្រើកន្លែងនេះ ហើយពេលណា។
+c06-02,teach,I check one rule at a time. I cross out an idea when it breaks one.,ខ្ញុំពិនិត្យម្ដងមួយលក្ខខណ្ឌ។ គំនិតណាមិនត្រូវ ខ្ញុំដកចេញ។
+c06-03,teach,I take away the papers that break the rule. What is left counts.,ខ្ញុំដកសន្លឹកឆ្នោតដែលខុសក្បួនចេញ។ អ្វីដែលនៅសល់គឺរាប់។
+c06-04,teach,First I see if the top two are equal. Then I follow the rule.,ខ្ញុំមើលថាពីរខាងលើស្មើគ្នាឬអត់។ រួចខ្ញុំធ្វើតាមក្បួន។
+c06-05,teach,I ask who is left out. Then I change only that part.,ខ្ញុំសួរថានរណាចូលរួមមិនបាន។ រួចខ្ញុំកែតែត្រង់នោះ។
+c07-01,teach,A material goes into it. A tool helps. Work is what people do.,វត្ថុធាតុចូលក្នុងវា។ ឧបករណ៍ជួយ។ ការងារគឺអ្វីដែលមនុស្សធ្វើ។
+c07-02,teach,I ask what must be done before this step can start.,ខ្ញុំសួរថា ត្រូវធ្វើអ្វីមុន ទើបជំហាននេះចាប់ផ្ដើមបាន។
+c07-03,teach,I see what the maker makes. Then I find who needs it.,ខ្ញុំមើលថាអ្នកនោះធ្វើអ្វី។ រួចខ្ញុំរកអ្នកដែលត្រូវការវា។
+c07-04,teach,I look for the step with the fewest working. All the rice waits there.,ខ្ញុំរកជំហានដែលនៅដំណើរការតិចជាងគេ។ អង្ករទាំងអស់រង់ចាំនៅទីនោះ។
+c07-05,teach,The cheapest is no help if it comes late. I check the time first.,ថោកក៏មិនជួយដែរ បើមកយឺត។ ខ្ញុំពិនិត្យពេលវេលាមុន។
+c08-01,teach,"I ask: Do I have more after this, or less?",ខ្ញុំសួរថា បន្ទាប់ពីនេះ ខ្ញុំមានប្រាក់ច្រើនជាង ឬតិចជាង?
+c08-02,teach,I take the savings away first. I can only spend what is left.,ខ្ញុំដកប្រាក់សន្សំមុន។ ខ្ញុំចាយបានតែប្រាក់ដែលនៅសល់។
+c08-03,teach,I go down the list. I stop at the next thing that I have money for.,ខ្ញុំមើលបញ្ជីចុះក្រោម។ ខ្ញុំឈប់ត្រង់របស់បន្ទាប់ដែលមានលុយទិញ។
+c08-04,teach,I find the new price first. Then I take it from the money.,ខ្ញុំរកតម្លៃថ្មីមុន។ រួចខ្ញុំដកវាពីប្រាក់ដែលមាន។
+c08-05,teach,I share the price by how many are in the bag. Then it is fair to compare.,ខ្ញុំចែកតម្លៃនឹងចំនួនក្នុងថង់។ ទើបប្រៀបធៀបបានត្រឹមត្រូវ។
+c09-01,teach,I read who is speaking. Then I look for the same idea in both.,ខ្ញុំអានថានរណានិយាយ។ រួចខ្ញុំរកគំនិតដូចគ្នា។
+c09-02,teach,I see how many we asked. I only speak about those families.,ខ្ញុំមើលថាយើងសួរប៉ុន្មានគ្រួសារ។ ខ្ញុំនិយាយតែពីគ្រួសារទាំងនោះ។
+c09-03,teach,I check the place and the date. Both must match.,ខ្ញុំពិនិត្យទីកន្លែង និងកាលបរិច្ឆេទ។ ត្រូវតែត្រូវទាំងពីរ។
+c09-04,teach,I find what does the harm. Then I choose what stops it.,ខ្ញុំរកអ្វីដែលធ្វើឱ្យខូច។ រួចខ្ញុំជ្រើសអ្វីដែលទប់ស្កាត់វា។
+c09-05,teach,I say who told us. Then I say only what they said.,ខ្ញុំប្រាប់ថានរណាប្រាប់យើង។ រួចខ្ញុំសរសេរតែអ្វីដែលគេនិយាយ។
+c10-01,teach,I read two years on the line. Then I work out one step.,ខ្ញុំអានឆ្នាំពីរលើបន្ទាត់។ រួចខ្ញុំគិតថាមួយជំហានស្មើប៉ុន្មានឆ្នាំ។
+c10-02,teach,I look for words like “I saw”. Then I check the time.,ខ្ញុំរកពាក្យដូចជា “ខ្ញុំឃើញ”។ រួចខ្ញុំពិនិត្យពេលវេលា។
+c10-03,teach,I compare one row at a time.,ខ្ញុំប្រៀបធៀបម្ដងមួយជួរ។
+c10-04,teach,Coming after is not the same as because. I ask how one made the other happen.,កើតក្រោយមិនមែនមានន័យថាដោយសារទេ។ ខ្ញុំសួរថា រឿងមួយធ្វើឱ្យរឿងមួយទៀតកើតដូចម្ដេច។
+c10-05,teach,I ask who was there but did not speak.,ខ្ញុំសួរថា នរណានៅទីនោះ តែមិនបាននិយាយ។
+c11-01,teach,The year must come after the birth year and before the last year.,ឆ្នាំនោះត្រូវនៅក្រោយឆ្នាំកើត និងមុនឆ្នាំស្លាប់។
+c11-02,teach,I read what the person did. Then I look for what it led to.,ខ្ញុំអានអ្វីដែលគេធ្វើ។ រួចខ្ញុំរកផលដែលកើតចេញពីវា។
+c11-03,teach,I read every name and every job. Then I check the sentence.,ខ្ញុំអានគ្រប់ឈ្មោះ និងគ្រប់ការងារ។ រួចខ្ញុំពិនិត្យប្រយោគ។
+c11-04,teach,I look only at the row that the question asks about.,ខ្ញុំមើលតែជួរដែលសំណួរសួរ។
+c11-05,teach,I do not stop at the sign. I check the work record.,ខ្ញុំមិនឈប់ត្រឹមស្លាកទេ។ ខ្ញុំពិនិត្យកំណត់ត្រាការងារ។
+c12-01,teach,A small question is easier to answer. I name one place and one time.,សំណួរតូចងាយឆ្លើយជាង។ ខ្ញុំប្រាប់កន្លែងមួយ និងពេលមួយ។
+c12-02,teach,I ask what each one can tell me about this question.,ខ្ញុំសួរថា វានីមួយៗអាចប្រាប់អ្វីអំពីសំណួរនេះ។
+c12-03,teach,I say one thing the table shows. Then I give its number.,ខ្ញុំនិយាយអ្វីមួយដែលតារាងបង្ហាញ។ រួចខ្ញុំប្រាប់ចំនួនរបស់វា។
+c12-04,teach,I check which note is newer. Then I find the row that changed.,ខ្ញុំពិនិត្យថាមួយណាថ្មីជាង។ រួចខ្ញុំរកជួរដែលប្រែ។
+c12-05,teach,I read what the record tells us. Then I look for the gap.,ខ្ញុំអានអ្វីដែលកំណត់ត្រាប្រាប់។ រួចខ្ញុំរកអ្វីដែលខ្វះ។
+c01-01,how,Look under the map. How long is one block?,មើលក្រោមផែនទី។ តើមួយប្លុកវែងប៉ុន្មាន?
+c01-02,how,"Count the streets you walk along, not the crossings.",រាប់ផ្លូវដែលដើរកាត់ កុំរាប់ផ្លូវកែង។
+c01-03,how,Try another first street. Does it save a block?,សាកចេញតាមផ្លូវផ្សេង។ តើវាខ្លីជាងមួយប្លុកទេ?
+c01-04,how,First look for closed streets. Then count the blocks.,មើលផ្លូវដែលបិទមុន។ រួចរាប់ប្លុក។
+c01-05,how,"How many blocks is that? Go to the stop, then on to the end.",តើប៉ុន្មានប្លុក? ទៅកន្លែងឈប់មុន រួចទៅទីចុងក្រោយ។
+c02-01,how,"Read the clue. Is it a line, a wide shape or a meeting place?",អានតម្រុយ។ តើវាជាបន្ទាត់ ផ្ទៃធំ ឬកន្លែងជួបគ្នា?
+c02-02,how,Find one place that is on both maps. Start from it.,រកកន្លែងមួយដែលមានលើផែនទីទាំងពីរ។ ចាប់ផ្ដើមពីទីនោះ។
+c02-03,how,Look for the red mark. Water covers that bridge.,រកសញ្ញាក្រហម។ ទឹកលិចស្ពាននោះហើយ។
+c02-04,how,The ground must be higher than the water. Then check the walk.,ដីត្រូវខ្ពស់ជាងទឹក។ រួចពិនិត្យចម្ងាយដើរ។
+c02-05,how,Think of it from above. Is it long or wide? What colour is it?,គិតថាមើលពីលើ។ តើវាវែង ឬធំទូលាយ? ពណ៌អ្វី?
+c03-01,how,Ask: Is it inside something bigger on land?,សួរថា តើវានៅក្នុងផ្ទៃដីមួយដែលធំជាងទេ?
+c03-02,how,Find the first direction. Then turn halfway to the second.,រកទិសទីមួយ។ រួចងាកពាក់កណ្ដាលទៅទិសទីពីរ។
+c03-03,how,A thin line on the map is a border. Watch for the purple line to cross it.,បន្ទាត់ស្ដើងលើផែនទីជាព្រំដែន។ មើលពេលបន្ទាត់ស្វាយឆ្លងវា។
+c03-04,how,"Will both be on time? If so, which costs less?",តើទាំងពីរទៅដល់ទាន់ពេលទេ? បើទាន់ តើមួយណាថោកជាង?
+c03-05,how,Find the red line that goes from side to side.,រកបន្ទាត់ក្រហមដែលទៅពីឆ្វេងទៅស្ដាំ។
+c04-01,how,Check the years. Then compare one corner at a time.,មើលឆ្នាំ។ រួចប្រៀបធៀបម្ដងមួយជ្រុង។
+c04-02,how,Look at the years first. Which is oldest? Which is newest?,មើលឆ្នាំមុន។ តើមួយណាចាស់ជាងគេ? មួយណាថ្មីជាងគេ?
+c04-03,how,Subtract in each row. Compare how much each one grew.,ដកក្នុងជួរនីមួយៗ។ ប្រៀបធៀបថាកើនប៉ុន្មាន។
+c04-04,how,Read the record again. Can you point to the words?,អានកំណត់ត្រាម្ដងទៀត។ តើអ្នកចង្អុលឃើញពាក្យនោះទេ?
+c04-05,how,What does the town want to know? Ask only about that.,តើទីក្រុងចង់ដឹងអ្វី? សួរតែរឿងនោះ។
+c05-01,how,Think about what each person does every day.,គិតថាមនុស្សម្នាក់ៗធ្វើអ្វីរាល់ថ្ងៃ។
+c05-02,how,Read the list above. Which desk does this work?,អានបញ្ជីខាងលើ។ តើតុណាធ្វើការនេះ?
+c05-03,how,Could a stranger use it too?,តើអ្នកដែលយើងមិនស្គាល់អាចប្រើបានដែរទេ?
+c05-04,how,A fact can be checked. Which line can someone go and check?,ការពិតអាចពិនិត្យបាន។ តើបន្ទាត់ណាដែលគេអាចទៅពិនិត្យបាន?
+c05-05,how,"Has the waiting time passed? If yes, go down one row.",តើផុតពេលរង់ចាំហើយឬនៅ? បើផុតហើយ ចុះមួយជួរ។
+c06-01,how,Who would have to do something in a new way?,តើនរណាត្រូវធ្វើអ្វីមួយតាមរបៀបថ្មី?
+c06-02,how,Check the cost in each row. Then check who can join.,ពិនិត្យតម្លៃក្នុងជួរនីមួយៗ។ រួចពិនិត្យថានរណាចូលរួមបាន។
+c06-03,how,Read the rule. How many papers must come out?,អានក្បួន។ តើត្រូវដកចេញប៉ុន្មានសន្លឹក?
+c06-04,how,Are the two biggest numbers the same?,តើចំនួនធំបំផុតទាំងពីរស្មើគ្នាទេ?
+c06-05,how,Who cannot join now? What is stopping them?,តើនរណាចូលរួមមិនបាន? អ្វីរារាំងពួកគេ?
+c07-01,how,Is it still in the thing at the end? Then it is a material.,តើវានៅក្នុងរបស់នោះពេលចប់ទេ? បើនៅ វាជាវត្ថុធាតុ។
+c07-02,how,Which step starts with something from nature?,តើជំហានណាចាប់ផ្ដើមពីអ្វីដែលមានក្នុងធម្មជាតិ?
+c07-03,how,Find what this maker makes. Look for it in the needs column.,រកអ្វីដែលអ្នកនោះធ្វើ។ រួចរកវាក្នុងជួរត្រូវការ។
+c07-04,how,Count what still works at each step. Which step is the smallest?,រាប់អ្វីដែលនៅដំណើរការក្នុងជំហាននីមួយៗ។ តើជំហានណាតិចជាងគេ?
+c07-05,how,Cross out the sellers who are late too often. Then compare prices.,ដកអ្នកលក់ដែលយឺតញឹកញាប់ចេញ។ រួចប្រៀបធៀបតម្លៃ។
+c08-01,how,"After this, is there more money in the purse?",បន្ទាប់ពីនេះ តើក្នុងកាបូបមានប្រាក់ច្រើនជាងមុនទេ?
+c08-02,how,How much is left after saving? Add two prices and check.,សន្សំហើយនៅសល់ប៉ុន្មាន? បូកតម្លៃពីរ ហើយពិនិត្យ។
+c08-03,how,Start at number 2. Is there enough money for it?,ចាប់ផ្ដើមពីលេខ ២។ តើលុយគ្រាន់ទេ?
+c08-04,how,Did the price go up or down? Add or subtract that much.,តើតម្លៃឡើង ឬចុះ? បូក ឬដកចំនួននោះ។
+c08-05,how,Divide the price by how many there are.,យកតម្លៃចែកនឹងចំនួនដែលមាន។
+c09-01,how,Read one person at a time. Then check the other.,អានម្ដងម្នាក់។ រួចពិនិត្យអ្នកម្ខាងទៀត។
+c09-02,how,Are the two numbers the same? Who did we not ask?,តើចំនួនទាំងពីរស្មើគ្នាទេ? យើងមិនបានសួរនរណា?
+c09-03,how,Find the rows with that date. Then check the place.,រកជួរដែលមានកាលបរិច្ឆេទនោះ។ រួចពិនិត្យទីកន្លែង។
+c09-04,how,"What is doing the harm: water, light, feet or hands?",តើអ្វីធ្វើឱ្យខូច៖ ទឹក ពន្លឺ ជើង ឬដៃ?
+c09-05,how,Read the note. Who told us? What did they say?,អានកំណត់ចំណាំ។ តើនរណាប្រាប់? គេនិយាយអ្វី?
+c10-01,how,How many years is one step? Count on from a year you can read.,តើមួយជំហានស្មើប៉ុន្មានឆ្នាំ? រាប់បន្តពីឆ្នាំដែលមើលឃើញ។
+c10-02,how,Was this person in that place on that day?,តើអ្នកនេះនៅទីនោះនៅថ្ងៃនោះទេ?
+c10-03,how,Read across each row. Are both sides the same?,អានតាមជួរ។ តើទាំងសងខាងដូចគ្នាទេ?
+c10-04,how,"Without the first thing, would the second still happen?",បើគ្មានរឿងទីមួយ តើរឿងទីពីរនៅតែកើតទេ?
+c10-05,how,Who else did this change touch?,តើការប្រែប្រួលនេះប៉ះពាល់នរណាទៀត?
+c11-01,how,Check each row. Is the year between the two numbers?,ពិនិត្យជួរនីមួយៗ។ តើឆ្នាំនោះនៅចន្លោះលេខទាំងពីរទេ?
+c11-02,how,Which result is about the same thing?,តើលទ្ធផលណានិយាយពីរឿងដូចគ្នា?
+c11-03,how,Is it the same name in every row?,តើឈ្មោះដូចគ្នាគ្រប់ជួរទេ?
+c11-04,how,"Find the row for this question. Is more better, or less?",រកជួរសម្រាប់សំណួរនេះ។ តើច្រើនល្អជាង ឬតិចល្អជាង?
+c11-05,how,Read the names in the record. Who is not on the sign?,អានឈ្មោះក្នុងកំណត់ត្រា។ តើនរណាមិនមានលើស្លាក?
+c12-01,how,Could you go there and count? When would you go?,តើអ្នកអាចទៅរាប់នៅទីនោះបានទេ? ទៅពេលណា?
+c12-02,how,Would it have the answer in it?,តើក្នុងនោះមានចម្លើយទេ?
+c12-03,how,Find the biggest number. Which stop does it belong to?,រកចំនួនធំជាងគេ។ តើវាជារបស់ចំណតណា?
+c12-04,how,Look at the months. Then read across each row.,មើលខែ។ រួចអានតាមជួរនីមួយៗ។
+c12-05,how,What does the record leave out?,តើកំណត់ត្រាមិនបានប្រាប់អ្វី?
+slip,praise,You found the mistake and put it right.,អ្នករកឃើញកំហុស ហើយកែវាបានត្រូវ។
+c01-01,praise,You used the scale to find the real distance.,អ្នកប្រើមាត្រដ្ឋានដើម្បីរកចម្ងាយពិត។
+c01-02,praise,Different ways can have the same length.,ផ្លូវផ្សេងគ្នាអាចវែងស្មើគ្នា។
+c01-03,praise,You found the shortest way that is open.,អ្នករកឃើញផ្លូវខ្លីបំផុតដែលបើក។
+c01-04,praise,A good reason tells what the map shows.,ហេតុផលល្អប្រាប់ពីអ្វីដែលផែនទីបង្ហាញ។
+c01-05,praise,Your way has the right length and the right stop.,ផ្លូវរបស់អ្នកវែងត្រូវ ហើយឈប់ត្រូវកន្លែង។
+c02-01,praise,You can read land and water on a map.,អ្នកចេះអានដី និងទឹកលើផែនទី។
+c02-02,praise,"Places stay put, even when the map changes.",ទីកន្លែងនៅដដែល ទោះផែនទីប្ដូរក៏ដោយ។
+c02-03,praise,High water changes the way people travel.,ទឹកឡើងខ្ពស់ធ្វើឱ្យមនុស្សប្ដូរផ្លូវធ្វើដំណើរ។
+c02-04,praise,You thought about water and about the road.,អ្នកគិតទាំងពីទឹក និងពីផ្លូវ។
+c02-05,praise,Now anyone can read your map.,ឥឡូវអ្នកណាក៏អានផែនទីរបស់អ្នកបាន។
+c03-01,praise,Countries fit inside continents.,ប្រទេសស្ថិតនៅក្នុងទ្វីប។
+c03-02,praise,You can now name eight directions.,ឥឡូវអ្នកស្គាល់ទិសប្រាំបីហើយ។
+c03-03,praise,Every new country means one more border.,ចូលប្រទេសថ្មីមួយ គឺឆ្លងព្រំដែនមួយទៀត។
+c03-04,praise,The best way depends on what you need.,ផ្លូវល្អបំផុតអាស្រ័យលើអ្វីដែលអ្នកត្រូវការ។
+c03-05,praise,Cambodia is in the northern half of the world.,កម្ពុជានៅអឌ្ឍគោលខាងជើង។
+c04-01,praise,Two maps can show how a town changes.,ផែនទីពីរអាចបង្ហាញថាទីក្រុងប្រែប្រួលយ៉ាងណា។
+c04-02,praise,You checked the years before you subtracted.,អ្នកពិនិត្យឆ្នាំមុនពេលដក។
+c04-03,praise,You found what the town should build next.,អ្នករកឃើញអ្វីដែលទីក្រុងគួរសង់បន្ទាប់។
+c04-04,praise,You can tell what we know from what we guess.,អ្នកចេះបែងចែកអ្វីដែលដឹង និងអ្វីដែលទាយ។
+c04-05,praise,People can answer your question.,មនុស្សអាចឆ្លើយសំណួររបស់អ្នកបាន។
+c05-01,praise,You know who to ask.,អ្នកដឹងថាត្រូវសួរនរណា។
+c05-02,praise,The right desk can help sooner.,តុត្រឹមត្រូវអាចជួយបានលឿនជាង។
+c05-03,praise,Shared things help the whole town.,របស់រួមជួយទីក្រុងទាំងមូល។
+c05-04,praise,A clear and polite request is easier to answer.,សំណើច្បាស់ និងគួរសម ងាយទទួលបានចម្លើយ។
+c05-05,praise,"You waited, and then you asked the right people.",អ្នកបានរង់ចាំ រួចសួរមនុស្សត្រឹមត្រូវ។
+c06-01,praise,You thought of the people before the change.,អ្នកគិតដល់មនុស្សមុនពេលផ្លាស់ប្ដូរ។
+c06-02,praise,You tested every idea in the same way.,អ្នកពិនិត្យគ្រប់គំនិតតាមរបៀបដូចគ្នា។
+c06-03,praise,The same rule for every vote makes it fair.,ក្បួនដូចគ្នាសម្រាប់គ្រប់សំឡេង ទើបយុត្តិធម៌។
+c06-04,praise,A rule agreed before the vote is fair to all.,ក្បួនដែលព្រមព្រៀងមុនបោះឆ្នោត យុត្តិធម៌សម្រាប់ទាំងអស់គ្នា។
+c06-05,praise,Now more people can join.,ឥឡូវមនុស្សច្រើនជាងមុនអាចចូលរួមបាន។
+c07-01,praise,Making one thing takes many things.,ធ្វើរបស់មួយ ត្រូវការអ្វីៗជាច្រើន។
+c07-02,praise,You followed it all the way to the shop.,អ្នកតាមដានវារហូតដល់ហាង។
+c07-03,praise,Workers need the things that others make.,អ្នកធ្វើការត្រូវការរបស់ដែលអ្នកដទៃធ្វើ។
+c07-04,praise,The smallest step decides how much gets through.,ជំហានដែលតិចជាងគេ កំណត់ថាអង្ករទៅដល់ប៉ុន្មាន។
+c07-05,praise,You looked at more than the price.,អ្នកមិនបានមើលតែតម្លៃទេ។
+c08-01,praise,You know which way the money goes.,អ្នកដឹងថាប្រាក់ទៅណា។
+c08-02,praise,"Your savings are safe, and you still bought two things.",ប្រាក់សន្សំនៅដដែល ហើយអ្នកទិញបានរបស់ពីរ។
+c08-03,praise,Every choice means giving something up.,រាល់ការជ្រើសរើស យើងតែងលះបង់អ្វីមួយ។
+c08-04,praise,You checked the plan again with the new price.,អ្នកពិនិត្យផែនការឡើងវិញតាមតម្លៃថ្មី។
+c08-05,praise,Now you can compare the two bags fairly.,ឥឡូវអ្នកអាចប្រៀបធៀបថង់ទាំងពីរបានត្រឹមត្រូវ។
+c09-01,praise,Two people can remember one day in different ways.,មនុស្សពីរនាក់អាចចងចាំថ្ងៃតែមួយខុសគ្នា។
+c09-02,praise,You did not say more than you know.,អ្នកមិននិយាយលើសពីអ្វីដែលអ្នកដឹង។
+c09-03,praise,A place and a date together tell you which one.,ទីកន្លែង និងកាលបរិច្ឆេទ ប្រាប់ថាមួយណា។
+c09-04,praise,The right care fits the danger.,ការថែទាំត្រឹមត្រូវ ត្រូវនឹងគ្រោះថ្នាក់។
+c09-05,praise,Your label is fair to the people who told the story.,ស្លាករបស់អ្នកយុត្តិធម៌ចំពោះអ្នកដែលប្រាប់រឿង។
+c10-01,praise,Equal steps show equal years.,ជំហានស្មើគ្នា បង្ហាញចំនួនឆ្នាំស្មើគ្នា។
+c10-02,praise,You checked who was really there.,អ្នកពិនិត្យថានរណានៅទីនោះពិតប្រាកដ។
+c10-03,praise,Now you know what to check next.,ឥឡូវអ្នកដឹងថាត្រូវពិនិត្យអ្វីបន្ទាប់។
+c10-04,praise,You looked for a real reason.,អ្នករកហេតុផលពិត។
+c10-05,praise,More voices tell a fuller story.,សំឡេងកាន់តែច្រើន រឿងកាន់តែពេញលេញ។
+c11-01,praise,You can place a person in time.,អ្នកដឹងថាមនុស្សម្នាក់រស់នៅសម័យណា។
+c11-02,praise,One person’s work can change many lives.,ការងារមនុស្សម្នាក់អាចប្ដូរជីវិតមនុស្សជាច្រើន។
+c11-03,praise,You gave each person the right credit.,អ្នកឱ្យតម្លៃមនុស្សម្នាក់ៗត្រឹមត្រូវ។
+c11-04,praise,Both ways helped. You compared them fairly.,វិធីទាំងពីរបានជួយ។ អ្នកប្រៀបធៀបបានត្រឹមត្រូវ។
+c11-05,praise,Big jobs are done by many hands.,ការងារធំធ្វើដោយដៃជាច្រើន។
+c12-01,praise,We could find the answer to that.,យើងអាចរកចម្លើយនោះបាន។
+c12-02,praise,Two good sources are stronger than one.,ប្រភពល្អពីរ ច្បាស់ជាងមួយ។
+c12-03,praise,Your number backs up your words.,ចំនួនរបស់អ្នកគាំទ្រពាក្យដែលអ្នកនិយាយ។
+c12-04,praise,Good detectives change their minds when facts change.,អ្នកស៊ើបល្អប្ដូរគំនិត ពេលការពិតប្រែ។
+c12-05,praise,It is honest to say what we do not know.,ការប្រាប់ថាមិនទាន់ដឹង គឺជាភាពស្មោះត្រង់។

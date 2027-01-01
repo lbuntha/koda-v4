@@ -1,4 +1,5 @@
 import { edgesOf, finishLegs, finishSides, hasFourSides, hasLegs } from "./geometry";
+import { stepTo, wayFor, type Trip } from "./maps/streets";
 import { toLatin } from "./numerals";
 import { placesOf, worth, type Draft, type Reply } from "./question";
 
@@ -174,6 +175,8 @@ export function solutionOf(reply: Reply): Made {
     }
     case "parts": return { ...start, list: reply.rows.map((r) => r.right ?? 0) };
     case "mark": return { ...start, list: [reply.want] };
+    case "route": return { ...start, list: wayFor(reply) ?? [] };
+    case "pin": return { ...start, list: [reply.right] };
     case "reading": return reply.mode === "type"
       ? { ...start, boxes: reply.answer, held: 1 }
       : { ...start, list: reply.answer.map((value) => reply.options.indexOf(value)), held: 1 };
@@ -202,7 +205,7 @@ export function solutionOf(reply: Reply): Made {
 
 /* ---- is it right? */
 
-export type Tip = "loose" | "trade" | "taken" | "samePay" | "leftOver" | "unequal" | "total" | "changed" | "cutEqual" | "allSquares" | "crossed" | "inside" | "unpaired" | "fillTen" | "verdict" | "overMost" | "deal" | "legs" | "tooFew" | "notSame" | "notFull";
+export type Tip = "loose" | "trade" | "taken" | "samePay" | "leftOver" | "unequal" | "total" | "changed" | "cutEqual" | "allSquares" | "crossed" | "inside" | "unpaired" | "fillTen" | "verdict" | "overMost" | "deal" | "legs" | "tooFew" | "notSame" | "notFull" | "shorter" | "passBy" | "tooLong" | "tooShort";
 export type Verdict = { is: "right" | "half" } | { is: "wrong" | "almost"; tip?: Tip };
 const RIGHT: Verdict = { is: "right" };
 /** Without a tip of its own it is the lesson's hint. */
@@ -258,6 +261,12 @@ export function judge(reply: Reply, made: Made): Verdict {
     }
     case "parts": return right(reply.rows.every((r, i) => r.right === undefined || list[i] === r.right));
     case "mark": return right(list[0] === reply.want);
+    case "pin": return right(list[0] === reply.right);
+    case "route": {
+      if (reply.via !== undefined && !list.includes(reply.via)) return almost("passBy");
+      if (reply.exact !== undefined) return list.length === reply.exact ? RIGHT : wrong(list.length > reply.exact ? "tooLong" : "tooShort");
+      return reply.most === undefined || list.length <= reply.most ? RIGHT : wrong("shorter");
+    }
     // A guess is never marked.
     case "reading": {
       if (reply.mode === "type") {
@@ -332,6 +341,8 @@ export function ready(reply: Reply, made: Made, slip?: Made): boolean {
     case "dots": return list.length === (reply.legs ? 3 : 4);
     case "tiles": case "pick": case "pay": case "mark": case "cut": case "edges": return list.length > 0;
     case "chart": case "paint": return list.some(Boolean);
+    case "pin": return list.length === 1;
+    case "route": return list[list.length - 1] === reply.end;
     case "pairs": return held >= 0;
     default: return true;
   }
@@ -398,6 +409,7 @@ export const MOVES = {
   say: (held: number) => (m: Made): Made => ({ ...m, held }),
   place: (card: number) => (m: Made): Made | null => (m.list.includes(card) ? null : { ...m, list: [...m.list, card] }),
   unplace: (card: number) => (m: Made): Made => ({ ...m, list: m.list.filter((c) => c !== card) }),
+  walk: (trip: Trip, to: number) => (m: Made): Made | null => { const list = stepTo(trip, m.list, to); return list && { ...m, list }; },
   /** In, or back out; no more than `most` at a time. */
   pick: (card: number, most: number) => (m: Made): Made | null => (m.list.includes(card) || m.list.length < most ? MOVES.toggle(card)(m) : null),
   toggle: (card: number) => (m: Made): Made => (m.list.includes(card) ? MOVES.unplace(card)(m) : { ...m, list: [...m.list, card] }),
@@ -472,6 +484,8 @@ export function exampleOf(reply: Reply): { before: Made; tap: string; after: Mad
       const p = span(reply.start.length).reverse().find((at) => list[at] > 0)!;
       return reply.goal === "take" ? cut({}, `take-${p}`) : cut({ list: put(list, p, list[p] - 1) }, `add-${p}`);
     }
+    case "route": return cut({ list: list.slice(0, -1) }, `node-${list[last]}`);
+    case "pin": return cut({ list: [] }, `pin-${list[0]}`);
     case "parts": return cut({ list: put(list, last, -1) }, `part-${last}-${list[last]}`);
     case "reading": return reply.mode === "type"
       ? cut({ boxes: [boxes[0].slice(0, -1)] }, "entry")
@@ -528,6 +542,8 @@ export function tapsFor(reply: Reply): string[] {
     case "sort": return done.list.flatMap((bin, i) => [`card-${i}`, `bin-${bin}`]);
     case "pay": return (done.found?.[0] ?? done.list).map((v) => `money-${v}`);
     case "hop": return [...n(done.list[0], "hop"), ...type()];
+    case "route": return done.list.map((v) => `node-${v}`);
+    case "pin": return [`pin-${reply.right}`];
     case "parts": return done.list.map((v, i) => `part-${i}-${v}`);
     case "reading": return reply.mode === "type" ? ["entry"] : done.list.map((i) => `choice-${i}`);
     case "trial": return ["side-0", "run", `side-${reply.want}`];
@@ -565,6 +581,8 @@ export function walkOf(reply: Reply): string[] {
   switch (reply.type) {
     case "hop": case "frames": case "fill": case "share": case "deal": return taps.filter((tap) => !isKey(tap));
     case "order": case "plot": return taps.slice(0, -2);
+    // Half of the way; the rest is for the child to find.
+    case "route": return taps.slice(0, Math.floor(taps.length / 2));
     // The test again; what it shows is for the child to say.
     case "reading": return ["reread", "strategy"];
     case "trial": return taps.slice(0, -1);

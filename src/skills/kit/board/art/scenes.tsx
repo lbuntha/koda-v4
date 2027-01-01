@@ -133,6 +133,15 @@ export const SceneView: React.FC<{ scene: Scene; n: number | null; part: number 
           <span className="absolute bottom-[4%] right-[4%] h-[50%] w-[23%] overflow-hidden rounded-b-lg border-[3px] border-t-0 border-slate-600 bg-white"><Block x={0} y={0} w={100} h={v * 90} fill={scene.soil ? SOIL : WATER} /></span>
         </>;
       }
+      case "supply": return (
+        <span className="absolute inset-0 flex flex-col justify-evenly px-[6%]">
+          {scene.steps.map(({ name, have, off = 0 }) => (
+            <span key={name} className="flex h-[30%] items-center justify-center gap-1" data-step={`${have - off}/${have}`}>
+              {span(have).map((i) => <span key={i} className="relative block aspect-square h-full"><Picture name={name} className={`size-full object-contain ${i >= have - off ? "opacity-40 grayscale" : ""}`} />{i >= have - off && <svg viewBox="0 0 20 20" className="absolute inset-0 size-full"><path d="M4 4L16 16M16 4L4 16" stroke="#be123c" strokeWidth={2.6} strokeLinecap="round" /></svg>}</span>)}
+            </span>
+          ))}
+        </span>
+      );
       case "wall": return <>
         <Block x={0} y={0} w={100} h={12} fill={SOIL} />
         <Block x={0} y={12} w={34} h={on ? 56 : 14} fill={WATER} />

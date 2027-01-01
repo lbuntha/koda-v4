@@ -16,10 +16,11 @@ export interface LineProps {
   flag?: number;
   /** One whole is this many steps. */
   whole?: number;
+  years?: boolean;
   hops?: { start: number; hop: number; count: number };
 }
 /** A number line that says only what it has to. */
-export const NumberLine: React.FC<LineProps> = ({ from, to, by, named, marks = [], ask = [], flag, hops, whole }) => {
+export const NumberLine: React.FC<LineProps> = ({ from, to, by, named, marks = [], ask = [], flag, hops, whole, years }) => {
   const stops = Math.round((to - from) / by), edge = to >= 1000 ? 26 : 16, at = (n: number) => edge + ((n - from) / (to - from)) * (320 - edge * 2), high = hops || flag !== undefined ? 34 : 14;
   return (
     <svg viewBox={`0 0 320 ${high + 40}`} className="w-full text-ink" role="img" aria-label={kt("numberLine")}>
@@ -28,7 +29,7 @@ export const NumberLine: React.FC<LineProps> = ({ from, to, by, named, marks = [
         const n = from + i * by, big = named.includes(n);
         return <path key={i} d={`M${at(n)} ${high - (big ? 9 : 5)}V${high + (big ? 9 : 5)}`} stroke="currentColor" strokeWidth={big ? 3 : 1.8} />;
       })}
-      {named.map((n) => <text key={n} x={at(n)} y={high + 28} textAnchor="middle" fontSize={15} fontWeight={800} fill="currentColor">{whole ? (n % whole ? `${n}⁄${whole}` : n / whole) : to > 1000 ? grouped(n) : n}</text>)}
+      {named.map((n) => <text key={n} x={at(n)} y={high + 28} textAnchor="middle" fontSize={15} fontWeight={800} fill="currentColor">{whole ? (n % whole ? `${n}⁄${whole}` : n / whole) : to > 1000 && !years ? grouped(n) : n}</text>)}
       {ask.map((n) => <text key={n} x={at(n)} y={high + 28} textAnchor="middle" fontSize={17} fontWeight={800} className="fill-violet-700 dark:fill-violet-300">?</text>)}
       {marks.map((n) => <circle key={n} cx={at(n)} cy={high} r={7} fill={FILL.purple} stroke="#fff" strokeWidth={1.5} data-mark={n} />)}
       {hops && span(hops.count).map((i) => {

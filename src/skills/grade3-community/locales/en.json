@@ -1,0 +1,1549 @@
+{
+  "ask": {
+    "slip": "Koda made a mistake. Put it right.",
+    "c01-challenge": "A new town. Find the shortest open way to school.",
+    "c02-challenge": "Look at the month. Take the rice by the shortest open way.",
+    "c03-challenge": "Follow the ship. Which sentence tells its trip?",
+    "c04-challenge": "Use the map and the survey. What should the town build?",
+    "c05-challenge": "Send this repair request. Pick the team and the best fact.",
+    "c06-challenge": "Make a fair week. Show that you heard both groups.",
+    "c07-challenge": "A road is closed. Take rice to the mill, then to the market.",
+    "c08-challenge": "Keep your savings. Pick three things under the new limit.",
+    "c09-challenge": "Two people told us. Which label is fair to both?",
+    "c10-challenge": "An older record was found. Which sentence is right now?",
+    "c11-challenge": "This sign is not fair. Write a better one.",
+    "c12-challenge": "Where should the library van stop? Use both columns.",
+    "c02-03-wet": "Which bridge can you use only when the water is low?",
+    "c02-04-why": "This place is not a good one. What is wrong with it?",
+    "c03-01-true": "Which sentence is true?",
+    "c03-02-map": "Go from the green dot along the line. Which way is that?",
+    "c03-03-count": "How many borders does this trip cross?",
+    "c03-05-pin": "Find the place in this part of the world.",
+    "c05-01-rule": "Is it a rule for all, or one person’s job?",
+    "c06-03-win": "Take out the papers that do not count. Which idea wins?",
+    "c08-05-pick": "Which bag costs less for each one?",
+    "c09-01-first": "What does only the first person say?",
+    "c09-01-second": "What does only the second person say?",
+    "c09-03-map": "Read the note. Find the temple on the map.",
+    "c10-03-settle": "What could show which story is right?",
+    "what": "I want to know",
+    "where": "Place",
+    "when": "Time",
+    "c01-01": "How long is the purple way?",
+    "c01-02": "Make a way with just the right length.",
+    "c01-03": "Some streets are closed. Draw the shortest open way.",
+    "c01-04": "Which way is best, and why?",
+    "c01-05": "Draw your own way. Stop at every place.",
+    "c02-01": "Find it on the map of Cambodia.",
+    "c02-02": "Both maps show one place. What should be at the question mark?",
+    "c02-03": "Compare the two months. Which bridge can you use in both?",
+    "c02-04": "Which place fits both needs?",
+    "c02-05": "Make a map key. Give each thing a clear sign.",
+    "c03-01": "Is it a country or a continent?",
+    "c03-02": "Which place lies that way?",
+    "c03-03": "Follow the line from the green dot. Put the countries in order.",
+    "c03-04": "Which way should they send it, and why?",
+    "c03-05": "North or south of the equator?",
+    "c04-01": "What changed in this town?",
+    "c04-02": "How many more people from the first year to the last?",
+    "c04-03": "Which need grew the most?",
+    "c04-04": "Does the record say it, or is it a guess?",
+    "c04-05": "Write one question to find what is missing.",
+    "c05-01": "Who should do this?",
+    "c05-02": "Send each request to the right desk.",
+    "c05-03": "Who can use it: a few people or everyone?",
+    "c05-04": "Write a request about this problem.",
+    "c05-05": "What should they do next?",
+    "c06-01": "Who will this change affect?",
+    "c06-02": "Which idea follows every rule?",
+    "c06-03": "Count only the votes that follow the rule.",
+    "c06-04": "Read the rule and the votes. What happens now?",
+    "c06-05": "Change the rule so that more people can join.",
+    "c07-01": "Is it a material, a tool or work?",
+    "c07-02": "Put the steps in order, from the start to the shop.",
+    "c07-03": "One maker stops. Who will run out first?",
+    "c07-04": "Which side sends more rice to the market?",
+    "c07-05": "Which seller fits what we need?",
+    "c08-01": "Does the money come in or go out?",
+    "c08-02": "Save first. Then pick two things you can pay for.",
+    "c08-03": "You buy number 1. What is the next best thing you could buy?",
+    "c08-04": "Work out the new price. Then find the money left.",
+    "c08-05": "How much is just one from each bag?",
+    "c09-01": "What do they both say?",
+    "c09-02": "Which sentence fits the count?",
+    "c09-03": "Which temple is the note about?",
+    "c09-04": "What will stop this harm?",
+    "c09-05": "Write a label that is kind and true.",
+    "c10-01": "Put the flag on the right year.",
+    "c10-02": "Did this person see it, or hear about it later?",
+    "c10-03": "Which part does not match?",
+    "c10-04": "Did the first thing cause the second?",
+    "c10-05": "Whose story is missing?",
+    "c11-01": "Who was alive in that year?",
+    "c11-02": "What came of this work?",
+    "c11-03": "Which sentence fits the work record?",
+    "c11-04": "Read the question on top. Which way answers it?",
+    "c11-05": "The sign names one person. Who else should it name?",
+    "c12-01": "Write a question with one place and one time.",
+    "c12-02": "Which of these help to answer the question?",
+    "c12-03": "Say what is true. Then show how you know.",
+    "c12-04": "Use the newer note to put the story right.",
+    "c12-05": "Write what we still do not know, and how to find out."
+  },
+  "teach": {
+    "c01-01": "I count the blocks. Each block is the same length, so I multiply.",
+    "c01-02": "I change metres into blocks. Then I tap one crossing at a time.",
+    "c01-03": "I look for the red marks first. Then I go around them.",
+    "c01-04": "I check if each way is open. Then I compare the lengths.",
+    "c01-05": "I work out the blocks first. Then I plan my stop.",
+    "c02-01": "Blue lines are rivers. A wide blue shape is a lake or the sea.",
+    "c02-02": "I find a place that is on both maps. Then I count from there.",
+    "c02-03": "I look at the month on top. Then I check each bridge.",
+    "c02-04": "I check the water first. Then I check the walk to the road.",
+    "c02-05": "I ask what it looks like from above. A river is a long blue line.",
+    "c03-01": "A continent is very big. Many countries fit inside it.",
+    "c03-02": "North-east is halfway between north and east.",
+    "c03-03": "I start at the green dot. I say each country that the line goes through.",
+    "c03-04": "First I check the days. Then I check the cost.",
+    "c03-05": "The equator goes around the middle of the Earth. I look above it or below it.",
+    "c04-01": "I put my finger on one corner. I look at the same corner on the other map.",
+    "c04-02": "The years are mixed up. I find the first and the last, then I subtract.",
+    "c04-03": "I do not look for the biggest number. I look for the biggest change.",
+    "c04-04": "I find the same fact in the record. If it is not there, it is a guess.",
+    "c04-05": "I look for what the town does not know. Then I ask about that.",
+    "c05-01": "I ask who has this job. I do not ask who is nearest.",
+    "c05-02": "I read what each desk does. Then I match the request.",
+    "c05-03": "I ask who can use it. My own bike is for me. A street light is for everyone.",
+    "c05-04": "I say what we need. I add one fact. Then I ask politely.",
+    "c05-05": "I check how many days they must wait. Then I read the next step.",
+    "c06-01": "I ask who uses this place, and when.",
+    "c06-02": "I check one rule at a time. I cross out an idea when it breaks one.",
+    "c06-03": "I take away the papers that break the rule. What is left counts.",
+    "c06-04": "First I see if the top two are equal. Then I follow the rule.",
+    "c06-05": "I ask who is left out. Then I change only that part.",
+    "c07-01": "A material goes into it. A tool helps. Work is what people do.",
+    "c07-02": "I ask what must be done before this step can start.",
+    "c07-03": "I see what the maker makes. Then I find who needs it.",
+    "c07-04": "I look for the step with the fewest working. All the rice waits there.",
+    "c07-05": "The cheapest is no help if it comes late. I check the time first.",
+    "c08-01": "I ask: Do I have more after this, or less?",
+    "c08-02": "I take the savings away first. I can only spend what is left.",
+    "c08-03": "I go down the list. I stop at the next thing that I have money for.",
+    "c08-04": "I find the new price first. Then I take it from the money.",
+    "c08-05": "I share the price by how many are in the bag. Then it is fair to compare.",
+    "c09-01": "I read who is speaking. Then I look for the same idea in both.",
+    "c09-02": "I see how many we asked. I only speak about those families.",
+    "c09-03": "I check the place and the date. Both must match.",
+    "c09-04": "I find what does the harm. Then I choose what stops it.",
+    "c09-05": "I say who told us. Then I say only what they said.",
+    "c10-01": "I read two years on the line. Then I work out one step.",
+    "c10-02": "I look for words like “I saw”. Then I check the time.",
+    "c10-03": "I compare one row at a time.",
+    "c10-04": "Coming after is not the same as because. I ask how one made the other happen.",
+    "c10-05": "I ask who was there but did not speak.",
+    "c11-01": "The year must come after the birth year and before the last year.",
+    "c11-02": "I read what the person did. Then I look for what it led to.",
+    "c11-03": "I read every name and every job. Then I check the sentence.",
+    "c11-04": "I look only at the row that the question asks about.",
+    "c11-05": "I do not stop at the sign. I check the work record.",
+    "c12-01": "A small question is easier to answer. I name one place and one time.",
+    "c12-02": "I ask what each one can tell me about this question.",
+    "c12-03": "I say one thing the table shows. Then I give its number.",
+    "c12-04": "I check which note is newer. Then I find the row that changed.",
+    "c12-05": "I read what the record tells us. Then I look for the gap."
+  },
+  "how": {
+    "c01-01": "Look under the map. How long is one block?",
+    "c01-02": "Count the streets you walk along, not the crossings.",
+    "c01-03": "Try another first street. Does it save a block?",
+    "c01-04": "First look for closed streets. Then count the blocks.",
+    "c01-05": "How many blocks is that? Go to the stop, then on to the end.",
+    "c02-01": "Read the clue. Is it a line, a wide shape or a meeting place?",
+    "c02-02": "Find one place that is on both maps. Start from it.",
+    "c02-03": "Look for the red mark. Water covers that bridge.",
+    "c02-04": "The ground must be higher than the water. Then check the walk.",
+    "c02-05": "Think of it from above. Is it long or wide? What colour is it?",
+    "c03-01": "Ask: Is it inside something bigger on land?",
+    "c03-02": "Find the first direction. Then turn halfway to the second.",
+    "c03-03": "A thin line on the map is a border. Watch for the purple line to cross it.",
+    "c03-04": "Will both be on time? If so, which costs less?",
+    "c03-05": "Find the red line that goes from side to side.",
+    "c04-01": "Check the years. Then compare one corner at a time.",
+    "c04-02": "Look at the years first. Which is oldest? Which is newest?",
+    "c04-03": "Subtract in each row. Compare how much each one grew.",
+    "c04-04": "Read the record again. Can you point to the words?",
+    "c04-05": "What does the town want to know? Ask only about that.",
+    "c05-01": "Think about what each person does every day.",
+    "c05-02": "Read the list above. Which desk does this work?",
+    "c05-03": "Could a stranger use it too?",
+    "c05-04": "A fact can be checked. Which line can someone go and check?",
+    "c05-05": "Has the waiting time passed? If yes, go down one row.",
+    "c06-01": "Who would have to do something in a new way?",
+    "c06-02": "Check the cost in each row. Then check who can join.",
+    "c06-03": "Read the rule. How many papers must come out?",
+    "c06-04": "Are the two biggest numbers the same?",
+    "c06-05": "Who cannot join now? What is stopping them?",
+    "c07-01": "Is it still in the thing at the end? Then it is a material.",
+    "c07-02": "Which step starts with something from nature?",
+    "c07-03": "Find what this maker makes. Look for it in the needs column.",
+    "c07-04": "Count what still works at each step. Which step is the smallest?",
+    "c07-05": "Cross out the sellers who are late too often. Then compare prices.",
+    "c08-01": "After this, is there more money in the purse?",
+    "c08-02": "How much is left after saving? Add two prices and check.",
+    "c08-03": "Start at number 2. Is there enough money for it?",
+    "c08-04": "Did the price go up or down? Add or subtract that much.",
+    "c08-05": "Divide the price by how many there are.",
+    "c09-01": "Read one person at a time. Then check the other.",
+    "c09-02": "Are the two numbers the same? Who did we not ask?",
+    "c09-03": "Find the rows with that date. Then check the place.",
+    "c09-04": "What is doing the harm: water, light, feet or hands?",
+    "c09-05": "Read the note. Who told us? What did they say?",
+    "c10-01": "How many years is one step? Count on from a year you can read.",
+    "c10-02": "Was this person in that place on that day?",
+    "c10-03": "Read across each row. Are both sides the same?",
+    "c10-04": "Without the first thing, would the second still happen?",
+    "c10-05": "Who else did this change touch?",
+    "c11-01": "Check each row. Is the year between the two numbers?",
+    "c11-02": "Which result is about the same thing?",
+    "c11-03": "Is it the same name in every row?",
+    "c11-04": "Find the row for this question. Is more better, or less?",
+    "c11-05": "Read the names in the record. Who is not on the sign?",
+    "c12-01": "Could you go there and count? When would you go?",
+    "c12-02": "Would it have the answer in it?",
+    "c12-03": "Find the biggest number. Which stop does it belong to?",
+    "c12-04": "Look at the months. Then read across each row.",
+    "c12-05": "What does the record leave out?"
+  },
+  "praise": {
+    "slip": "You found the mistake and put it right.",
+    "c01-01": "You used the scale to find the real distance.",
+    "c01-02": "Different ways can have the same length.",
+    "c01-03": "You found the shortest way that is open.",
+    "c01-04": "A good reason tells what the map shows.",
+    "c01-05": "Your way has the right length and the right stop.",
+    "c02-01": "You can read land and water on a map.",
+    "c02-02": "Places stay put, even when the map changes.",
+    "c02-03": "High water changes the way people travel.",
+    "c02-04": "You thought about water and about the road.",
+    "c02-05": "Now anyone can read your map.",
+    "c03-01": "Countries fit inside continents.",
+    "c03-02": "You can now name eight directions.",
+    "c03-03": "Every new country means one more border.",
+    "c03-04": "The best way depends on what you need.",
+    "c03-05": "Cambodia is in the northern half of the world.",
+    "c04-01": "Two maps can show how a town changes.",
+    "c04-02": "You checked the years before you subtracted.",
+    "c04-03": "You found what the town should build next.",
+    "c04-04": "You can tell what we know from what we guess.",
+    "c04-05": "People can answer your question.",
+    "c05-01": "You know who to ask.",
+    "c05-02": "The right desk can help sooner.",
+    "c05-03": "Shared things help the whole town.",
+    "c05-04": "A clear and polite request is easier to answer.",
+    "c05-05": "You waited, and then you asked the right people.",
+    "c06-01": "You thought of the people before the change.",
+    "c06-02": "You tested every idea in the same way.",
+    "c06-03": "The same rule for every vote makes it fair.",
+    "c06-04": "A rule agreed before the vote is fair to all.",
+    "c06-05": "Now more people can join.",
+    "c07-01": "Making one thing takes many things.",
+    "c07-02": "You followed it all the way to the shop.",
+    "c07-03": "Workers need the things that others make.",
+    "c07-04": "The smallest step decides how much gets through.",
+    "c07-05": "You looked at more than the price.",
+    "c08-01": "You know which way the money goes.",
+    "c08-02": "Your savings are safe, and you still bought two things.",
+    "c08-03": "Every choice means giving something up.",
+    "c08-04": "You checked the plan again with the new price.",
+    "c08-05": "Now you can compare the two bags fairly.",
+    "c09-01": "Two people can remember one day in different ways.",
+    "c09-02": "You did not say more than you know.",
+    "c09-03": "A place and a date together tell you which one.",
+    "c09-04": "The right care fits the danger.",
+    "c09-05": "Your label is fair to the people who told the story.",
+    "c10-01": "Equal steps show equal years.",
+    "c10-02": "You checked who was really there.",
+    "c10-03": "Now you know what to check next.",
+    "c10-04": "You looked for a real reason.",
+    "c10-05": "More voices tell a fuller story.",
+    "c11-01": "You can place a person in time.",
+    "c11-02": "One person’s work can change many lives.",
+    "c11-03": "You gave each person the right credit.",
+    "c11-04": "Both ways helped. You compared them fairly.",
+    "c11-05": "Big jobs are done by many hands.",
+    "c12-01": "We could find the answer to that.",
+    "c12-02": "Two good sources are stronger than one.",
+    "c12-03": "Your number backs up your words.",
+    "c12-04": "Good detectives change their minds when facts change.",
+    "c12-05": "It is honest to say what we do not know."
+  },
+  "metres": "{n} metres",
+  "blocks": "Blocks",
+  "inMetres": "Metres",
+  "goal": {
+    "length": "Make a way that is {n} m long.",
+    "stop": "Walk {n} m and stop at {x} on the way."
+  },
+  "at": {
+    "stall": "the market",
+    "hospital": "the clinic",
+    "farm": "the farm",
+    "garden": "the garden",
+    "bus": "the bus stop",
+    "angkor": "the temple"
+  },
+  "map": {
+    "a": "A",
+    "b": "B"
+  },
+  "way": {
+    "short": "Take {x}. Both are open, and it is shorter.",
+    "open": "Take {x}. The other way is closed.",
+    "pass": "Take {x}. It goes past the market.",
+    "need": "You must buy rice at the market on the way.",
+    "home": "You are going from home to school."
+  },
+  "find": {
+    "in": "The Mekong comes into Cambodia here.",
+    "middle": "The Mekong, far from any lake or city.",
+    "lake": "The Tonlé Sap Lake, the widest water inside Cambodia.",
+    "sap": "The Tonlé Sap River. It joins the lake to the Mekong.",
+    "meet": "Phnom Penh, where the rivers meet.",
+    "out": "The Mekong leaves Cambodia here.",
+    "sea": "The sea."
+  },
+  "roads": "Road map",
+  "waters": "River map",
+  "month": {
+    "2": "February",
+    "3": "March",
+    "4": "April",
+    "5": "May",
+    "9": "September",
+    "10": "October"
+  },
+  "low": "{m} · low water",
+  "high": "{m} · high water",
+  "site": {
+    "needs": "The water rises {h} m. The walk to the road must be {n} minutes or less.",
+    "ground": "Ground",
+    "walk": "Walk to the road",
+    "place": "Place",
+    "wet": "The water will cover it.",
+    "far": "It is too far from the road.",
+    "none": "It is dry and close to the road."
+  },
+  "minutes": "{n} min",
+  "layer": {
+    "river": "A river",
+    "lake": "A lake",
+    "road": "A road",
+    "rice": "Rice fields",
+    "bridge": "A bridge",
+    "flood": "Land under water in the rainy season"
+  },
+  "sign": {
+    "river": "A long blue line",
+    "lake": "A wide blue shape",
+    "road": "A long grey line",
+    "rice": "A wide green shape",
+    "bridge": "Two short lines across the river",
+    "flood": "Land with blue dots",
+    "one": "Sign: “{p}. Made by {a} alone.”",
+    "who": "Made by",
+    "three": "{a}, {b} and {c}",
+    "only": "{a} alone",
+    "know": "How we know",
+    "record": "The work record has three names.",
+    "hear": "Someone in the street said so.",
+    "nice": "It sounds nicer.",
+    "pair": "{a} and {b}"
+  },
+  "delivery": {
+    "wet": "{m}. Water covers the low bridge.",
+    "dry": "{m}. The water is low. All bridges are open."
+  },
+  "country": "Country",
+  "continent": "Continent",
+  "land": {
+    "cambodia": "Cambodia",
+    "japan": "Japan",
+    "india": "India",
+    "kenya": "Kenya",
+    "egypt": "Egypt",
+    "france": "France",
+    "italy": "Italy",
+    "brazil": "Brazil",
+    "peru": "Peru",
+    "canada": "Canada",
+    "mexico": "Mexico",
+    "australia": "Australia",
+    "newzealand": "New Zealand",
+    "southafrica": "South Africa",
+    "argentina": "Argentina",
+    "madagascar": "Madagascar",
+    "thailand": "Thailand",
+    "laos": "Laos",
+    "vietnam": "Vietnam",
+    "myanmar": "Myanmar"
+  },
+  "part": {
+    "asia": "Asia",
+    "africa": "Africa",
+    "europe": "Europe",
+    "southamerica": "South America",
+    "northamerica": "North America",
+    "antarctica": "Antarctica",
+    "when": "The day",
+    "where": "The place",
+    "many": "How many boats"
+  },
+  "nest": {
+    "right": "{c} is a country in {p}.",
+    "flip": "{p} is a country in {c}.",
+    "part": "{c} is a continent."
+  },
+  "dir": {
+    "ne": "North-east",
+    "nw": "North-west",
+    "se": "South-east",
+    "sw": "South-west"
+  },
+  "dirOf": "{d} of the school",
+  "borders": "Borders crossed",
+  "send": {
+    "title": "{c} must be there in {n} days. Pay as little as you can.",
+    "way": "Way",
+    "days": "Days",
+    "cost": "Cost",
+    "only": "{x}. Only this way is on time.",
+    "less": "{x}. Both are on time, and it costs less."
+  },
+  "by": {
+    "ship": "Ship",
+    "plane": "Plane",
+    "truck": "Truck",
+    "train": "Train",
+    "boat": "Boat"
+  },
+  "cargo": {
+    "mangoes": "Fresh mangoes",
+    "flowers": "Fresh flowers",
+    "rice": "Sacks of rice",
+    "books": "School books",
+    "medicine": "Medicine"
+  },
+  "north": "North of the equator",
+  "south": "South of the equator",
+  "equator": "Equator",
+  "quarter": {
+    "ne": "North of the equator and east of the up-and-down line",
+    "nw": "North of the equator and west of the up-and-down line",
+    "se": "South of the equator and east of the up-and-down line",
+    "sw": "South of the equator and west of the up-and-down line"
+  },
+  "trip": {
+    "right": "It goes by sea from Asia to {p}.",
+    "back": "It goes by sea from {p} to Asia.",
+    "land": "It goes by land all the way to {p}."
+  },
+  "year": "{n}",
+  "place": {
+    "school": "The school",
+    "hospital": "The clinic",
+    "stall": "The market",
+    "farm": "The farm",
+    "garden": "The garden",
+    "bus": "The bus stop",
+    "house": "The little house"
+  },
+  "town": {
+    "new": "{x} is new.",
+    "gone": "{x} is gone."
+  },
+  "people": "People",
+  "yearWord": "Year",
+  "demand": {
+    "class": "Children at school",
+    "clinic": "People at the clinic",
+    "bus": "Bus riders",
+    "water": "Homes that need water"
+  },
+  "build": {
+    "class": "More classrooms",
+    "clinic": "A bigger clinic",
+    "bus": "More buses",
+    "water": "More water pipes"
+  },
+  "known": "The record says it",
+  "guessed": "It is a guess",
+  "record": {
+    "1": {
+      "q": "A bridge opened in 2018. In 2019, twelve new shops opened beside it.",
+      "k1": "The bridge opened in 2018.",
+      "k2": "Twelve shops opened in 2019.",
+      "k3": "The new shops are beside the bridge.",
+      "g1": "Everyone likes the bridge.",
+      "g2": "More shops will open next year.",
+      "g3": "The shops sell good food."
+    },
+    "2": {
+      "q": "The school had 90 children in 2010 and 240 in 2020. Four rooms were added.",
+      "k1": "There were 90 children in 2010.",
+      "k2": "The school got four more rooms.",
+      "k3": "There were more children in 2020.",
+      "g1": "The children love the new rooms.",
+      "g2": "The school will be full soon.",
+      "g3": "The teachers were tired."
+    },
+    "3": {
+      "q": "The bus began in May. In June, 300 people used it. Most got on at the market.",
+      "k1": "The bus began in May.",
+      "k2": "In June, 300 people used the bus.",
+      "k3": "Most people got on at the market.",
+      "g1": "People are glad to leave their bikes.",
+      "g2": "The bus will be free next year.",
+      "g3": "The riders were going to work."
+    },
+    "4": {
+      "q": "The park opened in March. It has 50 trees and two gates. It closes at six.",
+      "k1": "The park has two gates.",
+      "k2": "The park closes at six.",
+      "k3": "There are 50 trees in the park.",
+      "g1": "It is the best park in the town.",
+      "g2": "Children go there every day.",
+      "g3": "The trees will grow very tall."
+    }
+  },
+  "survey": {
+    "1": {
+      "q": "The town does not know where children play.",
+      "a": "Where do you play"
+    },
+    "2": {
+      "q": "The town does not know how people get to the market.",
+      "a": "How do you go to the market"
+    },
+    "3": {
+      "q": "The town does not know when people use the library.",
+      "a": "What time do you use the library"
+    },
+    "4": {
+      "q": "The town does not know how far people walk for water.",
+      "a": "How far do you walk for water"
+    },
+    "5": {
+      "q": "The town does not know which street feels too dark.",
+      "a": "Which street is too dark"
+    },
+    "6": {
+      "q": "The town does not know how many people ride bikes.",
+      "a": "Do you ride a bike"
+    },
+    "7": {
+      "q": "The town does not know which days the bus is full.",
+      "a": "Which days is your bus full"
+    },
+    "ask": "My question",
+    "when": "When?",
+    "w1": "on school days?",
+    "w2": "at the weekend?",
+    "w3": "in the rainy season?",
+    "c1": "People can answer it.",
+    "c2": "It asks one thing.",
+    "c3": "The answer helps the town."
+  },
+  "plan": {
+    "title": "On the map, the town has {x} and {y}.",
+    "want": "What people want",
+    "votes": "Answers"
+  },
+  "has": {
+    "school": "a school",
+    "hospital": "a clinic",
+    "garden": "a garden",
+    "stall": "a market"
+  },
+  "who": {
+    "teacher": "The teacher",
+    "nurse": "The nurse",
+    "driver": "The bus driver",
+    "police": "The police officer",
+    "firefighter": "The firefighter",
+    "farmer": "The farmer",
+    "baker": "The baker",
+    "doctor": "The doctor",
+    "sok": "Grandma Sok",
+    "dara": "Uncle Dara",
+    "maly": "Aunt Maly",
+    "vannak": "Grandpa Vannak"
+  },
+  "job": {
+    "teacher": "Plan today’s reading lesson",
+    "nurse": "Put a clean bandage on a cut",
+    "driver": "Stop at every bus stop",
+    "police": "Stop the cars after a crash",
+    "firefighter": "Put out a fire in a shop",
+    "farmer": "Bring in the rice",
+    "baker": "Make the bread before morning",
+    "doctor": "Find out why a child is ill"
+  },
+  "isRule": "A rule for everyone",
+  "isJob": "One person’s job",
+  "rule": {
+    "1": "Wear a helmet on a motorbike.",
+    "2": "Put rubbish in the bin.",
+    "3": "Wait for the green light.",
+    "4": "Do not run in the clinic.",
+    "5": "Be quiet in the library."
+  },
+  "desk": {
+    "title": "Town office",
+    "water": "Water desk",
+    "road": "Road desk",
+    "papers": "Papers desk",
+    "waste": "Clean town desk"
+  },
+  "does": {
+    "water": "Pipes, taps and wells",
+    "road": "Streets, bridges and street lights",
+    "papers": "Birth papers and family books",
+    "waste": "Bins and rubbish trucks"
+  },
+  "req": {
+    "water1": "Our tap is dry.",
+    "water2": "A pipe is leaking.",
+    "water3": "The well needs a cover.",
+    "road1": "There is a big hole in the street.",
+    "road2": "The street light is broken.",
+    "road3": "A board on the bridge is loose.",
+    "papers1": "My baby sister needs a birth paper.",
+    "papers2": "We lost our family book.",
+    "papers3": "My name is spelled wrong on my birth paper.",
+    "waste1": "The bin is full.",
+    "waste2": "The rubbish truck did not come.",
+    "waste3": "We need a bin at the bus stop."
+  },
+  "forAll": "Everyone can use it",
+  "forSome": "Only for a few people",
+  "all": {
+    "1": "A street light",
+    "2": "A bridge over the river",
+    "3": "A bench in the park",
+    "4": "Clean air",
+    "5": "A town library",
+    "6": "A safe place to cross the road"
+  },
+  "some": {
+    "1": "My own bike",
+    "2": "A lamp in Dara’s bedroom",
+    "3": "A family’s lunch",
+    "4": "A locked garden at one house",
+    "5": "Sophea’s new shoes",
+    "6": "A phone in a mother’s bag"
+  },
+  "fix": {
+    "1": {
+      "q": "The light at the school gate is broken.",
+      "need": "Please mend the light at the school gate.",
+      "fact": "It has been dark there for five nights.",
+      "view": "It looks sad without a light."
+    },
+    "2": {
+      "q": "The tap by the market has no water.",
+      "need": "Please mend the tap by the market.",
+      "fact": "No water has come out since Monday.",
+      "view": "I think taps are very useful."
+    },
+    "3": {
+      "q": "There is a deep hole in River Street.",
+      "need": "Please fill the hole in River Street.",
+      "fact": "Three bikes fell there last week.",
+      "view": "It is the worst street ever."
+    },
+    "4": {
+      "q": "The bin at the park is too small.",
+      "need": "Please put a bigger bin in the park.",
+      "fact": "The bin is full by noon every day.",
+      "view": "I feel bad when I see it."
+    },
+    "5": {
+      "q": "Cars do not stop outside the school.",
+      "need": "Please paint a crossing outside the school.",
+      "fact": "We counted 80 cars in ten minutes.",
+      "view": "Cars are much too noisy for us."
+    },
+    "6": {
+      "q": "A bench by the clinic is broken.",
+      "need": "Please mend the bench by the clinic.",
+      "fact": "One of its four legs is missing.",
+      "view": "It was my favourite bench to sit on."
+    },
+    "7": {
+      "q": "The library is closed when school ends.",
+      "need": "Please open the library after school.",
+      "fact": "It closes at three, and school ends at four.",
+      "view": "Reading is more fun than football."
+    }
+  },
+  "write": {
+    "need": "What we need",
+    "fact": "One fact",
+    "end": "The end",
+    "end1": "Thank you for your help.",
+    "end2": "Do it now!",
+    "end3": "You never help us.",
+    "c1": "I say what we need.",
+    "c2": "I give one fact.",
+    "c3": "I ask politely."
+  },
+  "step": {
+    "who": "Ask",
+    "wait": "Wait for",
+    "team": "The repair team",
+    "office": "The town office",
+    "council": "The town council"
+  },
+  "days": "{n} days",
+  "again": {
+    "quiet": "They asked {x}. It is day {n}. No answer yet.",
+    "no": "They asked {x}. The answer was no.",
+    "wait": "Wait a little longer.",
+    "next": "Ask {x}."
+  },
+  "say": {
+    "team": "the repair team",
+    "office": "the town office",
+    "council": "the town council"
+  },
+  "teamWord": "Send it to",
+  "touched": "It affects them",
+  "untouched": "It does not affect them",
+  "change": {
+    "1": {
+      "q": "The footbridge to the school will close for a week.",
+      "y1": "Children who walk over it",
+      "y2": "A teacher who crosses it each day",
+      "y3": "A seller beside the bridge",
+      "n1": "A family in another province",
+      "n2": "A farmer who never goes there",
+      "n3": "A child who lives inside the school"
+    },
+    "2": {
+      "q": "The market will open at noon, not in the morning.",
+      "y1": "People who shop before work",
+      "y2": "Farmers who bring morning fish",
+      "y3": "The market cleaners",
+      "n1": "A shop in another town",
+      "n2": "People who only shop at night",
+      "n3": "A boat far out at sea"
+    },
+    "3": {
+      "q": "The football field will become a garden.",
+      "y1": "Children who play football there",
+      "y2": "People who want a quiet place",
+      "y3": "The team that trains on the field",
+      "n1": "A swimmer in another city",
+      "n2": "A bus driver on another road",
+      "n3": "A baker in the next town"
+    },
+    "4": {
+      "q": "The night bus will stop running.",
+      "y1": "Nurses who finish work at night",
+      "y2": "The night bus driver",
+      "y3": "People coming home late",
+      "n1": "Children asleep at home",
+      "n2": "People who use the morning bus",
+      "n3": "A shop that closes at five"
+    }
+  },
+  "rules": {
+    "limit": "Spend {n} ៛ or less. Everyone must be able to join.",
+    "idea": "Idea",
+    "cost": "Cost",
+    "join": "Can everyone join?"
+  },
+  "yes": "Yes",
+  "no": "No",
+  "ballot": {
+    "rule": "One mark on each paper. A paper with two marks does not count.",
+    "all": "Papers",
+    "two": "With two marks"
+  },
+  "idea": {
+    "swing": "Swings",
+    "garden": "Garden",
+    "slide": "Slide",
+    "books": "Book corner",
+    "table": "Tennis table"
+  },
+  "votes": "Votes",
+  "tie": {
+    "again": "Rule: if the top two are equal, vote again between those two.",
+    "draw": "Rule: if the top two are equal, draw one of the two from a box.",
+    "turns": "Rule: if the top two are equal, do both, one after the other."
+  },
+  "then": {
+    "again": "Vote again: {a} or {b}.",
+    "draw": "Draw from a box: {a} or {b}.",
+    "turns": "Do both: {a}, then {b}.",
+    "win": "This idea wins: {a}."
+  },
+  "room": {
+    "1": {
+      "q": "Only children with their own ball can play.",
+      "out": "Children without a ball",
+      "fix": "Share the school balls."
+    },
+    "2": {
+      "q": "The story club reads only tiny print.",
+      "out": "Children who cannot see small print",
+      "fix": "Read the story aloud too."
+    },
+    "3": {
+      "q": "The game room is up the stairs.",
+      "out": "A child who uses a wheelchair",
+      "fix": "Move the games to a ground floor room."
+    },
+    "4": {
+      "q": "Art club costs 5,000 ៛ each day.",
+      "out": "Children who cannot pay",
+      "fix": "Make the club free."
+    },
+    "5": {
+      "q": "Everyone must speak in front of the whole school.",
+      "out": "Shy children",
+      "fix": "Let people write or draw their idea."
+    },
+    "6": {
+      "q": "Sign up by phone only.",
+      "out": "Families without a phone",
+      "fix": "Let families sign up at school too."
+    },
+    "7": {
+      "q": "The running club meets at five in the morning.",
+      "out": "Children who live far away",
+      "fix": "Meet after school."
+    },
+    "who": "Who is left out?",
+    "change": "The change",
+    "clear": "Make it clear",
+    "end1": "Everyone is welcome.",
+    "end2": "Take turns and be kind.",
+    "end3": "Ask a helper if you need one.",
+    "c1": "More people can join.",
+    "c2": "The rule is still clear.",
+    "c3": "It is fair to everyone."
+  },
+  "week": {
+    "title": "One playground, five school days",
+    "group": "Wants",
+    "count": "Children",
+    "plan": "The week",
+    "fair": "{a}: 3 days. {b}: 2 days.",
+    "every": "{a}: every day.",
+    "heard": "How we heard the smaller group",
+    "yes": "{n} children asked for it, so they get 2 days.",
+    "no": "They were fewer, so we did not ask them.",
+    "none": "No one wanted it."
+  },
+  "play": {
+    "football": "Football",
+    "skipping": "Skipping",
+    "kites": "Kites",
+    "drums": "Drums"
+  },
+  "material": "Material",
+  "tool": "Tool",
+  "work": "Work",
+  "make": {
+    "bread": {
+      "q": "Making bread",
+      "m1": "Flour",
+      "m2": "Water",
+      "t1": "Oven",
+      "t2": "Bowl",
+      "w1": "Mixing",
+      "w2": "Baking"
+    },
+    "scarf": {
+      "q": "Making a krama",
+      "m1": "Cotton thread",
+      "m2": "Blue dye",
+      "t1": "Loom",
+      "t2": "Scissors",
+      "w1": "Weaving",
+      "w2": "Cutting"
+    },
+    "chair": {
+      "q": "Making a wooden chair",
+      "m1": "Wood",
+      "m2": "Nails",
+      "t1": "Hammer",
+      "t2": "Saw",
+      "w1": "Sawing",
+      "w2": "Hammering"
+    },
+    "pot": {
+      "q": "Making a clay pot",
+      "m1": "Clay",
+      "m2": "Paint",
+      "t1": "Hot oven",
+      "t2": "Brush",
+      "w1": "Shaping",
+      "w2": "Painting"
+    }
+  },
+  "chain": {
+    "rice": {
+      "q": "From field to shop: rice",
+      "1": "Plant the rice",
+      "2": "Cut the rice",
+      "3": "Dry it in the sun",
+      "4": "Take off the husk at the mill",
+      "5": "Sell it in bags"
+    },
+    "krama": {
+      "q": "From plant to shop: a krama",
+      "1": "Grow cotton",
+      "2": "Pick the cotton",
+      "3": "Spin it into thread",
+      "4": "Weave the thread",
+      "5": "Sell the krama"
+    },
+    "fish": {
+      "q": "From lake to shop: dried fish",
+      "1": "Put the net in the lake",
+      "2": "Pull up the fish",
+      "3": "Clean the fish",
+      "4": "Dry the fish in the sun",
+      "5": "Sell the dried fish"
+    },
+    "sugar": {
+      "q": "From palm tree to shop: palm sugar",
+      "1": "Climb the palm tree",
+      "2": "Collect the sweet juice",
+      "3": "Boil the juice until it is thick",
+      "4": "Put the sugar in jars",
+      "5": "Sell the jars"
+    },
+    "pots": {
+      "q": "From the ground to shop: clay pots",
+      "1": "Dig up the clay",
+      "2": "Shape the wet clay",
+      "3": "Let the pots dry",
+      "4": "Bake the dry pots in a fire",
+      "5": "Sell the pots"
+    }
+  },
+  "makes": "Makes",
+  "needs": "Needs",
+  "stops": "{x} is ill and stops work.",
+  "web": {
+    "a": {
+      "p1": "The farmer",
+      "m1": "wheat",
+      "p2": "The miller",
+      "m2": "flour",
+      "p3": "The baker",
+      "m3": "bread",
+      "p4": "The café owner",
+      "m4": "sandwiches"
+    },
+    "b": {
+      "p1": "The cotton grower",
+      "m1": "cotton",
+      "p2": "The spinner",
+      "m2": "thread",
+      "p3": "The weaver",
+      "m3": "cloth",
+      "p4": "The tailor",
+      "m4": "shirts"
+    },
+    "c": {
+      "p1": "The forester",
+      "m1": "logs",
+      "p2": "The sawmill worker",
+      "m2": "boards",
+      "p3": "The boat builder",
+      "m3": "boats",
+      "p4": "The fisher",
+      "m4": "fresh fish"
+    }
+  },
+  "line": {
+    "all": "Nothing stops",
+    "farm": "A farm stops",
+    "mill": "The mill stops",
+    "van": "A van stops"
+  },
+  "unit": {
+    "sacks": "sacks at the market"
+  },
+  "same": {
+    "sacks": "Both the same"
+  },
+  "seller": {
+    "need": "On time at least {n} times out of 10. Then the lowest price."
+  },
+  "sellerWord": "Seller",
+  "price": "Price",
+  "onTime": "On time, out of 10",
+  "moneyIn": "Money in",
+  "moneyOut": "Money out",
+  "in": {
+    "1": "You sell ten mangoes.",
+    "2": "Aunt Maly pays you for helping.",
+    "3": "Grandpa gives you 2,000 ៛.",
+    "4": "A friend pays back what they borrowed.",
+    "5": "The shop gives you your change."
+  },
+  "out": {
+    "1": "You buy a pencil.",
+    "2": "You pay for the bus.",
+    "3": "You give 1,000 ៛ to help a neighbour.",
+    "4": "You pay back a friend.",
+    "5": "You mend your bike at a shop."
+  },
+  "have": "You have",
+  "saveFirst": "Save first",
+  "newLimit": "New limit for shopping",
+  "list": {
+    "title": "You have {n} ៛. This is your list, best first."
+  },
+  "up": "The price goes up {n} ៛.",
+  "down": "The price goes down {n} ៛.",
+  "oldPrice": "Old price",
+  "newPrice": "New price",
+  "left": "Money left",
+  "bagA": "Bag A",
+  "bagB": "Bag B",
+  "inBag": "In the bag",
+  "oneA": "One from bag A",
+  "oneB": "One from bag B",
+  "bagSame": "They cost the same",
+  "mem": {
+    "1": {
+      "a": "Grandma Sok: “We walked to the temple. Dad carried the food.”",
+      "b": "Uncle Dara: “We walked to the temple. It rained on the way.”",
+      "s": "They walked to the temple.",
+      "f": "Dad carried the food.",
+      "l": "It rained on the way."
+    },
+    "2": {
+      "a": "Mr Rith: “The first bus was blue. We all ran to see it.”",
+      "b": "Mrs Chan: “The first bus was blue. A ride cost very little.”",
+      "s": "The first bus was blue.",
+      "f": "People ran to see the bus.",
+      "l": "A ride cost very little."
+    },
+    "3": {
+      "a": "Aunt Maly: “We made rice cakes all night. My brother fell asleep.”",
+      "b": "Grandpa Vannak: “We made rice cakes all night. We sang old songs.”",
+      "s": "They made rice cakes all night.",
+      "f": "A brother fell asleep.",
+      "l": "They sang old songs."
+    },
+    "4": {
+      "a": "Bopha: “The school had one room. I sat by the door.”",
+      "b": "Sophea: “The school had one room. We shared one book.”",
+      "s": "The school had one room.",
+      "f": "One child sat by the door.",
+      "l": "They shared one book."
+    }
+  },
+  "found": {
+    "title": "We asked {n} families: {x}",
+    "yes": "Yes",
+    "no": "No",
+    "some": "Some of the families we asked do.",
+    "all": "All the families we asked do.",
+    "every": "Every family in the country does.",
+    "none": "None of the families we asked do."
+  },
+  "custom": {
+    "cakes": "Do you make rice cakes at New Year?",
+    "kite": "Do you fly kites in the cool season?",
+    "lamp": "Do you light lamps at the full moon?",
+    "song": "Do you sing at weddings?",
+    "boat": "Do you watch the boat races?"
+  },
+  "temple": "Temple",
+  "province": "Province",
+  "built": "Built in the",
+  "c600": "600s",
+  "c800": "800s",
+  "c900": "900s",
+  "c1000": "1000s",
+  "c1100": "1100s",
+  "t": {
+    "angkor": "Angkor Wat",
+    "srei": "Banteay Srei",
+    "ko": "Preah Ko",
+    "sambor": "Sambor Prei Kuk",
+    "kohker": "Koh Ker",
+    "vihear": "Preah Vihear",
+    "chisor": "Phnom Chisor"
+  },
+  "p": {
+    "sr": "Siem Reap",
+    "kt": "Kampong Thom",
+    "pv": "Preah Vihear",
+    "tk": "Takeo"
+  },
+  "note": {
+    "both": "The note says: {p}. Built in the {c}.",
+    "date": "The note says: built in the {c}."
+  },
+  "keep": {
+    "1": {
+      "q": "Rain drips onto old books.",
+      "a": "Mend the roof and use a dry shelf."
+    },
+    "2": {
+      "q": "Many feet wear down the old stone steps.",
+      "a": "Build a wooden path over them."
+    },
+    "3": {
+      "q": "Strong sun makes an old silk cloth pale.",
+      "a": "Keep it in a dim room."
+    },
+    "4": {
+      "q": "People touch a stone carving all day.",
+      "a": "Put a rope in front and a sign."
+    },
+    "5": {
+      "q": "Only three people know an old song.",
+      "a": "Record it and teach it to children."
+    },
+    "6": {
+      "q": "Insects are eating a wooden drum.",
+      "a": "Clean it and check it for insects."
+    },
+    "7": {
+      "q": "Tree roots push the temple wall.",
+      "a": "Hold up the wall and trim the roots."
+    }
+  },
+  "thing": {
+    "krama": "A krama",
+    "basket": "A basket",
+    "pot": "A clay pot",
+    "drum": "A drum"
+  },
+  "use": {
+    "krama1": "keep off the sun",
+    "krama2": "carry a baby",
+    "basket1": "carry rice",
+    "basket2": "hold fish",
+    "pot1": "cook soup",
+    "pot2": "keep water cool",
+    "drum1": "call people to meet",
+    "drum2": "play for a dance"
+  },
+  "label": {
+    "note": "{t}. {w} told us: “We used it to {u}.”",
+    "who": "Who told us",
+    "right": "{w} told us about it.",
+    "every": "Everyone knows about it.",
+    "what": "What they said",
+    "use": "Their family used it to {u}.",
+    "useAll": "All families used it to {u}.",
+    "end": "A kind ending",
+    "end1": "Thank you for sharing it.",
+    "end2": "It still matters to the family.",
+    "end3": "Please look at it with care.",
+    "c1": "I say who told us.",
+    "c2": "I do not say “everyone”.",
+    "c3": "My words are kind and true."
+  },
+  "said": {
+    "use": "We used it to {u}."
+  },
+  "fair": {
+    "both": "{a} used it to {x}. {b} used it to {y}.",
+    "every": "Everyone used it to {x}. No one used it to {y}."
+  },
+  "event": {
+    "1": "The school opened in {n}.",
+    "2": "The bridge was built in {n}.",
+    "3": "The first bus came in {n}.",
+    "4": "The market moved in {n}.",
+    "5": "The park was planted in {n}."
+  },
+  "sawIt": "Was there",
+  "heardIt": "Heard it later",
+  "saw": {
+    "1": "“I held the rope when the boat came in.”",
+    "2": "“I stood by the gate and watched.”",
+    "3": "A photo taken at the fair that day",
+    "4": "“My shoes got wet in that flood.”",
+    "5": "A note the driver wrote on the trip",
+    "6": "“I cooked for the workers that week.”"
+  },
+  "heard": {
+    "1": "“My teacher told us about the flood.”",
+    "2": "A book written 50 years later",
+    "3": "“I was born after it was built.”",
+    "4": "“People say the boat was red.”",
+    "5": "A new film about the old market",
+    "6": "“I read about the fair in a book.”"
+  },
+  "when": {
+    "1": "Monday",
+    "2": "Friday",
+    "3": "Sunday"
+  },
+  "where": {
+    "1": "by the market",
+    "2": "by the school",
+    "3": "by the bridge"
+  },
+  "settle": {
+    "when": "A newspaper with the date on it",
+    "where": "A photo that shows the building behind",
+    "many": "A list with every boat’s name"
+  },
+  "caused": "One caused the other",
+  "after": "It only came after",
+  "cause": {
+    "1": "The river was too low. The boats got stuck.",
+    "2": "The bridge broke. Cars had to go around.",
+    "3": "The well dried up. People carried water from the river.",
+    "4": "The power went out. The street lights went dark.",
+    "5": "Strong wind blew. The roof came off.",
+    "6": "The new road opened. The trip became shorter."
+  },
+  "later": {
+    "1": "The fair ended. The next day a baby was born.",
+    "2": "The school was painted. Then the mangoes got ripe.",
+    "3": "A new shop opened. That night the moon was full.",
+    "4": "Dara got a new bike. Then the rainy season came.",
+    "5": "The bus was late. After that, a dog barked.",
+    "6": "We ate lunch. Then the sun went down."
+  },
+  "miss": {
+    "1": {
+      "q": "The story of the new road. Told by the builder and the driver.",
+      "a": "A family who had to move for the road",
+      "b": "Another driver on the same road",
+      "c": "A person who has never been there"
+    },
+    "2": {
+      "q": "The story of the old school. Told by two teachers.",
+      "a": "A child who studied there",
+      "b": "A third teacher from that school",
+      "c": "A shopkeeper in another town"
+    },
+    "3": {
+      "q": "The story of the big flood. Told by people on high ground.",
+      "a": "A family whose house was under water",
+      "b": "A neighbour who also lives up high",
+      "c": "A writer from far away"
+    },
+    "4": {
+      "q": "The story of the market fire. Told by the firefighters.",
+      "a": "A seller who lost a stall",
+      "b": "One more firefighter from the team",
+      "c": "A child born ten years later"
+    },
+    "5": {
+      "q": "The story of the new bridge. Told by the mayor and the builder.",
+      "a": "The boat owner who used to take people across",
+      "b": "A second builder from the same team",
+      "c": "A visitor who came by once last week"
+    },
+    "6": {
+      "q": "The story of the school garden. Told by the children.",
+      "a": "The gardener who waters it each day",
+      "b": "One more child from the same class",
+      "c": "A man who sells phones in the city"
+    },
+    "7": {
+      "q": "The story of the first bus. Told by people who rode it.",
+      "a": "A person who could not pay to ride",
+      "b": "One more person who rode every day",
+      "c": "A farmer in another country"
+    }
+  },
+  "old": {
+    "sign": "Sign on the wall",
+    "photo": "Photo just found",
+    "began": {
+      "market": "The market began in {n}.",
+      "school": "The school began in {n}.",
+      "bridge": "The bridge was built in {n}."
+    },
+    "seen": {
+      "market": "The market is open. Date: {n}.",
+      "school": "Children are in class. Date: {n}.",
+      "bridge": "People walk on the bridge. Date: {n}."
+    }
+  },
+  "revise": {
+    "by": "It was already there in {n}.",
+    "not": "It was not there before {n}.",
+    "start": "It began in {n}, and not one day before."
+  },
+  "name": "Name",
+  "born": "Born",
+  "died": "Died",
+  "alive": "Who was alive in {n}?",
+  "hero": {
+    "braille": "Louis Braille",
+    "nightingale": "Florence Nightingale",
+    "jenner": "Edward Jenner",
+    "anning": "Mary Anning",
+    "nath": "Chuon Nath",
+    "molyvann": "Vann Molyvann",
+    "maathai": "Wangari Maathai"
+  },
+  "did": {
+    "1": {
+      "q": "Louis Braille made letters out of raised dots.",
+      "a": "Blind people could read with their fingers."
+    },
+    "2": {
+      "q": "Florence Nightingale kept hospital rooms clean and wrote down the results.",
+      "a": "More hospitals took care to be clean."
+    },
+    "3": {
+      "q": "Edward Jenner tested a way to stop smallpox.",
+      "a": "People could be protected from a bad illness."
+    },
+    "4": {
+      "q": "Mary Anning dug up bones of sea animals from long ago.",
+      "a": "We learned about animals that are gone now."
+    },
+    "5": {
+      "q": "Chuon Nath worked with others on a Khmer dictionary.",
+      "a": "People could look up Khmer words in one book."
+    },
+    "6": {
+      "q": "Vann Molyvann drew plans for big buildings in Phnom Penh.",
+      "a": "The city got the Independence Monument."
+    },
+    "7": {
+      "q": "Wangari Maathai asked women in Kenya to plant trees.",
+      "a": "Millions of new trees grew."
+    }
+  },
+  "kid": {
+    "dara": "Dara",
+    "sophea": "Sophea",
+    "rith": "Rith",
+    "maly": "Maly",
+    "chan": "Chan",
+    "bopha": "Bopha"
+  },
+  "done": "Job done",
+  "task": {
+    "plan": "Drew the plan",
+    "money": "Found the money",
+    "build": "Did the building",
+    "food": "Cooked for the workers"
+  },
+  "project": {
+    "well": "The new well",
+    "library": "The small library",
+    "bridge": "The footbridge",
+    "garden": "The school garden"
+  },
+  "team": {
+    "two": "{a} and {b} both worked on it.",
+    "all": "{a} did every job without any help.",
+    "none": "{a} did not do any of these jobs."
+  },
+  "help": {
+    "more": "Which way helped more people?",
+    "sooner": "Which way was ready sooner?",
+    "cheaper": "Which way cost less?",
+    "people": "People helped",
+    "days": "Days to get ready",
+    "cost": "Cost"
+  },
+  "aid": {
+    "1a": "Water truck",
+    "1b": "New well",
+    "2a": "Book box",
+    "2b": "Reading room",
+    "3a": "Boat to school",
+    "3b": "New bridge"
+  },
+  "quest": {
+    "1": {
+      "q": "Is the library busy?",
+      "a": "How many people come",
+      "p": "to the town library"
+    },
+    "2": {
+      "q": "Is the road safe?",
+      "a": "How many cars stop",
+      "p": "at the school crossing"
+    },
+    "3": {
+      "q": "Is there too much rubbish?",
+      "a": "How many bins are full",
+      "p": "in River Park"
+    },
+    "4": {
+      "q": "Is the bus on time?",
+      "a": "How many buses are late",
+      "p": "at the market stop"
+    },
+    "5": {
+      "q": "Do people use the bridge?",
+      "a": "How many people walk",
+      "p": "over the new bridge"
+    },
+    "6": {
+      "q": "Do children like the garden?",
+      "a": "How many children play",
+      "p": "in the school garden"
+    },
+    "7": {
+      "q": "Does the stall sell much fruit?",
+      "a": "How many mangoes are sold",
+      "p": "at Maly’s stall"
+    },
+    "any1": "everywhere",
+    "any2": "somewhere",
+    "t1": "this Monday?",
+    "t2": "some day?",
+    "t3": "always?",
+    "c1": "It names one place.",
+    "c2": "It names a time.",
+    "c3": "We can find the answer."
+  },
+  "helps": "Helps to answer",
+  "noHelp": "Does not help",
+  "src": {
+    "1": {
+      "q": "When does the bus come?",
+      "y1": "The bus timetable",
+      "y2": "The bus driver",
+      "y3": "A clock and a seat at the stop",
+      "n1": "A photo of a red bus",
+      "n2": "A song about a bus",
+      "n3": "The price of a new bus"
+    },
+    "2": {
+      "q": "How old is the bridge?",
+      "y1": "The date cut into its stone",
+      "y2": "A record from the builders",
+      "y3": "A newspaper from its first day",
+      "n1": "The number of cars today",
+      "n2": "A poem about rivers",
+      "n3": "The name of the river"
+    },
+    "3": {
+      "q": "Which books do children borrow most?",
+      "y1": "The list of borrowed books",
+      "y2": "The person at the library desk",
+      "y3": "A count of books brought back",
+      "n1": "The colour of the library door",
+      "n2": "A map of the town",
+      "n3": "The biggest book on the shelf"
+    },
+    "4": {
+      "q": "Is the canal cleaner than last year?",
+      "y1": "A photo from last year and one from today",
+      "y2": "The bags of rubbish counted each year",
+      "y3": "A person who cleans it every month",
+      "n1": "The length of the canal",
+      "n2": "A story about a fish",
+      "n3": "The name of the street beside it"
+    }
+  },
+  "stopWord": "Stop",
+  "stop": {
+    "market": "Market stop",
+    "school": "School stop",
+    "river": "River stop",
+    "clinic": "Clinic stop"
+  },
+  "gotOn": "People got on",
+  "claimWord": "I say",
+  "because": "I know because",
+  "claim": {
+    "busy": "{x} is the busiest.",
+    "count": "{n} people got on at this stop: {x}.",
+    "like": "It is my favourite stop."
+  },
+  "news": {
+    "title": "The library van",
+    "note": "Note from {m}",
+    "day": "Day",
+    "hour": "Time",
+    "place": "Place",
+    "changed": "What changed?",
+    "now": "Now I say",
+    "newer": "The newer note",
+    "cday": "The day is different.",
+    "chour": "The time is different.",
+    "cplace": "The place is different.",
+    "is": "The van: {v}.",
+    "from": "I used the note from {m}.",
+    "c1": "I found what changed.",
+    "c2": "I changed my claim.",
+    "c3": "I say which source is new."
+  },
+  "hour": {
+    "8": "8 o’clock",
+    "10": "10 o’clock",
+    "2": "2 o’clock"
+  },
+  "gap": {
+    "1": {
+      "q": "The tally shows 40 people at the market on Monday.",
+      "a": "We do not know how many come on other days.",
+      "b": "We do not know how many came on Monday."
+    },
+    "2": {
+      "q": "The record says the well was dug in 1990 by six people.",
+      "a": "We do not know the names of the six people.",
+      "b": "We do not know when the well was dug."
+    },
+    "3": {
+      "q": "The sign says the park opens at seven each day.",
+      "a": "We do not know what time it closes.",
+      "b": "We do not know what time it opens."
+    },
+    "4": {
+      "q": "The list shows 25 children signed up for art club.",
+      "a": "We do not know how many of them came.",
+      "b": "We do not know how many signed up."
+    },
+    "5": {
+      "q": "An old photo shows a boat race with no date on it.",
+      "a": "We do not know which year it was.",
+      "b": "We do not know what the photo shows."
+    },
+    "6": {
+      "q": "The map shows the bus route from the school to the river.",
+      "a": "We do not know how long the ride takes.",
+      "b": "We do not know where the bus goes."
+    },
+    "7": {
+      "q": "The price list shows what rice cost in May.",
+      "a": "We do not know what rice costs today.",
+      "b": "We do not know what rice cost in May."
+    },
+    "what": "What is missing?",
+    "why": "Why?",
+    "why1": "The record does not say.",
+    "why2": "I do not want to know.",
+    "how": "To find out",
+    "how1": "I can ask someone who was there.",
+    "how2": "I can look for another record.",
+    "how3": "I can go and look for myself.",
+    "c1": "I say what we do not know.",
+    "c2": "I say why.",
+    "c3": "I say how to find out."
+  },
+  "van": {
+    "need": "The van needs a bus every {n} minutes or less. Then choose the most people.",
+    "people": "People who asked",
+    "bus": "A bus every"
+  }
+}

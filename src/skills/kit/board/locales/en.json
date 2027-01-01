@@ -104,7 +104,11 @@
     "overMost": "That is over the limit. Which one can you swap?",
     "tooFew": "You need to pick more.",
     "deal": "There is still something to share out. Open it if you need to.",
-    "legs": "Check both sides. Is the corner between them square?"
+    "legs": "Check both sides. Is the corner between them square?",
+    "shorter": "That way works. Can you find a shorter one?",
+    "passBy": "Look at the pictures at the top. Which place did you miss?",
+    "tooLong": "This way is too long. Count the blocks again.",
+    "tooShort": "This way is too short. Count the blocks again."
   },
   "weekday": {
     "0": "Sun",
@@ -144,7 +148,9 @@
     "deal": "Share the blocks. Write the answer.",
     "parts": "Choose one from each part.",
     "trial": "Look at the three results. Ring A or B, or write that they are the same.",
-    "plot": "Draw a point for each time. Join the points."
+    "plot": "Draw a point for each time. Join the points.",
+    "route": "Draw the way on the map.",
+    "pin": "Ring the right letter on the map."
   },
   "makeThousand": "Make a thousand",
   "openThousand": "Open a thousand",
@@ -171,5 +177,16 @@
   },
   "rainGauge": "A rain gauge",
   "thermometer": "A thermometer",
-  "layers": "Layers from the top: {list}"
+  "layers": "Layers from the top: {list}",
+  "streetMap": "A street map. North is at the top.",
+  "oneBlock": "1 block = {n} m",
+  "crossing": "Crossing {n} in row {row}",
+  "blocksSoFar": "{n} blocks so far",
+  "blocksLong": "{n} blocks",
+  "map": {
+    "world": "A map of the world",
+    "region": "A map of Cambodia and the countries near it",
+    "cambodia": "A map of Cambodia"
+  },
+  "checkMine": "Read it again:"
 }

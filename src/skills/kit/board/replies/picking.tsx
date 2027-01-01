@@ -95,10 +95,11 @@ export const Sort: React.FC<ReplyProps<"sort">> = ({ reply: { bins, cards }, mad
 };
 
 /** Made from parts: tap one in every row. */
-export const PartsBuilder: React.FC<ReplyProps<"parts">> = ({ reply: { rows }, made, live, solved, move }) => {
+export const PartsBuilder: React.FC<ReplyProps<"parts">> = ({ reply: { rows, checks }, made, live, solved, move }) => {
   const said = useSaid();
   return (
     <ol className="flex w-full flex-col gap-2">
+      {checks && <li className="min-h-14 rounded-2xl bg-white px-3 py-2 text-lg font-bold leading-snug text-slate-900" aria-live="polite" data-written="">{rows.map(({ options }, i) => (made.list[i] < 0 ? "____" : said(options[made.list[i]]))).join(" ")}</li>}
       {rows.map(({ about, options }, row) => (
         <li key={row} className={`${TRAY} ${edge(solved)} flex flex-col gap-1.5 !p-2`}>
           {about && <span className="px-1 text-sm font-bold text-body">{said(about)}</span>}
@@ -110,6 +111,7 @@ export const PartsBuilder: React.FC<ReplyProps<"parts">> = ({ reply: { rows }, m
           </span>
         </li>
       ))}
+      {checks && <li className="rounded-2xl bg-violet-50 p-3 text-base font-bold text-violet-950 dark:bg-violet-950 dark:text-violet-50">{kt("checkMine")}<ul className="list-disc pl-5 font-semibold">{checks.map((c, i) => <li key={i}>{said(c)}</li>)}</ul></li>}
     </ol>
   );
 };
