@@ -1,31 +1,27 @@
-import { registerSkillVoice } from '../../lib/voiceClips';
-import { describeSkill } from '../describe';
-import type { Skill } from '../types';
-import { Science, worksheet } from './Science';
-import { voiceLines } from './internal/voiceLines';
-import manifest from './manifest.json';
-import lessons from './lessons.json';
-import voice from './voice.json';
-import audio from './audio/manifest.json';
+import type { Skill } from "../types";
+import { describeSkill } from "../describe";
+import { registerSkillVoice } from "../../lib/voiceClips";
+import manifest from "./manifest.json";
+import lessons from "./lessons.json";
+import audio from "./audio/manifest.json";
+import voice from "./voice.json";
+import { Board, boardSheet } from "./activities/Board";
+import { voiceLines } from "./internal/voiceLines";
 
 const info = describeSkill(manifest, lessons);
+
 registerSkillVoice(
   audio,
-  import.meta.glob<string>('./audio/**/*.m4a', { query: '?url', import: 'default', eager: true }),
+  import.meta.glob("./audio/**/*.m4a", { query: "?url", import: "default", eager: true }) as Record<string, string>,
   voice.groups,
-  manifest.id,
+  info.manifest.id,
 );
+
 export const skill: Skill = {
   ...info,
   voiceLines,
   opensWithQuestion: true,
   activities: {
-    lab: {
-      id: 'lab',
-      name: 'Explore and test',
-      component: Science,
-      worksheet,
-      defaultParams: { mode: 's01-01', questionsPerRound: 5 },
-    },
+    board: { id: "board", name: "Explore and test", defaultParams: { mode: "s01-01", questionsPerRound: 5 }, component: Board, worksheet: boardSheet },
   },
 };

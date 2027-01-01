@@ -142,7 +142,9 @@
     "fill": "These cups fill the bottle. How many cups?",
     "pick": "Ring the ones you pick.",
     "deal": "Share the blocks. Write the answer.",
-    "parts": "Choose one from each part."
+    "parts": "Choose one from each part.",
+    "trial": "Look at the three results. Ring A or B, or write that they are the same.",
+    "plot": "Draw a point for each time. Join the points."
   },
   "makeThousand": "Make a thousand",
   "openThousand": "Open a thousand",
@@ -157,5 +159,17 @@
   "toEach": "1 to each",
   "leftOver": "left over",
   "half": "Half a picture",
-  "minuteStep": "1 minute"
+  "minuteStep": "1 minute",
+  "trial": {
+    "guess": "First, guess. Tap one.",
+    "run": "Now run the test.",
+    "go": "Run the test",
+    "decide": "What do the results show?",
+    "three": "Three practice tests:",
+    "mine": "My guess",
+    "spot": "Time {x}, height {y}"
+  },
+  "rainGauge": "A rain gauge",
+  "thermometer": "A thermometer",
+  "layers": "Layers from the top: {list}"
 }

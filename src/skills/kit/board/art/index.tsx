@@ -11,6 +11,7 @@ import { NumberLine, TapeArt, WholeArt } from "./lines";
 import { ReceiptArt, BillArt, CalendarArt, ClockArt, Dial, Jug, Note } from "./measures";
 import { Maths } from "../maths";
 import { FigureArt, GaugeArt, ModelArt, NetArt, ShapesArt, StripsArt, TalliesArt, TimetableArt } from "./more";
+import { BedsArt, ChainsArt, ColumnsArt, HeightsArt, RaceArt, RangesArt, ReportArt, ThermometerArt } from "./records";
 import { GridArt, PolyArt, TilesArt } from "./shapes";
 
 const span = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -104,6 +105,14 @@ export const ArtView: React.FC<{ art: Art; small?: boolean }> = ({ art, small })
     case "gap": return <Gap rows={art.rows} />;
     case "notes": return <div className="flex flex-wrap justify-center gap-2">{art.notes.map((n, i) => <Note key={i} value={n} />)}</div>;
     case "bill": return <BillArt art={art} />;
+    case "report": return <ReportArt art={art} />;
+    case "race": return <RaceArt art={art} />;
+    case "columns": return <ColumnsArt art={art} />;
+    case "ranges": return <RangesArt art={art} />;
+    case "heights": return <HeightsArt art={art} />;
+    case "chains": return <ChainsArt art={art} />;
+    case "beds": return <BedsArt art={art} />;
+    case "thermometer": return <ThermometerArt at={art.at} max={art.max} />;
     case "strips": return <StripsArt art={art} />;
     case "model": return <ModelArt art={art} />;
     case "figure": return <FigureArt art={art} small={small} />;

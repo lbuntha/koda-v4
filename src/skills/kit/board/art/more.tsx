@@ -96,6 +96,16 @@ export const TimetableArt: React.FC<{ art: Of<"timetable"> }> = ({ art: { stops,
 /** Grams on a dial, or millilitres in a jug. What one small line is worth is the child's to work out. */
 export const GaugeArt: React.FC<{ art: Of<"gauge"> }> = ({ art: { look, at, max, by, named } }) => {
   const ticks = span(Math.round(max / by) + 1).map((i) => i * by);
+  if (look === "rain") {
+    const y = (n: number) => 142 - (n / max) * 122;
+    return (
+      <svg viewBox="0 0 130 156" className="h-48" role="img" aria-label={kt("rainGauge")} data-at={at}>
+        <path d="M26 4H84L72 18H38z" fill="#bae6fd" stroke="#0369a1" strokeWidth={3} strokeLinejoin="round" /><rect x={38} y={18} width={34} height={128} rx={6} fill="#f0f9ff" /><rect x={38} y={y(at)} width={34} height={146 - y(at)} rx={4} fill="#38bdf8" /><rect x={38} y={18} width={34} height={128} rx={6} fill="none" stroke="#0369a1" strokeWidth={3.5} />
+        {ticks.map((n) => <path key={n} d={`M72 ${y(n)}h${named.includes(n) ? 12 : 7}`} className="stroke-ink" strokeWidth={named.includes(n) ? 2.4 : 1.4} />)}
+        {named.map((n) => <text key={n} x={88} y={y(n) + 5} fontSize={14} fontWeight={800} className="fill-ink">{n}</text>)}
+      </svg>
+    );
+  }
   if (look === "jug") {
     const y = (n: number) => 142 - (n / max) * 122;
     return (

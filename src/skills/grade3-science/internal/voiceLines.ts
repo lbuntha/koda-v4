@@ -1,33 +1,15 @@
-import { translate } from '../../../lib/i18n';
-import type { VoiceLine } from '../../types';
-import lessons from '../lessons.json';
+import { translate } from "../../../lib/i18n";
+import type { VoiceLine } from "../../types";
+import { boardVoiceLines } from "../../kit/board";
+import en from "../locales/en.json";
 
-export const cues = [
-  'watch',
-  'turn',
-  'praise',
-  'retry',
-  'guess',
-  'again',
-  'proof',
-  'conclude',
-  'order',
-  'both',
-  'match',
-  'next',
-  'run',
-];
-export function voiceLines(lang = 'en'): VoiceLine[] {
-  const lines = new Map<string, VoiceLine>();
-  function add(key: string, label: string) {
-    const path = 'skills.grade3-science.' + key;
-    const text = translate(path, undefined, lang);
-    lines.set(text, { text, base: translate(path, undefined, 'en'), label });
-  }
-  for (const key of cues) add(key, 'Lab');
-  for (const lesson of lessons.lessons) {
-    add('lessons.' + lesson.id + '.audioPrompt', lesson.id);
-    if (!lesson.params.question.practice) add('lessons.' + lesson.id + '.kidTip', lesson.id);
-  }
-  return [...lines.values()];
+const SPOKEN = ["ask", "teach", "how", "praise"] as const;
+const keysOf = (at: object, before: string): string[] => Object.entries(at).flatMap(([key, value]) => (typeof value === "string" ? [`${before}.${key}`] : keysOf(value as object, `${before}.${key}`)));
+
+/** Every sentence Koda says in Grade 3 Science, for the owner to record in either language. None has a number in it. */
+export function voiceLines(lang: string): VoiceLine[] {
+  const lines = [...SPOKEN.flatMap((group) => keysOf(en[group], group))]
+    .map((key) => ({ text: translate(`skills.grade3-science.${key}`, undefined, lang), base: translate(`skills.grade3-science.${key}`, undefined, "en") }));
+  // The same sentence is recorded once.
+  return [...new Map([...boardVoiceLines(lang), ...lines].map((line) => [line.text, line])).values()];
 }

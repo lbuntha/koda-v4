@@ -4,6 +4,8 @@
 
 Ages 8–9, subject to classroom review. Lessons 01–04 are core. Lesson 05 is optional. The last task below each table is item eight of independent practice. Inspect each Grade 2 candidate against the entry task before linking it.
 
+Rebuilt on the shared work board, 1 January 2027: what the child does now is in [the answer review](science-keys.md). Titles and order are as below.
+
 ## S01 · Fair Tests · ការសាកល្បងត្រឹមត្រូវ
 
 Teaches: Fair investigations. Inspect `grade2-science/s01-06` for the entry skill. **Ramp kit** · Lock slope and change surface across runs.

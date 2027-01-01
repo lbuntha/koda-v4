@@ -81,6 +81,9 @@ export function startOf(reply: Reply): Made {
     case "sort": return made({ list: reply.cards.map(() => -1), held: 0 });
     case "blocks": return made({ list: [...reply.start, ...zeros(reply.start.length)] });
     case "parts": return made({ list: reply.rows.map(() => -1) });
+    // The guess, whether it was run, and the answer.
+    case "trial": return made({ list: [-1, 0, -1] });
+    case "plot": return made({ list: reply.want.map(() => -1) });
     case "deal": return made({ boxes: reply.rest ? ["", ""] : [""], list: [...reply.start, ...zeros(reply.start.length)] });
     case "cut": return made({ list: reply.begin ?? [] });
     case "clock": return made({ list: [reply.begin] });
@@ -171,6 +174,8 @@ export function solutionOf(reply: Reply): Made {
     }
     case "parts": return { ...start, list: reply.rows.map((r) => r.right ?? 0) };
     case "mark": return { ...start, list: [reply.want] };
+    case "trial": return { ...start, list: [0, 1, reply.want] };
+    case "plot": return { ...start, list: reply.want.map((n) => n / reply.by) };
     case "deal": { const { list } = dealt(reply), q = typed(Math.floor(worth(reply.start) / reply.by)); return { ...start, list, boxes: reply.rest ? [...q, String(worth(reply.start) % reply.by)] : q, at: reply.rest ? 1 : 0 }; }
     case "hop": return { ...start, list: [reply.hops], boxes: typed(reply.want) };
     case "clock": return { ...start, list: [reply.want] };
@@ -250,6 +255,9 @@ export function judge(reply: Reply, made: Made): Verdict {
     }
     case "parts": return right(reply.rows.every((r, i) => r.right === undefined || list[i] === r.right));
     case "mark": return right(list[0] === reply.want);
+    // A guess is never marked.
+    case "trial": return right(list[1] === 1 && list[2] === reply.want);
+    case "plot": return right(same(list.map((n) => n * reply.by), reply.want));
     case "deal": {
       const width = reply.start.length, now = list.slice(0, width);
       if (now.some((v, p) => v >= reply.by || (v > 0 && p < width - 1))) return almost("deal");
@@ -301,7 +309,8 @@ export function ready(reply: Reply, made: Made, slip?: Made): boolean {
     case "column": return cellsOf(reply).every((c, i) => c.top || boxes[i]);
     case "guess": return held >= 0;
     case "order": return list.length === reply.cards.length;
-    case "sort": case "parts": return list.every((v) => v >= 0);
+    case "trial": return list[1] === 1 && list[2] >= 0;
+    case "sort": case "parts": case "plot": return list.every((v) => v >= 0);
     case "dots": return list.length === (reply.legs ? 3 : 4);
     case "tiles": case "pick": case "pay": case "mark": case "cut": case "edges": return list.length > 0;
     case "chart": case "paint": return list.some(Boolean);
@@ -339,6 +348,7 @@ export function slipOf({ reply }: Draft): Made | null {
     }
     case "order": return { ...done, list: [done.list[1], done.list[0], ...done.list.slice(2)] };
     case "sort": return { ...done, list: done.list.map((bin, i) => (i === 0 ? (bin + 1) % reply.bins.length : bin)) };
+    case "plot": return { ...done, list: done.list.map((v, i) => (i === n - 1 ? v - 1 : v)) };
     case "mark": { const next = reply.want + reply.by; return { ...done, list: [next <= reply.to ? next : reply.want - reply.by] }; }
     case "clock": return { ...done, list: [((reply.want + reply.steps[reply.steps.length - 1] - 60) % 720) + 60] };
     case "share": return n > 1 ? { ...done, list: done.list.map((v, i) => (i === 0 ? v + 1 : i === 1 ? v - 1 : v)) } : null;
@@ -401,6 +411,9 @@ export const MOVES = {
   paint: (at: number, colours: number) => (m: Made): Made => ({ ...m, list: put(m.list, at, (m.list[at] + 1) % (colours + 1)) }),
   dot: (i: number, fixed: number, most = 4) => (m: Made): Made | null =>
     m.list.includes(i) ? (m.list.indexOf(i) < fixed ? null : { ...m, list: m.list.slice(0, m.list.indexOf(i)) }) : m.list.length >= most ? null : { ...m, list: [...m.list, i] },
+  /** A guess before the test, the answer after it. */
+  side: (value: number) => (m: Made): Made => ({ ...m, list: put(m.list, m.list[1] ? 2 : 0, value) }),
+  run: (m: Made): Made | null => (m.list[0] < 0 || m.list[1] ? null : { ...m, list: [m.list[0], 1, -1] }),
   /** One to every tray. */
   dealOut: (p: number, by: number) => (m: Made): Made | null => (m.list[p] >= by ? { ...m, list: put(put(m.list, p, m.list[p] - by), p + m.list.length / 2, m.list[p + m.list.length / 2] + 1) } : null),
 };
@@ -441,6 +454,8 @@ export function exampleOf(reply: Reply): { before: Made; tap: string; after: Mad
       return reply.goal === "take" ? cut({}, `take-${p}`) : cut({ list: put(list, p, list[p] - 1) }, `add-${p}`);
     }
     case "parts": return cut({ list: put(list, last, -1) }, `part-${last}-${list[last]}`);
+    case "trial": return cut({ list: [list[0], 1, -1] }, `side-${list[2]}`);
+    case "plot": return cut({ list: put(list, last, -1) }, `spot-${last}-${list[last]}`);
     case "mark": return reply.want > reply.from ? cut({ list: [reply.want - reply.by] }, "on") : cut({ list: [reply.want + reply.by] }, "back");
     case "clock": { const by = reply.steps[reply.steps.length - 1]; return cut({ list: [((reply.want - by - 60 + 1440) % 720) + 60] }, `on-${by}`); }
     case "share": return cut({ list: put(list, last, reply.each - 1) }, `plate-${last}`);
@@ -492,6 +507,8 @@ export function tapsFor(reply: Reply): string[] {
     case "pay": return (done.found?.[0] ?? done.list).map((v) => `money-${v}`);
     case "hop": return [...n(done.list[0], "hop"), ...type()];
     case "parts": return done.list.map((v, i) => `part-${i}-${v}`);
+    case "trial": return ["side-0", "run", `side-${reply.want}`];
+    case "plot": return done.list.map((v, i) => `spot-${i}-${v}`);
     case "mark": { const from = start.list[0] ?? reply.from, steps = (done.list[0] - from) / reply.by, tens = reply.look === "seats" ? Math.floor(steps / 10) : 0; return [...n(tens, "row-on"), ...n(steps - tens * 10, "on")]; }
     case "clock": { let left = (done.list[0] - start.list[0] + 720) % 720; return [...reply.steps].sort((a, b) => b - a).flatMap((by) => { const k = Math.floor(left / by); left -= k * by; return n(k, `on-${by}`); }); }
     case "share": return [...done.list.flatMap((v, i) => [...(!reply.plates && i ? ["new-group"] : []), ...n(v, `plate-${i}`)]), ...type()];
@@ -524,7 +541,9 @@ export function walkOf(reply: Reply): string[] {
   const taps = tapsFor(reply), isKey = (tap: string) => tap.startsWith("key-") || tap.startsWith("box-");
   switch (reply.type) {
     case "hop": case "frames": case "fill": case "share": case "deal": return taps.filter((tap) => !isKey(tap));
-    case "order": return taps.slice(0, -2);
+    case "order": case "plot": return taps.slice(0, -2);
+    // The test again; what it shows is for the child to say.
+    case "trial": return taps.slice(0, -1);
     // The long hand nearly there; the last little steps are the child's.
     case "clock": return taps.filter((tap) => tap === `on-${Math.max(...reply.steps)}`).slice(0, reply.steps.length > 1 ? undefined : -1);
     case "write": {

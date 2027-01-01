@@ -18,7 +18,43 @@ export type Look = "pictures" | "tally" | "bars";
 /** A thing with a number or a word under it. */
 export interface Card { name?: string; label?: string; line?: Line }
 
+/** One box of a report: as it stands, looked up, or a picture. */
+export type Cell = string | Line | { pic: string };
+/** One side of an experiment. */
+export type Scene =
+  | { is: "roll"; ground: "smooth" | "mat" | "grass" | "sand"; blue?: boolean }
+  /** Pushes from the left and from the right. */
+  | { is: "push"; left: number; right: number }
+  | { is: "lift"; name: string }
+  /** The two ends that face each other. */
+  | { is: "poles"; left: "N" | "S"; right: "N" | "S" }
+  | { is: "clips"; gap: number; sheet?: boolean }
+  | { is: "glass"; grain: "salt" | "sugar" | "sand" | "pebbles"; melts: boolean }
+  | { is: "dish"; wide?: boolean; lid?: boolean; sky?: "sun" | "shade" }
+  /** How far along to the wall the ball is, from 0 to 1. */
+  | { is: "shadow"; at: number }
+  | { is: "string"; long?: boolean; loose?: boolean; thick?: boolean }
+  | { is: "signal"; by: "light" | "bell" }
+  | { is: "noise"; cover: number }
+  | { is: "pond"; from: number; state: "well" | "bare" | "dry" | "dirty" | "fished" }
+  | { is: "slope"; steep?: boolean; heavy?: boolean; cover?: string; soil?: boolean }
+  /** 0 is no wall. */
+  | { is: "wall"; high: number }
+  | { is: "bridge"; folded?: boolean; layers?: number; near?: boolean; blue?: boolean };
+
 export type Art =
+  /** A table in plain words. */
+  | { is: "report"; title?: Line; head?: Cell[]; rows: Cell[][] }
+  /** Carts on one ruler, and where each began. */
+  | { is: "race"; rows: { from: number; to: number }[]; max: number }
+  | { is: "columns"; counts: number[]; max: number; by: number; unit: Line; foot?: Line }
+  | { is: "ranges"; rows: { label: Line; from: number; to: number }[]; max: number; by: number; unit: Line }
+  | { is: "heights"; counts: number[]; max: number; by: number }
+  /** Arrows from one to the next; one without a name is a ?. */
+  | { is: "chains"; title?: Line; rows: { name?: string; line?: Line }[][] }
+  /** Layers of rock, the top one first. */
+  | { is: "beds"; letters: string[] }
+  | { is: "thermometer"; at: number; max: number }
   /** Big maths writing. `off` is crossed out. */
   | { is: "text"; text: string; off?: boolean }
   | { is: "words"; line: Line }
@@ -78,7 +114,7 @@ export type Art =
   /** Buses down the side, places along the top, minutes after midnight in the boxes. */
   | { is: "timetable"; stops: Line[]; times: number[][]; find?: Line }
   /** A scale or a jug with small units. Only the numbers in `named` are written. */
-  | { is: "gauge"; look: "scale" | "jug"; at: number; max: number; by: number; named: number[] }
+  | { is: "gauge"; look: "scale" | "jug" | "rain"; at: number; max: number; by: number; named: number[] }
   /** The votes of two or three classes, one under another. */
   | { is: "tallies"; names: string[]; sets: number[][] }
   | { is: "scatter"; things: string[]; seed: number }
@@ -86,6 +122,10 @@ export type Art =
   | { is: "claim"; chart: Extract<Art, { is: "chart" }>; a: string; b: string; line: Line };
 
 export type Reply =
+  /** Guess, test three times, then say what it shows: one side, the other, or 2 for neither. A result in words is a key. */
+  | { type: "trial"; sides: { label: Line; scene: Scene; results: (number | string)[] }[]; unit?: Line; same: Line; want: 0 | 1 | 2 }
+  /** A point for each time, on a grid. `rows` is how many steps of `by` there are. */
+  | { type: "plot"; want: number[]; by: number; rows: number; up: Line; along: Line }
   /** Type into the boxes, written □. `verdict` asks as well whether Koda is right. */
   | { type: "write"; lines: string[]; want: string[]; slip?: string[]; khmer?: boolean; verdict?: boolean; unit?: string;
       /** One digit to a box. */ single?: boolean;
@@ -211,6 +251,8 @@ export function expectedOf(reply: Reply): string {
   switch (reply.type) {
     case "write": return [...reply.want, ...(reply.verdict === undefined ? [] : [reply.verdict ? "right" : "not right"])].join(", ");
     case "guess": return String(reply.kg);
+    case "trial": return ["A", "B", "same"][reply.want];
+    case "plot": return reply.want.join(", ");
     case "column": return String(reply.op === "×" ? reply.a * reply.b : reply.op === "+" ? reply.a + reply.b : reply.a - reply.b);
     case "deal": { const n = worth(reply.start), q = Math.floor(n / reply.by); return reply.rest ? `${q}, ${n % reply.by} left` : String(q); }
     case "tiles": return reply.want.join(" ");

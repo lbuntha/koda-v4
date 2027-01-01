@@ -1,146 +1,257 @@
 Lesson,Use,English,Khmer
-Lab,watch,Watch this example.,មើលឧទាហរណ៍នេះ។
-Lab,turn,Your turn!,ដល់វេនអ្នកហើយ!
-Lab,praise,You found the evidence!,អ្នករកឃើញភស្តុតាងហើយ!
-Lab,retry,You checked again and got it!,អ្នកពិនិត្យម្ដងទៀត ហើយធ្វើបាន!
-Lab,guess,Predict before testing.,ទាយមុនសាក។
-Lab,again,Predict the next run.,ទាយលទ្ធផលលើកបន្ទាប់។
-Lab,proof,Pick a reading from each row in the same run.,ជ្រើសរង្វាស់ពីជួរទាំងពីរក្នុងលើកតែមួយ។
-Lab,conclude,What do runs 1–3 show?,តើការសាកទី១ដល់ទី៣បង្ហាញអ្វី?
-Lab,order,Tap in order.,ចុចតាមលំដាប់។
-Lab,both,Choose two.,ជ្រើសពីរ។
-Lab,match,Match the heights before comparing.,ផ្គូផ្គងកម្ពស់មុនប្រៀបធៀប។
-Lab,next,Reveal next run,បង្ហាញលទ្ធផលបន្ទាប់
-Lab,run,Run test,សាកល្បង
-s01-01,audioPrompt,Which question can this tool answer?,តើឧបករណ៍នេះអាចឆ្លើយសំណួរណា?
-s01-01,kidTip,Name a quantity.,រកមើលខ្នាតរបស់ឧបករណ៍។
-s01-02,audioPrompt,Change the track only. Set the same ramp height.,ប្តូរតែផ្លូវ។ កំណត់កម្ពស់ជម្រាលឱ្យដូចគ្នា។
-s01-02,kidTip,Keep all but one factor steady.,ផ្គូផ្គងកម្ពស់ចាប់ផ្ដើម។
-s01-03,audioPrompt,Which cart went farther in three runs?,ឡានណារត់បានឆ្ងាយជាងក្នុងការសាកបីដង?
-s01-03,kidTip,Use the same unit.,ប្រៀបធៀបចម្ងាយទាំងបីលើផ្លូវនីមួយៗ។
-s01-04,audioPrompt,Which distance stands apart?,ចម្ងាយមួយណាខុសពីគេខ្លាំង?
-s01-04,kidTip,Compare repeated readings.,រកលទ្ធផលដែលនៅជិតគ្នាសិន។
-s01-05,audioPrompt,Retest at equal heights. Which rolls farther?,សាកឡើងវិញពីកម្ពស់ដូចគ្នា។ មួយណារត់ឆ្ងាយជាង?
-s01-05,kidTip,Check the measuring tool.,ពិនិត្យកម្ពស់មុនសាក។
-s01-practice,audioPrompt,Repair this test. Change only the surface.,កែការសាកនេះ។ ប្តូរតែផ្ទៃផ្លូវ។
-s02-01,audioPrompt,Which cart went farther in the same time?,ក្នុងពេលស្មើគ្នា ឡានណារត់ឆ្ងាយជាង?
-s02-01,kidTip,Use the same starting point.,ប្រៀបធៀបចម្ងាយនៅពេលតែមួយ។
-s02-02,audioPrompt,Start at rest. Which setup moves farther?,ចាប់ផ្ដើមពីស្ងៀម។ ករណីណាផ្លាស់ទីឆ្ងាយជាង?
-s02-02,kidTip,Compare opposite arrows.,ប្រៀបធៀបកម្លាំងរុញពីសងខាង។
-s02-03,audioPrompt,Which setup will let the cart roll farther?,តើឡានតូចនឹងរត់បានឆ្ងាយជាងនៅលើផ្ទៃមួយណា?
-s02-03,kidTip,Hold the launch fixed.,ពិនិត្យទីតាំងឈប់គ្រប់លើក។
-s02-04,audioPrompt,Which distance supports the longer run?,ចម្ងាយណាបង្ហាញថាឡានរត់បានឆ្ងាយជាង?
-s02-04,kidTip,Compare repeated runs.,រកលេខធំជាងនៅខ្នាតដូចគ្នា។
-s02-05,audioPrompt,Plot the position at the marked time.,ដាក់ចំណុចបង្ហាញទីតាំងតាមពេលដែលបានសម្គាល់។
-s02-05,kidTip,Read time along the base.,រកពេលសិន រួចរកចម្ងាយ។
-s02-practice,audioPrompt,Which surface gives the shortest stopping distance?,ផ្ទៃណាធ្វើឱ្យឡានឈប់ក្នុងចម្ងាយខ្លីជាង?
-s03-01,audioPrompt,Which sample will the magnet lift more often?,មេដែកលើកសំណាកណាបានច្រើនដងជាង?
-s03-01,kidTip,Compare samples at equal distance.,រាប់ចំនួនដងដែលលើកបាន។
-s03-02,audioPrompt,Which pair pulls together more often?,គូណាស្រូបទាញគ្នាច្រើនដងជាង?
-s03-02,kidTip,Check which poles face.,ពិនិត្យប៉ូលដែលបែររកគ្នា។
-s03-03,audioPrompt,At which gap can we pick up more clips?,នៅគម្លាតណាយើងអាចលើកឃ្នាបបានច្រើនជាង?
-s03-03,kidTip,Move one step each time.,ប្រៀបធៀបគម្លាតនិងចំនួនឃ្នាប។
-s03-04,audioPrompt,Which catch can hold the required load?,គន្លឹះមេដែកណាទ្រទម្ងន់តាមតម្រូវការបាន?
-s03-04,kidTip,Use evidence from the tested objects.,សមត្ថភាពត្រូវស្មើឬលើសតម្រូវការ។
-s03-05,audioPrompt,Keep the gap fixed. Which lifts more clips?,រក្សាគម្លាតដដែល។ មួយណាលើកឃ្នាបបានច្រើនជាង?
-s03-05,kidTip,Keep the gap constant.,ពិនិត្យគម្លាតពេលប្ដូរសន្លឹក។
-s03-practice,audioPrompt,Which catch holds the load every time?,គន្លឹះណាទ្រទម្ងន់បានគ្រប់លើក?
-s04-01,audioPrompt,Which sample soaks up more water?,សំណាកណាស្រូបទឹកបានច្រើនជាង?
-s04-01,kidTip,Name the required property.,មើលបរិមាណទឹកដែលបានស្រូប។
-s04-02,audioPrompt,Which sample dissolves more in water?,សំណាកណារលាយក្នុងទឹកបានច្រើនជាង?
-s04-02,kidTip,Compare equal amounts.,ចាប់ផ្ដើមជាមួយម៉ាសស្មើគ្នា។
-s04-03,audioPrompt,Which material stays on the fine filter in salt water?,សារធាតុណានៅលើតម្រងពេលច្រោះទឹកអំបិលលាយក្រួស?
-s04-03,kidTip,Look at particle size.,គិតពីទំហំគ្រាប់ដែលអាចឆ្លងកាត់។
-s04-04,audioPrompt,Which test recovered all the salt after drying?,ការសាកណាទទួលបានអំបិលមកវិញទាំងអស់ក្រោយសម្ងួត?
-s04-04,kidTip,Can the material be recovered?.,ប្រៀបធៀបម៉ាសមុននិងក្រោយ។
-s04-05,audioPrompt,Which dish loses more water in an hour?,ចានណាបាត់បង់ទឹកច្រើនជាងក្នុងមួយម៉ោង?
-s04-05,kidTip,Check the starting amount.,ប្រៀបធៀបទឹកដែលបាត់ក្នុងពេលស្មើគ្នា។
-s04-practice,audioPrompt,Recover gravel and salt from salty water. Order the steps.,ដាក់តាមលំដាប់ដើម្បីយកក្រួសនិងអំបិលពីទឹកលាយ។
-s05-01,audioPrompt,Trace the light that lets you see the object.,រៀបផ្លូវពន្លឺដែលធ្វើឱ្យអ្នកមើលឃើញវត្ថុ។
-s05-01,kidTip,Start at the source.,តើពន្លឺចាប់ផ្ដើមពីណា?
-s05-02,audioPrompt,Keep the lamp and wall fixed. Which shadow is wider?,រក្សាចង្កៀងនិងជញ្ជាំងដដែល។ ស្រមោលណាធំជាង?
-s05-02,kidTip,Move only the object.,ប្រៀបធៀបគម្លាតពីវត្ថុទៅចង្កៀង។
-s05-03,audioPrompt,Which string vibrates faster?,ខ្សែណាញ័រលឿនជាង?
-s05-03,kidTip,Count over equal times.,រាប់ចំនួនរំញ័រក្នុងពេលស្មើគ្នា។
-s05-04,audioPrompt,Which signal reaches more receivers?,សញ្ញាណាទៅដល់អ្នកទទួលច្រើនជាង?
-s05-04,kidTip,Check what reaches the receiver.,ប្រៀបធៀបចំនួនអ្នកទទួលសញ្ញា។
-s05-05,audioPrompt,Which covering makes the sound quieter?,ស្រទាប់ណាធ្វើឱ្យសំឡេងខ្សោយជាង?
-s05-05,kidTip,Keep the source steady.,ប្រៀបធៀបកម្រិតសំឡេង។
-s05-practice,audioPrompt,"Choose the better signal for each place, in order.",ជ្រើសសញ្ញាល្អជាងសម្រាប់កន្លែងនីមួយៗតាមលំដាប់។
-s06-01,audioPrompt,Which stage belongs to just one of these cycles?,ដំណាក់កាលណាមានតែក្នុងវដ្តមួយក្នុងចំណោមវដ្តទាំងពីរ?
-s06-01,kidTip,Match similar stages.,រកដំណាក់កាលដែលគ្មាននៅម្ខាងទៀត។
-s06-02,audioPrompt,Order the steps from pollination to seed.,រៀបលំដាប់ពីការផ្ទេរលម្អងដល់ការកើតគ្រាប់។
-s06-02,kidTip,Look between flower and seed.,តើអ្វីកើតមុនពេលគ្រាប់លូតលាស់?
-s06-03,audioPrompt,Which stage is in both records?,ដំណាក់កាលណាមានក្នុងកំណត់ត្រាទាំងពីរ?
-s06-03,kidTip,Compare functions rather than shapes.,រកពាក្យដូចគ្នាក្នុងបញ្ជីទាំងពីរ។
-s06-04,audioPrompt,Restore the missing stage using the dates.,បំពេញដំណាក់កាលដែលបាត់តាមកាលបរិច្ឆេទ។
-s06-04,kidTip,Use the stages on both sides.,រកកាលបរិច្ឆេទនៅចន្លោះ។
-s06-05,audioPrompt,How many days passed between these stages?,ពីដំណាក់កាលមួយទៅមួយកន្លងផុតប៉ុន្មានថ្ងៃ?
-s06-05,kidTip,Compare stage lengths.,ដកថ្ងៃដំបូងពីថ្ងៃចុងក្រោយ។
-s06-practice,audioPrompt,Rebuild the cycle from the observation dates.,រៀបវដ្តតាមកាលបរិច្ឆេទសង្កេត។
-s07-01,audioPrompt,How much taller is the tallest than the shortest?,ដើមខ្ពស់បំផុតខ្ពស់ជាងដើមទាបបំផុតប៉ុន្មាន?
-s07-01,kidTip,Measure the same feature.,រកកម្ពស់ធំបំផុតនិងតូចបំផុត។
-s07-02,audioPrompt,Which feature matches the parent plant?,លក្ខណៈណាដូចដើមមេ?
-s07-02,kidTip,Check several family records.,ប្រៀបធៀបស្លាករបស់រុក្ខជាតិទាំងពីរ។
-s07-03,audioPrompt,These cuttings share a parent. What condition changed?,មែកទាំងនេះមកពីដើមមេតែមួយ។ លក្ខខណ្ឌណាបានផ្លាស់ប្ដូរ?
-s07-03,kidTip,Compare the growing conditions.,រកជួរដែលមានតម្លៃខុសគ្នា។
-s07-04,audioPrompt,Which beak model picked up more seeds?,គំរូចំពុះណាចាប់គ្រាប់បានច្រើនជាង?
-s07-04,kidTip,Link structure to a habitat need.,ប្រៀបធៀបគ្រាប់ក្នុងពេលស្មើគ្នា។
-s07-05,audioPrompt,Which plant disproves the claim?,ដើមណាបង្ហាញថាការអះអាងនេះមិនត្រឹមត្រូវ?
-s07-05,kidTip,Look for a counterexample.,ករណីលើកលែងតែមួយក៏សំខាន់ដែរ។
-s07-practice,audioPrompt,Which growing condition gave taller shoots here?,ក្នុងការសាកនេះ លក្ខខណ្ឌណាឱ្យពន្លកខ្ពស់ជាង?
-s08-01,audioPrompt,Trace energy from the plant to the final eater.,រៀបផ្លូវថាមពលពីរុក្ខជាតិទៅអ្នកស៊ីចុងក្រោយ។
-s08-01,kidTip,Follow food to eater.,ព្រួញចេញពីអាហារទៅអ្នកស៊ី។
-s08-02,audioPrompt,Which food connects these two chains?,អាហារណាភ្ជាប់ខ្សែអាហារទាំងពីរ?
-s08-02,kidTip,Find a shared species.,រកឈ្មោះដែលមានក្នុងខ្សែទាំងពីរ។
-s08-03,audioPrompt,Which pond has more food left after the change?,ក្រោយការផ្លាស់ប្ដូរ ស្រះណាមានអាហារសល់ច្រើនជាង?
-s08-03,kidTip,Which resource changes first?.,ប្រៀបធៀបអាហារដែលនៅសល់។
-s08-04,audioPrompt,Which shelter kept more young fish alive?,ជម្រកណាជួយឱ្យកូនត្រីនៅរស់ច្រើនជាង?
-s08-04,kidTip,Use a population record.,ពិនិត្យចំនួនត្រីនៅរស់។
-s08-05,audioPrompt,Fish counts fell. Choose both possible reasons.,ចំនួនត្រីថយចុះ។ ជ្រើសមូលហេតុពីរដែលអាចទៅរួច។
-s08-05,kidTip,Name an assumption.,តើត្រីអាចទៅណា?
-s08-practice,audioPrompt,How much food is available after a new source appears?,ពេលមានប្រភពថ្មី តើមានអាហារសរុបប៉ុន្មាន?
-s09-01,audioPrompt,Which rock has the marked feature?,ថ្មណាមានលក្ខណៈដែលបានសម្គាល់?
-s09-01,kidTip,Record visible features.,ប្រៀបធៀបលំនាំនិងពណ៌។
-s09-02,audioPrompt,Which record describes a fossil?,កំណត់ត្រាណាពិពណ៌នាអំពីផូស៊ីល?
-s09-02,kidTip,Read the layer record.,រកស្នាមជីវិតពីបុរាណដែលបានរក្សាទុក។
-s09-03,audioPrompt,Undisturbed beds. Order oldest to youngest.,ស្រទាប់ដីមិនរងការរំខាន។ រៀបពីចាស់ទៅថ្មី។
-s09-03,kidTip,Locate the oldest deposit.,គិតថាស្រទាប់ណាកកើតមុន។
-s09-04,audioPrompt,Which record supports a former sea habitat?,កំណត់ត្រាណាបង្ហាញថាទីនេះធ្លាប់ជាសមុទ្រ?
-s09-04,kidTip,Combine fossil and sediment clues.,ពិនិត្យប្រភពនៃផូស៊ីល។
-s09-05,audioPrompt,A loose shell was found. Which clue is missing?,យើងរកឃើញសំបកខ្យងដាច់ដោយឡែក។ តើខ្វះតម្រុយអ្វី?
-s09-05,kidTip,What would separate the explanations?.,គិតថាសំបកអាចត្រូវបានផ្លាស់ទី។
-s09-practice,audioPrompt,Choose two clues for a former sea on this hill.,ជ្រើសតម្រុយពីរថាទួលនេះធ្លាប់នៅក្រោមសមុទ្រ។
-s10-01,audioPrompt,Trace water from the pond into a cloud.,រៀបដំណើរទឹកពីស្រះទៅពពក។
-s10-01,kidTip,Trace where the water goes.,គិតពីពេលទឹកក្តៅហើយត្រជាក់វិញ។
-s10-02,audioPrompt,Which slope gives more runoff in this test?,ជម្រាលណាឱ្យទឹកហូរចេញច្រើនជាងក្នុងការសាកនេះ?
-s10-02,kidTip,Hold rainfall fixed.,រក្សាបរិមាណភ្លៀងឱ្យស្មើគ្នា។
-s10-03,audioPrompt,Which tray loses more soil?,ថាសណាបាត់បង់ដីច្រើនជាង?
-s10-03,kidTip,Compare collected sediment.,ប្រៀបធៀបម៉ាសដីដែលប្រមូលបាន។
-s10-04,audioPrompt,Which barrier lets less soil escape?,របាំងណាឱ្យដីហូរចេញតិចជាង?
-s10-04,kidTip,Change one feature.,រក្សាភ្លៀងនិងជម្រាលដដែល។
-s10-05,audioPrompt,Follow the flow from upstream to downstream.,រៀបតាមលំហូរពីខ្សែទឹកខាងលើទៅខាងក្រោម។
-s10-05,kidTip,Follow the lowest channel.,មើលទិសព្រួញទឹក។
-s10-practice,audioPrompt,Which cover reduces soil loss most?,គម្របណាជួយកាត់បន្ថយការបាត់បង់ដីច្រើនបំផុត?
-s11-01,audioPrompt,Complete the week. Enter the missing rainfall.,បំពេញកំណត់ត្រាសប្តាហ៍។ បញ្ចូលកម្ពស់ទឹកភ្លៀងដែលខ្វះ។
-s11-01,kidTip,Use matching units.,ផ្គូផ្គងថ្ងៃនិងតម្លៃរង្វាស់។
-s11-02,audioPrompt,Which month received most rain?,ខែណាមានភ្លៀងច្រើនបំផុត?
-s11-02,kidTip,Compare the same months.,ប្រៀបធៀបកម្ពស់សសរតាមមាត្រដ្ឋានដូចគ្នា។
-s11-03,audioPrompt,Which record describes climate?,កំណត់ត្រាណាពិពណ៌នាអាកាសធាតុរយៈពេលវែង?
-s11-03,kidTip,Check the time span.,ពិនិត្យរយៈពេលនៃកំណត់ត្រា។
-s11-04,audioPrompt,Which wall keeps more water out?,ជញ្ជាំងណាទប់ទឹកបានល្អជាង?
-s11-04,kidTip,Compare equal water levels.,មើលទឹកដែលចូលខាងក្នុង។
-s11-05,audioPrompt,Can both forecasts have the same rainfall?,តើការព្យាករទាំងពីរអាចមានបរិមាណភ្លៀងដូចគ្នាទេ?
-s11-05,kidTip,Look for overlapping ranges.,រកតម្លៃដែលស្ថិតក្នុងចន្លោះទាំងពីរ។
-s11-practice,audioPrompt,Choose the drier month using long-term averages.,ជ្រើសខែដែលមានភ្លៀងតិចជាងតាមមធ្យមច្រើនឆ្នាំ។
-s12-01,audioPrompt,How many blocks must the bridge hold at once?,ស្ពានត្រូវទ្រដុំប៉ុន្មានក្នុងពេលតែមួយ?
-s12-01,kidTip,Define the minimum performance.,រាប់បន្ទុកទាំងអស់។
-s12-02,audioPrompt,Choose the strongest bridge within the parts limit.,ជ្រើសស្ពានរឹងមាំបំផុតដោយមិនលើសចំនួនគ្រឿង។
-s12-02,kidTip,Count each part.,ពិនិត្យចំនួនគ្រឿងមុនកម្លាំង។
-s12-03,audioPrompt,Which bridge fails at a lower load?,ស្ពានណាបាក់នៅពេលដាក់បន្ទុកតិចជាង?
-s12-03,kidTip,Locate the first weak point.,មើលបន្ទុកដំបូងដែលធ្វើឱ្យបាក់។
-s12-04,audioPrompt,Retest the fold. Which bridge holds more?,សាកផ្នត់ឡើងវិញ។ ស្ពានណាទ្របានច្រើនជាង?
-s12-04,kidTip,Repeat the original test.,រក្សាប្រវែងនិងប្រភេទក្រដាសដដែល។
-s12-05,audioPrompt,Which bridge is stronger but uses more parts?,ស្ពានណារឹងមាំជាងតែប្រើគ្រឿងច្រើនជាង?
-s12-05,kidTip,Which feature got worse?.,ប្រៀបធៀបជួរទាំងពីរ។
-s12-practice,audioPrompt,Meet the load target without exceeding the parts limit.,បំពេញគោលដៅបន្ទុកដោយមិនលើសចំនួនគ្រឿង។
+slip,ask,Koda made a mistake. Put it right.,Koda ធ្វើខុស។ សូមកែឱ្យត្រូវ។
+s01-01-measure,ask,Which question can we answer by measuring?,តើសំណួរណាដែលយើងឆ្លើយបានដោយការវាស់?
+s05-01-mirror,ask,This time we look in a mirror. Put the path of light in order.,លើកនេះយើងមើលក្នុងកញ្ចក់ឆ្លុះ។ រៀបផ្លូវពន្លឺតាមលំដាប់។
+s01-01,ask,Which question does this tool answer?,ឧបករណ៍នេះឆ្លើយសំណួរណា?
+s01-02,ask,Look at the plan. What else must be the same on both sides?,មើលគម្រោង។ តើអ្វីទៀតត្រូវតែដូចគ្នាទាំងសងខាង?
+s01-03,ask,Which car rolls farther?,ឡានណារមៀលទៅឆ្ងាយជាង?
+s01-04,ask,One result does not fit. Which one should we test again?,មានលទ្ធផលមួយប្លែក។ តើត្រូវសាកមួយណាឡើងវិញ?
+s01-05,ask,Something is wrong with this test. What will fix it?,ការសាកនេះមានបញ្ហា។ តើកែដោយរបៀបណា?
+s02-01,ask,Which cart travelled the farthest from its own start?,រទេះណាធ្វើដំណើរឆ្ងាយជាងគេ ពីចំណុចចាប់ផ្ដើមរបស់វា?
+s02-02,ask,Children push from both sides. Which box moves farther?,ក្មេងៗរុញពីសងខាង។ តើប្រអប់ណារំកិលទៅឆ្ងាយជាង?
+s02-03,ask,On which ground does the cart roll farther?,តើរទេះរមៀលឆ្ងាយជាងលើផ្ទៃណា?
+s02-04,ask,Look at all three tests. What do they show?,មើលការសាកទាំងបី។ តើវាបង្ហាញអ្វី?
+s02-05,ask,Show this journey on the graph.,បង្ហាញដំណើរនេះលើក្រាប។
+s03-01,ask,Which one does the magnet lift?,តើមេដែកទាញមួយណាឡើង?
+s03-02,ask,Which two magnets pull together?,តើមេដែកគូណាទាញចូលគ្នា?
+s03-03,ask,Which magnet holds more clips?,តើមេដែកណាទាញឃ្នាបបានច្រើនជាង?
+s03-04,ask,Which is the smallest magnet that still does the job?,តើមេដែកខ្សោយជាងគេណា នៅតែអាចធ្វើការនេះបាន?
+s03-05,ask,A sheet is in between. Which magnet holds more clips?,មានបន្ទះមួយខណ្ឌ។ តើមេដែកណាទាញឃ្នាបបានច្រើនជាង?
+s04-01,ask,Look at the test results. Which material fits the job?,មើលលទ្ធផល។ តើសម្ភារៈណាត្រូវនឹងការងារ?
+s04-02,ask,We stir each one in water. Which one dissolves?,យើងកូរវាក្នុងទឹក។ តើមួយណារលាយ?
+s04-03,ask,What will take this mix apart?,តើអ្វីអាចញែកល្បាយនេះបាន?
+s04-04,ask,Can we get the first thing back? Sort the changes.,តើយើងយករបស់ដើមមកវិញបានទេ? ញែកការប្រែប្រួល។
+s04-05,ask,Which dish loses more water by the end of the day?,តើចានណាបាត់ទឹកច្រើនជាង នៅចុងថ្ងៃ?
+s05-01,ask,How does the light get to the eye? Put it in order.,តើពន្លឺទៅដល់ភ្នែកយ៉ាងណា? រៀបតាមលំដាប់។
+s05-02,ask,Which ball makes the bigger shadow?,តើបាល់ណាមានស្រមោលធំជាង?
+s05-03,ask,Which string shakes faster?,តើខ្សែណាញ័រលឿនជាង?
+s05-04,ask,Which signal reaches your friend better?,តើសញ្ញាណាទៅដល់មិត្តរបស់អ្នកល្អជាង?
+s05-05,ask,We put a bell in a box. Which box is quieter?,យើងដាក់កណ្ដឹងក្នុងប្រអប់។ តើប្រអប់ណាស្ងាត់ជាង?
+s06-01,ask,Which animal does each one grow up to be?,តើមួយៗធំឡើងក្លាយជាសត្វអ្វី?
+s06-02,ask,How does a flower make new plants? Put the steps in order.,តើផ្កាបង្កើតរុក្ខជាតិថ្មីយ៉ាងណា? រៀបតាមលំដាប់។
+s06-03,ask,What is true of both animals?,តើអ្វីពិតចំពោះសត្វទាំងពីរ?
+s06-04,ask,Which stage is missing?,តើបាត់ដំណាក់ណា?
+s06-05,ask,How many days does this stage last?,តើដំណាក់នេះមានរយៈពេលប៉ុន្មានថ្ងៃ?
+s07-01,ask,Find the tallest and the shortest. How much taller is it?,រកដើមខ្ពស់ជាងគេ និងទាបជាងគេ។ តើខុសគ្នាប៉ុន្មាន?
+s07-02,ask,Which young plant is most like its parent?,តើកូនរុក្ខជាតិណាដូចមេវាជាងគេ?
+s07-03,ask,"Was it born with this, or did it happen later?",តើវាមានពីកំណើត ឬកើតឡើងក្រោយមក?
+s07-04,ask,How does this part help it live?,តើផ្នែកនេះជួយវាឱ្យរស់យ៉ាងណា?
+s07-05,ask,Which one shows that this is not always true?,តើមួយណាបង្ហាញថា ប្រយោគនេះមិនពិតជានិច្ច?
+s08-01,ask,Who eats what? Put the food chain in order.,អ្វីស៊ីអ្វី? រៀបខ្សែចង្វាក់អាហារតាមលំដាប់។
+s08-02,ask,One thing fits in both chains. Which one?,មានមួយត្រូវនឹងខ្សែចង្វាក់ទាំងពីរ។ តើមួយណា?
+s08-03,ask,Which pond has more fish after one month?,តើស្រះណាមានត្រីច្រើនជាង ក្រោយមួយខែ?
+s08-04,ask,Which plan added the most fish?,តើគម្រោងណាបន្ថែមត្រីបានច្រើនជាងគេ?
+s08-05,ask,The number changed. Which could be why? Sort them.,ចំនួនបានប្រែ។ តើអ្វីអាចជាមូលហេតុ? ញែកវា។
+s09-01,ask,Which rock fits both clues?,តើថ្មណាត្រូវនឹងតម្រុយទាំងពីរ?
+s09-02,ask,"Is it a fossil, or is it something new?",តើវាជាហ្វូស៊ីល ឬជារបស់ថ្មី?
+s09-03,ask,These layers were never turned over. Put them from oldest to newest.,ស្រទាប់ទាំងនេះមិនដែលត្រឡប់ទេ។ រៀបពីចាស់បំផុតទៅថ្មីបំផុត។
+s09-04,ask,What was this place long ago?,តើកាលពីយូរមកហើយ កន្លែងនេះជាអ្វី?
+s09-05,ask,What would help us answer this question?,តើអ្វីជួយយើងឆ្លើយសំណួរនេះ?
+s10-01,ask,Where does the water go next? Put it in order.,តើទឹកទៅណាបន្ទាប់? រៀបតាមលំដាប់។
+s10-02,ask,From which slope does more water run off?,តើជម្រាលណាមានទឹកហូរចេញច្រើនជាង?
+s10-03,ask,Which slope loses more soil?,តើជម្រាលណាបាត់ដីច្រើនជាង?
+s10-04,ask,Which slope keeps its soil better?,តើជម្រាលណារក្សាដីបានល្អជាង?
+s10-05,ask,Water flows along the arrows. Where could it go? Sort the places.,ទឹកហូរតាមព្រួញ។ តើវាអាចទៅដល់ណា? ញែកកន្លែង។
+s11-01,ask,How much rain is in the gauge?,តើក្នុងប្រដាប់វាស់មានទឹកភ្លៀងប៉ុន្មាន?
+s11-02,ask,When is the wet season here?,តើរដូវវស្សានៅទីនេះមានពេលណា?
+s11-03,ask,"Is it about one day, or about most years?",តើវានិយាយពីថ្ងៃមួយ ឬពីស្ទើររាល់ឆ្នាំ?
+s11-04,ask,The water rises. Which house stays drier?,ទឹកកំពុងឡើង។ តើផ្ទះណាស្ងួតជាង?
+s11-05,ask,Could both towns get the same amount of rain?,តើទីក្រុងទាំងពីរអាចមានភ្លៀងស្មើគ្នាទេ?
+s12-01,ask,Which goal can we test?,តើគោលដៅណាដែលយើងអាចសាកបាន?
+s12-02,ask,Which is the strongest bridge within the limit?,តើស្ពានណាមាំជាងគេ ដែលមិនលើសចំនួនគ្រឿង?
+s12-03,ask,Which part should we make stronger first?,តើត្រូវពង្រឹងផ្នែកណាមុនគេ?
+s12-04,ask,We changed one thing. Which bridge holds more?,យើងប្ដូរតែរឿងមួយ។ តើស្ពានណាទប់បានច្រើនជាង?
+s12-05,ask,The new bridge is better in two ways. What got worse?,ស្ពានថ្មីប្រសើរពីរយ៉ាង។ តើអ្វីអន់ជាងមុន?
+s01-challenge,ask,Plan a fair test. What do we keep the same? What do we change?,រៀបចំការសាកត្រឹមត្រូវ។ តើអ្វីទុកដដែល? អ្វីត្រូវប្ដូរ?
+s02-challenge,ask,Which surface stops the cart soon every time?,តើផ្ទៃណាធ្វើឱ្យរទេះឈប់ឆាប់រាល់ដង?
+s03-challenge,ask,Which magnet holds enough every time?,តើមេដែកណាទប់បានគ្រប់គ្រាន់រាល់ដង?
+s04-challenge,ask,"We want all three parts back. What do we do first, next and last?",យើងចង់បានទាំងបីមកវិញ។ តើធ្វើអ្វីមុន បន្ទាប់ និងចុងក្រោយ?
+s05-challenge,ask,Pick the best signal for each place.,រើសសញ្ញាល្អបំផុតសម្រាប់កន្លែងនីមួយៗ។
+s06-challenge,ask,The notes are mixed up. Put its life in order.,កំណត់ត្រាច្របូកច្របល់។ រៀបជីវិតវាតាមលំដាប់។
+s07-challenge,ask,Did more light help the plant grow? What can we say?,តើពន្លឺច្រើនជួយរុក្ខជាតិធំទេ? តើយើងអាចនិយាយអ្វី?
+s08-challenge,ask,How many food plants are left each time?,តើនៅសល់រុក្ខជាតិអាហារប៉ុន្មានម្ដងៗ?
+s09-challenge,ask,"Was this place a sea? Which clues are good, and which are weak?",តើទីនេះធ្លាប់ជាសមុទ្រទេ? តម្រុយណាល្អ តម្រុយណាខ្សោយ?
+s10-challenge,ask,Which cover keeps the soil well every time?,តើអ្វីគ្របដី ហើយរក្សាដីបានល្អរាល់ដង?
+s11-challenge,ask,Which month is usually the driest?,តើជាធម្មតា ខែណាភ្លៀងតិចជាងគេ?
+s12-challenge,ask,Which bridge holds enough and stays within the limit?,តើស្ពានណាទប់បានគ្រប់ ហើយមិនលើសកំណត់?
+s01-01,teach,I look at the tool. I ask what it measures.,ខ្ញុំមើលឧបករណ៍។ ខ្ញុំសួរថា វាវាស់អ្វី។
+s01-02,teach,We test one thing. I look for something else that changed.,យើងសាកតែរឿងមួយ។ ខ្ញុំរកមើលអ្វីផ្សេងទៀតដែលប្រែ។
+s01-03,teach,I guess first. Then I test three times and look at all the results.,ខ្ញុំទាយសិន។ រួចសាកបីដង ហើយមើលលទ្ធផលទាំងអស់។
+s01-04,teach,Most results are close. I look for the one far away.,លទ្ធផលភាគច្រើននៅជិតគ្នា។ ខ្ញុំរកមួយដែលនៅឆ្ងាយ។
+s01-05,teach,I find what was not fair. Then I make it the same.,ខ្ញុំរកអ្វីដែលមិនស្មើ។ រួចខ្ញុំធ្វើឱ្យវាដូចគ្នា។
+s02-01,teach,The red mark is the start. I count from there to the cart.,គំនូសក្រហមជាចំណុចចាប់ផ្ដើម។ ខ្ញុំរាប់ពីទីនោះដល់រទេះ។
+s02-02,teach,One arrow is one push. I compare the two sides of each box.,ព្រួញមួយ គឺការរុញមួយ។ ខ្ញុំប្រៀបធៀបសងខាងប្រអប់នីមួយៗ។
+s02-03,teach,Both carts get the same push. Only the ground changes.,រទេះទាំងពីរត្រូវរុញដូចគ្នា។ មានតែផ្ទៃដែលប្រែ។
+s02-04,teach,I compare the carts one test at a time.,ខ្ញុំប្រៀបធៀបរទេះ ម្ដងមួយការសាក។
+s02-05,teach,I find the time below. Then I go up to the distance.,ខ្ញុំរកពេលវេលានៅខាងក្រោម។ រួចឡើងទៅចម្ងាយ។
+s03-01,teach,I ask what each thing is made of. Then I test it.,ខ្ញុំសួរថា វត្ថុនីមួយៗធ្វើពីអ្វី។ រួចខ្ញុំសាក។
+s03-02,teach,I look only at the two ends that face each other.,ខ្ញុំមើលតែចុងទាំងពីរដែលទល់មុខគ្នា។
+s03-03,teach,The magnets are the same. Only the space to the clips changes.,មេដែកទាំងពីរដូចគ្នា។ មានតែគម្លាតទៅឃ្នាបដែលប្រែ។
+s03-04,teach,I cross out the ones that are too weak. Then I take the smallest.,ខ្ញុំដកមួយណាដែលខ្សោយពេក។ រួចយកមួយតូចជាងគេ។
+s03-05,teach,I look at what the sheet is made of. Then I test.,ខ្ញុំមើលថាបន្ទះធ្វើពីអ្វី។ រួចខ្ញុំសាក។
+s04-01,teach,I read what the job needs. Then I check each material.,ខ្ញុំអានថាការងារត្រូវការអ្វី។ រួចពិនិត្យសម្ភារៈនីមួយៗ។
+s04-02,teach,I stir. Then I look for grains that are still there.,ខ្ញុំកូរ។ រួចខ្ញុំមើលថានៅមានគ្រាប់ទៀតទេ។
+s04-03,teach,I ask how the two parts are different. Then I pick a tool.,ខ្ញុំសួរថា ទាំងពីរខុសគ្នាត្រង់ណា។ រួចរើសឧបករណ៍។
+s04-04,teach,I ask if it can go back to how it was.,ខ្ញុំសួរថា តើវាអាចត្រឡប់ដូចដើមវិញទេ?
+s04-05,teach,Both dishes start with the same water. I see what is different.,ចានទាំងពីរមានទឹកស្មើគ្នាដំបូង។ ខ្ញុំមើលថាអ្វីខុសគ្នា។
+s05-01,teach,I start where the light is made. Then I follow it.,ខ្ញុំចាប់ផ្ដើមពីប្រភពពន្លឺ។ រួចតាមវាទៅ។
+s05-02,teach,The balls are the same. Only the place of the ball changes.,បាល់ដូចគ្នា។ មានតែកន្លែងដាក់បាល់ដែលប្រែ។
+s05-03,teach,I pluck both strings. I count the shakes.,ខ្ញុំកេះខ្សែទាំងពីរ។ ខ្ញុំរាប់ចំនួនញ័រ។
+s05-04,teach,I think about the place. Can light pass? Can sound be heard?,ខ្ញុំគិតពីកន្លែង។ តើពន្លឺឆ្លងបានទេ? តើឮសំឡេងទេ?
+s05-05,teach,The bell is the same. I compare what covers it.,កណ្ដឹងដដែល។ ខ្ញុំប្រៀបធៀបអ្វីដែលរុំវា។
+s06-01,teach,I look at the body of each one. I think what it grows into.,ខ្ញុំមើលខ្លួនវានីមួយៗ។ ខ្ញុំគិតថាវាក្លាយជាអ្វី។
+s06-02,teach,I ask what must happen first.,ខ្ញុំសួរថា អ្វីត្រូវកើតឡើងមុនគេ។
+s06-03,teach,I check one animal. Then I check the other.,ខ្ញុំពិនិត្យសត្វមួយ។ រួចពិនិត្យសត្វមួយទៀត។
+s06-04,teach,I look at the stage before and the stage after.,ខ្ញុំមើលដំណាក់មុន និងដំណាក់ក្រោយ។
+s06-05,teach,I find where the bar starts and where it ends.,ខ្ញុំរកកន្លែងដែលរបារចាប់ផ្ដើម និងកន្លែងដែលវាចប់។
+s07-01,teach,I read each height at the red line. Then I take away.,ខ្ញុំអានកម្ពស់ត្រង់គំនូសក្រហម។ រួចខ្ញុំដក។
+s07-02,teach,I check the leaves. Then I check the flowers.,ខ្ញុំពិនិត្យស្លឹក។ រួចពិនិត្យផ្កា។
+s07-03,teach,I ask if something happened to cause it.,ខ្ញុំសួរថា តើមានអ្វីកើតឡើង ទើបវាក្លាយដូច្នេះ?
+s07-04,teach,I think about where it lives. Then I think what it needs.,ខ្ញុំគិតថាវារស់នៅឯណា។ រួចគិតថាវាត្រូវការអ្វី។
+s07-05,teach,I look for one that does not fit the sentence.,ខ្ញុំរកមួយដែលមិនត្រូវនឹងប្រយោគ។
+s08-01,teach,I start with the plant. Then I find who eats it.,ខ្ញុំចាប់ផ្ដើមពីរុក្ខជាតិ។ រួចរកថាអ្វីស៊ីវា។
+s08-02,teach,I try one in the first chain. Then I try it in the other.,ខ្ញុំសាកក្នុងខ្សែទីមួយ។ រួចសាកក្នុងខ្សែមួយទៀត។
+s08-03,teach,Both ponds start with the same fish. One thing changes.,ស្រះទាំងពីរមានត្រីស្មើគ្នាដំបូង។ មានរឿងមួយប្រែ។
+s08-04,teach,I do not look only at the end. I compare before and after.,ខ្ញុំមិនមើលតែចុងក្រោយទេ។ ខ្ញុំប្រៀបធៀបមុន និងក្រោយ។
+s08-05,teach,First I see if the number went up or down.,ដំបូង ខ្ញុំមើលថាចំនួនឡើង ឬចុះ។
+s09-01,teach,I use the first clue. Then I use the second one.,ខ្ញុំប្រើតម្រុយទីមួយ។ រួចប្រើតម្រុយទីពីរ។
+s09-02,teach,I ask if it is very old and kept in rock.,ខ្ញុំសួរថា តើវាចាស់ណាស់ ហើយនៅក្នុងថ្មទេ?
+s09-03,teach,"Layers pile up, one on the other. I think which came first.",ស្រទាប់គរលើគ្នា។ ខ្ញុំគិតថាមួយណាមកមុន។
+s09-04,teach,I ask where those living things could live.,ខ្ញុំសួរថា ភាវៈរស់ទាំងនោះអាចរស់នៅឯណា។
+s09-05,teach,I ask which note tells me about the question.,ខ្ញុំសួរថា កំណត់ត្រាណាទាក់ទងនឹងសំណួរ។
+s10-01,teach,I begin at the start given. Then I follow the water.,ខ្ញុំចាប់ពីចំណុចដែលឱ្យ។ រួចតាមទឹកទៅ។
+s10-02,teach,It is fair: only one thing is different. I look for it.,ការសាកត្រឹមត្រូវ៖ មានតែរឿងមួយខុសគ្នា។ ខ្ញុំរកវា។
+s10-03,teach,Both have bare soil. I see what makes the water stronger.,ទាំងពីរជាដីទទេ។ ខ្ញុំមើលថាអ្វីធ្វើឱ្យទឹកខ្លាំងជាង។
+s10-04,teach,I look for the side that lost less soil.,ខ្ញុំរកខាងដែលបាត់ដីតិចជាង។
+s10-05,teach,I find where it falls in. Then I follow the arrows.,ខ្ញុំរកកន្លែងដែលវាធ្លាក់ចូល។ រួចតាមព្រួញ។
+s11-01,teach,I look at the top of the water. Then I read the line.,ខ្ញុំមើលផ្ទៃខាងលើទឹក។ រួចអានគំនូស។
+s11-02,teach,I look for tall bars that stand together.,ខ្ញុំរករបារខ្ពស់ៗដែលនៅជាប់គ្នា។
+s11-03,teach,"I look for words such as today, or usually.",ខ្ញុំរកពាក្យដូចជា ថ្ងៃនេះ ឬជាធម្មតា។
+s11-04,teach,I look for the house with less water inside.,ខ្ញុំរកផ្ទះដែលមានទឹកតិចជាង។
+s11-05,teach,Each bar shows what could happen. I see if the bars share a part.,របារបង្ហាញអ្វីដែលអាចកើតឡើង។ ខ្ញុំមើលថារបារជាន់គ្នាទេ។
+s12-01,teach,I look for a goal we can count or time.,ខ្ញុំរកគោលដៅដែលអាចរាប់ ឬវាស់ពេលបាន។
+s12-02,teach,I cross out a bridge with too many parts. Then I compare.,ខ្ញុំដកស្ពានដែលប្រើគ្រឿងច្រើនពេក។ រួចខ្ញុំប្រៀបធៀប។
+s12-03,teach,I read from the top. I stop where a part breaks first.,ខ្ញុំអានពីលើ។ ខ្ញុំឈប់ត្រង់ផ្នែកដែលបាក់មុនគេ។
+s12-04,teach,I see what changed. Then I test both bridges.,ខ្ញុំមើលថាអ្វីប្រែ។ រួចខ្ញុំសាកស្ពានទាំងពីរ។
+s12-05,teach,I check each row. Is a bigger number good or bad here?,ខ្ញុំពិនិត្យម្ដងមួយជួរ។ តើលេខធំល្អ ឬមិនល្អ?
+s01-01,how,"Look at the tool. Does it measure length, time, weight, water or heat?",មើលឧបករណ៍។ តើវាវាស់ប្រវែង ពេលវេលា ទម្ងន់ ទឹក ឬកម្ដៅ?
+s01-02,how,Read the question at the top. Then compare each row.,អានសំណួរខាងលើ។ រួចប្រៀបធៀបម្ដងមួយជួរ។
+s01-03,how,Look at all three results on each side. Do not use just one.,មើលលទ្ធផលទាំងបីនៃម្ខាងៗ។ កុំមើលតែមួយ។
+s01-04,how,Find the results that are close to each other. Which one is left?,រកលទ្ធផលដែលនៅជិតគ្នា។ តើសល់មួយណា?
+s01-05,how,Say what went wrong first. Then find the fix for it.,និយាយថាអ្វីខុសសិន។ រួចរកវិធីកែវា។
+s02-01,how,Start at the red mark. Count the steps to the cart.,ចាប់ពីគំនូសក្រហម។ រាប់ជំហានទៅដល់រទេះ។
+s02-02,how,Count the arrows on each side of a box. Are they equal?,រាប់ព្រួញនៅសងខាងប្រអប់។ តើវាស្មើគ្នាទេ?
+s02-03,how,Think how each ground feels under your hand.,គិតមើល តើផ្ទៃនីមួយៗប៉ះទៅយ៉ាងណា?
+s02-04,how,"In each test, which cart went farther? Is it always the same one?",ក្នុងការសាកនីមួយៗ រទេះណាទៅឆ្ងាយជាង? តើមួយដដែលរាល់ដងទេ?
+s02-05,how,Find the time at the bottom. Go up until you meet the distance.,រកពេលវេលានៅខាងក្រោម។ ឡើងលើរហូតដល់ចម្ងាយ។
+s03-01,how,What is each thing made of? Is there iron or steel in it?,វត្ថុនីមួយៗធ្វើពីអ្វី? តើមានដែក ឬដែកថែបទេ?
+s03-02,how,Look at the two ends in the middle. Are the letters the same?,មើលចុងទាំងពីរនៅកណ្ដាល។ តើអក្សរដូចគ្នាទេ?
+s03-03,how,Look how far each magnet is from the clips.,មើលថាមេដែកនីមួយៗនៅឆ្ងាយពីឃ្នាបប៉ុណ្ណា។
+s03-04,how,First find the ones that hold enough. Then compare those.,រកមួយណាដែលទប់បានគ្រប់សិន។ រួចប្រៀបធៀបមួយទាំងនោះ។
+s03-05,how,Would a magnet stick to the sheet itself?,តើមេដែកជាប់នឹងបន្ទះនោះដែរទេ?
+s04-01,how,Say what the job needs. Look for the row with all of it.,និយាយថាការងារត្រូវការអ្វី។ រកជួរដែលមានគ្រប់ទាំងអស់។
+s04-02,how,Look at the water after stirring. Can you still see the grains?,មើលទឹកក្រោយកូរ។ តើនៅឃើញគ្រាប់ទេ?
+s04-03,how,"How are the two parts different: size, iron, or dissolved in water?",ទាំងពីរខុសគ្នាត្រង់ណា៖ ទំហំ មានដែក ឬរលាយក្នុងទឹក?
+s04-04,how,"Is it still the same stuff, or is it something new?",តើវានៅតែជារបស់ដដែល ឬក្លាយជារបស់ថ្មី?
+s04-05,how,Where can the water leave from? Which dish makes that easier?,តើទឹកចេញទៅតាមណា? ចានណាធ្វើឱ្យវាចេញងាយជាង?
+s05-01,how,What makes the light? What does it hit first?,តើអ្វីបញ្ចេញពន្លឺ? វាប៉ះអ្វីមុនគេ?
+s05-02,how,How close is each ball to the torch?,បាល់នីមួយៗនៅជិតពិលប៉ុណ្ណា?
+s05-03,how,"Compare the strings. Look at how long, tight and thick they are.",ប្រៀបធៀបខ្សែ។ មើលប្រវែង ភាពតឹង និងភាពក្រាស់។
+s05-04,how,What is in the way? Is the place noisy?,តើមានអ្វីបាំង? តើកន្លែងនោះមានសំឡេងរំខានទេ?
+s05-05,how,Which cover is thicker and softer? A low number means quiet.,គម្របណាក្រាស់ និងទន់ជាង? លេខតូចគឺស្ងាត់។
+s06-01,how,"Look at the body. Does it have wings, a tail, a beak or fur?",មើលខ្លួនវា។ តើមានស្លាប កន្ទុយ ចំពុះ ឬរោមទេ?
+s06-02,how,Could this step happen before the other one?,តើជំហាននេះអាចកើតមុនជំហានមួយទៀតបានទេ?
+s06-03,how,"Try each sentence on both animals, one at a time.",សាកប្រយោគនីមួយៗលើសត្វទាំងពីរ ម្ដងមួយៗ។
+s06-04,how,What comes just before the gap? What comes just after?,តើអ្វីនៅមុនចន្លោះ? តើអ្វីនៅក្រោយ?
+s06-05,how,Read the end of the bar. Then take away the start.,អានចុងរបារ។ រួចដកចំណុចចាប់ផ្ដើម។
+s07-01,how,Read the red line at the top of each plant.,អានគំនូសក្រហមនៅចុងដើមនីមួយៗ។
+s07-02,how,Check both clues: the leaf shape and the flower colour.,ពិនិត្យទាំងពីរ៖ រាងស្លឹក និងពណ៌ផ្កា។
+s07-03,how,Did something happen to make this? Or was it always so?,តើមានអ្វីធ្វើឱ្យវាប្រែ? ឬវាដូច្នេះតាំងពីដើម?
+s07-04,how,Where does it live? What is hard about living there?,តើវារស់នៅឯណា? តើរស់នៅទីនោះមានអ្វីពិបាក?
+s07-05,how,Test the sentence on each picture. Does it still fit?,សាកប្រយោគលើរូបនីមួយៗ។ តើវានៅត្រូវទេ?
+s08-01,how,Find the plant first. Read the clue that says who eats it.,រករុក្ខជាតិសិន។ អានប្រយោគដែលប្រាប់ថាអ្វីស៊ីវា។
+s08-02,how,What does it eat? What eats it? Check both chains.,តើវាស៊ីអ្វី? អ្វីស៊ីវា? ពិនិត្យខ្សែទាំងពីរ។
+s08-03,how,What do fish need to live? Which pond still has it?,តើត្រីត្រូវការអ្វីដើម្បីរស់? ស្រះណានៅមានវា?
+s08-04,how,"For each plan, take the before number from the after number.",គម្រោងនីមួយៗ យកលេខក្រោយ ដកលេខមុន។
+s08-05,how,Did the number go up or down? Would this make it do so?,តើចំនួនឡើង ឬចុះ? តើមូលហេតុនេះធ្វើឱ្យដូច្នោះទេ?
+s09-01,how,Use one clue at a time. Which rocks are left?,ប្រើម្ដងមួយតម្រុយ។ តើនៅសល់ថ្មណា?
+s09-02,how,Is it very old? Did it come from a living thing?,តើវាចាស់ណាស់ទេ? តើវាមកពីភាវៈរស់ទេ?
+s09-03,how,Think of a pile of books. Which one was put down first?,គិតពីគំនរសៀវភៅ។ តើមួយណាដាក់មុនគេ?
+s09-04,how,Where could they live? Does the rock clue agree?,តើវាអាចរស់នៅឯណា? តើតម្រុយថ្មយល់ស្របទេ?
+s09-05,how,Read the question again. Which note is about the same thing?,អានសំណួរម្ដងទៀត។ តើកំណត់ត្រាណានិយាយពីរឿងដដែល?
+s10-01,how,Find the start. Then think where that water can go.,រកចំណុចចាប់ផ្ដើម។ រួចគិតថាទឹកនោះអាចទៅណា។
+s10-02,how,"What is different? Does the water run fast, or soak in?",តើអ្វីខុសគ្នា? តើទឹកហូរលឿន ឬជ្រាបចូល?
+s10-03,how,Where does the water push harder?,តើទឹករុញខ្លាំងជាងនៅកន្លែងណា?
+s10-04,how,What slows the rain down? Less soil in the box is better.,តើអ្វីបន្ថយកម្លាំងភ្លៀង? ដីក្នុងប្រអប់តិចគឺល្អជាង។
+s10-05,how,Put your finger where it falls in. Move only along the arrows.,ដាក់ម្រាមដៃត្រង់កន្លែងធ្លាក់ចូល។ រំកិលតែតាមព្រួញ។
+s11-01,how,Find a line with a number. How much is each small step?,រកគំនូសដែលមានលេខ។ តើគំនូសតូចមួយស្មើប៉ុន្មាន?
+s11-02,how,Find the first tall bar. Then find the last one in the group.,រករបារខ្ពស់ទីមួយ។ រួចរកមួយចុងក្រោយក្នុងក្រុម។
+s11-03,how,Look for a time word. Is it short or many years?,រកពាក្យប្រាប់ពេល។ តើខ្លី ឬច្រើនឆ្នាំ?
+s11-04,how,Look at what stands in the way of the water.,មើលអ្វីដែលទប់ទឹក។
+s11-05,how,Look from the top bar to the bottom bar. Is any part above the other?,មើលពីរបារលើទៅរបារក្រោម។ តើមានកន្លែងណាត្រូវគ្នាទេ?
+s12-01,how,How would you check it? Could two people agree on the answer?,តើពិនិត្យវាដោយរបៀបណា? តើមនុស្សពីរនាក់យល់ស្របគ្នាទេ?
+s12-02,how,Check the parts first. Then see what each bridge holds.,ពិនិត្យចំនួនគ្រឿងសិន។ រួចមើលថាស្ពាននីមួយៗទប់បានប៉ុន្មាន។
+s12-03,how,Read from the top. To bend is not to break.,អានពីលើចុះ។ កោងមិនមែនបាក់ទេ។
+s12-04,how,What changed? Could that make it stronger?,តើអ្វីបានប្រែ? តើវាអាចធ្វើឱ្យមាំជាងទេ?
+s12-05,how,"In each row, ask if more is good or bad.",ក្នុងជួរនីមួយៗ សួរថាច្រើនជាងល្អ ឬមិនល្អ។
+slip,praise,You found the mistake and put it right.,អ្នករកឃើញកំហុស ហើយកែវាបានត្រូវ។
+s01-01,praise,A good science question can be answered by measuring.,សំណួរវិទ្យាសាស្ត្រល្អ អាចឆ្លើយបានដោយការវាស់។
+s01-02,praise,Change one thing. Keep the rest the same. That is a fair test.,ប្ដូរតែមួយ។ ទុកអ្វីផ្សេងឱ្យដដែល។ នោះជាការសាកត្រឹមត្រូវ។
+s01-03,praise,Three tests tell us more than one test.,សាកបីដង ប្រាប់យើងបានច្រើនជាងសាកម្ដង។
+s01-04,praise,An odd result tells us to check and test again.,លទ្ធផលប្លែក ប្រាប់ឱ្យយើងពិនិត្យ ហើយសាកម្ដងទៀត។
+s01-05,praise,A better plan gives results we can trust.,គម្រោងល្អជាង ផ្ដល់លទ្ធផលដែលយើងទុកចិត្តបាន។
+s02-01,praise,"Distance is counted from the start, not from zero.",ចម្ងាយរាប់ពីចំណុចចាប់ផ្ដើម មិនមែនពីសូន្យទេ។
+s02-02,praise,Equal pushes from both sides keep a still box still.,ការរុញស្មើគ្នាពីសងខាង ធ្វើឱ្យប្រអប់នៅស្ងៀម។
+s02-03,praise,A rough ground slows a cart more. This is friction.,ផ្ទៃគ្រើមបន្ថយល្បឿនរទេះច្រើនជាង។ នេះហៅថាកកិត។
+s02-04,praise,We say only what all the results show.,យើងនិយាយតែអ្វីដែលលទ្ធផលទាំងអស់បង្ហាញ។
+s02-05,praise,A flat line means it did not move. A steep line means fast.,បន្ទាត់រាបគឺមិនរំកិល។ បន្ទាត់ចោតគឺលឿន។
+s03-01,praise,Magnets pull iron and steel. They do not pull every metal.,មេដែកទាញដែក និងដែកថែប។ វាមិនទាញលោហៈទាំងអស់ទេ។
+s03-02,praise,Different ends pull together. Ends that match push apart.,ចុងខុសគ្នា ទាញចូលគ្នា។ ចុងដូចគ្នា ច្រានចេញពីគ្នា។
+s03-03,praise,A magnet pulls through space. Its pull is stronger when it is near.,មេដែកទាញបានពីចម្ងាយ។ វាទាញខ្លាំងជាងពេលនៅជិត។
+s03-04,praise,A good design does the job and wastes nothing.,ការរចនាល្អ ធ្វើការបាន ហើយមិនខ្ជះខ្ជាយ។
+s03-05,praise,A magnet pulls through thin paper. Steel takes some of the pull.,មេដែកទាញឆ្លងក្រដាសស្ដើងបាន។ ដែកថែបយកកម្លាំងទាញខ្លះ។
+s04-01,praise,We choose a material by what it can do.,យើងរើសសម្ភារៈតាមអ្វីដែលវាធ្វើបាន។
+s04-02,praise,"When something dissolves, it is still there. We just cannot see it.",ពេលអ្វីមួយរលាយ វានៅតែមាន។ គ្រាន់តែយើងមើលមិនឃើញ។
+s04-03,praise,We take a mix apart by using how its parts differ.,យើងញែកល្បាយ ដោយប្រើភាពខុសគ្នានៃអ្វីនៅក្នុងវា។
+s04-04,praise,Some changes can go back. Burning and cooking make something new.,ការប្រែខ្លះត្រឡប់វិញបាន។ ការដុត និងចម្អិន បង្កើតរបស់ថ្មី។
+s04-05,praise,The water went into the air. This is evaporation.,ទឹកបានទៅក្នុងខ្យល់។ នេះហៅថារំហួត។
+s05-01,praise,We see a thing when light from it enters our eyes.,យើងមើលឃើញអ្វីមួយ ពេលពន្លឺពីវាចូលភ្នែកយើង។
+s05-02,praise,"A thing near the light blocks more of it, so its shadow is bigger.",វត្ថុនៅជិតពន្លឺ បាំងពន្លឺច្រើនជាង ដូច្នេះស្រមោលធំជាង។
+s05-03,praise,Fast shakes make a high sound. Slow shakes make a low sound.,ញ័រលឿនឮសំឡេងស្រួយ។ ញ័រយឺតឮសំឡេងគ្រលរ។
+s05-04,praise,The best signal is the one that suits the place.,សញ្ញាល្អបំផុត គឺសញ្ញាដែលត្រូវនឹងកន្លែង។
+s05-05,praise,"Thick, soft things soak up sound.",របស់ក្រាស់ ហើយទន់ ស្រូបសំឡេង។
+s06-01,praise,Every animal grows in its own way.,សត្វនីមួយៗលូតលាស់តាមរបៀបរបស់វា។
+s06-02,praise,"Flowers make seeds, and seeds make new plants.",ផ្កាបង្កើតគ្រាប់ ហើយគ្រាប់បង្កើតរុក្ខជាតិថ្មី។
+s06-03,praise,Different animals can share a part of their life cycle.,សត្វខុសគ្នា អាចមានដំណាក់ជីវិតខ្លះដូចគ្នា។
+s06-04,praise,Each stage leads to the next one.,ដំណាក់នីមួយៗនាំទៅដំណាក់បន្ទាប់។
+s06-05,praise,Stages do not all take the same time.,ដំណាក់ទាំងអស់មិនប្រើពេលស្មើគ្នាទេ។
+s07-01,praise,Plants of the same kind are not all the same size.,រុក្ខជាតិប្រភេទដូចគ្នា មិនធំស្មើគ្នាទាំងអស់ទេ។
+s07-02,praise,Young living things get many features from their parents.,កូនរបស់ភាវៈរស់ ទទួលលក្ខណៈច្រើនពីមេបា។
+s07-03,praise,Some features come from parents. Others come from how we live.,លក្ខណៈខ្លះមកពីមេបា។ ខ្លះទៀតមកពីរបៀបរស់នៅ។
+s07-04,praise,A useful feature helps a living thing stay alive.,លក្ខណៈមានប្រយោជន៍ ជួយភាវៈរស់ឱ្យនៅរស់។
+s07-05,praise,One clear example can show that a rule is wrong.,ឧទាហរណ៍ច្បាស់មួយ អាចបង្ហាញថាច្បាប់មួយខុស។
+s08-01,praise,Plants catch energy from the sun. It moves along the chain.,រុក្ខជាតិចាប់ថាមពលពីព្រះអាទិត្យ។ វាបន្តទៅតាមខ្សែចង្វាក់។
+s08-02,praise,Chains that share a living thing make a food web.,ខ្សែចង្វាក់ដែលមានភាវៈរស់រួមគ្នា បង្កើតជាបណ្ដាញអាហារ។
+s08-03,praise,"When a home changes, the living things in it change too.",ពេលទីជម្រកប្រែ ភាវៈរស់ក្នុងនោះក៏ប្រែដែរ។
+s08-04,praise,"To judge a plan, compare before and after.",ដើម្បីវាយតម្លៃគម្រោង ត្រូវប្រៀបធៀបមុន និងក្រោយ។
+s08-05,praise,One change can have more than one cause. We need more clues.,ការប្រែមួយអាចមានមូលហេតុច្រើន។ យើងត្រូវការតម្រុយបន្ថែម។
+s09-01,praise,"We tell rocks apart by their colour, marks and feel.",យើងសម្គាល់ថ្មតាមពណ៌ គំនូស និងការប៉ះ។
+s09-02,praise,A fossil is a very old trace of a living thing.,ហ្វូស៊ីលគឺជាដានចាស់ណាស់របស់ភាវៈរស់។
+s09-03,praise,New layers settle on top of old ones.,ស្រទាប់ថ្មីធ្លាក់លើស្រទាប់ចាស់។
+s09-04,praise,Fossils tell us that places change over a very long time.,ហ្វូស៊ីលប្រាប់យើងថា កន្លែងប្រែប្រួលក្នុងរយៈពេលយូរណាស់។
+s09-05,praise,"Scientists say what they do not know yet, then look for clues.",អ្នកវិទ្យាសាស្ត្រប្រាប់អ្វីដែលមិនទាន់ដឹង រួចរកតម្រុយ។
+s10-01,praise,The same water goes round and round. This is the water cycle.,ទឹកដដែលវិលជុំហើយជុំទៀត។ នេះហៅថាវដ្តទឹក។
+s10-02,praise,"When water runs off fast, less of it soaks into the ground.",ពេលទឹកហូរលឿន វាជ្រាបចូលដីបានតិច។
+s10-03,praise,Moving water carries soil away. This is erosion.,ទឹកហូរនាំដីទៅឆ្ងាយ។ នេះហៅថាសំណឹក។
+s10-04,praise,A cover slows the water and holds the soil.,គម្របលើដីបន្ថយល្បឿនទឹក ហើយទប់ដី។
+s10-05,praise,What we do here can reach places far down the river.,អ្វីដែលយើងធ្វើទីនេះ អាចទៅដល់ឆ្ងាយតាមទន្លេ។
+s11-01,praise,We measure weather each day so that we can compare.,យើងវាស់អាកាសធាតុរាល់ថ្ងៃ ដើម្បីប្រៀបធៀប។
+s11-02,praise,A season is a pattern over many months.,រដូវគឺជាលំនាំក្នុងរយៈពេលច្រើនខែ។
+s11-03,praise,Weather is now. Climate is what is usual over many years.,អាកាសធាតុប្រចាំថ្ងៃគឺឥឡូវនេះ។ អាកាសធាតុរយៈពេលវែងគឺធម្មតាក្នុងច្រើនឆ្នាំ។
+s11-04,praise,A wall must be higher than the water to keep it out.,ជញ្ជាំងត្រូវខ្ពស់ជាងទឹក ទើបទប់ទឹកបាន។
+s11-05,praise,"A forecast gives a range, because no one can be quite sure.",ការព្យាករប្រាប់ជាចន្លោះ ព្រោះគ្មានអ្នកណាប្រាកដទាំងស្រុងទេ។
+s12-01,praise,A clear goal tells us when the design works.,គោលដៅច្បាស់ ប្រាប់យើងពេលណាការរចនាដំណើរការ។
+s12-02,praise,The best design works well and stays within the limit.,ការរចនាល្អបំផុត ដំណើរការល្អ ហើយមិនលើសកំណត់។
+s12-03,praise,The part that breaks first shows where to improve.,ផ្នែកដែលបាក់មុន បង្ហាញកន្លែងត្រូវកែ។
+s12-04,praise,"Change one thing, then test again. That is how designs improve.",ប្ដូរតែមួយ រួចសាកម្ដងទៀត។ ការរចនាប្រសើរឡើងដូច្នេះ។
+s12-05,praise,Most designs give up one thing to gain another.,ការរចនាភាគច្រើន លះបង់រឿងមួយ ដើម្បីបានរឿងមួយទៀត។

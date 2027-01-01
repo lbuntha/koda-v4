@@ -18,3 +18,12 @@ Design review, 1 January 2027. Within each row the five checks run in lesson ord
 |S12 · [Engineering design](https://www.nasa.gov/learning-resources/engineering-design-process/)|Enter the specified minimum. Respect the parts cap. Use the first failing load. Compare a single revision under equal loads. Identify the cost of an improvement.|Require both a sufficient capacity and an affordable parts count.|
 
 Prediction choices are ungraded. The evidence key uses three comparable trials from each setup. Identical sorted samples warrant no clear winner. Separate ranges permit a higher or lower claim. Confounded rows cannot count. Counterexamples considered include a high outlier, unmatched time, a transported shell, alternative food sources and a bridge over budget. This desk review does not replace classroom review or testing.
+
+## Rebuilt on the work board · 1 January 2027
+
+The first build gave results that could go either way (a rough floor sometimes beat a smooth one) and had eight lessons that only asked for the biggest number. The lessons were rebuilt; titles and order did not change. The sources above still hold. Where a row above differs from this list, this list is right.
+
+- **Tests (19 lessons):** guess, run three practice tests, see it happen, then say what the results show. The result follows real life: smooth > mat > grass > sand; iron and steel only; unlike poles pull; near > far; paper, cloth, card, plastic and glass alike, steel sheet fewer; salt and sugar dissolve; wide, sunny or open dishes lose more; near the torch is bigger; short, tight or thin strings shake faster; thick soft covers are quieter; steep, bare or heavy rain runs off more; a higher wall keeps more out; a fold, a second layer or a smaller gap holds more, a new colour does not.
+- **Records:** farthest from its own start (s02-01), weakest magnet that is enough (s03-04), strongest within the limit (s12-02), biggest gain and not the biggest end (s08-04), usual month and not last year (s11 challenge).
+- **Cannot tell** is an answer where two things changed (s07 challenge) or where no side wins each time (s02-04).
+- `board.test.tsx` checks each of these on many questions. The numbers are made up for practice, and the screen calls them practice tests.
