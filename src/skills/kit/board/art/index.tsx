@@ -9,6 +9,8 @@ import { Blocks } from "./blocks";
 import { ChartArt, TableArt } from "./charts";
 import { NumberLine, TapeArt, WholeArt } from "./lines";
 import { ReceiptArt, BillArt, CalendarArt, ClockArt, Dial, Jug, Note } from "./measures";
+import { Maths } from "../maths";
+import { FigureArt, GaugeArt, ModelArt, NetArt, ShapesArt, StripsArt, TalliesArt, TimetableArt } from "./more";
 import { GridArt, PolyArt, TilesArt } from "./shapes";
 
 const span = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -33,7 +35,7 @@ const CardArt: React.FC<{ card: Card; small?: boolean }> = ({ card: { name, labe
   return (
   <span className="flex min-w-0 flex-col items-center gap-0.5">
     {name && <Picture name={name} className={`${small ? "size-11" : "size-16"} object-contain`} />}
-    {label && <span className={`whitespace-nowrap font-extrabold tabular-nums text-ink ${small ? "text-lg" : "text-2xl"}`}>{label}</span>}
+    {label && <span className={`whitespace-nowrap font-extrabold tabular-nums text-ink ${small ? "text-lg" : "text-2xl"}`}><Maths text={label} /></span>}
     {line && <span className="text-center text-sm font-bold leading-snug text-ink">{said(line)}</span>}
   </span>
   );
@@ -82,10 +84,10 @@ export const ArtView: React.FC<{ art: Art; small?: boolean }> = ({ art, small })
   switch (art.is) {
     case "text": return (
       <span className={`relative text-center font-extrabold tabular-nums text-ink ${small ? "text-2xl" : art.text.length > 12 ? "text-3xl" : "text-4xl"}`}>
-        {art.text}{art.off && <span className="absolute inset-x-0 top-1/2 h-1.5 -rotate-3 rounded-full bg-rose-600" />}
+        <Maths text={art.text} />{art.off && <span className="absolute inset-x-0 top-1/2 h-1.5 -rotate-3 rounded-full bg-rose-600" />}
       </span>
     );
-    case "words": return <span className={`text-balance text-center font-bold text-ink ${small ? "text-lg" : "text-xl"}`}>{said(art.line)}</span>;
+    case "words": return <span className={`text-balance text-center font-bold text-ink ${small ? "text-lg" : "text-xl"}`}><Maths text={said(art.line)} /></span>;
     case "numeral": return <span className={`text-balance text-center font-extrabold text-ink ${art.as === "khmer" ? "text-5xl leading-relaxed" : small ? "text-lg leading-relaxed" : "text-2xl leading-relaxed"}`}>{art.as === "khmer" ? toKhmer(art.n) : inWords(art.n)}{art.riel && ` ${kt("rielWord")}`}</span>;
     case "picture": return <Picture name={art.name} className={`object-contain ${small ? "size-16" : "size-28"}`} />;
     case "cards": return (
@@ -102,6 +104,14 @@ export const ArtView: React.FC<{ art: Art; small?: boolean }> = ({ art, small })
     case "gap": return <Gap rows={art.rows} />;
     case "notes": return <div className="flex flex-wrap justify-center gap-2">{art.notes.map((n, i) => <Note key={i} value={n} />)}</div>;
     case "bill": return <BillArt art={art} />;
+    case "strips": return <StripsArt art={art} />;
+    case "model": return <ModelArt art={art} />;
+    case "figure": return <FigureArt art={art} small={small} />;
+    case "net": return <NetArt art={art} />;
+    case "shapes": return <ShapesArt art={art} small={small} />;
+    case "timetable": return <TimetableArt art={art} />;
+    case "gauge": return <GaugeArt art={art} />;
+    case "tallies": return <TalliesArt art={art} />;
     case "receipt": return <ReceiptArt art={art} />;
     case "clues": return <ol className="flex w-full flex-col gap-1.5">{art.lines.map((line, i) => <li key={i} className="rounded-xl bg-white px-3 py-2 text-center text-lg font-bold text-slate-900">{said(line)}</li>)}</ol>;
     case "sum": return <WrittenSum {...art} />;
@@ -131,7 +141,7 @@ export const ArtView: React.FC<{ art: Art; small?: boolean }> = ({ art, small })
 };
 
 /** A sum set out in columns. `shift` moves the second number to the left, which is the usual mistake. */
-export const WrittenSum: React.FC<{ a: number; b: number; op: "+" | "−"; shift?: number }> = ({ a, b, op, shift = 0 }) => {
+export const WrittenSum: React.FC<{ a: number; b: number; op: "+" | "−" | "×"; shift?: number }> = ({ a, b, op, shift = 0 }) => {
   const width = Math.max(3, String(a).length, String(b).length + shift);
   const row = (n: number, by = 0) => <span className="grid" style={{ gridTemplateColumns: `repeat(${width}, auto)` }}>{span(width).map((i) => { const at = String(n).padStart(width - by, " ").padEnd(width, " "); return <span key={i} className="w-7 text-center">{at[i]?.trim() || " "}</span>; })}</span>;
   return (

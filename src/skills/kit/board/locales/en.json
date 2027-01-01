@@ -102,7 +102,9 @@
     "notSame": "Is it a new shape? Does it have the same squares?",
     "notFull": "The bottle is not full yet.",
     "overMost": "That is over the limit. Which one can you swap?",
-    "tooFew": "You need to pick more."
+    "tooFew": "You need to pick more.",
+    "deal": "There is still something to share out. Open it if you need to.",
+    "legs": "Check both sides. Is the corner between them square?"
   },
   "weekday": {
     "0": "Sun",
@@ -138,12 +140,22 @@
     "pairs": "Ring the pairs. Write odd or even.",
     "frames": "Write the answer.",
     "fill": "These cups fill the bottle. How many cups?",
-    "pick": "Ring the ones you pick."
+    "pick": "Ring the ones you pick.",
+    "deal": "Share the blocks. Write the answer.",
+    "parts": "Choose one from each part."
   },
   "makeThousand": "Make a thousand",
   "openThousand": "Open a thousand",
   "total": "Total",
   "paid": "Paid",
   "change": "Change",
-  "suchAs": "Such as {list}"
+  "suchAs": "Such as {list}",
+  "strip": "A bar in {n} equal parts, {shaded} coloured",
+  "figure": "A shape",
+  "bus": "Bus {n}",
+  "class": "Class {n}",
+  "toEach": "1 to each",
+  "leftOver": "left over",
+  "half": "Half a picture",
+  "minuteStep": "1 minute"
 }

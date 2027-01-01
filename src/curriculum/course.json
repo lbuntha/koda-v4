@@ -7871,9 +7871,129 @@
       ]
     },
     {
-      "id": "u562",
+      "id": "u574",
       "unitNumber": 616,
-      "title": "Unit 616: Grade 3 — Does Everyone Fit?",
+      "title": "Unit 616: Grade 3 — Times 6 and 7",
+      "description": "Build and remember the times 6 and times 7 facts.",
+      "icon": "prek-math-put-together",
+      "lessons": [
+        "grade3-math/m06-01",
+        "grade3-math/m06-02",
+        "grade3-math/m06-03",
+        "grade3-math/m06-04",
+        "grade3-math/m06-05"
+      ]
+    },
+    {
+      "id": "u575",
+      "unitNumber": 617,
+      "title": "Unit 617: Practice — Times 6 and 7",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-math/m06-practice"
+      ]
+    },
+    {
+      "id": "u576",
+      "unitNumber": 618,
+      "title": "Unit 618: Grade 3 — Times 8 and 9",
+      "description": "Double to find eights, and use tens to find nines.",
+      "icon": "prek-math-put-together",
+      "lessons": [
+        "grade3-math/m21-01",
+        "grade3-math/m21-02",
+        "grade3-math/m21-03",
+        "grade3-math/m21-04",
+        "grade3-math/m21-05"
+      ]
+    },
+    {
+      "id": "u577",
+      "unitNumber": 619,
+      "title": "Unit 619: Practice — Times 8 and 9",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-math/m21-practice"
+      ]
+    },
+    {
+      "id": "u578",
+      "unitNumber": 620,
+      "title": "Unit 620: Grade 3 — Division Facts",
+      "description": "Divide by 6, 7, 8 and 9 with the times facts you know.",
+      "icon": "prek-math-put-together",
+      "lessons": [
+        "grade3-math/m22-01",
+        "grade3-math/m22-02",
+        "grade3-math/m22-03",
+        "grade3-math/m22-04",
+        "grade3-math/m22-05"
+      ]
+    },
+    {
+      "id": "u579",
+      "unitNumber": 621,
+      "title": "Unit 621: Practice — Division Facts",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-math/m22-practice"
+      ]
+    },
+    {
+      "id": "u580",
+      "unitNumber": 622,
+      "title": "Unit 622: Grade 3 — Multiply Bigger Numbers",
+      "description": "Multiply tens and two-digit numbers.",
+      "icon": "counting-ten-rod",
+      "lessons": [
+        "grade3-math/m07-01",
+        "grade3-math/m07-02",
+        "grade3-math/m07-03",
+        "grade3-math/m07-04",
+        "grade3-math/m07-05"
+      ]
+    },
+    {
+      "id": "u581",
+      "unitNumber": 623,
+      "title": "Unit 623: Practice — Multiply Bigger Numbers",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-math/m07-practice"
+      ]
+    },
+    {
+      "id": "u582",
+      "unitNumber": 624,
+      "title": "Unit 624: Grade 3 — Multiply Hundreds",
+      "description": "Multiply three-digit numbers, and check the size of the answer.",
+      "icon": "counting-ten-rod",
+      "lessons": [
+        "grade3-math/m08-01",
+        "grade3-math/m08-02",
+        "grade3-math/m08-03",
+        "grade3-math/m08-04",
+        "grade3-math/m08-05"
+      ]
+    },
+    {
+      "id": "u583",
+      "unitNumber": 625,
+      "title": "Unit 625: Practice — Multiply Hundreds",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-math/m08-practice"
+      ]
+    },
+    {
+      "id": "u562",
+      "unitNumber": 626,
+      "title": "Unit 626: Grade 3 — Does Everyone Fit?",
       "description": "Divide into equal groups, and decide what to do with the ones left over.",
       "icon": "prek-math-put-together",
       "lessons": [
@@ -7886,8 +8006,8 @@
     },
     {
       "id": "u563",
-      "unitNumber": 617,
-      "title": "Unit 617: Practice — Does Everyone Fit?",
+      "unitNumber": 627,
+      "title": "Unit 627: Practice — Does Everyone Fit?",
       "description": "A mix from every lesson in the unit.",
       "icon": "kit-target",
       "lessons": [
@@ -7895,9 +8015,273 @@
       ]
     },
     {
+      "id": "u584",
+      "unitNumber": 628,
+      "title": "Unit 628: Grade 3 — Share Big Numbers",
+      "description": "Share hundreds, tens and ones, and check the answer.",
+      "icon": "prek-math-put-together",
+      "lessons": [
+        "grade3-math/m10-01",
+        "grade3-math/m10-02",
+        "grade3-math/m10-03",
+        "grade3-math/m10-04",
+        "grade3-math/m10-05"
+      ]
+    },
+    {
+      "id": "u585",
+      "unitNumber": 629,
+      "title": "Unit 629: Practice — Share Big Numbers",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-math/m10-practice"
+      ]
+    },
+    {
+      "id": "u586",
+      "unitNumber": 630,
+      "title": "Unit 630: Grade 3 — Two-Step Stories",
+      "description": "Solve stories that need two steps.",
+      "icon": "prek-math-put-together",
+      "lessons": [
+        "grade3-math/m11-01",
+        "grade3-math/m11-02",
+        "grade3-math/m11-03",
+        "grade3-math/m11-04",
+        "grade3-math/m11-05"
+      ]
+    },
+    {
+      "id": "u587",
+      "unitNumber": 631,
+      "title": "Unit 631: Practice — Two-Step Stories",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-math/m11-practice"
+      ]
+    },
+    {
+      "id": "u588",
+      "unitNumber": 632,
+      "title": "Unit 632: Grade 3 — Parts of a Whole",
+      "description": "Cut, name, build and place fractions.",
+      "icon": "prek-math-put-together",
+      "lessons": [
+        "grade3-math/m12-01",
+        "grade3-math/m12-02",
+        "grade3-math/m12-03",
+        "grade3-math/m12-04",
+        "grade3-math/m12-05"
+      ]
+    },
+    {
+      "id": "u589",
+      "unitNumber": 633,
+      "title": "Unit 633: Practice — Parts of a Whole",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-math/m12-practice"
+      ]
+    },
+    {
+      "id": "u590",
+      "unitNumber": 634,
+      "title": "Unit 634: Grade 3 — Using Fractions",
+      "description": "Compare fractions, and find a fraction of a number of things.",
+      "icon": "prek-math-put-together",
+      "lessons": [
+        "grade3-math/m13-01",
+        "grade3-math/m13-02",
+        "grade3-math/m13-03",
+        "grade3-math/m13-04",
+        "grade3-math/m13-05"
+      ]
+    },
+    {
+      "id": "u591",
+      "unitNumber": 635,
+      "title": "Unit 635: Practice — Using Fractions",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-math/m13-practice"
+      ]
+    },
+    {
+      "id": "u592",
+      "unitNumber": 636,
+      "title": "Unit 636: Grade 3 — Measuring Length",
+      "description": "Measure, compare and work with metres and centimetres.",
+      "icon": "prek-math-put-together",
+      "lessons": [
+        "grade3-math/m14-01",
+        "grade3-math/m14-02",
+        "grade3-math/m14-03",
+        "grade3-math/m14-04",
+        "grade3-math/m14-05"
+      ]
+    },
+    {
+      "id": "u593",
+      "unitNumber": 637,
+      "title": "Unit 637: Practice — Measuring Length",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-math/m14-practice"
+      ]
+    },
+    {
+      "id": "u594",
+      "unitNumber": 638,
+      "title": "Unit 638: Grade 3 — Weight and Water",
+      "description": "Read scales and jugs, and work with grams and millilitres.",
+      "icon": "prek-math-put-together",
+      "lessons": [
+        "grade3-math/m15-01",
+        "grade3-math/m15-02",
+        "grade3-math/m15-03",
+        "grade3-math/m15-04",
+        "grade3-math/m15-05"
+      ]
+    },
+    {
+      "id": "u595",
+      "unitNumber": 639,
+      "title": "Unit 639: Practice — Weight and Water",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-math/m15-practice"
+      ]
+    },
+    {
+      "id": "u596",
+      "unitNumber": 640,
+      "title": "Unit 640: Grade 3 — Time and Timetables",
+      "description": "Tell the time to the minute, and plan with a timetable.",
+      "icon": "prek-math-put-together",
+      "lessons": [
+        "grade3-math/m16-01",
+        "grade3-math/m16-02",
+        "grade3-math/m16-03",
+        "grade3-math/m16-04",
+        "grade3-math/m16-05"
+      ]
+    },
+    {
+      "id": "u597",
+      "unitNumber": 641,
+      "title": "Unit 641: Practice — Time and Timetables",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-math/m16-practice"
+      ]
+    },
+    {
+      "id": "u598",
+      "unitNumber": 642,
+      "title": "Unit 642: Grade 3 — Build Shapes",
+      "description": "Look at corners and heights, draw triangles and fold shapes.",
+      "icon": "prek-math-put-together",
+      "lessons": [
+        "grade3-math/m17-01",
+        "grade3-math/m17-02",
+        "grade3-math/m17-03",
+        "grade3-math/m17-04",
+        "grade3-math/m17-05"
+      ]
+    },
+    {
+      "id": "u599",
+      "unitNumber": 643,
+      "title": "Unit 643: Practice — Build Shapes",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-math/m17-practice"
+      ]
+    },
+    {
+      "id": "u600",
+      "unitNumber": 644,
+      "title": "Unit 644: Grade 3 — Around and Inside",
+      "description": "Measure around a shape, and measure the space inside.",
+      "icon": "prek-math-put-together",
+      "lessons": [
+        "grade3-math/m18-01",
+        "grade3-math/m18-02",
+        "grade3-math/m18-03",
+        "grade3-math/m18-04",
+        "grade3-math/m18-05"
+      ]
+    },
+    {
+      "id": "u601",
+      "unitNumber": 645,
+      "title": "Unit 645: Practice — Around and Inside",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-math/m18-practice"
+      ]
+    },
+    {
+      "id": "u602",
+      "unitNumber": 646,
+      "title": "Unit 646: Grade 3 — Patterns and Chance",
+      "description": "Find the rule in a pattern, and say what can happen.",
+      "icon": "prek-math-put-together",
+      "lessons": [
+        "grade3-math/m19-01",
+        "grade3-math/m19-02",
+        "grade3-math/m19-03",
+        "grade3-math/m19-04",
+        "grade3-math/m19-05"
+      ]
+    },
+    {
+      "id": "u603",
+      "unitNumber": 647,
+      "title": "Unit 647: Practice — Patterns and Chance",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-math/m19-practice"
+      ]
+    },
+    {
+      "id": "u604",
+      "unitNumber": 648,
+      "title": "Unit 648: Grade 3 — Ask and Show",
+      "description": "Ask a clear question, count the votes and show them.",
+      "icon": "prek-math-put-together",
+      "lessons": [
+        "grade3-math/m20-01",
+        "grade3-math/m20-02",
+        "grade3-math/m20-03",
+        "grade3-math/m20-04",
+        "grade3-math/m20-05"
+      ]
+    },
+    {
+      "id": "u605",
+      "unitNumber": 649,
+      "title": "Unit 649: Practice — Ask and Show",
+      "description": "A mix from every lesson in the unit.",
+      "icon": "kit-target",
+      "lessons": [
+        "grade3-math/m20-practice"
+      ]
+    },
+    {
       "id": "u620",
-      "unitNumber": 618,
-      "title": "Unit 618: Grade 3 — Fair Tests",
+      "unitNumber": 650,
+      "title": "Unit 650: Grade 3 — Fair Tests",
       "description": "Which question can this tool answer?",
       "icon": "kit-hint",
       "lessons": [
@@ -7910,8 +8294,8 @@
     },
     {
       "id": "u621",
-      "unitNumber": 619,
-      "title": "Unit 619: Practice — Fair Tests",
+      "unitNumber": 651,
+      "title": "Unit 651: Practice — Fair Tests",
       "description": "Repair this test. Change only the surface.",
       "icon": "kit-target",
       "lessons": [
@@ -7920,8 +8304,8 @@
     },
     {
       "id": "u622",
-      "unitNumber": 620,
-      "title": "Unit 620: Grade 3 — Push, Pull and Move",
+      "unitNumber": 652,
+      "title": "Unit 652: Grade 3 — Push, Pull and Move",
       "description": "Which cart went farther in the same time?",
       "icon": "kit-hint",
       "lessons": [
@@ -7934,8 +8318,8 @@
     },
     {
       "id": "u623",
-      "unitNumber": 621,
-      "title": "Unit 621: Practice — Push, Pull and Move",
+      "unitNumber": 653,
+      "title": "Unit 653: Practice — Push, Pull and Move",
       "description": "Which surface stops the cart sooner in distance?",
       "icon": "kit-target",
       "lessons": [
@@ -7944,8 +8328,8 @@
     },
     {
       "id": "u624",
-      "unitNumber": 622,
-      "title": "Unit 622: Grade 3 — Magnets",
+      "unitNumber": 654,
+      "title": "Unit 654: Grade 3 — Magnets",
       "description": "Which sample will the magnet lift more often?",
       "icon": "kit-hint",
       "lessons": [
@@ -7958,8 +8342,8 @@
     },
     {
       "id": "u625",
-      "unitNumber": 623,
-      "title": "Unit 623: Practice — Magnets",
+      "unitNumber": 655,
+      "title": "Unit 655: Practice — Magnets",
       "description": "Which catch holds the load every time?",
       "icon": "kit-target",
       "lessons": [
@@ -7968,8 +8352,8 @@
     },
     {
       "id": "u626",
-      "unitNumber": 624,
-      "title": "Unit 624: Grade 3 — Mix and Change",
+      "unitNumber": 656,
+      "title": "Unit 656: Grade 3 — Mix and Change",
       "description": "Which sample soaks up more water?",
       "icon": "kit-hint",
       "lessons": [
@@ -7982,8 +8366,8 @@
     },
     {
       "id": "u627",
-      "unitNumber": 625,
-      "title": "Unit 625: Practice — Mix and Change",
+      "unitNumber": 657,
+      "title": "Unit 657: Practice — Mix and Change",
       "description": "Recover gravel and salt from salty water. Order the steps.",
       "icon": "kit-target",
       "lessons": [
@@ -7992,8 +8376,8 @@
     },
     {
       "id": "u628",
-      "unitNumber": 626,
-      "title": "Unit 626: Grade 3 — Light and Sound",
+      "unitNumber": 658,
+      "title": "Unit 658: Grade 3 — Light and Sound",
       "description": "Trace the light that lets you see the object.",
       "icon": "kit-hint",
       "lessons": [
@@ -8006,8 +8390,8 @@
     },
     {
       "id": "u629",
-      "unitNumber": 627,
-      "title": "Unit 627: Practice — Light and Sound",
+      "unitNumber": 659,
+      "title": "Unit 659: Practice — Light and Sound",
       "description": "Choose the better signal for each place, in order.",
       "icon": "kit-target",
       "lessons": [
@@ -8016,8 +8400,8 @@
     },
     {
       "id": "u630",
-      "unitNumber": 628,
-      "title": "Unit 628: Grade 3 — Life Cycles",
+      "unitNumber": 660,
+      "title": "Unit 660: Grade 3 — Life Cycles",
       "description": "Which stage belongs to just one of these cycles?",
       "icon": "kit-hint",
       "lessons": [
@@ -8030,8 +8414,8 @@
     },
     {
       "id": "u631",
-      "unitNumber": 629,
-      "title": "Unit 629: Practice — Life Cycles",
+      "unitNumber": 661,
+      "title": "Unit 661: Practice — Life Cycles",
       "description": "Rebuild the cycle from the observation dates.",
       "icon": "kit-target",
       "lessons": [
@@ -8040,8 +8424,8 @@
     },
     {
       "id": "u632",
-      "unitNumber": 630,
-      "title": "Unit 630: Grade 3 — Same and Different",
+      "unitNumber": 662,
+      "title": "Unit 662: Grade 3 — Same and Different",
       "description": "How much taller is the tallest than the shortest?",
       "icon": "kit-hint",
       "lessons": [
@@ -8054,8 +8438,8 @@
     },
     {
       "id": "u633",
-      "unitNumber": 631,
-      "title": "Unit 631: Practice — Same and Different",
+      "unitNumber": 663,
+      "title": "Unit 663: Practice — Same and Different",
       "description": "Which growing condition gave taller shoots here?",
       "icon": "kit-target",
       "lessons": [
@@ -8064,8 +8448,8 @@
     },
     {
       "id": "u634",
-      "unitNumber": 632,
-      "title": "Unit 632: Grade 3 — Food Webs",
+      "unitNumber": 664,
+      "title": "Unit 664: Grade 3 — Food Webs",
       "description": "Trace energy from the plant to the final eater.",
       "icon": "kit-hint",
       "lessons": [
@@ -8078,8 +8462,8 @@
     },
     {
       "id": "u635",
-      "unitNumber": 633,
-      "title": "Unit 633: Practice — Food Webs",
+      "unitNumber": 665,
+      "title": "Unit 665: Practice — Food Webs",
       "description": "How much food is available after a new source appears?",
       "icon": "kit-target",
       "lessons": [
@@ -8088,8 +8472,8 @@
     },
     {
       "id": "u636",
-      "unitNumber": 634,
-      "title": "Unit 634: Grade 3 — Rocks and Fossils",
+      "unitNumber": 666,
+      "title": "Unit 666: Grade 3 — Rocks and Fossils",
       "description": "Which rock has the marked feature?",
       "icon": "kit-hint",
       "lessons": [
@@ -8102,8 +8486,8 @@
     },
     {
       "id": "u637",
-      "unitNumber": 635,
-      "title": "Unit 635: Practice — Rocks and Fossils",
+      "unitNumber": 667,
+      "title": "Unit 667: Practice — Rocks and Fossils",
       "description": "Choose two clues for a former sea on this hill.",
       "icon": "kit-target",
       "lessons": [
@@ -8112,8 +8496,8 @@
     },
     {
       "id": "u638",
-      "unitNumber": 636,
-      "title": "Unit 636: Grade 3 — Water Shapes the Land",
+      "unitNumber": 668,
+      "title": "Unit 668: Grade 3 — Water Shapes the Land",
       "description": "Trace water from the pond into a cloud.",
       "icon": "kit-hint",
       "lessons": [
@@ -8126,8 +8510,8 @@
     },
     {
       "id": "u639",
-      "unitNumber": 637,
-      "title": "Unit 637: Practice — Water Shapes the Land",
+      "unitNumber": 669,
+      "title": "Unit 669: Practice — Water Shapes the Land",
       "description": "Which cover reduces soil loss most?",
       "icon": "kit-target",
       "lessons": [
@@ -8136,8 +8520,8 @@
     },
     {
       "id": "u640",
-      "unitNumber": 638,
-      "title": "Unit 638: Grade 3 — Weather and Climate",
+      "unitNumber": 670,
+      "title": "Unit 670: Grade 3 — Weather and Climate",
       "description": "Complete the week. Enter the missing rainfall.",
       "icon": "kit-hint",
       "lessons": [
@@ -8150,8 +8534,8 @@
     },
     {
       "id": "u641",
-      "unitNumber": 639,
-      "title": "Unit 639: Practice — Weather and Climate",
+      "unitNumber": 671,
+      "title": "Unit 671: Practice — Weather and Climate",
       "description": "Choose the drier month using long-term averages.",
       "icon": "kit-target",
       "lessons": [
@@ -8160,8 +8544,8 @@
     },
     {
       "id": "u642",
-      "unitNumber": 640,
-      "title": "Unit 640: Grade 3 — Design and Improve",
+      "unitNumber": 672,
+      "title": "Unit 672: Grade 3 — Design and Improve",
       "description": "How many blocks must the bridge hold at once?",
       "icon": "kit-hint",
       "lessons": [
@@ -8174,8 +8558,8 @@
     },
     {
       "id": "u643",
-      "unitNumber": 641,
-      "title": "Unit 641: Practice — Design and Improve",
+      "unitNumber": 673,
+      "title": "Unit 673: Practice — Design and Improve",
       "description": "Meet the load target without exceeding the parts limit.",
       "icon": "kit-target",
       "lessons": [

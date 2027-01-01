@@ -1,6 +1,6 @@
 import type { RoundQuestion } from "..";
 import { nextId, type Mixer } from "../early";
-import type { Paint, Parts } from "../early/drawn/shapes";
+import type { Paint, Parts, Token } from "../early/drawn/shapes";
 
 /*
  * What every question on the work board is made of, in any grade: a line, a picture above, and
@@ -12,6 +12,7 @@ export interface Line { key: string; vars?: Record<string, string | number> }
 /** How many of each block, the biggest kind first: hundreds, tens and ones, or thousands as well. */
 export type Places = number[];
 export type PolyName = "triangle" | "right-triangle" | "square" | "rectangle" | "trapezoid" | "lean" | "kite" | "pentagon" | "hexagon" | "house";
+export type Point = [x: number, y: number];
 /** How a chart shows its counts. */
 export type Look = "pictures" | "tally" | "bars";
 /** A thing with a number or a word under it. */
@@ -30,7 +31,7 @@ export type Art =
   /** Ten frames: `first` of one colour, then `then` of another. */
   | { is: "frames"; first: number; then: number }
   /** A number line. Only the numbers in `named` are written; `ask` is where the ? goes. */
-  | { is: "line"; from: number; to: number; by: number; named: number[]; marks?: number[]; ask?: number[] }
+  | { is: "line"; from: number; to: number; by: number; named: number[]; marks?: number[]; ask?: number[]; /** One whole is this many steps: the names are fractions. */ whole?: number }
   | { is: "groups"; name: string; counts: number[] }
   | { is: "array"; name: string; rows: number; cols: number; split?: number }
   /** A whole over its parts; the one without a number is a ?. */
@@ -40,7 +41,7 @@ export type Art =
   | { is: "notes"; notes: number[] }
   /** What is in the purse, and what is bought. */
   | { is: "bill"; have?: number; /** It was handed over: the child is the seller. */ paid?: boolean; items: { name: string; price: number }[] }
-  | { is: "sum"; a: number; b: number; op: "+" | "−"; shift?: number }
+  | { is: "sum"; a: number; b: number; op: "+" | "−" | "×"; shift?: number }
   | { is: "dial"; kg: number; max: number }
   /** Water in a jug, in half litres. */
   | { is: "jug"; halves: number; max: number }
@@ -63,6 +64,23 @@ export type Art =
   | { is: "receipt"; items: { name: string; price: number }[]; total: number; paid?: number; change?: number }
   /** Sentences to put together. */
   | { is: "clues"; lines: Line[] }
+  /** Bars of the same length, one under another, cut into equal parts; some of them coloured. */
+  | { is: "strips"; rows: { parts: number; shaded: number; label?: string }[] }
+  /** One bar in parts, for a story. `total` goes over the whole of it. */
+  | { is: "model"; parts: { size: number; label: string }[]; total?: string }
+  /** A shape by its corners. `labels` are the sides' lengths, in turn; `line` is one line to look at; `right` marks a square corner. */
+  | { is: "figure"; points: Point[]; labels?: string[]; line?: [Point, Point]; right?: number; open?: boolean; paint?: Paint }
+  /** Flat shapes that may fold into a solid. */
+  | { is: "net"; of: "cylinder" | "cone" | "pyramid" | "box" }
+  | { is: "net"; cells: Point[] }
+  /** Shapes in a row, with a ? where one is missing; or loose in a bag. */
+  | { is: "shapes"; tokens: (Token | "?")[]; bag?: boolean }
+  /** Buses down the side, places along the top, minutes after midnight in the boxes. */
+  | { is: "timetable"; stops: Line[]; times: number[][]; find?: Line }
+  /** A scale or a jug with small units. Only the numbers in `named` are written. */
+  | { is: "gauge"; look: "scale" | "jug"; at: number; max: number; by: number; named: number[] }
+  /** The votes of two or three classes, one under another. */
+  | { is: "tallies"; names: string[]; sets: number[][] }
   | { is: "scatter"; things: string[]; seed: number }
   /** "Mangoes have more votes than eggs", with pictures for the names. */
   | { is: "claim"; chart: Extract<Art, { is: "chart" }>; a: string; b: string; line: Line };
@@ -71,11 +89,12 @@ export type Reply =
   /** Type into the boxes, written □. `verdict` asks as well whether Koda is right. */
   | { type: "write"; lines: string[]; want: string[]; slip?: string[]; khmer?: boolean; verdict?: boolean; unit?: string;
       /** One digit to a box. */ single?: boolean;
+      /** What each line is about. */ labels?: Line[];
       /** Write 3000 as 3,000. */ comma?: boolean }
   /** Look at it, guess, and only then read it. */
   | { type: "guess"; options: number[]; kg: number; max: number }
   /** A sum in columns, with a little box over each column that changes. */
-  | { type: "column"; a: number; b: number; op: "+" | "−" }
+  | { type: "column"; a: number; b: number; op: "+" | "−" | "×" }
   /** Put word tiles in a row; some are not needed. */
   | { type: "tiles"; n: number; tiles: string[]; want: string[] }
   /** Tap one. The first option is right; `keep` leaves them in this order when the place matters. */
@@ -89,7 +108,9 @@ export type Reply =
   /** Blocks on a mat. `goal` is where they should end up. */
   | { type: "blocks"; goal: "build" | "trade" | "other" | "take"; start: Places; n: number; take?: Places; total?: number }
   /** Put the flag on a tick, or draw to it. */
-  | { type: "mark"; from: number; to: number; by: number; named: number[]; want: number; look: "line" | "ruler" | "seats" }
+  | { type: "mark"; from: number; to: number; by: number; named: number[]; want: number; look: "line" | "ruler" | "seats" | "strip"; whole?: number }
+  /** Make something from parts: one choice in each row. A row without `right` is the child's own, and any choice will do. */
+  | { type: "parts"; rows: { about?: Line; options: Line[]; right?: number }[] }
   /** Jump along a line, then write a number. */
   | { type: "hop"; start: number; from: number; to: number; hop: number; hops: number; line: string; want: number }
   | { type: "clock"; begin: number; want: number; steps: number[] }
@@ -97,13 +118,15 @@ export type Reply =
   | { type: "share"; name: string; things: number; each: number; plates?: number; total?: number }
   /** Rows and columns: make `rows` by `cols`, turn it, or make another with the same number of squares. */
   | { type: "array"; name?: string; goal: "make" | "turn" | "same"; begin: [number, number]; want: [number, number]; total?: number }
-  | { type: "chart"; names: string[]; want: number[]; each: number; look: Look }
+  | { type: "chart"; names: string[]; want: number[]; each: number; look: Look; /** Half a picture can be used. */ half?: boolean }
   /** Cut a strip so its parts are equal. */
-  | { type: "cut"; width: number; parts: number; look: Paint }
+  | { type: "cut"; width: number; parts: number; look: Paint; /** Cuts that are there already. */ begin?: number[] }
   /** Colour squares, the same number of each colour. */
   | { type: "paint"; cols: number; rows: number; colours: number; each: number }
   /** Join dots into a shape with four sides. `begin` is the first side, already drawn. */
-  | { type: "dots"; begin: number[] }
+  | { type: "dots"; begin: number[]; /** Dots along each side of the board. */ board?: number; /** A triangle with a square corner and these two sides. */ legs?: [number, number] }
+  /** Deal blocks to `by` trays, opening what will not share, then write how many each, and what is left. */
+  | { type: "deal"; start: Places; by: number; rest: boolean }
   /** Tap every edge you would walk round. */
   | { type: "edges"; cols: number; rows: number; bite: number }
   | { type: "turn"; puzzle: number; begin: number }
@@ -188,7 +211,8 @@ export function expectedOf(reply: Reply): string {
   switch (reply.type) {
     case "write": return [...reply.want, ...(reply.verdict === undefined ? [] : [reply.verdict ? "right" : "not right"])].join(", ");
     case "guess": return String(reply.kg);
-    case "column": return String(reply.op === "+" ? reply.a + reply.b : reply.a - reply.b);
+    case "column": return String(reply.op === "×" ? reply.a * reply.b : reply.op === "+" ? reply.a + reply.b : reply.a - reply.b);
+    case "deal": { const n = worth(reply.start), q = Math.floor(n / reply.by); return reply.rest ? `${q}, ${n % reply.by} left` : String(q); }
     case "tiles": return reply.want.join(" ");
     case "choose": return nameOf(reply.options[reply.right]);
     case "order": return reply.cards.map(nameOf).join(", ");
@@ -196,6 +220,7 @@ export function expectedOf(reply: Reply): string {
     case "pay": return `${reply.want}${reply.ways > 1 ? `, ${reply.ways} ways` : ""}`;
     case "pick": return `${reply.count} that make ${reply.exact ?? `${reply.most} or less`}`;
     case "blocks": return String(reply.goal === "take" ? reply.n - worth(reply.take!) : reply.n);
+    case "parts": return reply.rows.map((r) => (r.right === undefined ? "any" : r.options[r.right].key)).join(", ");
     case "mark": case "hop": return String(reply.want);
     case "clock": return timeText(reply.want);
     case "share": return `${reply.things / reply.each} groups of ${reply.each}`;
@@ -203,7 +228,7 @@ export function expectedOf(reply: Reply): string {
     case "chart": return reply.want.join(", ");
     case "cut": return `${reply.parts} equal parts`;
     case "paint": return `${reply.each} of each`;
-    case "dots": return "four sides";
+    case "dots": return reply.legs ? `right triangle ${reply.legs.join(" by ")}` : "four sides";
     case "edges": return "all round";
     case "turn": return "it fits";
     case "pairs": return reply.n % 2 ? "odd" : "even";

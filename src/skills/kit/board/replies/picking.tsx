@@ -94,6 +94,26 @@ export const Sort: React.FC<ReplyProps<"sort">> = ({ reply: { bins, cards }, mad
   );
 };
 
+/** Made from parts: tap one in every row. */
+export const PartsBuilder: React.FC<ReplyProps<"parts">> = ({ reply: { rows }, made, live, solved, move }) => {
+  const said = useSaid();
+  return (
+    <ol className="flex w-full flex-col gap-2">
+      {rows.map(({ about, options }, row) => (
+        <li key={row} className={`${TRAY} ${edge(solved)} flex flex-col gap-1.5 !p-2`}>
+          {about && <span className="px-1 text-sm font-bold text-body">{said(about)}</span>}
+          <span className={`grid gap-1.5 ${options.every((o) => said(o).length < 15) ? "auto-cols-fr grid-flow-col" : "grid-cols-1"}`}>
+            {options.map((line, i) => {
+              const on = made.list[row] === i;
+              return <Press key={i} name={`part-${row}-${i}`} pressed={on} onClick={() => move(MOVES.part(row, i))} disabled={!live} className={`border-[3px] px-2 py-1.5 text-base font-bold leading-snug ${on ? (solved ? "border-emerald-500 bg-emerald-50 text-emerald-900" : "border-violet-600 bg-violet-50 text-violet-900") : "border-line bg-surface text-ink"}`}>{said(line)}</Press>;
+            })}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+};
+
 /** Word tiles, some of them not needed. */
 export const Tiles: React.FC<ReplyProps<"tiles">> = ({ reply: { tiles }, made, live, solved, move }) => (
   <div className="flex w-full flex-col gap-3">

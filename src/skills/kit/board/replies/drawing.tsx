@@ -6,6 +6,7 @@ import { Picture } from "../../early/Picture";
 import { ChartKey, ChartRow } from "../art/charts";
 import { DrawnLine, NumberLine, Seats } from "../art/lines";
 import { ClockArt } from "../art/measures";
+import { Strip } from "../art/more";
 import { EDGE } from "../art/shapes";
 import { MOVES } from "../answers";
 import { dotAt, DOTS, edgesOf, PUZZLES, squaresOf } from "../geometry";
@@ -16,14 +17,14 @@ import type { ReplyProps } from "./types";
 
 /** Move the flag along, or the pencil, one tick or a whole row at a time. */
 export const Mark: React.FC<ReplyProps<"mark">> = ({ reply, made, live, solved, move }) => {
-  const { from, to, by, named, look } = reply, at = made.list[0], here = at ?? from;
+  const { from, to, by, named, look, whole } = reply, at = made.list[0], here = at ?? from;
   const go = (step: number) => () => move(() => { const next = here + step; return next < from || next > to ? null : { ...made, list: [next] }; });
   const jump = look === "seats" ? 10 : 0;
   const button = (name: string, step: number, child: React.ReactNode, label: string) => <Press key={name} name={name} label={label} onClick={go(step)} disabled={!live} className={`grid min-w-14 place-items-center px-3 text-base font-bold ${QUIET}`}>{child}</Press>;
   return (
     <div className="flex w-full flex-col items-center gap-3" data-at={here}>
       <div className={`${TRAY} ${edge(solved)}`}>
-        {look === "seats" ? <Seats seats={to} at={here} /> : look === "ruler" ? <DrawnLine long={to} to={here} /> : <NumberLine from={from} to={to} by={by} named={named} flag={here} />}
+        {look === "seats" ? <Seats seats={to} at={here} /> : look === "ruler" ? <DrawnLine long={to} to={here} /> : look === "strip" ? <Strip parts={to} shaded={here} /> : <NumberLine from={from} to={to} by={by} named={named} flag={here} whole={whole} />}
       </div>
       <div className="flex flex-wrap justify-center gap-2">
         {jump > 0 && button("row-back", -jump, "− 10", kt("back", { n: jump }))}
@@ -37,9 +38,9 @@ export const Mark: React.FC<ReplyProps<"mark">> = ({ reply, made, live, solved, 
 
 /** Move the hands: they turn together, as on a real clock. */
 export const SetClock: React.FC<ReplyProps<"clock">> = ({ reply: { steps }, made, live, solved, move }) => {
-  const words = (by: number) => kt(by === 60 ? "hourStep" : by === 30 ? "halfStep" : "minutesStep", { n: by });
+  const words = (by: number) => kt(by === 60 ? "hourStep" : by === 30 ? "halfStep" : by === 1 ? "minuteStep" : "minutesStep", { n: by });
   const button = (name: string, by: number, label: string) => <Press key={name} name={name} label={label} onClick={() => move(MOVES.turnClock(by))} disabled={!live} className={`px-2 text-base font-bold ${QUIET}`}>{label}</Press>;
-  const last = steps[steps.length - 1];
+  const last = steps[steps.length - 1]; // the smallest step also goes back
   return (
     <div className="flex w-full flex-col items-center gap-3" data-time={timeText(made.list[0])}>
       <span className={`rounded-full border-4 p-1 ${solved ? "border-emerald-500" : "border-transparent"}`}><ClockArt minutes={made.list[0]} className="size-52" /></span>
@@ -49,7 +50,7 @@ export const SetClock: React.FC<ReplyProps<"clock">> = ({ reply: { steps }, made
 };
 
 /** A chart to fill, a row at a time. */
-export const MakeChart: React.FC<ReplyProps<"chart">> = ({ reply: { names, each, look }, made, live, solved, move }) => (
+export const MakeChart: React.FC<ReplyProps<"chart">> = ({ reply: { names, each, look, half }, made, live, solved, move }) => (
   <div className={`${TRAY} ${edge(solved)} flex flex-col gap-2`}>
     {look === "pictures" && <ChartKey name={names[0]} each={each} />}
     {names.map((name, i) => (
@@ -57,6 +58,7 @@ export const MakeChart: React.FC<ReplyProps<"chart">> = ({ reply: { names, each,
         <Picture name={name} className="size-9 shrink-0 object-contain" /><ChartRow name={name} count={made.list[i]} look={look} at={i} />
         <Press name={`less-${i}`} label={kt("oneLess")} onClick={() => move(MOVES.by(i, -1, 15))} disabled={!live} className={`grid w-12 shrink-0 place-items-center ${QUIET}`}><Minus size={22} strokeWidth={3} aria-hidden="true" /></Press>
         <Press name={`more-${i}`} label={kt("oneMore")} onClick={() => move(MOVES.by(i, 1, look === "tally" ? 15 : 10))} disabled={!live} className={`grid w-12 shrink-0 place-items-center ${QUIET}`}><Plus size={22} strokeWidth={3} aria-hidden="true" /></Press>
+        {half && <Press name={`half-${i}`} label={kt("half")} onClick={() => move(MOVES.by(i, 0.5, 10))} disabled={!live} className={`grid w-12 shrink-0 place-items-center text-xl font-bold ${QUIET}`}>½</Press>}
       </div>
     ))}
   </div>
@@ -102,18 +104,18 @@ export const Paint: React.FC<ReplyProps<"paint">> = ({ reply: { cols, rows, colo
 );
 
 /** Dots to join. The last side closes by itself. */
-export const Dots: React.FC<ReplyProps<"dots">> = ({ reply: { begin }, made, live, solved, move }) => {
-  const at = (i: number) => dotAt(i).map((v) => 30 + v * 60), path = made.list.map((i) => at(i).join(",")).join(" ");
+export const Dots: React.FC<ReplyProps<"dots">> = ({ reply: { begin, board = DOTS, legs }, made, live, solved, move }) => {
+  const corners = legs ? 3 : 4, size = board * 60, at = (i: number) => dotAt(i, board).map((v) => 30 + v * 60), path = made.list.map((i) => at(i).join(",")).join(" ");
   return (
     <div className={`${TRAY} ${edge(solved)} grid place-items-center`}>
-      <span className="relative block size-[15rem]">
-        <svg viewBox="0 0 240 240" className="absolute inset-0" aria-hidden="true">
-          {made.list.length === 4 ? <polygon points={path} fill={FILL.purple} fillOpacity={0.25} stroke={FILL.purple} strokeWidth={5} strokeLinejoin="round" /> : <polyline points={path} fill="none" stroke={FILL.purple} strokeWidth={5} strokeLinecap="round" />}
+      <span className="relative block" style={{ width: size, height: size }}>
+        <svg viewBox={`0 0 ${size} ${size}`} className="absolute inset-0" aria-hidden="true">
+          {made.list.length === corners ? <polygon points={path} fill={FILL.purple} fillOpacity={0.25} stroke={FILL.purple} strokeWidth={5} strokeLinejoin="round" /> : <polyline points={path} fill="none" stroke={FILL.purple} strokeWidth={5} strokeLinecap="round" />}
         </svg>
-        {span(DOTS * DOTS).map((i) => {
+        {span(board * board).map((i) => {
           const [x, y] = at(i), on = made.list.includes(i);
           return (
-            <button key={i} type="button" data-early={`dot-${i}`} aria-pressed={on} aria-label={kt("dot", { row: dotAt(i)[1] + 1, n: dotAt(i)[0] + 1 })} onClick={() => move(MOVES.dot(i, begin.length))} disabled={!live}
+            <button key={i} type="button" data-early={`dot-${i}`} aria-pressed={on} aria-label={kt("dot", { row: dotAt(i, board)[1] + 1, n: dotAt(i, board)[0] + 1 })} onClick={() => move(MOVES.dot(i, begin.length, corners))} disabled={!live}
               className="absolute grid size-14 -translate-x-1/2 -translate-y-1/2 touch-manipulation place-items-center rounded-full focus:outline-none focus-visible:ring-4 focus-visible:ring-violet-600" style={{ left: x, top: y }}>
               <span className={`rounded-full ${on ? "size-5 bg-violet-700 dark:bg-violet-300" : "size-3.5 bg-slate-500"}`} />
             </button>

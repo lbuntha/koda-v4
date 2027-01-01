@@ -4,7 +4,7 @@
 export type Dot = [x: number, y: number];
 /** The dots of a board are numbered along the rows. */
 export const DOTS = 4;
-export const dotAt = (i: number): Dot => [i % DOTS, Math.floor(i / DOTS)];
+export const dotAt = (i: number, across = DOTS): Dot => [i % across, Math.floor(i / across)];
 
 const cross = ([ax, ay]: Dot, [bx, by]: Dot, [cx, cy]: Dot) => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
 const meet = (a: Dot, b: Dot, c: Dot, d: Dot) => cross(a, b, c) * cross(a, b, d) < 0 && cross(c, d, a) * cross(c, d, b) < 0;
@@ -19,6 +19,20 @@ export function hasFourSides(list: readonly number[]): boolean {
 /** One way to finish a shape from its first side. */
 export function finishSides(begin: readonly number[]): number[] {
   for (let c = 0; c < DOTS * DOTS; c += 1) for (let d = 0; d < DOTS * DOTS; d += 1) if (hasFourSides([...begin, c, d])) return [...begin, c, d];
+  return [...begin];
+}
+
+/** Three dots make a triangle with a square corner between sides this long. */
+export function hasLegs(list: readonly number[], legs: readonly [number, number], across = DOTS): boolean {
+  if (list.length !== 3) return false;
+  const p = list.map((i) => dotAt(i, across)), want = [...legs].sort((a, b) => a - b).map((n) => n * n).join();
+  return p.some((corner, i) => {
+    const [u, v] = [1, 2].map((k) => p[(i + k) % 3]).map(([x, y]) => [x - corner[0], y - corner[1]]);
+    return u[0] * v[0] + u[1] * v[1] === 0 && [u, v].map(([x, y]) => x * x + y * y).sort((a, b) => a - b).join() === want;
+  });
+}
+export function finishLegs(begin: readonly number[], legs: readonly [number, number], across = DOTS): number[] {
+  for (let b = 0; b < across * across; b += 1) for (let c = 0; c < across * across; c += 1) if (hasLegs([...begin, b, c], legs, across)) return [...begin, b, c];
   return [...begin];
 }
 

@@ -22,7 +22,7 @@ const about = (q: Question) => `${q.mode} ${q.kind} ${q.place} ${q.n} ÷ ${q.siz
 
 describe("Grade 3 Math: the unit", () => {
   it("has a maker for every lesson, in the plan's order on the path", () => {
-    expect(skill.lessons.map((l) => l.id)).toEqual(["m01", "m02", "m03", "m04", "m05", "m09"].flatMap((m) => ["01", "02", "03", "04", "05", "practice"].map((l) => `${m}-${l}`)));
+    expect(skill.lessons.map((l) => l.id)).toEqual(["m01", "m02", "m03", "m04", "m05", "m06", "m21", "m22", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "m15", "m16", "m17", "m18", "m19", "m20"].flatMap((m) => ["01", "02", "03", "04", "05", "practice"].map((l) => `${m}-${l}`)));
     expect(course.units.flatMap((u) => u.lessons).filter((id) => id.startsWith("grade3-math/"))).toEqual(skill.lessons.map((l) => `grade3-math/${l.id}`));
     const setups = skill.lessons.filter((l) => l.activity === "grade3-math/fit").map((l) => setupOf(l.params as Params));
     expect(new Set(setups.flatMap((s) => [s.mode, s.challenge].filter(Boolean)))).toEqual(new Set(MODES));

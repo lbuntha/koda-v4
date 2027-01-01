@@ -1416,6 +1416,1421 @@
       }
     },
     {
+      "id": "m06-01",
+      "title": "Sixes from Fives",
+      "concept": "Build a times 6 fact from times 5",
+      "conceptKey": "g3-m06-01",
+      "requires": [],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 31,
+        "question": {
+          "mode": "m06-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Times 6 and 7",
+          "shortDesc": "Build a times 6 fact from times 5",
+          "targetObjective": "Build a times 6 fact from times 5",
+          "stepByStep": [
+            "Watch and listen.",
+            "Start with the fives. Then add one more group.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Start with the fives. Then add one more group.",
+          "audioPrompt": "Build a times 6 fact from times 5"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Ask: if 5 × 8 is 40, what is 6 × 8?",
+      "trajectoryLevel": "g3-m06-01",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m06-02",
+      "title": "Times 6",
+      "concept": "Remember the times 6 facts",
+      "conceptKey": "g3-m06-02",
+      "requires": [
+        "g3-m06-01"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 32,
+        "question": {
+          "mode": "m06-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Times 6 and 7",
+          "shortDesc": "Remember the times 6 facts",
+          "targetObjective": "Remember the times 6 facts",
+          "stepByStep": [
+            "Watch and listen.",
+            "Stuck? Start from the fives and add one more group.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Stuck? Start from the fives and add one more group.",
+          "audioPrompt": "Remember the times 6 facts"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Ask three times 6 facts on the way home. Keep it quick.",
+      "trajectoryLevel": "g3-m06-02",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m06-03",
+      "title": "Sevens from Fives and Twos",
+      "concept": "Build a times 7 fact from times 5 and times 2",
+      "conceptKey": "g3-m06-03",
+      "requires": [
+        "g3-m06-02"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 33,
+        "question": {
+          "mode": "m06-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Times 6 and 7",
+          "shortDesc": "Build a times 7 fact from times 5 and times 2",
+          "targetObjective": "Build a times 7 fact from times 5 and times 2",
+          "stepByStep": [
+            "Watch and listen.",
+            "Work out the fives. Work out the twos. Put them together.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Work out the fives. Work out the twos. Put them together.",
+          "audioPrompt": "Build a times 7 fact from times 5 and times 2"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Lay out 4 rows of 7 beans. Split each row into 5 and 2.",
+      "trajectoryLevel": "g3-m06-03",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m06-04",
+      "title": "Times 7",
+      "concept": "Remember the times 7 facts",
+      "conceptKey": "g3-m06-04",
+      "requires": [
+        "g3-m06-03"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 34,
+        "question": {
+          "mode": "m06-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Times 6 and 7",
+          "shortDesc": "Remember the times 7 facts",
+          "targetObjective": "Remember the times 7 facts",
+          "stepByStep": [
+            "Watch and listen.",
+            "Split the seven into five and two.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Split the seven into five and two.",
+          "audioPrompt": "Remember the times 7 facts"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "How many days are in 3 weeks? In 6 weeks?",
+      "trajectoryLevel": "g3-m06-04",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m06-05",
+      "title": "Extra · Turn It Around",
+      "concept": "See that 6 × 8 and 8 × 6 are the same",
+      "conceptKey": "g3-m06-05",
+      "requires": [
+        "g3-m06-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 35,
+        "question": {
+          "mode": "m06-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Times 6 and 7",
+          "shortDesc": "See that 6 × 8 and 8 × 6 are the same",
+          "targetObjective": "See that 6 × 8 and 8 × 6 are the same",
+          "stepByStep": [
+            "Watch and listen.",
+            "Turn the tray. Did any of them go away?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Turn the tray. Did any of them go away?",
+          "audioPrompt": "See that 6 × 8 and 8 × 6 are the same"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Look at an egg tray from two sides. Count the rows each way.",
+      "trajectoryLevel": "g3-m06-05",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m06-practice",
+      "title": "Practice: Times 6 and 7",
+      "concept": "Times 6 and 7",
+      "conceptKey": "g3-m06-practice",
+      "requires": [
+        "g3-m06-01",
+        "g3-m06-02",
+        "g3-m06-03",
+        "g3-m06-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 36,
+        "question": {
+          "practice": true,
+          "modes": [
+            "m06-01",
+            "m06-02",
+            "m06-03",
+            "m06-04"
+          ],
+          "challenge": "m06-challenge",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "mode": "board",
+          "tier": "intermediate",
+          "difficultyColor": "emerald",
+          "category": "Times 6 and 7",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Try a mix on your own.",
+          "stepByStep": [
+            "Read or listen to each question.",
+            "Take your time.",
+            "Check your work before you go on."
+          ],
+          "kidTip": "Split the seven into five and two.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+      "trajectoryLevel": "g3-m06-practice",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m21-01",
+      "title": "Double, Double, Double",
+      "concept": "Double three times to find a times 8 fact",
+      "conceptKey": "g3-m21-01",
+      "requires": [],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 37,
+        "question": {
+          "mode": "m21-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Times 8 and 9",
+          "shortDesc": "Double three times to find a times 8 fact",
+          "targetObjective": "Double three times to find a times 8 fact",
+          "stepByStep": [
+            "Watch and listen.",
+            "Double your last answer each time.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Double your last answer each time.",
+          "audioPrompt": "Double three times to find a times 8 fact"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Pick a number such as 7. Double it three times together.",
+      "trajectoryLevel": "g3-m21-01",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m21-02",
+      "title": "Times 8",
+      "concept": "Remember the times 8 facts",
+      "conceptKey": "g3-m21-02",
+      "requires": [
+        "g3-m21-01"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 38,
+        "question": {
+          "mode": "m21-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Times 8 and 9",
+          "shortDesc": "Remember the times 8 facts",
+          "targetObjective": "Remember the times 8 facts",
+          "stepByStep": [
+            "Watch and listen.",
+            "Stuck? Double, double and double again.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Stuck? Double, double and double again.",
+          "audioPrompt": "Remember the times 8 facts"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Ask how many legs 6 spiders have. A spider has 8.",
+      "trajectoryLevel": "g3-m21-02",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m21-03",
+      "title": "Nines from Tens",
+      "concept": "Take one group from times 10 to find times 9",
+      "conceptKey": "g3-m21-03",
+      "requires": [
+        "g3-m21-02"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 39,
+        "question": {
+          "mode": "m21-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Times 8 and 9",
+          "shortDesc": "Take one group from times 10 to find times 9",
+          "targetObjective": "Take one group from times 10 to find times 9",
+          "stepByStep": [
+            "Watch and listen.",
+            "Start with ten groups. Take one whole group away.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Start with ten groups. Take one whole group away.",
+          "audioPrompt": "Take one group from times 10 to find times 9"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Ask: 10 × 6 is 60. What is 9 × 6?",
+      "trajectoryLevel": "g3-m21-03",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m21-04",
+      "title": "Times 9",
+      "concept": "Remember the times 9 facts",
+      "conceptKey": "g3-m21-04",
+      "requires": [
+        "g3-m21-03"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 40,
+        "question": {
+          "mode": "m21-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Times 8 and 9",
+          "shortDesc": "Remember the times 9 facts",
+          "targetObjective": "Remember the times 9 facts",
+          "stepByStep": [
+            "Watch and listen.",
+            "Think of ten groups. Then make it one group less.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Think of ten groups. Then make it one group less.",
+          "audioPrompt": "Remember the times 9 facts"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Ask the nines in any order, not one after another.",
+      "trajectoryLevel": "g3-m21-04",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m21-05",
+      "title": "Extra · The Secret of Nines",
+      "concept": "Use the digits to check a times 9 fact",
+      "conceptKey": "g3-m21-05",
+      "requires": [
+        "g3-m21-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 41,
+        "question": {
+          "mode": "m21-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Times 8 and 9",
+          "shortDesc": "Use the digits to check a times 9 fact",
+          "targetObjective": "Use the digits to check a times 9 fact",
+          "stepByStep": [
+            "Watch and listen.",
+            "Add the two digits of the answer. What do you notice?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Add the two digits of the answer. What do you notice?",
+          "audioPrompt": "Use the digits to check a times 9 fact"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Write 9, 18, 27, 36. Add the digits of each one.",
+      "trajectoryLevel": "g3-m21-05",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m21-practice",
+      "title": "Practice: Times 8 and 9",
+      "concept": "Times 8 and 9",
+      "conceptKey": "g3-m21-practice",
+      "requires": [
+        "g3-m21-01",
+        "g3-m21-02",
+        "g3-m21-03",
+        "g3-m21-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 42,
+        "question": {
+          "practice": true,
+          "modes": [
+            "m21-01",
+            "m21-02",
+            "m21-03",
+            "m21-04"
+          ],
+          "challenge": "m21-challenge",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "mode": "board",
+          "tier": "intermediate",
+          "difficultyColor": "emerald",
+          "category": "Times 8 and 9",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Try a mix on your own.",
+          "stepByStep": [
+            "Read or listen to each question.",
+            "Take your time.",
+            "Check your work before you go on."
+          ],
+          "kidTip": "Think of ten groups. Then make it one group less.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+      "trajectoryLevel": "g3-m21-practice",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m22-01",
+      "title": "Divide by 6",
+      "concept": "Divide by 6 with a times fact",
+      "conceptKey": "g3-m22-01",
+      "requires": [],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 43,
+        "question": {
+          "mode": "m22-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Division Facts",
+          "shortDesc": "Divide by 6 with a times fact",
+          "targetObjective": "Divide by 6 with a times fact",
+          "stepByStep": [
+            "Watch and listen.",
+            "Which six fact makes this total?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Which six fact makes this total?",
+          "audioPrompt": "Divide by 6 with a times fact"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Share 24 sweets into bags of 6. Say the times fact that matches.",
+      "trajectoryLevel": "g3-m22-01",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m22-02",
+      "title": "Divide by 7",
+      "concept": "Divide by 7 with a times fact",
+      "conceptKey": "g3-m22-02",
+      "requires": [
+        "g3-m22-01"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 44,
+        "question": {
+          "mode": "m22-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Division Facts",
+          "shortDesc": "Divide by 7 with a times fact",
+          "targetObjective": "Divide by 7 with a times fact",
+          "stepByStep": [
+            "Watch and listen.",
+            "Which seven fact makes this total?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Which seven fact makes this total?",
+          "audioPrompt": "Divide by 7 with a times fact"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Ask how many weeks are in 28 days.",
+      "trajectoryLevel": "g3-m22-02",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m22-03",
+      "title": "Divide by 8",
+      "concept": "Divide by 8 with a times fact",
+      "conceptKey": "g3-m22-03",
+      "requires": [
+        "g3-m22-02"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 45,
+        "question": {
+          "mode": "m22-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Division Facts",
+          "shortDesc": "Divide by 8 with a times fact",
+          "targetObjective": "Divide by 8 with a times fact",
+          "stepByStep": [
+            "Watch and listen.",
+            "Which eight fact makes this total?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Which eight fact makes this total?",
+          "audioPrompt": "Divide by 8 with a times fact"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Ask how many trays of 8 hold 40 eggs.",
+      "trajectoryLevel": "g3-m22-03",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m22-04",
+      "title": "Divide by 9",
+      "concept": "Divide by 9 with a times fact",
+      "conceptKey": "g3-m22-04",
+      "requires": [
+        "g3-m22-03"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 46,
+        "question": {
+          "mode": "m22-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Division Facts",
+          "shortDesc": "Divide by 9 with a times fact",
+          "targetObjective": "Divide by 9 with a times fact",
+          "stepByStep": [
+            "Watch and listen.",
+            "Which nine fact makes this total?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Which nine fact makes this total?",
+          "audioPrompt": "Divide by 9 with a times fact"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Say 63 ÷ 9. Ask which times fact helps.",
+      "trajectoryLevel": "g3-m22-04",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m22-05",
+      "title": "Extra · Which Fact Helps?",
+      "concept": "Choose the times fact that helps you divide",
+      "conceptKey": "g3-m22-05",
+      "requires": [
+        "g3-m22-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 47,
+        "question": {
+          "mode": "m22-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Division Facts",
+          "shortDesc": "Choose the times fact that helps you divide",
+          "targetObjective": "Choose the times fact that helps you divide",
+          "stepByStep": [
+            "Watch and listen.",
+            "Look for a fact that makes the same total.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Look for a fact that makes the same total.",
+          "audioPrompt": "Choose the times fact that helps you divide"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Say 6 × 8 = 48. Ask for the two divisions it gives.",
+      "trajectoryLevel": "g3-m22-05",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m22-practice",
+      "title": "Practice: Division Facts",
+      "concept": "Division Facts",
+      "conceptKey": "g3-m22-practice",
+      "requires": [
+        "g3-m22-01",
+        "g3-m22-02",
+        "g3-m22-03",
+        "g3-m22-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 48,
+        "question": {
+          "practice": true,
+          "modes": [
+            "m22-01",
+            "m22-02",
+            "m22-03",
+            "m22-04"
+          ],
+          "challenge": "m22-challenge",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "mode": "board",
+          "tier": "intermediate",
+          "difficultyColor": "emerald",
+          "category": "Division Facts",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Try a mix on your own.",
+          "stepByStep": [
+            "Read or listen to each question.",
+            "Take your time.",
+            "Check your work before you go on."
+          ],
+          "kidTip": "Which nine fact makes this total?",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+      "trajectoryLevel": "g3-m22-practice",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m07-01",
+      "title": "Any Times Fact",
+      "concept": "Remember any times fact up to 9 × 9",
+      "conceptKey": "g3-m07-01",
+      "requires": [],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 49,
+        "question": {
+          "mode": "m07-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Multiply Bigger Numbers",
+          "shortDesc": "Remember any times fact up to 9 × 9",
+          "targetObjective": "Remember any times fact up to 9 × 9",
+          "stepByStep": [
+            "Watch and listen.",
+            "Find a fact nearby that you know. Add or take one group.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Find a fact nearby that you know. Add or take one group.",
+          "audioPrompt": "Remember any times fact up to 9 × 9"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "counting-ten-rod",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Take turns asking any times fact. Include the ones your child finds hard.",
+      "trajectoryLevel": "g3-m07-01",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m07-02",
+      "title": "Times Tens",
+      "concept": "Multiply by tens",
+      "conceptKey": "g3-m07-02",
+      "requires": [
+        "g3-m07-01"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 50,
+        "question": {
+          "mode": "m07-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Multiply Bigger Numbers",
+          "shortDesc": "Multiply by tens",
+          "targetObjective": "Multiply by tens",
+          "stepByStep": [
+            "Watch and listen.",
+            "Use the small fact first. Then remember they are tens.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Use the small fact first. Then remember they are tens.",
+          "audioPrompt": "Multiply by tens"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "counting-ten-rod",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Ask: 4 notes of 20 dollars. How much is that?",
+      "trajectoryLevel": "g3-m07-02",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m07-03",
+      "title": "Split and Multiply",
+      "concept": "Split a number into tens and ones to multiply",
+      "conceptKey": "g3-m07-03",
+      "requires": [
+        "g3-m07-02"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 51,
+        "question": {
+          "mode": "m07-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Multiply Bigger Numbers",
+          "shortDesc": "Split a number into tens and ones to multiply",
+          "targetObjective": "Split a number into tens and ones to multiply",
+          "stepByStep": [
+            "Watch and listen.",
+            "Multiply the tens. Multiply the ones. Keep both parts.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Multiply the tens. Multiply the ones. Keep both parts.",
+          "audioPrompt": "Split a number into tens and ones to multiply"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "counting-ten-rod",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Work out 5 × 23 by splitting 23 into 20 and 3.",
+      "trajectoryLevel": "g3-m07-03",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m07-04",
+      "title": "Trade the Ones",
+      "concept": "Multiply in columns and trade ten ones",
+      "conceptKey": "g3-m07-04",
+      "requires": [
+        "g3-m07-03"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 52,
+        "question": {
+          "mode": "m07-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Multiply Bigger Numbers",
+          "shortDesc": "Multiply in columns and trade ten ones",
+          "targetObjective": "Multiply in columns and trade ten ones",
+          "stepByStep": [
+            "Watch and listen.",
+            "Multiply the ones first. Where do the extra tens go?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Multiply the ones first. Where do the extra tens go?",
+          "audioPrompt": "Multiply in columns and trade ten ones"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "counting-ten-rod",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Let your child show you one sum in columns, and say each step.",
+      "trajectoryLevel": "g3-m07-04",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m07-05",
+      "title": "Extra · Two Ways to Split",
+      "concept": "Split a number two ways and get the same answer",
+      "conceptKey": "g3-m07-05",
+      "requires": [
+        "g3-m07-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 53,
+        "question": {
+          "mode": "m07-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Multiply Bigger Numbers",
+          "shortDesc": "Split a number two ways and get the same answer",
+          "targetObjective": "Split a number two ways and get the same answer",
+          "stepByStep": [
+            "Watch and listen.",
+            "What is missing from the number you split?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "What is missing from the number you split?",
+          "audioPrompt": "Split a number two ways and get the same answer"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "counting-ten-rod",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Ask for two ways to split 24 before multiplying.",
+      "trajectoryLevel": "g3-m07-05",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m07-practice",
+      "title": "Practice: Multiply Bigger Numbers",
+      "concept": "Multiply Bigger Numbers",
+      "conceptKey": "g3-m07-practice",
+      "requires": [
+        "g3-m07-01",
+        "g3-m07-02",
+        "g3-m07-03",
+        "g3-m07-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 54,
+        "question": {
+          "practice": true,
+          "modes": [
+            "m07-01",
+            "m07-02",
+            "m07-03",
+            "m07-04"
+          ],
+          "challenge": "m07-challenge",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "mode": "board",
+          "tier": "intermediate",
+          "difficultyColor": "emerald",
+          "category": "Multiply Bigger Numbers",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Try a mix on your own.",
+          "stepByStep": [
+            "Read or listen to each question.",
+            "Take your time.",
+            "Check your work before you go on."
+          ],
+          "kidTip": "Multiply the ones first. Where do the extra tens go?",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+      "trajectoryLevel": "g3-m07-practice",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m08-01",
+      "title": "Hundreds, Tens and Ones",
+      "concept": "Multiply each place of a three-digit number",
+      "conceptKey": "g3-m08-01",
+      "requires": [],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 55,
+        "question": {
+          "mode": "m08-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Multiply Hundreds",
+          "shortDesc": "Multiply each place of a three-digit number",
+          "targetObjective": "Multiply each place of a three-digit number",
+          "stepByStep": [
+            "Watch and listen.",
+            "Multiply one place at a time. Then add all the parts.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Multiply one place at a time. Then add all the parts.",
+          "audioPrompt": "Multiply each place of a three-digit number"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "counting-ten-rod",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Say 3 × 214 as 3 × 200, 3 × 10 and 3 × 4.",
+      "trajectoryLevel": "g3-m08-01",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m08-02",
+      "title": "Zero in the Middle",
+      "concept": "Multiply a number with a zero in the middle",
+      "conceptKey": "g3-m08-02",
+      "requires": [
+        "g3-m08-01"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 56,
+        "question": {
+          "mode": "m08-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Multiply Hundreds",
+          "shortDesc": "Multiply a number with a zero in the middle",
+          "targetObjective": "Multiply a number with a zero in the middle",
+          "stepByStep": [
+            "Watch and listen.",
+            "Nothing times a number is still nothing. Did you trade any tens?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Nothing times a number is still nothing. Did you trade any tens?",
+          "audioPrompt": "Multiply a number with a zero in the middle"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "counting-ten-rod",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Ask why 4 × 205 is not 4 × 25.",
+      "trajectoryLevel": "g3-m08-02",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m08-03",
+      "title": "Two Trades",
+      "concept": "Multiply and trade twice",
+      "conceptKey": "g3-m08-03",
+      "requires": [
+        "g3-m08-02"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 57,
+        "question": {
+          "mode": "m08-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Multiply Hundreds",
+          "shortDesc": "Multiply and trade twice",
+          "targetObjective": "Multiply and trade twice",
+          "stepByStep": [
+            "Watch and listen.",
+            "Multiply first. Then add what you traded.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Multiply first. Then add what you traded.",
+          "audioPrompt": "Multiply and trade twice"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "counting-ten-rod",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Look for the small trade numbers in your child’s work.",
+      "trajectoryLevel": "g3-m08-03",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m08-04",
+      "title": "About How Much?",
+      "concept": "Check if a product is a sensible size",
+      "conceptKey": "g3-m08-04",
+      "requires": [
+        "g3-m08-03"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 58,
+        "question": {
+          "mode": "m08-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Multiply Hundreds",
+          "shortDesc": "Check if a product is a sensible size",
+          "targetObjective": "Check if a product is a sensible size",
+          "stepByStep": [
+            "Watch and listen.",
+            "The answer sits between the two round ones. Does it?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "The answer sits between the two round ones. Does it?",
+          "audioPrompt": "Check if a product is a sensible size"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "counting-ten-rod",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Before a sum, ask: will it be more or less than 1,000?",
+      "trajectoryLevel": "g3-m08-04",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m08-05",
+      "title": "Extra · Find the Missing Digit",
+      "concept": "Work out a missing digit in a times sum",
+      "conceptKey": "g3-m08-05",
+      "requires": [
+        "g3-m08-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 59,
+        "question": {
+          "mode": "m08-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Multiply Hundreds",
+          "shortDesc": "Work out a missing digit in a times sum",
+          "targetObjective": "Work out a missing digit in a times sum",
+          "stepByStep": [
+            "Watch and listen.",
+            "Look at the last digit of the answer. Try a digit and check.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Look at the last digit of the answer. Try a digit and check.",
+          "audioPrompt": "Work out a missing digit in a times sum"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "counting-ten-rod",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Cover one digit of a times sum. Ask your child to find it.",
+      "trajectoryLevel": "g3-m08-05",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m08-practice",
+      "title": "Practice: Multiply Hundreds",
+      "concept": "Multiply Hundreds",
+      "conceptKey": "g3-m08-practice",
+      "requires": [
+        "g3-m08-01",
+        "g3-m08-02",
+        "g3-m08-03",
+        "g3-m08-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 60,
+        "question": {
+          "practice": true,
+          "modes": [
+            "m08-01",
+            "m08-02",
+            "m08-03",
+            "m08-04"
+          ],
+          "challenge": "m08-challenge",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "mode": "board",
+          "tier": "intermediate",
+          "difficultyColor": "emerald",
+          "category": "Multiply Hundreds",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Try a mix on your own.",
+          "stepByStep": [
+            "Read or listen to each question.",
+            "Take your time.",
+            "Check your work before you go on."
+          ],
+          "kidTip": "The answer sits between the two round ones. Does it?",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+      "trajectoryLevel": "g3-m08-practice",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
       "id": "m09-01",
       "title": "Which Number Is Missing?",
       "concept": "Tell the number of groups from the number in each",
@@ -1423,7 +2838,7 @@
       "requires": [],
       "activity": "grade3-math/fit",
       "params": {
-        "level": 31,
+        "level": 61,
         "question": {
           "mode": "m09-01",
           "questionsPerRound": 5,
@@ -1469,7 +2884,7 @@
       ],
       "activity": "grade3-math/fit",
       "params": {
-        "level": 32,
+        "level": 62,
         "question": {
           "mode": "m09-02",
           "questionsPerRound": 5,
@@ -1515,7 +2930,7 @@
       ],
       "activity": "grade3-math/fit",
       "params": {
-        "level": 33,
+        "level": 63,
         "question": {
           "mode": "m09-03",
           "questionsPerRound": 5,
@@ -1561,7 +2976,7 @@
       ],
       "activity": "grade3-math/fit",
       "params": {
-        "level": 34,
+        "level": 64,
         "question": {
           "mode": "m09-04",
           "questionsPerRound": 5,
@@ -1607,7 +3022,7 @@
       ],
       "activity": "grade3-math/fit",
       "params": {
-        "level": 35,
+        "level": 65,
         "question": {
           "mode": "m09-05",
           "questionsPerRound": 5,
@@ -1656,7 +3071,7 @@
       ],
       "activity": "grade3-math/fit",
       "params": {
-        "level": 36,
+        "level": 66,
         "question": {
           "practice": true,
           "modes": [
@@ -1690,6 +3105,3119 @@
       "iconTone": "indigo",
       "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
       "trajectoryLevel": "g3-m09-practice",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m10-01",
+      "title": "Share the Hundreds First",
+      "concept": "Share a big number, starting with the hundreds",
+      "conceptKey": "g3-m10-01",
+      "requires": [],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 67,
+        "question": {
+          "mode": "m10-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Share Big Numbers",
+          "shortDesc": "Share a big number, starting with the hundreds",
+          "targetObjective": "Share a big number, starting with the hundreds",
+          "stepByStep": [
+            "Watch and listen.",
+            "Share the biggest blocks first. Then the tens, then the ones.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Share the biggest blocks first. Then the tens, then the ones.",
+          "audioPrompt": "Share a big number, starting with the hundreds"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Share 6 notes of 100 riel between 2 people. Then share the small ones.",
+      "trajectoryLevel": "g3-m10-01",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m10-02",
+      "title": "Open the Tens",
+      "concept": "Open a ten when it cannot be shared",
+      "conceptKey": "g3-m10-02",
+      "requires": [
+        "g3-m10-01"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 68,
+        "question": {
+          "mode": "m10-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Share Big Numbers",
+          "shortDesc": "Open a ten when it cannot be shared",
+          "targetObjective": "Open a ten when it cannot be shared",
+          "stepByStep": [
+            "Watch and listen.",
+            "A ten is left and cannot be shared. What can you do with it?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "A ten is left and cannot be shared. What can you do with it?",
+          "audioPrompt": "Open a ten when it cannot be shared"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Share 42 beans between 3 bowls. Use bundles of ten.",
+      "trajectoryLevel": "g3-m10-02",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m10-03",
+      "title": "Zero in the Answer",
+      "concept": "Keep a zero in the answer when a place gets none",
+      "conceptKey": "g3-m10-03",
+      "requires": [
+        "g3-m10-02"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 69,
+        "question": {
+          "mode": "m10-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Share Big Numbers",
+          "shortDesc": "Keep a zero in the answer when a place gets none",
+          "targetObjective": "Keep a zero in the answer when a place gets none",
+          "stepByStep": [
+            "Watch and listen.",
+            "Did each tray get any tens? Every place needs a digit.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Did each tray get any tens? Every place needs a digit.",
+          "audioPrompt": "Keep a zero in the answer when a place gets none"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Ask if 612 ÷ 3 can be 24. How do you know?",
+      "trajectoryLevel": "g3-m10-03",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m10-04",
+      "title": "Multiply to Check",
+      "concept": "Check a division by multiplying",
+      "conceptKey": "g3-m10-04",
+      "requires": [
+        "g3-m10-03"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 70,
+        "question": {
+          "mode": "m10-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Share Big Numbers",
+          "shortDesc": "Check a division by multiplying",
+          "targetObjective": "Check a division by multiplying",
+          "stepByStep": [
+            "Watch and listen.",
+            "Build the number again. Groups times size, then add what was left.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Build the number again. Groups times size, then add what was left.",
+          "audioPrompt": "Check a division by multiplying"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "After a division, ask: how can you check it?",
+      "trajectoryLevel": "g3-m10-04",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m10-05",
+      "title": "Extra · Which Packing Is Better?",
+      "concept": "Compare two ways of packing",
+      "conceptKey": "g3-m10-05",
+      "requires": [
+        "g3-m10-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 71,
+        "question": {
+          "mode": "m10-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Share Big Numbers",
+          "shortDesc": "Compare two ways of packing",
+          "targetObjective": "Compare two ways of packing",
+          "stepByStep": [
+            "Watch and listen.",
+            "How many boxes hold them all? How many spaces stay empty?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "How many boxes hold them all? How many spaces stay empty?",
+          "audioPrompt": "Compare two ways of packing"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Which is better for 20 eggs: trays of 6 or trays of 10?",
+      "trajectoryLevel": "g3-m10-05",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m10-practice",
+      "title": "Practice: Share Big Numbers",
+      "concept": "Share Big Numbers",
+      "conceptKey": "g3-m10-practice",
+      "requires": [
+        "g3-m10-01",
+        "g3-m10-02",
+        "g3-m10-03",
+        "g3-m10-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 72,
+        "question": {
+          "practice": true,
+          "modes": [
+            "m10-01",
+            "m10-02",
+            "m10-03",
+            "m10-04"
+          ],
+          "challenge": "m10-challenge",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "mode": "board",
+          "tier": "intermediate",
+          "difficultyColor": "emerald",
+          "category": "Share Big Numbers",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Try a mix on your own.",
+          "stepByStep": [
+            "Read or listen to each question.",
+            "Take your time.",
+            "Check your work before you go on."
+          ],
+          "kidTip": "Build the number again. Groups times size, then add what was left.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+      "trajectoryLevel": "g3-m10-practice",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m11-01",
+      "title": "Draw the Story",
+      "concept": "Match a story with a bar picture",
+      "conceptKey": "g3-m11-01",
+      "requires": [],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 73,
+        "question": {
+          "mode": "m11-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Two-Step Stories",
+          "shortDesc": "Match a story with a bar picture",
+          "targetObjective": "Match a story with a bar picture",
+          "stepByStep": [
+            "Watch and listen.",
+            "What does the question ask for? Is it the whole, or a part?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "What does the question ask for? Is it the whole, or a part?",
+          "audioPrompt": "Match a story with a bar picture"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Tell a short story with two numbers. Ask your child to draw it as a bar.",
+      "trajectoryLevel": "g3-m11-01",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m11-02",
+      "title": "What Comes First?",
+      "concept": "Choose the first step",
+      "conceptKey": "g3-m11-02",
+      "requires": [
+        "g3-m11-01"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 74,
+        "question": {
+          "mode": "m11-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Two-Step Stories",
+          "shortDesc": "Choose the first step",
+          "targetObjective": "Choose the first step",
+          "stepByStep": [
+            "Watch and listen.",
+            "What do you need to know before you can finish?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "What do you need to know before you can finish?",
+          "audioPrompt": "Choose the first step"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Ask “What do we work out first?” before any numbers.",
+      "trajectoryLevel": "g3-m11-02",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m11-03",
+      "title": "Use Your First Answer",
+      "concept": "Use the first answer in the second step",
+      "conceptKey": "g3-m11-03",
+      "requires": [
+        "g3-m11-02"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 75,
+        "question": {
+          "mode": "m11-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Two-Step Stories",
+          "shortDesc": "Use the first answer in the second step",
+          "targetObjective": "Use the first answer in the second step",
+          "stepByStep": [
+            "Watch and listen.",
+            "Take your first answer with you to the next line.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Take your first answer with you to the next line.",
+          "audioPrompt": "Use the first answer in the second step"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Ask what the first answer counts: children, eggs or books?",
+      "trajectoryLevel": "g3-m11-03",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m11-04",
+      "title": "Does It Make Sense?",
+      "concept": "Check that the answer fits the question",
+      "conceptKey": "g3-m11-04",
+      "requires": [
+        "g3-m11-03"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 76,
+        "question": {
+          "mode": "m11-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Two-Step Stories",
+          "shortDesc": "Check that the answer fits the question",
+          "targetObjective": "Check that the answer fits the question",
+          "stepByStep": [
+            "Watch and listen.",
+            "Read the question again. Did Koda do both steps?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Read the question again. Did Koda do both steps?",
+          "audioPrompt": "Check that the answer fits the question"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Say a silly answer on purpose. Let your child tell you why it is wrong.",
+      "trajectoryLevel": "g3-m11-04",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m11-05",
+      "title": "Extra · Make Your Own Story",
+      "concept": "Make a two-step story that fits the numbers",
+      "conceptKey": "g3-m11-05",
+      "requires": [
+        "g3-m11-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 77,
+        "question": {
+          "mode": "m11-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Two-Step Stories",
+          "shortDesc": "Make a two-step story that fits the numbers",
+          "targetObjective": "Make a two-step story that fits the numbers",
+          "stepByStep": [
+            "Watch and listen.",
+            "Look at the signs. What happens first, and what happens next?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Look at the signs. What happens first, and what happens next?",
+          "audioPrompt": "Make a two-step story that fits the numbers"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Listen to your child’s story, then work it out together.",
+      "trajectoryLevel": "g3-m11-05",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m11-practice",
+      "title": "Practice: Two-Step Stories",
+      "concept": "Two-Step Stories",
+      "conceptKey": "g3-m11-practice",
+      "requires": [
+        "g3-m11-01",
+        "g3-m11-02",
+        "g3-m11-03",
+        "g3-m11-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 78,
+        "question": {
+          "practice": true,
+          "modes": [
+            "m11-01",
+            "m11-02",
+            "m11-03",
+            "m11-04"
+          ],
+          "challenge": "m11-challenge",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "mode": "board",
+          "tier": "intermediate",
+          "difficultyColor": "emerald",
+          "category": "Two-Step Stories",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Try a mix on your own.",
+          "stepByStep": [
+            "Read or listen to each question.",
+            "Take your time.",
+            "Check your work before you go on."
+          ],
+          "kidTip": "Read the question again. Did Koda do both steps?",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+      "trajectoryLevel": "g3-m11-practice",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m12-01",
+      "title": "Cut It Equally",
+      "concept": "Cut a strip into equal parts",
+      "conceptKey": "g3-m12-01",
+      "requires": [],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 79,
+        "question": {
+          "mode": "m12-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Parts of a Whole",
+          "shortDesc": "Cut a strip into equal parts",
+          "targetObjective": "Cut a strip into equal parts",
+          "stepByStep": [
+            "Watch and listen.",
+            "Every part needs the same number of spaces.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Every part needs the same number of spaces.",
+          "audioPrompt": "Cut a strip into equal parts"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Fold a strip of paper into 4 equal parts. Check by laying one on another.",
+      "trajectoryLevel": "g3-m12-01",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m12-02",
+      "title": "Name One Part",
+      "concept": "Write a fraction for the coloured part",
+      "conceptKey": "g3-m12-02",
+      "requires": [
+        "g3-m12-01"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 80,
+        "question": {
+          "mode": "m12-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Parts of a Whole",
+          "shortDesc": "Write a fraction for the coloured part",
+          "targetObjective": "Write a fraction for the coloured part",
+          "stepByStep": [
+            "Watch and listen.",
+            "Count all the equal parts. That number goes at the bottom.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Count all the equal parts. That number goes at the bottom.",
+          "audioPrompt": "Write a fraction for the coloured part"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Cut bread into equal parts. Ask what fraction one part is.",
+      "trajectoryLevel": "g3-m12-02",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m12-03",
+      "title": "Build Up to One Whole",
+      "concept": "Put fraction parts together to make one whole",
+      "conceptKey": "g3-m12-03",
+      "requires": [
+        "g3-m12-02"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 81,
+        "question": {
+          "mode": "m12-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Parts of a Whole",
+          "shortDesc": "Put fraction parts together to make one whole",
+          "targetObjective": "Put fraction parts together to make one whole",
+          "stepByStep": [
+            "Watch and listen.",
+            "Add one part at a time. How many parts make the whole?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Add one part at a time. How many parts make the whole?",
+          "audioPrompt": "Put fraction parts together to make one whole"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Eat part of a fruit cut into 8. Ask how many eighths are left.",
+      "trajectoryLevel": "g3-m12-03",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m12-04",
+      "title": "Fractions on a Line",
+      "concept": "Mark a fraction on a number line",
+      "conceptKey": "g3-m12-04",
+      "requires": [
+        "g3-m12-03"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 82,
+        "question": {
+          "mode": "m12-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Parts of a Whole",
+          "shortDesc": "Mark a fraction on a number line",
+          "targetObjective": "Mark a fraction on a number line",
+          "stepByStep": [
+            "Watch and listen.",
+            "Count the gaps from zero, not the marks.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Count the gaps from zero, not the marks.",
+          "audioPrompt": "Mark a fraction on a number line"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Draw a line from 0 to 1. Ask where one half goes.",
+      "trajectoryLevel": "g3-m12-04",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m12-05",
+      "title": "Extra · Fix the Parts",
+      "concept": "Make unequal parts equal",
+      "conceptKey": "g3-m12-05",
+      "requires": [
+        "g3-m12-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 83,
+        "question": {
+          "mode": "m12-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Parts of a Whole",
+          "shortDesc": "Make unequal parts equal",
+          "targetObjective": "Make unequal parts equal",
+          "stepByStep": [
+            "Watch and listen.",
+            "Which part is too big? Take out its cut and put it in the right place.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Which part is too big? Take out its cut and put it in the right place.",
+          "audioPrompt": "Make unequal parts equal"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Cut a cake badly on purpose. Ask if the parts are fair.",
+      "trajectoryLevel": "g3-m12-05",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m12-practice",
+      "title": "Practice: Parts of a Whole",
+      "concept": "Parts of a Whole",
+      "conceptKey": "g3-m12-practice",
+      "requires": [
+        "g3-m12-01",
+        "g3-m12-02",
+        "g3-m12-03",
+        "g3-m12-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 84,
+        "question": {
+          "practice": true,
+          "modes": [
+            "m12-01",
+            "m12-02",
+            "m12-03",
+            "m12-04"
+          ],
+          "challenge": "m12-challenge",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "mode": "board",
+          "tier": "intermediate",
+          "difficultyColor": "emerald",
+          "category": "Parts of a Whole",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Try a mix on your own.",
+          "stepByStep": [
+            "Read or listen to each question.",
+            "Take your time.",
+            "Check your work before you go on."
+          ],
+          "kidTip": "Count the gaps from zero, not the marks.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+      "trajectoryLevel": "g3-m12-practice",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m13-01",
+      "title": "Half, Quarter or Eighth?",
+      "concept": "Compare halves, quarters and eighths",
+      "conceptKey": "g3-m13-01",
+      "requires": [],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 85,
+        "question": {
+          "mode": "m13-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Using Fractions",
+          "shortDesc": "Compare halves, quarters and eighths",
+          "targetObjective": "Compare halves, quarters and eighths",
+          "stepByStep": [
+            "Watch and listen.",
+            "Same whole, more parts. What happens to the size of each part?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Same whole, more parts. What happens to the size of each part?",
+          "audioPrompt": "Compare halves, quarters and eighths"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Would you like half a cake or an eighth? Ask why.",
+      "trajectoryLevel": "g3-m13-01",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m13-02",
+      "title": "Same Size, Different Name",
+      "concept": "Find two names for the same fraction",
+      "conceptKey": "g3-m13-02",
+      "requires": [
+        "g3-m13-01"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 86,
+        "question": {
+          "mode": "m13-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Using Fractions",
+          "shortDesc": "Find two names for the same fraction",
+          "targetObjective": "Find two names for the same fraction",
+          "stepByStep": [
+            "Watch and listen.",
+            "Start at the left. Stop where the colour stops above.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Start at the left. Stop where the colour stops above.",
+          "audioPrompt": "Find two names for the same fraction"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Fold paper in half, then in half again. Show that one half is two quarters.",
+      "trajectoryLevel": "g3-m13-02",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m13-03",
+      "title": "One Share",
+      "concept": "Find one part of a number of things",
+      "conceptKey": "g3-m13-03",
+      "requires": [
+        "g3-m13-02"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 87,
+        "question": {
+          "mode": "m13-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Using Fractions",
+          "shortDesc": "Find one part of a number of things",
+          "targetObjective": "Find one part of a number of things",
+          "stepByStep": [
+            "Watch and listen.",
+            "The bottom number tells you how many equal groups to make.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "The bottom number tells you how many equal groups to make.",
+          "audioPrompt": "Find one part of a number of things"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Ask for a quarter of 12 oranges. Share them onto 4 plates.",
+      "trajectoryLevel": "g3-m13-03",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m13-04",
+      "title": "More Than One Share",
+      "concept": "Find several parts of a number of things",
+      "conceptKey": "g3-m13-04",
+      "requires": [
+        "g3-m13-03"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 88,
+        "question": {
+          "mode": "m13-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Using Fractions",
+          "shortDesc": "Find several parts of a number of things",
+          "targetObjective": "Find several parts of a number of things",
+          "stepByStep": [
+            "Watch and listen.",
+            "Find one share first. Then take as many as the top number says.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Find one share first. Then take as many as the top number says.",
+          "audioPrompt": "Find several parts of a number of things"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Ask for three quarters of 20. First find one quarter.",
+      "trajectoryLevel": "g3-m13-04",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m13-05",
+      "title": "Extra · Half of What?",
+      "concept": "See that a fraction depends on the whole",
+      "conceptKey": "g3-m13-05",
+      "requires": [
+        "g3-m13-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 89,
+        "question": {
+          "mode": "m13-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Using Fractions",
+          "shortDesc": "See that a fraction depends on the whole",
+          "targetObjective": "See that a fraction depends on the whole",
+          "stepByStep": [
+            "Watch and listen.",
+            "Work out how many there really are in each one.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Work out how many there really are in each one.",
+          "audioPrompt": "See that a fraction depends on the whole"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Which is more: half of 6 sweets or a quarter of 20?",
+      "trajectoryLevel": "g3-m13-05",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m13-practice",
+      "title": "Practice: Using Fractions",
+      "concept": "Using Fractions",
+      "conceptKey": "g3-m13-practice",
+      "requires": [
+        "g3-m13-01",
+        "g3-m13-02",
+        "g3-m13-03",
+        "g3-m13-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 90,
+        "question": {
+          "practice": true,
+          "modes": [
+            "m13-01",
+            "m13-02",
+            "m13-03",
+            "m13-04"
+          ],
+          "challenge": "m13-challenge",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "mode": "board",
+          "tier": "intermediate",
+          "difficultyColor": "emerald",
+          "category": "Using Fractions",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Try a mix on your own.",
+          "stepByStep": [
+            "Read or listen to each question.",
+            "Take your time.",
+            "Check your work before you go on."
+          ],
+          "kidTip": "Find one share first. Then take as many as the top number says.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+      "trajectoryLevel": "g3-m13-practice",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m14-01",
+      "title": "Start at Any Mark",
+      "concept": "Measure when it does not start at zero",
+      "conceptKey": "g3-m14-01",
+      "requires": [],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 91,
+        "question": {
+          "mode": "m14-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Measuring Length",
+          "shortDesc": "Measure when it does not start at zero",
+          "targetObjective": "Measure when it does not start at zero",
+          "stepByStep": [
+            "Watch and listen.",
+            "Where does it start? Where does it end? How far apart are they?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Where does it start? Where does it end? How far apart are they?",
+          "audioPrompt": "Measure when it does not start at zero"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Measure a pencil starting at 5 on the ruler.",
+      "trajectoryLevel": "g3-m14-01",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m14-02",
+      "title": "Metres and Centimetres",
+      "concept": "Change metres to centimetres and back",
+      "conceptKey": "g3-m14-02",
+      "requires": [
+        "g3-m14-01"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 92,
+        "question": {
+          "mode": "m14-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Measuring Length",
+          "shortDesc": "Change metres to centimetres and back",
+          "targetObjective": "Change metres to centimetres and back",
+          "stepByStep": [
+            "Watch and listen.",
+            "One metre is a hundred centimetres.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "One metre is a hundred centimetres.",
+          "audioPrompt": "Change metres to centimetres and back"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Measure your child: 1 metre and how many centimetres?",
+      "trajectoryLevel": "g3-m14-02",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m14-03",
+      "title": "Which Is Longer?",
+      "concept": "Compare lengths written in different ways",
+      "conceptKey": "g3-m14-03",
+      "requires": [
+        "g3-m14-02"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 93,
+        "question": {
+          "mode": "m14-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Measuring Length",
+          "shortDesc": "Compare lengths written in different ways",
+          "targetObjective": "Compare lengths written in different ways",
+          "stepByStep": [
+            "Watch and listen.",
+            "Change them all to centimetres. Then compare.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Change them all to centimetres. Then compare.",
+          "audioPrompt": "Compare lengths written in different ways"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Compare 1 m 20 cm and 115 cm with a tape measure.",
+      "trajectoryLevel": "g3-m14-03",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m14-04",
+      "title": "Join and Cut",
+      "concept": "Join and cut lengths",
+      "conceptKey": "g3-m14-04",
+      "requires": [
+        "g3-m14-03"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 94,
+        "question": {
+          "mode": "m14-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Measuring Length",
+          "shortDesc": "Join and cut lengths",
+          "targetObjective": "Join and cut lengths",
+          "stepByStep": [
+            "Watch and listen.",
+            "Write everything in centimetres before you add or take away.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Write everything in centimetres before you add or take away.",
+          "audioPrompt": "Join and cut lengths"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Cut 40 cm from 1 m of string. Ask how much is left, then measure.",
+      "trajectoryLevel": "g3-m14-04",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m14-05",
+      "title": "Extra · How Far Is the Walk?",
+      "concept": "Choose a sensible distance",
+      "conceptKey": "g3-m14-05",
+      "requires": [
+        "g3-m14-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 95,
+        "question": {
+          "mode": "m14-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Measuring Length",
+          "shortDesc": "Choose a sensible distance",
+          "targetObjective": "Choose a sensible distance",
+          "stepByStep": [
+            "Watch and listen.",
+            "Picture it. Is it a few big steps, or a long ride?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Picture it. Is it a few big steps, or a long ride?",
+          "audioPrompt": "Choose a sensible distance"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Guess how many metres long your home is. Then walk it in big steps.",
+      "trajectoryLevel": "g3-m14-05",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m14-practice",
+      "title": "Practice: Measuring Length",
+      "concept": "Measuring Length",
+      "conceptKey": "g3-m14-practice",
+      "requires": [
+        "g3-m14-01",
+        "g3-m14-02",
+        "g3-m14-03",
+        "g3-m14-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 96,
+        "question": {
+          "practice": true,
+          "modes": [
+            "m14-01",
+            "m14-02",
+            "m14-03",
+            "m14-04"
+          ],
+          "challenge": "m14-challenge",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "mode": "board",
+          "tier": "intermediate",
+          "difficultyColor": "emerald",
+          "category": "Measuring Length",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Try a mix on your own.",
+          "stepByStep": [
+            "Read or listen to each question.",
+            "Take your time.",
+            "Check your work before you go on."
+          ],
+          "kidTip": "Write everything in centimetres before you add or take away.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+      "trajectoryLevel": "g3-m14-practice",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m15-01",
+      "title": "Grams and Kilograms",
+      "concept": "Read a scale in grams",
+      "conceptKey": "g3-m15-01",
+      "requires": [],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 97,
+        "question": {
+          "mode": "m15-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Weight and Water",
+          "shortDesc": "Read a scale in grams",
+          "targetObjective": "Read a scale in grams",
+          "stepByStep": [
+            "Watch and listen.",
+            "Count the gaps between two numbers. What is each small line worth?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Count the gaps between two numbers. What is each small line worth?",
+          "audioPrompt": "Read a scale in grams"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Look at a food packet together. Find its weight in grams.",
+      "trajectoryLevel": "g3-m15-01",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m15-02",
+      "title": "Litres and Millilitres",
+      "concept": "Read a jug in millilitres",
+      "conceptKey": "g3-m15-02",
+      "requires": [
+        "g3-m15-01"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 98,
+        "question": {
+          "mode": "m15-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Weight and Water",
+          "shortDesc": "Read a jug in millilitres",
+          "targetObjective": "Read a jug in millilitres",
+          "stepByStep": [
+            "Watch and listen.",
+            "Look where the water stops. What is each small line worth?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Look where the water stops. What is each small line worth?",
+          "audioPrompt": "Read a jug in millilitres"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Find mL on a water bottle. How many bottles make 1 litre?",
+      "trajectoryLevel": "g3-m15-02",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m15-03",
+      "title": "Put Them Together",
+      "concept": "Add weights, or add amounts of water",
+      "conceptKey": "g3-m15-03",
+      "requires": [
+        "g3-m15-02"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 99,
+        "question": {
+          "mode": "m15-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Weight and Water",
+          "shortDesc": "Add weights, or add amounts of water",
+          "targetObjective": "Add weights, or add amounts of water",
+          "stepByStep": [
+            "Watch and listen.",
+            "Make the units the same first. Then add.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Make the units the same first. Then add.",
+          "audioPrompt": "Add weights, or add amounts of water"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Add the weights of two packets in the kitchen.",
+      "trajectoryLevel": "g3-m15-03",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m15-04",
+      "title": "How Much Is Left?",
+      "concept": "Find what is left from a full amount",
+      "conceptKey": "g3-m15-04",
+      "requires": [
+        "g3-m15-03"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 100,
+        "question": {
+          "mode": "m15-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Weight and Water",
+          "shortDesc": "Find what is left from a full amount",
+          "targetObjective": "Find what is left from a full amount",
+          "stepByStep": [
+            "Watch and listen.",
+            "Start with the full amount, in the small unit.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Start with the full amount, in the small unit.",
+          "audioPrompt": "Find what is left from a full amount"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Pour 300 mL out of a 1 L bottle. Ask how much is left.",
+      "trajectoryLevel": "g3-m15-04",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m15-05",
+      "title": "Extra · Weigh It in Kham",
+      "concept": "Change kham to grams with a card",
+      "conceptKey": "g3-m15-05",
+      "requires": [
+        "g3-m15-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 101,
+        "question": {
+          "mode": "m15-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Weight and Water",
+          "shortDesc": "Change kham to grams with a card",
+          "targetObjective": "Change kham to grams with a card",
+          "stepByStep": [
+            "Watch and listen.",
+            "Read the card. How many grams is one kham?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Read the card. How many grams is one kham?",
+          "audioPrompt": "Change kham to grams with a card"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "At the market, listen for kham. Say how many grams it is.",
+      "trajectoryLevel": "g3-m15-05",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m15-practice",
+      "title": "Practice: Weight and Water",
+      "concept": "Weight and Water",
+      "conceptKey": "g3-m15-practice",
+      "requires": [
+        "g3-m15-01",
+        "g3-m15-02",
+        "g3-m15-03",
+        "g3-m15-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 102,
+        "question": {
+          "practice": true,
+          "modes": [
+            "m15-01",
+            "m15-02",
+            "m15-03",
+            "m15-04"
+          ],
+          "challenge": "m15-challenge",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "mode": "board",
+          "tier": "intermediate",
+          "difficultyColor": "emerald",
+          "category": "Weight and Water",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Try a mix on your own.",
+          "stepByStep": [
+            "Read or listen to each question.",
+            "Take your time.",
+            "Check your work before you go on."
+          ],
+          "kidTip": "Start with the full amount, in the small unit.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+      "trajectoryLevel": "g3-m15-practice",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m16-01",
+      "title": "To the Minute",
+      "concept": "Set and read a clock to the minute",
+      "conceptKey": "g3-m16-01",
+      "requires": [],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 103,
+        "question": {
+          "mode": "m16-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Time and Timetables",
+          "shortDesc": "Set and read a clock to the minute",
+          "targetObjective": "Set and read a clock to the minute",
+          "stepByStep": [
+            "Watch and listen.",
+            "Count in fives to the nearest number. Then count the small marks.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Count in fives to the nearest number. Then count the small marks.",
+          "audioPrompt": "Set and read a clock to the minute"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Ask the exact time from a clock with hands, a few times today.",
+      "trajectoryLevel": "g3-m16-01",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m16-02",
+      "title": "Match the Clocks",
+      "concept": "Match a clock with hands to the time in numbers",
+      "conceptKey": "g3-m16-02",
+      "requires": [
+        "g3-m16-01"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 104,
+        "question": {
+          "mode": "m16-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Time and Timetables",
+          "shortDesc": "Match a clock with hands to the time in numbers",
+          "targetObjective": "Match a clock with hands to the time in numbers",
+          "stepByStep": [
+            "Watch and listen.",
+            "The short hand tells the hour. Has it reached the next number?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "The short hand tells the hour. Has it reached the next number?",
+          "audioPrompt": "Match a clock with hands to the time in numbers"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Show a time on a phone. Ask where the two hands would be.",
+      "trajectoryLevel": "g3-m16-02",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m16-03",
+      "title": "How Long Did It Take?",
+      "concept": "Find how long something takes, past the hour",
+      "conceptKey": "g3-m16-03",
+      "requires": [
+        "g3-m16-02"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 105,
+        "question": {
+          "mode": "m16-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Time and Timetables",
+          "shortDesc": "Find how long something takes, past the hour",
+          "targetObjective": "Find how long something takes, past the hour",
+          "stepByStep": [
+            "Watch and listen.",
+            "Stop at the next hour. Then go on to the end.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Stop at the next hour. Then go on to the end.",
+          "audioPrompt": "Find how long something takes, past the hour"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Look at the clock before and after dinner. How long did it take?",
+      "trajectoryLevel": "g3-m16-03",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m16-04",
+      "title": "Read the Bus Times",
+      "concept": "Read a timetable",
+      "conceptKey": "g3-m16-04",
+      "requires": [
+        "g3-m16-03"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 106,
+        "question": {
+          "mode": "m16-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Time and Timetables",
+          "shortDesc": "Read a timetable",
+          "targetObjective": "Read a timetable",
+          "stepByStep": [
+            "Watch and listen.",
+            "Find the bus, then go across to the place.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Find the bus, then go across to the place.",
+          "audioPrompt": "Read a timetable"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Look at a real timetable, or at TV times. Ask one question about it.",
+      "trajectoryLevel": "g3-m16-04",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m16-05",
+      "title": "Extra · Leave in Time",
+      "concept": "Work out the latest time to leave",
+      "conceptKey": "g3-m16-05",
+      "requires": [
+        "g3-m16-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 107,
+        "question": {
+          "mode": "m16-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Time and Timetables",
+          "shortDesc": "Work out the latest time to leave",
+          "targetObjective": "Work out the latest time to leave",
+          "stepByStep": [
+            "Watch and listen.",
+            "Start at the time you must be there. Count back.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Start at the time you must be there. Count back.",
+          "audioPrompt": "Work out the latest time to leave"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Work out together when to leave for school tomorrow.",
+      "trajectoryLevel": "g3-m16-05",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m16-practice",
+      "title": "Practice: Time and Timetables",
+      "concept": "Time and Timetables",
+      "conceptKey": "g3-m16-practice",
+      "requires": [
+        "g3-m16-01",
+        "g3-m16-02",
+        "g3-m16-03",
+        "g3-m16-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 108,
+        "question": {
+          "practice": true,
+          "modes": [
+            "m16-01",
+            "m16-02",
+            "m16-03",
+            "m16-04"
+          ],
+          "challenge": "m16-challenge",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "mode": "board",
+          "tier": "intermediate",
+          "difficultyColor": "emerald",
+          "category": "Time and Timetables",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Try a mix on your own.",
+          "stepByStep": [
+            "Read or listen to each question.",
+            "Take your time.",
+            "Check your work before you go on."
+          ],
+          "kidTip": "Find the bus, then go across to the place.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+      "trajectoryLevel": "g3-m16-practice",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m17-01",
+      "title": "How Tall Is It?",
+      "concept": "Find the height, the base and a diagonal",
+      "conceptKey": "g3-m17-01",
+      "requires": [],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 109,
+        "question": {
+          "mode": "m17-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Build Shapes",
+          "shortDesc": "Find the height, the base and a diagonal",
+          "targetObjective": "Find the height, the base and a diagonal",
+          "stepByStep": [
+            "Watch and listen.",
+            "The height goes straight up from the base. It does not lean.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "The height goes straight up from the base. It does not lean.",
+          "audioPrompt": "Find the height, the base and a diagonal"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Lean a stick on a wall. Ask how high it reaches.",
+      "trajectoryLevel": "g3-m17-01",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m17-02",
+      "title": "Square Corners",
+      "concept": "Tell a square corner from a smaller or wider one",
+      "conceptKey": "g3-m17-02",
+      "requires": [
+        "g3-m17-01"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 110,
+        "question": {
+          "mode": "m17-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Build Shapes",
+          "shortDesc": "Tell a square corner from a smaller or wider one",
+          "targetObjective": "Tell a square corner from a smaller or wider one",
+          "stepByStep": [
+            "Watch and listen.",
+            "Hold the corner of a page against it. Does it fit?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Hold the corner of a page against it. Does it fit?",
+          "audioPrompt": "Tell a square corner from a smaller or wider one"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Use the corner of a page to find square corners at home.",
+      "trajectoryLevel": "g3-m17-02",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m17-03",
+      "title": "Draw a Right Triangle",
+      "concept": "Draw a triangle with a square corner",
+      "conceptKey": "g3-m17-03",
+      "requires": [
+        "g3-m17-02"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 111,
+        "question": {
+          "mode": "m17-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Build Shapes",
+          "shortDesc": "Draw a triangle with a square corner",
+          "targetObjective": "Draw a triangle with a square corner",
+          "stepByStep": [
+            "Watch and listen.",
+            "Go straight along for one side. Go straight up or down for the other.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Go straight along for one side. Go straight up or down for the other.",
+          "audioPrompt": "Draw a triangle with a square corner"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Draw one on squared paper. Count the squares along each side.",
+      "trajectoryLevel": "g3-m17-03",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m17-04",
+      "title": "Sort the Triangles",
+      "concept": "Sort triangles by their sides and their corners",
+      "conceptKey": "g3-m17-04",
+      "requires": [
+        "g3-m17-03"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 112,
+        "question": {
+          "mode": "m17-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Build Shapes",
+          "shortDesc": "Sort triangles by their sides and their corners",
+          "targetObjective": "Sort triangles by their sides and their corners",
+          "stepByStep": [
+            "Watch and listen.",
+            "Compare the three sides, or find the widest corner.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Compare the three sides, or find the widest corner.",
+          "audioPrompt": "Sort triangles by their sides and their corners"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Find triangles on roofs and signs. Are two sides the same?",
+      "trajectoryLevel": "g3-m17-04",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m17-05",
+      "title": "Extra · Fold It Up",
+      "concept": "Match a solid with its flat shape",
+      "conceptKey": "g3-m17-05",
+      "requires": [
+        "g3-m17-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 113,
+        "question": {
+          "mode": "m17-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Build Shapes",
+          "shortDesc": "Match a solid with its flat shape",
+          "targetObjective": "Match a solid with its flat shape",
+          "stepByStep": [
+            "Watch and listen.",
+            "Count its faces. Then fold them up in your mind.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Count its faces. Then fold them up in your mind.",
+          "audioPrompt": "Match a solid with its flat shape"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Open out an empty box and lay it flat. Count the faces.",
+      "trajectoryLevel": "g3-m17-05",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m17-practice",
+      "title": "Practice: Build Shapes",
+      "concept": "Build Shapes",
+      "conceptKey": "g3-m17-practice",
+      "requires": [
+        "g3-m17-01",
+        "g3-m17-02",
+        "g3-m17-03",
+        "g3-m17-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 114,
+        "question": {
+          "practice": true,
+          "modes": [
+            "m17-01",
+            "m17-02",
+            "m17-03",
+            "m17-04"
+          ],
+          "challenge": "m17-challenge",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "mode": "board",
+          "tier": "intermediate",
+          "difficultyColor": "emerald",
+          "category": "Build Shapes",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Try a mix on your own.",
+          "stepByStep": [
+            "Read or listen to each question.",
+            "Take your time.",
+            "Check your work before you go on."
+          ],
+          "kidTip": "Compare the three sides, or find the widest corner.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+      "trajectoryLevel": "g3-m17-practice",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m18-01",
+      "title": "Around a Triangle",
+      "concept": "Find the distance around a triangle",
+      "conceptKey": "g3-m18-01",
+      "requires": [],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 115,
+        "question": {
+          "mode": "m18-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Around and Inside",
+          "shortDesc": "Find the distance around a triangle",
+          "targetObjective": "Find the distance around a triangle",
+          "stepByStep": [
+            "Watch and listen.",
+            "Walk around it once. Did you count every side?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Walk around it once. Did you count every side?",
+          "audioPrompt": "Find the distance around a triangle"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Make a triangle with string. Measure the string.",
+      "trajectoryLevel": "g3-m18-01",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m18-02",
+      "title": "Fence the Garden",
+      "concept": "Find how much fence a garden needs",
+      "conceptKey": "g3-m18-02",
+      "requires": [
+        "g3-m18-01"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 116,
+        "question": {
+          "mode": "m18-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Around and Inside",
+          "shortDesc": "Find how much fence a garden needs",
+          "targetObjective": "Find how much fence a garden needs",
+          "stepByStep": [
+            "Watch and listen.",
+            "Sides facing each other are the same. Every side needs a fence.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Sides facing each other are the same. Every side needs a fence.",
+          "audioPrompt": "Find how much fence a garden needs"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Measure a table top. How much ribbon goes around it?",
+      "trajectoryLevel": "g3-m18-02",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m18-03",
+      "title": "Cover the Floor",
+      "concept": "Count the square metres on a floor",
+      "conceptKey": "g3-m18-03",
+      "requires": [
+        "g3-m18-02"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 117,
+        "question": {
+          "mode": "m18-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Around and Inside",
+          "shortDesc": "Count the square metres on a floor",
+          "targetObjective": "Count the square metres on a floor",
+          "stepByStep": [
+            "Watch and listen.",
+            "How many tiles in one row? How many rows?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "How many tiles in one row? How many rows?",
+          "audioPrompt": "Count the square metres on a floor"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Count the tiles on a floor by rows, not one by one.",
+      "trajectoryLevel": "g3-m18-03",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m18-04",
+      "title": "Around or Inside?",
+      "concept": "Choose between going around and covering",
+      "conceptKey": "g3-m18-04",
+      "requires": [
+        "g3-m18-03"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 118,
+        "question": {
+          "mode": "m18-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Around and Inside",
+          "shortDesc": "Choose between going around and covering",
+          "targetObjective": "Choose between going around and covering",
+          "stepByStep": [
+            "Watch and listen.",
+            "Does the job go along the edge, or does it cover the space?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Does the job go along the edge, or does it cover the space?",
+          "audioPrompt": "Choose between going around and covering"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Ask: to paint a wall, do we measure around it or inside it?",
+      "trajectoryLevel": "g3-m18-04",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m18-05",
+      "title": "Extra · Same Floor, New Fence",
+      "concept": "See that the same space can need a different fence",
+      "conceptKey": "g3-m18-05",
+      "requires": [
+        "g3-m18-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 119,
+        "question": {
+          "mode": "m18-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Around and Inside",
+          "shortDesc": "See that the same space can need a different fence",
+          "targetObjective": "See that the same space can need a different fence",
+          "stepByStep": [
+            "Watch and listen.",
+            "Move the squares. Keep the same number of them.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Move the squares. Keep the same number of them.",
+          "audioPrompt": "See that the same space can need a different fence"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Use 12 square papers to make two rectangles. Compare the edges.",
+      "trajectoryLevel": "g3-m18-05",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m18-practice",
+      "title": "Practice: Around and Inside",
+      "concept": "Around and Inside",
+      "conceptKey": "g3-m18-practice",
+      "requires": [
+        "g3-m18-01",
+        "g3-m18-02",
+        "g3-m18-03",
+        "g3-m18-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 120,
+        "question": {
+          "practice": true,
+          "modes": [
+            "m18-01",
+            "m18-02",
+            "m18-03",
+            "m18-04"
+          ],
+          "challenge": "m18-challenge",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "mode": "board",
+          "tier": "intermediate",
+          "difficultyColor": "emerald",
+          "category": "Around and Inside",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Try a mix on your own.",
+          "stepByStep": [
+            "Read or listen to each question.",
+            "Take your time.",
+            "Check your work before you go on."
+          ],
+          "kidTip": "Does the job go along the edge, or does it cover the space?",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+      "trajectoryLevel": "g3-m18-practice",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m19-01",
+      "title": "What Repeats?",
+      "concept": "Find the part that repeats",
+      "conceptKey": "g3-m19-01",
+      "requires": [],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 121,
+        "question": {
+          "mode": "m19-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Patterns and Chance",
+          "shortDesc": "Find the part that repeats",
+          "targetObjective": "Find the part that repeats",
+          "stepByStep": [
+            "Watch and listen.",
+            "Say it out loud from the start. Where does it begin again?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Say it out loud from the start. Where does it begin again?",
+          "audioPrompt": "Find the part that repeats"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Look for a repeating pattern on a krama or a mat.",
+      "trajectoryLevel": "g3-m19-01",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m19-02",
+      "title": "Find the Rule",
+      "concept": "Find what happens each time",
+      "conceptKey": "g3-m19-02",
+      "requires": [
+        "g3-m19-01"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 122,
+        "question": {
+          "mode": "m19-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Patterns and Chance",
+          "shortDesc": "Find what happens each time",
+          "targetObjective": "Find what happens each time",
+          "stepByStep": [
+            "Watch and listen.",
+            "How do you get from one number to the next? Check it twice.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "How do you get from one number to the next? Check it twice.",
+          "audioPrompt": "Find what happens each time"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Say 4, 9, 14. Ask what comes next, and why.",
+      "trajectoryLevel": "g3-m19-02",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m19-03",
+      "title": "Fill the Gap",
+      "concept": "Find a missing number in a pattern",
+      "conceptKey": "g3-m19-03",
+      "requires": [
+        "g3-m19-02"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 123,
+        "question": {
+          "mode": "m19-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Patterns and Chance",
+          "shortDesc": "Find a missing number in a pattern",
+          "targetObjective": "Find a missing number in a pattern",
+          "stepByStep": [
+            "Watch and listen.",
+            "Find the rule first. Then check the numbers on both sides.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Find the rule first. Then check the numbers on both sides.",
+          "audioPrompt": "Find a missing number in a pattern"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Write a counting pattern and hide one number.",
+      "trajectoryLevel": "g3-m19-03",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m19-04",
+      "title": "Can It Happen?",
+      "concept": "Say what can and cannot be pulled out of a bag",
+      "conceptKey": "g3-m19-04",
+      "requires": [
+        "g3-m19-03"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 124,
+        "question": {
+          "mode": "m19-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Patterns and Chance",
+          "shortDesc": "Say what can and cannot be pulled out of a bag",
+          "targetObjective": "Say what can and cannot be pulled out of a bag",
+          "stepByStep": [
+            "Watch and listen.",
+            "Look at everything in the bag. Is one like that in there?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Look at everything in the bag. Is one like that in there?",
+          "audioPrompt": "Say what can and cannot be pulled out of a bag"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Put red and blue things in a bag. Ask: can we pull out a green one?",
+      "trajectoryLevel": "g3-m19-04",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m19-05",
+      "title": "Extra · Which Is More Likely?",
+      "concept": "Compare which one is more likely",
+      "conceptKey": "g3-m19-05",
+      "requires": [
+        "g3-m19-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 125,
+        "question": {
+          "mode": "m19-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Patterns and Chance",
+          "shortDesc": "Compare which one is more likely",
+          "targetObjective": "Compare which one is more likely",
+          "stepByStep": [
+            "Watch and listen.",
+            "Count how many there are of each.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Count how many there are of each.",
+          "audioPrompt": "Compare which one is more likely"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Put 5 red and 2 blue lids in a bag. Guess, then try ten times.",
+      "trajectoryLevel": "g3-m19-05",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m19-practice",
+      "title": "Practice: Patterns and Chance",
+      "concept": "Patterns and Chance",
+      "conceptKey": "g3-m19-practice",
+      "requires": [
+        "g3-m19-01",
+        "g3-m19-02",
+        "g3-m19-03",
+        "g3-m19-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 126,
+        "question": {
+          "practice": true,
+          "modes": [
+            "m19-01",
+            "m19-02",
+            "m19-03",
+            "m19-04"
+          ],
+          "challenge": "m19-challenge",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "mode": "board",
+          "tier": "intermediate",
+          "difficultyColor": "emerald",
+          "category": "Patterns and Chance",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Try a mix on your own.",
+          "stepByStep": [
+            "Read or listen to each question.",
+            "Take your time.",
+            "Check your work before you go on."
+          ],
+          "kidTip": "Look at everything in the bag. Is one like that in there?",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+      "trajectoryLevel": "g3-m19-practice",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m20-01",
+      "title": "Ask a Clear Question",
+      "concept": "Make a survey question everyone can answer",
+      "conceptKey": "g3-m20-01",
+      "requires": [],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 127,
+        "question": {
+          "mode": "m20-01",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Ask and Show",
+          "shortDesc": "Make a survey question everyone can answer",
+          "targetObjective": "Make a survey question everyone can answer",
+          "stepByStep": [
+            "Watch and listen.",
+            "Does it ask one thing? Can everyone find one answer?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Does it ask one thing? Can everyone find one answer?",
+          "audioPrompt": "Make a survey question everyone can answer"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Let your child ask the question at home and write down the answers.",
+      "trajectoryLevel": "g3-m20-01",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m20-02",
+      "title": "Count Every Vote",
+      "concept": "Add the votes of two or three classes",
+      "conceptKey": "g3-m20-02",
+      "requires": [
+        "g3-m20-01"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 128,
+        "question": {
+          "mode": "m20-02",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Ask and Show",
+          "shortDesc": "Add the votes of two or three classes",
+          "targetObjective": "Add the votes of two or three classes",
+          "stepByStep": [
+            "Watch and listen.",
+            "One picture at a time. Count it in every class.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "One picture at a time. Count it in every class.",
+          "audioPrompt": "Add the votes of two or three classes"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Vote for dinner at home. Use tally marks.",
+      "trajectoryLevel": "g3-m20-02",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m20-03",
+      "title": "One Picture, Many Votes",
+      "concept": "Make a picture graph with a key",
+      "conceptKey": "g3-m20-03",
+      "requires": [
+        "g3-m20-02"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 129,
+        "question": {
+          "mode": "m20-03",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Ask and Show",
+          "shortDesc": "Make a picture graph with a key",
+          "targetObjective": "Make a picture graph with a key",
+          "stepByStep": [
+            "Watch and listen.",
+            "Read the key. How many votes is one picture?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Read the key. How many votes is one picture?",
+          "audioPrompt": "Make a picture graph with a key"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Draw 30 votes when one picture is 5 votes. How many pictures?",
+      "trajectoryLevel": "g3-m20-03",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m20-04",
+      "title": "Is It True?",
+      "concept": "Use a graph to check what someone says",
+      "conceptKey": "g3-m20-04",
+      "requires": [
+        "g3-m20-03"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 130,
+        "question": {
+          "mode": "m20-04",
+          "questionsPerRound": 5,
+          "path": "core"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Ask and Show",
+          "shortDesc": "Use a graph to check what someone says",
+          "targetObjective": "Use a graph to check what someone says",
+          "stepByStep": [
+            "Watch and listen.",
+            "Work out the real numbers first. Do not only count pictures.",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "Work out the real numbers first. Do not only count pictures.",
+          "audioPrompt": "Use a graph to check what someone says"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "Find a graph in a book or the news. Ask what it really shows.",
+      "trajectoryLevel": "g3-m20-04",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m20-05",
+      "title": "Extra · Half a Picture",
+      "concept": "Use half a picture for half the votes",
+      "conceptKey": "g3-m20-05",
+      "requires": [
+        "g3-m20-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 131,
+        "question": {
+          "mode": "m20-05",
+          "questionsPerRound": 5,
+          "path": "extra"
+        },
+        "play": {
+          "mode": "board",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Ask and Show",
+          "shortDesc": "Use half a picture for half the votes",
+          "targetObjective": "Use half a picture for half the votes",
+          "stepByStep": [
+            "Watch and listen.",
+            "What is half of one picture worth?",
+            "Tap Check when you are ready."
+          ],
+          "kidTip": "What is half of one picture worth?",
+          "audioPrompt": "Use half a picture for half the votes"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "prek-math-put-together",
+      "iconName": "shapes",
+      "iconTone": "purple",
+      "pedagogyTip": "If one picture is 10 votes, how would you draw 25?",
+      "trajectoryLevel": "g3-m20-05",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "m20-practice",
+      "title": "Practice: Ask and Show",
+      "concept": "Ask and Show",
+      "conceptKey": "g3-m20-practice",
+      "requires": [
+        "g3-m20-01",
+        "g3-m20-02",
+        "g3-m20-03",
+        "g3-m20-04"
+      ],
+      "activity": "grade3-math/board",
+      "params": {
+        "level": 132,
+        "question": {
+          "practice": true,
+          "modes": [
+            "m20-01",
+            "m20-02",
+            "m20-03",
+            "m20-04"
+          ],
+          "challenge": "m20-challenge",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "mode": "board",
+          "tier": "intermediate",
+          "difficultyColor": "emerald",
+          "category": "Ask and Show",
+          "shortDesc": "Try a mix on your own.",
+          "targetObjective": "Try a mix on your own.",
+          "stepByStep": [
+            "Read or listen to each question.",
+            "Take your time.",
+            "Check your work before you go on."
+          ],
+          "kidTip": "Work out the real numbers first. Do not only count pictures.",
+          "audioPrompt": "Try a mix on your own."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "shapes",
+      "iconTone": "indigo",
+      "pedagogyTip": "Let the child work alone. Talk about one question afterwards.",
+      "trajectoryLevel": "g3-m20-practice",
       "ageBand": [
         8,
         9

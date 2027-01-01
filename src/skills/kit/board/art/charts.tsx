@@ -8,7 +8,7 @@ const span = (n: number) => Array.from({ length: n }, (_, i) => i);
 const PAINTS = [FILL.purple, FILL.blue, FILL.green, FILL.red];
 
 /** Marks in fives, the fifth across the other four. */
-const Tally: React.FC<{ count: number }> = ({ count }) => (
+export const Tally: React.FC<{ count: number }> = ({ count }) => (
   <span className="flex flex-wrap items-center gap-2 text-ink" data-tally={count}>
     {span(Math.ceil(count / 5)).map((g) => {
       const n = Math.min(5, count - g * 5);
@@ -27,7 +27,7 @@ export const ChartRow: React.FC<{ name: string; count: number; look: Look; at: n
   <span className="flex min-h-10 min-w-0 flex-1 items-center gap-0.5 border-l-4 border-slate-500 pl-2" data-bar={count}>
     {look === "tally" ? <Tally count={count} />
       : look === "bars" ? span(count).map((i) => <span key={i} className="h-7 min-w-0 max-w-7 flex-1 border border-white first:rounded-l-sm last:rounded-r-md dark:border-slate-900" style={{ background: PAINTS[at % 4] }} />)
-        : span(count).map((i) => <Picture key={i} name={name} className="size-7 min-w-0 shrink object-contain" />)}
+        : span(Math.ceil(count)).map((i) => <span key={i} className="block min-w-0 shrink" style={i + 1 > count ? { clipPath: "inset(0 50% 0 0)" } : undefined} data-half={i + 1 > count ? "" : undefined}><Picture name={name} className="size-7 object-contain" /></span>)}
   </span>
 );
 

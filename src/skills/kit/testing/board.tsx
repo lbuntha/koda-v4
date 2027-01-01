@@ -35,6 +35,13 @@ export const eachQuestion = ({ fresh }: Asker, modes: string[], times: number, l
   }
 };
 const calculate = (side: string): number => side.split("+").reduce((sum, part) => sum + part.split("−").map((p) => p.split("×").map((x) => x.split("÷").map(Number).reduce((a, b) => a / b)).reduce((a, b) => a * b)).reduce((a, b) => a - b), 0);
+/** 2 m 35 cm is 235 when every number has its unit. */
+const UNITS: Record<string, number> = { km: 100000, m: 100, dm: 10, cm: 1, kg: 1000, g: 1, L: 1000, mL: 1 };
+const AMOUNT = /(\d+) (km|cm|dm|mL|kg|m|g|L)\b/g;
+const plainOf = (line: string): string => {
+  const numbers = line.match(/\d+/g)?.length ?? 0, amounts = line.match(AMOUNT)?.length ?? 0;
+  return numbers === amounts ? line.replace(AMOUNT, (_, n, unit) => String(Number(n) * UNITS[unit])).replace(/(\d) (?=\d)/g, "$1+") : line.replace(AMOUNT, "$1");
+};
 const named = (art: Art | undefined): string[] => (art ? [...JSON.stringify(art).matchAll(/"(?:name|a|b)":"([^"]+)"|"(?:names|things)":\[([^\]]+)\]/g)].flatMap((m) => (m[1] ? [m[1]] : m[2].replace(/"/g, "").split(","))) : []);
 
 /** Checks every question a skill puts on the work board, the same way in every grade. */
@@ -64,7 +71,7 @@ export function checkBoard({ skill, makers, ask, sheet, t, lines, en, km, most }
       if (q.reply.type !== "write") return;
       const filled = [...q.reply.want];
       for (const line of q.reply.lines) {
-        const whole = line.replace(/□/g, () => filled.shift()!).replace(/ ៛| cm| m\b/g, "").replace(/(\d),(\d{3})/g, "$1$2");
+        const whole = plainOf(line.replace(/□/g, () => filled.shift()!).replace(/ ៛/g, "").replace(/(\d),(\d{3})/g, "$1$2"));
         if (/^[\d\s+−×÷=]+$/.test(whole) && whole.includes("=")) { const sides = whole.split("=").map(calculate); expect(new Set(sides).size, `${about(q)} ${whole}`).toBe(1); }
         if (whole.includes("<")) { const n = whole.split("<").map(Number); expect(n[0] < n[1] && n[1] < n[2], whole).toBe(true); }
       }

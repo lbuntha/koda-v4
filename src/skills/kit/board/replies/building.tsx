@@ -9,7 +9,7 @@ import { GridArt } from "../art/shapes";
 import { MOVES } from "../answers";
 import { grouped } from "../question";
 import { kt } from "../words";
-import { edge, Say, span, Stepper, TRAY } from "./parts";
+import { Box, edge, Say, span, Stepper, TRAY } from "./parts";
 import type { ReplyProps } from "./types";
 
 /** By how many zeros each is worth. */
@@ -148,6 +148,32 @@ export const Pay: React.FC<ReplyProps<"pay">> = ({ reply: { from, want, ways }, 
       <div className="flex flex-wrap justify-center gap-3">
         {from.map((value) => <Press key={value} name={`money-${value}`} label={named(value)} onClick={() => move(MOVES.putDown(value))} disabled={!live} className="grid place-items-center disabled:opacity-60"><Note value={value} /></Press>)}
       </div>
+    </div>
+  );
+};
+
+/** Deal the blocks out evenly, the biggest first. What will not share is opened. */
+export const Deal: React.FC<ReplyProps<"deal">> = ({ reply: { start, by, rest }, made, live, solved, move }) => {
+  const width = start.length, first = start.findIndex(Boolean), places = span(width).slice(first), powerOf = (p: number) => (width - 1 - p) as Power;
+  return (
+    <div className="flex w-full flex-col items-center gap-2">
+      <div className="grid w-full gap-1.5" style={{ gridTemplateColumns: `repeat(${places.length}, minmax(0, 1fr))` }}>
+        {places.map((p) => {
+          const power = powerOf(p), count = made.list[p], name = kt(`place.${PLACES[power]}`);
+          return (
+            <div key={p} className={`flex min-w-0 flex-col items-center gap-1 rounded-2xl border-4 bg-sky-50 p-1 dark:bg-sky-950/40 ${edge(solved)}`} data-place={PLACES[power]} data-count={count}>
+              <span className="text-base font-bold text-ink">{name}</span>
+              <span className="grid min-h-20 w-full place-items-center"><Pile power={power} count={count} unit={power === 2 ? (count > 4 ? 2.4 : 3) : count > 15 ? 2.6 : 3.4} /></span>
+              <Press name={`deal-${p}`} label={`${name}: ${kt("toEach")}`} onClick={() => move(MOVES.dealOut(p, by))} disabled={!live || count < by} className="mt-auto w-full bg-violet-700 px-1 text-sm font-bold leading-tight text-white disabled:opacity-35">{kt("toEach")}</Press>
+              {p < width - 1 && <Press name={`open-${p}`} onClick={() => move(MOVES.open(p))} disabled={!live || !count} className={`w-full px-1 ${SMALL}`}>{kt(OPEN[power])}</Press>}
+            </div>
+          );
+        })}
+      </div>
+      <div className="grid w-full gap-1.5" style={{ gridTemplateColumns: `repeat(${by > 4 ? 3 : by}, minmax(0, 1fr))` }}>
+        {span(by).map((i) => <span key={i} className="flex min-h-12 items-end justify-center gap-1.5 rounded-xl border-2 border-dashed border-violet-500 bg-surface p-1" data-tray="">{places.map((p) => made.list[p + width] > 0 && <Pile key={p} power={powerOf(p)} count={made.list[p + width]} unit={1.7} />)}</span>)}
+      </div>
+      <p className="flex flex-wrap items-center justify-center gap-2 text-2xl font-extrabold tabular-nums text-ink">{grouped(start.reduce((sum, v) => sum * 10 + v, 0))} ÷ {by} =<Box at={0} made={made} live={live} solved={solved} move={move} small />{rest && <><span className="text-lg">{kt("leftOver")}</span><Box at={1} made={made} live={live} solved={solved} move={move} small /></>}</p>
     </div>
   );
 };

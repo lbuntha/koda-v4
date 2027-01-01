@@ -144,7 +144,150 @@
     "m05-05-2": "There are two ways to pay this. Find them both.",
     "m05-05-3": "There are three ways to pay this. Find them all.",
     "m05-05-4": "There are four ways to pay this. Find them all.",
-    "m05-challenge": "Find the total. Then find the change."
+    "m05-challenge": "Find the total. Then find the change.",
+    "packs": "How many are there in all?",
+    "packing": "How many trays do you need?",
+    "m06-01": "Use the fives to find the six fact.",
+    "m06-02": "What is the missing number?",
+    "m06-04": "What is the missing number?",
+    "m21-02": "What is the missing number?",
+    "m21-04": "What is the missing number?",
+    "m07-01": "What is the missing number?",
+    "m06-03": "Use the fives and the twos to find the seven fact.",
+    "m06-05": "Turn the tray. How many are there in all?",
+    "m06-challenge": "Split it two ways. Do you get the same answer?",
+    "m21-01": "Double each time to get to eight.",
+    "m21-03": "Use the tens to find the nine fact.",
+    "m21-05": "Find the nine fact. Then write its two digits.",
+    "m21-05-check": "Add the two digits of Koda’s answer. Is Koda right?",
+    "m21-challenge": "Use the tens. Then check it by doubling.",
+    "m22-01": "Use the times fact. Then divide.",
+    "m22-02": "Use the times fact. Then divide.",
+    "m22-03": "Use the times fact. Then divide.",
+    "m22-04": "Use the times fact. Then divide.",
+    "m22-05": "Which times fact helps you divide?",
+    "m22-05-both": "Use this fact for both divisions.",
+    "m22-challenge": "How many trays? Write the times fact too.",
+    "m07-02": "Use the small fact to multiply the tens.",
+    "m07-03": "Multiply each part. Then put them together.",
+    "m07-04": "Multiply. Write what you trade.",
+    "m07-05": "Split it two ways. Find what is missing.",
+    "m07-challenge": "How many are there in all? Multiply in columns.",
+    "m08-01": "Multiply each place. Then add the parts.",
+    "m08-02": "Multiply. Look out for the zero.",
+    "m08-03": "Multiply. Write what you trade.",
+    "m08-04": "Multiply the round numbers. Is Koda’s answer between them?",
+    "m08-05": "Which digit is missing?",
+    "m08-challenge": "How many people can come? How many more than the goal?",
+    "m10-01": "Share it out. How much is in each tray?",
+    "m10-02": "Share it out. Open a block when you need to.",
+    "m10-03": "Share it out. Look out for an empty place.",
+    "m10-04": "Multiply to check. Is Koda’s answer right?",
+    "m10-05": "Use as few boxes as you can. Count the empty spaces.",
+    "m10-05-best": "Which boxes leave the fewest empty spaces?",
+    "m10-challenge": "How many full sets? Multiply and add to check.",
+    "m11-01": "Which picture shows this story?",
+    "m11-02": "What do you work out first?",
+    "m11-03": "Work it out in two steps.",
+    "m11-04": "Work it out. Did Koda answer the question?",
+    "m11-05": "Make a story that fits these numbers.",
+    "m11-challenge": "How many are left? Work it out your own way.",
+    "m12-01-two": "Cut it into two equal parts.",
+    "m12-01-three": "Cut it into three equal parts.",
+    "m12-01-four": "Cut it into four equal parts.",
+    "m12-01-five": "Cut it into five equal parts.",
+    "m12-01-six": "Cut it into six equal parts.",
+    "m12-01-eight": "Cut it into eight equal parts.",
+    "m12-05-two": "Koda wants two equal parts. Put the cut right.",
+    "m12-05-three": "Koda wants three equal parts. Put the cut right.",
+    "m12-05-four": "Koda wants four equal parts. Put the cut right.",
+    "m12-05-five": "Koda wants five equal parts. Put the cut right.",
+    "m12-05-six": "Koda wants six equal parts. Put the cut right.",
+    "m12-05-eight": "Koda wants eight equal parts. Put the cut right.",
+    "m12-02": "What fraction is coloured?",
+    "m12-03": "Colour this much of the bar.",
+    "m12-03-rest": "How much more makes one whole?",
+    "m12-04": "Put the flag on this fraction.",
+    "m12-challenge": "The tank is empty. Show how full it will be.",
+    "m13-01": "Which fraction is the greatest?",
+    "m13-01-least": "Which fraction is the smallest?",
+    "m13-01-order": "Put them in order. Start with the smallest.",
+    "m13-02": "Colour the same amount in smaller parts.",
+    "m13-02-write": "Write the same amount in smaller parts.",
+    "m13-03": "Make equal shares on the plates.",
+    "m13-03-write": "How many are in one share?",
+    "m13-04": "Find one share. Then find them all.",
+    "m13-05": "How many is each one?",
+    "m13-05-more": "Which one is more?",
+    "m13-challenge": "How many go to lunch?",
+    "m14-01": "How long is the ribbon?",
+    "m14-01-read": "How long is it from start to end?",
+    "m14-02": "Write the same length another way.",
+    "m14-03": "Which is the longest?",
+    "m14-03-order": "Put them in order. Start with the shortest.",
+    "m14-04": "A piece is cut off. How much is left?",
+    "m14-04-join": "Two pieces are joined. How long is it now?",
+    "m14-05": "About how far is it?",
+    "m14-05-walk": "How far is the walk in all?",
+    "m14-challenge": "A piece is cut off the ribbon. How much is left?",
+    "m15-01": "How many grams does the scale show?",
+    "in-scale": "Write it in grams.",
+    "m15-02": "How much water is in the jug?",
+    "in-jug": "Write it in millilitres.",
+    "m15-03": "How much is it together?",
+    "m15-04": "How much is left?",
+    "m15-05": "Use the card. How many grams is it?",
+    "m15-05-kham": "Use the card. How many kham is it?",
+    "m15-challenge": "Fill the bottle. How much goes in last?",
+    "m16-01": "Set the clock to this time.",
+    "m16-01-read": "What time is it, to the minute?",
+    "m16-02": "Which clock shows this time?",
+    "m16-02-digital": "What time does the clock show?",
+    "m16-03": "How many minutes went by?",
+    "m16-04": "Read the question. Find the time.",
+    "m16-04-bus": "Read the question. Which bus is it?",
+    "m16-05": "What is the latest time to leave home?",
+    "m16-challenge": "Which is the last bus that gets you there in time?",
+    "m17-01": "Which red line shows the height?",
+    "m17-01-name": "What is the red line called?",
+    "m17-02": "Is it a square corner? Sort them.",
+    "m17-03": "Join the dots to draw a right triangle.",
+    "m17-04": "Sort them by their sides.",
+    "m17-04-corners": "Sort them by their widest corner.",
+    "m17-05": "Which flat shape folds into this?",
+    "m17-05-cube": "Which one folds into a cube?",
+    "m17-challenge": "Draw the corner brace for a shelf.",
+    "m18-01": "How far is it all the way around?",
+    "m18-01-side": "We know how far around it is. Find the missing side.",
+    "m18-02": "How much fence goes around the garden?",
+    "m18-02-square": "The garden is a square. How much fence does it need?",
+    "m18-03": "Cover the floor. One tile is one square metre.",
+    "m18-03-area": "How many square metres is the floor?",
+    "m18-04": "Do you measure around, or inside? Sort the jobs.",
+    "m18-04-around": "How many steps is it around the edge?",
+    "m18-04-inside": "How many squares cover the inside?",
+    "m18-05": "Make another rectangle with the same number of squares.",
+    "m18-05-fences": "The floors are the same size. How long is each fence?",
+    "m18-challenge": "New tiles go on the floor. New trim goes around it. How much of each?",
+    "m19-01": "Which one is missing?",
+    "m19-02": "Which two numbers come next?",
+    "m19-02-rule": "What happens each time?",
+    "m19-03": "Which number is missing?",
+    "m19-04": "Which ones can you pull out of this bag?",
+    "m19-04-red": "You pull one out. Will it be red?",
+    "m19-04-blue": "You pull one out. Will it be blue?",
+    "m19-04-green": "You pull one out. Will it be green?",
+    "m19-04-purple": "You pull one out. Will it be purple?",
+    "m19-05": "Which one will you most likely pull out?",
+    "m19-05-least": "Which one are you least likely to pull out?",
+    "m19-challenge": "Which one goes in the gap? Which one never comes?",
+    "m20-01": "Make a clear survey about this.",
+    "m20-02": "Add the votes from every class.",
+    "m20-03": "Show these votes as a picture graph.",
+    "m20-04": "Is it true? Use the key.",
+    "m20-05": "Show these votes. You can use half a picture.",
+    "m20-05-read": "How many votes is this?",
+    "m20-challenge": "Add the classes. Koda says the first one won. Is that right?"
   },
   "teach": {
     "m09-01": "The question mark is the number of groups. I fill them one by one.",
@@ -176,7 +319,87 @@
     "m05-02": "I add the prices. The total must not be more than I have.",
     "m05-03": "I count up from the price to the money that was paid.",
     "m05-04": "I add the prices, then find the change. Now I can compare.",
-    "m05-05": "I start with the biggest notes. Then I swap one at a time."
+    "m05-05": "I start with the biggest notes. Then I swap one at a time.",
+    "m06-01": "I know the fives. Six groups are five groups and one more.",
+    "m06-02": "I say the fact. If I forget, I start from the fives.",
+    "m06-03": "Seven is five and two. I use two facts I already know.",
+    "m06-04": "I split the seven into five and two when I forget.",
+    "m06-05": "I turn the tray. The rows change, but nothing is added or lost.",
+    "m21-01": "Two, four, eight. Each one is double the one before.",
+    "m21-02": "I say the fact. If I forget, I double three times.",
+    "m21-03": "Ten groups are easy. Nine groups are one group less.",
+    "m21-04": "I think of the tens first. Then I take one group away.",
+    "m21-05": "The two digits of a nine fact always make nine. It helps me check.",
+    "m22-01": "I turn it into a times question. How many sixes make the total?",
+    "m22-02": "Dividing and multiplying go together. I ask how many sevens there are.",
+    "m22-03": "I look for the eight fact with this total. It tells me the groups.",
+    "m22-04": "I think of the nines. Which one makes this total?",
+    "m22-05": "One times fact fits this division. It has the same numbers.",
+    "m07-01": "If I forget one, I start from a fact close to it.",
+    "m07-02": "I count the ten rods with a times fact. Then I write how many that is.",
+    "m07-03": "I split the big number. I multiply each part, then put them together.",
+    "m07-04": "I multiply the ones first. I write the new tens above, and add them later.",
+    "m07-05": "I can split it any way I like. The total has to stay the same.",
+    "m08-01": "I open the number into hundreds, tens and ones. I multiply each part.",
+    "m08-02": "The middle is zero. Only the tens I traded go there.",
+    "m08-03": "I multiply, and then I add the little number on top. I do it each time.",
+    "m08-04": "I multiply the hundreds on each side. The real answer must be between them.",
+    "m08-05": "I try a digit, multiply, and check. The ones place helps me first.",
+    "m10-01": "I give every tray one hundred first. Then I share the tens and the ones.",
+    "m10-02": "This ten will not share. I open it into ten ones and go on.",
+    "m10-03": "No tray gets a ten. I still write a zero in that place.",
+    "m10-04": "I multiply back and add the ones left. I should get the number I started with.",
+    "m10-05": "Everything has to fit. Then I count the empty spaces.",
+    "m11-01": "I read the story, then I find what we do not know. That is the question mark.",
+    "m11-02": "I cannot answer yet. First I work out the number that is missing.",
+    "m11-03": "My first answer starts the second line. Now I can finish.",
+    "m11-04": "I go back to the question. Does the answer say what it asked?",
+    "m11-05": "The sign tells me what happens. I choose the words that match it.",
+    "m12-01": "I count the spaces first. Then I make every part the same size.",
+    "m12-02": "The bottom number is how many equal parts. The top is how many are coloured.",
+    "m12-03": "Each part is the same. I put them side by side until I have enough.",
+    "m12-04": "The line from zero to one is cut into equal gaps. I count the gaps.",
+    "m12-05": "One cut is in the wrong place. I take it out and cut again.",
+    "m13-01": "The bars are the same length. I look at how far the colour goes.",
+    "m13-02": "The parts are smaller, so I need more of them. The size is the same.",
+    "m13-03": "I make equal groups. One group is one share.",
+    "m13-04": "First I find one share. Then I take that many shares.",
+    "m13-05": "A big fraction of a few things can be small. I work out both numbers.",
+    "m14-01": "It does not start at zero. I find how far it is from start to end.",
+    "m14-02": "Every metre gives me a hundred centimetres. Then I add the rest.",
+    "m14-03": "They are written in different ways. I change them to one unit first.",
+    "m14-04": "I change the metres to centimetres. Then I can take the piece away.",
+    "m14-05": "One metre is about one big step. I think how many steps it takes.",
+    "m15-01": "I find what one small line is worth. Then I count on from the number.",
+    "m15-02": "I look at the top of the water. I count up from the number below it.",
+    "m15-03": "One has kilograms in it. I change it to grams, then I add.",
+    "m15-04": "I change the full amount to the small unit. Then I take away.",
+    "m15-05": "People at the market say kham. The card tells me how many grams that is.",
+    "m16-01": "I jump in fives. Then I go on one minute at a time.",
+    "m16-02": "I check the short hand first. Then I check the long hand.",
+    "m16-03": "I go to the next hour first. Then I count on and add the two parts.",
+    "m16-04": "I put one finger on the row, and one on the column. They meet at the time.",
+    "m16-05": "I know when I must be there. I count back the minutes the walk takes.",
+    "m17-01": "I look for a line that stands straight on the base.",
+    "m17-02": "A square corner is like the corner of a page. I compare each one with it.",
+    "m17-03": "I start at the square corner. I count the spaces for each side.",
+    "m17-04": "I check all three sides before I choose a box.",
+    "m17-05": "I look at each face of the solid. I find the flat shape with the same faces.",
+    "m18-01": "I go around once, side by side, and add them all.",
+    "m18-02": "I add one long side and one short side. The garden has two of each.",
+    "m18-03": "Each tile is one metre wide. I fill one row, then make more rows.",
+    "m18-04": "A fence goes around. A rug covers the inside. They are different numbers.",
+    "m18-05": "I use the same squares in another shape. The edge changes.",
+    "m19-01": "I read along until it starts again. That part keeps coming back.",
+    "m19-02": "I look at two numbers side by side. Then I check the next two.",
+    "m19-03": "I find the rule from the other numbers. Then I fill the gap.",
+    "m19-04": "I can only pull out what is in the bag. I look at all of it first.",
+    "m19-05": "Each one has the same chance. So I count how many there are of each colour.",
+    "m20-01": "A good question asks one thing. Everyone finds one answer, and only one.",
+    "m20-02": "I count one thing in every class, then I add. I count each vote once.",
+    "m20-03": "One picture stands for many votes. I count up by the key.",
+    "m20-04": "I use the key to find both numbers. Then I check what it says.",
+    "m20-05": "A whole picture is too many here. Half a picture is half the votes."
   },
   "how": {
     "m09-01": "Find the question mark. Does it count the groups, or the things in one group?",
@@ -208,7 +431,87 @@
     "m05-02": "Add the prices before you choose. Is it more than you have?",
     "m05-03": "Find the total. Then count up to what was paid.",
     "m05-04": "Work out the total first. Then work out the change.",
-    "m05-05": "Use the biggest note as much as you can. Then use one fewer."
+    "m05-05": "Use the biggest note as much as you can. Then use one fewer.",
+    "m06-01": "Start with the fives. Then add one more group.",
+    "m06-02": "Stuck? Start from the fives and add one more group.",
+    "m06-03": "Work out the fives. Work out the twos. Put them together.",
+    "m06-04": "Split the seven into five and two.",
+    "m06-05": "Turn the tray. Did any of them go away?",
+    "m21-01": "Double your last answer each time.",
+    "m21-02": "Stuck? Double, double and double again.",
+    "m21-03": "Start with ten groups. Take one whole group away.",
+    "m21-04": "Think of ten groups. Then make it one group less.",
+    "m21-05": "Add the two digits of the answer. What do you notice?",
+    "m22-01": "Which six fact makes this total?",
+    "m22-02": "Which seven fact makes this total?",
+    "m22-03": "Which eight fact makes this total?",
+    "m22-04": "Which nine fact makes this total?",
+    "m22-05": "Look for a fact that makes the same total.",
+    "m07-01": "Find a fact nearby that you know. Add or take one group.",
+    "m07-02": "Use the small fact first. Then remember they are tens.",
+    "m07-03": "Multiply the tens. Multiply the ones. Keep both parts.",
+    "m07-04": "Multiply the ones first. Where do the extra tens go?",
+    "m07-05": "What is missing from the number you split?",
+    "m08-01": "Multiply one place at a time. Then add all the parts.",
+    "m08-02": "Nothing times a number is still nothing. Did you trade any tens?",
+    "m08-03": "Multiply first. Then add what you traded.",
+    "m08-04": "The answer sits between the two round ones. Does it?",
+    "m08-05": "Look at the last digit of the answer. Try a digit and check.",
+    "m10-01": "Share the biggest blocks first. Then the tens, then the ones.",
+    "m10-02": "A ten is left and cannot be shared. What can you do with it?",
+    "m10-03": "Did each tray get any tens? Every place needs a digit.",
+    "m10-04": "Build the number again. Groups times size, then add what was left.",
+    "m10-05": "How many boxes hold them all? How many spaces stay empty?",
+    "m11-01": "What does the question ask for? Is it the whole, or a part?",
+    "m11-02": "What do you need to know before you can finish?",
+    "m11-03": "Take your first answer with you to the next line.",
+    "m11-04": "Read the question again. Did Koda do both steps?",
+    "m11-05": "Look at the signs. What happens first, and what happens next?",
+    "m12-01": "Every part needs the same number of spaces.",
+    "m12-02": "Count all the equal parts. That number goes at the bottom.",
+    "m12-03": "Add one part at a time. How many parts make the whole?",
+    "m12-04": "Count the gaps from zero, not the marks.",
+    "m12-05": "Which part is too big? Take out its cut and put it in the right place.",
+    "m13-01": "Same whole, more parts. What happens to the size of each part?",
+    "m13-02": "Start at the left. Stop where the colour stops above.",
+    "m13-03": "The bottom number tells you how many equal groups to make.",
+    "m13-04": "Find one share first. Then take as many as the top number says.",
+    "m13-05": "Work out how many there really are in each one.",
+    "m14-01": "Where does it start? Where does it end? How far apart are they?",
+    "m14-02": "One metre is a hundred centimetres.",
+    "m14-03": "Change them all to centimetres. Then compare.",
+    "m14-04": "Write everything in centimetres before you add or take away.",
+    "m14-05": "Picture it. Is it a few big steps, or a long ride?",
+    "m15-01": "Count the gaps between two numbers. What is each small line worth?",
+    "m15-02": "Look where the water stops. What is each small line worth?",
+    "m15-03": "Make the units the same first. Then add.",
+    "m15-04": "Start with the full amount, in the small unit.",
+    "m15-05": "Read the card. How many grams is one kham?",
+    "m16-01": "Count in fives to the nearest number. Then count the small marks.",
+    "m16-02": "The short hand tells the hour. Has it reached the next number?",
+    "m16-03": "Stop at the next hour. Then go on to the end.",
+    "m16-04": "Find the bus, then go across to the place.",
+    "m16-05": "Start at the time you must be there. Count back.",
+    "m17-01": "The height goes straight up from the base. It does not lean.",
+    "m17-02": "Hold the corner of a page against it. Does it fit?",
+    "m17-03": "Go straight along for one side. Go straight up or down for the other.",
+    "m17-04": "Compare the three sides, or find the widest corner.",
+    "m17-05": "Count its faces. Then fold them up in your mind.",
+    "m18-01": "Walk around it once. Did you count every side?",
+    "m18-02": "Sides facing each other are the same. Every side needs a fence.",
+    "m18-03": "How many tiles in one row? How many rows?",
+    "m18-04": "Does the job go along the edge, or does it cover the space?",
+    "m18-05": "Move the squares. Keep the same number of them.",
+    "m19-01": "Say it out loud from the start. Where does it begin again?",
+    "m19-02": "How do you get from one number to the next? Check it twice.",
+    "m19-03": "Find the rule first. Then check the numbers on both sides.",
+    "m19-04": "Look at everything in the bag. Is one like that in there?",
+    "m19-05": "Count how many there are of each.",
+    "m20-01": "Does it ask one thing? Can everyone find one answer?",
+    "m20-02": "One picture at a time. Count it in every class.",
+    "m20-03": "Read the key. How many votes is one picture?",
+    "m20-04": "Work out the real numbers first. Do not only count pictures.",
+    "m20-05": "What is half of one picture worth?"
   },
   "praise": {
     "m09-01": "You knew what to count.",
@@ -241,7 +544,87 @@
     "m05-02": "You stayed within your money.",
     "m05-03": "You gave the right change.",
     "m05-04": "You checked every part of the receipt.",
-    "m05-05": "You found every way."
+    "m05-05": "You found every way.",
+    "m06-01": "You built a six from a five.",
+    "m06-02": "You know that six fact.",
+    "m06-03": "You joined two easy facts.",
+    "m06-04": "You know that seven fact.",
+    "m06-05": "Turned around, it is still the same total.",
+    "m21-01": "You doubled your way to eight.",
+    "m21-02": "You know that eight fact.",
+    "m21-03": "You took away one whole group.",
+    "m21-04": "You know that nine fact.",
+    "m21-05": "You used the secret of nines.",
+    "m22-01": "The six fact gave you the answer.",
+    "m22-02": "The seven fact gave you the answer.",
+    "m22-03": "The eight fact gave you the answer.",
+    "m22-04": "The nine fact gave you the answer.",
+    "m22-05": "That fact helps with both divisions.",
+    "m07-01": "You found it from what you know.",
+    "m07-02": "You counted in tens.",
+    "m07-03": "You multiplied both parts.",
+    "m07-04": "You remembered the tens you traded.",
+    "m07-05": "Two ways, one answer.",
+    "m08-01": "You used every place.",
+    "m08-02": "You kept the middle place right.",
+    "m08-03": "You traded twice and lost nothing.",
+    "m08-04": "You checked its size before you trusted it.",
+    "m08-05": "Your digit makes it true.",
+    "m10-01": "Every tray got the same.",
+    "m10-02": "You opened a ten so you could share it.",
+    "m10-03": "Your zero kept the place.",
+    "m10-04": "You checked it by building it again.",
+    "m10-05": "You compared the empty spaces.",
+    "m11-01": "The picture tells the same story.",
+    "m11-02": "That step comes first.",
+    "m11-03": "Your first answer did its job.",
+    "m11-04": "You checked it against the question.",
+    "m11-05": "Your story fits. Now tell it to someone.",
+    "m12-01": "All the parts are the same size.",
+    "m12-02": "You counted all the parts.",
+    "m12-03": "You built it part by part.",
+    "m12-04": "You counted the gaps from zero.",
+    "m12-05": "Now the parts are fair.",
+    "m13-01": "You compared the real sizes.",
+    "m13-02": "Different name, same size.",
+    "m13-03": "Your shares are equal.",
+    "m13-04": "One share first, then all of them.",
+    "m13-05": "You found both real amounts.",
+    "m14-01": "You measured from its start.",
+    "m14-02": "Same length, another unit.",
+    "m14-03": "You used one unit for all.",
+    "m14-04": "Your length is right.",
+    "m14-05": "That distance makes sense.",
+    "m15-01": "You read the small lines.",
+    "m15-02": "You read the jug well.",
+    "m15-03": "You matched the units first.",
+    "m15-04": "You started from the full amount.",
+    "m15-05": "You used the card.",
+    "m16-01": "You counted every minute.",
+    "m16-02": "Both hands match.",
+    "m16-03": "You stopped at the hour. That makes it easy.",
+    "m16-04": "You found the right row and column.",
+    "m16-05": "You will be there in time.",
+    "m17-01": "You found the straight line.",
+    "m17-02": "You checked each corner.",
+    "m17-03": "Your triangle has a square corner.",
+    "m17-04": "You checked every triangle.",
+    "m17-05": "It folds up just right.",
+    "m18-01": "You went all the way around.",
+    "m18-02": "The fence goes all the way around.",
+    "m18-03": "The floor is covered with no gaps.",
+    "m18-04": "You chose the right one to measure.",
+    "m18-05": "Same squares, different edge.",
+    "m19-01": "You found the part that repeats.",
+    "m19-02": "Your rule works every time.",
+    "m19-03": "It fits on both sides.",
+    "m19-04": "You looked at everything in the bag.",
+    "m19-05": "You counted before you chose.",
+    "m20-01": "Your question is clear. Try asking it.",
+    "m20-02": "You counted every vote.",
+    "m20-03": "Your graph matches the key.",
+    "m20-04": "You checked it with the graph.",
+    "m20-05": "You used half a picture well."
   },
   "nudge": {
     "another": "Is that enough to fill one more?",
@@ -274,6 +657,248 @@
   "roundsTo": "Rounds to {n}",
   "roundsNot": "Does not",
   "arrived": "{n} came",
+  "inEach": "{n} in each",
+  "timesUsed": "used {n} times",
+  "target": "goal: {n} people",
+  "divided": "{n} ÷ {d} = {q}, and {r} left",
+  "boxesOf": "Boxes of {n}",
+  "boxesNeeded": "Boxes of {n}: how many?",
+  "emptySpaces": "Empty spaces",
+  "setsOf": "sets of {n}",
+  "kodaSays": "Koda’s answer: {n}",
+  "story": {
+    "seedlings": {
+      "0": "{a} trays hold {b} seedlings each.",
+      "1": "{c} seedlings die.",
+      "ask": "How many seedlings are left?"
+    },
+    "eggs": {
+      "0": "{a} boxes hold {b} eggs each.",
+      "1": "{c} eggs are sold.",
+      "ask": "How many eggs are left?"
+    },
+    "books": {
+      "0": "{a} shelves hold {b} books each.",
+      "1": "Children borrow {c} books.",
+      "ask": "How many books are left?"
+    },
+    "chairs": {
+      "0": "There are {a} rows with {b} chairs each.",
+      "1": "{c} more chairs come.",
+      "ask": "How many chairs are there now?"
+    },
+    "mangoes": {
+      "0": "{a} baskets hold {b} mangoes each.",
+      "1": "{c} more mangoes are on the table.",
+      "ask": "How many mangoes are there in all?"
+    },
+    "bus": {
+      "0": "{a} people are on a train. {b} more get on.",
+      "1": "{c} people get off.",
+      "ask": "How many people are on the train now?"
+    },
+    "stickers": {
+      "0": "Dara has {a} stickers and gets {b} more.",
+      "1": "Dara gives away {c}.",
+      "ask": "How many stickers are left?"
+    },
+    "bags": {
+      "0": "There are {a} oranges. {b} are bad.",
+      "1": "The good ones go in bags of {c}.",
+      "ask": "How many bags are there?"
+    },
+    "teams": {
+      "0": "{a} children are here. {b} more come.",
+      "1": "They make teams of {c}.",
+      "ask": "How many teams are there?"
+    }
+  },
+  "make": {
+    "thing": "1. Choose a thing. Any one is fine.",
+    "mangoes": "mangoes",
+    "eggs": "eggs",
+    "books": "books",
+    "first": "2. First",
+    "groups": "There are {a} boxes with {b} in each.",
+    "join": "There are {a}, and {b} more come.",
+    "next": "3. Next",
+    "gone": "{c} are given away.",
+    "come": "{c} more are put in.",
+    "end": "4. The question",
+    "left": "How many are left?",
+    "all": "How many are there now?",
+    "boxes": "How many boxes are there?"
+  },
+  "partOf": "{part} of {n}",
+  "sameAmount": "They are the same",
+  "forLunch": "{part} for lunch",
+  "fromTo": "From {a} cm to {b} cm",
+  "walk": {
+    "room": "From one side of a classroom to the other",
+    "street": "Across a wide street",
+    "school": "A ten-minute walk to school",
+    "market": "A twenty-minute walk to the market",
+    "village": "An hour’s walk to the next village",
+    "door": "The height of a door",
+    "field": "From end to end of a football field",
+    "bridge": "Across a long bridge"
+  },
+  "usedUp": "{n} used",
+  "khamCard": "1 kham = 100 g",
+  "gramsAre": "{n} g, in kham:",
+  "khamIs": "{n} kham =",
+  "stop": {
+    "market": "Market",
+    "bridge": "Bridge",
+    "school": "School"
+  },
+  "busName": "Bus {n}",
+  "minutesTo": "Minutes from {a} to {b}",
+  "minutesAll": "Minutes in all",
+  "find": {
+    "market": "When is Bus {n} at the market?",
+    "bridge": "When is Bus {n} at the bridge?",
+    "school": "When is Bus {n} at the school?"
+  },
+  "which": {
+    "market": "Which bus is at the market at {t}?",
+    "bridge": "Which bus is at the bridge at {t}?",
+    "school": "Which bus is at the school at {t}?"
+  },
+  "classAt": "Class starts at {t}.",
+  "walkTakes": "The walk takes {n} minutes.",
+  "intime": "Class is at {t}. From the school stop, you walk {n} minutes.",
+  "line": {
+    "height": "Height",
+    "base": "Base",
+    "diagonal": "Diagonal"
+  },
+  "legs": "Square corner. Sides from it: {a} and {b}",
+  "corner": {
+    "small": "Smaller",
+    "square": "Square",
+    "wide": "Wider",
+    "hasSquare": "Has a square corner",
+    "allSmall": "All smaller",
+    "hasWide": "Has a wider one"
+  },
+  "sides": {
+    "same": "3 the same",
+    "two": "2 the same",
+    "none": "All different"
+  },
+  "around": "Around",
+  "inside": "Inside",
+  "job": {
+    "fence": "Fence a field",
+    "run": "Run round a pond",
+    "ribbon": "Ribbon round a card",
+    "lights": "Lights round a door",
+    "tiles": "Tile a floor",
+    "paint": "Paint a wall",
+    "grass": "Grass for a field",
+    "rug": "A rug for a room"
+  },
+  "fence": "Fence {n}",
+  "floorTiles": "Floor, in square metres",
+  "trim": "Trim, in metres",
+  "can": "Can happen",
+  "cannot": "Cannot happen",
+  "often": {
+    "always": "Always",
+    "sometimes": "Sometimes",
+    "never": "Never"
+  },
+  "gapNext": "In the gap",
+  "gapOther": "Comes later",
+  "gapNever": "Never comes",
+  "true": "True",
+  "false": "Not true",
+  "claim": {
+    "more": "has more votes than",
+    "moreBy": "has {n} more votes than",
+    "double": "has twice as many votes as"
+  },
+  "votes": {
+    "mango": "Mango",
+    "banana": "Banana",
+    "orange": "Orange",
+    "cat": "Cat",
+    "dog": "Dog",
+    "rabbit": "Rabbit",
+    "ball": "Ball",
+    "kite": "Kite",
+    "book": "Book",
+    "fish": "Fish",
+    "egg": "Egg",
+    "bread": "Bread",
+    "bus": "Bus",
+    "car": "Car",
+    "boat": "Boat"
+  },
+  "survey": {
+    "who": "1. Who will you ask? Any one is fine.",
+    "class": "My class",
+    "family": "My family",
+    "question": "2. The question",
+    "choices": "3. The choices",
+    "fruit": {
+      "about": "Fruit",
+      "ask": "Which fruit do you like best?",
+      "two": "Do you like fruit and sport?",
+      "good": "Mango, banana, another fruit",
+      "twice": "Mango, banana, yellow fruit, another",
+      "missing": "Mango, banana"
+    },
+    "sport": {
+      "about": "Sport",
+      "ask": "Which sport do you like best?",
+      "two": "Do you play and watch sport?",
+      "good": "Football, swimming, another sport",
+      "twice": "Football, swimming, ball games, another",
+      "missing": "Football, swimming"
+    },
+    "colour": {
+      "about": "Colours",
+      "ask": "Which colour do you like best?",
+      "two": "Do you like red and is it bright?",
+      "good": "Red, blue, another colour",
+      "twice": "Red, blue, dark blue, another",
+      "missing": "Red, blue"
+    },
+    "pet": {
+      "about": "Pets",
+      "ask": "Which pet do you like best?",
+      "two": "Do you have a pet and a garden?",
+      "good": "Dog, cat, another pet",
+      "twice": "Dog, cat, puppy, another",
+      "missing": "Dog, cat"
+    },
+    "travel": {
+      "about": "The way to school",
+      "ask": "How did you come to school today?",
+      "two": "Is school far and do you walk?",
+      "good": "Walk, bicycle, another way",
+      "twice": "Walk, bicycle, two wheels, another",
+      "missing": "Walk, bicycle"
+    },
+    "drink": {
+      "about": "Drinks",
+      "ask": "Which drink do you like best?",
+      "two": "Do you drink milk and eat lunch?",
+      "good": "Milk, orange juice, another drink",
+      "twice": "Milk, orange juice, fruit juice, another",
+      "missing": "Milk, orange juice"
+    },
+    "snack": {
+      "about": "Snacks",
+      "ask": "Which snack do you like best?",
+      "two": "Are snacks nice and cheap?",
+      "good": "Corn, cake, another snack",
+      "twice": "Corn, cake, sweet things, another",
+      "missing": "Corn, cake"
+    }
+  },
   "units": {
     "u564": {
       "description": "Read, build and write numbers to 10,000."
@@ -290,6 +915,54 @@
     "u572": {
       "description": "Swap notes, buy within a limit and give change up to 10,000 riel."
     },
+    "u574": {
+      "description": "Build and remember the times 6 and times 7 facts."
+    },
+    "u576": {
+      "description": "Double to find eights, and use tens to find nines."
+    },
+    "u578": {
+      "description": "Divide by 6, 7, 8 and 9 with the times facts you know."
+    },
+    "u580": {
+      "description": "Multiply tens and two-digit numbers."
+    },
+    "u582": {
+      "description": "Multiply three-digit numbers, and check the size of the answer."
+    },
+    "u584": {
+      "description": "Share hundreds, tens and ones, and check the answer."
+    },
+    "u586": {
+      "description": "Solve stories that need two steps."
+    },
+    "u588": {
+      "description": "Cut, name, build and place fractions."
+    },
+    "u590": {
+      "description": "Compare fractions, and find a fraction of a number of things."
+    },
+    "u592": {
+      "description": "Measure, compare and work with metres and centimetres."
+    },
+    "u594": {
+      "description": "Read scales and jugs, and work with grams and millilitres."
+    },
+    "u596": {
+      "description": "Tell the time to the minute, and plan with a timetable."
+    },
+    "u598": {
+      "description": "Look at corners and heights, draw triangles and fold shapes."
+    },
+    "u600": {
+      "description": "Measure around a shape, and measure the space inside."
+    },
+    "u602": {
+      "description": "Find the rule in a pattern, and say what can happen."
+    },
+    "u604": {
+      "description": "Ask a clear question, count the votes and show them."
+    },
     "u565": {
       "description": "A mix from every lesson in the unit."
     },
@@ -305,6 +978,54 @@
     "u573": {
       "description": "A mix from every lesson in the unit."
     },
+    "u575": {
+      "description": "A mix from every lesson in the unit."
+    },
+    "u577": {
+      "description": "A mix from every lesson in the unit."
+    },
+    "u579": {
+      "description": "A mix from every lesson in the unit."
+    },
+    "u581": {
+      "description": "A mix from every lesson in the unit."
+    },
+    "u583": {
+      "description": "A mix from every lesson in the unit."
+    },
+    "u585": {
+      "description": "A mix from every lesson in the unit."
+    },
+    "u587": {
+      "description": "A mix from every lesson in the unit."
+    },
+    "u589": {
+      "description": "A mix from every lesson in the unit."
+    },
+    "u591": {
+      "description": "A mix from every lesson in the unit."
+    },
+    "u593": {
+      "description": "A mix from every lesson in the unit."
+    },
+    "u595": {
+      "description": "A mix from every lesson in the unit."
+    },
+    "u597": {
+      "description": "A mix from every lesson in the unit."
+    },
+    "u599": {
+      "description": "A mix from every lesson in the unit."
+    },
+    "u601": {
+      "description": "A mix from every lesson in the unit."
+    },
+    "u603": {
+      "description": "A mix from every lesson in the unit."
+    },
+    "u605": {
+      "description": "A mix from every lesson in the unit."
+    },
     "u562": {
       "description": "Divide into equal groups, and decide what to do with the ones left over."
     },
@@ -313,7 +1034,7 @@
     }
   },
   "about": {
-    "tagline": "Numbers to 10,000, riel and sharing.",
-    "description": "The Grade 3 math year: numbers to 10,000, adding and taking away, riel at the shop, and dividing. In English and Khmer."
+    "tagline": "The whole math year: times tables to riel, fractions and graphs.",
+    "description": "The Grade 3 math year: numbers to 10,000, times tables, dividing, stories, fractions, measuring, time, shapes and graphs. In English and Khmer."
   }
 }

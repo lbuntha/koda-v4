@@ -1,4 +1,4 @@
-import { grouped, text, write, type Art, type Reply, type Tools } from "../../../kit/board";
+import { grouped, text, write, type Art, type Line, type Reply, type Tools } from "../../../kit/board";
 
 /** 3,042: every big number is written this way, and typed into the boxes this way. */
 export const c = grouped;
@@ -13,3 +13,7 @@ export function until<T>(make: () => T, fits: (made: T) => boolean): T {
   return made;
 }
 export type Few = Pick<Tools, "by" | "pick">;
+/** What is counted in a picture. */
+export const THINGS = ["seedling", "egg", "mango", "orange", "banana", "book", "ball", "lotus"] as const;
+/** A sentence from the locales. */
+export const line = (key: string, vars?: Line["vars"]): Line => ({ key, ...(vars ? { vars } : {}) });

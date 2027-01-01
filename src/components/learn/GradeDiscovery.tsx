@@ -41,7 +41,7 @@ const CATEGORY_PICTURES: Record<string, readonly string[]> = {
   "kindergarten-math": ["number-5", "carrot-big", "mango", "number-11", "frog", "duck", "cake", "triangle-blue", "star", "clock"],
   "grade1-math": ["number-20", "seedling", "seesaw", "stack-3", "egg-cracked", "dice", "balloon", "box", "book", "stack-5", "pencil-big", "clock", "note-1000", "cube-green", "pizza", "web", "tray", "flag"],
   "grade2-math": ["ladder-big", "box", "magnet", "egg", "apple-bitten", "note-1000", "seesaw", "basket", "frog", "book", "balloon", "car", "kite", "home-stilts", "home-float", "plate", "pizza", "pencil-big", "bucket", "clock", "cube-green", "flag", "home-tent"],
-  "grade3-math": ["box", "ladder-big", "basket", "egg", "note-1000", "van"],
+  "grade3-math": ["box", "ladder-big", "basket", "egg", "note-1000", "seedling", "spider", "tray", "jar", "box-front", "van", "letter", "book", "pizza", "orange", "rope", "bottle", "clock", "triangle-blue", "garden", "dice", "kite"],
   "grade2-community": ["map", "mountain", "city", "hospital", "hand", "basket", "jar", "angkor", "drum", "clock", "book", "cambodia", "boat", "bin-blue", "school", "pencil-big"],
   "grade3-science": ["seesaw", "car", "magnet", "cup-glass", "lamp-on", "butterfly", "seedling", "pond", "rock", "river", "rain", "book"],
   "grade2-science": ["pencil-big", "sponge", "ice", "cup", "car", "frog", "seedling", "flower", "nest", "mountain", "rock", "cloud", "lamp-on", "heart", "water", "book"],

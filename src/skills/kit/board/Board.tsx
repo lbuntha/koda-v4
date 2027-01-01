@@ -18,7 +18,7 @@ interface Steps { now: Made; past: Made[] }
 const only = (now: Made): Steps => ({ now, past: [] });
 const begin = (q: Question): Made => (q.slip && slipOf(q)) || startOf(q.reply);
 /** These draw the box for their number themselves. */
-const ownBox = (reply: Reply) => reply.type === "hop" || reply.type === "guess";
+const ownBox = (reply: Reply) => reply.type === "hop" || reply.type === "guess" || reply.type === "deal";
 
 export interface BoardSkill {
   /** The skill's own words. */

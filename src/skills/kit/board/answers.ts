@@ -1,4 +1,4 @@
-import { edgesOf, finishSides, hasFourSides } from "./geometry";
+import { edgesOf, finishLegs, finishSides, hasFourSides, hasLegs } from "./geometry";
 import { toLatin } from "./numerals";
 import { placesOf, worth, type Draft, type Reply } from "./question";
 
@@ -30,10 +30,16 @@ const sorted = (list: readonly number[]) => [...list].sort((a, b) => a - b);
 export interface Cell { top: boolean; place: number; want: string }
 /** The boxes of a column sum in the order they are filled. A top box is there only when some column changes. */
 export function cellsOf({ a, b, op }: Pick<Of<"column">, "a" | "b" | "op">): Cell[] {
-  const result = String(op === "+" ? a + b : a - b), width = Math.max(String(a).length, String(b).length);
+  const result = String(op === "×" ? a * b : op === "+" ? a + b : a - b), width = Math.max(String(a).length, String(b).length);
   const digit = (n: number, p: number) => Math.floor(n / 10 ** p) % 10;
   const top: string[] = Array<string>(Math.max(width, result.length)).fill("");
-  if (op === "+") {
+  if (op === "×") {
+    let carry = 0;
+    for (let p = 0; p < width; p += 1) {
+      carry = Math.floor((digit(a, p) * b + carry) / 10);
+      if (carry && p + 1 < width) top[p + 1] = String(carry);
+    }
+  } else if (op === "+") {
     let carry = 0;
     for (let p = 0; p < width; p += 1) {
       carry = digit(a, p) + digit(b, p) + carry >= 10 ? 1 : 0;
@@ -58,14 +64,14 @@ export function cellsOf({ a, b, op }: Pick<Of<"column">, "a" | "b" | "op">): Cel
     const topAt = (at: number) => { if (changes && at < width && (op === "−" || at > 0)) add({ top: true, place: at, want: top[at] }); };
     if (op === "−") { topAt(p + 1); topAt(p); }
     if (p < result.length) add({ top: false, place: p, want: result[result.length - 1 - p] });
-    if (op === "+") topAt(p + 1);
+    if (op !== "−") topAt(p + 1);
   }
   return cells;
 }
 
 /* ---- where it starts */
 
-export const hasTotal = (reply: Reply): boolean => reply.type === "hop" || reply.type === "guess" || reply.type === "frames" || reply.type === "fill" || ("total" in reply && reply.total !== undefined);
+export const hasTotal = (reply: Reply): boolean => reply.type === "hop" || reply.type === "guess" || reply.type === "deal" || reply.type === "frames" || reply.type === "fill" || ("total" in reply && reply.total !== undefined);
 
 export function startOf(reply: Reply): Made {
   const made = (more: Partial<Made> = {}): Made => ({ boxes: hasTotal(reply) ? [""] : [], at: 0, list: [], held: -1, ...more });
@@ -74,6 +80,9 @@ export function startOf(reply: Reply): Made {
     case "column": return made({ boxes: cellsOf(reply).map(() => "") });
     case "sort": return made({ list: reply.cards.map(() => -1), held: 0 });
     case "blocks": return made({ list: [...reply.start, ...zeros(reply.start.length)] });
+    case "parts": return made({ list: reply.rows.map(() => -1) });
+    case "deal": return made({ boxes: reply.rest ? ["", ""] : [""], list: [...reply.start, ...zeros(reply.start.length)] });
+    case "cut": return made({ list: reply.begin ?? [] });
     case "clock": return made({ list: [reply.begin] });
     case "share": return made({ list: zeros(reply.plates ?? 1) });
     case "array": return made({ list: reply.begin });
@@ -109,6 +118,16 @@ export function setsOf({ items, count, exact, most }: Of<"pick">): number[][] {
   };
   add(0, [], 0);
   return found;
+}
+
+/** Dealing blocks out, the biggest first: each thing done, and where it ends. */
+function dealt({ start, by }: Of<"deal">): { taps: string[]; list: number[] } {
+  const now = [...start], each = zeros(start.length), taps: string[] = [];
+  for (let p = 0; p < now.length; p += 1) {
+    while (now[p] >= by) { now[p] -= by; each[p] += 1; taps.push(`deal-${p}`); }
+    while (p < now.length - 1 && now[p] > 0) { now[p] -= 1; now[p + 1] += 10; taps.push(`open-${p}`); }
+  }
+  return { taps, list: [...now, ...each] };
 }
 
 /** Open a block, one column at a time, until every column has enough to take from. */
@@ -150,7 +169,9 @@ export function solutionOf(reply: Reply): Made {
       }
       return { ...start, boxes, list: [...placesOf(reply.n, none.length), ...none] };
     }
+    case "parts": return { ...start, list: reply.rows.map((r) => r.right ?? 0) };
     case "mark": return { ...start, list: [reply.want] };
+    case "deal": { const { list } = dealt(reply), q = typed(Math.floor(worth(reply.start) / reply.by)); return { ...start, list, boxes: reply.rest ? [...q, String(worth(reply.start) % reply.by)] : q, at: reply.rest ? 1 : 0 }; }
     case "hop": return { ...start, list: [reply.hops], boxes: typed(reply.want) };
     case "clock": return { ...start, list: [reply.want] };
     case "share": return { ...start, list: span(reply.things / reply.each).map(() => reply.each), boxes: reply.total === undefined ? [] : typed(reply.total) };
@@ -162,7 +183,7 @@ export function solutionOf(reply: Reply): Made {
     case "chart": return { ...start, list: reply.want.map((n) => n / reply.each) };
     case "cut": return { ...start, list: span(reply.parts - 1).map((i) => ((i + 1) * reply.width) / reply.parts) };
     case "paint": return { ...start, list: span(reply.cols * reply.rows).map((i) => (i < reply.each * reply.colours ? Math.floor(i / reply.each) + 1 : 0)) };
-    case "dots": return { ...start, list: finishSides(reply.begin) };
+    case "dots": return { ...start, list: reply.legs ? finishLegs(reply.begin, reply.legs, reply.board) : finishSides(reply.begin) };
     case "edges": return { ...start, list: edgesOf(reply.cols, reply.rows, reply.bite).flatMap((e, i) => (e.outside ? [i] : [])) };
     case "turn": return { ...start, list: [0] };
     case "pairs": return { ...start, list: [Math.floor(reply.n / 2)], held: reply.n % 2 };
@@ -173,7 +194,7 @@ export function solutionOf(reply: Reply): Made {
 
 /* ---- is it right? */
 
-export type Tip = "loose" | "trade" | "taken" | "samePay" | "leftOver" | "unequal" | "total" | "changed" | "cutEqual" | "allSquares" | "crossed" | "inside" | "unpaired" | "fillTen" | "verdict" | "overMost" | "tooFew" | "notSame" | "notFull";
+export type Tip = "loose" | "trade" | "taken" | "samePay" | "leftOver" | "unequal" | "total" | "changed" | "cutEqual" | "allSquares" | "crossed" | "inside" | "unpaired" | "fillTen" | "verdict" | "overMost" | "deal" | "legs" | "tooFew" | "notSame" | "notFull";
 export type Verdict = { is: "right" | "half" } | { is: "wrong" | "almost"; tip?: Tip };
 const RIGHT: Verdict = { is: "right" };
 /** Without a tip of its own it is the lesson's hint. */
@@ -227,7 +248,13 @@ export function judge(reply: Reply, made: Made): Verdict {
       if (now.some((v, i) => v > 9 && (i > 0 || reply.n < 10 ** width))) return reply.goal === "trade" ? almost("trade") : wrong("loose");
       return summed(reply.total);
     }
+    case "parts": return right(reply.rows.every((r, i) => r.right === undefined || list[i] === r.right));
     case "mark": return right(list[0] === reply.want);
+    case "deal": {
+      const width = reply.start.length, now = list.slice(0, width);
+      if (now.some((v, p) => v >= reply.by || (v > 0 && p < width - 1))) return almost("deal");
+      return solutionOf(reply).boxes.every((w, i) => number(boxes[i]) === Number(w)) ? RIGHT : wrong("total");
+    }
     case "hop": return right(number(boxes[0]) === reply.want);
     case "clock": return right(list[0] % 720 === reply.want % 720);
     case "share": {
@@ -250,7 +277,8 @@ export function judge(reply: Reply, made: Made): Verdict {
       const counts = span(reply.colours).map((c) => list.filter((v) => v === c + 1).length);
       return counts.every((n) => n === reply.each) ? RIGHT : total(counts) < reply.each * reply.colours ? almost("allSquares") : wrong("unequal");
     }
-    case "dots": return hasFourSides(list) ? RIGHT : wrong("crossed");
+    case "dots": if (reply.legs) return hasLegs(list, reply.legs, reply.board) ? RIGHT : wrong("legs");
+      return hasFourSides(list) ? RIGHT : wrong("crossed");
     case "edges": {
       const edges = edgesOf(reply.cols, reply.rows, reply.bite);
       if (list.some((i) => !edges[i].outside)) return wrong("inside");
@@ -267,14 +295,14 @@ export function judge(reply: Reply, made: Made): Verdict {
 export function ready(reply: Reply, made: Made, slip?: Made): boolean {
   if (slip && same(slip.list, made.list) && same(slip.boxes, made.boxes) && slip.held === made.held) return false;
   const { list, boxes, held } = made;
-  if (hasTotal(reply) && !boxes[0]) return false;
+  if (hasTotal(reply) && !boxes.every(Boolean)) return false;
   switch (reply.type) {
     case "write": return boxes.every(Boolean) && (reply.verdict === undefined || held >= 0);
     case "column": return cellsOf(reply).every((c, i) => c.top || boxes[i]);
     case "guess": return held >= 0;
     case "order": return list.length === reply.cards.length;
-    case "sort": return list.every((bin) => bin >= 0);
-    case "dots": return list.length === 4;
+    case "sort": case "parts": return list.every((v) => v >= 0);
+    case "dots": return list.length === (reply.legs ? 3 : 4);
     case "tiles": case "pick": case "pay": case "mark": case "cut": case "edges": return list.length > 0;
     case "chart": case "paint": return list.some(Boolean);
     case "pairs": return held >= 0;
@@ -306,7 +334,7 @@ export function slipOf({ reply }: Draft): Made | null {
       const cells = cellsOf(reply);
       // The little boxes forgotten, and the columns worked out without them.
       if (!cells.some((c) => c.want && c.top)) return { ...done, boxes: cells.map((c, i) => (i === 0 ? String((Number(c.want) + 1) % 10) : c.want)) };
-      const off = (c: Cell) => { const top = cells.find((t) => t.top && t.place === c.place); return top?.want && (reply.op === "+" || c.place > 0) ? String((Number(c.want) + (reply.op === "+" ? 9 : 1)) % 10) : c.want; };
+      const off = (c: Cell) => { const top = cells.find((t) => t.top && t.place === c.place); return top?.want && (reply.op !== "−" || c.place > 0) ? String((Number(c.want) + (reply.op === "−" ? 1 : 10 - Number(top.want))) % 10) : c.want; };
       return { ...done, boxes: cells.map((c) => (c.top ? "" : off(c))), at: cells.findIndex((c) => c.top && c.want) };
     }
     case "order": return { ...done, list: [done.list[1], done.list[0], ...done.list.slice(2)] };
@@ -316,7 +344,7 @@ export function slipOf({ reply }: Draft): Made | null {
     case "share": return n > 1 ? { ...done, list: done.list.map((v, i) => (i === 0 ? v + 1 : i === 1 ? v - 1 : v)) } : null;
     case "array": return reply.goal === "make" ? { ...done, list: [done.list[0], done.list[1] + 1] } : null;
     case "chart": return { ...done, list: done.list.map((v, i) => (i === 1 ? (v > 1 ? v - 1 : v + 1) : v)) };
-    case "cut": return { ...done, list: done.list.map((v, i) => (i === 0 ? v - 1 : v)) };
+    case "cut": return reply.begin ? null : { ...done, list: done.list.map((v, i) => (i === 0 ? v - 1 : v)) };
     case "blocks": {
       if (reply.goal !== "build") return null;
       // The tens and the ones changed about; one too few when they are the same.
@@ -352,6 +380,8 @@ export const MOVES = {
   },
   putDown: (value: number) => (m: Made): Made | null => (m.list.length >= 10 ? null : { ...m, list: [...m.list, value] }),
   pickUp: (at: number) => (m: Made): Made => ({ ...m, list: m.list.filter((_, i) => i !== at) }),
+  /** A choice in one row; the others stay. */
+  part: (row: number, value: number) => (m: Made): Made => ({ ...m, list: put(m.list, row, value) }),
   set: (value: number) => (m: Made): Made => ({ ...m, list: [value] }),
   /** One of the numbers, up or down, between two ends. */
   by: (at: number, step: number, most: number, least = 0) => (m: Made): Made | null => {
@@ -369,8 +399,10 @@ export const MOVES = {
   newGroup: (most: number) => (m: Made): Made | null => (m.list.length >= most || !m.list[m.list.length - 1] ? null : { ...m, list: [...m.list, 0] }),
   swap: (m: Made): Made => ({ ...m, list: [m.list[1], m.list[0]] }),
   paint: (at: number, colours: number) => (m: Made): Made => ({ ...m, list: put(m.list, at, (m.list[at] + 1) % (colours + 1)) }),
-  dot: (i: number, fixed: number) => (m: Made): Made | null =>
-    m.list.includes(i) ? (m.list.indexOf(i) < fixed ? null : { ...m, list: m.list.slice(0, m.list.indexOf(i)) }) : m.list.length >= 4 ? null : { ...m, list: [...m.list, i] },
+  dot: (i: number, fixed: number, most = 4) => (m: Made): Made | null =>
+    m.list.includes(i) ? (m.list.indexOf(i) < fixed ? null : { ...m, list: m.list.slice(0, m.list.indexOf(i)) }) : m.list.length >= most ? null : { ...m, list: [...m.list, i] },
+  /** One to every tray. */
+  dealOut: (p: number, by: number) => (m: Made): Made | null => (m.list[p] >= by ? { ...m, list: put(put(m.list, p, m.list[p] - by), p + m.list.length / 2, m.list[p + m.list.length / 2] + 1) } : null),
 };
 
 /* ---- Koda's example: one tap before the end, the tap, and the end */
@@ -408,6 +440,7 @@ export function exampleOf(reply: Reply): { before: Made; tap: string; after: Mad
       const p = span(reply.start.length).reverse().find((at) => list[at] > 0)!;
       return reply.goal === "take" ? cut({}, `take-${p}`) : cut({ list: put(list, p, list[p] - 1) }, `add-${p}`);
     }
+    case "parts": return cut({ list: put(list, last, -1) }, `part-${last}-${list[last]}`);
     case "mark": return reply.want > reply.from ? cut({ list: [reply.want - reply.by] }, "on") : cut({ list: [reply.want + reply.by] }, "back");
     case "clock": { const by = reply.steps[reply.steps.length - 1]; return cut({ list: [((reply.want - by - 60 + 1440) % 720) + 60] }, `on-${by}`); }
     case "share": return cut({ list: put(list, last, reply.each - 1) }, `plate-${last}`);
@@ -415,7 +448,7 @@ export function exampleOf(reply: Reply): { before: Made; tap: string; after: Mad
       if (reply.goal === "turn") return cut({ list: reply.begin }, "turn");
       return list[1] > 1 ? cut({ list: [list[0], list[1] - 1] }, "cols-more") : cut({ list: [list[0] - 1, list[1]] }, "rows-more");
     }
-    case "chart": return cut({ list: put(list, last, list[last] - 1) }, `more-${last}`);
+    case "chart": { const half = reply.half && list[last] % 1 > 0; return cut({ list: put(list, last, list[last] - (half ? 0.5 : 1)) }, `${half ? "half" : "more"}-${last}`); }
     case "cut": return cut({ list: list.slice(0, -1) }, `cut-${list[last]}`);
     case "paint": { const at = list.reduce((found, v, i) => (v ? i : found), 0); return cut({ list: put(list, at, list[at] - 1) }, `square-${at}`); }
     case "dots": return cut({ list: list.slice(0, -1) }, `dot-${list[last]}`);
@@ -458,12 +491,14 @@ export function tapsFor(reply: Reply): string[] {
     case "sort": return done.list.flatMap((bin, i) => [`card-${i}`, `bin-${bin}`]);
     case "pay": return (done.found?.[0] ?? done.list).map((v) => `money-${v}`);
     case "hop": return [...n(done.list[0], "hop"), ...type()];
+    case "parts": return done.list.map((v, i) => `part-${i}-${v}`);
     case "mark": { const from = start.list[0] ?? reply.from, steps = (done.list[0] - from) / reply.by, tens = reply.look === "seats" ? Math.floor(steps / 10) : 0; return [...n(tens, "row-on"), ...n(steps - tens * 10, "on")]; }
     case "clock": { let left = (done.list[0] - start.list[0] + 720) % 720; return [...reply.steps].sort((a, b) => b - a).flatMap((by) => { const k = Math.floor(left / by); left -= k * by; return n(k, `on-${by}`); }); }
     case "share": return [...done.list.flatMap((v, i) => [...(!reply.plates && i ? ["new-group"] : []), ...n(v, `plate-${i}`)]), ...type()];
-    case "array": return reply.goal === "turn" ? ["turn", ...type()] : [0, 1].flatMap((i) => { const d = done.list[i] - start.list[i]; return n(Math.abs(d), `${i ? "cols" : "rows"}-${d > 0 ? "more" : "less"}`); });
-    case "chart": return done.list.flatMap((v, i) => n(v, `more-${i}`));
-    case "cut": return done.list.map((v) => `cut-${v}`);
+    case "array": return reply.goal === "turn" ? ["turn", ...type()] : [0, 1].flatMap((i) => { const d = done.list[i] - start.list[i]; return n(Math.abs(d), `${i ? "cols" : "rows"}-${d > 0 ? "more" : "less"}`); }).concat(type());
+    case "chart": return done.list.flatMap((v, i) => [...n(Math.floor(v), `more-${i}`), ...n(v % 1 ? 1 : 0, `half-${i}`)]);
+    case "deal": return [...dealt(reply).taps, ...type()];
+    case "cut": return [...start.list.filter((v) => !done.list.includes(v)), ...done.list.filter((v) => !start.list.includes(v))].map((v) => `cut-${v}`);
     case "paint": return done.list.flatMap((v, i) => n(v, `square-${i}`));
     case "dots": return done.list.filter((d) => !reply.begin.includes(d)).map((d) => `dot-${d}`);
     case "edges": return done.list.map((i) => `edge-${i}`);
@@ -488,8 +523,17 @@ export function tapsFor(reply: Reply): string[] {
 export function walkOf(reply: Reply): string[] {
   const taps = tapsFor(reply), isKey = (tap: string) => tap.startsWith("key-") || tap.startsWith("box-");
   switch (reply.type) {
-    case "hop": case "frames": case "fill": case "share": return taps.filter((tap) => !isKey(tap));
+    case "hop": case "frames": case "fill": case "share": case "deal": return taps.filter((tap) => !isKey(tap));
     case "order": return taps.slice(0, -2);
+    // The long hand nearly there; the last little steps are the child's.
+    case "clock": return taps.filter((tap) => tap === `on-${Math.max(...reply.steps)}`).slice(0, reply.steps.length > 1 ? undefined : -1);
+    case "write": {
+      // The first line, unless it holds the answer.
+      const first = reply.lines[0].split("□").length - 1, answer = reply.want[reply.want.length - 1];
+      if (reply.lines.length < 2 || !first || reply.single || reply.want.slice(0, first).includes(answer)) return [];
+      const next = taps.indexOf(`box-${first}`);
+      return next < 0 ? [] : taps.slice(0, next);
+    }
     case "pay": return taps.slice(0, -1);
     case "blocks": {
       const work = taps.filter((tap) => !isKey(tap));
@@ -498,7 +542,7 @@ export function walkOf(reply: Reply): string[] {
     }
     case "column": {
       // Up to the first trade, and the digit that goes with it.
-      const cells = cellsOf(reply), trade = cells.findIndex((c) => c.top && c.want), stop = trade < 0 ? 0 : reply.op === "+" ? trade : cells.findIndex((c, i) => i > trade && !c.top);
+      const cells = cellsOf(reply), trade = cells.findIndex((c) => c.top && c.want), stop = trade < 0 ? 0 : reply.op !== "−" ? trade : cells.findIndex((c, i) => i > trade && !c.top);
       const left = cells.slice(stop + 1).filter((c) => !c.top).length;
       if (!left) return [];
       let count = 0;

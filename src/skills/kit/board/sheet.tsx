@@ -7,6 +7,7 @@ import { GridArt } from "./art/shapes";
 import { solutionOf } from "./answers";
 import type { BoardSkill } from "./Board";
 import { dotAt, DOTS, PUZZLES } from "./geometry";
+import { Fraction, Maths, piecesIn } from "./maths";
 import { inWords } from "./numerals";
 import { expectedOf, grouped, placesOf, timeText, worth, type Art, type Params, type Question, type Reply } from "./question";
 import { kt, sayWith, useSaid, WordsProvider, type Say } from "./words";
@@ -26,6 +27,7 @@ export function answerOf(reply: Reply, said: Say): string {
     case "pay": { const made = solutionOf(reply); return [...(made.found ?? []), made.list].map((way) => way.map(grouped).join(" + ")).join(" / "); }
     case "blocks": if (reply.goal === "other") return solutionOf(reply).list.slice(0, reply.start.length).join(", "); return expectedOf(reply);
     case "clock": return timeText(reply.want);
+    case "parts": return reply.rows.flatMap((r) => (r.right === undefined ? [] : [said(r.options[r.right])])).join(" ");
     case "pick": return kt("suchAs", { list: solutionOf(reply).list.map((i) => reply.items[i].label).join(" + ") });
     case "cut": return solutionOf(reply).list.join(", ");
     case "pairs": return kt(reply.n % 2 ? "odd" : "even");
@@ -44,12 +46,13 @@ const onPaper = (text: string) => text.split(/(?<=[.?!។])\s+/).filter((s) => !
 
 /** What there is to work on, for each way of answering. */
 const Paper: React.FC<{ reply: Reply }> = ({ reply }) => {
-  const said = useSaid();
+  const said = useSaid(), blank = <Blank className="h-11 w-14" />;
   switch (reply.type) {
-    case "write": return <>{reply.lines.map((line, i) => <span key={i} className="flex items-center whitespace-pre text-2xl font-bold">{line.split("□").map((part, j) => <React.Fragment key={j}>{j > 0 && <Blank className="h-11 w-14" />}{part}</React.Fragment>)}</span>)}</>;
+    case "write": return <>{reply.lines.map((line, i) => <span key={i} className="flex items-center whitespace-pre text-2xl font-bold">{reply.labels?.[i] && <span className="pr-2 text-lg"><Maths text={said(reply.labels[i])} /></span>}{piecesIn(line).map((p, j) => <React.Fragment key={j}>{"box" in p ? blank : "top" in p ? <Fraction top={p.top === "□" ? blank : p.top} under={p.under === "□" ? blank : p.under} /> : p.text}</React.Fragment>)}</span>)}</>;
     case "column": return <span className="flex flex-col items-start"><ArtView art={{ is: "sum", a: reply.a, b: reply.b, op: reply.op }} /><Blank className="ml-6 mt-1 h-11 w-24" /></span>;
     case "blocks": return <span className="flex flex-col gap-2">{reply.goal !== "build" && <ArtView art={{ is: "blocks", sets: [reply.goal === "take" ? placesOf(worth(reply.start), reply.start.length) : reply.start] }} />}<Blank /></span>;
-    case "mark": return <span className="block w-96 max-w-full">{reply.look === "seats" ? <Seats seats={reply.to} at={0} /> : reply.look === "ruler" ? <DrawnLine long={reply.to} to={0} /> : <NumberLine from={reply.from} to={reply.to} by={reply.by} named={reply.named} />}</span>;
+    case "mark": return <span className="block w-96 max-w-full">{reply.look === "seats" ? <Seats seats={reply.to} at={0} /> : reply.look === "ruler" ? <DrawnLine long={reply.to} to={0} /> : reply.look === "strip" ? <ArtView art={{ is: "strips", rows: [{ parts: reply.to, shaded: 0 }] }} /> : <NumberLine from={reply.from} to={reply.to} by={reply.by} named={reply.named} whole={reply.whole} />}</span>;
+    case "deal": return <span className="flex flex-col gap-2"><ArtView art={{ is: "blocks", sets: [reply.start] }} /><span className="flex items-center gap-2 text-2xl font-bold">{worth(reply.start)} ÷ {reply.by} ={blank}{reply.rest && <>{kt("leftOver")}{blank}</>}</span></span>;
     case "hop": return <span className="flex w-96 max-w-full flex-col gap-1"><NumberLine from={reply.from} to={reply.to} by={Math.abs(reply.hop)} named={[reply.start]} /><Paper reply={{ type: "write", lines: [reply.line], want: [String(reply.want)] }} /></span>;
     case "guess": return <ArtView art={{ is: "dial", kg: reply.kg, max: reply.max }} />;
     case "frames": return <span className="flex gap-3"><Frame dots={span(10).map((i) => (i < reply.a ? 1 : 0))} /><Frame dots={span(10).map((i) => (reply.op === "+" ? (i < reply.b ? 2 : 0) : i < reply.a - 10 ? 1 : 0))} /><span className="text-2xl font-bold">{reply.a} {reply.op} {reply.b} =</span><Blank className="h-11 w-14" /></span>;
@@ -60,9 +63,10 @@ const Paper: React.FC<{ reply: Reply }> = ({ reply }) => {
     case "cut": return <span className="grid h-16 w-80 border-2 border-slate-700" style={{ gridTemplateColumns: `repeat(${reply.width}, 1fr)` }}>{span(reply.width).map((i) => <span key={i} className="border-r border-dashed border-slate-400 last:border-0" />)}</span>;
     case "paint": return <GridArt cols={reply.cols} rows={reply.rows} />;
     case "edges": return <GridArt cols={reply.cols} rows={reply.rows} bite={reply.bite} />;
-    case "dots": return <svg viewBox="0 0 160 160" className="size-40">{span(DOTS * DOTS).map((i) => { const [x, y] = dotAt(i); return <circle key={i} cx={20 + x * 40} cy={20 + y * 40} r={4} fill="#334155" />; })}<path d={`M${reply.begin.map((i) => dotAt(i).map((v) => 20 + v * 40)).join("L")}`} stroke="#334155" strokeWidth={3} /></svg>;
+    case "dots": return <svg viewBox={`0 0 ${(reply.board ?? DOTS) * 40} ${(reply.board ?? DOTS) * 40}`} className="size-40">{span((reply.board ?? DOTS) ** 2).map((i) => { const [x, y] = dotAt(i, reply.board); return <circle key={i} cx={20 + x * 40} cy={20 + y * 40} r={4} fill="#334155" />; })}<path d={`M${reply.begin.map((i) => dotAt(i, reply.board).map((v) => 20 + v * 40)).join("L")}`} stroke="#334155" strokeWidth={3} /></svg>;
     case "clock": return <Blank className="size-32 !rounded-full" />;
     case "sort": return <span className="flex gap-3">{reply.bins.map((b, i) => <span key={i} className="flex flex-col font-bold">{said(b)}<Blank className="h-16 w-40" /></span>)}</span>;
+    case "parts": return <span className="flex flex-col gap-2">{reply.rows.map((r, i) => <span key={i} className="flex flex-col text-base"><b>{r.about ? said(r.about) : i + 1}</b>{r.options.map((o, j) => <span key={j}>○ {said(o)}</span>)}</span>)}</span>;
     case "choose": case "pick": return null;
     case "fill": return <span className="flex flex-wrap items-end gap-2"><Bottle share={1} litres={reply.litres} />{span(reply.cups).map((i) => <CupArt key={i} />)}<Blank className="h-11 w-14" /></span>;
     case "turn": { const { whole, stays, piece } = PUZZLES[reply.puzzle]; return <span className="flex gap-3">{[whole, stays, piece].map((points, i) => <svg key={i} viewBox="-1 -0.9 6 5.8" className="h-32"><polygon points={points} fill={i ? "#e2e8f0" : "none"} stroke="#334155" strokeWidth={0.07} /></svg>)}</span>; }

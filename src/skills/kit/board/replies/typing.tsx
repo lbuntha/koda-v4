@@ -3,24 +3,24 @@ import { Press, QUIET } from "../../early";
 import { Dial } from "../art/measures";
 import { NumberLine } from "../art/lines";
 import { cellsOf, MOVES } from "../answers";
-import { kt } from "../words";
+import { kt, useSaid } from "../words";
+import { Fraction, Maths, piecesIn } from "../maths";
 import { Box, Say, span, TRAY, edge } from "./parts";
 import type { ReplyProps } from "./types";
 
 /** Lines of maths with boxes in them. */
 export const Write: React.FC<ReplyProps<"write">> = ({ reply, made, live, solved, move }) => {
   let at = -1;
+  const said = useSaid(), next = () => { at += 1; return <Box at={at} made={made} live={live} solved={solved} move={move} small={small} khmer={reply.khmer} comma={comma && !reply.single} />; };
   const comma = reply.comma ?? /\d,\d/.test(reply.lines.join(" "));
   const longest = Math.max(...reply.lines.map((l) => l.length + (l.split("□").length - 1) * 3));
-  const size = longest > 20 ? "text-xl" : longest > 14 ? "text-2xl" : "text-3xl";
+  const small = longest > 14 || reply.lines.some((l) => l.includes("⁄")) || reply.lines.length > 3, size = longest > 20 ? "text-xl" : longest > 14 ? "text-2xl" : "text-3xl";
   return (
     <div className="flex w-full flex-col items-center gap-3">
       {reply.lines.map((line, i) => (
         <p key={i} className={`flex flex-wrap items-center justify-center gap-y-1 whitespace-pre font-extrabold tabular-nums text-ink ${size}`} data-line="">
-          {line.split("□").map((part, j) => {
-            if (j > 0) at += 1;
-            return <React.Fragment key={j}>{j > 0 && <Box at={at} made={made} live={live} solved={solved} move={move} small={longest > 14} khmer={reply.khmer} comma={comma && !reply.single} />}{part}</React.Fragment>;
-          })}
+          {reply.labels?.[i] && <span className="pr-2 text-lg"><Maths text={said(reply.labels[i])} /></span>}
+          {piecesIn(line).map((p, j) => <React.Fragment key={j}>{"box" in p ? next() : "top" in p ? <Fraction top={p.top === "□" ? next() : p.top} under={p.under === "□" ? next() : p.under} /> : p.text}</React.Fragment>)}
           {reply.unit && i === reply.lines.length - 1 && <span className="pl-2">{reply.unit}</span>}
         </p>
       ))}
