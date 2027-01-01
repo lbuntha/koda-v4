@@ -2051,6 +2051,10 @@
       "guided": "សាកធ្វើ",
       "milestone": "វិញ្ញាសាចុងក្រោយ"
     },
+    "level": "កម្រិត {n} ក្នុងចំណោម {total}",
+    "nextLevel": "កម្រិតបន្ទាប់",
+    "orPlay": "ឬលេង {lesson}",
+    "backToPlace": "ត្រឡប់ទៅ{place}",
     "backToLessons": "ត្រឡប់ទៅមេរៀន",
     "tryPractice": "សាកល្បងជុំហាត់",
     "nextLessonN": "មេរៀនបន្ទាប់ ({n})",

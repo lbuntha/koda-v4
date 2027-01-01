@@ -2140,6 +2140,10 @@
       "guided": "Try it",
       "milestone": "Final challenge"
     },
+    "level": "Level {n} of {total}",
+    "nextLevel": "Next level",
+    "orPlay": "Or play {lesson}",
+    "backToPlace": "Back to {place}",
     "backToLessons": "Back to lessons",
     "tryPractice": "Try a practice round",
     "nextLessonN": "Next lesson ({n})",

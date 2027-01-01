@@ -17,6 +17,15 @@ import "./roundComplete.css";
 /** Only the solo lesson host supplies a room reward. Races and previews stay independent. */
 export const RoundRewardSlot = React.createContext<React.ReactNode>(null);
 
+/** Only the solo lesson host says what to play next as a picture card. Without it the plain "Next lesson" button stands. */
+export interface RoundNext {
+  /** Draws the card, or `fallback` when it has nothing to offer. */
+  card(props: { onNext(): void; fallback: React.ReactNode }): React.ReactNode;
+  /** Where leaving goes, when that is not the lesson list: "Back to Koda City". */
+  exitLabel?: string;
+}
+export const RoundNextSlot = React.createContext<RoundNext | null>(null);
+
 function ResultsCompanion({ celebrating }: { celebrating: boolean }) {
   const avatar = useKodaAvatar();
   const { allows } = useSystem();
@@ -161,6 +170,7 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
 }) => {
   const { t } = useT();
   const reward = React.useContext(RoundRewardSlot);
+  const next = React.useContext(RoundNextSlot);
   const showStreak = useStreakOn();
   const titleId = useId();
   const progressId = useId();
@@ -203,6 +213,8 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
     : shouldReplay && nextLevelNumber !== undefined && !nextIsPractice && !nextLessonLabel
       ? t("round.skipToLesson", { n: nextLevelNumber })
       : nextLabel;
+  const exitLabel = next?.exitLabel ?? t("round.backToLessons");
+  const nextCard = challenge || shouldReplay ? null : next;
   const showExit = onBackToLessons && nextLevelNumber !== undefined;
   const streak = standing?.streakDays ?? 0;
   const goal = standing?.dailyGoal ?? 0;
@@ -236,6 +248,15 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
     }
   }
 
+  const primary = (
+    <button type="button" onClick={challenge?.open ?? (shouldReplay ? onPracticeAgain : onNextLevel)} className={PRIMARY}>
+      {shouldReplay && <RotateCcw aria-hidden="true" className="h-5 w-5 shrink-0" />}
+      {challenge
+        ? challenge.label ?? t(warmup ? "round.warmupLesson" : "round.challengeLesson", { n: challenge.lessonNumber })
+        : shouldReplay ? t("round.oneMore") : nextLabel}
+      {!shouldReplay && <ArrowRight aria-hidden="true" className="h-5 w-5 shrink-0" />}
+    </button>
+  );
   const picture = (
     <div className="round-results-hero">
       <div className="round-results-confetti" aria-hidden="true">
@@ -331,19 +352,14 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
           )}
 
           <div className="space-y-2">
-            <button type="button" onClick={challenge?.open ?? (shouldReplay ? onPracticeAgain : onNextLevel)} className={PRIMARY}>
-              {shouldReplay && <RotateCcw aria-hidden="true" className="h-5 w-5 shrink-0" />}
-              {challenge
-                ? challenge.label ?? t(warmup ? "round.warmupLesson" : "round.challengeLesson", { n: challenge.lessonNumber })
-                : shouldReplay ? t("round.oneMore") : nextLabel}
-              {!shouldReplay && <ArrowRight aria-hidden="true" className="h-5 w-5 shrink-0" />}
-            </button>
-            <button type="button" onClick={secondaryIsNext ? onNextLevel : onPracticeAgain} className={SECONDARY}>
+            {nextCard ? nextCard.card({ onNext: onNextLevel, fallback: primary }) : primary}
+            {/* With stars left to win, "Get 1 more star" above already plays it again. */}
+            {!(nextCard && remaining > 0) && <button type="button" onClick={secondaryIsNext ? onNextLevel : onPracticeAgain} className={SECONDARY}>
               {secondaryIsNext
                 ? <BookOpen aria-hidden="true" className="h-5 w-5 shrink-0" />
                 : <RotateCcw aria-hidden="true" className="h-5 w-5 shrink-0" />}
               {secondaryLabel}
-            </button>
+            </button>}
           </div>
           <button type="button" className={QUIET} aria-expanded={expanded} aria-controls={progressId} onClick={() => setExpanded(!expanded)}>
             {t("library.progress")}
@@ -380,7 +396,7 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
             {showExit && (
               <button type="button" onClick={onBackToLessons} className={QUIET}>
                 <BookOpen aria-hidden="true" className="h-5 w-5 shrink-0 text-violet-600 dark:text-violet-300" />
-                {t("round.backToLessons")}
+                {exitLabel}
               </button>
             )}
             {showExit && onGoHome && <span className="h-5 w-px bg-violet-200 dark:bg-violet-800" aria-hidden="true" />}

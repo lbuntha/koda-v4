@@ -578,6 +578,15 @@ html.theme-light,
 }
 
 /* A springy press for buttons in the 3D world: down quickly, back with a little overshoot. */
+/* The level a child is about to play. */
+@keyframes koda-level-now {
+  50% { transform: scale(1.18); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .koda-level-now { animation: koda-level-now 1.2s ease-in-out 4; }
+}
+
 .koda-press {
   transition: transform 220ms cubic-bezier(0.34, 1.8, 0.64, 1);
   -webkit-tap-highlight-color: transparent;

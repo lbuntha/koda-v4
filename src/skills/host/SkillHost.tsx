@@ -1,6 +1,6 @@
 import { preferProven, togetherHelped } from "../../lib/learning/teachingMemory";
 import { teachingLibrary } from "../../lib/teachingLibrary";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTheme } from "../../context/ThemeContext";
 import { getSkill, loadSkill, resolveActivity, skillLoadFailed, useLoadedSkill } from "../registry";
 import { UIButton, UIPageLoader } from "../../components/ui";
@@ -21,6 +21,7 @@ import { ageFromBirthYear, useAudienceViewer } from "../viewer";
 import { useSession } from "../../lib/sync/useSession";
 import { teachingBandFor } from "../kit/teaching";
 import { ActivityErrorBoundary } from "../kit/chrome/ActivityErrorBoundary";
+import { RoundNextSlot } from "../kit/chrome/RoundCompleteModal";
 
 export interface SkillHostProps {
   /** Activity reference, "skillId/activityId". */
@@ -215,6 +216,10 @@ export const SkillHost: React.FC<SkillHostProps> = ({
   const nextLesson = goBack
     ? { levelNumber: goBack.levelNumber, lessonNumber: goBack.levelNumber, practice: false, label: translate("round.backToLesson", { lesson: goBack.title }) }
     : hostNext;
+
+  /* That way back is a promise made to the child, so it is not replaced by the plan's next step. */
+  const hostRoundNext = useContext(RoundNextSlot);
+  const roundNext = goBack && hostRoundNext ? { ...hostRoundNext, card: ({ fallback }: { fallback: ReactNode }) => fallback } : hostRoundNext;
 
   const koda = useMemo(() => {
     const skillId = activityRef.split("/")[0] ?? "unknown";
@@ -432,31 +437,33 @@ export const SkillHost: React.FC<SkillHostProps> = ({
    * starts clean instead of inheriting the last one's error.
    */
   return (
-    <ActivityErrorBoundary key={activityRef} activityRef={activityRef} onExit={onExit}>
-      <Component
-        params={withRaceSeed({ ...(activity.defaultParams as object), ...(params ?? {}) }, race?.seed)}
-        level={level}
-        koda={koda}
-        onComplete={onComplete}
-        lesson={
-          lesson && {
-            id: lesson.lessonId,
-            teachingBand,
-            preK: (teachingBand === "early" && viewer.age === 5) ||
-              (entry === "preview" && activityRef.startsWith("counting/") && !lesson.practice && !race),
-            togetherSooner,
-            conceptKey,
-            loadGuidance,
-            // The id is a poor title, but a visibly wrong one beats a blank bar.
-            title: lesson.title ?? lesson.lessonId,
-            concept: lesson.concept,
-            levelNumber: level,
-            lessonNumber: lesson.lessonNumber,
-            totalLessons: lesson.totalLessons,
-            practice: lesson.practice,
+    <RoundNextSlot.Provider value={roundNext}>
+      <ActivityErrorBoundary key={activityRef} activityRef={activityRef} onExit={onExit}>
+        <Component
+          params={withRaceSeed({ ...(activity.defaultParams as object), ...(params ?? {}) }, race?.seed)}
+          level={level}
+          koda={koda}
+          onComplete={onComplete}
+          lesson={
+            lesson && {
+              id: lesson.lessonId,
+              teachingBand,
+              preK: (teachingBand === "early" && viewer.age === 5) ||
+                (entry === "preview" && activityRef.startsWith("counting/") && !lesson.practice && !race),
+              togetherSooner,
+              conceptKey,
+              loadGuidance,
+              // The id is a poor title, but a visibly wrong one beats a blank bar.
+              title: lesson.title ?? lesson.lessonId,
+              concept: lesson.concept,
+              levelNumber: level,
+              lessonNumber: lesson.lessonNumber,
+              totalLessons: lesson.totalLessons,
+              practice: lesson.practice,
+            }
           }
-        }
-      />
-    </ActivityErrorBoundary>
+        />
+      </ActivityErrorBoundary>
+    </RoundNextSlot.Provider>
   );
 };

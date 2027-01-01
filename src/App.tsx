@@ -142,7 +142,8 @@ import { TimeLowAlert } from "./components/TimeLowAlert";
 import { ParentSetup, setupSeenKey } from "./components/onboarding/ParentSetup";
 import { AboutYou, shouldAskAboutYou } from "./components/onboarding/AboutYou";
 import { LessonRoomReward } from "./components/learn/LessonRoomReward";
-import { RoundRewardSlot } from "./skills/kit/chrome/RoundCompleteModal";
+import { RoundNextSlot, RoundRewardSlot } from "./skills/kit/chrome/RoundCompleteModal";
+import { PlayNext } from "./components/learn/PlayNext";
 import { FirstMeeting } from "./components/onboarding/FirstMeeting";
 import { useFirstMeeting } from "./lib/companionProfile";
 import { KodaAsleepScreen } from "./components/KodaAsleepScreen";
@@ -1357,7 +1358,24 @@ export default function App() {
                 setActiveTab("koda-home");
               }} />
             ) : null}>
-              {lessonHost}
+              <RoundNextSlot.Provider value={session.learnerId && childLayout && activeLesson ? {
+                exitLabel: worldReturn ? translate("round.backToPlace", { place: translate(worldReturn.place ? "world.city.title" : "world.home.kodaRoom") }) : undefined,
+                card: ({ onNext, fallback }) => (
+                  <PlayNext
+                    played={activeLesson}
+                    next={followingLesson ?? nextCourse ?? practiceOffer}
+                    note={followingLesson ? undefined : nextCourse ? translate("round.nextCourse", { course: courseTitle(translate, nextCourse.skillId) }) : practiceOffer ? translate("round.tryPractice") : undefined}
+                    completedLevels={completedGameLevels}
+                    viewer={viewer}
+                    onNext={onNext}
+                    /* Studying from the City or the room: the way back there is kept. */
+                    onStep={(step) => startWorldStep(step, worldReturn ? { ...worldReturn, step } : undefined)}
+                    fallback={fallback}
+                  />
+                ),
+              } : null}>
+                {lessonHost}
+              </RoundNextSlot.Provider>
             </RoundRewardSlot.Provider>
           ) : (
             /* Learn: Think, Read and Write behind one switcher. The

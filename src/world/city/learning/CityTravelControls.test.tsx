@@ -29,7 +29,7 @@ function setup(withBus = false) {
   const snapshot = journey();
   setActiveLearner({ id: snapshot.learner });
   const live = { ...snapshot, latestPlan: () => snapshot.plan, refresh: vi.fn(),
-    startable: () => true, contentAvailable: () => true, encouragement: null };
+    startable: () => true, contentAvailable: () => true, completedLevels: {}, encouragement: null };
   const activity = selectActivity(live.learner, live.plan, live.plan.steps[0]);
   const launch = fakeLauncher();
   const onStart = vi.fn((selected: LearningActivity) => launchActivity(selected, live, launch));

@@ -53,6 +53,9 @@ import { WorldScreen } from "../WorldScreen";
 import { useWorldNews } from "../news/useWorldNews";
 import type { NewsOpeners } from "../../components/useNews";
 import { WorldLoading } from "../WorldLoading";
+import { LevelSteps, levelOf } from "../../components/learn/LevelSteps";
+import { UIUnitPicture } from "../../components/ui/UIUnitPicture";
+import { getCourseLessons } from "../../curriculum";
 import { buildCity, type CityHandle } from "./cityScene";
 import { CITY_PLACES, placeById, visitablePlaces, type CityPlaceId, type PlaceOpens } from "./places";
 import { CityMap } from "./CityMap";
@@ -68,6 +71,7 @@ import type { CityActivity } from "../../lib/presence/types";
 import { OnlineFriends } from "../../components/friends/OnlineFriends";
 import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
 import { GlassFoldingNotice } from "../../skills/kit/world3d/ui/GlassFoldingNotice";
+import { GlassNextCard } from "../../skills/kit/world3d/ui/GlassNextCard";
 import { GlassOnlineChip } from "../../skills/kit/world3d/ui/GlassOnlineChip";
 import { GlassStatusRow } from "../../skills/kit/world3d/ui/GlassStatusRow";
 import type { DayPhase } from "../../skills/kit/world3d/time/clock";
@@ -453,6 +457,10 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   const help = wayHelpFor(age);
   const { plan, done: stepsDone } = useWorldPlan();
   const lesson = onPlanStep ? nextLesson(plan, stepsDone) : null;
+  /* At the door of today's next lesson: its name, picture and level, and one tap to start it. */
+  const nextStep = here && lesson?.place === here.id ? plan?.steps.find((_, i) => !stepsDone[i]) : undefined;
+  const doorCourse = nextStep?.ref ? getCourseLessons().find((l) => l.ref === nextStep.ref) : undefined;
+  const doorLesson = nextStep && doorCourse && completedLevels ? { step: nextStep, title: doorCourse.title, level: levelOf(doorCourse, completedLevels) } : null;
   const offer = useWayOffer<WayPlaces<CityPlaceId>>({
     pose: () => city.current?.way?.koda(),
     wait: () => (help.opens && way.current.walks >= FREE_WALKS ? SOONER_MS : help.wait),
@@ -703,12 +711,20 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
                     <span className="min-w-0">{t("todayPlan.title")}</span>
                   </button>
                 )}>
-                {!soon && !closedAt && <p className={`${GLASS_TEXT} text-center`}>{t(`world.city.does.${here.id}`)}</p>}
-                {growthHere && <GrowthAtDoor item={growthHere} />}
+                {/* The next lesson stands alone: a phone has room for it or the other lines, never both above "Go in". */}
+                {!soon && !closedAt && !doorLesson && <p className={`${GLASS_TEXT} text-center`}>{t(`world.city.does.${here.id}`)}</p>}
+                {doorLesson && onPlanStep && (
+                  <GlassNextCard label={t("world.city.recap.next")} title={doorLesson.title} disabled={entering}
+                    picture={<UIUnitPicture unitId={doorLesson.level.unitId} icons={doorLesson.level.icons} className="size-14" />}
+                    onClick={() => onPlanStep(doorLesson.step, here.id)}>
+                    <LevelSteps glass level={doorLesson.level} />
+                  </GlassNextCard>
+                )}
+                {growthHere && !doorLesson && <GrowthAtDoor item={growthHere} />}
                 {closedAt && <p className="mt-1 text-sm font-medium text-slate-700">
                   {t("world.city.time.opensAt", { time: formatDate(closedAt, { hour: "numeric", minute: "2-digit" }, language) })}
                 </p>}
-                {doorCard && !soon && !closedAt && (
+                {doorCard && !doorLesson && !soon && !closedAt && (
                   <GlassPlaceCard key={doorCard.id} lang={languageFor(doorCard.text, language, languages)}
                     picture={doorCard.picture ? <WordPicture id={doorCard.picture} label="" size={52} /> : undefined}
                     badge={placeCardBadge(doorCard)} text={textFor(doorCard.text, language, languages)}

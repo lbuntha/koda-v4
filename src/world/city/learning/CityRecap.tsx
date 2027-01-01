@@ -1,6 +1,9 @@
 import type { PlanLessonLabel } from "../../../components/learn/TodayPlanCard";
+import { LevelSteps, type Level } from "../../../components/learn/LevelSteps";
+import { UIUnitPicture } from "../../../components/ui";
 import { useT } from "../../../lib/i18n";
 import type { PlanStep } from "../../../lib/todayPlan";
+import { GlassNextCard } from "../../../skills/kit/world3d/ui/GlassNextCard";
 import { GlassRecap, GlassRecapLine, GlassRecapSection } from "../../../skills/kit/world3d/ui/GlassRecap";
 import type { CityPlaceId } from "../places";
 import type { Growth } from "./growth";
@@ -25,7 +28,7 @@ export function CityRecap({ growth, place, steps, lessonLabel, next, onNext, onD
   steps: readonly PlanStep[];
   lessonLabel(ref: string): PlanLessonLabel | null;
   /** The next unfinished step's title and reason; none when the day is done. */
-  next: { title: string; reason: string } | null;
+  next: { title: string; reason: string; level?: Level } | null;
   onNext(): void;
   onDone(): void;
   /** Walk home: the main choice once the whole day is done. */
@@ -87,7 +90,10 @@ export function CityRecap({ growth, place, steps, lessonLabel, next, onNext, onD
       )}
       <GlassRecapSection label={t("world.city.recap.next")} tone="sky">
         {next ? <>
-          <p className="text-base font-bold leading-snug">{next.title}</p>
+          <GlassNextCard title={next.title}
+            picture={next.level && <UIUnitPicture unitId={next.level.unitId} icons={next.level.icons} className="size-14" />}>
+            {next.level && <LevelSteps glass level={next.level} />}
+          </GlassNextCard>
           <p className="text-sm leading-relaxed text-slate-600">{next.reason}</p>
         </> : <p className="text-[15px] leading-snug">{t("world.city.return.allDone")}</p>}
       </GlassRecapSection>

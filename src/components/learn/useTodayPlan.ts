@@ -48,6 +48,7 @@ export function useTodayPlan({ completedLevels, puzzle }: {
   /** Read through pending sync and shelf changes even before React repaints. */
   latestPlan(): TodayPlan | null;
   refresh(): void;
+  completedLevels: Record<number, number>;
 } {
   const session = useSession();
   const { can } = usePermissions();
@@ -147,5 +148,5 @@ export function useTodayPlan({ completedLevels, puzzle }: {
   }, [allDone, day, learner]);
 
   const encouragement = companionMoment({ learner, today, age, plan, done, history, memory });
-  return { plan, done, learner, startable, encouragement, contentAvailable, latestPlan, refresh };
+  return { plan, done, learner, startable, encouragement, contentAvailable, latestPlan, refresh, completedLevels };
 }

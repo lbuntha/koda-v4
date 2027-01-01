@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { MissionPlanCard } from "../../../components/learn/MissionPlanCard";
 import type { PlanLessonLabel } from "../../../components/learn/TodayPlanCard";
 import type { useTodayPlan } from "../../../components/learn/useTodayPlan";
+import { levelOf, type Level } from "../../../components/learn/LevelSteps";
+import { getCourseLessons } from "../../../curriculum";
 import { formatNumber, useT } from "../../../lib/i18n";
 import { activeLearnerId, LearningLog, localDayOf } from "../../../lib/learning/learningLog";
 import { readReview } from "../../../lib/learning/review";
@@ -142,6 +144,11 @@ export function PlanActivity({ live, venue, journey, lessonLabel, onStep, onClos
     return why ? whyText(t, language, why) : t(`world.city.activity.reason.${step.kind}`);
   };
 
+  const levelFor = (step: PlanStep): Level | undefined => {
+    const lesson = step.ref ? getCourseLessons().find((l) => l.ref === step.ref) : undefined;
+    return lesson && levelOf(lesson, live.completedLevels);
+  };
+
   /* "Next" follows the whole plan, not only this door: a book still waiting at
      the Library is next even when the School has nothing more. */
   if (recap) {
@@ -149,7 +156,7 @@ export function PlanActivity({ live, venue, journey, lessonLabel, onStep, onClos
       <CityRecap growth={growthFor({ learner, events: LearningLog.all(), review: readReview(learner), days: 1 })}
         place={venue} steps={plan.steps} lessonLabel={lessonLabel}
         next={recommendation.status === "next"
-          ? { title: titleFor(recommendation.activity.step), reason: reasonFor(recommendation.activity.step) } : null}
+          ? { title: titleFor(recommendation.activity.step), reason: reasonFor(recommendation.activity.step), level: levelFor(recommendation.activity.step) } : null}
         onNext={() => setRecap(false)} onDone={onClose} onHome={onHome} />
     );
   }
