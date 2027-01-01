@@ -8,7 +8,7 @@
   "iconName": "Boxes",
   "tagline": "Split the grid. Every box matches its number.",
   "thumbnail": "box-split-quest",
-  "game": true,
+  "game": "shapes",
   "status": "draft",
   "audience": {
     "ages": [5, 18],

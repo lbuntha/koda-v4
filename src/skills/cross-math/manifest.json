@@ -8,7 +8,7 @@
   "iconName": "Grid3x3",
   "tagline": "Every line must be true.",
   "thumbnail": "cross-math-quest",
-  "game": true,
+  "game": "numbers",
   "status": "draft",
   "audience": {
     "ages": [6, 12],

@@ -8,7 +8,7 @@
   "iconName": "Box",
   "tagline": "Think ahead, twist and match.",
   "thumbnail": "/skills/cube-play/thumbnail.png",
-  "game": true,
+  "game": "shapes",
   "status": "draft",
   "audience": {
     "ages": [

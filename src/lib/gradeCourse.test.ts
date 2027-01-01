@@ -3,7 +3,7 @@ import { getCourseUnits, getSkillLessons, type ResolvedLesson } from "../curricu
 import { recommendNow } from "./learning/recommend";
 import { buildCatalog } from "../skills/catalog";
 import { SKILLS } from "../skills/registry";
-import { courseCategories, currentCategory, gradePlaces, tally } from "./gradeCourse";
+import { courseCategories, currentCategory, gameShelves, gradePlaces, tally } from "./gradeCourse";
 import { buildSkillCatalog } from "./skillCatalog";
 import { DEFAULT_SUBJECTS } from "./subjects";
 
@@ -59,4 +59,17 @@ it("suggests the grade's own courses before skills that span grades", () => {
   const gradeSkills = new Set(skills.filter((s) => s.grade === 0).map((s) => s.id));
   const picks = recommendNow(catalog, { gradeSkills, learnerAge: 5, limit: 4 });
   expect(picks.map((p) => p.lesson.skillId).sort()).toEqual([...gradeSkills].sort());
+});
+
+describe("Thinking Games", () => {
+  it("puts every game on one shelf, and none under a subject", () => {
+    const { games } = gradePlaces(skills, DEFAULT_SUBJECTS, null, {}), shelves = gameShelves(games);
+    expect(shelves.map((s) => s.kind)).toEqual(["logic", "numbers", "shapes"]);
+    expect(shelves.flatMap((s) => ids(s.games)).sort()).toEqual(ids(games).sort());
+    expect(ids(games)).toEqual(expect.arrayContaining(["sudoku", "tile-match", "observation"]));
+    for (const shelf of shelves) expect(shelf.games.length, shelf.kind).toBeGreaterThan(2);
+  });
+  it("leaves out a shelf with nothing for the grade", () => {
+    expect(gameShelves(skills.filter((s) => s.id === "sudoku")).map((s) => s.kind)).toEqual(["logic"]);
+  });
 });

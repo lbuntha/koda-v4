@@ -1,5 +1,6 @@
 import { isPracticeLesson, lessonFitsGrade, type CourseUnit, type LearningGrade, type ResolvedLesson } from "../curriculum";
 import { buildSkillCatalog, type SkillCatalogEntry } from "./skillCatalog";
+import { GAME_KINDS, type GameKind } from "../skills/types";
 import { DEFAULT_SUBJECTS, type SubjectCatalog } from "./subjects";
 
 /**
@@ -74,6 +75,12 @@ export function gradePlaces(
   }
   return { subjects, games: here.filter((skill) => skill.game), rest };
 }
+
+/** The games on their shelves, empty ones left out. One saved before there were shelves is a puzzle. */
+export const gameShelves = (games: readonly SkillCatalogEntry[]): { kind: GameKind; games: SkillCatalogEntry[] }[] => {
+  const shelf = (game: SkillCatalogEntry): GameKind => (game.game && GAME_KINDS.includes(game.game) ? game.game : "logic");
+  return GAME_KINDS.map((kind) => ({ kind, games: games.filter((game) => shelf(game) === kind) })).filter((found) => found.games.length);
+};
 
 /** One part of a course: the lessons that teach it, then the practice that follows them. */
 export interface Category {

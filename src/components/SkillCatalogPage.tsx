@@ -17,7 +17,7 @@ import { DiscoveryBack } from "./learn/DiscoveryPlaceHeader";
 import { CategoryCards, CategoryLessons, Counts, Doors, GradeChooser, PlaceTitle, SectionTitle, SubjectCards, type Door } from "./learn/GradeDiscovery";
 import { LearnPickContext, learnTiles, tilePicture, useLearnTiles, type LearnTile } from "./learn/LearnTiles";
 import { getCourseUnits, type LearningGrade, type ResolvedLesson } from "../curriculum";
-import { courseCategories, GAMES, gradePlaces, lessonsOf, tally } from "../lib/gradeCourse";
+import { courseCategories, GAMES, gameShelves, gradePlaces, lessonsOf, tally } from "../lib/gradeCourse";
 import { gradeName } from "../lib/grades";
 
 export interface SkillCatalogPageProps {
@@ -204,23 +204,30 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
   const back = pickPlace && <DiscoveryBack label={t("nav.game")} onClick={go(() => pickPlace("all"))} />;
   const pictures = (list: typeof skills) => <SkillPictures skills={learnOrder(list)} young={young} completed={completedLevels} showGrade={grade === null} onOpen={open} />;
 
-  /* Every game, in one place. */
+  /* Every game, on its shelf. "Thinking" is a subject made of games: with no course of its own, it is this page. */
   const gameTiles = tiles.filter((tile) => tile.id.startsWith("game:"));
-  if (subject === GAMES) {
+  if (subject === GAMES || (subject === "thinking" && !here)) {
     return (
-      <div ref={top} className="scroll-mt-28 space-y-5 pb-24">
+      <div ref={top} className="scroll-mt-28 space-y-6 pb-24">
         {back}
-        <PlaceTitle title={t("learnHub.games")} />
-        {pickPlace && <Doors doors={gameTiles.map((tile) => ({
-          id: tile.id,
-          label: tile.label,
-          picture: !tile.customPicture && GAME_PICTURE[tile.id] ? <Picture name={GAME_PICTURE[tile.id]} className="size-14 object-contain" /> : tilePicture(tile, "size-14"),
-          onOpen: go(() => pickPlace(tile.id)),
-        }))} />}
-        {places.games.length > 0 && (
+        <PlaceTitle title={t("learnHub.games")}>
+          <span className="block text-sm font-semibold text-muted">{gradeTitle} · {t("learnHub.gameCount", { count: gameTiles.length + places.games.length })}</span>
+        </PlaceTitle>
+        {gameShelves(places.games).map(({ kind, games }) => (
+          <section key={kind} className="space-y-3">
+            <SectionTitle>{t(`learnHub.gameKind.${kind}`)}</SectionTitle>
+            {pictures(games)}
+          </section>
+        ))}
+        {pickPlace && gameTiles.length > 0 && (
           <section className="space-y-3">
-            <SectionTitle>{grade === null ? gradeTitle : t("learnHub.forGrade", { grade: gradeTitle })}</SectionTitle>
-            {pictures(places.games)}
+            <SectionTitle>{t("learnHub.gameKind.words")}</SectionTitle>
+            <Doors doors={gameTiles.map((tile) => ({
+              id: tile.id,
+              label: tile.label,
+              picture: !tile.customPicture && GAME_PICTURE[tile.id] ? <Picture name={GAME_PICTURE[tile.id]} className="size-14 object-contain" /> : tilePicture(tile, "size-14"),
+              onOpen: go(() => pickPlace(tile.id)),
+            }))} />
           </section>
         )}
       </div>

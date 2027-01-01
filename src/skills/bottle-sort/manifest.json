@@ -8,7 +8,7 @@
   "iconName": "FlaskConical",
   "tagline": "Plan the pours, and sort every bottle.",
   "thumbnail": "bottle-sort-quest",
-  "game": true,
+  "game": "logic",
   "status": "published",
   "audience": {
     "ages": [

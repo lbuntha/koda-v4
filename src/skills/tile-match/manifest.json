@@ -8,7 +8,7 @@
   "iconName": "Layers",
   "tagline": "Match 3 worth the same!",
   "thumbnail": "tile-match-quest",
-  "game": true,
+  "game": "numbers",
   "status": "draft",
   "audience": {
     "ages": [

@@ -395,7 +395,13 @@
     "whichGrade": "Which grade?",
     "myGrade": "My grade",
     "moreToDo": "More to do",
-    "games": "Games",
+    "games": "Thinking Games",
+    "gameKind": {
+      "logic": "Puzzles",
+      "numbers": "Number games",
+      "shapes": "Shapes and looking",
+      "words": "Words and friends"
+    },
     "practice": "Practice",
     "morePractice": "More practice",
     "finished": "Done",

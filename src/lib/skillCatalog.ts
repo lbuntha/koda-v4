@@ -1,5 +1,5 @@
 import { isPracticeLesson, type ResolvedLesson } from "../curriculum";
-import type { ReleaseStatus } from "../skills/types";
+import type { GameKind, ReleaseStatus } from "../skills/types";
 
 export interface SkillCatalogEntry {
   id: string;
@@ -15,11 +15,11 @@ export interface SkillCatalogEntry {
   subjectName?: string;
   ages?: [number, number];
   status: ReleaseStatus;
-  /** The one school year this is the main course of, and whether it is a game (`SkillManifest`). */
+  /** The one school year this is the main course of, and the shelf it has if it is a game (`SkillManifest`). */
   grade?: number;
   /** The grades it is a main subject of, for a skill that spans several. */
   mainGrades?: number[];
-  game?: boolean;
+  game?: GameKind;
   publishedAt?: number | null;
   modified?: number;
   /** Every lesson this skill contributes to the course, practice included. */

@@ -595,6 +595,10 @@ export type SettingField =
  */
 export type ReleaseStatus = "draft" | "published";
 
+/** The shelves of Thinking Games: puzzles to reason out, games with numbers, and shapes to build or look for. */
+export const GAME_KINDS = ["logic", "numbers", "shapes"] as const;
+export type GameKind = (typeof GAME_KINDS)[number];
+
 export interface SkillManifest {
   id: string;
   name: string;
@@ -635,8 +639,8 @@ export interface SkillManifest {
    * adding it, from the first lesson of their own grade.
    */
   mainGrades?: number[];
-  /** A game rather than a lesson path: listed under Games, never inside a subject. */
-  game?: boolean;
+  /** A game rather than a lesson path, and its shelf under Thinking Games. Never inside a subject. */
+  game?: GameKind;
   /** Concept keys this skill can take a learner through. */
   teaches?: string[];
   /**
