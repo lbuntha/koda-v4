@@ -3,9 +3,10 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 
 import { Mic, Square, Volume2, X } from "lucide-react";
 import { bookAges, noteFor, PAGE_TEXT_SIZES, type PageDesign, type Passage, type PicturePlace, type Sentence } from "./data/passage";
 import { layoutBook, pageDesign, type PageText, type SetSentence, type SetToken, widestPage } from "./bookLayout";
-import { FIT_MAX, FIT_MIN, WORDS_MIN, solveFit } from "./fitPage";
+import { FIT_GROW, FIT_MAX, FIT_MIN, WORDS_MIN, solveFit, wordsMax } from "./fitPage";
 import { FLAT, SPRING, TURNED, angularVelocity, castOf, completes, curlOf, dragAngle, shadeOf, type Dir } from "./pageTurn";
 import { drawingRatio, Picture } from "./Picture";
+import { isPhoto, photoUrl } from "./photos";
 import { BANNER, PORTRAIT } from "./pictureShape";
 import { ReadingRecorder } from "./learning";
 import { LibraryProgress } from "./progress";
@@ -100,8 +101,6 @@ const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
  * page when the words would not otherwise have room.
  */
 const PICTURE_MAX = "65svh";
-/** The same, once picture and words sit side by side and the picture is the taller of the two. */
-const PICTURE_MAX_WIDE = "54svh";
 
 /**
  * Try a sheet at a handful of sizes straight in the DOM and keep the best.
@@ -217,7 +216,7 @@ function useSheetFit(sheet: RefObject<HTMLElement | null>, box: RefObject<HTMLEl
  *
  * `of` is whatever the copy was made from; a new one measures again.
  */
-function BookWordsProbe({ index, count, box, scale, of, onWords, children }: { index: number; count: number; box: RefObject<HTMLElement | null>; scale: number; of: unknown; onWords(words: number): void; children: ReactNode }) {
+function BookWordsProbe({ index, count, box, scale, band, of, onWords, children }: { band: string; index: number; count: number; box: RefObject<HTMLElement | null>; scale: number; of: unknown; onWords(words: number): void; children: ReactNode }) {
   const cell = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const [measuring, setMeasuring] = useState(true);
@@ -228,18 +227,25 @@ function BookWordsProbe({ index, count, box, scale, of, onWords, children }: { i
     const el = box.current;
     const mine = sheet.current;
     if (el && mine) {
-      const found = scale > 1 ? 1 : probeSheet(el, mine, cell.current, (root) => {
-        const draw = (w: number) => {
-          root.style.setProperty("--fit", String(FIT_MIN));
+      const found = probeSheet(el, mine, cell.current, (root) => {
+        const draw = (fit: number) => (w: number) => {
+          root.style.setProperty("--fit", String(fit));
           root.style.setProperty("--wfit", String(w));
           return el.scrollHeight;
         };
-        return solveFit(draw, el.clientHeight, WORDS_MIN, 1);
+        const least = scale > 1 ? 1 : solveFit(draw(FIT_MIN), el.clientHeight, WORDS_MIN, 1);
+        if (least < 1) return least;
+        // Room to spare: the words grow. The fullest page's picture gives up a little
+        // for it and no more (`FIT_GROW`), taken as at least as tall as it is wide. The
+        // reader's own size is left out, or "smaller" would only be grown back.
+        root.style.setProperty("--shape", String(Math.min(1, Number(root.style.getPropertyValue("--shape")) || 1)));
+        const grow = draw(FIT_GROW);
+        return solveFit((w) => grow(w / scale), el.clientHeight, 1, wordsMax(band, el.clientWidth));
       });
       if (found !== null) onWords(found);
     }
     setMeasuring(false);
-  }, [measuring, box, scale, onWords]);
+  }, [measuring, box, scale, band, onWords]);
   // The box changing size, and fonts arriving to re-flow every line.
   useEffect(() => {
     const el = box.current;
@@ -533,6 +539,11 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
   useEffect(() => {
     if (!preview) LibraryProgress.set(book.id, { stage: "read", rev: book.rev });
   }, [book, preview]);
+  // The next pages' pictures, and the last one's, are fetched, decoded and
+  // measured before anyone turns to them, so a page arrives whole.
+  useEffect(() => {
+    for (const key of [page, page + 1, page - 2].map((i) => pages.pictures[i])) if (key) void warmPicture(key);
+  }, [page, pages]);
   // Have the first recording ready before a phone tap. This keeps playback in
   // the browser's user-gesture window and lets the same audio element continue
   // through every recorded sentence on the page.
@@ -848,7 +859,7 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
         const story = pages.story[page - 1];
         const authoring = pageControls?.(story ? { n: page, ids: story.map((s) => s.sentence.id), text: pages.texts[page - 1], design, at: pages.places[page - 1] } : null);
         const help = hasPageHelp && (
-          <div className="flex min-w-0 flex-wrap items-center gap-1.5 pb-1">
+          <div data-reader-help className="flex min-w-0 flex-wrap items-center gap-1.5 pb-1">
             <button type="button" aria-pressed={readingHelp}
               onClick={() => {
                 setReadingHelp(!readingHelp);
@@ -896,7 +907,8 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
         }}
         // A book with no questions has nothing to check: the last page just finishes it.
         completeLabel={reread ? t("reader.continueQuiz") : hasQuiz ? undefined : t("reader.finishBook")}
-        completeHint={hasQuiz && !reread ? t("reader.quizCount", { count: quizSize - early.current.length || quizSize }) : undefined}
+        // An invitation, not a count: "20 questions" is a wall to a child who has just finished a story.
+        completeHint={hasQuiz && !reread ? t("reader.quizInvite") : undefined}
         completeArt={hasQuiz ? "kit-star" : "kit-party"}
       />}
     >
@@ -917,27 +929,29 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
         }}
       >
         {widest !== null && (
-          <BookWordsProbe index={widest} count={pages.count} box={scrollEl} scale={scale} of={pages} onWords={setWords}>
+          <BookWordsProbe band={book.band} index={widest} count={pages.count} box={scrollEl} scale={scale} of={pages} onWords={setWords}>
             <StoryPage book={book} sentences={pages.story[widest - 1]} picture={pages.pictures[widest - 1]} at={pages.places[widest - 1]} text={pages.texts[widest - 1]} stepStart={pages.stepStarts[widest - 1]} scale={scale} fit={FIT_MIN} words={1} playing={null} playingWord={null} peek={null} onWord={ignoreWord} end={widest === last} />
           </BookWordsProbe>
         )}
-        <div className="relative col-start-1 row-start-1 bg-surface" aria-hidden={over !== null && over === page ? true : undefined} inert={over !== null && over === page ? true : undefined}>
-          {sheet(under)}
-          {over !== null && (
-            <motion.div aria-hidden="true" style={{ opacity: cast }} className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(0,0,0,.55),rgba(0,0,0,.12)_22%,transparent_55%)]" />
-          )}
-        </div>
-        {over !== null && (
-          <motion.div
-            aria-hidden={over !== page || undefined}
-            inert={over !== page || undefined}
-            style={{ rotateY: angle, skewY: curl, willChange: "transform" }}
-            className="relative col-start-1 row-start-1 origin-left bg-surface [backface-visibility:hidden] [transform-style:preserve-3d]"
-          >
-            {sheet(over)}
-            <motion.div aria-hidden="true" style={{ opacity: shade }} className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_left,rgba(0,0,0,.5),rgba(0,0,0,.08)_45%,rgba(255,255,255,.06))]" />
-          </motion.div>
-        )}
+        {/* Each sheet keeps its key through a turn, so the page being lifted is the very one that was lying there. */}
+        {(over === null ? [under] : [under, over]).map((i) => {
+          const lifted = i === over;
+          const hidden = (over !== null && (lifted ? over !== page : over === page)) || undefined;
+          return (
+            <motion.div
+              key={i}
+              aria-hidden={hidden}
+              inert={hidden}
+              style={lifted ? { rotateY: angle, skewY: curl, willChange: "transform" } : { rotateY: 0, skewY: 0, willChange: "auto" }}
+              className={`relative col-start-1 row-start-1 bg-surface ${lifted ? "z-10 origin-left [backface-visibility:hidden] [transform-style:preserve-3d]" : ""}`}
+            >
+              {sheet(i)}
+              {over !== null && (lifted
+                ? <motion.div aria-hidden="true" style={{ opacity: shade }} className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_left,rgba(0,0,0,.5),rgba(0,0,0,.08)_45%,rgba(255,255,255,.06))]" />
+                : <motion.div aria-hidden="true" style={{ opacity: cast }} className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(0,0,0,.55),rgba(0,0,0,.12)_22%,transparent_55%)]" />)}
+            </motion.div>
+          );
+        })}
       </section>
 
       {pauseAt && (
@@ -1030,7 +1044,7 @@ function Sheet({ index, count, sheetRef, children }: { index: number; count: num
       aria-roledescription="page"
       aria-label={index === 0 ? t("reader.cover") : t("reader.pageOf", { page: index, total: count - 1 })}
       data-book-page={index}
-      className="flex min-h-full w-full flex-col py-4 sm:px-8 sm:py-8"
+      className="flex min-h-full w-full flex-col py-4 sm:px-8 sm:py-8 spread:py-[clamp(0.25rem,3cqh,2rem)]"
     >
       {children}
     </div>
@@ -1043,17 +1057,17 @@ const TitlePage = memo(function TitlePage({ book, km, fit, intro }: { book: Pass
   const [lo, hi] = bookAges(book);
   const learn = book.learningTakeaway?.trim();
   return (
-    <div data-fit-root className="flex flex-1 flex-col" style={{ "--fit": fit } as CSSProperties}>
-      <div className={`relative min-h-56 flex-1 overflow-hidden rounded-3xl ${intro ? "koda-book-in" : ""}`}>
+    <div data-fit-root className="flex flex-1 flex-col spread:flex-row spread:items-center spread:gap-6" style={{ "--fit": fit } as CSSProperties}>
+      <div className={`relative min-h-56 flex-1 overflow-hidden rounded-3xl spread:min-h-0 spread:self-stretch ${intro ? "koda-book-in" : ""}`}>
         <Picture name={book.picture} label={book.title} className="p-6 sm:p-10" whole fill />
       </div>
-      <div className={`px-2 pb-2 pt-7 text-center ${intro ? "koda-book-in [animation-delay:140ms]" : ""}`}>
+      <div className={`px-2 pb-2 pt-7 text-center spread:w-[44%] spread:py-0 ${intro ? "koda-book-in [animation-delay:140ms]" : ""}`}>
         <h1 className={`font-bold leading-tight tracking-tight transition-[font-size] duration-200 ease-out motion-reduce:transition-none ${km ? `${KHMER} leading-snug` : SERIF}`} style={{ fontSize: "calc(clamp(1.75rem, 1.35rem + 1.8vw, 2.25rem) * var(--fit))" }}>{book.title}</h1>
         <p className="mt-3 text-xs uppercase tracking-[0.18em] text-neutral-500 dark:text-neutral-400">
           Level {book.band} · Ages {lo}–{hi} · {minutesToRead(book)} min
         </p>
         {learn && (
-          <div className="mx-auto mt-5 max-w-[30rem] border-t border-neutral-200 pt-4 dark:border-neutral-700">
+          <div className="mx-auto mt-5 max-w-[30rem] border-t border-neutral-200 pt-4 short:mt-2 short:pt-2 dark:border-neutral-700">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500 dark:text-neutral-400">{t("library.coverLearn")}</p>
             <p className={`mt-2 text-base leading-relaxed text-neutral-800 dark:text-neutral-200 ${km ? `${KHMER} leading-loose` : SERIF}`}>{learn}</p>
           </div>
@@ -1064,9 +1078,12 @@ const TitlePage = memo(function TitlePage({ book, km, fit, intro }: { book: Pass
 });
 
 /**
- * How a page is arranged for each place its picture can take. Left and right sit
- * beside the words from a small tablet up; on a phone there is no room for both
- * at a readable size, so left falls above the words and right below them.
+ * How a page is arranged. The author says whether the picture comes before the
+ * words or after them; the shape of the page on this screen says how. A page
+ * wider than it is tall (a computer, a tablet or phone held sideways) is set like
+ * an open book, picture beside words (`spread:`, see index.css); a tall one has
+ * the picture above the words or below them. So one book suits every screen and
+ * nobody lays it out twice.
  */
 // The frame is the picture's shape, reserved before the picture arrives (see
 // pictureShape.ts). On a phone everything is a banner; a side picture becomes a
@@ -1099,16 +1116,18 @@ const TitlePage = memo(function TitlePage({ book, km, fit, intro }: { book: Pass
  * that same width, never narrower than a readable line. A centred picture over
  * ragged text of a different width is what made a page look unfinished.
  */
-const PICTURE_W = "min(100cqw, 36rem, calc(var(--cap) * var(--fit) * var(--fit) * var(--shape)))";
+const PICTURE_W = "min(100cqw, 44rem, calc(var(--cap) * var(--fit) * var(--fit) * var(--shape)))";
 const FRAME = "mx-auto shrink-0 aspect-[var(--shape)] w-[var(--picture-w)]";
-const COLUMN = "mx-auto w-[min(100cqw,max(26rem,var(--picture-w)))]";
-const SIDE_FRAME = "sm:mx-0 sm:w-[min(44%,calc(var(--cap)*var(--fit)*var(--fit)*var(--shape)))]";
-const SIDE_WORDS = "sm:my-auto sm:w-auto sm:min-w-0 sm:flex-1 sm:max-w-[34em]";
+const COLUMN = "mx-auto w-[min(100cqw,max(34rem,var(--picture-w)))]";
+const SIDE_FRAME = "spread:mx-0 spread:w-[min(52cqw,calc(var(--cap)*var(--fit)*var(--fit)*var(--shape)))]";
+const SIDE_WORDS = "spread:mx-0 spread:my-auto spread:w-auto spread:min-w-0 spread:flex-1 spread:max-w-[40rem]";
+const BEFORE = { page: "flex-col spread:flex-row spread:items-center spread:justify-center spread:my-auto", frame: `${FRAME} ${SIDE_FRAME}`, words: `${COLUMN} ${SIDE_WORDS}` };
+const AFTER = { ...BEFORE, page: "flex-col-reverse spread:flex-row-reverse spread:items-center spread:justify-center spread:my-auto" };
 const PLACE: Record<PicturePlace, { page: string; frame: string; words: string }> = {
-  top: { page: "flex-col", frame: FRAME, words: COLUMN },
-  bottom: { page: "flex-col-reverse", frame: FRAME, words: COLUMN },
-  left: { page: "flex-col sm:flex-row sm:items-center", frame: `${FRAME} ${SIDE_FRAME}`, words: `${COLUMN} ${SIDE_WORDS}` },
-  right: { page: "flex-col-reverse sm:flex-row-reverse sm:items-center", frame: `${FRAME} ${SIDE_FRAME}`, words: `${COLUMN} ${SIDE_WORDS}` },
+  top: BEFORE,
+  left: BEFORE,
+  bottom: AFTER,
+  right: AFTER,
 };
 
 /**
@@ -1129,6 +1148,24 @@ const reservedShape = (at: PicturePlace): number =>
  * time, and every page of a book asks about the same handful of pictures.
  */
 const shapes = new Map<string, number>();
+
+const warmed = new Map<string, HTMLImageElement>();
+/** Get a photo ready to be drawn at once. A few are kept so the browser does not forget them. */
+async function warmPicture(key: string): Promise<void> {
+  if (!isPhoto(key) || warmed.has(key)) return;
+  const url = await photoUrl(key);
+  if (!url || warmed.has(key)) return;
+  const image = new Image();
+  warmed.set(key, image);
+  if (warmed.size > 6) warmed.delete(warmed.keys().next().value!);
+  image.src = url;
+  try {
+    await image.decode();
+    if (image.naturalHeight > 0) shapes.set(key, image.naturalWidth / image.naturalHeight);
+  } catch {
+    warmed.delete(key); // drawn the ordinary way when its page comes
+  }
+}
 
 const DEFAULT_TEXT: PageText = { size: "normal", align: "left" };
 const ALIGN: Record<PageText["align"], string> = { left: "", center: "text-center", right: "text-right" };
@@ -1199,7 +1236,10 @@ const StoryPage = memo(function StoryPage({ book, sentences, picture, at = "top"
   // own choice of size. Younger readers get the larger type.
   const base = book.band === "A" ? "clamp(1.3rem, 1.05rem + 1.1vw, 1.65rem)" : "clamp(1.15rem, 0.95rem + 0.9vw, 1.45rem)";
   const type = km ? `${KHMER} leading-[2.1]` : `${SERIF} leading-[1.7]`;
-  const size = PAGE_TEXT_SIZES[text.size] ?? 1;
+  // A page an author made larger is already larger: the book's growth is not added on top.
+  const grown = Math.max(1, words);
+  const own = PAGE_TEXT_SIZES[text.size] ?? 1;
+  const size = own > 1 ? Math.max(1, own / grown) : own;
   const align = ALIGN[text.align] ?? "";
 
   const renderBlock = (b: (typeof blocks)[number]) => (
@@ -1238,26 +1278,27 @@ const StoryPage = memo(function StoryPage({ book, sentences, picture, at = "top"
                     speaking={playingWord?.sentence === s.sentence.id && playingWord.index === s.sentence.words.length - s.tokens.length + k}
                     onWord={onWord}
                   />
-                  {k === s.tokens.length - 1 ? "" : t.spaced ? " " : km ? KHMER_WORD_BREAK : " "}
+                  {/* An opening quote stays with the word it opens, never alone at the end of a line. */}
+                  {k === s.tokens.length - 1 || (km && /[«“(]$/.test(t.text)) ? "" : t.spaced ? " " : km ? KHMER_WORD_BREAK : " "}
                 </span>
               ))}
             </span>
-            {j === b.sentences.length - 1 ? "" : km && !/[។៕?!.»”"]$/u.test(s.sentence.text.trimEnd()) ? <br /> : s.tokens[s.tokens.length - 1]?.spaced ? " " : km ? KHMER_WORD_BREAK : " "}
+            {j === b.sentences.length - 1 ? "" : km && !/[។៕?!.»”"]$/u.test(s.sentence.text.trimEnd()) ? <br /> : " "}
           </span>
         ))}
       </p>
     </>
   );
   return (
-    <div data-fit-root data-page-layout={steps ? "steps" : undefined} className={`@container flex flex-1 flex-col [--cap:var(--picture-max)] sm:[--cap:var(--picture-max-wide)] ${tone ? `rounded-2xl p-3 sm:p-5 ${tone}` : ""}`} style={{ "--fit": fit, "--wfit": words, "--picture-max": PICTURE_MAX, "--picture-max-wide": PICTURE_MAX_WIDE, "--shape": shape, "--picture-w": PICTURE_W, "--page-size-phone": phoneSize(size), "--page-size-wide": size } as CSSProperties}>
+    <div data-fit-root data-page-layout={steps ? "steps" : undefined} className={`@container flex flex-1 flex-col [--cap:var(--picture-max)] spread:[--cap:calc(100cqh-4rem)] ${tone ? `rounded-2xl p-3 sm:p-5 short:px-4 short:py-2 ${tone}` : ""}`} style={{ "--fit": fit, "--wfit": words, "--picture-max": PICTURE_MAX, "--shape": shape, "--picture-w": PICTURE_W, "--page-size-phone": own > 1 ? Math.max(1, phoneSize(own) / grown) : phoneSize(own), "--page-size-wide": size } as CSSProperties}>
       {design.heading?.trim() && (
-        <h2 className={`mb-3 text-2xl font-semibold text-ink [overflow-wrap:anywhere] sm:text-3xl ${type} ${align}`}>{design.heading}</h2>
+        <h2 className={`mb-3 text-2xl font-semibold text-ink [overflow-wrap:anywhere] sm:text-3xl short:mb-1 short:text-xl ${type} ${align}`}>{design.heading}</h2>
       )}
       {intro && <div ref={introEl} className="relative isolate mb-4 px-1">
         <ReadMarker box={introEl} word={playingWord} scale={scale * words * size} />
         {renderBlock({ heading: intro.heading, sentences: [intro] })}
       </div>}
-      <div data-picture-at={picture ? at : undefined} className={`flex ${steps ? "gap-4" : "gap-6 sm:gap-8"} ${picture ? PLACE[at].page : "my-auto flex-col"} ${picture && at !== "top" && !steps ? "my-auto" : ""}`}>
+      <div data-picture-at={picture ? at : undefined} className={`flex ${steps ? "gap-4" : "gap-6 sm:gap-8"} ${picture ? PLACE[at].page : "my-auto flex-col"}`}>
         {picture && (
           <div className={`overflow-hidden rounded-lg transition-[width] duration-200 ease-out motion-reduce:transition-none ${PLACE[at].frame}`}>
             <Picture name={picture} className="h-full w-full" whole onRatio={learnShape} />
@@ -1280,8 +1321,8 @@ const StoryPage = memo(function StoryPage({ book, sentences, picture, at = "top"
         </div>
       </div>
       {end && (
-        <p className={`mt-auto pt-10 text-center text-base italic text-neutral-500 dark:text-neutral-400 ${km ? KHMER : SERIF}`}>
-          <span className="mx-auto mb-4 block h-px w-12 bg-neutral-300 dark:bg-neutral-700" aria-hidden="true" />
+        <p className={`mt-auto pt-4 text-center text-base italic short:pt-1 text-neutral-500 dark:text-neutral-400 ${km ? KHMER : SERIF}`}>
+          <span className="mx-auto mb-2 block h-px w-12 short:hidden bg-neutral-300 dark:bg-neutral-700" aria-hidden="true" />
           {km ? "ចប់" : "The end"}
         </p>
       )}

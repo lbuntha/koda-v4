@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { BookOpen, ChevronLeft, ChevronRight, Flag, ImagePlus, Images, Mic, Play, Plus, Rocket } from "lucide-react";
 import { BookPreview } from "../LibraryPage";
 import { deleteBook, requestAiStory, resolveReport, type BookReport } from "../api";
@@ -32,6 +32,19 @@ type Tab = "page" | "questions" | "words" | "voice" | "book";
 const TABS: readonly Tab[] = ["page", "questions", "words", "voice", "book"];
 
 interface Problem { text: string; tab: Tab; question?: string }
+
+/**
+ * The room a book page gets on each screen a child may hold, toolbar included.
+ * The reader arranges a page by the shape of its own box, so a box this size
+ * shows the page as that screen would.
+ */
+const DEVICES = {
+  phone: { width: 390, height: 804 },
+  side: { width: 812, height: 370 },
+  tablet: { width: 788, height: 1132 },
+  computer: { width: 1024, height: 720 },
+} as const;
+type Device = keyof typeof DEVICES;
 
 /** What stops the book being published, each with the place to put it right. */
 function useProblems(book: OpenBook): Problem[] {
@@ -70,6 +83,7 @@ export function BookEditor({ book, reports, categories, backLabel, onBack, onRec
   const [tab, setTab] = useState<Tab>("page");
   const [openQ, setOpenQ] = useState<string | null>(null);
   const [view, setView] = useState<"page" | "child" | "pictures">("page");
+  const [device, setDevice] = useState<Device | "edit">("edit");
   const [picking, setPicking] = useState(false);
   const [writing, setWriting] = useState<"line" | "page" | null>(null);
   const [listen, setListen] = useState(false);
@@ -119,12 +133,25 @@ export function BookEditor({ book, reports, categories, backLabel, onBack, onRec
     </div>
   );
 
-  if (view === "child") return (
-    <div className="grid gap-4">{head}
-      <BookPreview book={{ ...draft, id: book.id, rev: book.rev || 1 }} onExit={() => setView("page")}
-        pageControls={(p) => <PageTextBar page={p} onText={(ids, patch) => book.edit((d) => withPageChoice(d, ids, patch))} />} />
-    </div>
-  );
+  if (view === "child") {
+    const size = device === "edit" ? null : DEVICES[device];
+    return (
+      <div className="grid gap-4">{head}
+        <div className="grid gap-2">
+          <UITabs label={t("studio.desk.screen.label")} value={device} onChange={setDevice}
+            items={(["edit", "phone", "side", "tablet", "computer"] as const).map((id) => ({ id, label: t(`studio.desk.screen.${id}`) }))} />
+          <p className="text-sm text-muted">{t("studio.desk.screen.note")}</p>
+        </div>
+        <div className="min-w-0 overflow-x-auto">
+          {/* A new box is a new reading: the words are measured again from the first page. */}
+          <div key={device} className={size ? "mx-auto" : ""} style={size ? { width: size.width, "--reader-height": `${size.height}px` } as CSSProperties : undefined}>
+            <BookPreview book={{ ...draft, id: book.id, rev: book.rev || 1 }} onExit={() => setView("page")}
+              pageControls={size ? undefined : (p) => <PageTextBar page={p} onText={(ids, patch) => book.edit((d) => withPageChoice(d, ids, patch))} />} />
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (view === "pictures") return <div className="grid gap-4">{head}<PagesStep draft={draft} onEdit={book.edit} /></div>;
 
   const bare = story.flatMap((p, i) => (pagePicture(p, draft).key ? [] : [i + 1]));

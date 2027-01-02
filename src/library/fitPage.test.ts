@@ -1,5 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
-import { FIT_MAX, FIT_MIN, WORDS_MIN, clampFit, solveFit } from "./fitPage";
+import { FIT_MAX, FIT_MIN, WORDS_MIN, clampFit, solveFit, wordsMax } from "./fitPage";
+
+describe("how much larger words may grow on a roomy page", () => {
+  it("grows a beginner's words most on a tablet, and any words little on a phone", () => {
+    expect(wordsMax("A", 820)).toBeGreaterThan(wordsMax("C", 820));
+    expect(wordsMax("A", 390)).toBe(wordsMax("C", 390));
+    expect(wordsMax("A", 390)).toBeLessThan(wordsMax("C", 820));
+  });
+});
 
 describe("fitting a page to the screen", () => {
   /** A page whose height grows with the factor, as a real one does: picture and words both scale. */

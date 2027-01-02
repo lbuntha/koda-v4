@@ -265,6 +265,9 @@ describe("one book", () => {
     expect((await saved()).sentences[0]).toMatchObject({ textSize: "huge" });
     await click("Read as a child");
     expect(document.querySelector("[data-preview]")).toBeTruthy();
+    // The same book in the room a phone gives it, without the author's tools in the way.
+    await act(async () => { fireEvent.click(screen.getByRole("tab", { name: "Phone" })); });
+    expect(document.querySelector<HTMLElement>("[data-preview]")!.parentElement!.style.width).toBe("390px");
     await click("Back to the book");
     expect(screen.getByRole("tab", { name: "Book" })).toBeTruthy();
   });

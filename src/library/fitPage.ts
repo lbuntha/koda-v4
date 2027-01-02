@@ -24,11 +24,20 @@
  * gives way: the words have their own floor (`WORDS_MIN`).
  */
 export const FIT_MIN = 0.55;
+/** The most a full page's picture gives up so that the whole book's words can be larger. */
+export const FIT_GROW = 0.82;
 /** A page that already fits is drawn at its own size. */
 export const FIT_MAX = 1;
 
 /** The smallest the book's words are set, however much a page has to say. */
 export const WORDS_MIN = 0.86;
+
+/**
+ * How much larger than its usual size a book's words may be set when its pages
+ * have room: a beginner's few words should fill a tablet, not float on it. A
+ * phone held upright is narrow, so there only a little.
+ */
+export const wordsMax = (band: string, width: number): number => (width < 640 ? 1.2 : band === "A" ? 1.5 : 1.35);
 
 /** How many halvings the search makes: 8 narrow the 0.28 range to about 0.001. */
 const PROBES = 8;

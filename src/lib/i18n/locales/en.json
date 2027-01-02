@@ -1033,10 +1033,7 @@
       "leaveWithout": "Leave without sending"
     },
     "quizTime": "Quiz time!",
-    "quizCount": {
-      "one": "{count} question",
-      "other": "{count} questions"
-    },
+    "quizInvite": "What do you remember?",
     "closeBook": "Close the book",
     "look": "Letters and night page"
   },
@@ -1509,7 +1506,7 @@
     "picture": {
       "note": "Pick one from the library, make one with AI, or upload one.",
       "position": "Picture position",
-      "phoneNote": "On a phone, left goes above the words and right below them, so the text stays large.",
+      "phoneNote": "On a tall screen the picture goes above or below the words. On a wide screen it goes beside them. Top and left put the picture first; bottom and right put the words first.",
       "source": "Where the picture comes from",
       "makeAi": "Make with AI",
       "upload": "Upload",
@@ -1836,6 +1833,15 @@
       }
     },
     "desk": {
+      "screen": {
+        "label": "Screen size",
+        "edit": "Edit pages",
+        "phone": "Phone",
+        "side": "Phone sideways",
+        "tablet": "Tablet",
+        "computer": "Computer",
+        "note": "Koda arranges each page to suit the screen. Pick one to see the book there."
+      },
       "about": "About this book",
       "add": "Add",
       "addFromPage": "Add a word from this page",

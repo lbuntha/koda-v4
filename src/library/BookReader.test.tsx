@@ -252,7 +252,7 @@ describe("a page's picture in the reader", () => {
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Next page" })); });
     const page = document.querySelector("[data-picture-at]")!;
     expect(page.getAttribute("data-picture-at")).toBe("right");
-    expect(page.className).toMatch(/sm:flex-row-reverse/);
+    expect(page.className).toMatch(/spread:flex-row-reverse/);
     expect(page.querySelector("img")?.getAttribute("src")).toBe("blob:farm");
   });
 

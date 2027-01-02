@@ -25,7 +25,7 @@ export interface UIReaderFrameProps {
  * one rule on the screen may as well say something.
  */
 export const UIReaderFrame: React.FC<UIReaderFrameProps> = ({ toolbar, footer, children, contentRef, className = "", progress, controls }) => (
-  <div className={`ui-reader-frame mx-auto flex w-full max-w-3xl flex-col overflow-hidden ${className}`}>
+  <div className={`ui-reader-frame mx-auto flex w-full max-w-5xl flex-col overflow-hidden ${className}`}>
     <header className="ui-reader-frame-toolbar relative shrink-0 bg-surface">
       {toolbar}
       {progress !== undefined && (
@@ -85,7 +85,7 @@ export interface UIReaderPaginationProps {
   onNext(): void;
   onComplete(): void;
   completeLabel?: string;
-  /** A short line under the label, e.g. "3 questions about the story". */
+  /** A short line under the label, e.g. "What do you remember?". */
   completeHint?: string;
   /** The picture on the button: a star for a quiz, a party for "I finished!". */
   completeArt?: "kit-star" | "kit-party";
@@ -109,10 +109,10 @@ export const UIReaderPagination: React.FC<UIReaderPaginationProps> = ({
   const last = pageCount - 1;
   /*
    * The last page: an invitation, not a form button. A full-width bar read as
-   * "submit"; this is one friendly pill in the middle — a picture, a short
-   * title, how much is in it, and an arrow that nudges — so the next step
-   * looks like something to play. It glows twice to catch the eye, then rests.
-   * The back arrow stays, so a child can still look at the story again.
+   * "submit"; this is one friendly pill — a picture, a short title, and an
+   * arrow that lies exactly where Next has been on every page, so a child's
+   * finger already knows the way. It is plain and still: the last page of the
+   * story is the thing to look at. The back arrow stays, to look again.
    */
   if (page === last) {
     const label = completeLabel ?? t("reader.quizTime");
@@ -125,19 +125,17 @@ export const UIReaderPagination: React.FC<UIReaderPaginationProps> = ({
           type="button"
           onClick={onComplete}
           aria-label={label}
-          className="ui-glow group flex min-h-14 min-w-0 flex-1 sm:max-w-sm items-center gap-3 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 py-2 pl-2 pr-5 text-left text-white shadow-[0_8px_24px_rgba(79,70,229,0.30)] transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 motion-reduce:transition-none"
+          className="group mr-1 flex min-h-12 min-w-0 max-w-xs items-center gap-3 rounded-full bg-indigo-600 py-1.5 pl-1.5 pr-4 text-left text-white transition-[background-color,transform] duration-150 hover:bg-indigo-700 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 motion-reduce:transition-none"
         >
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white shadow-sm">
-            <UIArtIcon id={completeArt} className="h-7 w-7" />
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white">
+            <UIArtIcon id={completeArt} className="h-6 w-6" />
           </span>
           <span className="min-w-0 flex-1 leading-tight">
             <span className="block truncate text-base font-black">{label}</span>
             {completeHint && <span className="block truncate text-xs font-semibold text-white/80">{completeHint}</span>}
           </span>
-          <ArrowRight aria-hidden="true" className="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:translate-x-1 motion-safe:animate-[ui-nudge_1.6s_ease-in-out_2]" />
+          <ArrowRight aria-hidden="true" className="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
         </button>
-        {/* Keeps the pill centred: the same width as the back arrow. */}
-        <span className="hidden h-12 w-12 shrink-0 sm:block" aria-hidden="true" />
       </nav>
     );
   }

@@ -261,7 +261,7 @@ export function PicturePanel({ title, note, chosen, how, promptSeed, brief, sugg
                 </div>
               )}
             </div>
-            {at && chosen && (at === "left" || at === "right") && <p className="text-xs text-muted">{t("studio.picture.phoneNote")}</p>}
+            {at && chosen && <p className="text-xs text-muted">{t("studio.picture.phoneNote")}</p>}
           </div>
         )}
 

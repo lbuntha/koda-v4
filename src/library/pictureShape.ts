@@ -10,9 +10,9 @@ import { translate } from "../lib/i18n";
  * a picture makes it to that shape: the reader's frame, the AI that draws
  * artwork, and the advice an author is given for a photo.
  *
- * Two shapes, because a picture sits in one of two places. Across the top or
- * bottom of the words it is a banner; beside them it is a portrait. On a phone
- * there is no room beside, so a "side" picture stacks and is a banner too.
+ * Two shapes: a wide banner and a tall portrait. Where the picture goes is not
+ * the shape's business: the reader puts it beside the words on a wide screen and
+ * above or below them on a tall one, whichever of the two it is.
  */
 
 export interface PictureShape {

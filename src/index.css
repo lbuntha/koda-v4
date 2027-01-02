@@ -12,6 +12,8 @@
    squat:  a small phone held upright, where every row of pixels counts.
    short:  a phone held sideways. */
 @custom-variant beside (@media (orientation: landscape) and (min-width: 40rem));
+/* A book page wider than it is tall: picture beside the words, like an open book. */
+@custom-variant spread (@container reader (min-aspect-ratio: 6/5) and (min-width: 30rem));
 @custom-variant squat (@media (orientation: portrait) and (max-height: 700px));
 @custom-variant short (@media (orientation: landscape) and (max-height: 500px));
 
@@ -272,6 +274,8 @@
 
 .ui-reader-frame-content {
   scrollbar-gutter: stable;
+  /* A book page asks about its own shape, not the screen's: see `spread` at the top. */
+  container: reader / size;
 }
 
 .ui-reader-frame-footer {
@@ -369,7 +373,29 @@
 
 @media (min-width: 45rem) {
   .ui-reader-frame {
-    height: calc(100dvh - 3rem);
+    height: var(--reader-height, calc(100dvh - 3rem));
+  }
+}
+
+/* A phone held sideways has little height: the page gets it, not the controls. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .ui-reader-frame {
+    height: var(--reader-height, calc(100dvh - 1.25rem));
+  }
+  .ui-reader-pagination {
+    min-height: 3rem;
+    padding: 0.125rem 0;
+  }
+  /* Help on its own sits in the toolbar's empty middle instead of taking a row. */
+  .ui-reader-frame {
+    position: relative;
+  }
+  .ui-reader-frame-controls:has(> div > [data-reader-help]:only-child) {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 7rem;
+    background: transparent;
   }
 }
 
