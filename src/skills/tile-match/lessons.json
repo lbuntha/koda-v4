@@ -45,7 +45,7 @@
       "standards": [],
       "trajectoryLevel": "tile-match-equivalence",
       "ageBand": [
-        6,
+        5,
         7
       ],
       "curricula": {
@@ -98,7 +98,7 @@
       "standards": [],
       "trajectoryLevel": "tile-match-equivalence",
       "ageBand": [
-        6,
+        5,
         7
       ],
       "curricula": {
@@ -149,7 +149,7 @@
       "standards": [],
       "trajectoryLevel": "tile-match-equivalence",
       "ageBand": [
-        6,
+        5,
         7
       ],
       "curricula": {
@@ -1686,9 +1686,7 @@
       "title": "Measure Match",
       "concept": "Match measures written in different units",
       "conceptKey": "tm-units",
-      "requires": [
-        "tm-equiv-fraction"
-      ],
+      "requires": [],
       "activity": "tile-match/board",
       "params": {
         "level": 31,
@@ -1730,11 +1728,11 @@
       "standards": [],
       "trajectoryLevel": "tile-match-equivalence",
       "ageBand": [
-        8,
-        9
+        9,
+        10
       ],
       "curricula": {
-        "KH": "G3"
+        "KH": "G4"
       }
     },
     {
@@ -3289,10 +3287,12 @@
     },
     {
       "id": "add-sub-integers",
-      "title": "Add and Subtract Integers",
+      "title": "Extra · Add and Subtract Integers",
       "concept": "Match sums and differences with negative numbers",
       "conceptKey": "tm-integers",
-      "requires": [],
+      "requires": [
+        "tm-integers"
+      ],
       "activity": "tile-match/board",
       "params": {
         "level": 59,
@@ -3307,7 +3307,8 @@
             4
           ],
           "questionsPerRound": 3,
-          "maxOpen": 2
+          "maxOpen": 2,
+          "path": "extra"
         },
         "play": {
           "targetObjective": "Match sums and differences with negative numbers.",
@@ -3328,8 +3329,8 @@
       "standards": [],
       "trajectoryLevel": "tile-match-equivalence",
       "ageBand": [
-        11,
-        12
+        12,
+        13
       ],
       "curricula": {
         "KH": "G6"
@@ -3587,7 +3588,7 @@
     },
     {
       "id": "square-roots",
-      "title": "Square Roots",
+      "title": "Extra · Square Roots",
       "concept": "Match square roots with their values",
       "conceptKey": "tm-powers",
       "requires": [
@@ -3607,7 +3608,8 @@
             4
           ],
           "questionsPerRound": 3,
-          "maxOpen": 2
+          "maxOpen": 2,
+          "path": "extra"
         },
         "play": {
           "targetObjective": "Match square roots with their values.",
@@ -3628,8 +3630,8 @@
       "standards": [],
       "trajectoryLevel": "tile-match-equivalence",
       "ageBand": [
-        11,
-        12
+        12,
+        13
       ],
       "curricula": {
         "KH": "G6"
@@ -3667,8 +3669,7 @@
             },
             {
               "topics": [
-                "integers",
-                "int-ops"
+                "integers"
               ]
             },
             {
@@ -3680,8 +3681,7 @@
             },
             {
               "topics": [
-                "frac-divide",
-                "roots"
+                "frac-divide"
               ],
               "groups": [
                 9,
@@ -3691,9 +3691,8 @@
             {
               "topics": [
                 "ratio",
-                "int-ops",
-                "solve",
-                "roots"
+                "frac-divide",
+                "solve"
               ]
             }
           ],
@@ -4151,7 +4150,7 @@
     },
     {
       "id": "two-step-equations",
-      "title": "Two-Step Equations",
+      "title": "Extra · Two-Step Equations",
       "concept": "Match two-step equations with the value of x",
       "conceptKey": "tm-two-step-eq",
       "requires": [
@@ -4171,7 +4170,8 @@
             4
           ],
           "questionsPerRound": 3,
-          "maxOpen": 2
+          "maxOpen": 2,
+          "path": "extra"
         },
         "play": {
           "targetObjective": "Match two-step equations with the value of x.",
@@ -4192,8 +4192,8 @@
       "standards": [],
       "trajectoryLevel": "tile-match-equivalence",
       "ageBand": [
-        11,
-        12
+        12,
+        13
       ],
       "curricula": {
         "KH": "G6"
@@ -4201,7 +4201,7 @@
     },
     {
       "id": "match-four-integers",
-      "title": "Match 4: Integers and Ratios",
+      "title": "Extra · Match 4: Integers and Ratios",
       "concept": "Match 4 tiles worth the same: integers, ratios and percents",
       "conceptKey": "tm-match-four-integers",
       "requires": [
@@ -4227,7 +4227,8 @@
             "ratio",
             "fdp"
           ],
-          "match": 4
+          "match": 4,
+          "path": "extra"
         },
         "play": {
           "targetObjective": "Match 4 tiles worth the same: integers, ratios and percents.",
@@ -4248,8 +4249,8 @@
       "standards": [],
       "trajectoryLevel": "tile-match-equivalence",
       "ageBand": [
-        11,
-        12
+        12,
+        13
       ],
       "curricula": {
         "KH": "G6"
@@ -4730,8 +4731,7 @@
             },
             {
               "topics": [
-                "integers",
-                "int-ops"
+                "integers"
               ]
             },
             {
@@ -4747,16 +4747,14 @@
                 9
               ],
               "topics": [
-                "frac-divide",
-                "roots"
+                "frac-divide"
               ]
             },
             {
               "topics": [
                 "ratio",
-                "int-ops",
-                "solve",
-                "roots"
+                "frac-divide",
+                "solve"
               ]
             }
           ],

@@ -3,6 +3,7 @@ import { describeActivitySmoke, describeSkillContract } from "../kit/testing";
 import { skill } from ".";
 import { lessonIcons, lessonIconTones } from "../../components/ui/lessonIcons";
 import { SVG_ASSET_IDS } from "../../assets/svg/ids";
+import { isExtraLesson } from "../../curriculum";
 import course from "../../curriculum/course.json";
 import voice from "./voice.json";
 import en from "./locales/en.json";
@@ -32,8 +33,9 @@ describe("Tile Match registration", () => {
     const first = skill.lessons.slice(0, 66);
     for (let g = 1; g <= 6; g += 1) {
       const lessons = first.filter((l) => grade(l) === g);
-      expect(lessons, `grade ${g}`).toHaveLength(11);
-      expect(isPracticeLesson(lessons[10]), `grade ${g}`).toBe(true);
+      // Measure Match kept its place in the list (stars are stored by place) but is Grade 4 work.
+      expect(lessons, `grade ${g}`).toHaveLength(g === 3 ? 10 : g === 4 ? 12 : 11);
+      expect(isPracticeLesson(lessons.at(-1)!), `grade ${g}`).toBe(true);
       const later = skill.lessons.slice(66).filter((l) => grade(l) === g);
       expect(later.some((l) => (question(l) as { daily?: boolean }).daily), `grade ${g}`).toBe(true);
       expect(later.some(isPracticeLesson), `grade ${g}`).toBe(false);
@@ -46,8 +48,23 @@ describe("Tile Match registration", () => {
     for (const l of four) expect((l.params as { play: { audioPrompt: string } }).play.audioPrompt, l.id).toBe(en.prompt.equal4);
   });
 
-  it("fits each grade's ages: Grade 1 is 6–7, Grade 6 is 11–12", () => {
-    for (const lesson of skill.lessons) expect(lesson.ageBand, lesson.id).toEqual([grade(lesson) + 5, grade(lesson) + 6]);
+  it("fits each grade's ages: Grade 1 is 6–7, Grade 6 is 11–12, easier and harder lessons said so", () => {
+    const early = ["fruit-warm-up", "count-to-five", "count-to-ten"];
+    for (const lesson of skill.lessons) {
+      const ages = early.includes(lesson.id) ? [5, 7] : isExtraLesson(lesson) ? [12, 13] : [grade(lesson) + 5, grade(lesson) + 6];
+      expect(lesson.ageBand, lesson.id).toEqual(ages);
+    }
+  });
+
+  it("keeps Grade 7 work optional, and out of what every Grade 6 child plays", () => {
+    const extras = skill.lessons.filter(isExtraLesson);
+    expect(extras.map((l) => l.id).sort()).toEqual(["add-sub-integers", "match-four-integers", "square-roots", "two-step-equations"]);
+    for (const lesson of extras) expect(lesson.title, lesson.id).toMatch(/^Extra · /);
+    for (const lesson of skill.lessons.filter((l) => !isExtraLesson(l))) {
+      const q = question(lesson);
+      const topics = [q.topic, ...(q.mix ?? []).flatMap((m) => m.topics ?? [m.topic])];
+      for (const hard of ["int-ops", "roots", "solve2"]) expect(topics, lesson.id).not.toContain(hard);
+    }
   });
 
   it("names only topics, icons, tones, art and a thumbnail that exist", () => {
