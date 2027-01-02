@@ -1,18 +1,22 @@
 import React, { useEffect, useState } from "react";
 import { supportsWebGL } from "../supportsWebGL";
-import { thingKey, type Thing, type ThingKind, type Tint } from "./types";
+import { THING_KINDS, thingKey, type AnyKind, type Thing, type ThingKind, type Tint } from "./types";
 
 const SIZE = 192;
 /** Seen from the side, these have the outline a child knows. */
-const SIDE_ON: ReadonlySet<ThingKind> = new Set(["snail", "turtle", "bird"]);
+const SIDE_ON: ReadonlySet<AnyKind> = new Set<AnyKind>(["snail", "turtle", "bird", "fish", "duck", "boot"]);
 /** Made once per visit, one drawing at a time, then kept. */
 const portraits = new Map<string, Promise<string>>();
 let queue: Promise<unknown> = Promise.resolve();
 
+let easel: import("three").WebGLRenderer | null = null;
+let packing = 0;
+
 /** A picture of the thing, taken of the same 3D model that hides in the place. */
 async function takePortrait(thing: Thing, shadow: boolean): Promise<string> {
-  const [three, { buildAnimal }] = await Promise.all([import("three"), import("./animals")]);
-  const renderer = new three.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+  const [three, { buildThing }] = await Promise.all([import("three"), import("./animals")]);
+  const renderer = easel ?? (easel = new three.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }));
+  window.clearTimeout(packing);
   try {
     renderer.setSize(SIZE, SIZE, false);
     const scene = new three.Scene();
@@ -20,8 +24,8 @@ async function takePortrait(thing: Thing, shadow: boolean): Promise<string> {
     const key = new three.DirectionalLight("#ffffff", 2.2);
     key.position.set(2, 3, 3);
     scene.add(key);
-    const animal = buildAnimal(three, thing);
-    animal.rotation.y = !shadow ? 0.5 : SIDE_ON.has(thing.kind) ? 1.4 : 0;
+    const animal = buildThing(three, thing);
+    animal.rotation.y = !shadow ? (thing.kind === "fish" ? 1.05 : 0.5) : SIDE_ON.has(thing.kind) ? 1.4 : 0;
     scene.add(animal);
     const box = new three.Box3().setFromObject(animal);
     const middle = box.getCenter(new three.Vector3());
@@ -32,8 +36,12 @@ async function takePortrait(thing: Thing, shadow: boolean): Promise<string> {
     renderer.render(scene, camera);
     return renderer.domElement.toDataURL();
   } finally {
-    renderer.dispose();
-    renderer.forceContextLoss(); // a phone keeps only a few 3D screens alive
+    // One renderer draws a whole book of pictures, then goes: a phone keeps only a few 3D screens alive.
+    packing = window.setTimeout(() => {
+      renderer.dispose();
+      renderer.forceContextLoss();
+      easel = null;
+    }, 1500);
   }
 }
 
@@ -54,7 +62,10 @@ const FLAT_USUAL: Record<ThingKind, string> = { turtle: "#5bb27a", frog: "#62bf4
 
 /** The same animal as a simple drawing, for a device without 3D. */
 const FlatAnimal: React.FC<{ thing: Thing }> = ({ thing }) => {
-  const color = thing.tint ? FLAT[thing.tint] : FLAT_USUAL[thing.kind];
+  // The rest hide only where there is 3D; until its picture is taken, a soft spot stands in.
+  if (!(THING_KINDS as readonly string[]).includes(thing.kind)) return <span aria-hidden className="block size-full rounded-full bg-violet-200/50" />;
+  const kind = thing.kind as ThingKind;
+  const color = thing.tint ? FLAT[thing.tint] : FLAT_USUAL[kind];
   const edge = { stroke: "#3b3357", strokeOpacity: 0.25, strokeWidth: 1 };
   const eyes = (y: number, gap = 7) => [-gap, gap].map((x) => <circle key={x} cx={32 + x} cy={y} r="2.8" fill="#1f2933" />);
   const body: Record<ThingKind, React.ReactNode> = {
@@ -65,7 +76,7 @@ const FlatAnimal: React.FC<{ thing: Thing }> = ({ thing }) => {
     snail: <><path d="M6 54q24 4 44 0l4-22-8-2-4 14H8z" fill="#e8b7a2" /><path d="M49 30l-3-14M53 31l5-14" stroke="#e8b7a2" strokeWidth="3" /><circle cx="46" cy="15" r="3" fill="#1f2933" /><circle cx="58" cy="16" r="3" fill="#1f2933" /><circle cx="25" cy="36" r="17" fill={color} {...edge} /><circle cx="25" cy="36" r="8.5" fill="none" stroke="#fff" strokeOpacity="0.7" strokeWidth="3" /></>,
     rabbit: <><ellipse cx="23" cy="17" rx="6" ry="16" fill={color} {...edge} /><ellipse cx="41" cy="17" rx="6" ry="16" fill={color} {...edge} /><ellipse cx="23" cy="18" rx="2.6" ry="11" fill="#f5a9c4" /><ellipse cx="41" cy="18" rx="2.6" ry="11" fill="#f5a9c4" /><circle cx="32" cy="42" r="18" fill={color} {...edge} />{eyes(39)}<circle cx="32" cy="46" r="2.6" fill="#ef7fa8" /></>,
   };
-  return <svg viewBox="0 0 64 64" className="h-full w-full" aria-hidden>{body[thing.kind]}</svg>;
+  return <svg viewBox="0 0 64 64" className="h-full w-full" aria-hidden>{body[kind]}</svg>;
 };
 
 /** What to look for. `shadow`: only its outline. Decoration: the name beside it is what a screen reader says. */

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, MapPin } from "lucide-react";
 import type { ActivityProps } from "../../types";
 import { composeHints, isPractice, playChrome, type DemoPhase, type DemoStep, type RoundQuestion } from "../../kit";
-import { dealHunt, huntPlace, nookOf, ThingPicture, thingKey, type Hidden, type HuntHandle, type HuntSpec, type Thing, type ThingKind } from "../../kit/world3d/hunt";
+import { dealHunt, huntPlace, nookOf, ThingPicture, thingKey, type Hidden, type HuntHandle, type HuntSpec, type Thing, type AnyKind } from "../../kit/world3d/hunt";
 import { PlaceRound } from "../../kit/world3d/round/PlaceRound";
 import { usePlaceRound } from "../../kit/world3d/round/usePlaceRound";
 import { objectSounds } from "../../kit/world3d/sound/objectSounds";
@@ -40,10 +40,10 @@ const thingName = (thing: Thing): string => to(`things.${thingKey(thing)}`);
 const wantedOf = (question: HuntQuestion): Hidden[] => question.hunt.filter((h) => h.wanted);
 
 /** Where each animal hid last time in each place, so it hides somewhere new. */
-const lastNooks = new Map<PlaceId, Map<ThingKind, string>>();
+const lastNooks = new Map<PlaceId, Map<AnyKind, string>>();
 
 /** Hunt n (1-based) in a place. Pure but for `random`. */
-export function buildHunt(setup: HuntSetup, place: PlaceId, index: number, random: () => number = Math.random, last?: ReadonlyMap<ThingKind, string>): HuntQuestion {
+export function buildHunt(setup: HuntSetup, place: PlaceId, index: number, random: () => number = Math.random, last?: ReadonlyMap<AnyKind, string>): HuntQuestion {
   const steps = setup.steps?.length ? setup.steps : DEFAULT_STEPS;
   const spec = steps[Math.min(index, steps.length) - 1];
   const hunt = dealHunt(spec, FAIR[place], random, last);
@@ -325,16 +325,16 @@ const HuntRound: React.FC<HuntProps & { place: PlaceId; onChangePlace?(): void }
 };
 
 /** A friend to find: its picture, its name, and a tick once it is out. Tap to hear the name; turned over (`down`), tap to peek. */
-const WantedCard: React.FC<{ thing: Thing; shadow?: boolean; found: boolean; flips?: boolean; down?: boolean; onHear(): void; onPeek(): void }> = ({ thing, shadow, found, flips = false, down = false, onHear, onPeek }) => {
+export const WantedCard: React.FC<{ thing: Thing; name?: string; shadow?: boolean; found: boolean; flips?: boolean; down?: boolean; onHear(): void; onPeek(): void }> = ({ thing, name: given, shadow, found, flips = false, down = false, onHear, onPeek }) => {
   const dark = Boolean(shadow) && !found;
-  const name = dark ? to("hunt.who") : thingName(thing);
+  const name = dark ? to("hunt.who") : given ?? thingName(thing);
   return (
     <li className="[perspective:600px]">
-      <button type="button" onClick={down ? onPeek : onHear} aria-label={down ? to("hunt.peek") : found ? to("hunt.foundOne", { thing: name }) : name} className={`koda-press relative w-[4.75rem] rounded-3xl transition ${found ? "bg-gradient-to-b from-emerald-100 to-white ring-2 ring-emerald-500" : "koda-glass-chip"}`}>
+      <button type="button" onClick={down ? onPeek : onHear} aria-label={down ? to("hunt.peek") : found ? to("hunt.foundOne", { thing: name }) : name} className={`koda-press relative w-[5.25rem] rounded-3xl transition ${found ? "bg-gradient-to-b from-emerald-100 to-white ring-2 ring-emerald-500" : "koda-glass-chip"}`}>
         <span className={`relative block transition-transform duration-500 [transform-style:preserve-3d] motion-reduce:transition-none ${down ? "[transform:rotateY(180deg)]" : ""}`}>
           <span aria-hidden={down || undefined} className="flex flex-col items-center px-1 pb-1.5 pt-1 [backface-visibility:hidden]">
             <ThingPicture thing={thing} shadow={dark} className="size-14" />
-            <span className="w-full text-center text-sm font-bold leading-5 text-slate-900 [overflow-wrap:anywhere]">{name}</span>
+            <span className={`w-full text-center font-bold leading-5 text-slate-900 [overflow-wrap:anywhere] ${name.split(" ").some((word) => word.length > 8) ? "text-[0.6875rem]" : "text-sm"}`}>{name}</span>
           </span>
           {flips && <span aria-hidden className="absolute inset-0 grid place-items-center rounded-3xl bg-gradient-to-br from-violet-500/90 to-indigo-600/90 text-4xl font-black text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] ring-1 ring-white/70 [backface-visibility:hidden] [transform:rotateY(180deg)]">?</span>}
         </span>

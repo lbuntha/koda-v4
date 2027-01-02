@@ -1,4 +1,4 @@
-import { THING_KINDS, TINTS, type FairPairs, type Hidden, type HuntSpec, type Thing, type ThingKind, type Tint } from "./types";
+import { THING_KINDS, TINTS, type FairPairs, type Hidden, type HuntSpec, type Thing, type AnyKind, type Tint } from "./types";
 
 export const shuffled = <T>(list: readonly T[], random: () => number): T[] => {
   const out = [...list];
@@ -17,7 +17,7 @@ function cast(spec: HuntSpec, random: () => number): { thing: Thing; wanted: boo
       .slice(0, spec.find + decoys)
       .map((kind, i) => ({ thing: { kind }, wanted: i < spec.find }));
   }
-  const kinds = shuffled(Object.keys(TINTS) as ThingKind[], random).slice(0, spec.find);
+  const kinds = shuffled(THING_KINDS.filter((kind) => TINTS[kind]), random).slice(0, spec.find);
   const tints = kinds.map((kind) => shuffled(TINTS[kind] as readonly Tint[], random));
   return [
     ...kinds.map((kind, i) => ({ thing: { kind, tint: tints[i][0] }, wanted: true })),
@@ -26,7 +26,7 @@ function cast(spec: HuntSpec, random: () => number): { thing: Thing; wanted: boo
 }
 
 /** Gives every thing its own fair nook, or null when this cast cannot all hide. */
-function seat(things: { thing: Thing; wanted: boolean }[], pairs: Readonly<Record<string, number>>, last: ReadonlyMap<ThingKind, string> | null, random: () => number): Hidden[] | null {
+function seat(things: { thing: Thing; wanted: boolean }[], pairs: Readonly<Record<string, number>>, last: ReadonlyMap<AnyKind, string> | null, random: () => number): Hidden[] | null {
   const nooks = [...new Set(Object.keys(pairs).map((pair) => pair.split("@")[1]))];
   const go = (i: number, used: ReadonlySet<string>): Hidden[] | null => {
     if (i === things.length) return [];
@@ -49,7 +49,7 @@ const TRIES = 24;
  * measured to be fair, and not where the same animal hid last time if it can
  * be helped. Pure: the same `random` gives the same hunt on every device.
  */
-export function dealHunt(spec: HuntSpec, fair: FairPairs, random: () => number = Math.random, last: ReadonlyMap<ThingKind, string> = new Map()): Hidden[] {
+export function dealHunt(spec: HuntSpec, fair: FairPairs, random: () => number = Math.random, last: ReadonlyMap<AnyKind, string> = new Map()): Hidden[] {
   for (const avoid of [last, null]) {
     for (let i = 0; i < TRIES; i++) {
       const hunt = seat(cast(spec, random), fair[spec.show], avoid, random);

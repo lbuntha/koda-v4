@@ -1,5 +1,6 @@
 import type { Object3D } from "three";
 import type { Vec3 } from "../physics";
+import type { FindKind } from "./finds";
 
 /**
  * A hunt: friends hide in a place, each with a small part showing, and the
@@ -10,17 +11,39 @@ import type { Vec3 } from "../physics";
 
 export const THING_KINDS = ["turtle", "frog", "bird", "monkey", "snail", "rabbit"] as const;
 export type ThingKind = (typeof THING_KINDS)[number];
+/** Anything that can hide: the first friends, and everything in `finds.ts`. */
+export type AnyKind = ThingKind | FindKind;
+
+/** What the big places open, set by set, as the child levels up. */
+export const SETS = {
+  friends: THING_KINDS,
+  animals: ["ladybug", "caterpillar", "crab", "fish", "duck", "mouse", "owl", "elephant", "tiger", "panda", "hedgehog"],
+  fruit: ["mango", "coconut", "dragonfruit", "watermelon", "mangosteen", "rambutan", "pineapple", "papaya", "banana"],
+  nature: ["leaf", "lotus", "pinecone", "egg", "nest", "feather", "shell"],
+  explorer: ["hat", "boot", "backpack", "lamp", "compass", "binoculars", "bottle", "umbrella", "key", "bell"],
+  treasure: ["ball", "kite", "teddy", "drum", "crown", "gem", "chest", "boat", "balloon", "rocket"],
+} as const satisfies Record<string, readonly AnyKind[]>;
+export type SetId = keyof typeof SETS;
+export const SET_IDS = Object.keys(SETS) as SetId[];
+export const ALL_KINDS: readonly AnyKind[] = SET_IDS.flatMap((id) => [...SETS[id]]);
+/** A friend walks along with Koda; a thing goes in Koda's bag. */
+export const isAlive = (kind: AnyKind): boolean => ([...SETS.friends, ...SETS.animals] as AnyKind[]).includes(kind);
 
 /** The colours an animal can come in; the first is its usual one. Never yellow. */
-export const TINTS: Partial<Record<ThingKind, readonly Tint[]>> = {
+export const TINTS: Partial<Record<AnyKind, readonly Tint[]>> = {
   bird: ["blue", "red", "green"],
   snail: ["pink", "blue", "purple"],
   rabbit: ["white", "pink", "brown"],
+  fish: ["blue", "red", "green"],
+  ball: ["red", "blue", "green"],
+  balloon: ["red", "blue", "purple"],
+  umbrella: ["pink", "blue", "green"],
+  gem: ["purple", "red", "green"],
 };
 export type Tint = "blue" | "red" | "green" | "pink" | "purple" | "white" | "brown";
 
 export interface Thing {
-  kind: ThingKind;
+  kind: AnyKind;
   /** Only when the colour matters to the question. */
   tint?: Tint;
 }

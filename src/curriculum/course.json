@@ -503,6 +503,12 @@
       "description": "Find hiding friends on your own, every way of looking mixed",
       "icon": "O",
       "lessons": [
+        "observation/jungle-adventure",
+        "observation/jungle-listen",
+        "observation/angkor-fruit",
+        "observation/angkor-nature",
+        "observation/castle-map",
+        "observation/castle-treasure",
         "observation/practice-hide-and-seek"
       ]
     },

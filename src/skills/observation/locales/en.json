@@ -33,7 +33,54 @@
     "snail-purple": "Purple snail",
     "rabbit-white": "White rabbit",
     "rabbit-pink": "Pink rabbit",
-    "rabbit-brown": "Brown rabbit"
+    "rabbit-brown": "Brown rabbit",
+    "ladybug": "Ladybug",
+    "caterpillar": "Caterpillar",
+    "crab": "Crab",
+    "fish": "Fish",
+    "duck": "Duck",
+    "mouse": "Mouse",
+    "owl": "Owl",
+    "elephant": "Elephant",
+    "tiger": "Tiger",
+    "panda": "Panda",
+    "hedgehog": "Hedgehog",
+    "mango": "Mango",
+    "coconut": "Coconut",
+    "dragonfruit": "Dragon fruit",
+    "watermelon": "Watermelon",
+    "mangosteen": "Mangosteen",
+    "rambutan": "Rambutan",
+    "pineapple": "Pineapple",
+    "papaya": "Papaya",
+    "banana": "Green banana",
+    "leaf": "Leaf",
+    "lotus": "Lotus",
+    "pinecone": "Pine cone",
+    "egg": "Egg",
+    "nest": "Nest",
+    "feather": "Feather",
+    "shell": "Shell",
+    "hat": "Hat",
+    "boot": "Boot",
+    "backpack": "Backpack",
+    "lamp": "Lamp",
+    "compass": "Compass",
+    "binoculars": "Binoculars",
+    "bottle": "Water bottle",
+    "umbrella": "Umbrella",
+    "key": "Key",
+    "bell": "Bell",
+    "ball": "Ball",
+    "kite": "Kite",
+    "teddy": "Teddy bear",
+    "drum": "Drum",
+    "crown": "Crown",
+    "gem": "Gem",
+    "chest": "Treasure chest",
+    "boat": "Toy boat",
+    "balloon": "Balloon",
+    "rocket": "Rocket"
   },
   "nooks": {
     "jar": "Clay pot",
@@ -46,7 +93,9 @@
     "rocks": "Rocks",
     "stump": "Tree stump",
     "thicket": "Tall leaves",
-    "tree": "Big tree"
+    "tree": "Big tree",
+    "crates": "Boxes",
+    "barrel": "Barrel"
   },
   "hunt": {
     "find": {
@@ -195,6 +244,96 @@
         "2": "Find your friends."
       }
     },
+    "jungle-adventure": {
+      "title": "Big Jungle Adventure",
+      "concept": "Watch for Moving Leaves",
+      "pedagogyTip": "At home: on a walk, pick a leaf and find another one just like it.",
+      "category": "Look and Find",
+      "shortDesc": "Walk with Koda and find friends",
+      "targetObjective": "Explore the big jungle!",
+      "kidTip": "Look for leaves that shake.",
+      "audioPrompt": "Explore the big jungle!",
+      "steps": {
+        "0": "Tap the ground to walk.",
+        "1": "Watch for leaves that shake.",
+        "2": "Check: is it the same?"
+      }
+    },
+    "jungle-listen": {
+      "title": "Listen in the Jungle",
+      "concept": "Find by Listening",
+      "pedagogyTip": "At home: close your eyes together and name three sounds.",
+      "category": "Look and Find",
+      "shortDesc": "Hear a call. Who is it?",
+      "targetObjective": "Listen! Who is hiding?",
+      "kidTip": "Stand still and listen.",
+      "audioPrompt": "Listen! Who is hiding?",
+      "steps": {
+        "0": "Listen to the call.",
+        "1": "Walk to the sound.",
+        "2": "Check who is there."
+      }
+    },
+    "angkor-fruit": {
+      "title": "Fruit Hunt at Angkor",
+      "concept": "Look Near, Then Far",
+      "pedagogyTip": "At the market: ask your child to spot a fruit near you, then one far away.",
+      "category": "Look and Find",
+      "shortDesc": "Find the fruit around the temple",
+      "targetObjective": "Find the fruit at Angkor Wat!",
+      "kidTip": "Look near first, then far.",
+      "audioPrompt": "Find the fruit at Angkor Wat!",
+      "steps": {
+        "0": "Look around you first.",
+        "1": "Then walk further.",
+        "2": "Check: is it the same?"
+      }
+    },
+    "angkor-nature": {
+      "title": "Small Parts at Angkor",
+      "concept": "Know a Thing from One Part",
+      "pedagogyTip": "At home: zoom in on a photo and guess what it is.",
+      "category": "Look and Find",
+      "shortDesc": "See one part. Find the whole",
+      "targetObjective": "You see a small part. Find it!",
+      "kidTip": "Look at the lines and the colour.",
+      "audioPrompt": "You see a small part. Find it!",
+      "steps": {
+        "0": "Look at the small part.",
+        "1": "Think: what is it?",
+        "2": "Find the whole thing."
+      }
+    },
+    "castle-map": {
+      "title": "Castle Map Quest",
+      "concept": "Use a Map to Plan",
+      "pedagogyTip": "At home: draw a map of a room and mark where a toy is hidden.",
+      "category": "Look and Find",
+      "shortDesc": "Use the map to search the castle",
+      "targetObjective": "Find the explorer's things!",
+      "kidTip": "Open the map. Look for the ?",
+      "audioPrompt": "Find the explorer's things!",
+      "steps": {
+        "0": "Open the map.",
+        "1": "Go where you see a ?",
+        "2": "Check: is it the same?"
+      }
+    },
+    "castle-treasure": {
+      "title": "Treasure Race",
+      "concept": "Look Fast and Carefully",
+      "pedagogyTip": "At home: hide a toy and time how long it takes to find.",
+      "category": "Look and Find",
+      "shortDesc": "Find the treasure before time is up",
+      "targetObjective": "Find the treasure in time!",
+      "kidTip": "Look first. Then run!",
+      "audioPrompt": "Find the treasure in time!",
+      "steps": {
+        "0": "Look at the clock.",
+        "1": "Plan, then go!",
+        "2": "Check before you say yes."
+      }
+    },
     "practice-hide-and-seek": {
       "title": "Practice: Hide and Seek",
       "concept": "Practice Without Help",
@@ -208,5 +347,159 @@
         "2": "Tap your friends."
       }
     }
+  },
+  "worlds": {
+    "jungle": {
+      "name": "Big Jungle",
+      "zones": {
+        "oldtree": "Old Tree",
+        "falls": "Waterfall",
+        "flowers": "Flower Hill",
+        "boulders": "Big Rocks",
+        "mushrooms": "Mushrooms"
+      }
+    },
+    "angkor": {
+      "name": "Angkor Wat",
+      "zones": {
+        "gallery": "Gallery",
+        "library": "Library",
+        "roots": "Root Tree",
+        "towers": "Stone Tower",
+        "lotus": "Lotus Pond"
+      }
+    },
+    "castle": {
+      "name": "Castle",
+      "zones": {
+        "well": "Well",
+        "tower": "Bell Tower",
+        "camp": "Tent",
+        "garden": "Garden",
+        "gate": "Old Gate"
+      }
+    }
+  },
+  "explore": {
+    "find": {
+      "picture": "Find this friend!",
+      "colour": "Find the same colour!",
+      "shadow": "Whose shadow is it?",
+      "sound": "Who makes this sound?",
+      "part": "You see a small part. What is it?",
+      "map": "Look at the map!",
+      "thing": "Find this!"
+    },
+    "check": "Check",
+    "same": "Is it the same?",
+    "yes": "Yes, same!",
+    "no": "No, keep looking",
+    "rightNo": "Right! Keep looking.",
+    "again": "Look at the picture again.",
+    "look": {
+      "picture": "Check the picture again.",
+      "colour": "Check the colour.",
+      "shadow": "Check the shape.",
+      "sound": "Listen again.",
+      "part": "Check the small part.",
+      "map": "Check the picture again."
+    },
+    "found": "You found the {thing}!",
+    "spotIn": "{spot}, {zone}",
+    "map": "Map",
+    "close": "Close",
+    "help": {
+      "1": "Listen! A friend is that way.",
+      "2": "Let's go closer!",
+      "3": "Look here with me!"
+    },
+    "demo": {
+      "walk": "Tap the ground to walk.",
+      "near": "Come near. Who is hiding?",
+      "check": "Tap Check!"
+    },
+    "late": "Time's up! I'll help you.",
+    "sameSound": "Does it make this sound?",
+    "hear": "Hear the sound",
+    "time": "{seconds} seconds left",
+    "stars": {
+      "one": "{count} fast find",
+      "other": "{count} fast finds"
+    },
+    "finds": "My finds",
+    "notYet": "Not found yet",
+    "foundFast": "You found the {thing} in {seconds} seconds!",
+    "foundBest": "Your fastest! {thing} in {seconds} seconds!",
+    "back": "Back to my finds"
+  },
+  "tinted": {
+    "red": "Red {thing}",
+    "blue": "Blue {thing}",
+    "green": "Green {thing}",
+    "pink": "Pink {thing}",
+    "purple": "Purple {thing}"
+  },
+  "sets": {
+    "friends": "Jungle friends",
+    "animals": "More animals",
+    "fruit": "Fruit",
+    "nature": "From nature",
+    "explorer": "Explorer's things",
+    "treasure": "Treasure"
+  },
+  "facts": {
+    "turtle": "I'm a turtle, a kind of animal. My hard shell is my home.",
+    "frog": "I'm a frog, a kind of animal. I jump, and I can swim.",
+    "bird": "I'm a bird, a kind of animal. I have wings and feathers.",
+    "monkey": "I'm a monkey, a kind of animal. I climb trees and like fruit.",
+    "snail": "I'm a snail, a small animal. I move very slowly.",
+    "rabbit": "I'm a rabbit, a kind of animal. My long ears hear well.",
+    "ladybug": "I'm a ladybug, a small insect. I have spots and six legs.",
+    "caterpillar": "I'm a caterpillar. One day I'll be a butterfly!",
+    "crab": "I'm a crab. I have two claws, and I walk sideways.",
+    "fish": "I'm a fish. I live and breathe in water.",
+    "duck": "I'm a duck, a kind of bird. I swim with my flat feet.",
+    "mouse": "I'm a mouse, a small animal. I have a long thin tail.",
+    "owl": "I'm an owl, a kind of bird. I wake up at night.",
+    "elephant": "I'm an elephant, the biggest animal on land. My nose is a trunk.",
+    "tiger": "I'm a tiger, a big wild cat. I have stripes.",
+    "panda": "I'm a panda, a kind of bear. I eat bamboo.",
+    "hedgehog": "I'm a hedgehog, a small animal. My sharp spines keep me safe.",
+    "mango": "A mango is a sweet fruit. It grows on a tree.",
+    "coconut": "A coconut is a big, hard fruit. It has water inside.",
+    "dragonfruit": "A dragon fruit is a pink fruit. It has tiny black seeds.",
+    "watermelon": "A watermelon is a big, juicy fruit. It is red inside.",
+    "mangosteen": "A mangosteen is a purple fruit. Inside, it is soft and white.",
+    "rambutan": "A rambutan is a red fruit with soft hair.",
+    "pineapple": "A pineapple is a sweet fruit. It grows near the ground.",
+    "papaya": "A papaya is a soft orange fruit with many seeds.",
+    "banana": "A green banana is a fruit that is not ripe yet.",
+    "leaf": "A leaf is a part of a plant. It uses sunlight to make food.",
+    "lotus": "A lotus is a flower. It grows in water.",
+    "pinecone": "A pine cone comes from a pine tree. Seeds grow inside it.",
+    "egg": "This is a bird's egg. A baby bird grows inside.",
+    "nest": "A nest is a bird's home. Birds keep their eggs in it.",
+    "feather": "A feather is light and soft. It covers a bird's body.",
+    "shell": "A shell was the home of a small sea animal.",
+    "hat": "A hat goes on your head. It keeps the sun off.",
+    "boot": "A boot is a tall shoe. It keeps your foot dry.",
+    "backpack": "A backpack is a bag. You carry it on your back.",
+    "lamp": "A lamp gives light. It helps you see in the dark.",
+    "compass": "A compass is a tool. It shows you which way is north.",
+    "binoculars": "Binoculars are a tool. They make far things look near.",
+    "bottle": "A water bottle holds water. Drink when you are thirsty!",
+    "umbrella": "An umbrella keeps you dry in the rain.",
+    "key": "A key is a small tool. It opens a lock.",
+    "bell": "A bell is made of metal. It rings when it moves.",
+    "ball": "A ball is a round toy. You can throw it and kick it.",
+    "kite": "A kite is a toy. It flies in the wind on a string.",
+    "teddy": "A teddy bear is a soft toy. You can hug it.",
+    "drum": "A drum makes music. You hit it to play.",
+    "crown": "A crown goes on the head of a king or a queen.",
+    "gem": "A gem is a shiny stone. It comes from under the ground.",
+    "chest": "A treasure chest is a strong box. It keeps things safe.",
+    "boat": "A boat floats on water. This one is a toy.",
+    "balloon": "A balloon is full of air. Be careful, it can pop!",
+    "rocket": "A rocket flies very high. It goes up to space."
   }
 }

@@ -1,5 +1,6 @@
 import type { BufferGeometry, Group, Mesh, MeshStandardMaterial, Object3D } from "three";
-import type { Thing, ThingKind, Tint } from "./types";
+import { FIND_TINT, FINDS, type FindKind, type Part } from "./finds";
+import type { AnyKind, Thing, ThingKind, Tint } from "./types";
 
 type Three = typeof import("three");
 
@@ -13,7 +14,7 @@ const COLOURS: Record<Tint, readonly [string, string]> = {
   white: ["#f4f0f5", "#ffffff"],
   brown: ["#a06a48", "#c08a64"],
 };
-const USUAL: Partial<Record<ThingKind, Tint>> = { bird: "blue", snail: "pink", rabbit: "white" };
+const USUAL = { bird: "blue", snail: "pink", rabbit: "white", ...FIND_TINT } as Partial<Record<AnyKind, Tint>>;
 const INK = "#1f2933";
 const SIDES = [-1, 1] as const;
 
@@ -21,6 +22,38 @@ const SIDES = [-1, 1] as const;
 export const ANIMAL_SCALE = 1.15;
 
 const PINK = "#f7a8c0";
+
+const isFind = (kind: AnyKind): kind is FindKind => kind in FINDS;
+
+/** Anything that can hide, feet at the origin, facing +z. */
+export const buildThing = (three: Three, thing: Thing): Group => (isFind(thing.kind) ? buildFind(three, FINDS[thing.kind], COLOURS[thing.tint ?? USUAL[thing.kind] ?? "green"]) : buildAnimal(three, thing));
+
+function buildFind(three: Three, parts: readonly Part[], [main, light]: readonly [string, string]): Group {
+  const g = new three.Group();
+  const paints = new Map<string, MeshStandardMaterial>();
+  for (const [shape, named, at, [w, h, d], turn] of parts) {
+    const color = named === "main" ? main : named === "light" ? light : named;
+    let paint = paints.get(color);
+    if (!paint) paints.set(color, (paint = new three.MeshStandardMaterial({ color, roughness: color === INK ? 0.15 : 0.55 })));
+    const geometry =
+      shape === "ball" ? new three.SphereGeometry(1, 20, 14)
+      : shape === "cone" ? new three.ConeGeometry(1, 1, 14)
+      : shape === "rod" ? new three.CylinderGeometry(1, 1, 1, 20)
+      : shape === "box" ? new three.BoxGeometry(1, 1, 1)
+      : shape === "ring" ? new three.TorusGeometry(w, Math.max(0.014, w * 0.25 * d), 8, 26)
+      // A closed half ball: round on top, flat underneath.
+      : new three.LatheGeometry([new three.Vector2(0, 0), ...Array.from({ length: 9 }, (_, i) => new three.Vector2(Math.sin((i / 8) * Math.PI / 2), Math.cos((i / 8) * Math.PI / 2))).reverse()], 24);
+    const mesh = new three.Mesh(geometry, paint);
+    if (shape !== "ring") mesh.scale.set(w, h, d);
+    else mesh.scale.y = h / w;
+    mesh.position.set(...at);
+    if (turn) mesh.rotation.set(...turn);
+    mesh.castShadow = mesh.receiveShadow = true;
+    g.add(mesh);
+  }
+  g.scale.setScalar(ANIMAL_SCALE);
+  return g;
+}
 
 /**
  * One of the hiding animals, feet at the origin, facing +z: a big round head,
@@ -135,7 +168,7 @@ export function buildAnimal(three: Three, thing: Thing): Group {
       smile(0.415, 0.235, 0.026);
     },
   };
-  build[thing.kind]();
+  build[thing.kind as ThingKind]();
   g.scale.setScalar(ANIMAL_SCALE);
   return g;
 }

@@ -42,6 +42,10 @@ interface PlaceRoundProps<Q extends RoundQuestion, H extends TalkingPlace> {
   stops?: JourneyStop[];
   /** Koda's words, right / try again and its button all in glass, instead of drawn in 3D. */
   glass?: boolean;
+  /** One scene for the whole lesson (a big world). Without it every question builds its own. */
+  lasting?: boolean;
+  /** How long a right answer stays before the next question (ms). */
+  praiseMs?: number;
   /** Which stop this is when the host gave no lesson. */
   lessonId: string;
   /** Buttons and words over the scene (answer choices, "All picked!"). Hidden until the child starts. */
@@ -76,6 +80,7 @@ export function PlaceRound<Q extends RoundQuestion, H extends TalkingPlace>(prop
   return (
     <SkillRound
       resultsScene={(results) => <ResultsStage results={results} />}
+      praiseMs={props.praiseMs}
       feedbackView={is3d ? (view) => <VerdictControls view={view} stage={stage.current} onVerdict={place.setVerdict} glass={props.glass} /> : undefined}
       koda={koda}
       lesson={lesson}
@@ -127,7 +132,7 @@ export function PlaceRound<Q extends RoundQuestion, H extends TalkingPlace>(prop
           )}
           {arrived && (
             <World3D
-              key={round.question.id}
+              key={props.lasting ? "world" : round.question.id}
               verdict={verdict}
               paused={Boolean(round.score)}
               speech={nudger.speech ?? (bubble && started ? { key: place.lineKey, tone: "say", text: bubble } : null)}

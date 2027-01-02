@@ -431,6 +431,402 @@
       ]
     },
     {
+      "id": "jungle-adventure",
+      "title": "Big Jungle Adventure",
+      "concept": "Watch for Moving Leaves",
+      "conceptKey": "explorer-observer",
+      "requires": [
+        "clue-spotter"
+      ],
+      "activity": "observation/big-explore",
+      "params": {
+        "level": 8,
+        "question": {
+          "world": "jungle",
+          "things": [
+            "friends"
+          ],
+          "steps": [
+            {
+              "clue": "picture",
+              "decoys": 1
+            },
+            {
+              "clue": "picture",
+              "decoys": 2
+            },
+            {
+              "clue": "colour",
+              "decoys": 1
+            },
+            {
+              "clue": "picture",
+              "decoys": 2
+            }
+          ]
+        },
+        "play": {
+          "mode": "explore",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Look and Find",
+          "shortDesc": "Walk with Koda and find friends",
+          "targetObjective": "Explore the big jungle!",
+          "stepByStep": [
+            "Tap the ground to walk.",
+            "Watch for leaves that shake.",
+            "Check: is it the same?"
+          ],
+          "kidTip": "Look for leaves that shake.",
+          "audioPrompt": "Explore the big jungle!"
+        }
+      },
+      "difficulty": "Easy",
+      "iconName": "target",
+      "iconTone": "emerald",
+      "pedagogyTip": "At home: on a walk, pick a leaf and find another one just like it.",
+      "standards": [],
+      "trajectoryLevel": "explorer-observer",
+      "ageBand": [
+        4,
+        6
+      ]
+    },
+    {
+      "id": "jungle-listen",
+      "title": "Listen in the Jungle",
+      "concept": "Find by Listening",
+      "conceptKey": "listening-observer",
+      "requires": [
+        "explorer-observer"
+      ],
+      "activity": "observation/big-explore",
+      "params": {
+        "level": 9,
+        "question": {
+          "world": "jungle",
+          "things": [
+            "animals",
+            "friends"
+          ],
+          "steps": [
+            {
+              "clue": "sound",
+              "decoys": 1
+            },
+            {
+              "clue": "sound",
+              "decoys": 2
+            },
+            {
+              "clue": "picture",
+              "decoys": 2,
+              "timed": true
+            },
+            {
+              "clue": "sound",
+              "decoys": 2,
+              "timed": true
+            }
+          ]
+        },
+        "play": {
+          "mode": "explore",
+          "tier": "medium",
+          "difficultyColor": "purple",
+          "category": "Look and Find",
+          "shortDesc": "Hear a call. Who is it?",
+          "targetObjective": "Listen! Who is hiding?",
+          "stepByStep": [
+            "Listen to the call.",
+            "Walk to the sound.",
+            "Check who is there."
+          ],
+          "kidTip": "Stand still and listen.",
+          "audioPrompt": "Listen! Who is hiding?"
+        }
+      },
+      "difficulty": "Medium",
+      "iconName": "target",
+      "iconTone": "cyan",
+      "pedagogyTip": "At home: close your eyes together and name three sounds.",
+      "standards": [],
+      "trajectoryLevel": "listening-observer",
+      "ageBand": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "angkor-fruit",
+      "title": "Fruit Hunt at Angkor",
+      "concept": "Look Near, Then Far",
+      "conceptKey": "route-observer",
+      "requires": [
+        "explorer-observer"
+      ],
+      "activity": "observation/big-explore",
+      "params": {
+        "level": 10,
+        "question": {
+          "world": "angkor",
+          "things": [
+            "fruit",
+            "animals"
+          ],
+          "steps": [
+            {
+              "clue": "picture",
+              "decoys": 2
+            },
+            {
+              "clue": "picture",
+              "decoys": 2,
+              "timed": true
+            },
+            {
+              "clue": "shadow",
+              "decoys": 2
+            },
+            {
+              "clue": "picture",
+              "decoys": 3,
+              "timed": true
+            }
+          ]
+        },
+        "play": {
+          "mode": "explore",
+          "tier": "medium",
+          "difficultyColor": "purple",
+          "category": "Look and Find",
+          "shortDesc": "Find the fruit around the temple",
+          "targetObjective": "Find the fruit at Angkor Wat!",
+          "stepByStep": [
+            "Look around you first.",
+            "Then walk further.",
+            "Check: is it the same?"
+          ],
+          "kidTip": "Look near first, then far.",
+          "audioPrompt": "Find the fruit at Angkor Wat!"
+        }
+      },
+      "difficulty": "Medium",
+      "iconName": "target",
+      "iconTone": "pink",
+      "pedagogyTip": "At the market: ask your child to spot a fruit near you, then one far away.",
+      "standards": [],
+      "trajectoryLevel": "route-observer",
+      "ageBand": [
+        5,
+        7
+      ]
+    },
+    {
+      "id": "angkor-nature",
+      "title": "Small Parts at Angkor",
+      "concept": "Know a Thing from One Part",
+      "conceptKey": "part-explorer",
+      "requires": [
+        "route-observer"
+      ],
+      "activity": "observation/big-explore",
+      "params": {
+        "level": 11,
+        "question": {
+          "world": "angkor",
+          "things": [
+            "nature",
+            "fruit"
+          ],
+          "steps": [
+            {
+              "clue": "part",
+              "decoys": 2
+            },
+            {
+              "clue": "part",
+              "decoys": 2,
+              "timed": true
+            },
+            {
+              "clue": "picture",
+              "decoys": 3,
+              "timed": true
+            },
+            {
+              "clue": "part",
+              "decoys": 3,
+              "timed": true
+            }
+          ]
+        },
+        "play": {
+          "mode": "explore",
+          "tier": "master",
+          "difficultyColor": "purple",
+          "category": "Look and Find",
+          "shortDesc": "See one part. Find the whole",
+          "targetObjective": "You see a small part. Find it!",
+          "stepByStep": [
+            "Look at the small part.",
+            "Think: what is it?",
+            "Find the whole thing."
+          ],
+          "kidTip": "Look at the lines and the colour.",
+          "audioPrompt": "You see a small part. Find it!"
+        }
+      },
+      "difficulty": "Hard",
+      "iconName": "target",
+      "iconTone": "purple",
+      "pedagogyTip": "At home: zoom in on a photo and guess what it is.",
+      "standards": [],
+      "trajectoryLevel": "part-explorer",
+      "ageBand": [
+        6,
+        7
+      ]
+    },
+    {
+      "id": "castle-map",
+      "title": "Castle Map Quest",
+      "concept": "Use a Map to Plan",
+      "conceptKey": "map-observer",
+      "requires": [
+        "route-observer"
+      ],
+      "activity": "observation/big-explore",
+      "params": {
+        "level": 12,
+        "question": {
+          "world": "castle",
+          "things": [
+            "explorer",
+            "nature"
+          ],
+          "steps": [
+            {
+              "clue": "map",
+              "decoys": 2
+            },
+            {
+              "clue": "map",
+              "decoys": 3,
+              "timed": true
+            },
+            {
+              "clue": "picture",
+              "decoys": 3,
+              "timed": true
+            },
+            {
+              "clue": "map",
+              "decoys": 3,
+              "timed": true
+            }
+          ]
+        },
+        "play": {
+          "mode": "explore",
+          "tier": "master",
+          "difficultyColor": "purple",
+          "category": "Look and Find",
+          "shortDesc": "Use the map to search the castle",
+          "targetObjective": "Find the explorer's things!",
+          "stepByStep": [
+            "Open the map.",
+            "Go where you see a ?",
+            "Check: is it the same?"
+          ],
+          "kidTip": "Open the map. Look for the ?",
+          "audioPrompt": "Find the explorer's things!"
+        }
+      },
+      "difficulty": "Hard",
+      "iconName": "target",
+      "iconTone": "indigo",
+      "pedagogyTip": "At home: draw a map of a room and mark where a toy is hidden.",
+      "standards": [],
+      "trajectoryLevel": "map-observer",
+      "ageBand": [
+        6,
+        7
+      ]
+    },
+    {
+      "id": "castle-treasure",
+      "title": "Treasure Race",
+      "concept": "Look Fast and Carefully",
+      "conceptKey": "fast-observer",
+      "requires": [
+        "map-observer"
+      ],
+      "activity": "observation/big-explore",
+      "params": {
+        "level": 13,
+        "question": {
+          "world": "castle",
+          "things": [
+            "treasure",
+            "explorer"
+          ],
+          "steps": [
+            {
+              "clue": "picture",
+              "decoys": 2,
+              "timed": true
+            },
+            {
+              "clue": "colour",
+              "decoys": 2,
+              "timed": true
+            },
+            {
+              "clue": "shadow",
+              "decoys": 3,
+              "timed": true
+            },
+            {
+              "clue": "part",
+              "decoys": 3,
+              "timed": true
+            },
+            {
+              "clue": "picture",
+              "decoys": 4,
+              "timed": true
+            }
+          ]
+        },
+        "play": {
+          "mode": "explore",
+          "tier": "master",
+          "difficultyColor": "purple",
+          "category": "Look and Find",
+          "shortDesc": "Find the treasure before time is up",
+          "targetObjective": "Find the treasure in time!",
+          "stepByStep": [
+            "Look at the clock.",
+            "Plan, then go!",
+            "Check before you say yes."
+          ],
+          "kidTip": "Look first. Then run!",
+          "audioPrompt": "Find the treasure in time!"
+        }
+      },
+      "difficulty": "Hard",
+      "iconName": "target",
+      "iconTone": "purple",
+      "pedagogyTip": "At home: hide a toy and time how long it takes to find.",
+      "standards": [],
+      "trajectoryLevel": "fast-observer",
+      "ageBand": [
+        6,
+        7
+      ]
+    },
+    {
       "id": "practice-hide-and-seek",
       "title": "Practice: Hide and Seek",
       "concept": "Practice Without Help",
@@ -438,7 +834,7 @@
       "requires": [],
       "activity": "observation/hidden-hunt",
       "params": {
-        "level": 8,
+        "level": 14,
         "question": {
           "steps": [
             {

@@ -17,6 +17,7 @@ import type { WorldSoundId } from "../sound/worldSounds";
 import { buildAnimal } from "./animals";
 import { mergeStill } from "./merge";
 import { standIn } from "./peek";
+import { soundOf } from "./soundOf";
 import { thingKey, type Hidden, type Nook } from "./types";
 
 /** What one place file returns: its scenery is already in `world.root`. */
@@ -303,7 +304,7 @@ export function huntPlace(scenery: HuntScenery, hunt: readonly Hidden[], sounds?
           void koda.cheer(0.9);
           const height = clearJump(found);
           hear("leap");
-          hear(found.kind);
+          hear(soundOf(found.kind));
           // Once round in the air, to land facing the child.
           if (motion) found.spin = (Math.PI * 2 - node.rotation.y) / hopSeconds(height);
           await reactions.react(node, { move: "hopTo", to: rowSpot(id), height });
@@ -392,7 +393,7 @@ export function huntPlace(scenery: HuntScenery, hunt: readonly Hidden[], sounds?
           const one = waiting[Math.floor(Math.random() * waiting.length)];
           if (one) void reactions.react(one.node, { move: "squash" });
           // Now and then the one that wriggles also calls, for a child who listens.
-          if (one && !errands && Math.random() < 0.35) hear(one.kind);
+          if (one && !errands && Math.random() < 0.35) hear(soundOf(one.kind));
         }
         for (const { node, spin } of hidden.values()) if (spin) node.rotation.y += spin * dt;
         sounds?.update(HERE);

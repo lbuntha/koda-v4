@@ -87,6 +87,8 @@ export interface SkillRoundProps {
    * included; return null to fall back to the standard flash.
    */
   feedbackView?: (view: RoundFeedbackView) => React.ReactNode | null;
+  /** How long a right answer stays (ms), when it says something worth reading. Next always goes on at once. */
+  praiseMs?: number;
   /**
    * Draw the top of the results card (Koda and the stars) yourself, e.g. in 3D.
    * The card keeps its words, numbers and buttons. `flat` is the standard
@@ -174,6 +176,7 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
   contextTag,
   extras,
   feedbackView,
+  praiseMs = PRAISE_MS,
   resultsScene,
   onStartOver,
   nudge,
@@ -285,14 +288,14 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
     // Tunable through the SDK, like every other timing a lesson may want to
     // adjust — and so a test can set it to 0 rather than spending two real
     // seconds per question watching an animation it does not assert on.
-    const wait = koda.config.get("praiseMs", PRAISE_MS);
+    const wait = koda.config.get("praiseMs", praiseMs);
     if (wait <= 0) {
       advanceRef.current();
       return;
     }
     const timer = window.setTimeout(() => advanceRef.current(), wait);
     return () => window.clearTimeout(timer);
-  }, [correctFeedback, round.index, koda]);
+  }, [correctFeedback, round.index, koda, praiseMs]);
 
   /*
    * Where this round left the learner — streak, today's count.

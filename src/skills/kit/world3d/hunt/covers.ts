@@ -21,6 +21,15 @@ export function createCovers(three: Three, add: Outdoor["add"]) {
       add(g, new TorusGeometry(0.47, 0.022, 6, 24), "#e9c3ac", 0, 0.42, 0).rotation.x = Math.PI / 2;
       return g;
     },
+    /** An open barrel with two hoops, 0.85 tall. */
+    barrel(): Group {
+      const g = group();
+      const outline = [[0.3, 0], [0.38, 0.2], [0.41, 0.42], [0.38, 0.66], [0.33, 0.85], [0.28, 0.85], [0.32, 0.66]];
+      const staves = add(g, new LatheGeometry(outline.map(([r, y]) => new Vector2(r, y)), 14), "#a06a48");
+      staves.material = new three.MeshStandardMaterial({ color: "#a06a48", roughness: 0.9, flatShading: true, side: DoubleSide });
+      for (const y of [0.18, 0.66]) add(g, new TorusGeometry(0.385, 0.028, 6, 22), "#5c6672", 0, y, 0).rotation.x = Math.PI / 2;
+      return g;
+    },
     /** Fallen blocks, two rows, with moss. 1.1 wide, 0.67 tall. */
     blocks(colors: readonly string[]): Group {
       const g = group();

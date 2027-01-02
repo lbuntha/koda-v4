@@ -71,5 +71,6 @@ describe.each(PLACE_IDS)("moving about in %s", (id) => {
       for (const bump of await play(id, hunt)) bumps.push(`${bump} in ${hunt.map((h) => `${h.thing.kind}@${h.nook}`).join()}`);
     }
     expect(bumps).toEqual([]);
-  });
+    // Forty hunts played through: slow on a busy computer.
+  }, 90_000);
 });

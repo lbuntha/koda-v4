@@ -53,14 +53,14 @@ describe("bundled learning content", () => {
 
   it("preserves existing numeric levels, mastery keys and practice modes", () => {
     // Append new levels freely. Changing an existing level requires a progress migration.
-    // 2027-01-02: Hide and Seek replaced the 21 Observation lessons (owner's decision); their old records stay unused.
-    const levels = course.units.flatMap(unit => unit.lessons).slice(0, 908);
+    // 2027-01-02: Hide and Seek replaced the 21 Observation lessons (owner's decision); their old records stay unused. Then six adventure levels joined it.
+    const levels = course.units.flatMap(unit => unit.lessons).slice(0, 914);
     const identity = levels.map(ref => {
       const lesson = catalog.get(ref)!;
       return [ref, lesson.conceptKey, lessonTeaching(lesson).mode === "practice"];
     });
     expect(createHash("sha256").update(JSON.stringify(identity)).digest("hex"))
-      .toBe("adf2532885957e3db61f82f5481c9f5596e67df1d2153e269413475ce4fccf77");
+      .toBe("3007e486035f38889444dba36e458dcdbd98a1e8e69f6c0000446a400c358699");
   });
 
   it("offers a path through the full course in authored order", () => {

@@ -31,6 +31,12 @@
     "detail-comparer",
     "shape-observer",
     "memory-observer",
+    "explorer-observer",
+    "listening-observer",
+    "route-observer",
+    "part-explorer",
+    "map-observer",
+    "fast-observer",
     "independent-observer"
   ],
   "requires": [],

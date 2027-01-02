@@ -62,7 +62,7 @@ function measurePlace(id: PlaceId): FairPairs {
 const measured = Object.fromEntries(PLACE_IDS.map((id) => [id, measurePlace(id)])) as Record<PlaceId, FairPairs>;
 if (process.env.UPDATE_FAIR) writeFileSync("src/skills/observation/internal/places/fairPairs.json", `${JSON.stringify(measured, null, 2)}\n`);
 
-const specs = lessons.lessons.flatMap((lesson) => (lesson.params.question.steps as HuntSpec[]).map((spec) => [lesson.id, spec] as const));
+const specs = lessons.lessons.filter((lesson) => lesson.activity === "observation/hidden-hunt").flatMap((lesson) => (lesson.params.question.steps as unknown as HuntSpec[]).map((spec) => [lesson.id, spec] as const));
 
 describe.each(PLACE_IDS)("hiding in %s", (id) => {
   it("uses the pairs measured from the scene as it is now", () => {

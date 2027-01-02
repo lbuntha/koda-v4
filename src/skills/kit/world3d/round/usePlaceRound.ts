@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ActivityProps } from "../../../types";
 import { isPractice } from "../../practice";
+import type { Pace } from "../../round/pace";
 import { playCopy } from "../../round/hints";
 import { useHowToPlay } from "../../chrome/HowToPlay";
 import { useSkillRound, type RoundQuestion } from "../../round/useSkillRound";
@@ -19,8 +20,8 @@ export interface TalkingPlace extends PlaceHandle {
 
 interface UsePlaceRoundOptions<Q extends RoundQuestion> {
   activity: Pick<ActivityProps<Record<string, unknown>>, "koda" | "params" | "lesson" | "onComplete">;
-  /** Builds question n (1-based). The place owns what a question is. */
-  nextQuestion(index: number): Q;
+  /** Builds question n (1-based), a little easier or harder by `pace`. The place owns what a question is. */
+  nextQuestion(index: number, pace?: Pace): Q;
   totalQuestions: number;
   /** Remembers that the child has seen this place's "How to play". */
   demoKey: string;

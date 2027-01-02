@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { PreferencesAPI } from "../../lib/preferences";
 import { describeActivitySmoke, describeSkillContract, describeSkillLocales } from "../kit/testing";
-import { THING_KINDS, TINTS, thingKey, type HuntSpec } from "../kit/world3d/hunt";
+import { ALL_KINDS, THING_KINDS, TINTS, thingKey, type HuntSpec } from "../kit/world3d/hunt";
+import { findName } from "./activities/BigExplore";
 import { buildHunt } from "./activities/HiddenHunt";
 import { to } from "./internal/i18n";
 import { FAIR, PLACE_IDS } from "./internal/places";
@@ -34,6 +35,19 @@ describe("Hide and Seek", () => {
     for (const id of PLACE_IDS) {
       expect(to(`places.${id}.name`)).toMatch(khmer);
       for (const pair of Object.keys(FAIR[id].easy)) expect(to(`nooks.${pair.split("@")[1]}`), pair).toMatch(khmer);
+    }
+  });
+
+  it("has more than 50 things to find, each with a name and a meaning in both languages", () => {
+    expect(ALL_KINDS.length).toBeGreaterThan(50);
+    expect(new Set(ALL_KINDS).size).toBe(ALL_KINDS.length);
+    PreferencesAPI.update({ language: "km" });
+    for (const kind of ALL_KINDS) for (const tint of [undefined, ...(TINTS[kind] ?? [])]) expect(findName({ kind, tint })).toMatch(/^[ក-៿ ]+$/);
+    expect(new Set(ALL_KINDS.map((kind) => findName({ kind }))).size).toBe(ALL_KINDS.length);
+    for (const language of ["en", "km"] as const) {
+      PreferencesAPI.update({ language });
+      // Short enough to hear and keep: a line or two.
+      for (const kind of ALL_KINDS) expect(to(`facts.${kind}`), kind).toMatch(language === "km" ? /^[ក-៿][^a-z]{9,75}$/ : /^[A-Z].{15,66}[.!]$/);
     }
   });
 

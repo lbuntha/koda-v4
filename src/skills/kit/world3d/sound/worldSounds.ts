@@ -106,6 +106,35 @@ export const WORLD_SOUNDS = {
   rabbit: one({ notes: [soft(1100, 0, 0.08, 0.09, 1700), soft(1300, 0.12, 0.12, 0.09, 1900)] }),
   snail: one({ notes: [soft(340, 0, 0.32, 0.12, 560), soft(560, 0.34, 0.3, 0.1, 420)] }),
   turtle: one({ notes: [warm(300, 0, 0.1, 0.15, 240), warm(370, 0.2, 0.1, 0.15, 300), warm(300, 0.4, 0.14, 0.15, 240)] }),
+  /* More animals of the big places, each with a call a child can tell apart. */
+  duck: one({ notes: [warm(430, 0, 0.12, 0.15, 300), warm(430, 0.2, 0.12, 0.15, 300), warm(400, 0.4, 0.18, 0.14, 260)], hiss: [hiss(900, 0, 0.1, 0.03, 600)] }),
+  owl: one({ notes: [soft(390, 0, 0.22, 0.16, 350), soft(370, 0.34, 0.6, 0.16, 300)] }),
+  elephant: one({ notes: [warm(300, 0, 0.22, 0.12, 620), warm(620, 0.22, 0.5, 0.13, 480), warm(310, 0.02, 0.6, 0.06, 500)] }),
+  tiger: one({ notes: [warm(120, 0, 0.5, 0.17, 75), warm(165, 0.05, 0.4, 0.08, 95)], hiss: [hiss(420, 0, 0.5, 0.1, 160)] }),
+  mouse: one({ notes: [soft(2500, 0, 0.06, 0.07, 3100), soft(2600, 0.1, 0.06, 0.07, 3200), soft(2500, 0.2, 0.1, 0.07, 2900)] }),
+  panda: one({ notes: [warm(230, 0, 0.18, 0.14, 300), warm(260, 0.24, 0.3, 0.14, 200)] }),
+  buzz: one({ notes: [warm(190, 0, 0.5, 0.07, 240), warm(196, 0, 0.5, 0.07, 232)] }),
+  munch: one({ notes: [], hiss: [0, 0.16, 0.32, 0.48].map((at) => hiss(1700, at, 0.07, 0.12, 700)) }),
+  click: one({ notes: [0, 0.1, 0.28, 0.38].map((at) => warm(1250, at, 0.03, 0.12, 700)) }),
+  /* What things are made of. */
+  splash: one({ notes: [soft(700, 0, 0.12, 0.09, 300), soft(900, 0.12, 0.1, 0.06, 1500)], hiss: [hiss(2400, 0, 0.3, 0.1, 700)] }),
+  plop: one({ notes: [soft(300, 0, 0.1, 0.18, 760), soft(900, 0.12, 0.14, 0.06, 1200)] }),
+  knock: one({ notes: [warm(330, 0, 0.06, 0.18, 210), warm(330, 0.15, 0.08, 0.18, 210)] }),
+  swish: one({ notes: [], hiss: [hiss(900, 0, 0.16, 0.08, 3000), hiss(3000, 0.16, 0.2, 0.07, 800)] }),
+  ting: one({ notes: [soft(2093, 0, 0.5, 0.08), soft(3136, 0.02, 0.4, 0.05), soft(2637, 0.16, 0.6, 0.05)] }),
+  ding: one({ notes: [soft(880, 0, 1, 0.13), soft(1760, 0, 0.7, 0.05), soft(2217, 0, 0.4, 0.03)] }),
+  sparkle: one({ notes: [1568, 2093, 2637, 3136].map((hz, i) => soft(hz, i * 0.07, 0.4, 0.06)) }),
+  boing: one({ notes: [soft(240, 0, 0.16, 0.16, 520), soft(260, 0.2, 0.13, 0.12, 480), soft(280, 0.36, 0.1, 0.08, 440)] }),
+  squeak: one({ notes: [warm(900, 0, 0.1, 0.09, 1400), warm(1400, 0.1, 0.12, 0.08, 1000)] }),
+  drum: one({ notes: [0, 0.22, 0.33, 0.44].map((at, i) => warm(i ? 190 : 150, at, 0.14, 0.2, i ? 120 : 80)) }),
+  /* The places themselves: a breath of water, wind or wood when Koda is near. */
+  wave: one({ notes: [soft(820, 0.15, 0.07, 0.025, 1100), soft(980, 0.5, 0.06, 0.02, 760)], hiss: [hiss(600, 0, 0.9, 0.05, 1300), hiss(1300, 0.7, 0.9, 0.04, 500)] }),
+  falls: one({ notes: [], hiss: [hiss(1000, 0, 1.6, 0.1, 1700), hiss(1700, 1.2, 1.6, 0.1, 900)] }),
+  wind: one({ notes: [], hiss: [hiss(260, 0, 1, 0.07, 800), hiss(800, 0.9, 1.1, 0.06, 240)] }),
+  plank: one({ notes: [warm(230, 0, 0.07, 0.13, 140)], hiss: [hiss(900, 0, 0.03, 0.03, 400)] }),
+  bag: one({ notes: [soft(500, 0, 0.1, 0.12, 900), soft(1047, 0.1, 0.16, 0.1), soft(1319, 0.2, 0.3, 0.08)] }),
+  /** Time for one find is nearly over. */
+  tick: one({ notes: [warm(1100, 0, 0.03, 0.06, 800)] }),
 } as const satisfies Record<string, WorldSound>;
 
 export type WorldSoundId = keyof typeof WORLD_SOUNDS;
