@@ -62,7 +62,8 @@
       "look": "Look for an ear or a tail.",
       "move": "Look where Koda points!",
       "colour": "Check the colour.",
-      "shape": "Check the shape."
+      "shape": "Check the shape.",
+      "peek": "Tap a card to peek."
     },
     "slow": {
       "title": "Look first",
@@ -75,7 +76,13 @@
     "done": {
       "title": "You found them all!",
       "message": "Great looking!"
-    }
+    },
+    "remember": {
+      "one": "Remember {count} friend!",
+      "other": "Remember {count} friends!"
+    },
+    "now": "Now find them!",
+    "peek": "Peek at the picture"
   },
   "demo": {
     "picture": "Find this friend.",
@@ -171,6 +178,21 @@
         "0": "Look at the shadow.",
         "1": "Find the same shape.",
         "2": "Tap it!"
+      }
+    },
+    "remember-your-friends": {
+      "title": "Remember Your Friends",
+      "concept": "Hold Pictures in Mind",
+      "pedagogyTip": "At home: show three things, cover them, and ask what they were.",
+      "category": "Look and Find",
+      "shortDesc": "The pictures turn over. Who was there?",
+      "targetObjective": "Remember your friends!",
+      "kidTip": "Say their names to remember.",
+      "audioPrompt": "Remember your friends!",
+      "steps": {
+        "0": "Look at the pictures.",
+        "1": "They turn over!",
+        "2": "Find your friends."
       }
     },
     "practice-hide-and-seek": {

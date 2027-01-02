@@ -34,6 +34,13 @@
         3,
         4
       ]
+    },
+    {
+      "text": "Remember {value} friends!",
+      "values": [
+        2,
+        3
+      ]
     }
   ],
   "prompts": [],
@@ -50,7 +57,10 @@
     "Look near, then far.",
     "Check the pictures first.",
     "Animal first, then colour.",
-    "Look for long ears or a shell."
+    "Look for long ears or a shell.",
+    "Now find them!",
+    "Tap a card to peek.",
+    "Say their names to remember."
   ],
   "groups": {}
 }

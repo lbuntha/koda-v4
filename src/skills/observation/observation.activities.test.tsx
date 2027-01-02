@@ -55,4 +55,15 @@ describe("Hide and Seek", () => {
     await h.press("Let's start!");
     expect(h.buttons().some((name) => /hint/i.test(name))).toBe(false);
   });
+
+  it("turns the pictures over in a memory hunt, and a tap on one peeks", async () => {
+    const h = open([{ find: 2, decoys: 2, show: "easy", remember: true }], "angkor");
+    await h.press("Let's start!");
+    expect(screen.queryAllByRole("button", { name: "Peek at the picture" })).toHaveLength(0);
+    // Starting to seek turns them over at once.
+    fireEvent.click(screen.getAllByRole("button", { name: /^(Clay pot|Purple pot|Fallen stones|Stone lantern|Bush|Doorway)$/ })[0]);
+    await waitFor(() => expect(screen.getAllByRole("button", { name: "Peek at the picture" })).toHaveLength(2));
+    fireEvent.click(screen.getAllByRole("button", { name: "Peek at the picture" })[0]);
+    expect(screen.getAllByRole("button", { name: "Peek at the picture" })).toHaveLength(1);
+  });
 });

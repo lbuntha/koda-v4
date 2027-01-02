@@ -15,7 +15,7 @@
   "audience": {
     "ages": [
       4,
-      9
+      7
     ],
     "category": "spatial-reasoning"
   },
@@ -30,6 +30,7 @@
     "selective-observer",
     "detail-comparer",
     "shape-observer",
+    "memory-observer",
     "independent-observer"
   ],
   "requires": [],

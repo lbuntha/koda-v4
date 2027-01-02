@@ -53,7 +53,7 @@
       "trajectoryLevel": "clue-spotter",
       "ageBand": [
         4,
-        6
+        5
       ]
     },
     {
@@ -110,8 +110,8 @@
       "standards": [],
       "trajectoryLevel": "part-whole-observer",
       "ageBand": [
-        5,
-        7
+        4,
+        6
       ]
     },
     {
@@ -169,7 +169,7 @@
       "trajectoryLevel": "careful-searcher",
       "ageBand": [
         5,
-        8
+        6
       ]
     },
     {
@@ -230,8 +230,8 @@
       "standards": [],
       "trajectoryLevel": "selective-observer",
       "ageBand": [
-        6,
-        8
+        5,
+        7
       ]
     },
     {
@@ -296,8 +296,8 @@
       "standards": [],
       "trajectoryLevel": "detail-comparer",
       "ageBand": [
-        6,
-        9
+        5,
+        7
       ]
     },
     {
@@ -360,8 +360,74 @@
       "standards": [],
       "trajectoryLevel": "shape-observer",
       "ageBand": [
-        7,
-        9
+        6,
+        7
+      ]
+    },
+    {
+      "id": "remember-your-friends",
+      "title": "Remember Your Friends",
+      "concept": "Hold Pictures in Mind",
+      "conceptKey": "memory-observer",
+      "requires": [
+        "shape-observer"
+      ],
+      "activity": "observation/hidden-hunt",
+      "params": {
+        "level": 7,
+        "question": {
+          "steps": [
+            {
+              "find": 2,
+              "decoys": 2,
+              "show": "easy",
+              "remember": true
+            },
+            {
+              "find": 3,
+              "decoys": 2,
+              "show": "easy",
+              "remember": true
+            },
+            {
+              "find": 2,
+              "decoys": 2,
+              "show": "hard",
+              "remember": true
+            },
+            {
+              "find": 3,
+              "decoys": 2,
+              "show": "hard",
+              "remember": true
+            }
+          ]
+        },
+        "play": {
+          "mode": "remember",
+          "tier": "master",
+          "difficultyColor": "purple",
+          "category": "Look and Find",
+          "shortDesc": "The pictures turn over. Who was there?",
+          "targetObjective": "Remember your friends!",
+          "stepByStep": [
+            "Look at the pictures.",
+            "They turn over!",
+            "Find your friends."
+          ],
+          "kidTip": "Say their names to remember.",
+          "audioPrompt": "Remember your friends!"
+        }
+      },
+      "difficulty": "Hard",
+      "iconName": "target",
+      "iconTone": "indigo",
+      "pedagogyTip": "At home: show three things, cover them, and ask what they were.",
+      "standards": [],
+      "trajectoryLevel": "memory-observer",
+      "ageBand": [
+        6,
+        7
       ]
     },
     {
@@ -372,7 +438,7 @@
       "requires": [],
       "activity": "observation/hidden-hunt",
       "params": {
-        "level": 7,
+        "level": 8,
         "question": {
           "steps": [
             {
@@ -380,8 +446,10 @@
               "show": "hard"
             },
             {
-              "find": 4,
-              "show": "easy"
+              "find": 2,
+              "decoys": 1,
+              "show": "easy",
+              "remember": true
             },
             {
               "find": 2,
@@ -426,8 +494,8 @@
       "standards": [],
       "trajectoryLevel": "independent-observer",
       "ageBand": [
-        7,
-        9
+        6,
+        7
       ]
     }
   ]

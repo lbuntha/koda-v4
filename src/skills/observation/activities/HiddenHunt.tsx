@@ -32,6 +32,9 @@ export interface HuntQuestion extends RoundQuestion {
 const DEFAULT_STEPS: HuntSpec[] = [{ find: 2, show: "easy" }, { find: 3, show: "easy" }];
 /** This many empty places tapped in one question is guessing, not looking. */
 const GUESSING = 4;
+/** How long the pictures stay up before they turn over, and how long a peek lasts (ms). */
+const lookingMs = (pictures: number) => 2000 + pictures * 1000;
+const PEEK_MS = 1600;
 
 const thingName = (thing: Thing): string => to(`things.${thingKey(thing)}`);
 const wantedOf = (question: HuntQuestion): Hidden[] => question.hunt.filter((h) => h.wanted);
@@ -48,7 +51,7 @@ export function buildHunt(setup: HuntSetup, place: PlaceId, index: number, rando
   return {
     id: `hunt-${index}-${Math.floor(random() * 1e9)}`,
     taskKind: "find_hidden",
-    prompt: to("hunt.find", { count: names.length }),
+    prompt: to(spec.remember ? "hunt.remember" : "hunt.find", { count: names.length }),
     expected: names.join(","),
     itemCount: names.length,
     spec,
@@ -58,7 +61,7 @@ export function buildHunt(setup: HuntSetup, place: PlaceId, index: number, rando
 
 /** Help that says how to look, never where. */
 export const huntHints = (question: HuntQuestion, practice: boolean, kidTip?: string): string[] =>
-  practice ? [] : composeHints(kidTip, to(question.spec.decoy === "colour" ? "hunt.hint.colour" : question.spec.shadow ? "hunt.hint.shape" : "hunt.hint.look"));
+  practice ? [] : composeHints(kidTip, to(question.spec.decoy === "colour" ? "hunt.hint.colour" : question.spec.remember ? "hunt.hint.peek" : question.spec.shadow ? "hunt.hint.shape" : "hunt.hint.look"));
 
 /** The game: first choose where to play, then play there. */
 export const HiddenHunt: React.FC<HuntProps> = (activity) => {
@@ -136,6 +139,26 @@ const HuntRound: React.FC<HuntProps & { place: PlaceId; onChangePlace?(): void }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, question.id]);
 
+  /* A memory hunt: the pictures turn over after a good look, or as soon as the child starts to seek. */
+  const [turned, setTurned] = useState("");
+  const [peek, setPeek] = useState("");
+  const remembering = Boolean(question.spec.remember) && turned !== question.id;
+  const turnOver = () => {
+    setTurned(question.id);
+    if (!practising) void say(to("hunt.now"));
+  };
+  useEffect(() => {
+    if (!remembering || !started || hiding) return;
+    const clock = window.setTimeout(turnOver, lookingMs(wanted.length));
+    return () => window.clearTimeout(clock);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [remembering, started, hiding, question.id]);
+  useEffect(() => {
+    if (!peek) return;
+    const clock = window.setTimeout(() => setPeek(""), PEEK_MS);
+    return () => window.clearTimeout(clock);
+  }, [peek]);
+
   /* The next hunts open with their own words; PlaceRound says the first one. */
   useEffect(() => {
     if (started && round.index > 1 && !practising) void say(question.prompt ?? "");
@@ -181,6 +204,7 @@ const HuntRound: React.FC<HuntProps & { place: PlaceId; onChangePlace?(): void }
     if (!started || hiding || round.feedback || done || tapped.current.has(nook)) return;
     const mine = turn.current;
     const here = question.hunt.find((h) => h.nook === nook);
+    if (remembering) turnOver();
     koda.haptics.tap();
     setMoves((n) => n + 1);
     nudger.clear();
@@ -197,7 +221,7 @@ const HuntRound: React.FC<HuntProps & { place: PlaceId; onChangePlace?(): void }
     if (!here.wanted) {
       await scene.current?.refuse(nook);
       tapped.current.delete(nook);
-      if (mine === turn.current) wrong(thingKey(here.thing), to("hunt.other.title"), to("hunt.other.message"));
+      if (mine === turn.current) wrong(thingKey(here.thing), to("hunt.other.title"), to(question.spec.remember ? "hunt.hint.peek" : "hunt.other.message"));
       return;
     }
     playChrome(koda, "pop");
@@ -283,7 +307,15 @@ const HuntRound: React.FC<HuntProps & { place: PlaceId; onChangePlace?(): void }
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:inset-y-0 sm:left-auto sm:items-center sm:p-3">
           <ul aria-label={to("hunt.wanted")} className="koda-glass pointer-events-auto flex gap-1.5 rounded-[1.75rem] p-1.5 sm:flex-col [@media(min-width:640px)_and_(max-height:560px)]:grid [@media(min-width:640px)_and_(max-height:560px)]:grid-cols-2">
             {wanted.map((h) => (
-              <WantedCard key={h.nook} thing={h.thing} shadow={question.spec.shadow} found={found.includes(h.nook)} onHear={() => void say(question.spec.shadow && !found.includes(h.nook) ? (question.prompt ?? "") : thingName(h.thing), { quiet: true })} />
+              <WantedCard key={`${question.id}-${h.nook}`} thing={h.thing} shadow={question.spec.shadow} found={found.includes(h.nook)}
+                flips={question.spec.remember}
+                down={Boolean(question.spec.remember) && !remembering && !found.includes(h.nook) && peek !== h.nook}
+                onPeek={() => {
+                  round.useSupport("hint", 1);
+                  playChrome(koda, "pop");
+                  setPeek(h.nook);
+                }}
+                onHear={() => void say(question.spec.shadow && !found.includes(h.nook) ? (question.prompt ?? "") : thingName(h.thing), { quiet: true })} />
             ))}
           </ul>
         </div>
@@ -292,15 +324,20 @@ const HuntRound: React.FC<HuntProps & { place: PlaceId; onChangePlace?(): void }
   );
 };
 
-/** A friend to find: its picture, its name, and a tick once it is out. Tap to hear the name. */
-const WantedCard: React.FC<{ thing: Thing; shadow?: boolean; found: boolean; onHear(): void }> = ({ thing, shadow, found, onHear }) => {
+/** A friend to find: its picture, its name, and a tick once it is out. Tap to hear the name; turned over (`down`), tap to peek. */
+const WantedCard: React.FC<{ thing: Thing; shadow?: boolean; found: boolean; flips?: boolean; down?: boolean; onHear(): void; onPeek(): void }> = ({ thing, shadow, found, flips = false, down = false, onHear, onPeek }) => {
   const dark = Boolean(shadow) && !found;
   const name = dark ? to("hunt.who") : thingName(thing);
   return (
-    <li>
-      <button type="button" onClick={onHear} aria-label={found ? to("hunt.foundOne", { thing: name }) : name} className={`koda-press relative flex w-[4.75rem] flex-col items-center rounded-3xl px-1 pb-1.5 pt-1 transition ${found ? "bg-gradient-to-b from-emerald-100 to-white ring-2 ring-emerald-500" : "koda-glass-chip"}`}>
-        <ThingPicture thing={thing} shadow={dark} className="size-14" />
-        <span className="w-full text-center text-sm font-bold leading-5 text-slate-900 [overflow-wrap:anywhere]">{name}</span>
+    <li className="[perspective:600px]">
+      <button type="button" onClick={down ? onPeek : onHear} aria-label={down ? to("hunt.peek") : found ? to("hunt.foundOne", { thing: name }) : name} className={`koda-press relative w-[4.75rem] rounded-3xl transition ${found ? "bg-gradient-to-b from-emerald-100 to-white ring-2 ring-emerald-500" : "koda-glass-chip"}`}>
+        <span className={`relative block transition-transform duration-500 [transform-style:preserve-3d] motion-reduce:transition-none ${down ? "[transform:rotateY(180deg)]" : ""}`}>
+          <span aria-hidden={down || undefined} className="flex flex-col items-center px-1 pb-1.5 pt-1 [backface-visibility:hidden]">
+            <ThingPicture thing={thing} shadow={dark} className="size-14" />
+            <span className="w-full text-center text-sm font-bold leading-5 text-slate-900 [overflow-wrap:anywhere]">{name}</span>
+          </span>
+          {flips && <span aria-hidden className="absolute inset-0 grid place-items-center rounded-3xl bg-gradient-to-br from-violet-500/90 to-indigo-600/90 text-4xl font-black text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] ring-1 ring-white/70 [backface-visibility:hidden] [transform:rotateY(180deg)]">?</span>}
+        </span>
         {found && (
           <span aria-hidden className="koda-thought absolute -right-1 -top-1 grid size-6 place-items-center rounded-full bg-emerald-600 text-white shadow">
             <Check className="size-4" strokeWidth={3.5} />
