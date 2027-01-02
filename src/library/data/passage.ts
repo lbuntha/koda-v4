@@ -136,6 +136,7 @@ export const READING_HELP_LIMIT = 400;
 export interface PageDesign {
   heading?: string;
   layout?: "steps";
+  /** "sun" was a warm yellow; it is drawn soft violet now, and keeps its name so saved books need no change. */
   tone?: "sky" | "sun";
   /** In a step layout, use the first sentence as an unnumbered introduction. */
   intro?: boolean;

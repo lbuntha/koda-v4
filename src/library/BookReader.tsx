@@ -1207,7 +1207,7 @@ const StoryPage = memo(function StoryPage({ book, sentences, picture, at = "top"
   const design = pageDesign(sentences);
   const steps = design.layout === "steps";
   const intro = steps && design.intro && sentences.length > 1 ? sentences[0] : null;
-  const tone = design.tone === "sky" ? "bg-sky-50 dark:bg-sky-950/40" : design.tone === "sun" ? "bg-amber-50 dark:bg-amber-950/40" : "";
+  const tone = design.tone === "sky" ? "bg-sky-50 dark:bg-sky-950/40" : design.tone === "sun" ? "bg-violet-50 dark:bg-violet-950/40" : "";
   /*
    * The picture's own shape: what it was drawn to until it says otherwise.
    *
