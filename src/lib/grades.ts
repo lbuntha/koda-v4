@@ -9,6 +9,22 @@
 export const PRE_K = -1;
 export const KINDERGARTEN = 0;
 
+/**
+ * The grades a child can be in. Kept here, not with the course: a skill may read
+ * a child's grade, and the course lists the skills, so asking the course would
+ * be a circle of imports that can hand over a half-loaded file.
+ */
+export const LEARNING_GRADES = [-1, 0, 1, 2, 3, 4, 5, 6] as const;
+export type LearningGrade = (typeof LEARNING_GRADES)[number];
+
+export function isLearningGrade(value: unknown): value is LearningGrade {
+  return LEARNING_GRADES.some((grade) => grade === value);
+}
+
+export function learningGradeForAge(age: number): LearningGrade {
+  return Math.min(6, Math.max(PRE_K, Math.floor(age) - 5)) as LearningGrade;
+}
+
 type T = (key: string, vars?: Record<string, string | number>) => string;
 
 /** "Pre-K", "Kindergarten", then "Grade 3" for 3. */

@@ -1,6 +1,5 @@
 import { useCallback, useSyncExternalStore } from "react";
-import { isLearningGrade, type LearningGrade } from "../curriculum";
-import { PRE_K } from "./grades";
+import { isLearningGrade, PRE_K, type LearningGrade } from "./grades";
 import { SyncEngine } from "./sync/engine";
 import { nudgeKey, storageKeyFor } from "./sync/kinds";
 

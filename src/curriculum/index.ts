@@ -1,5 +1,5 @@
 import { getSkill, visibleTo } from "../skills/registry";
-import { KINDERGARTEN, PRE_K } from "../lib/grades";
+import { isLearningGrade, KINDERGARTEN, learningGradeForAge, PRE_K, type LearningGrade } from "../lib/grades";
 import { ageFromBirthYear, getViewer } from "../skills/viewer";
 import { lessonInRegion } from "../skills/region";
 import type { Viewer } from "../skills/viewer";
@@ -13,6 +13,7 @@ import { localizeUnit } from "../lib/unitText";
 import { placementFor } from "../lib/learning/placement";
 
 export { isPracticeLesson };
+export { isLearningGrade, LEARNING_GRADES, learningGradeForAge, type LearningGrade } from "../lib/grades";
 
 /** Optional enrichment stays selectable and keeps its own progress, without
  * blocking the core sequence. Older lessons have no path flag. */
@@ -374,18 +375,6 @@ export function gatingKeys(lesson: ResolvedLesson, viewer?: Viewer): string[] {
 export function lessonGrade(lesson: Pick<Lesson, "curricula">): number | undefined {
   const tag = lesson.curricula?.KH?.match(/^G(\d+)$/);
   return tag ? Number(tag[1]) : undefined;
-}
-
-/** -1 is Pre-K and 0 is Kindergarten, the two years before Grade 1 (`lib/grades.ts`). */
-export const LEARNING_GRADES = [-1, 0, 1, 2, 3, 4, 5, 6] as const;
-export type LearningGrade = (typeof LEARNING_GRADES)[number];
-
-export function isLearningGrade(value: unknown): value is LearningGrade {
-  return LEARNING_GRADES.some((grade) => grade === value);
-}
-
-export function learningGradeForAge(age: number): LearningGrade {
-  return Math.min(6, Math.max(PRE_K, Math.floor(age) - 5)) as LearningGrade;
 }
 
 export function suggestedLearningGrade(birthYear: number | null | undefined, year = new Date().getFullYear()): LearningGrade | null {
