@@ -163,7 +163,7 @@ def _id(value: str) -> str:
 PICTURE_KEY = re.compile(r"[a-z0-9][a-z0-9-]{0,63}|photo-[0-9a-f]{64}")
 
 
-def _clean(passage: dict[str, Any]) -> dict[str, Any]:
+def clean_passage(passage: dict[str, Any]) -> dict[str, Any]:
     """Shape and size only. Whether the book is *good* is the publish gate's job."""
     sentences = passage.get("sentences")
     questions = passage.get("questions")
@@ -360,6 +360,17 @@ class BookSummary(Model):
     reports: int = 0
     sentences: int = 0
     questions: int = 0
+    draft_version: int = Field(default=0, alias="draftVersion")
+    # Counted by app.library_facts whenever the book is saved.
+    lines: int = 0
+    silent: int = 0
+    pages: int = 0
+    bare: int = 0
+    short: dict[str, int] = Field(default_factory=dict)
+    stops: list[str] = Field(default_factory=list)
+    words: int = 0
+    no_meaning: int = Field(default=0, alias="noMeaning")
+    review: str | None = None
     created_at: Any = Field(default=None, alias="createdAt")
     updated_at: Any = Field(default=None, alias="updatedAt")
     published_at: Any = Field(default=None, alias="publishedAt")
@@ -373,6 +384,13 @@ class StudioStats(Model):
     published: int
     changed: int
     reported: int
+    read: int = 0
+    fix: int = 0
+    right: int = 0
+    work: int = 0
+    silent: int = 0
+    bare: int = 0
+    short: int = 0
 
 
 class FacetOption(Model):
@@ -463,10 +481,10 @@ async def list_drafts(
 @router.get("/drafts/{book_id}")
 async def get_draft(book_id: str, db: Db, p: CanWrite) -> BookOut:
     """One book in full — its draft and live revision — for the editor."""
-    return _out(await _mine(db, p, book_id))
+    return _out(await mine(db, p, book_id))
 
 
-async def _mine(db: Any, p: Principal, book_id: str) -> dict[str, Any]:
+async def mine(db: Any, p: Principal, book_id: str) -> dict[str, Any]:
     """A live book this person may work on, or the same 404 as a missing one."""
     row = await library_repo.get(db, _id(book_id))
     if not ownership.may_touch(p, row):
@@ -496,7 +514,7 @@ async def save_draft(book_id: str, body: DraftWrite, db: Db, p: CanWrite) -> Boo
         version = existing.get("draftVersion", 0) if existing else -1
     if existing is None and version != -1:
         raise library_repo.draft_conflict()
-    passage = _clean({**body.passage, "id": book_id})
+    passage = clean_passage({**body.passage, "id": book_id})
     row = await library_repo.save_draft(
         db, book_id, passage, {"confirmedSplit": body.confirmed_split, "provider": body.provider}, p.subject_id,
         owner_id=ownership.owner_for_new(p), expected_version=version,
@@ -504,17 +522,10 @@ async def save_draft(book_id: str, body: DraftWrite, db: Db, p: CanWrite) -> Boo
     return _out(row)
 
 
-@router.post("/drafts/{book_id}/publish")
-async def publish(
-    book_id: str, db: Db, p: CanWrite,
-    expected_version: Annotated[int | None, Query(alias="expectedVersion", ge=0)] = None,
-) -> BookOut:
-    book_id = _id(book_id)
-    row = await _mine(db, p, book_id)
-    if expected_version is not None and expected_version != row.get("draftVersion", 0):
-        raise library_repo.draft_conflict()
+async def publish_row(db: Any, p: Principal, row: dict[str, Any]) -> dict[str, Any]:
+    """Put a draft in front of children, if it passes every check. The only way there, for one book or many."""
     if not row.get("draft"):
-        raise NotFound(f'No draft "{book_id}".', "book_not_found")
+        raise NotFound(f'No draft "{row["id"]}".', "book_not_found")
     require_ages(row["draft"].get("ages"))
     verdict = verify_passage(row["draft"], confirmed_split=bool(row.get("confirmedSplit")))
     if not verdict.publishable:
@@ -527,13 +538,24 @@ async def publish(
         raise AppError(422, "missing_audio", "A recording this book points at was not uploaded. Record it again or remove it.")
     if await library_repo.missing_images(db, photo_ids_of(row["draft"])):
         raise AppError(422, "missing_photo", "A photo this book shows was not uploaded. Upload it again or choose another picture.")
-    published = _out(await library_repo.publish(db, book_id, row["draft"], p.subject_id, validated_row=row))
-    return published
+    return await library_repo.publish(db, row["id"], row["draft"], p.subject_id, validated_row=row)
+
+
+@router.post("/drafts/{book_id}/publish")
+async def publish(
+    book_id: str, db: Db, p: CanWrite,
+    expected_version: Annotated[int | None, Query(alias="expectedVersion", ge=0)] = None,
+) -> BookOut:
+    book_id = _id(book_id)
+    row = await mine(db, p, book_id)
+    if expected_version is not None and expected_version != row.get("draftVersion", 0):
+        raise library_repo.draft_conflict()
+    return _out(await publish_row(db, p, row))
 
 
 @router.post("/drafts/{book_id}/unpublish")
 async def unpublish(book_id: str, db: Db, p: CanWrite) -> BookOut:
-    await _mine(db, p, book_id)
+    await mine(db, p, book_id)
     row = await library_repo.unpublish(db, _id(book_id), p.subject_id)
     if row is None:
         raise NotFound(f'No book "{book_id}".', "book_not_found")
@@ -542,7 +564,7 @@ async def unpublish(book_id: str, db: Db, p: CanWrite) -> BookOut:
 
 @router.delete("/drafts/{book_id}", status_code=204)
 async def delete(book_id: str, db: Db, p: CanWrite) -> None:
-    await _mine(db, p, book_id)
+    await mine(db, p, book_id)
     if not await library_repo.delete(db, _id(book_id), p.subject_id):
         raise NotFound(f'No book "{book_id}".', "book_not_found")
 
@@ -722,6 +744,6 @@ async def list_reports(db: Db, p: CanWrite, book_id: Annotated[str | None, Query
 async def resolve_report(report_id: str, db: Db, p: CanWrite) -> None:
     report = await library_repo.report_by_id(db, report_id)
     if report is not None and not ownership.sees_all(p):
-        await _mine(db, p, report["bookId"])
+        await mine(db, p, report["bookId"])
     if not await library_repo.resolve_report(db, report_id, p.subject_id):
         raise NotFound("No open report with that id.", "report_not_found")

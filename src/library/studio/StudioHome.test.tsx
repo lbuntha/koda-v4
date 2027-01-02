@@ -1,149 +1,153 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { BookSummary, StudioMeta, StudioPage, StudioQuery } from "../api";
+import type { BookSummary, StudioJobs, StudioMeta, StudioPage, StudioQuery } from "../api";
 
 /**
- * The studio list is driven by the server: what is checked here is what the
- * page *asks for* — search, filters, sort, page — and that it draws what comes
- * back, including the empty and failed cases. The server's own tests check the
- * answers.
+ * The first page is driven by the server: what is checked is what it asks for —
+ * search, filters, sort, page, and the changes to many books — and that it
+ * draws what comes back. The server's own tests check the answers.
  */
 
-const fetchStudioBooks = vi.hoisted(() => vi.fn<(q: StudioQuery, signal?: AbortSignal) => Promise<StudioPage>>());
-const deleteBook = vi.hoisted(() => vi.fn<(id: string) => Promise<void>>());
-vi.mock("../api", () => ({ fetchStudioBooks, deleteBook }));
+const api = vi.hoisted(() => ({
+  fetchStudioBooks: vi.fn<(q: StudioQuery, signal?: AbortSignal) => Promise<StudioPage>>(),
+  fetchStudioJobs: vi.fn(), deleteBook: vi.fn(), changeMany: vi.fn(),
+}));
+vi.mock("../api", () => api);
 vi.mock("../../assets/svg", () => ({ SvgAsset: ({ fallback }: { fallback?: React.ReactNode }) => <>{fallback}</>, SvgMarkup: () => null }));
 
+import { NotifyProvider } from "./desk";
 import { StudioHome } from "./StudioHome";
 
-const META: StudioMeta = { categories: ["Food"], sorts: ["updated", "title"], statuses: ["draft", "published", "changed", "reported"], pageSizeMin: 5, pageSizeMax: 100 };
-
+const META: StudioMeta = { categories: ["Food", "Animals"], sorts: ["updated", "title"], statuses: [], pageSizeMin: 5, pageSizeMax: 100 };
 const book = (i: number, over: Partial<BookSummary> = {}): BookSummary => ({
   id: `book-${i}`, rev: 0, title: `Book ${i}`, language: "en", band: "A", category: "Food", picture: "book",
-  status: "draft", changed: false, reports: 0, sentences: 4, questions: 7, updatedAt: new Date().toISOString(), ...over,
+  status: "draft", changed: false, reports: 0, sentences: 4, questions: 7, stops: [], silent: 3, lines: 9, ...over,
 });
-
 const pageOf = (books: BookSummary[], over: Partial<StudioPage> = {}): StudioPage => ({
-  books, page: 1, pageSize: 25, total: books.length, pages: 1,
-  stats: { all: 40, draft: 30, published: 10, changed: 2, reported: 1 },
-  facets: { languages: [{ value: "en", count: 38 }, { value: "km", count: 2 }], bands: [{ value: "A", count: 40 }], categories: [{ value: "Food", count: 40 }] },
+  books, page: 1, pageSize: 24, total: books.length, pages: 1,
+  stats: { all: 40, draft: 30, published: 10, changed: 2, reported: 1, silent: 12, bare: 0 },
+  facets: { languages: [{ value: "en", count: 38 }, { value: "km", count: 2 }], bands: [{ value: "A", count: 30 }, { value: "B", count: 10 }], categories: [{ value: "Food", count: 40 }] },
   ...over,
 });
+const none = { count: 0, ready: 0, books: [] };
+const JOBS: StudioJobs = {
+  total: 40, live: 10, review: [{ band: "A", count: 3 }, { band: "B", count: 5 }],
+  record: { bands: [{ band: "A", count: 2 }], books: 2, lines: 1234, live: 1 }, questions: { total: 99, short: 1 }, words: { need: 7, bands: [{ band: "A", count: 7 }] },
+  waiting: { right: { count: 2, ready: 1, books: [{ id: "r1", title: "Ripe", picture: "book", language: "en", ready: true }, { id: "r2", title: "Not ripe", picture: "book", language: "en", ready: false }] }, work: none, changed: none },
+};
 
-const last = () => fetchStudioBooks.mock.calls.at(-1)![0];
+const last = () => api.fetchStudioBooks.mock.calls.at(-1)![0];
+const spies = { onOpen: vi.fn(), onNew: vi.fn(), onReview: vi.fn(async () => {}), onRecord: vi.fn(async () => {}), onQuestions: vi.fn(), onWords: vi.fn() };
+const show = async () => {
+  render(<NotifyProvider><StudioHome meta={META} {...spies} /></NotifyProvider>);
+  await screen.findByRole("heading", { name: "Review" });
+};
+const click = (name: string | RegExp) => act(async () => { fireEvent.click(screen.getByRole("button", { name })); });
 
 beforeEach(() => {
   localStorage.clear();
-  fetchStudioBooks.mockReset();
-  deleteBook.mockReset();
-  deleteBook.mockResolvedValue(undefined);
-  fetchStudioBooks.mockResolvedValue(pageOf([book(1), book(2, { status: "published", rev: 3, changed: true, reports: 2 })], { total: 40, pages: 2 }));
+  vi.clearAllMocks();
+  api.fetchStudioJobs.mockResolvedValue(JOBS);
+  api.deleteBook.mockResolvedValue(undefined);
+  api.changeMany.mockImplementation(async (ids: string[]) => ids.map((id) => ({ id, ok: true })));
+  api.fetchStudioBooks.mockResolvedValue(pageOf([book(1), book(2, { status: "published", changed: true }), book(3, { review: "work" }), book(4, { stops: ["counts"] })], { total: 40, pages: 2 }));
 });
 
-const renderHome = (props: Partial<Parameters<typeof StudioHome>[0]> = {}) =>
-  render(<StudioHome meta={META} onOpen={vi.fn()} onNew={vi.fn()} {...props} />);
-
-describe("the studio list", () => {
-  it("shows a page of books with their status, and counts in the tabs", async () => {
-    renderHome();
-    expect(await screen.findByRole("button", { name: "Book 1" })).toBeTruthy();
-    const row = screen.getByRole("button", { name: "Book 2" }).closest("tr")!;
-    expect(row.textContent).toContain("rev 3");
-    expect(row.textContent).toContain("English · Level A");
-    expect(row.textContent).toContain("Unpublished changes");
-    expect(row.textContent).toContain("⚑ 2 reports");
-    expect(screen.getByRole("tab", { name: /Drafts/ }).textContent).toContain("30");
-    expect(screen.getByText("40 books · page 1 of 2")).toBeTruthy();
-    expect(last()).toMatchObject({ page: 1, pageSize: 25, sort: "updated", status: "" });
+describe("the Book Studio's first page", () => {
+  it("opens each job at the grade that was pressed", async () => {
+    await show();
+    const job = (name: string) => within(screen.getByRole("region", { name }));
+    await act(async () => { fireEvent.click(job("Review").getByRole("button", { name: /Grade 2/ })); });
+    expect(spies.onReview).toHaveBeenCalledWith("B");
+    expect(job("Record").getByText(/1,234 lines without a voice/)).toBeTruthy();
+    await act(async () => { fireEvent.click(job("Record").getByRole("button", { name: /Grade 1/ })); });
+    expect(spies.onRecord).toHaveBeenCalledWith("A");
+    fireEvent.click(job("Questions").getByRole("button", { name: "Add the missing" }));
+    expect(spies.onQuestions).toHaveBeenCalledWith(true);
+    fireEvent.click(job("Words").getByRole("button", { name: /Grade 1/ }));
+    expect(spies.onWords).toHaveBeenCalledWith("A");
   });
 
-  it("asks the server to search, once the typing stops", async () => {
-    renderHome();
-    await screen.findByRole("button", { name: "Book 1" });
-    const calls = fetchStudioBooks.mock.calls.length;
-    fireEvent.change(screen.getByRole("searchbox", { name: "Search books" }), { target: { value: "ra" } });
-    fireEvent.change(screen.getByRole("searchbox", { name: "Search books" }), { target: { value: "rain" } });
-    await waitFor(() => expect(last().q).toBe("rain"));
-    expect(fetchStudioBooks.mock.calls.length).toBe(calls + 1); // one request, not one per keystroke
+  it("publishes only the books that are ready, and can take them back", async () => {
+    await show();
+    await click("Publish 1 book");
+    expect(api.changeMany).toHaveBeenCalledWith(["r1"], { do: "publish" });
+    expect(await screen.findByText(/1 book now live for children/)).toBeTruthy();
+    await click("Undo");
+    expect(api.changeMany).toHaveBeenLastCalledWith(["r1"], { do: "unpublish" });
   });
 
-  it("offers only the options the books have, and filters, sorts and pages on the server", async () => {
-    renderHome();
-    await screen.findByRole("button", { name: "Book 1" });
-    const language = screen.getByRole("combobox", { name: "Language" });
-    expect([...language.querySelectorAll("option")].map((o) => o.value)).toEqual(["", "en", "km"]);
-    fireEvent.change(language, { target: { value: "km" } });
-    await waitFor(() => expect(last()).toMatchObject({ language: "km", page: 1 }));
-    fireEvent.change(screen.getByRole("combobox", { name: "Sort" }), { target: { value: "title" } });
-    await waitFor(() => expect(last().sort).toBe("title"));
-    fireEvent.click(screen.getByRole("tab", { name: /Unpublished changes/ }));
-    await waitFor(() => expect(last().status).toBe("changed"));
-    fireEvent.click(await screen.findByRole("button", { name: /Next/ }));
-    await waitFor(() => expect(last().page).toBe(2));
+  it("says where each book stands", async () => {
+    await show();
+    const cards = within(screen.getByRole("region", { name: "All books" })).getAllByRole("listitem");
+    expect(cards.map((c) => /To read|Edits not published|Needs work|Something to fix/.exec(c.textContent!)?.[0])).toEqual(["To read", "Edits not published", "Needs work", "Something to fix"]);
+  });
+
+  it("searches once the typing stops, and filters, sorts and pages on the server", async () => {
+    await show();
+    const before = api.fetchStudioBooks.mock.calls.length;
+    const box = screen.getByRole("searchbox", { name: /Search/ });
+    fireEvent.change(box, { target: { value: "man" } });
+    fireEvent.change(box, { target: { value: "mango" } });
+    await waitFor(() => expect(last()).toMatchObject({ q: "mango", page: 1 }));
+    expect(api.fetchStudioBooks.mock.calls.length).toBe(before + 1);
+    // A filter no book fits is not offered.
+    expect(screen.queryByRole("button", { name: /Pictures missing/ })).toBeNull();
+    await click(/^Voice missing/);
+    fireEvent.click(screen.getByRole("tab", { name: /Grade 2/ }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Language" }), { target: { value: "km" } });
+    await waitFor(() => expect(last()).toMatchObject({ q: "mango", status: "silent", band: "B", language: "km" }));
+    expect(screen.getAllByText("3 of 9 lines to record").length).toBe(4);
   });
 
   it("remembers the view on this device, but not the search", async () => {
-    const { unmount } = renderHome();
-    await screen.findByRole("button", { name: "Book 1" });
-    fireEvent.change(screen.getByRole("combobox", { name: "Sort" }), { target: { value: "title" } });
-    fireEvent.change(screen.getByRole("searchbox", { name: "Search books" }), { target: { value: "rain" } });
-    unmount();
-    renderHome();
-    await waitFor(() => expect(last()).toMatchObject({ sort: "title", q: "" }));
+    localStorage.setItem("koda_library_studio_view_v1", JSON.stringify({ tab: "changed", sort: "title" }));
+    await show();
+    expect(last()).toMatchObject({ status: "changed", sort: "title", q: "" });
   });
 
-  it("opens a book from its title, its row or its Edit button", async () => {
-    const onOpen = vi.fn();
-    renderHome({ onOpen });
-    fireEvent.click(await screen.findByRole("button", { name: "Book 1" }));
-    fireEvent.click(screen.getByRole("button", { name: "Edit Book 2" }));
-    expect(onOpen.mock.calls.map(([b]) => b.id)).toEqual(["book-1", "book-2"]);
+  it("changes ticked books together, across pages", async () => {
+    await show();
+    fireEvent.click(screen.getByRole("checkbox", { name: /Book 1/ }));
+    api.fetchStudioBooks.mockImplementation(async (q) => pageOf([book(q.page === 2 ? 9 : 8)], { total: 40, pages: 2 }));
+    await click("Select all 40");
+    expect(screen.getByText("2 selected")).toBeTruthy();
+    await click("Shelf and ages");
+    const dialog = within(screen.getByRole("dialog"));
+    fireEvent.change(dialog.getByRole("combobox"), { target: { value: "Animals" } });
+    await act(async () => { fireEvent.click(dialog.getByRole("button", { name: "Save" })); });
+    expect(api.changeMany).toHaveBeenCalledWith(["book-8", "book-9"], { do: "shelf", category: "Animals", ages: undefined });
   });
 
-  it("tells an empty search from an empty studio", async () => {
-    fetchStudioBooks.mockResolvedValue(pageOf([], { total: 0, stats: { all: 0, draft: 0, published: 0, changed: 0, reported: 0 } }));
-    const onNew = vi.fn();
-    renderHome({ onNew });
-    fireEvent.click(await screen.findByRole("button", { name: "Write the first book" }));
-    expect(onNew).toHaveBeenCalled();
-    fireEvent.change(screen.getByRole("searchbox", { name: "Search books" }), { target: { value: "zebra" } });
+  it("names a book that could not go out, and offers no undo over a live one", async () => {
+    await show();
+    fireEvent.click(screen.getByRole("checkbox", { name: /Book 2/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Book 4/ }));
+    api.changeMany.mockResolvedValue([{ id: "book-2", ok: true }, { id: "book-4", ok: false, code: "not_publishable", reason: "Needs 2 more." }]);
+    await click("Publish");
+    expect(await screen.findByText(/1 book now live.*1 left as it was\. Book 4: Needs 2 more\./)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+  });
+
+  it("deletes only after asking", async () => {
+    await show();
+    fireEvent.click(screen.getByRole("checkbox", { name: /Book 1/ }));
+    await click("Delete");
+    expect(api.deleteBook).not.toHaveBeenCalled();
+    await act(async () => { fireEvent.click(screen.getAllByRole("button", { name: "Delete" }).at(-1)!); });
+    expect(api.deleteBook.mock.calls).toEqual([["book-1"]]);
+  });
+
+  it("tells an empty search from an empty studio, and a list that failed", async () => {
+    api.fetchStudioBooks.mockResolvedValue(pageOf([]));
+    await show();
+    expect(await screen.findByText("No books yet")).toBeTruthy();
+    fireEvent.change(screen.getByRole("searchbox", { name: /Search/ }), { target: { value: "zzz" } });
     expect(await screen.findByText("No books match")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
-    await waitFor(() => expect(last().q).toBe(""));
-  });
-
-  it("says when the list cannot be loaded, and tries again", async () => {
-    fetchStudioBooks.mockRejectedValueOnce(new Error("The server is not answering."));
-    renderHome();
-    expect((await screen.findByRole("alert")).textContent).toContain("not answering");
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Try again" })); });
-    expect(await screen.findByRole("button", { name: "Book 1" })).toBeTruthy();
-  });
-
-  it("deletes one book, or the ticked ones, only after asking", async () => {
-    renderHome();
-    fireEvent.click(await screen.findByRole("button", { name: "Delete Book 1" }));
-    expect(screen.getByText("Delete this book?")).toBeTruthy();
-    expect(deleteBook).not.toHaveBeenCalled();
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Delete" })); });
-    expect(deleteBook).toHaveBeenCalledWith("book-1");
-    expect(await screen.findByText("Deleted 1 book.")).toBeTruthy();
-
-    deleteBook.mockClear();
-    fireEvent.click(screen.getByRole("checkbox", { name: "Select Book 1" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Select Book 2" }));
-    fireEvent.click(screen.getByRole("button", { name: "Delete 2" }));
-    expect(screen.getByText("Delete 2 books?")).toBeTruthy();
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Delete" })); });
-    expect(deleteBook.mock.calls.map(([id]) => id)).toEqual(["book-1", "book-2"]);
-  });
-
-  it("jumps to a typed page", async () => {
-    renderHome();
-    await screen.findByRole("button", { name: "Book 1" });
-    const box = screen.getByRole("textbox", { name: "Page" });
-    fireEvent.change(box, { target: { value: "2" } });
-    fireEvent.keyDown(box, { key: "Enter" });
-    await waitFor(() => expect(last().page).toBe(2));
+    api.fetchStudioBooks.mockRejectedValueOnce(new Error("No internet"));
+    await click("Clear filters");
+    expect(await screen.findByText("No internet")).toBeTruthy();
+    await click("Try again");
+    await waitFor(() => expect(screen.queryByText("No internet")).toBeNull());
   });
 });

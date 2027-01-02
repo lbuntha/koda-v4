@@ -61,7 +61,7 @@ export function WordsFields({ q, draft, onChange }: { q: VocabQuestion; draft: D
 
   return (
     <>
-      <div className="grid gap-2 sm:grid-cols-[1fr_2fr]">
+      <div className="grid gap-2 @lg:grid-cols-[1fr_2fr]">
         <label>
           <span className={label}>{t("studio.q.wordFromStory")}</span>
           <UISelect className={km ? KHMER : ""} value={q.word} onChange={(e) => pick(e.target.value)}>

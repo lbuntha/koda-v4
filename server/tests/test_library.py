@@ -436,7 +436,8 @@ async def test_the_studio_list_pages_and_counts_in_the_database(client, db):
     # A summary, never the story.
     assert "draft" not in row and "sentences" in row and isinstance(row["sentences"], int)
     assert row["sentences"] == len(MARKET["sentences"]) and row["questions"] == len(MARKET["questions"])
-    assert page["stats"] == {"all": 12, "draft": 12, "published": 0, "changed": 0, "reported": 0}
+    assert {k: page["stats"][k] for k in ("all", "draft", "published", "changed", "reported")} == {
+        "all": 12, "draft": 12, "published": 0, "changed": 0, "reported": 0}
 
     titles = [b["title"] for b in (await client.get("/library/drafts?sort=title&pageSize=100", headers=dev)).json()["books"]]
     assert titles == sorted(titles)
@@ -498,7 +499,8 @@ async def test_the_studio_list_knows_published_changed_and_reported(client, db):
     await client.post("/library/books/book-00/reports", json={"rev": 1, "reason": "other", "note": ""}, headers=dev)
 
     stats = (await client.get("/library/drafts", headers=dev)).json()["stats"]
-    assert stats == {"all": 3, "draft": 3, "published": 0, "changed": 0, "reported": 1}
+    assert {k: stats[k] for k in ("all", "draft", "published", "changed", "reported")} == {
+        "all": 3, "draft": 3, "published": 0, "changed": 0, "reported": 1}
     changed = (await client.get("/library/drafts?status=changed", headers=dev)).json()["books"]
     assert changed == []
     reported = (await client.get("/library/drafts?status=reported", headers=dev)).json()["books"]

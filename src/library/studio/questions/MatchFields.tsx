@@ -34,7 +34,7 @@ export function MatchFields({ q, draft, onChange }: { q: MatchQuestion; draft: D
       <fieldset className="grid gap-2">
         <legend className={label}>{t("studio.q.pairs", { min: MATCH_MIN_PAIRS, max: MATCH_MAX_PAIRS })}</legend>
         {q.pairs.map((pr, i) => (
-          <div key={i} className="grid gap-2 rounded-xl border border-line p-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+          <div key={i} className="grid gap-2 rounded-xl border border-line p-2 @lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
             <UIInput className={km ? KHMER : ""} lang={draft.language} value={pr.left} placeholder={t("studio.q.pairLeft")} aria-label={t("studio.q.pairLeftN", { n: i + 1 })} onChange={(e) => setPair(i, { left: e.target.value })} />
             <UIInput className={km ? KHMER : ""} lang={draft.language} value={pr.right} placeholder={t("studio.q.pairRight")} aria-label={t("studio.q.pairRightN", { n: i + 1 })} onChange={(e) => setPair(i, { right: e.target.value })} />
             <button

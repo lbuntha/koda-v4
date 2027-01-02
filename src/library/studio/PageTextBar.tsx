@@ -52,7 +52,7 @@ export function PageTextBar({ page, onText }: { page: ReaderPage | null; onText(
             })}
           </div>
           <span className="text-xs text-muted">{t(`studio.pages.size.${page.text.size}`)} · {t(`studio.pages.align.${page.text.align}`)}</span>
-          <div className="grid w-full gap-2 border-t border-line pt-2 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid w-full gap-2 border-t border-line pt-2 sm:grid-cols-2">
             <label className="grid gap-1">
               <span className="koda-admin-label">{t("studio.pages.design.layout")}</span>
               <UISelect value={page.design.layout ?? "story"} onChange={(e) => changeDesign({ layout: e.target.value === "steps" ? "steps" : undefined })}>
@@ -88,7 +88,7 @@ export function PageTextBar({ page, onText }: { page: ReaderPage | null; onText(
           </div>
           <details key={page.n} className="w-full rounded-xl border border-line bg-surface px-3 py-2">
             <summary className="koda-admin-label cursor-pointer">{t("reader.readingHelp")}</summary>
-            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            <div className="mt-2 grid gap-2">
               {(["why", "recap"] as const).map((kind) => (
                 <label key={kind} className="grid gap-1">
                   <span className="koda-admin-label">{t(`reader.help.${kind}`)}</span>

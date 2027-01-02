@@ -1,430 +1,355 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { BookPlus, Pencil, RefreshCw, Trash2, X } from "lucide-react";
-import { gradeName } from "../../lib/grades";
-import { UIBadge, UIButton, UIDataTable, UIDialog, UIFlashMessage, UIGradeIcon, UIPageHeader, UIPagination, UISpinner, UITabs, type UIDataTableColumn, UISearchInput } from "../../components/ui";
+import { useEffect, useState, type ReactNode } from "react";
+import { BookOpen, CircleHelp, Languages, Mic, Plus, RefreshCw, Rocket, Trash2, X } from "lucide-react";
+import {
+  changeMany, deleteBook, fetchStudioBooks, fetchStudioJobs,
+  type BandCount, type BookSummary, type OneResult, type StudioJobs, type StudioMeta, type StudioPage, type StudioQuery, type StudioStatus, type Waiting,
+} from "../api";
+import { LEVELS, type Band } from "../data/passage";
+import { isAgeRange } from "../../lib/ages";
+import { UIAgePicker, UIBadge, UIButton, UIDialog, UIFlashMessage, UIFloatingBar, UIModal, UIPageHeader, UIPagination, UISearchInput, UISelect, UISpinner, UITabs, UIInput } from "../../components/ui";
 import { themeSystem } from "../../lib/themeSystem";
-import { deleteBook, fetchStudioBooks, type BookSummary, type StudioMeta, type StudioPage, type StudioQuery, type StudioStatus } from "../api";
-import { BANDS, type Band } from "../data/passage";
-import { Picture } from "../Picture";
-import { currentLanguage, formatDate, translate, useT } from "../../lib/i18n";
 import { usePermissions } from "../../lib/sync";
+import { currentLanguage, useT } from "../../lib/i18n";
+import { Count, Cover, fontOf, useGrade, useNotify } from "./desk";
+import { savesSettled } from "./useOpenBook";
 
 /**
- * The studio's front page: every book, a page at a time.
+ * The Book Studio's first page: the four jobs with what waits in each, then
+ * every book. Search, filters, sort and paging run on the server, so the page
+ * stays quick with thousands of books and never downloads a story to list it.
  *
- * Search, filters, sort and paging all run on the server (`GET /library/drafts`),
- * so the page stays quick with thousands of books and never downloads a story
- * to list it. The filter options are the ones the books actually have, with
- * counts, and the choices the server accepts come from `/library/studio/meta` —
- * nothing here keeps its own list of categories, sorts or statuses.
- *
- * The view (tab, filters, sort, page size) is remembered on this device; the
- * search box is not, so a returning author is never puzzled by a hidden filter.
+ * The view is remembered on this device; the search box is not, so nobody is
+ * puzzled by a filter they cannot see.
  */
 
 const VIEW_KEY = "koda_library_studio_view_v1";
-const KHMER = "font-['Noto_Sans_Khmer','Khmer_OS','Khmer_MN',sans-serif]";
-const SEARCH_DELAY_MS = 300;
+const PAGE_SIZE = 24;
+const FILTERS = ["all", "published", "draft", "changed", "bare", "silent", "short", "fix", "reported"] as const satisfies ReadonlyArray<"all" | StudioStatus>;
+/** Filters only reached from a card above: shown while they are on. */
+type Filter = "all" | StudioStatus;
+interface View { tab: Filter; language: string; band: string; category: string; sort: string }
 
-type Tab = "all" | StudioStatus;
-interface View { tab: Tab; language: string; band: string; category: string; sort: string; pageSize: number }
-
-/**
- * Words for what the server names, from the catalog (`studio.tab.*`,
- * `studio.sort.*`); a key the catalog does not know shows as itself rather
- * than disappearing.
- */
-const named = (group: string, id: string) => {
-  const text = translate(`studio.${group}.${id}`);
-  return text === `studio.${group}.${id}` ? id : text;
-};
-
-/** A book language's name, in the app's language — "Khmer", or "ខ្មែរ". */
-const languageName = (code: string) => {
+const PLAIN: View = { tab: "all", language: "", band: "", category: "", sort: "updated" };
+function readView(): View {
   try {
-    return new Intl.DisplayNames(currentLanguage(), { type: "language" }).of(code) ?? code;
+    return { ...PLAIN, ...(JSON.parse(localStorage.getItem(VIEW_KEY) ?? "null") as Partial<View> | null) };
   } catch {
-    return code;
-  }
-};
-
-const bandLabel = (b: string) => {
-  const band = BANDS[b as Band];
-  return band
-    ? translate("studio.levelGrade", { band: b, grade: gradeName(translate, band.grade), from: band.ages[0], to: band.ages[1] })
-    : translate("library.level", { level: b });
-};
-
-const RELATIVE_STEPS: Array<[Intl.RelativeTimeFormatUnit, number]> = [["year", 31_536_000], ["month", 2_592_000], ["week", 604_800], ["day", 86_400], ["hour", 3_600], ["minute", 60]];
-const relative = (iso?: string | null) => {
-  if (!iso) return "—";
-  const rtf = new Intl.RelativeTimeFormat(currentLanguage(), { numeric: "auto" });
-  const secs = (new Date(iso).getTime() - Date.now()) / 1000;
-  for (const [unit, size] of RELATIVE_STEPS) if (Math.abs(secs) >= size) return rtf.format(Math.round(secs / size), unit);
-  return rtf.format(0, "minute");
-};
-
-const fullDate = (iso?: string | null) =>
-  iso ? formatDate(iso, { dateStyle: "medium", timeStyle: "short" }) : "";
-
-function readView(meta: StudioMeta | null): View {
-  const fallback: View = { tab: "all", language: "", band: "", category: "", sort: meta?.sorts[0] ?? "updated", pageSize: 25 };
-  try {
-    const saved = JSON.parse(localStorage.getItem(VIEW_KEY) ?? "null") as Partial<View> | null;
-    return saved ? { ...fallback, ...saved } : fallback;
-  } catch {
-    return fallback;
+    return PLAIN;
   }
 }
 
-export interface StudioHomeProps {
-  meta: StudioMeta | null;
-  /** Opening a row: the id of the book, its summary for an instant title. */
-  onOpen(book: BookSummary): void;
-  onNew(): void;
-  /** The id being opened, to show on its row while the full book loads. */
-  opening?: string | null;
-  /** Bumped by the parent after an edit, so the list is fetched again. */
-  refreshKey?: number;
+/** Every book of a list, a hundred at a time. */
+export async function allBooks(query: StudioQuery): Promise<BookSummary[]> {
+  const books: BookSummary[] = [];
+  for (let page = 1; ; page++) {
+    const got = await fetchStudioBooks({ ...query, page, pageSize: 100 });
+    books.push(...got.books);
+    if (page >= got.pages || !got.books.length) return books;
+  }
 }
 
-export function StudioHome({ meta, onOpen, onNew, opening = null, refreshKey = 0 }: StudioHomeProps) {
-  const { t, language } = useT();
-  const [view, setViewState] = useState<View>(() => readView(meta));
-  const [query, setQuery] = useState("");
+/** Publishes books together and says what happened to each. Undo takes back the ones that were not live before. */
+export function usePublish() {
+  const { t } = useT();
+  const notify = useNotify();
+  return async (books: ReadonlyArray<{ id: string; title: string; live?: boolean }>, done?: () => void) => {
+    let results: OneResult[];
+    try {
+      results = await changeMany(books.map((b) => b.id), { do: "publish" });
+    } catch (e) {
+      notify(e instanceof Error ? e.message : t("studio.error.generic"));
+      return;
+    }
+    const ok = new Set(results.filter((r) => r.ok).map((r) => r.id));
+    const left = results.filter((r) => !r.ok && r.code !== "already_live");
+    const name = (r: OneResult) => books.find((b) => b.id === r.id)?.title ?? r.id;
+    const fresh = books.filter((b) => ok.has(b.id));
+    notify(
+      [ok.size ? t("studio.desk.nowLive", { count: ok.size }) : left.length ? "" : t("studio.desk.nothingToPublish"), left.length ? `${t("studio.desk.leftAsWere", { count: left.length })} ${name(left[0])}: ${left[0].reason ?? ""}` : ""].filter(Boolean).join(" "),
+      // Edits that went out over a live book cannot be called back, so that is not offered.
+      fresh.length && fresh.every((b) => !b.live) ? async () => { await changeMany(fresh.map((b) => b.id), { do: "unpublish" }).catch((e) => notify(e instanceof Error ? e.message : t("studio.error.generic"))); done?.(); } : undefined,
+    );
+    done?.();
+  };
+}
+
+export function StudioHome({ meta, tabs, onOpen, onNew, onReview, onRecord, onQuestions, onWords }: {
+  meta: StudioMeta | null; tabs?: ReactNode;
+  onOpen(id: string): void; onNew(): void; onReview(band: string): Promise<void>; onRecord(band: string): Promise<void>; onQuestions(short: boolean): void; onWords(band: string): void;
+}) {
+  const { t } = useT();
+  const grade = useGrade();
+  const notify = useNotify();
+  const publish = usePublish();
+  const seesAll = usePermissions().can("content:all");
+  const [jobs, setJobs] = useState<StudioJobs | null>(null);
+  const [view, setViewState] = useState(readView);
+  const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
-  const [result, setResult] = useState<StudioPage | null>(null);
+  const [got, setGot] = useState<StudioPage | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [reloads, setReloads] = useState(0);
-  /* Selection is per page: a box ticked on page 3 and forgotten should never be
-     deleted from page 1. Any change to what is listed clears it. */
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [confirm, setConfirm] = useState<BookSummary[] | null>(null);
+  const [problem, setProblem] = useState("");
+  const [again, setAgain] = useState(0);
+  const [picked, setPicked] = useState<ReadonlyMap<string, BookSummary>>(new Map());
+  const [busy, setBusy] = useState("");
   const [deleting, setDeleting] = useState(false);
-  const [flash, setFlash] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [shelving, setShelving] = useState(false);
 
   const setView = (patch: Partial<View>) => {
-    setViewState((v) => {
-      const next = { ...v, ...patch };
-      try {
-        localStorage.setItem(VIEW_KEY, JSON.stringify(next));
-      } catch {
-        /* a remembered view is a convenience */
-      }
-      return next;
-    });
+    const next = { ...view, ...patch };
+    setViewState(next);
     setPage(1);
+    setPicked(new Map());
+    try { localStorage.setItem(VIEW_KEY, JSON.stringify(next)); } catch { /* remembering is a convenience */ }
   };
-
-  // The page sizes on offer, inside what the server accepts.
-  const pageSizes = useMemo(() => {
-    const lo = meta?.pageSizeMin ?? 5;
-    const hi = meta?.pageSizeMax ?? 100;
-    return [...new Set([25, 50, 100].map((n) => Math.min(hi, Math.max(lo, n))))];
-  }, [meta]);
-
-  const load = useCallback(async (signal: AbortSignal) => {
-    setLoading(true);
-    setError(null);
-    const q: StudioQuery = {
-      q: query.trim(),
-      status: view.tab === "all" ? "" : view.tab,
-      language: view.language,
-      band: view.band,
-      category: view.category,
-      sort: view.sort,
-      page,
-      pageSize: view.pageSize,
-    };
-    try {
-      const got = await fetchStudioBooks(q, signal);
-      if (signal.aborted) return;
-      setResult(got);
-      // A page past the end (the last book on it was deleted): go to the last page.
-      if (got.total > 0 && page > got.pages) setPage(got.pages);
-    } catch (e) {
-      if (!signal.aborted) setError(e instanceof Error ? e.message : t("studio.error.load"));
-    } finally {
-      if (!signal.aborted) setLoading(false);
-    }
-  }, [page, query, view]);
+  const query: StudioQuery = { q: q.trim(), status: view.tab === "all" ? "" : view.tab, language: view.language, band: view.band, category: view.category, sort: view.sort };
+  const reload = () => { setPicked(new Map()); setAgain((n) => n + 1); };
 
   useEffect(() => {
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => void load(controller.signal), query ? SEARCH_DELAY_MS : 0);
-    return () => {
-      window.clearTimeout(timer);
-      controller.abort();
-    };
-  }, [load, reloads, refreshKey, query]);
-
-  useEffect(() => setPage(1), [query]);
-  useEffect(() => setSelected(new Set()), [page, query, view]);
-
-  const toggle = (id: string) => setSelected((cur) => {
-    const next = new Set(cur);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    return next;
-  });
-
-  /** One at a time, so a failure names its book and the rest still go. */
-  const remove = async (books: BookSummary[]) => {
-    setDeleting(true);
-    setFlash(null);
-    const failed: string[] = [];
-    for (const b of books) {
+    let live = true;
+    void savesSettled().then(fetchStudioJobs).then((j) => { if (live) setJobs(j); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [again]);
+  useEffect(() => {
+    const stop = new AbortController();
+    setLoading(true);
+    const timer = setTimeout(async () => {
       try {
-        await deleteBook(b.id);
-      } catch {
-        failed.push(b.title);
+        await savesSettled();
+        const next = await fetchStudioBooks({ ...query, page, pageSize: PAGE_SIZE }, stop.signal);
+        if (stop.signal.aborted) return;
+        setProblem("");
+        setGot(next);
+        // The last book on the last page was deleted.
+        if (next.total > 0 && page > next.pages) setPage(next.pages);
+      } catch (e) {
+        if (!stop.signal.aborted) setProblem(e instanceof Error ? e.message : t("studio.error.load"));
+      } finally {
+        if (!stop.signal.aborted) setLoading(false);
       }
-    }
-    setDeleting(false);
-    setSelected(new Set());
-    const done = books.length - failed.length;
-    setFlash(failed.length
-      ? { type: "error", text: t("studio.deleteFailed", { count: failed.length, titles: failed.join(", ") }) }
-      : { type: "success", text: t("studio.deleted", { count: done }) });
-    setReloads((n) => n + 1);
+    }, q ? 300 : 0);
+    return () => { clearTimeout(timer); stop.abort(); };
+  }, [q, page, view, again]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const during = async (what: string, work: () => Promise<unknown>) => {
+    setBusy(what);
+    try { await work(); } catch (e) { setProblem(e instanceof Error ? e.message : t("studio.error.generic")); } finally { setBusy(""); }
+  };
+  const toggle = (b: BookSummary) => setPicked((now) => { const next = new Map(now); if (!next.delete(b.id)) next.set(b.id, b); return next; });
+  const chosen = [...picked.values()];
+  const takeOff = async () => {
+    const live = chosen.filter((b) => b.status === "published");
+    if (!live.length) return notify(t("studio.desk.noneLive"));
+    const ok = (await changeMany(live.map((b) => b.id), { do: "unpublish" })).filter((r) => r.ok).map((r) => r.id);
+    // Putting back a book with newer edits would send those out too.
+    notify(t("studio.desk.offShelf", { count: ok.length }), live.some((b) => b.changed) ? undefined : async () => { await changeMany(ok, { do: "publish" }); reload(); });
+    reload();
+  };
+  const remove = async () => {
+    const bad: string[] = [];
+    for (const b of chosen) try { await deleteBook(b.id); } catch { bad.push(b.title); }
+    notify(bad.length ? t("studio.deleteFailed", { count: bad.length, titles: bad.join(", ") }) : t("studio.deleted", { count: chosen.length }));
+    reload();
   };
 
-  const stats = result?.stats;
-  const tabs = useMemo(
-    () => (["all", ...(meta?.statuses ?? ["draft", "published", "changed", "reported"])] as Tab[]).map((id) => ({ id, label: named("tab", id), count: stats?.[id] })),
-    // `language`: the labels are words, and words change with it.
-    [meta, stats, language],
-  );
-  const facets = result?.facets;
-  const filtered = Boolean(query.trim() || view.language || view.band || view.category);
-  const clear = () => {
-    setQuery("");
-    setView({ language: "", band: "", category: "" });
-  };
-
-  /*
-   * Four columns: what the book is (with its language, level and shelf as one
-   * line under the title, where they are read together anyway), where it stands,
-   * how big it is, and when it was touched. Seven columns ran off the side of a
-   * laptop and pushed the Edit button out of sight.
-   */
-  const seesAll = usePermissions().can("content:all");
-  const columns = useMemo<UIDataTableColumn<BookSummary>[]>(() => [
-    {
-      key: "select",
-      header: "",
-      render: (b) => (
-        <input
-          type="checkbox"
-          checked={selected.has(b.id)}
-          onClick={(e) => e.stopPropagation()}
-          onChange={() => toggle(b.id)}
-          aria-label={t("studio.selectBook", { title: b.title })}
-          className="h-4 w-4 accent-indigo-600"
-        />
-      ),
-    },
-    {
-      key: "book",
-      header: t("studio.col.book"),
-      render: (b) => (
-        <div className="flex min-w-[16rem] items-center gap-3">
-          <span className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-play-sky p-1"><Picture name={b.picture} /></span>
-          <span className="min-w-0">
-            <button
-              type="button"
-              title={b.id}
-              onClick={(e) => { e.stopPropagation(); onOpen(b); }}
-              className={`block max-w-[26rem] truncate text-left font-bold text-ink hover:text-indigo-700 hover:underline dark:hover:text-indigo-300 ${b.language === "km" ? KHMER : ""}`}
-            >
-              {b.title}
-            </button>
-            <span className="block truncate text-xs text-muted">
-              {BANDS[b.band as Band] && <UIGradeIcon grade={BANDS[b.band as Band].grade} className="mr-1 size-5 align-middle" />}
-              {[languageName(b.language), bandLabel(b.band), b.category].filter(Boolean).join(" · ")}
-            </span>
-          </span>
-        </div>
-      ),
-    },
-    {
-      key: "status",
-      header: t("studio.col.status"),
-      nowrap: true,
-      render: (b) => (
-        <div className="flex flex-wrap items-center gap-1.5">
-          {b.status !== "published" ? (
-            <UIBadge variant="neutral">{t("skillCard.draft")}</UIBadge>
-          ) : b.changed ? (
-            <UIBadge variant="primary" title={t("studio.changedNote")}>{t("studio.tab.changed")}</UIBadge>
-          ) : (
-            <UIBadge variant="success">{t("studio.tab.published")}</UIBadge>
-          )}
-          {b.status === "published" && <span className="text-xs text-muted">{t("studio.rev", { rev: b.rev })}</span>}
-          {b.reports > 0 && <UIBadge variant="danger">⚑ {t("studio.reports", { count: b.reports })}</UIBadge>}
-        </div>
-      ),
-    },
-    { key: "content", header: t("studio.col.content"), nowrap: true, muted: true, render: (b) => `${t("studio.sentences", { count: b.sentences })} · ${t("studio.questions", { count: b.questions })}` },
-    {
-      key: "edited",
-      header: t("studio.col.edited"),
-      nowrap: true,
-      muted: true,
-      render: (b) => (
-        <div>
-          <time dateTime={b.updatedAt ?? undefined} title={fullDate(b.updatedAt)}>{relative(b.updatedAt)}</time>
-          {/* Whose book: only an admin's list mixes creators. */}
-          {seesAll && b.ownerName && <div className="text-xs text-muted truncate max-w-[12rem]">{t("studio.byOwner", { name: b.ownerName })}</div>}
-        </div>
-      ),
-    },
-    {
-      key: "actions",
-      header: "",
-      align: "right",
-      nowrap: true,
-      render: (b) => (
-        <div className="flex items-center justify-end gap-1">
-          <UIButton variant="secondary" size="sm" icon={<Pencil />} isLoading={opening === b.id} onClick={(e) => { e.stopPropagation(); onOpen(b); }} aria-label={t("studio.editBook", { title: b.title })}>
-            {t("studio.edit")}
-          </UIButton>
-          <UIButton variant="ghost" size="icon" icon={<Trash2 />} disabled={deleting} className="text-rose-700 dark:text-rose-300" onClick={(e) => { e.stopPropagation(); setConfirm([b]); }} aria-label={t("studio.deleteBook", { title: b.title })} title={t("studio.publish.delete")} />
-        </div>
-      ),
-    },
-  ], [onOpen, opening, t, selected, deleting, seesAll]);
-
-  const firstLoad = loading && !result;
-  const empty = result && result.total === 0;
-  const nothingAtAll = empty && !filtered && view.tab === "all";
+  const stats = got?.stats;
+  const facets = got?.facets;
+  const filtered = Boolean(q.trim() || view.language || view.band || view.category || view.tab !== "all");
+  const clear = () => { setQ(""); setView({ ...PLAIN, sort: view.sort }); };
+  const shelves = [...new Set([...(meta?.categories ?? []), ...(facets?.categories ?? []).map((c) => c.value)])].filter(Boolean);
+  const languages = facets?.languages ?? [];
+  const languageName = (code: string) => new Intl.DisplayNames(currentLanguage(), { type: "language" }).of(code) ?? code;
 
   return (
-    <div className="mx-auto w-full max-w-[100rem] space-y-5 px-4 pb-24 pt-4 sm:px-6">
-      <UIPageHeader
-        eyebrow={t("studio.eyebrow")}
-        title={t("nav.library-studio")}
-        subtitle={t("studio.subtitle")}
-        action={
-          <div className="flex flex-wrap gap-2">
-            <UIButton variant="primary" icon={<BookPlus />} onClick={onNew}>{t("studio.newBook")}</UIButton>
-          </div>
-        }
-      />
+    <div className="grid gap-7">
+      <UIPageHeader title={t("nav.library-studio")} subtitle={jobs ? t("studio.desk.homeCount", { books: t("library.books", { count: jobs.total }), live: jobs.live }) : t("studio.subtitle")}
+        action={<UIButton type="button" icon={<Plus aria-hidden="true" />} onClick={onNew}>{t("studio.newBook")}</UIButton>} />
+      {tabs}
+      {!jobs && !problem && <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4" aria-hidden="true">{[0, 1, 2, 3].map((i) => <div key={i} className="h-40 animate-pulse rounded-2xl bg-surface-muted" />)}</div>}
+      {jobs && jobs.total > 0 && (
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          <Job icon={<BookOpen />} title={t("studio.desk.review")} text={jobs.review.length ? t("studio.desk.toReadCount", { count: sum(jobs.review) }) : t("studio.desk.allRead")}>
+            <Grades bands={jobs.review} busy={busy} what="review" onPick={(band) => void during(`review${band}`, () => onReview(band))} />
+          </Job>
+          <Job icon={<Mic />} title={t("studio.desk.record")} text={jobs.record.lines ? t("studio.desk.toRecordCount", { lines: jobs.record.lines.toLocaleString(currentLanguage()), books: jobs.record.books, live: jobs.record.live }) : t("studio.desk.allBooksAloud")}>
+            <Grades bands={jobs.record.bands} busy={busy} what="record" onPick={(band) => void during(`record${band}`, () => onRecord(band))} />
+          </Job>
+          <Job icon={<CircleHelp />} title={t("studio.desk.questions")} text={`${t("studio.questions", { count: jobs.questions.total })}. ${jobs.questions.short ? t("studio.desk.booksNeedSome", { count: jobs.questions.short }) : t("studio.desk.allHaveEnough")}`}>
+            <UIButton type="button" size="sm" onClick={() => onQuestions(false)}>{t("studio.desk.openQuestions")}</UIButton>
+            {jobs.questions.short > 0 && <UIButton type="button" size="sm" variant="secondary" onClick={() => onQuestions(true)}>{t("studio.desk.addMissing")}</UIButton>}
+          </Job>
+          <Job icon={<Languages />} title={t("studio.desk.words")} text={jobs.words.need ? t("studio.desk.wordsNeed", { count: jobs.words.need }) : t("studio.desk.everyWordDone")}>
+            {jobs.words.need ? <Grades bands={jobs.words.bands} busy={busy} what="words" onPick={onWords} /> : <UIButton type="button" size="sm" variant="secondary" onClick={() => onWords("")}>{t("studio.desk.open")}</UIButton>}
+          </Job>
+        </div>
+      )}
+      {jobs && (jobs.waiting.right.count > 0 || jobs.waiting.work.count > 0 || jobs.waiting.changed.count > 0) && (
+        <section className="grid gap-3">
+          <h2 className={themeSystem.typography("h2")}>{t("studio.desk.alsoWaiting")}</h2>
+          <Wait waiting={jobs.waiting.right} title={t("studio.desk.waitRight", { count: jobs.waiting.right.count })} text={t("studio.desk.waitRightNote")}>
+            {jobs.waiting.right.ready > 0 && <UIButton type="button" size="sm" icon={<Rocket aria-hidden="true" />} isLoading={busy === "right"} disabled={busy !== ""} onClick={() => void during("right", () => publish(jobs.waiting.right.books.filter((b) => b.ready), reload))}>{t("studio.desk.publishBooks", { count: jobs.waiting.right.ready })}</UIButton>}
+          </Wait>
+          <Wait waiting={jobs.waiting.work} title={t("studio.desk.waitWork", { count: jobs.waiting.work.count })} text={jobs.waiting.work.books.slice(0, 3).map((b) => b.title).join(", ")}>
+            <UIButton type="button" size="sm" variant="secondary" onClick={() => onOpen(jobs.waiting.work.books[0].id)}>{t("studio.desk.fixFirst")}</UIButton>
+          </Wait>
+          <Wait waiting={jobs.waiting.changed} title={t("studio.desk.waitChanged", { count: jobs.waiting.changed.count })} text={t("studio.desk.waitChangedNote", { ready: jobs.waiting.changed.ready, blocked: jobs.waiting.changed.count - jobs.waiting.changed.ready })}>
+            <UIButton type="button" size="sm" variant="secondary" onClick={() => { setQ(""); setView({ ...PLAIN, sort: view.sort, tab: "changed" }); }}>{t("studio.desk.seeThem")}</UIButton>
+          </Wait>
+        </section>
+      )}
 
-      <section className="overflow-hidden rounded-2xl border border-line bg-surface" aria-label={t("studio.books")}>
-        <div className="grid gap-3 border-b border-line p-4">
-          <div className="no-scrollbar -mx-1 overflow-x-auto px-1">
-            <UITabs<Tab> items={tabs} value={view.tab} onChange={(tab) => setView({ tab })} label={t("studio.byStatus")} />
-          </div>
-          <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
-            <UISearchInput className="flex-1" label={t("library.search")} placeholder={t("studio.searchPlaceholder")} value={query} onChange={(e) => setQuery(e.target.value)} />
-            <div className="flex flex-wrap items-center gap-2">
-              <Select label={t("studio.col.language")} value={view.language} onChange={(language) => setView({ language })} all={t("studio.allLanguages")}
-                options={(facets?.languages ?? []).map((f) => ({ value: f.value, label: `${languageName(f.value)} (${f.count})` }))} />
-              <Select label={t("studio.col.level")} value={view.band} onChange={(band) => setView({ band })} all={t("studio.allLevels")}
-                options={(facets?.bands ?? []).map((f) => ({ value: f.value, label: `${bandLabel(f.value)} (${f.count})` }))} />
-              <Select label={t("studio.col.shelf")} value={view.category} onChange={(category) => setView({ category })} all={t("studio.allShelves")}
-                options={(facets?.categories ?? []).map((f) => ({ value: f.value, label: `${f.value} (${f.count})` }))} />
-              <Select label={t("studio.sortLabel")} value={view.sort} onChange={(sort) => setView({ sort })}
-                options={(meta?.sorts ?? [view.sort]).map((s) => ({ value: s, label: named("sort", s) }))} />
-              {filtered && <UIButton variant="ghost" size="sm" icon={<X />} onClick={clear}>{t("studio.clear")}</UIButton>}
-              <UIButton variant="ghost" size="icon" icon={<RefreshCw />} isLoading={loading && !!result} onClick={() => setReloads((n) => n + 1)} aria-label={t("studio.refresh")} title={t("studio.refresh")} />
-            </div>
+      <section className="grid gap-3" aria-label={t("studio.desk.allBooks")}>
+        <h2 className={themeSystem.typography("h2")}>{t("studio.desk.allBooks")}</h2>
+        <div className="flex flex-col gap-2 lg:flex-row">
+          <UISearchInput className="flex-1" label={t("library.search")} placeholder={t("studio.desk.searchHint")} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); setPicked(new Map()); }} />
+          <div className="grid grid-cols-2 gap-2 sm:flex">
+            <Select label={t("studio.col.language")} value={view.language} onChange={(language) => setView({ language })} options={[["", t("studio.allLanguages")], ...languages.map((f): [string, string] => [f.value, languageName(f.value)])]} />
+            <Select label={t("studio.col.shelf")} value={view.category} onChange={(category) => setView({ category })} options={[["", t("studio.allShelves")], ...shelves.map((s): [string, string] => [s, s])]} />
+            <Select label={t("studio.sortLabel")} value={view.sort} onChange={(sort) => setView({ sort })} options={(meta?.sorts ?? [view.sort]).map((s) => [s, t(`studio.sort.${s}`)])} />
+            <UIButton type="button" variant="ghost" size="icon" icon={<RefreshCw aria-hidden="true" />} isLoading={loading && !!got} aria-label={t("studio.refresh")} onClick={reload} />
           </div>
         </div>
-
-        {selected.size > 0 && (
-          <div className="flex flex-wrap items-center gap-2 border-b border-line bg-indigo-50/60 px-4 py-2 dark:bg-indigo-950/30">
-            <span className="text-sm font-bold text-ink">{t("studio.selectedCount", { count: selected.size })}</span>
-            <UIButton variant="ghost" size="sm" onClick={() => setSelected(new Set((result?.books ?? []).map((b) => b.id)))}>{t("studio.selectPage")}</UIButton>
-            <UIButton variant="ghost" size="sm" onClick={() => setSelected(new Set())}>{t("studio.clearSelection")}</UIButton>
-            <UIButton variant="danger" size="sm" icon={<Trash2 />} className="ml-auto" isLoading={deleting} onClick={() => setConfirm((result?.books ?? []).filter((b) => selected.has(b.id)))}>
-              {t("studio.deleteSelected", { count: selected.size })}
-            </UIButton>
+        <UITabs label={t("studio.desk.grade")} value={view.band || "all"} onChange={(b) => setView({ band: b === "all" ? "" : b })}
+          items={[{ id: "all", label: t("studio.desk.allGrades") }, ...LEVELS.filter((b) => view.band === b || facets?.bands.some((f) => f.value === b)).map((b) => ({ id: b as string, label: grade(b), count: facets?.bands.find((f) => f.value === b)?.count }))]} />
+        <div className="flex flex-wrap gap-2">
+          {[...new Set<Filter>([...FILTERS, view.tab])].filter((f) => f === "all" || f === view.tab || (stats?.[f] ?? 0) > 0).map((f) => (
+            <UIButton key={f} type="button" size="sm" variant={view.tab === f ? "primary" : "secondary"} aria-pressed={view.tab === f} onClick={() => setView({ tab: f })}>{t(`studio.desk.filter.${f}`)} {stats?.[f] !== undefined && <Count n={stats[f]!} />}</UIButton>
+          ))}
+        </div>
+        {problem && <div className="flex flex-wrap items-center gap-3"><UIFlashMessage type="error" message={problem} /><UIButton type="button" size="sm" variant="secondary" onClick={reload}>{t("studio.tryAgain")}</UIButton></div>}
+        {!got && loading && <div className="grid place-items-center py-16"><UISpinner /></div>}
+        {got && !got.books.length && !loading && (
+          <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed border-line p-10 text-center">
+            <b className="text-ink">{t(filtered ? "studio.noMatch.title" : "studio.empty.title")}</b>
+            {filtered ? <UIButton type="button" variant="secondary" icon={<X aria-hidden="true" />} onClick={clear}>{t("studio.clearFilters")}</UIButton> : <UIButton type="button" onClick={onNew}>{t("studio.empty.write")}</UIButton>}
           </div>
         )}
-        {flash && <div className="m-4 mb-0" role="status"><UIFlashMessage type={flash.type} message={flash.text} /></div>}
-
-        {error && (
-          <div className="m-4 mb-0 flex flex-wrap items-center gap-3">
-            <p role="alert" className={themeSystem.flash("error", "flex-1")}>{error}</p>
-            <UIButton variant="secondary" size="sm" onClick={() => setReloads((n) => n + 1)}>{t("studio.tryAgain")}</UIButton>
-          </div>
-        )}
-
-        <div className={`p-4 pb-0 transition-opacity ${loading && result ? "opacity-60" : ""}`} aria-busy={loading || undefined}>
-          {firstLoad ? (
-            <div className="grid place-items-center py-16"><UISpinner /></div>
-          ) : nothingAtAll ? (
-            <div className="grid place-items-center gap-3 rounded-xl border border-dashed border-line px-4 py-12 text-center">
-              <p className="font-bold text-ink">{t("studio.empty.title")}</p>
-              <p className="max-w-md text-sm text-muted">{t("studio.empty.note")}</p>
-              <UIButton variant="primary" icon={<BookPlus />} onClick={onNew}>{t("studio.empty.write")}</UIButton>
-            </div>
-          ) : empty ? (
-            <div className="grid place-items-center gap-3 rounded-xl border border-dashed border-line px-4 py-12 text-center">
-              <p className="font-bold text-ink">{t("studio.noMatch.title")}</p>
-              <p className="text-sm text-muted">{filtered ? t("studio.noMatch.filtered") : t("studio.noMatch.tab", { tab: named("tab", view.tab) })}</p>
-              {filtered && <UIButton variant="secondary" icon={<X />} onClick={clear}>{t("studio.clearFilters")}</UIButton>}
-            </div>
-          ) : (
-            <UIDataTable
-              columns={columns}
-              rows={result?.books ?? []}
-              rowKey={(b) => b.id}
-              onRowClick={onOpen}
-              caption={t("studio.caption")}
-            />
-          )}
-        </div>
-
-        <div className="flex flex-col gap-3 px-4 py-3 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
-          <span aria-live="polite">
-            {result
-              ? `${t("library.books", { count: result.total })}${result.total ? ` · ${t("studio.pageOf", { page: result.page, pages: result.pages })}` : ""}`
-              : " "}
-          </span>
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="flex items-center gap-2">
-              <span>{t("studio.perPage")}</span>
-              <select value={view.pageSize} onChange={(e) => setView({ pageSize: Number(e.target.value) })} className={themeSystem.field("sm")}>
-                {pageSizes.map((n) => <option key={n} value={n}>{n}</option>)}
-              </select>
-            </label>
-            <UIPagination page={page} pages={result?.pages ?? 1} onPage={setPage} disabled={loading} />
-          </div>
-        </div>
+        <ul className={`grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 ${loading && got ? "opacity-60" : ""}`}>
+          {got?.books.map((b) => (
+            <li key={b.id} className={`relative flex flex-col rounded-2xl border-2 bg-surface transition-colors ${picked.has(b.id) ? "border-indigo-600" : "border-line hover:border-indigo-400"}`}>
+              <button type="button" onClick={() => onOpen(b.id)} className="flex flex-1 flex-col items-start gap-1 p-2.5 text-left">
+                <Cover picture={b.picture} className="mb-1 aspect-[4/3] w-full" />
+                <b lang={b.language} className={`text-ink [overflow-wrap:anywhere] ${fontOf(b.language)}`}>{b.title}</b>
+                <span className="text-sm text-muted">{[grade(b.band), b.category].filter(Boolean).join(" · ")}</span>
+                <Standing b={b} />
+                <More b={b} filter={view.tab} q={q} />
+                {seesAll && b.ownerName && <span className="max-w-full truncate text-xs text-muted">{t("studio.byOwner", { name: b.ownerName })}</span>}
+              </button>
+              <label className="absolute right-1 top-1 grid h-11 w-11 cursor-pointer place-items-center">
+                <input type="checkbox" className="h-5 w-5 accent-indigo-600" checked={picked.has(b.id)} onChange={() => toggle(b)} aria-label={t("studio.selectBook", { title: b.title })} />
+              </label>
+            </li>
+          ))}
+        </ul>
+        {got && <UIPagination page={page} pages={got.pages} disabled={loading} onPage={setPage} />}
       </section>
 
-      <UIDialog
-        isOpen={confirm !== null}
-        onClose={() => setConfirm(null)}
-        variant="danger"
-        title={t("studio.confirmDelete.title", { count: confirm?.length ?? 0 })}
-        description={confirm?.length === 1
-          ? t("studio.confirmDelete.one", { title: confirm[0].title })
-          : t("studio.confirmDelete.many", { count: confirm?.length ?? 0 })}
-        confirmText={t("studio.publish.delete")}
-        onConfirm={() => confirm && void remove(confirm)}
-      />
+      {chosen.length > 0 && (
+        <UIFloatingBar label={t("studio.desk.selectedBooks")}>
+          <span>{t("studio.selectedCount", { count: chosen.length })}</span>
+          <UIButton type="button" size="sm" isLoading={busy === "publish"} disabled={busy !== ""} onClick={() => void during("publish", () => publish(chosen.map((b) => ({ ...b, live: b.status === "published" })), reload))}>{t("studio.desk.publish")}</UIButton>
+          <UIButton type="button" size="sm" variant="secondary" disabled={busy !== ""} onClick={() => setShelving(true)}>{t("studio.desk.shelfAndAges")}</UIButton>
+          <UIButton type="button" size="sm" variant="secondary" isLoading={busy === "off"} disabled={busy !== ""} onClick={() => void during("off", takeOff)}>{t("studio.desk.takeOff")}</UIButton>
+          <UIButton type="button" size="sm" variant="ghost" className="!text-rose-700 dark:!text-rose-300" icon={<Trash2 aria-hidden="true" />} isLoading={busy === "delete"} disabled={busy !== ""} onClick={() => setDeleting(true)}>{t("studio.publish.delete")}</UIButton>
+          {got && chosen.length < got.total && <UIButton type="button" size="sm" variant="ghost" isLoading={busy === "all"} disabled={busy !== ""} onClick={() => void during("all", async () => setPicked(new Map((await allBooks(query)).map((b) => [b.id, b]))))}>{t("studio.desk.selectAll", { count: got.total })}</UIButton>}
+          <UIButton type="button" size="sm" variant="ghost" onClick={() => setPicked(new Map())}>{t("common.cancel")}</UIButton>
+        </UIFloatingBar>
+      )}
+      {shelving && <ShelfAndAges count={chosen.length} shelves={shelves} onClose={() => setShelving(false)} onSave={async (change) => {
+        const results = await changeMany(chosen.map((b) => b.id), { do: "shelf", ...change });
+        const bad = results.filter((r) => !r.ok);
+        setShelving(false);
+        notify(`${t("studio.desk.savedIn", { count: results.length - bad.length })}${bad.length ? ` ${t("studio.desk.leftAsWere", { count: bad.length })}` : ""}`);
+        reload();
+      }} />}
+      <UIDialog isOpen={deleting} onClose={() => setDeleting(false)} variant="danger" title={t("studio.confirmDelete.title", { count: chosen.length })}
+        description={chosen.length === 1 ? t("studio.confirmDelete.one", { title: chosen[0].title }) : t("studio.confirmDelete.many", { count: chosen.length })}
+        confirmText={t("studio.publish.delete")} onConfirm={() => void during("delete", remove)} />
     </div>
   );
 }
 
-function Select({ label, value, onChange, options, all }: {
-  label: string; value: string; onChange(v: string): void; options: Array<{ value: string; label: string }>; all?: string;
-}) {
-  // A saved filter the books no longer have stays selectable, so it can be seen and cleared.
-  const shown = value && !options.some((o) => o.value === value) ? [...options, { value, label: value }] : options;
+const sum = (bands: readonly BandCount[]) => bands.reduce((a, b) => a + b.count, 0);
+
+function Job({ icon, title, text, children }: { icon: ReactNode; title: string; text: string; children: ReactNode }) {
   return (
-    <label className="min-w-0 flex-1 sm:flex-none">
-      <span className="sr-only">{label}</span>
-      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={themeSystem.field("lg", "sm:w-auto sm:min-w-36 sm:max-w-52")}>
-        {all !== undefined && <option value="">{all}</option>}
-        {shown.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-      </select>
-    </label>
+    <section aria-label={title} className={themeSystem.card("default", "flex flex-col gap-2 p-4")}>
+      <span className="text-indigo-600 dark:text-indigo-300 [&>svg]:h-6 [&>svg]:w-6" aria-hidden="true">{icon}</span>
+      <h2 className="text-xl font-bold text-ink">{title}</h2>
+      <p className="flex-1 text-sm text-muted">{text}</p>
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </section>
+  );
+}
+
+function Grades({ bands, busy, what, onPick }: { bands: readonly BandCount[]; busy: string; what: string; onPick(band: Band): void }) {
+  const grade = useGrade();
+  return <>{bands.map((b, i) => <UIButton key={b.band} type="button" size="sm" variant={i ? "secondary" : "primary"} isLoading={busy === what + b.band} disabled={busy !== ""} onClick={() => onPick(b.band)}>{grade(b.band)} <Count n={b.count} /></UIButton>)}</>;
+}
+
+function Wait({ waiting, title, text, children }: { waiting: Waiting; title: string; text: string; children: ReactNode }) {
+  if (!waiting.count) return null;
+  return (
+    <div className={themeSystem.card("default", "flex flex-wrap items-center gap-3 p-3")}>
+      <span className="hidden -space-x-3 sm:flex" aria-hidden="true">{waiting.books.slice(0, 4).map((b) => <Cover key={b.id} picture={b.picture} className="h-14 w-12 border-2 border-surface" />)}</span>
+      <div className="min-w-40 flex-1"><b className="text-ink">{title}</b><p className="text-sm text-muted">{text}</p></div>
+      {children}
+    </div>
+  );
+}
+
+/** Where a book stands with the children, in a word. */
+function Standing({ b }: { b: BookSummary }) {
+  const { t } = useT();
+  if (b.reports > 0) return <UIBadge variant="danger">{t("studio.reports", { count: b.reports })}</UIBadge>;
+  if (b.status === "published") return b.changed ? <UIBadge variant="primary">{t("studio.desk.filter.changed")}</UIBadge> : <UIBadge variant="success">{t("studio.desk.live")}</UIBadge>;
+  if (b.review === "right") return <UIBadge variant="success">{t("studio.desk.filter.right")}</UIBadge>;
+  if (b.review === "work") return <UIBadge variant="neutral">{t("studio.desk.needsWork")}</UIBadge>;
+  return b.stops?.length ? <UIBadge variant="neutral">{t("studio.desk.filter.fix")}</UIBadge> : <UIBadge variant="primary">{t("studio.desk.filter.read")}</UIBadge>;
+}
+
+/** The one fact the filter or the search is about. */
+function More({ b, filter, q }: { b: BookSummary; filter: Filter; q: string }) {
+  const { t } = useT();
+  const text = filter === "bare" ? t("studio.desk.pagesBare", { count: b.bare ?? 0 })
+    : filter === "silent" ? t("studio.desk.linesLeft", { count: b.silent ?? 0, total: b.lines ?? 0 })
+    : q.trim() && !b.title.toLowerCase().includes(q.trim().toLowerCase()) ? t("studio.desk.inStoryFound") : "";
+  return text ? <span className="text-sm text-indigo-700 dark:text-indigo-300">{text}</span> : null;
+}
+
+function Select({ label, value, options, onChange }: { label: string; value: string; options: Array<[string, string]>; onChange(v: string): void }) {
+  // A remembered choice no book has any more stays visible, so it can be changed.
+  const shown = value && !options.some(([v]) => v === value) ? [...options, [value, value] as [string, string]] : options;
+  return <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={themeSystem.field("lg", "sm:w-auto sm:max-w-44")}>{shown.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>;
+}
+
+const KEEP = "__keep__";
+const NEW = "__new__";
+function ShelfAndAges({ count, shelves, onClose, onSave }: { count: number; shelves: readonly string[]; onClose(): void; onSave(change: { category?: string; ages?: readonly number[] }): Promise<void> }) {
+  const { t } = useT();
+  const [shelf, setShelf] = useState(KEEP);
+  const [name, setName] = useState("");
+  const [ages, setAges] = useState<readonly [number, number] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+  const category = shelf === KEEP ? undefined : shelf === NEW ? name.trim() || undefined : shelf;
+  return (
+    <UIModal isOpen onClose={onClose} title={t("studio.desk.changeBooks", { count })} tone="plain"
+      footer={<><UIButton type="button" variant="secondary" onClick={onClose}>{t("common.cancel")}</UIButton><UIButton type="button" isLoading={busy} disabled={busy || (category === undefined && !isAgeRange(ages))} onClick={async () => {
+        setBusy(true);
+        try { await onSave({ category, ages: ages ?? undefined }); } catch (e) { setProblem(e instanceof Error ? e.message : t("studio.error.generic")); setBusy(false); }
+      }}>{t("studio.desk.saveWord")}</UIButton></>}>
+      <div className="grid gap-4">
+        <label className="grid gap-1 text-sm font-semibold text-ink">{t("studio.col.shelf")}
+          <UISelect value={shelf} onChange={(e) => setShelf(e.target.value)}>
+            <option value={KEEP}>{t("studio.desk.keepAsIs")}</option>
+            {shelves.map((s) => <option key={s} value={s}>{s}</option>)}
+            <option value={NEW}>{t("studio.field.newShelf")}</option>
+          </UISelect></label>
+        {shelf === NEW && <UIInput autoFocus maxLength={40} aria-label={t("studio.field.newShelfName")} placeholder={t("studio.field.newShelfName")} value={name} onChange={(e) => setName(e.target.value)} />}
+        <div className="grid gap-1"><p className="text-sm text-muted">{t("studio.desk.agesKeep")}</p><UIAgePicker value={ages} onChange={(a) => setAges(a as readonly [number, number])} /></div>
+        {problem && <UIFlashMessage type="error" message={problem} />}
+      </div>
+    </UIModal>
   );
 }

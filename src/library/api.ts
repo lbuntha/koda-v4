@@ -10,7 +10,7 @@
 import { request } from "../lib/sync";
 import { accessToken } from "../lib/sync/session";
 import { tutorHeaders } from "../lib/tutorApi";
-import type { Band, Language, Passage, QuestionCounts } from "./data/passage";
+import type { Band, Language, Passage, Question, QuestionCounts } from "./data/passage";
 import { translate } from "../lib/i18n";
 
 /** How long a shelf refresh may take before the device plays what it already has. */
@@ -79,6 +79,21 @@ export interface BookSummary {
   reports: number;
   sentences: number;
   questions: number;
+  draftVersion?: number;
+  /** Lines to read aloud, and how many have no voice. */
+  lines?: number;
+  silent?: number;
+  /** Pages, and how many have no picture. */
+  pages?: number;
+  bare?: number;
+  /** Questions still wanted, by kind, when the book is short of its goal. */
+  short?: Partial<Record<keyof QuestionCounts, number>>;
+  /** What stops it being published. Empty: it can be. */
+  stops?: StopReason[];
+  words?: number;
+  noMeaning?: number;
+  /** What the person who read this version said. */
+  review?: "right" | "work" | null;
   createdAt?: string | null;
   updatedAt?: string | null;
   publishedAt?: string | null;
@@ -87,7 +102,8 @@ export interface BookSummary {
   ownerName?: string | null;
 }
 
-export type StudioStatus = "draft" | "published" | "changed" | "reported";
+export type StudioStatus = "draft" | "published" | "changed" | "reported" | "read" | "fix" | "right" | "work" | "silent" | "bare" | "short";
+export type StopReason = "splits" | "checks" | "counts" | "ages";
 
 export interface StudioQuery {
   q?: string;
@@ -108,7 +124,7 @@ export interface StudioPage {
   pageSize: number;
   total: number;
   pages: number;
-  stats: Record<"all" | StudioStatus, number>;
+  stats: Partial<Record<"all" | StudioStatus, number>>;
   facets: { languages: FacetOption[]; bands: FacetOption[]; categories: FacetOption[] };
 }
 
@@ -159,6 +175,93 @@ export async function unpublishBook(id: string): Promise<BookRow> {
 
 export async function deleteBook(id: string): Promise<void> {
   await request<void>(`/library/drafts/${encodeURIComponent(id)}`, { method: "DELETE", token: await token() });
+}
+
+/* ---- work across books: the Studio's jobs */
+
+export interface WaitingBook { id: string; title: string; picture: string; language: Language; ready: boolean }
+export interface Waiting { count: number; ready: number; books: WaitingBook[] }
+export interface BandCount { band: Band; count: number }
+
+/** What waits for a person, by grade. */
+export interface StudioJobs {
+  total: number;
+  live: number;
+  review: BandCount[];
+  record: { bands: BandCount[]; books: number; lines: number; live: number };
+  questions: { total: number; short: number };
+  words: { need: number; bands: BandCount[] };
+  waiting: { right: Waiting; work: Waiting; changed: Waiting };
+}
+
+const query = (q: object) => {
+  const params = new URLSearchParams();
+  for (const [k, v] of Object.entries(q)) if (v !== undefined && v !== null && v !== "") params.set(k, String(v));
+  return params.toString();
+};
+
+export async function fetchStudioJobs(): Promise<StudioJobs> {
+  return request<StudioJobs>("/library/studio/jobs", { token: await token() });
+}
+
+export interface QuestionBook {
+  id: string;
+  title: string;
+  picture: string;
+  language: Language;
+  band: Band;
+  /** Every question the book has; `questions` holds the ones that match. */
+  count: number;
+  short: Partial<Record<keyof QuestionCounts, number>>;
+  questions: Array<{ question: Question; page: number | null; from: string | null }>;
+}
+export interface QuestionQuery { q?: string; kind?: Question["kind"] | ""; band?: string; show?: "all" | "short" | "silent"; page?: number; pageSize?: number }
+
+export async function fetchStudioQuestions(q: QuestionQuery, signal?: AbortSignal): Promise<{ books: QuestionBook[]; total: number; questions: number; page: number; pages: number }> {
+  return request(`/library/studio/questions?${query(q)}`, { token: await token(), signal });
+}
+
+export interface WordBook {
+  id: string;
+  title: string;
+  band: Band;
+  live: boolean;
+  meaning?: string | null;
+  reading?: string | null;
+  opposite?: string | null;
+  audio?: string | null;
+  sentence?: string | null;
+}
+export interface StudioWord { word: string; language: Language; books: WordBook[] }
+export type WordShow = "need" | "different" | "done" | "all";
+export interface WordQuery { q?: string; band?: string; show?: WordShow; page?: number; pageSize?: number }
+
+export async function fetchStudioWords(q: WordQuery, signal?: AbortSignal): Promise<{ words: StudioWord[]; total: number; counts: Record<WordShow, number>; page: number; pages: number }> {
+  return request(`/library/studio/words?${query(q)}`, { token: await token(), signal });
+}
+
+/** What happened to one book of many. */
+export interface OneResult { id: string; ok: boolean; code?: string | null; reason?: string | null }
+
+/** The server takes this many books at a time; a longer list goes in parts. */
+const MANY = 100;
+async function inParts(path: string, ids: readonly string[], body: (part: string[]) => object): Promise<OneResult[]> {
+  const results: OneResult[] = [];
+  for (let i = 0; i < ids.length; i += MANY)
+    results.push(...(await request<{ results: OneResult[] }>(path, { method: "POST", token: await token(), body: body(ids.slice(i, i + MANY)) })).results);
+  return results;
+}
+
+/** One word's note, written into the ticked books. Only the parts given change; "" takes a part away. */
+export const saveWord = (language: Language, word: string, note: { meaning?: string; reading?: string; opposite?: string; audio?: string }, bookIds: readonly string[]) =>
+  inParts("/library/studio/words", bookIds, (part) => ({ language, word, ...note, bookIds: part }));
+
+export const changeMany = (ids: readonly string[], change: { do: "publish" } | { do: "unpublish" } | { do: "shelf"; category?: string; ages?: readonly number[] }) =>
+  inParts("/library/studio/bulk", ids, (part) => ({ ...change, ids: part }));
+
+/** Say a book looks right or needs work — about the version that was read. */
+export async function reviewBook(id: string, mark: "right" | "work" | null, expectedVersion: number): Promise<void> {
+  await request<void>(`/library/drafts/${encodeURIComponent(id)}/review`, { method: "PUT", token: await token(), body: { mark, expectedVersion } });
 }
 
 /** What the model is asked to return. Untrusted until `fromModel` has been through it. */
@@ -229,6 +332,14 @@ export async function requestAiMatch(input: {
   const body = (await res.json().catch(() => null)) as { prompt?: string | null; pairs?: Array<{ left: string; right: string; evidence?: string }>; error?: { message?: string } } | null;
   if (!res.ok || !body?.pairs?.length) throw new Error(body?.error?.message ?? translate("studio.error.matchFailed"));
   return { prompt: body.prompt ?? null, pairs: body.pairs };
+}
+
+/** Suggested meanings for words, from the sentences they are in. A person reads each before it is kept. */
+export async function requestAiMeanings(input: { provider?: Provider; language: Language; band: Band; sentences: string[]; words: string[] }): Promise<Array<{ word: string; meaning: string }>> {
+  const res = await fetch("/api/library/word-notes", { method: "POST", headers: await tutorHeaders(), body: JSON.stringify({ ...input, have: [], meanings: true }) });
+  const body = (await res.json().catch(() => null)) as { notes?: Array<{ word: string; meaning?: string }>; error?: { message?: string } } | null;
+  if (!res.ok || !body?.notes?.length) throw new Error(body?.error?.message ?? translate("studio.notes.aiFailed"));
+  return body.notes.flatMap((n) => (n.meaning ? [{ word: n.word, meaning: n.meaning }] : []));
 }
 
 /** Suggested readings and opposites for story words. `words` empty: the AI picks the words. */

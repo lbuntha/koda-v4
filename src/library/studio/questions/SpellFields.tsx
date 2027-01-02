@@ -14,7 +14,7 @@ export function SpellFields({ q, draft, onChange }: { q: SpellQuestion; draft: D
   const words = s ? [...new Set(s.words.map(core).filter(Boolean))] : [];
   const g = s ? gapOf(s, q.word, draft.language) : null;
   return (
-    <div className="grid gap-2 sm:grid-cols-2">
+    <div className="grid gap-2 @lg:grid-cols-2">
       <label>
         <span className={label}>{t("studio.q.sentence")}</span>
         <UISelect className={km ? KHMER : ""} value={q.sentence} onChange={(e) => {

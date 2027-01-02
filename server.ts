@@ -1761,8 +1761,15 @@ give:
 Use the word exactly as written in the story for "word". Leave out a word that gets neither.
 Reply with JSON only: {"notes":[{"word":"...","reading":"...","opposite":"..."}]}`;
 
+/** What some words mean, said for a child: the explanation they get when they tap the word. */
+const LIBRARY_WORD_MEANINGS_BRIEF = (lang: "en" | "km", level: string, words: string[]) => `You help a teacher explain words in children's stories, ages ${libraryAges(level, "–")}, written in ${lang === "km" ? "Khmer" : "English"}.
+For each of these words: ${words.join(" | ")}
+give "meaning": what it means in the sentences below, in ${lang === "km" ? "natural, everyday Khmer as a Cambodian teacher would say it" : "English"}, one short sentence of at most 14 words, using only words easier than the word itself. Never use the word inside its own meaning. Say what it means here, not every meaning it can have.
+Use the word exactly as given for "word". Leave out a word you are not sure of.
+Reply with JSON only: {"notes":[{"word":"...","meaning":"..."}]}`;
+
 app.post("/api/library/word-notes", async (req, res) => {
-  const { provider: askedProvider, language, band, sentences, words, have } = req.body ?? {};
+  const { provider: askedProvider, language, band, sentences, words, have, meanings } = req.body ?? {};
   const authorization = req.headers.authorization;
   const lang = language === "km" ? "km" : "en";
   const level = libraryLevel(band);
@@ -1777,17 +1784,19 @@ app.post("/api/library/word-notes", async (req, res) => {
     if (!may.ok) return res.status(403).json({ error: { code: "not_an_operator", message: "Only an operator can make library suggestions." } });
     if (!(await systemAllows("ai.libraryDrafts", authorization))) return res.status(503).json({ error: { code: "feature_disabled", message: "AI library drafts are switched off." } });
     const story = `<story>\n${lines.join("\n")}\n</story>`;
-    const answer = await askLibraryAi(authorization, askedProvider, LIBRARY_WORD_NOTES_BRIEF(lang, level, asked, done), story, res);
+    const answer = await askLibraryAi(authorization, askedProvider, meanings === true && asked.length ? LIBRARY_WORD_MEANINGS_BRIEF(lang, level, asked) : LIBRARY_WORD_NOTES_BRIEF(lang, level, asked, done), story, res);
     if (!answer) return;
     const made = extractJson(answer.text) as { notes?: unknown } | null;
     const text = lines.join(" ");
     const lower = text.toLowerCase();
     const clean = (x: unknown) => String(x ?? "").trim().slice(0, 120);
     const notes = Array.isArray(made?.notes)
-      ? (made.notes as any[]).flatMap((n) => {
+      ? (made.notes as any[]).flatMap((n): Array<{ word: string; reading?: string; opposite?: string; meaning?: string }> => {
           const word = clean(n?.word);
           const reading = clean(n?.reading);
           const opposite = clean(n?.opposite);
+          const meaning = meanings === true ? String(n?.meaning ?? "").trim().slice(0, 200) : "";
+          if (meanings === true) return meaning && asked.includes(word) ? [{ word, meaning }] : [];
           const inStory = lang === "km" ? text.includes(word) : lower.includes(word.toLowerCase());
           return word && inStory && (reading || opposite) && opposite !== word
             ? [{ word, ...(reading && reading !== word ? { reading } : {}), ...(opposite ? { opposite } : {}) }]

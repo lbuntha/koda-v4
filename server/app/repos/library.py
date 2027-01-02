@@ -26,6 +26,7 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
+from app import library_facts
 from app.errors import Conflict
 from app.models.common import now
 
@@ -83,15 +84,6 @@ async def published_by_ids(db: AsyncIOMotorDatabase, ids: list[str]) -> list[dic
 # someone opens it. A book's facts are read from its draft, falling back to its
 # published revision, so rows saved before these fields existed list correctly.
 
-STUDIO_SORTS: dict[str, list[tuple[str, int]]] = {
-    "updated": [("updatedAt", -1), ("id", 1)],
-    "title": [("titleKey", 1), ("id", 1)],
-    "created": [("createdAt", -1), ("id", 1)],
-    "published": [("publishedAt", -1), ("id", 1)],
-}
-STUDIO_STATUSES = ("draft", "published", "changed", "reported")
-
-
 def _pick(row: dict[str, Any], field: str, default: Any = None) -> Any:
     """A book's fact from its draft, falling back to its published revision."""
     for side in ("draft", "published"):
@@ -123,6 +115,7 @@ def summary_of(row: dict[str, Any]) -> dict[str, Any]:
         "status": "published" if published else "draft",
         # Saved since it was published: children still read the older revision.
         "changed": bool(published and updated and published_at and updated > published_at),
+        **library_facts.facts_of(row),
     }
 
 
@@ -147,9 +140,9 @@ async def refresh_summary(db: AsyncIOMotorDatabase, book_id: str) -> None:
 
 
 async def backfill_summaries(db: AsyncIOMotorDatabase) -> int:
-    """Redo the summary of every row that has none, or changed since it was made. Runs at start."""
+    """Redo the summary of every row that has none, an older one, or changed since it was made. Runs at start."""
     stale = {"$or": [
-        {"summary": {"$exists": False}},
+        {"summary.v": {"$ne": library_facts.SUMMARY_VERSION}},
         {"$expr": {"$ne": [{"$ifNull": ["$updatedAt", None]}, {"$ifNull": ["$summaryAt", None]}]}},
     ]}
     done = 0
@@ -165,14 +158,30 @@ STUDIO_SORTS: dict[str, list[tuple[str, int]]] = {
     "created": [("createdAt", -1), ("id", 1)],
     "published": [("publishedAt", -1), ("id", 1)],
 }
-STUDIO_STATUSES = ("draft", "published", "changed", "reported")
+#: The filters of the Studio list, each answered from the stored summary.
+#: "read" to "fix" are where an unpublished book stands; exactly one holds.
+_UNREAD = {"summary.status": "draft", "summary.review": None}
+STUDIO_FILTERS: dict[str, dict[str, Any]] = {
+    "draft": {"summary.status": "draft"},
+    "published": {"summary.status": "published"},
+    "changed": {"summary.changed": True},
+    "read": {**_UNREAD, "summary.stops": []},
+    "fix": {**_UNREAD, "summary.stops": {"$ne": []}},
+    "right": {"summary.status": "draft", "summary.review": "right"},
+    "work": {"summary.status": "draft", "summary.review": "work"},
+    "silent": {"summary.silent": {"$gt": 0}},
+    "bare": {"summary.bare": {"$gt": 0}},
+    "short": {"summary.short": {"$ne": {}}},
+}
+STUDIO_STATUSES = (*STUDIO_FILTERS, "reported")
 
-_ROW_FIELDS = {"_id": 0, "id": 1, "rev": 1, "createdAt": 1, "updatedAt": 1, "publishedAt": 1, "ownerId": 1, "summary": 1}
+_ROW_FIELDS = {"_id": 0, "id": 1, "rev": 1, "createdAt": 1, "updatedAt": 1, "publishedAt": 1, "ownerId": 1, "draftVersion": 1, "summary": 1}
 
 
 def _row(doc: dict[str, Any]) -> dict[str, Any]:
     summary = dict(doc.get("summary") or {})
     summary.pop("titleKey", None)
+    summary["noMeaning"] = len(summary.get("noMeaning") or [])
     return {**{k: v for k, v in doc.items() if k != "summary"}, **summary}
 
 
@@ -207,16 +216,13 @@ async def studio_page(
     base: dict[str, Any] = {"deletedAt": None, **(owner or {})}
     if query.strip():
         pattern = {"$regex": re.escape(query.strip().lower())}
-        base["$or"] = [{"summary.titleKey": pattern}, {"id": {"$regex": re.escape(query.strip()), "$options": "i"}}]
+        anywhere = {"$regex": re.escape(query.strip()), "$options": "i"}
+        # A title, the book's id, or words an author remembers from the story.
+        base["$or"] = [{"summary.titleKey": pattern}, {"id": anywhere}, {"draft.sentences.text": anywhere}]
     chosen = {"language": language, "band": band, "category": category}
     narrow = {**base, **{f"summary.{k}": v for k, v in chosen.items() if v}}
 
-    by_status: dict[str, dict[str, Any]] = {
-        "draft": {"summary.status": "draft"},
-        "published": {"summary.status": "published"},
-        "changed": {"summary.changed": True},
-        "reported": {"id": {"$in": reported}},
-    }
+    by_status: dict[str, dict[str, Any]] = {**STUDIO_FILTERS, "reported": {"id": {"$in": reported}}}
     pick = by_status.get(status or "", {})
     order = STUDIO_SORTS.get(sort, STUDIO_SORTS["updated"])
 
@@ -395,6 +401,21 @@ async def publish(
     )
     if out is None:
         raise draft_conflict()
+    return out
+
+
+async def set_review(
+    db: AsyncIOMotorDatabase, row: dict[str, Any], mark: str | None, by: str | None,
+) -> dict[str, Any]:
+    """Keep what a person thought of the draft they read. Not an edit: `updatedAt` stays."""
+    review = {"mark": mark, "of": library_facts.fingerprint(row["draft"]), "at": now(), "by": by} if mark else None
+    out = await db.library_books.find_one_and_update(
+        {"_id": row["_id"], "deletedAt": None, "draftVersion": row.get("draftVersion")},
+        {"$set": {"review": review}}, return_document=ReturnDocument.AFTER,
+    )
+    if out is None:
+        raise draft_conflict()
+    await refresh_summary(db, row["id"])
     return out
 
 

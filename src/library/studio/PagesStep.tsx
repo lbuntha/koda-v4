@@ -78,29 +78,6 @@ export function PagesStep({ draft, onEdit }: { draft: Draft; onEdit(d: Draft): v
   const pages = useMemo(() => pagesOf(draft), [draft]);
   const batch = useBatch(draft, onEdit);
   const aiAllowed = useSystem().allows("ai.artGeneration");
-  const current = open ? pages[open - 1] : null;
-  // The pictures of the words on this page (the story's, for the cover): the
-  // ones the book already declares first, then any the library can draw.
-  const suggested = [
-    ...new Set(
-      (current ? current.words : draft.sentences.flatMap((s) => s.words.map(core)))
-        .flatMap((w) => [draft.pictures[w.toLowerCase()] ?? draft.pictures[w], pictureFor(w, draft.language, PICTURE_KEYS)])
-        .filter((k): k is string => !!k),
-    ),
-  ];
-  const choose = (key: string | null | undefined) => {
-    if (!current) {
-      if (key) onEdit({ ...draft, picture: key });
-      return;
-    }
-    onEdit(withPagePicture(draft, current.ids, key));
-  };
-  const chosenKey = open === null ? null : current ? current.picture.key : draft.picture;
-  /**
-   * What "Make with AI" opens with, so the model is told what to draw rather than
-   * handed a bare line of the story and left to guess a subject out of it.
-   */
-  const promptSeed = slotPrompt(current?.text ?? "", draft.title, !current);
   const pick = (slot: Slot) => (batch.selecting ? batch.toggle(slot) : setOpen(slot));
   // Pages renumber when they are split or joined, so an open drawer would be on
   // a different page than the one it was opened for.
@@ -153,23 +130,44 @@ export function PagesStep({ draft, onEdit }: { draft: Draft; onEdit(d: Draft): v
         ))}
       </ol>
 
-      {open !== null && !batch.selecting && (
-        <PicturePanel
-          title={current ? t("studio.pages.pictureFor", { n: current.n }) : t("studio.pages.pictureForCover")}
-          chosen={chosenKey}
-          how={current?.picture.how ?? "chosen"}
-          promptSeed={promptSeed}
-          brief={{ cambodia: km }}
-          suggested={suggested}
-          photos={photosOf(draft)}
-          allowNone={!!current}
-          at={current?.picture.at ?? null}
-          onPlace={(at) => current && onEdit(withPageChoice(draft, current.ids, { at }))}
-          onChoose={choose}
-          onClose={() => setOpen(null)}
-        />
-      )}
+      {open !== null && !batch.selecting && <PagePicture draft={draft} page={open} onEdit={onEdit} onClose={() => setOpen(null)} />}
     </div>
+  );
+}
+
+/** The picture drawer for one page; page 0 is the cover. */
+export function PagePicture({ draft, page, onEdit, onClose }: { draft: Draft; page: number; onEdit(d: Draft): void; onClose(): void }) {
+  const { t } = useT();
+  const current = page ? pagesOf(draft)[page - 1] : null;
+  if (page && !current) return null;
+  // The pictures of the words on this page (the story's, for the cover): the
+  // ones the book already declares first, then any the library can draw.
+  const suggested = [
+    ...new Set(
+      (current ? current.words : draft.sentences.flatMap((s) => s.words.map(core)))
+        .flatMap((w) => [draft.pictures[w.toLowerCase()] ?? draft.pictures[w], pictureFor(w, draft.language, PICTURE_KEYS)])
+        .filter((k): k is string => !!k),
+    ),
+  ];
+  return (
+    <PicturePanel
+      title={current ? t("studio.pages.pictureFor", { n: current.n }) : t("studio.pages.pictureForCover")}
+      chosen={current ? current.picture.key : draft.picture}
+      how={current?.picture.how ?? "chosen"}
+      // Told what to draw, rather than handed a bare line of the story to guess a subject from.
+      promptSeed={slotPrompt(current?.text ?? "", draft.title, !current)}
+      brief={{ cambodia: draft.language === "km" }}
+      suggested={suggested}
+      photos={photosOf(draft)}
+      allowNone={!!current}
+      at={current?.picture.at ?? null}
+      onPlace={(at) => current && onEdit(withPageChoice(draft, current.ids, { at }))}
+      onChoose={(key) => {
+        if (current) onEdit(withPagePicture(draft, current.ids, key));
+        else if (key) onEdit({ ...draft, picture: key });
+      }}
+      onClose={onClose}
+    />
   );
 }
 

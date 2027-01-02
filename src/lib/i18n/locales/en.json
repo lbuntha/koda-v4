@@ -319,7 +319,8 @@
       "needed": "needed",
       "optional": "optional",
       "hint": "Write one language at a time. Needed languages must be written before you save; a child who chose a language that is still empty sees the first needed one."
-    }
+    },
+    "done": "Done"
   },
   "nav": {
     "home": "Home",
@@ -1275,60 +1276,29 @@
     }
   },
   "studio": {
-    "eyebrow": "Koda Library",
     "subtitle": "Write a story, let a model draft the questions, check them, and publish to every child’s library.",
     "newBook": "New book",
-    "byStatus": "Books by status",
-    "books": "Books",
-    "searchPlaceholder": "Search by title or id",
     "allLanguages": "All languages",
-    "allLevels": "All levels",
     "allShelves": "All shelves",
     "sortLabel": "Sort",
     "clear": "Clear",
     "clearFilters": "Clear filters",
     "refresh": "Refresh the list",
     "tryAgain": "Try again",
-    "caption": "Library books",
-    "perPage": "Per page",
-    "previous": "Previous",
     "next": "Next",
-    "pageOf": "page {page} of {pages}",
-    "bandAges": "Level {band} · ages {from}–{to}",
-    "levelGrade": "Level {band} · {grade} · ages {from}–{to}",
-    "publishedRev": "Published · rev {rev}",
-    "notPublished": "Not published",
-    "changedNote": "Saved since it was published — children still read the published revision",
     "reports": {
       "one": "{count} report",
       "other": "{count} reports"
-    },
-    "sentences": {
-      "one": "{count} sentence",
-      "other": "{count} sentences"
     },
     "questions": {
       "one": "{count} question",
       "other": "{count} questions"
     },
     "edit": "Edit",
-    "editBook": "Edit {title}",
     "byOwner": "by {name}",
     "col": {
-      "book": "Book",
-      "status": "Status",
       "language": "Language",
-      "level": "Level",
-      "shelf": "Shelf",
-      "content": "Content",
-      "edited": "Edited"
-    },
-    "tab": {
-      "all": "All books",
-      "draft": "Drafts",
-      "published": "Published",
-      "changed": "Unpublished changes",
-      "reported": "Reported"
+      "shelf": "Shelf"
     },
     "sort": {
       "updated": "Recently edited",
@@ -1338,17 +1308,13 @@
     },
     "empty": {
       "title": "No books yet",
-      "note": "The starter books ship with the app. Write the first one of your own — paste a story and the studio drafts the questions.",
       "write": "Write the first book"
     },
     "noMatch": {
-      "title": "No books match",
-      "filtered": "Try another search, or clear the filters.",
-      "tab": "Nothing in “{tab}” right now."
+      "title": "No books match"
     },
     "error": {
       "load": "The books could not be loaded.",
-      "open": "“{title}” could not be opened: {reason}",
       "unknown": "unknown error",
       "drafter": "The drafter failed.",
       "save": "Could not save.",
@@ -1362,56 +1328,24 @@
     },
     "offline": {
       "name": "Offline drafter",
-      "note": "no key · questions from the story’s own words",
-      "the": "The offline drafter",
-      "explain": "The offline drafter builds “which word finishes this sentence?” questions from the story’s own words. No key, no network."
+      "note": "no key · questions from the story’s own words"
     },
     "saved": "Draft saved.",
     "saveDraft": "Save draft",
-    "savedShort": "Saved",
     "published": "Published revision {rev}. Devices pick it up the next time the library opens online, and keep it for offline.",
-    "unpublished": "Taken off the shelf. Devices drop it the next time they sync.",
-    "storyChanged": "The story changed, so the questions will be drafted again.",
-    "steps": "Steps",
     "step": {
-      "source": "Source",
-      "review": "Review & modify",
-      "pages": "Pages & pictures",
-      "voice": "Voice (optional)",
-      "preview": "Preview",
-      "summary": "Summary",
-      "publish": "Publish"
+      "pages": "Pages & pictures"
     },
     "reportedBy": "Reported by readers",
-    "revision": "revision {rev}",
     "resolved": "Resolved",
-    "whoDrafts": "Who drafts the questions",
     "storyAi": {
-      "undo": "Undo story change",
-      "proposal": "Suggested revision",
-      "applyNote": "Applying a different story resets its questions and media. You can undo this change.",
-      "apply": "Apply revision",
-      "discard": "Discard",
       "open": "Write with AI",
-      "title": "Draft a story with AI",
-      "enhanceTitle": "Revise or enhance this story",
-      "note": "Describe your idea. {who} will draft an age-appropriate story that you can edit before continuing.",
-      "chooseAi": "Choose Gemini, ChatGPT, or Claude above to draft a story. Manual writing is always available.",
-      "idea": "Story idea",
-      "instructions": "Revision instructions (optional)",
       "placeholder": "e.g. A shy rabbit learns to ask friends for help in the garden",
       "placeholderKm": "ឧ. ទន្សាយអៀនមួយរៀនសុំមិត្តភក្តិជួយក្នុងសួន",
-      "revisePlaceholder": "e.g. Make the ending warmer and shorten long sentences",
-      "write": "Draft story",
-      "enhance": "Enhance story",
-      "writing": "Writing…"
+      "revisePlaceholder": "e.g. Make the ending warmer and shorten long sentences"
     },
     "field": {
       "title": "Title",
-      "idNew": "Book id (from the title unless you set one)",
-      "idFixed": "Book id (fixed)",
-      "bookLanguage": "Book language",
-      "ageBand": "Level (school grade)",
       "target": "Question target before generating",
       "targetNote": "Set each section’s target from 0–10, and matching sets from 0–5. 0 skips that section. At least 85% of each target is required to publish.",
       "noShelf": "No shelf yet",
@@ -1423,19 +1357,10 @@
     },
     "review": {
       "editSentence": "Edit sentence",
-      "editSentenceFor": "Edit sentence {line}",
       "sentenceText": "Sentence text",
       "sentenceAudioNotice": "Changing this sentence clears its old recording.",
-      "applySentence": "Apply sentence",
       "full": "This section already has its requested number of questions.",
-      "sections": "Review sections",
-      "toPublish": "To publish, reach at least 85% in each group: Understand {understand}, Words {words}, and Spell {spell}.",
-      "toPublishMatch": "Matching needs at least {match}.",
-      "splitsKm": "Word splits — check every one, then confirm",
-      "splitsEn": "Word splits (English splits on spaces)",
-      "splitsHelp": "Tap a word to join it to the next one. Use the pencil to fix, split or delete a word. Use ⌐ to join a line to the one above.",
       "joinLines": "Join {line} to {above}",
-      "lastWord": "Last word",
       "spaceAfter": "Space after word {n} of line {line}",
       "spaceAfterTitle": "Show a space after this word",
       "joinNext": "Join with the next word",
@@ -1444,15 +1369,10 @@
       "fixWord": "Fix this word — add spaces to split it",
       "splitInto": "Split into {count}",
       "saveWord": "Save word",
-      "joinInstead": "Join this line to the one above instead",
-      "deleteWordTitle": "Delete this word",
       "deleteWord": "Delete word",
       "confirmSplits": "A Khmer reader has checked the text and every split",
       "matchFull": "A book can have at most {max} matching sets.",
-      "optional": "optional",
-      "pagesHelp": "Pages break by themselves. Use the scissors to start a new page at a line, or Join to put a page back on the one before.",
       "newPageAt": "Start a new page at {line}",
-      "newLineAfter": "Start a new line after word {n} of {line}",
       "newLineTitle": "Move the words after this one to a new line on the same page"
     },
     "q": {
@@ -1463,11 +1383,6 @@
         "medium": "Medium",
         "hard": "Hard"
       },
-      "collapse": "Collapse question",
-      "expand": "Expand question",
-      "collapseLabel": "Collapse {part} {id}",
-      "expandLabel": "Expand {part} {id}",
-      "delete": "Delete {part} {id}",
       "sentence": "Sentence",
       "wordToSpell": "Word to spell",
       "notInSentence": "That word is not in this sentence.",
@@ -1514,16 +1429,7 @@
     "ai": {
       "badFormat": "The AI returned a correction in the wrong format.",
       "failed": "The AI correction failed. Try again.",
-      "checking": "Checking with AI",
-      "correct": "AI correction",
       "says": "AI says:",
-      "choices": "Suggested choices:",
-      "answer": "Suggested answer:",
-      "evidence": "evidence:",
-      "word": "Suggested word:",
-      "picture": "picture:",
-      "spellWord": "Suggested spelling word:",
-      "sentence": "sentence:",
       "unchanged": "The AI did not change this question. Try AI correction again.",
       "apply": "Apply correction",
       "keep": "Keep current"
@@ -1794,61 +1700,12 @@
       "recovered": "Your unsaved edits have been recovered.",
       "recoveryStale": "This draft changed since your unsaved edits, so you are seeing the newer saved version.",
       "takeaway": "Learning takeaway",
-      "suggest": "Suggest with AI",
       "takeawayHint": "What should students learn from this story?",
-      "fixCounts": "Review question targets",
-      "fixVoices": "Add voices for {count} story lines",
-      "fixImages": "Review {count} pages without images",
-      "media": "Media details",
-      "totalMedia": "Measured media size: {size}",
-      "uploadedImage": "Uploaded image {count}",
-      "unavailable": "Not available",
-      "title": "Before you publish",
-      "note": "A final view of what students will read, practise, see, and hear.",
-      "story": "Reading",
-      "storyValue": "{sentences} sentences · {words} words",
-      "storyDetail": "{language} · ages {ages}",
-      "questions": "Practice",
-      "questionValue": "{understand} Understand · {words} Words · {spell} Spell",
-      "questionDetail": "{checks} failed checks",
       "voices": "Voices",
-      "voiceValue": "{sentences}/{total} story lines · {words} words · {questions} quiz questions",
       "images": "Images",
-      "imageValue": "{total} unique · {pages} page choices",
-      "storage": "{size} stored audio",
-      "noStorage": "No stored audio yet",
-      "imageStorage": "{count} uploaded · {size}",
-      "builtInImages": "Built-in library art · no extra upload",
-      "learning": "What students practise",
-      "understandLearning": "Answer {count} reading-comprehension questions using evidence from the story.",
-      "vocabLearning": "Match story words to pictures: {words}",
-      "spellLearning": "Read and spell: {words}",
-      "publishCheck": "Publication check",
-      "ready": "Ready for the Publish step.",
-      "reviewNeeded": "Some publication requirements still need attention.",
-      "shelf": "Shelf: {shelf}",
-      "noShelf": "No shelf selected yet.",
-      "matchLearning": {
-        "one": "Matches questions to their answers in {count} set",
-        "other": "Matches questions to their answers in {count} sets"
-      }
+      "reviewNeeded": "Some publication requirements still need attention."
     },
     "publish": {
-      "deleteN": "delete {count}",
-      "addN": "add {count}",
-      "failing": {
-        "one": "{count} check failing — see Review",
-        "other": "{count} checks failing — see Review"
-      },
-      "bandNeeds": "band {band} needs at least 85% in each section: {list}",
-      "audioChecked": "I listened to the Khmer recordings and checked pronunciation against the text.",
-      "audioPending": "review Khmer pronunciation in Voice",
-      "splitsUnconfirmed": "the Khmer word splits are not confirmed",
-      "title": "Publish revision {rev}",
-      "note": "This saves the story, questions, and recordings as a new revision. Children already reading finish the revision they started. Missing recordings use the device voice.",
-      "notReady": "Not ready: {reasons}.",
-      "remove": "Remove from shelf",
-      "confirmDelete": "Yes, delete this book",
       "delete": "Delete"
     },
     "batch": {
@@ -1897,7 +1754,6 @@
       "one": "Delete {count}",
       "other": "Delete {count}"
     },
-    "deleteBook": "Delete {title}",
     "deleted": {
       "one": "Deleted {count} book.",
       "other": "Deleted {count} books."
@@ -1924,28 +1780,18 @@
       }
     },
     "notes": {
-      "tab": "Read & opposite",
-      "help": "Pick a story word and add its meaning, how to read it, or its opposite. Readers can turn on Help and tap a word to see its meaning.",
-      "word": "Word",
-      "notInStory": "no longer in the story",
       "reading": "How to read",
-      "meaning": "Meaning in this story",
       "opposite": "Opposite word",
       "readingHintKm": "e.g. ប្រជា ប្រី",
       "readingHintEn": "e.g. el·e·phant",
       "oppositeHintKm": "e.g. for ធំ, write តូច",
       "oppositeHintEn": "e.g. for big, write small",
-      "remove": "Remove “{word}”",
-      "addWord": "Add a story word",
-      "add": "Add word",
-      "allWords": "Every story word is already listed.",
       "aiTitle": "AI suggestions",
       "aiCheck": "Check each one — the AI can be wrong, especially about how Khmer is read. Only empty boxes are filled; nothing you wrote is changed.",
       "aiUse": "Use selected",
       "aiDismiss": "Dismiss",
       "aiNothing": "The AI had nothing new to add.",
       "aiFailed": "The AI could not make suggestions. Try again, or write them yourself.",
-      "empty": "No words yet. Add a story word yourself, or let AI suggest readings and opposites.",
       "inQuiz": "Also put in the quiz",
       "inQuizOpposite": "Opposites — join each word to its opposite",
       "inQuizReading": "How to read — join each word to how it is read",
@@ -1953,27 +1799,10 @@
       "inQuizNeedTwo": "Needs at least 2 words with this filled in."
     },
     "section": {
-      "making": "Making…",
-      "make": "Make with AI",
-      "makeN": "Make {count} with AI",
-      "write": "Add",
-      "writeSet": "Add a set",
-      "progress": "{have} of {want} — {want} needed to publish",
-      "ready": "{have} of {want} — ready",
-      "optional": "Optional · {have} so far",
-      "full": "This part already has all it needs.",
-      "empty": "No {part} questions yet. Add one yourself, or let AI draft them from the story — you can change anything it makes.",
-      "emptyMatch": "No matching sets yet. They are optional: add one yourself, or let AI draft one from the story.",
       "made": "Added {count} — check each one below.",
       "madeSome": "Added {count} of {want}. The story could not support more without repeating; add the rest yourself.",
       "madeMatch": "Added a set of {count} pairs — check it below.",
-      "nothingNew": "The AI found nothing new that does not repeat what is already here. Add one yourself.",
-      "help": {
-        "understand": "Questions about what happens in the story. Each has three choices and points at the sentence that proves the answer.",
-        "words": "A story word and three pictures — the child picks the one the word names.",
-        "spell": "A story sentence with one word missing — the child spells it.",
-        "match": "Optional. Questions and answers the child joins in pairs."
-      }
+      "nothingNew": "The AI found nothing new that does not repeat what is already here. Add one yourself."
     },
     "hall": {
       "tabBooks": "Books",
@@ -2005,6 +1834,352 @@
         "1": "1",
         "2": "2"
       }
+    },
+    "desk": {
+      "about": "About this book",
+      "add": "Add",
+      "addFromPage": "Add a word from this page",
+      "addLine": "Add a line",
+      "addMissing": "Add the missing",
+      "addPage": "Add a page",
+      "addPageAfter": "Add a page after this",
+      "addPicture": "Add a picture",
+      "addQuestion": "Add a question",
+      "agesKeep": "Ages. Leave them alone to keep each book's own.",
+      "agesTopics": "Language, ages and topics",
+      "aiBy": "AI",
+      "aiDraft": "Draft by AI, not read yet",
+      "aiDraftRead": "AI wrote this. Read it, then save it.",
+      "aiVoiceNote": "Choose who reads, then listen to one line first. Every recording of the book is there too.",
+      "all": "All",
+      "allAloud": "All read aloud",
+      "allBooks": "All books",
+      "allBooksAloud": "Every book is read aloud.",
+      "allGrades": "All grades",
+      "allHaveEnough": "Every book has enough.",
+      "allPassed": "All passed",
+      "allPictures": "All pages and AI pictures",
+      "allRead": "Every book has been read.",
+      "allRecorded": {
+        "one": "{count} line recorded",
+        "other": "All {count} lines recorded"
+      },
+      "alsoWaiting": "Also waiting",
+      "askAi": "Ask AI to fix it",
+      "askedHere": "Asked about this page",
+      "autoPages": "Let Koda break the pages",
+      "backPage": "Back",
+      "backToBook": "Back to the book",
+      "backToQuestions": "Back to questions",
+      "backToReading": "Back to reading",
+      "backToRecording": "Back to recording",
+      "barePages": {
+        "one": "{count} page has no picture. Children can still read it.",
+        "other": "{count} pages have no picture. Children can still read them."
+      },
+      "bookOf": "Book {at} of {total}",
+      "booksNeedSome": {
+        "one": "{count} book needs some.",
+        "other": "{count} books need some."
+      },
+      "canPublish": "It can be published when you have read it.",
+      "changeBooks": {
+        "one": "Change {count} book",
+        "other": "Change {count} books"
+      },
+      "changeIt": "Change it",
+      "changePicture": "Change the picture",
+      "checks": "Koda's checks",
+      "childSees": "What the child sees",
+      "childrenCan": "Children can read it now.",
+      "coverPicture": "Cover picture",
+      "deleteBook": "Delete this book",
+      "deletePage": "Delete this page",
+      "differentCount": {
+        "one": "{count} different meaning",
+        "other": "{count} different meanings"
+      },
+      "done": "Done",
+      "draftMeanings": {
+        "one": "Draft {count} meaning with AI",
+        "other": "Draft {count} meanings with AI"
+      },
+      "editBook": "Edit this book",
+      "everyPage": "Every page",
+      "everyWordDone": "Every word has a meaning.",
+      "filter": {
+        "all": "All",
+        "published": "Live",
+        "draft": "Not published",
+        "changed": "Edits not published",
+        "bare": "Pictures missing",
+        "silent": "Voice missing",
+        "short": "Questions missing",
+        "fix": "Something to fix",
+        "reported": "Reported",
+        "read": "To read",
+        "right": "Looks right",
+        "work": "Needs work"
+      },
+      "findWord": "Find the picture of “{word}”",
+      "fixCount": "{count} to fix",
+      "fixFirst": "Fix the first one",
+      "fixThenPublish": "Fix them one after another, then publish.",
+      "fromGrade": "Ages, pages and the number of questions come from the grade. You can change them later.",
+      "goNext": "Go to the next one",
+      "grade": "Grade",
+      "hasOwn": "Has its own: {meaning}",
+      "heardText": "This book has Khmer recordings. Publish only when someone has listened to them and the words match the text.",
+      "heardTitle": "Have you listened to the Khmer voice?",
+      "heardYes": "Yes, publish",
+      "homeCount": "{books}, {live} live for children",
+      "howMany": "How many questions",
+      "howStart": "How do you want to start?",
+      "howToChange": "What should change?",
+      "inEnglish": "In English",
+      "inKhmer": "In Khmer",
+      "inStory": "In the story",
+      "inStoryFound": "Found in the story",
+      "joinBefore": "Join to the page before",
+      "keepAsIs": "Keep as it is",
+      "kept": "Kept:",
+      "keptTyping": "This is what you were writing last time.",
+      "kind": {
+        "understand": "A question with three choices",
+        "words": "Find the picture of a word",
+        "spell": "Fill in the missing word",
+        "match": "Join the pairs"
+      },
+      "kindOfQuestion": "Kind of question",
+      "learn": "What the child will learn",
+      "leftAsWere": {
+        "one": "{count} left as it was.",
+        "other": "{count} left as they were."
+      },
+      "lineAfter": "Next line",
+      "lineBefore": "Line before",
+      "lineDeleted": "Line deleted",
+      "lineNeedsVoice": "Saved. This line needs a new recording.",
+      "linesLeft": "{count} of {total} lines to record",
+      "linesMissing": {
+        "one": "{count} line missing",
+        "other": "{count} lines missing"
+      },
+      "listen": "Listen",
+      "listenOrChange": "Listen or change a line",
+      "live": "Live",
+      "looksRight": "Looks right",
+      "makeBook": "Make the book",
+      "meaningLabel": "What it means, in words a child knows",
+      "missingIn": {
+        "one": "Missing in {count} book",
+        "other": "Missing in {count} books"
+      },
+      "moreOf": "{count} more {part}",
+      "movePage": "Move or delete this page",
+      "needsWork": "Needs work",
+      "newLine": "New line after this word",
+      "nextBook": "Next book",
+      "noLines": "There is nothing to read aloud yet. Write the story first.",
+      "noMeaning": "No meaning yet",
+      "noMic": "This browser cannot use a microphone here. Open Koda in Chrome or Safari.",
+      "noPicture": "No picture",
+      "noQuestionMatch": "No question matches",
+      "noQuestionsYet": "This book has no questions yet.",
+      "noStory": "The book has no story yet. Add a page.",
+      "noText": "Not written yet",
+      "noVoice": "No voice",
+      "noWord": "No word here",
+      "noneLive": "None of these are live",
+      "noneYet": "None yet",
+      "nothingAsked": "Nothing is asked about this page",
+      "nothingBroken": "Nothing is broken",
+      "nothingToPublish": "Nothing to publish in these",
+      "nothingYetPublic": "Nothing reaches children until you publish.",
+      "nowLive": {
+        "one": "{count} book now live for children.",
+        "other": "{count} books now live for children."
+      },
+      "offShelf": {
+        "one": "{count} book taken off the shelf",
+        "other": "{count} books taken off the shelf"
+      },
+      "oneByOne": "The story and its questions, one line at a time.",
+      "onlyInQuestions": "Not in the story any more",
+      "open": "Open",
+      "openQuestions": "Open questions",
+      "pageAfter": "Next page",
+      "pageBefore": "Page before",
+      "pageDeleted": "Page deleted",
+      "pageJoined": "Joined to the page before",
+      "pageLine": "Page {page}, line {n}",
+      "pageOf": "Page {page} of {pages}",
+      "pagesBare": {
+        "one": "{count} page without a picture",
+        "other": "{count} pages without a picture"
+      },
+      "pagesWith": "{have} of {total} pages",
+      "pairs": {
+        "one": "{count} pair",
+        "other": "{count} pairs"
+      },
+      "pressAgain": "Press again when you finish the line.",
+      "pressRead": "Press, read the line, press again. Space works too.",
+      "pressReplace": "This line has a recording. Press to replace it.",
+      "pressSentence": "Press a sentence on the page to change it.",
+      "publish": "Publish",
+      "publishBooks": {
+        "one": "Publish {count} book",
+        "other": "Publish {count} books"
+      },
+      "publishEdits": "Publish the edits",
+      "publishToShow": {
+        "one": "{count} is live: publish it to show children.",
+        "other": "{count} are live: publish them to show children."
+      },
+      "questionDeleted": "Question deleted",
+      "questionOf": "Question {n} of {total} · {part}",
+      "questions": "Questions",
+      "readAgain": "Read it again",
+      "readAsChild": "Read as a child",
+      "readOf": "{done} of {total} read",
+      "readTheseToo": "Read these too",
+      "readyCount": "{count} ready",
+      "record": "Record",
+      "recordAgain": "Record again",
+      "recordBook": "Record this book",
+      "recordLine": "Record this line",
+      "recordRest": "Record the rest",
+      "recordWord": "Record the word",
+      "recorded": "Recorded",
+      "recordedOf": "{done} of {total} recorded",
+      "removeTake": "Remove",
+      "removeWord": "Take off the list",
+      "restOfBook": "Rest of the book",
+      "review": "Review",
+      "reviewKeys": "Keyboard: arrows turn pages, Enter for right, F for needs work.",
+      "save": {
+        "saved": "Saved",
+        "waiting": "Saving…",
+        "saving": "Saving…",
+        "failed": "Not saved yet. Kept on this device.",
+        "conflict": "Changed somewhere else. Open the book again."
+      },
+      "saveNext": "Save, next word",
+      "saveStory": "Save the story",
+      "saveWord": "Save",
+      "saved": "Saved",
+      "savedIn": {
+        "one": "Saved in {count} book.",
+        "other": "Saved in {count} books."
+      },
+      "searchHint": "A title, or words in the story",
+      "searchQuestions": "Search questions",
+      "searchQuestionsHint": "Words in a question or an answer",
+      "searchWords": "Search words",
+      "searchWordsHint": "A word, or part of a meaning",
+      "seeThem": "See them",
+      "selectAll": "Select all {count}",
+      "selectedBooks": "Selected books",
+      "shelfAndAges": "Shelf and ages",
+      "show": {
+        "all": "Every book",
+        "short": "Books that need some",
+        "silent": "No voice"
+      },
+      "someFailed": "Something to fix",
+      "spellWord": "Spell “{word}”",
+      "splitsChecked": "I checked every word split in this book",
+      "splitsHelp": "Press a word to fix it, split it, or join it to the next one.",
+      "splitsWait": "Someone who reads Khmer must check the word splits.",
+      "stopAndKeep": "Stop and keep",
+      "storyChanged": "Story saved. New lines: {added}. Lines removed: {removed}.",
+      "suggest": "Suggest",
+      "suggestReadings": "Suggest readings and opposites",
+      "tab": {
+        "questions": "Questions",
+        "words": "Words",
+        "voice": "Voice",
+        "book": "Book"
+      },
+      "takeLost": "This recording was not saved.",
+      "takeMe": "Take me there",
+      "takeOff": "Take off the shelf",
+      "theIdea": "The idea",
+      "theStory": "The story",
+      "thingsToFix": {
+        "one": "{count} thing to fix before publishing",
+        "other": "{count} things to fix before publishing"
+      },
+      "tickABook": "Tick at least one book.",
+      "toFix": "Something to fix",
+      "toReachGoal": "{list} to reach this book's goal.",
+      "toRead": "Books to read",
+      "toReadCount": {
+        "one": "{count} book to read. Koda's checks all pass; it waits for a person.",
+        "other": "{count} books to read. Koda's checks all pass; they wait for a person."
+      },
+      "toRecordCount": "{lines} lines without a voice. Books: {books}, live: {live}.",
+      "tooMany": "{part}: {have} questions, but the goal is {want}. Delete some or raise the goal.",
+      "turnForWords": "Turn to a page to add more words from it.",
+      "turnPage": "Turn the page",
+      "turnToChange": "Turn to a page to change its words, picture and questions.",
+      "undo": "Undo",
+      "untickNote": "Untick a book where the word means something else. It keeps its own meaning, or stays empty.",
+      "useAiVoice": "Use an AI voice instead",
+      "useInBooks": {
+        "one": "Use this in {count} book",
+        "other": "Use this in {count} books"
+      },
+      "waitChanged": {
+        "one": "{count} live book with edits children don't have yet",
+        "other": "{count} live books with edits children don't have yet"
+      },
+      "waitChangedNote": "Can go out now: {ready}. Something to fix first: {blocked}.",
+      "waitRight": {
+        "one": "{count} book you said looks right",
+        "other": "{count} books you said look right"
+      },
+      "waitRightNote": "Ready for children",
+      "waitWork": {
+        "one": "{count} book marked as needing work",
+        "other": "{count} books marked as needing work"
+      },
+      "way": {
+        "paste": "Paste a story",
+        "ai": "Ask AI to write one",
+        "empty": "Start with an empty book"
+      },
+      "wayNote": {
+        "paste": "Koda breaks it into pages",
+        "ai": "Say the idea. You read the story before it is kept.",
+        "empty": "Write it page by page"
+      },
+      "whatKind": "What kind of question?",
+      "wholeStory": "Write the whole story at once",
+      "wholeStoryNote": "Change the full text here. Pages, pictures and recordings of lines you do not change are kept.",
+      "wordRemoved": "“{word}” taken off the list",
+      "wordShow": {
+        "need": "Need a meaning",
+        "different": "Different meanings",
+        "done": "Done",
+        "all": "All"
+      },
+      "wordSplits": "Word splits",
+      "words": "Words",
+      "wordsAllHave": "Every word here has a meaning.",
+      "wordsDone": "{done} of {total} words have a meaning everywhere",
+      "wordsHere": "Words on this page",
+      "wordsNeed": {
+        "one": "{count} word has no meaning in at least one book. Children who tap it get no explanation.",
+        "other": "{count} words have no meaning in at least one book. Children who tap them get no explanation."
+      },
+      "wordsNone": "No words are explained in this book yet.",
+      "wordsNote": "Write a meaning once. Every book with the word can use it.",
+      "wordsWithout": "{count} of {total} words have no meaning yet.",
+      "writeIt": "Write it",
+      "writeMeaning": "Write the meaning first.",
+      "writeMissing": "Write the missing ones with AI"
     }
   },
   "time": {
