@@ -11,6 +11,7 @@ import { ResultsStage } from "../results/ResultsStage";
 import { JourneyIntro, type JourneyStop } from "../journey/JourneyIntro";
 import { FULL_STAGE, useStageFullscreen } from "../useStageFullscreen";
 import { VerdictControls } from "../VerdictControls";
+import { GlassButton } from "../ui/GlassButton";
 import { World3D, type PlaceBuilder } from "../World3D";
 import type { PlaceRoundState, TalkingPlace } from "./usePlaceRound";
 
@@ -36,7 +37,10 @@ interface PlaceRoundProps<Q extends RoundQuestion, H extends TalkingPlace> {
   onStartOver?(): void;
   demoSteps: DemoStep[];
   demoScene(step: number, phase: DemoPhase): React.ReactNode;
-  stops: JourneyStop[];
+  /** The journey in. Not needed with `atPlace`. */
+  stops?: JourneyStop[];
+  /** Right / try again on a glass card instead of the 3D board. */
+  glassVerdict?: boolean;
   /** Which stop this is when the host gave no lesson. */
   lessonId: string;
   /** Buttons and words over the scene (answer choices, "All picked!"). Hidden until the child starts. */
@@ -71,7 +75,7 @@ export function PlaceRound<Q extends RoundQuestion, H extends TalkingPlace>(prop
   return (
     <SkillRound
       resultsScene={(results) => <ResultsStage results={results} />}
-      feedbackView={is3d ? (view) => <VerdictControls view={view} stage={stage.current} onVerdict={place.setVerdict} /> : undefined}
+      feedbackView={is3d ? (view) => <VerdictControls view={view} stage={stage.current} onVerdict={place.setVerdict} glass={props.glassVerdict} /> : undefined}
       koda={koda}
       lesson={lesson}
       fallbackTitle={name}
@@ -108,7 +112,7 @@ export function PlaceRound<Q extends RoundQuestion, H extends TalkingPlace>(prop
           {!arrived && (
             <JourneyIntro
               koda={koda}
-              stops={props.stops}
+              stops={props.stops ?? []}
               t={words}
               lessonId={lesson?.id ?? props.lessonId}
               practice={practising}
@@ -150,42 +154,43 @@ export function PlaceRound<Q extends RoundQuestion, H extends TalkingPlace>(prop
             </p>
           )}
           {arrived && !started && (
-            <div className="absolute inset-0 z-20 flex items-end justify-center bg-gradient-to-t from-ink-900/45 via-transparent to-transparent p-3 sm:items-center">
-              <div className="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl" role="dialog" aria-label={lesson?.title ?? name}>
-                <p className="text-xs font-bold uppercase tracking-wider text-violet-600">
+            <div className="absolute inset-0 z-20 flex items-end justify-center bg-gradient-to-t from-violet-950/30 via-transparent to-transparent p-3 sm:items-center">
+              <div className="koda-glass-strong koda-thought max-h-full w-full max-w-md overflow-y-auto rounded-[2rem] p-5" role="dialog" aria-label={lesson?.title ?? name}>
+                <p className="text-sm font-bold text-violet-800">
                   {name} · {props.from}
                 </p>
-                <h2 className="mt-1 text-2xl font-extrabold text-ink-900">{copy.targetObjective ?? prompt}</h2>
-                {bubble && <p className="mt-2 rounded-2xl bg-violet-50 px-3 py-2 text-base font-semibold text-violet-800">{bubble}</p>}
+                <h2 className="mt-1 text-2xl font-black leading-tight text-slate-900">{copy.targetObjective ?? prompt}</h2>
+                {bubble && <p className="koda-glass-chip mt-2 rounded-2xl px-3 py-2 text-base font-semibold text-violet-900">{bubble}</p>}
                 <ol className="mt-3 space-y-2">
                   {(copy.stepByStep ?? []).map((line, i) => (
-                    <li key={i} className="flex items-start gap-3 text-base text-ink-800">
+                    <li key={i} className="koda-glass-chip flex items-center gap-3 rounded-2xl px-3 py-2 text-base font-semibold text-slate-800">
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-600 text-sm font-bold text-white">{i + 1}</span>
                       <span>{line}</span>
                     </li>
                   ))}
                 </ol>
                 {!practising && (
-                  <button type="button" onClick={demo.show} className="mt-3 text-sm font-bold text-violet-700 underline underline-offset-4">
+                  <GlassButton quiet onClick={demo.show} className="mt-1">
                     {words("start.how")}
-                  </button>
+                  </GlassButton>
                 )}
-                <div className="mt-4 flex gap-2">
+                <div className={`${practising ? "mt-4" : "mt-1"} flex gap-2`}>
                   {speaks && (
-                    <button type="button" onClick={introduce} aria-label={words("start.listen")} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-violet-100 text-violet-700">
+                    <button type="button" onClick={introduce} aria-label={words("start.listen")} className="koda-press koda-glass-chip flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-violet-800">
                       <Volume2 className="h-6 w-6" />
                     </button>
                   )}
-                  <button
-                    type="button"
+                  <GlassButton
+                    primary
+                    big
+                    className="flex-1"
                     onClick={() => {
                       place.setStarted(true);
                       void say(prompt);
                     }}
-                    className="h-12 flex-1 rounded-2xl bg-violet-600 text-lg font-extrabold text-white shadow-md active:scale-[0.98]"
                   >
                     {words("start.go")}
-                  </button>
+                  </GlassButton>
                 </div>
               </div>
             </div>
@@ -195,7 +200,7 @@ export function PlaceRound<Q extends RoundQuestion, H extends TalkingPlace>(prop
             type="button"
             onClick={toggleFull}
             aria-label={full ? t("round.exitFullscreen") : t("round.fullscreen")}
-            className="absolute left-3 top-3 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-ink-900 shadow-md"
+            className="absolute left-3 top-3 z-30 flex h-11 w-11 items-center justify-center rounded-full text-slate-900 koda-glass koda-press"
             style={full ? { top: "calc(0.75rem + env(safe-area-inset-top))" } : undefined}
           >
             {full ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}

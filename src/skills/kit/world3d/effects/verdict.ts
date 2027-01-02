@@ -11,6 +11,8 @@ export interface Verdict3D {
   tone: "correct" | "tryAgain";
   title: string;
   message?: string;
+  /** The words are shown on a glass card over the scene: only the star and confetti play here. */
+  noBoard?: boolean;
 }
 
 export interface VerdictLayer {
@@ -224,7 +226,7 @@ export function createVerdictLayer(three: typeof import("three"), scene: Scene, 
       const tone = TONE[verdict.tone];
       slabMaterial.color.set(tone.rim);
       slabEdge.color.set(tone.deep);
-      board.visible = true;
+      board.visible = !verdict.noBoard;
       target = 1;
       clock = 0;
       if (motion) {

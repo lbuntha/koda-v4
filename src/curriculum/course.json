@@ -483,40 +483,26 @@
     {
       "id": "u38",
       "unitNumber": 38,
-      "title": "Unit 38: Observation Quest",
-      "description": "Build visual search skills across beach, park, home, market, farm, forest, and school scenes",
+      "title": "Unit 38: Hide and Seek",
+      "description": "Look closely and find friends hiding in Angkor Temple and the jungle",
       "icon": "O",
       "lessons": [
-        "observation/find-one-object",
-        "observation/find-two-objects",
-        "observation/find-three-objects",
-        "observation/search-by-shape",
-        "observation/ignore-lookalikes",
-        "observation/find-turned-objects",
-        "observation/find-different-sizes",
-        "observation/find-peeking-objects",
-        "observation/search-a-busy-scene",
-        "observation/search-the-castle",
-        "observation/find-all-the-frogs",
-        "observation/untangle-the-pile",
-        "observation/same-or-mirrored",
-        "observation/hiding-in-the-pattern",
-        "observation/follow-the-shadow",
-        "observation/find-what-belongs",
-        "observation/spot-three-differences",
-        "observation/spot-five-differences",
-        "observation/spot-seven-differences",
-        "observation/hidden-object-challenge"
+        "observation/spot-a-clue",
+        "observation/small-part-whole-friend",
+        "observation/look-everywhere",
+        "observation/only-these-friends",
+        "observation/look-at-the-colour",
+        "observation/shadow-friends"
       ]
     },
     {
       "id": "u39",
       "unitNumber": 39,
-      "title": "Unit 39: Practice — Observation Quest",
-      "description": "Independent hidden-object practice across all ten locations and taught search modes",
+      "title": "Unit 39: Practice — Hide and Seek",
+      "description": "Find hiding friends on your own, every way of looking mixed",
       "icon": "O",
       "lessons": [
-        "observation/practice-object-hunt"
+        "observation/practice-hide-and-seek"
       ]
     },
     {

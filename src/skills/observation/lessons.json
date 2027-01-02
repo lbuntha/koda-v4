@@ -1,1184 +1,430 @@
 {
   "lessons": [
     {
-      "id": "find-one-object",
-      "title": "Find One Object",
-      "concept": "Focused Visual Matching",
-      "conceptKey": "visual-matcher",
+      "id": "spot-a-clue",
+      "title": "Spot a Clue",
+      "concept": "Look for Small Clues",
+      "conceptKey": "clue-spotter",
       "requires": [],
-      "activity": "observation/object-hunt",
+      "activity": "observation/hidden-hunt",
       "params": {
         "level": 1,
         "question": {
-          "mode": "exact",
-          "sceneIds": [
-            "beach-sandcastle-shore",
-            "beach-seaside-cafe"
-          ],
-          "objectCount": 6,
-          "targetCount": 1,
-          "questionsPerRound": 5
+          "steps": [
+            {
+              "find": 2,
+              "show": "easy"
+            },
+            {
+              "find": 2,
+              "show": "easy"
+            },
+            {
+              "find": 3,
+              "show": "easy"
+            },
+            {
+              "find": 3,
+              "show": "easy"
+            }
+          ]
         },
         "play": {
-          "mode": "object_hunt",
+          "mode": "clue",
           "tier": "beginner",
-          "difficultyColor": "indigo",
-          "category": "Visual Matching",
-          "shortDesc": "Match one target picture inside a lively beach scene",
-          "targetObjective": "Find the object that matches the picture.",
+          "difficultyColor": "emerald",
+          "category": "Look and Find",
+          "shortDesc": "Friends are hiding. Find them by the part you can see",
+          "targetObjective": "Find the friends who are hiding!",
           "stepByStep": [
-            "Look at the target picture.",
-            "Scan one small part of the beach at a time.",
-            "Tap the matching object."
+            "Look at the pictures of your friends.",
+            "Look for a small part: an ear or a tail.",
+            "Tap it. Your friend comes out!"
           ],
-          "kidTip": "Move your eyes slowly from left to right.",
-          "audioPrompt": "Welcome to the beach. Look at the target, then find the matching hidden object."
-        },
-        "guide": {
-          "enabled": true
+          "kidTip": "Part of your friend is always showing.",
+          "audioPrompt": "Our friends are hiding. Look for an ear or a tail!"
         }
       },
       "difficulty": "Easy",
-      "iconName": "search",
-      "iconTone": "indigo",
-      "pedagogyTip": "A single exact target isolates visual matching and systematic scanning.",
+      "iconName": "target",
+      "iconTone": "emerald",
+      "pedagogyTip": "Looking for one small clue is the first step of careful looking. At home: hide a toy with a part showing, and ask what gave it away.",
       "standards": [],
-      "trajectoryLevel": "visual-matcher",
+      "trajectoryLevel": "clue-spotter",
+      "ageBand": [
+        4,
+        6
+      ]
+    },
+    {
+      "id": "small-part-whole-friend",
+      "title": "Small Part, Whole Friend",
+      "concept": "Know the Whole from a Part",
+      "conceptKey": "part-whole-observer",
+      "requires": [
+        "clue-spotter"
+      ],
+      "activity": "observation/hidden-hunt",
+      "params": {
+        "level": 2,
+        "question": {
+          "steps": [
+            {
+              "find": 3,
+              "show": "easy"
+            },
+            {
+              "find": 2,
+              "show": "hard"
+            },
+            {
+              "find": 3,
+              "show": "hard"
+            },
+            {
+              "find": 3,
+              "show": "hard"
+            }
+          ]
+        },
+        "play": {
+          "mode": "part",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Look and Find",
+          "shortDesc": "Only a little part shows. Who is it?",
+          "targetObjective": "Only a little part shows. Who is it?",
+          "stepByStep": [
+            "Look at the pictures first.",
+            "Find a small part. Who does it belong to?",
+            "Tap to check if you are right."
+          ],
+          "kidTip": "Look at the colour and the shape of the part.",
+          "audioPrompt": "This time only a little part shows. Who is it?"
+        }
+      },
+      "difficulty": "Easy",
+      "iconName": "target",
+      "iconTone": "cyan",
+      "pedagogyTip": "Naming a whole thing from a small part trains careful looking and memory. At home: cover most of a picture and guess what it is.",
+      "standards": [],
+      "trajectoryLevel": "part-whole-observer",
       "ageBand": [
         5,
         7
       ]
     },
     {
-      "id": "find-two-objects",
-      "title": "Find Two Objects",
-      "concept": "Visual Search and Working Memory",
-      "conceptKey": "visual-scanner",
+      "id": "look-everywhere",
+      "title": "Look Everywhere",
+      "concept": "Look in Order and Miss Nothing",
+      "conceptKey": "careful-searcher",
       "requires": [
-        "visual-matcher"
+        "part-whole-observer"
       ],
-      "activity": "observation/object-hunt",
+      "activity": "observation/hidden-hunt",
       "params": {
-        "level": 2,
+        "level": 3,
         "question": {
-          "mode": "exact",
-          "sceneIds": [
-            "park-playground-picnic",
-            "park-botanical-pond"
-          ],
-          "objectCount": 8,
-          "targetCount": 2,
-          "questionsPerRound": 5
+          "steps": [
+            {
+              "find": 3,
+              "show": "easy"
+            },
+            {
+              "find": 4,
+              "show": "easy"
+            },
+            {
+              "find": 3,
+              "show": "hard"
+            },
+            {
+              "find": 4,
+              "show": "easy"
+            }
+          ]
         },
         "play": {
-          "mode": "object_hunt",
-          "tier": "beginner",
-          "difficultyColor": "cyan",
-          "category": "Visual Search",
-          "shortDesc": "Keep two park targets in mind and find them in any order",
-          "targetObjective": "Find both hidden objects in any order.",
+          "mode": "order",
+          "tier": "easy",
+          "difficultyColor": "indigo",
+          "category": "Look and Find",
+          "shortDesc": "Look from one side to the other, so you miss no one",
+          "targetObjective": "Look everywhere. Don't miss anyone!",
           "stepByStep": [
-            "Look at both target pictures.",
-            "Choose one and scan the scene in sections.",
-            "Found objects become fully visible while you find the other."
+            "Start on the left side.",
+            "Move your eyes slowly to the right.",
+            "Look near, then look far."
           ],
-          "kidTip": "Find one target first, then look again for the other.",
-          "audioPrompt": "Explore the city park and find two hidden objects in any order."
-        },
-        "guide": {
-          "enabled": true
+          "kidTip": "Look near first, then look far away.",
+          "audioPrompt": "Look from one side to the other. Don't miss anyone!"
         }
       },
-      "difficulty": "Easy",
-      "iconName": "search",
-      "iconTone": "cyan",
-      "pedagogyTip": "Two targets add working-memory demand while persistent opacity state reduces repeated search.",
+      "difficulty": "Medium",
+      "iconName": "target",
+      "iconTone": "indigo",
+      "pedagogyTip": "Looking in order, left to right and near to far, misses less than looking here and there. At home: look for something on a shelf, one row at a time.",
       "standards": [],
-      "trajectoryLevel": "visual-scanner",
+      "trajectoryLevel": "careful-searcher",
       "ageBand": [
         5,
         8
       ]
     },
     {
-      "id": "find-three-objects",
-      "title": "Find Three Objects",
-      "concept": "Systematic Scene Scanning",
-      "conceptKey": "selective-attender",
+      "id": "only-these-friends",
+      "title": "Only These Friends",
+      "concept": "Find Only What You Need",
+      "conceptKey": "selective-observer",
       "requires": [
-        "visual-scanner"
+        "careful-searcher"
       ],
-      "activity": "observation/object-hunt",
-      "params": {
-        "level": 3,
-        "question": {
-          "mode": "exact",
-          "sceneIds": [
-            "home-busy-playroom",
-            "home-cozy-bedroom"
-          ],
-          "objectCount": 10,
-          "targetCount": 3,
-          "questionsPerRound": 5
-        },
-        "play": {
-          "mode": "object_hunt",
-          "tier": "intermediate",
-          "difficultyColor": "purple",
-          "category": "Selective Attention",
-          "shortDesc": "Scan a complete home scene for three targets",
-          "targetObjective": "Find all three hidden objects without rushing.",
-          "stepByStep": [
-            "Study all three target pictures.",
-            "Sweep the scene from top to bottom.",
-            "Check each corner before moving on."
-          ],
-          "kidTip": "Split the scene into four parts and check each part.",
-          "audioPrompt": "Look through the family home and find all three hidden objects."
-        },
-        "guide": {
-          "enabled": true
-        }
-      },
-      "difficulty": "Medium",
-      "iconName": "scan-search",
-      "iconTone": "purple",
-      "pedagogyTip": "A denser home scene rewards quadrant scanning rather than random tapping.",
-      "standards": [],
-      "trajectoryLevel": "selective-attender",
-      "ageBand": [
-        6,
-        9
-      ]
-    },
-    {
-      "id": "search-by-shape",
-      "title": "Look at the Shape",
-      "concept": "Shape-Based Visual Search",
-      "conceptKey": "shape-feature-searcher",
-      "requires": [
-        "selective-attender"
-      ],
-      "activity": "observation/object-hunt",
+      "activity": "observation/hidden-hunt",
       "params": {
         "level": 4,
         "question": {
-          "mode": "silhouette",
-          "sceneIds": [
-            "market-fruit-market",
-            "market-bakery-cafe"
-          ],
-          "objectCount": 10,
-          "targetCount": 3,
-          "questionsPerRound": 5,
-          "targetScale": 0.74,
-          "camouflageStrength": 0.3
-        },
-        "play": {
-          "mode": "object_hunt",
-          "tier": "intermediate",
-          "difficultyColor": "pink",
-          "category": "Shape Search",
-          "shortDesc": "Use only an object's outline to locate it in the market",
-          "targetObjective": "Match each dark shape to an object in the scene.",
-          "stepByStep": [
-            "Study the outside shape.",
-            "Ignore colour and compare the outline.",
-            "Find all three matching objects."
-          ],
-          "kidTip": "Look for corners, curves, handles, and long edges.",
-          "audioPrompt": "At Market Street, use each silhouette to find three hidden objects."
-        },
-        "guide": {
-          "enabled": true
-        }
-      },
-      "difficulty": "Medium",
-      "iconName": "shapes",
-      "iconTone": "pink",
-      "pedagogyTip": "Silhouette previews isolate contour recognition from colour cues.",
-      "standards": [],
-      "trajectoryLevel": "shape-feature-searcher",
-      "ageBand": [
-        6,
-        9
-      ]
-    },
-    {
-      "id": "ignore-lookalikes",
-      "title": "Ignore the Look-Alikes",
-      "concept": "Feature Conjunction Search",
-      "conceptKey": "feature-conjunction-searcher",
-      "requires": [
-        "shape-feature-searcher"
-      ],
-      "activity": "observation/object-hunt",
-      "params": {
-        "level": 5,
-        "question": {
-          "mode": "near_decoys",
-          "sceneIds": [
-            "beach-sandcastle-shore",
-            "beach-seaside-cafe",
-            "park-playground-picnic",
-            "park-botanical-pond",
-            "home-busy-playroom",
-            "home-cozy-bedroom",
-            "market-fruit-market",
-            "market-bakery-cafe"
-          ],
-          "objectCount": 10,
-          "targetCount": 3,
-          "questionsPerRound": 5,
-          "targetScale": 0.74,
-          "camouflageStrength": 0.36
-        },
-        "play": {
-          "mode": "object_hunt",
-          "tier": "advanced",
-          "difficultyColor": "pink",
-          "category": "Feature Search",
-          "shortDesc": "Compare small details while ignoring related objects",
-          "targetObjective": "Find the exact objects and ignore the look-alikes.",
-          "stepByStep": [
-            "Study the target's full shape.",
-            "Compare one visible feature at a time.",
-            "Reject objects that match only partly."
-          ],
-          "kidTip": "Check shape first, then colour and small details.",
-          "audioPrompt": "Look closely across the city places. Find the exact objects and ignore the look-alikes."
-        },
-        "guide": {
-          "enabled": true
-        }
-      },
-      "difficulty": "Hard",
-      "iconName": "scan-search",
-      "iconTone": "pink",
-      "pedagogyTip": "Related distractors require the learner to combine multiple visible features.",
-      "standards": [],
-      "trajectoryLevel": "feature-conjunction-searcher",
-      "ageBand": [
-        7,
-        9
-      ]
-    },
-    {
-      "id": "find-turned-objects",
-      "title": "Find the Turned Objects",
-      "concept": "Rotation-Invariant Matching",
-      "conceptKey": "rotation-invariant-matcher",
-      "requires": [
-        "feature-conjunction-searcher"
-      ],
-      "activity": "observation/object-hunt",
-      "params": {
-        "level": 6,
-        "question": {
-          "mode": "rotation",
-          "sceneIds": [
-            "farm-barnyard-morning",
-            "farm-farm-stand",
-            "forest-tent-clearing",
-            "forest-ranger-cabin"
-          ],
-          "objectCount": 10,
-          "targetCount": 3,
-          "questionsPerRound": 5,
-          "targetScale": 0.72,
-          "camouflageStrength": 0.52
-        },
-        "play": {
-          "mode": "object_hunt",
-          "tier": "advanced",
-          "difficultyColor": "emerald",
-          "category": "Rotation Search",
-          "shortDesc": "Recognize farm and forest objects after they have been turned",
-          "targetObjective": "Find each object even when it points another way.",
-          "stepByStep": [
-            "Study the target's important parts.",
-            "Imagine turning the object in your mind.",
-            "Find the same parts in the scene."
-          ],
-          "kidTip": "The direction can change, but the object's parts stay the same.",
-          "audioPrompt": "Search the farm and forest. Find the objects even when they are turned."
-        },
-        "guide": {
-          "enabled": true
-        }
-      },
-      "difficulty": "Hard",
-      "iconName": "rotate-cw",
-      "iconTone": "emerald",
-      "pedagogyTip": "Large authored rotations build orientation-invariant recognition without reducing the effective touch target.",
-      "standards": [],
-      "trajectoryLevel": "rotation-invariant-matcher",
-      "ageBand": [
-        7,
-        9
-      ]
-    },
-    {
-      "id": "find-different-sizes",
-      "title": "Same Object, New Size",
-      "concept": "Scale-Invariant Matching",
-      "conceptKey": "scale-invariant-matcher",
-      "requires": [
-        "rotation-invariant-matcher"
-      ],
-      "activity": "observation/object-hunt",
-      "params": {
-        "level": 7,
-        "question": {
-          "mode": "scale",
-          "sceneIds": [
-            "school-art-classroom",
-            "school-library-lab"
-          ],
-          "objectCount": 10,
-          "targetCount": 4,
-          "questionsPerRound": 5,
-          "targetScale": 0.72,
-          "camouflageStrength": 0.56
-        },
-        "play": {
-          "mode": "object_hunt",
-          "tier": "advanced",
-          "difficultyColor": "cyan",
-          "category": "Size Search",
-          "shortDesc": "Match school objects when their scene size differs from the preview",
-          "targetObjective": "Find the same objects at different sizes.",
-          "stepByStep": [
-            "Notice the object's shape and parts.",
-            "Ignore whether it looks larger or smaller.",
-            "Find all four exact matches."
-          ],
-          "kidTip": "Size can change, but the shape and details still match.",
-          "audioPrompt": "Explore the school. Find the same objects even when their sizes are different."
-        },
-        "guide": {
-          "enabled": true
-        }
-      },
-      "difficulty": "Hard",
-      "iconName": "scaling",
-      "iconTone": "cyan",
-      "pedagogyTip": "Controlled size variation separates identity from apparent scale while keeping every hit region accessible.",
-      "standards": [],
-      "trajectoryLevel": "scale-invariant-matcher",
-      "ageBand": [
-        7,
-        9
-      ]
-    },
-    {
-      "id": "find-peeking-objects",
-      "title": "Find What Is Peeking Out",
-      "concept": "Partial Object Completion",
-      "conceptKey": "partial-object-completer",
-      "requires": [
-        "scale-invariant-matcher"
-      ],
-      "activity": "observation/object-hunt",
-      "params": {
-        "level": 8,
-        "question": {
-          "mode": "occluded",
-          "sceneIds": [
-            "harbor-harbor-docks",
-            "harbor-aquarium-gallery"
-          ],
-          "objectCount": 10,
-          "targetCount": 4,
-          "questionsPerRound": 5,
-          "targetScale": 0.7,
-          "camouflageStrength": 0.6
-        },
-        "play": {
-          "mode": "object_hunt",
-          "tier": "advanced",
-          "difficultyColor": "cyan",
-          "category": "Partial Search",
-          "shortDesc": "Recognize harbor objects when only part of each object is visible",
-          "targetObjective": "Find all four objects from the parts that are peeking out.",
-          "stepByStep": [
-            "Study the complete target picture.",
-            "Look for a matching edge or important part.",
-            "Imagine the hidden part and tap the exact object."
-          ],
-          "kidTip": "A handle, point, or curve can identify the whole object.",
-          "audioPrompt": "Search the harbor and aquarium. Find four objects from the parts that are peeking out."
-        },
-        "guide": {
-          "enabled": true
-        }
-      },
-      "difficulty": "Hard",
-      "iconName": "scan-eye",
-      "iconTone": "cyan",
-      "pedagogyTip": "Seventy-two percent visibility develops perceptual completion while retaining a fair identifying feature.",
-      "standards": [],
-      "trajectoryLevel": "partial-object-completer",
-      "ageBand": [
-        7,
-        9
-      ]
-    },
-    {
-      "id": "search-a-busy-scene",
-      "title": "Search the Busy Scene",
-      "concept": "Figure-Ground Search",
-      "conceptKey": "figure-ground-searcher",
-      "requires": [
-        "partial-object-completer"
-      ],
-      "activity": "observation/object-hunt",
-      "params": {
-        "level": 9,
-        "question": {
-          "mode": "clutter",
-          "sceneIds": [
-            "museum-planetarium",
-            "museum-robotics-hall"
-          ],
-          "objectCount": 10,
-          "targetCount": 5,
-          "questionsPerRound": 5,
-          "targetScale": 0.7,
-          "camouflageStrength": 0.66
-        },
-        "play": {
-          "mode": "object_hunt",
-          "tier": "expert",
-          "difficultyColor": "purple",
-          "category": "Figure Ground",
-          "shortDesc": "Separate five museum targets from dense exhibits and repeated shapes",
-          "targetObjective": "Find five objects inside the busy museum scene.",
-          "stepByStep": [
-            "Choose one target and remember its strongest feature.",
-            "Scan one museum section at a time.",
-            "Ignore background shapes that match only partly."
-          ],
-          "kidTip": "Finish one small area before moving to the next.",
-          "audioPrompt": "The science museum is busy. Search one section at a time and find all five objects."
-        },
-        "guide": {
-          "enabled": true
-        }
-      },
-      "difficulty": "Advanced",
-      "iconName": "scan-search",
-      "iconTone": "purple",
-      "pedagogyTip": "Dense low-contrast exhibits increase figure-ground demand without introducing ambiguous exact duplicates.",
-      "standards": [],
-      "trajectoryLevel": "figure-ground-searcher",
-      "ageBand": [
-        8,
-        9
-      ]
-    },
-    {
-      "id": "search-the-castle",
-      "title": "Search the Castle",
-      "concept": "Themed Scene Search",
-      "conceptKey": "themed-scene-searcher",
-      "requires": [
-        "figure-ground-searcher"
-      ],
-      "activity": "observation/object-hunt",
-      "params": {
-        "level": 10,
-        "question": {
-          "mode": "clutter",
-          "sceneIds": [
-            "castle-royal-courtyard"
-          ],
-          "objectCount": 10,
-          "targetCount": 4,
-          "questionsPerRound": 5,
-          "targetScale": 0.7,
-          "camouflageStrength": 0.62
-        },
-        "play": {
-          "mode": "object_hunt",
-          "tier": "challenge",
-          "difficultyColor": "indigo",
-          "category": "Visual Search",
-          "shortDesc": "Hunt for royal treasures around the castle courtyard",
-          "targetObjective": "Find every object hiding in the castle.",
-          "stepByStep": [
-            "Look at the four target pictures.",
-            "Search the towers, then the walls, then the ground.",
-            "Tap each object you find."
-          ],
-          "kidTip": "Check the shadows near the walls - things hide well there.",
-          "audioPrompt": "Welcome to the castle. Find the four royal objects hidden in the courtyard."
-        },
-        "guide": {
-          "enabled": true
-        }
-      },
-      "difficulty": "Medium",
-      "iconName": "search",
-      "iconTone": "indigo",
-      "pedagogyTip": "A new place keeps figure-ground search effortful once earlier scenes feel familiar.",
-      "standards": [],
-      "trajectoryLevel": "themed-scene-searcher",
-      "ageBand": [
-        6,
-        9
-      ]
-    },
-    {
-      "id": "find-all-the-frogs",
-      "title": "Find All the Frogs",
-      "concept": "Exhaustive Search & Keeping Count",
-      "conceptKey": "exhaustive-searcher",
-      "requires": [
-        "themed-scene-searcher"
-      ],
-      "activity": "observation/object-hunt",
-      "params": {
-        "level": 11,
-        "question": {
-          "mode": "swarm",
-          "sceneIds": [
-            "castle-frog-moat"
-          ],
-          "objectCount": 18,
-          "swarmCount": 12,
-          "questionsPerRound": 5,
-          "targetScale": 0.68,
-          "camouflageStrength": 0.62
-        },
-        "play": {
-          "mode": "object_hunt",
-          "tier": "challenge",
-          "difficultyColor": "emerald",
-          "category": "Visual Search",
-          "shortDesc": "One frog, hidden over and over around the castle moat",
-          "targetObjective": "Find every frog before the count is full.",
-          "stepByStep": [
-            "Look at the frog on the counter.",
-            "Sweep the scene one strip at a time.",
-            "Tap every frog until the count is full."
-          ],
-          "kidTip": "Finish one strip of the picture before moving to the next.",
-          "audioPrompt": "Frogs are hiding all around the castle moat. Find every single one."
-        },
-        "guide": {
-          "enabled": true
-        }
-      },
-      "difficulty": "Medium",
-      "iconName": "search",
-      "iconTone": "emerald",
-      "pedagogyTip": "Repeating one target shifts the work from recognition to systematic, exhaustive coverage.",
-      "standards": [],
-      "trajectoryLevel": "exhaustive-searcher",
-      "ageBand": [
-        6,
-        9
-      ]
-    },
-    {
-      "id": "untangle-the-pile",
-      "title": "Untangle the Pile",
-      "concept": "Overlapping Figures",
-      "conceptKey": "figure-separator",
-      "requires": [
-        "exhaustive-searcher"
-      ],
-      "activity": "observation/object-hunt",
-      "params": {
-        "level": 12,
-        "question": {
-          "mode": "overlap",
-          "sceneIds": [
-            "workshop-cluttered-workbench",
-            "workshop-gear-room"
-          ],
-          "objectCount": 10,
-          "targetCount": 3,
-          "questionsPerRound": 5,
-          "targetScale": 0.72,
-          "camouflageStrength": 0.34
-        },
-        "play": {
-          "mode": "object_hunt",
-          "tier": "challenge",
-          "difficultyColor": "indigo",
-          "category": "Visual Search",
-          "shortDesc": "Tools piled on top of each other in the workshop",
-          "targetObjective": "Find each object even where it lies under another.",
-          "stepByStep": [
-            "Look at the target picture.",
-            "Follow one outline at a time where shapes cross.",
-            "Tap the object you traced."
-          ],
-          "kidTip": "Trace the edge with your finger to see where one thing ends.",
-          "audioPrompt": "Welcome to the workshop. The tools are piled up. Follow one outline at a time."
-        },
-        "guide": {
-          "enabled": true
-        }
-      },
-      "difficulty": "Hard",
-      "iconName": "search",
-      "iconTone": "indigo",
-      "pedagogyTip": "Pulling one contour out of another is a harder step than spotting a whole shape.",
-      "standards": [],
-      "trajectoryLevel": "figure-separator",
-      "ageBand": [
-        6,
-        9
-      ]
-    },
-    {
-      "id": "same-or-mirrored",
-      "title": "Same or Mirrored?",
-      "concept": "Left-Right Discrimination",
-      "conceptKey": "mirror-discriminator",
-      "requires": [
-        "figure-separator"
-      ],
-      "activity": "observation/object-hunt",
-      "params": {
-        "level": 13,
-        "question": {
-          "mode": "mirror",
-          "sceneIds": [
-            "castle-hall-of-mirrors"
-          ],
-          "objectCount": 10,
-          "targetCount": 3,
-          "questionsPerRound": 5,
-          "targetScale": 0.74,
-          "camouflageStrength": 0.3
-        },
-        "play": {
-          "mode": "object_hunt",
-          "tier": "challenge",
-          "difficultyColor": "purple",
-          "category": "Visual Search",
-          "shortDesc": "Half the hall is reflected, so check which way things face",
-          "targetObjective": "Find the object facing the same way as the picture.",
-          "stepByStep": [
-            "Look at which way the target faces.",
-            "Check whether the one you found faces the same way.",
-            "Tap only the matching one."
-          ],
-          "kidTip": "A mirror swaps left and right but nothing else.",
-          "audioPrompt": "Some things in the hall of mirrors are flipped. Find the ones facing the same way as the picture."
-        },
-        "guide": {
-          "enabled": true
-        }
-      },
-      "difficulty": "Hard",
-      "iconName": "search",
-      "iconTone": "purple",
-      "pedagogyTip": "Rotation says an object stays the same when turned; mirroring says it does not. Holding both rules apart is the b-and-d skill.",
-      "standards": [],
-      "trajectoryLevel": "mirror-discriminator",
-      "ageBand": [
-        6,
-        9
-      ]
-    },
-    {
-      "id": "hiding-in-the-pattern",
-      "title": "Hiding in the Pattern",
-      "concept": "Texture Camouflage",
-      "conceptKey": "camouflage-breaker",
-      "requires": [
-        "mirror-discriminator"
-      ],
-      "activity": "observation/object-hunt",
-      "params": {
-        "level": 14,
-        "question": {
-          "mode": "camouflage",
-          "sceneIds": [
-            "reef-coral-thicket",
-            "reef-sunken-hold"
-          ],
-          "objectCount": 10,
-          "targetCount": 3,
-          "questionsPerRound": 5,
-          "targetScale": 0.76,
-          "camouflageStrength": 0.5
-        },
-        "play": {
-          "mode": "object_hunt",
-          "tier": "challenge",
-          "difficultyColor": "cyan",
-          "category": "Visual Search",
-          "shortDesc": "Reef creatures wearing the colours of the reef itself",
-          "targetObjective": "Find the objects that blend into the reef.",
-          "stepByStep": [
-            "Look at the target shape, not its colour.",
-            "Sweep slowly, because colour will not help here.",
-            "Tap the shape when you find it."
-          ],
-          "kidTip": "When colour is gone, the outline is all you have.",
-          "audioPrompt": "These reef animals wear the colours around them. Look for their shapes."
-        },
-        "guide": {
-          "enabled": true
-        }
-      },
-      "difficulty": "Hard",
-      "iconName": "search",
-      "iconTone": "cyan",
-      "pedagogyTip": "Removing colour as a cue forces the search onto shape alone, the way real camouflage works.",
-      "standards": [],
-      "trajectoryLevel": "camouflage-breaker",
-      "ageBand": [
-        6,
-        9
-      ]
-    },
-    {
-      "id": "follow-the-shadow",
-      "title": "Follow the Shadow",
-      "concept": "Shadow Matching",
-      "conceptKey": "shadow-matcher",
-      "requires": [
-        "camouflage-breaker"
-      ],
-      "activity": "observation/object-hunt",
-      "params": {
-        "level": 15,
-        "question": {
-          "mode": "shadow",
-          "sceneIds": [
-            "town-lantern-night"
-          ],
-          "objectCount": 10,
-          "targetCount": 3,
-          "questionsPerRound": 5,
-          "targetScale": 0.78,
-          "camouflageStrength": 0.22
-        },
-        "play": {
-          "mode": "object_hunt",
-          "tier": "challenge",
-          "difficultyColor": "indigo",
-          "category": "Visual Search",
-          "shortDesc": "At the lantern festival everything is a silhouette",
-          "targetObjective": "Match each picture to its shadow.",
-          "stepByStep": [
-            "Look at the shape of the target.",
-            "Find the shadow with the same outline.",
-            "Tap the shadow."
-          ],
-          "kidTip": "Shadows keep the edge and lose everything else.",
-          "audioPrompt": "The lanterns are lit and everything is a shadow. Match each picture to its shape."
-        },
-        "guide": {
-          "enabled": true
-        }
-      },
-      "difficulty": "Hard",
-      "iconName": "search",
-      "iconTone": "indigo",
-      "pedagogyTip": "A shadow strips colour and inner detail, leaving contour as the only evidence.",
-      "standards": [],
-      "trajectoryLevel": "shadow-matcher",
-      "ageBand": [
-        6,
-        9
-      ]
-    },
-    {
-      "id": "find-what-belongs",
-      "title": "Find What Belongs",
-      "concept": "Category Search",
-      "conceptKey": "category-searcher",
-      "requires": [
-        "shadow-matcher"
-      ],
-      "activity": "observation/object-hunt",
-      "params": {
-        "level": 16,
-        "question": {
-          "mode": "category",
-          "sceneIds": [
-            "market-fruit-market",
-            "home-busy-playroom",
-            "school-art-classroom",
-            "market-bakery-cafe",
-            "home-cozy-bedroom"
-          ],
-          "objectCount": 10,
-          "questionsPerRound": 5,
-          "targetScale": 0.74,
-          "camouflageStrength": 0.36,
-          "categories": [
-            "food",
-            "toy",
-            "tool",
-            "clothing",
-            "container"
+          "steps": [
+            {
+              "find": 2,
+              "show": "easy",
+              "decoys": 1
+            },
+            {
+              "find": 2,
+              "show": "easy",
+              "decoys": 2
+            },
+            {
+              "find": 2,
+              "show": "hard",
+              "decoys": 1
+            },
+            {
+              "find": 2,
+              "show": "easy",
+              "decoys": 2
+            }
           ]
         },
         "play": {
-          "mode": "object_hunt",
-          "tier": "challenge",
-          "difficultyColor": "emerald",
-          "category": "Visual Search",
-          "shortDesc": "No picture this time, just a group to find",
-          "targetObjective": "Find every object that belongs to the group.",
+          "mode": "select",
+          "tier": "easy",
+          "difficultyColor": "indigo",
+          "category": "Look and Find",
+          "shortDesc": "Other animals hide too. Find only the friends in the pictures",
+          "targetObjective": "Find only the friends in the pictures!",
           "stepByStep": [
-            "Read or listen to the group you need.",
-            "Look at each object and ask if it belongs.",
-            "Tap every one that does."
+            "Look at the pictures first.",
+            "Other animals are hiding too.",
+            "Tap only the friends in the pictures."
           ],
-          "kidTip": "There is no picture to copy, so you have to know what the thing is.",
-          "audioPrompt": "This time there is no picture. Find everything that belongs to the group."
+          "kidTip": "Look at the pictures again before you tap.",
+          "audioPrompt": "Other animals are hiding too. Find only the friends in the pictures!"
+        }
+      },
+      "difficulty": "Medium",
+      "iconName": "target",
+      "iconTone": "purple",
+      "pedagogyTip": "Keeping in mind what we look for, and leaving the rest, builds attention. At home: ask for only the spoons from a drawer.",
+      "standards": [],
+      "trajectoryLevel": "selective-observer",
+      "ageBand": [
+        6,
+        8
+      ]
+    },
+    {
+      "id": "look-at-the-colour",
+      "title": "Look at the Colour",
+      "concept": "Compare Two Alike Things by Colour",
+      "conceptKey": "detail-comparer",
+      "requires": [
+        "selective-observer"
+      ],
+      "activity": "observation/hidden-hunt",
+      "params": {
+        "level": 5,
+        "question": {
+          "steps": [
+            {
+              "find": 1,
+              "show": "easy",
+              "decoys": 1,
+              "decoy": "colour"
+            },
+            {
+              "find": 2,
+              "show": "easy",
+              "decoys": 1,
+              "decoy": "colour"
+            },
+            {
+              "find": 2,
+              "show": "easy",
+              "decoys": 2,
+              "decoy": "colour"
+            },
+            {
+              "find": 2,
+              "show": "easy",
+              "decoys": 2,
+              "decoy": "colour"
+            }
+          ]
         },
-        "guide": {
-          "enabled": true
+        "play": {
+          "mode": "colour",
+          "tier": "medium",
+          "difficultyColor": "purple",
+          "category": "Look and Find",
+          "shortDesc": "Two animals look alike, but the colour is different",
+          "targetObjective": "Same animal, other colour. Which one?",
+          "stepByStep": [
+            "Look at the animal in the picture.",
+            "Look at its colour too.",
+            "Tap the one with the same colour."
+          ],
+          "kidTip": "Check the animal first, then the colour.",
+          "audioPrompt": "Look at the colour! Which one is the same as the picture?"
+        }
+      },
+      "difficulty": "Medium",
+      "iconName": "target",
+      "iconTone": "purple",
+      "pedagogyTip": "Checking two things at once, what it is and its colour, is how we tell alike things apart. At home: find the matching sock.",
+      "standards": [],
+      "trajectoryLevel": "detail-comparer",
+      "ageBand": [
+        6,
+        9
+      ]
+    },
+    {
+      "id": "shadow-friends",
+      "title": "Shadow Friends",
+      "concept": "Know a Thing by Its Shape",
+      "conceptKey": "shape-observer",
+      "requires": [
+        "detail-comparer"
+      ],
+      "activity": "observation/hidden-hunt",
+      "params": {
+        "level": 6,
+        "question": {
+          "steps": [
+            {
+              "find": 2,
+              "show": "easy",
+              "shadow": true
+            },
+            {
+              "find": 3,
+              "show": "easy",
+              "shadow": true
+            },
+            {
+              "find": 2,
+              "show": "easy",
+              "decoys": 1,
+              "shadow": true
+            },
+            {
+              "find": 2,
+              "show": "hard",
+              "decoys": 1,
+              "shadow": true
+            }
+          ]
+        },
+        "play": {
+          "mode": "shadow",
+          "tier": "medium",
+          "difficultyColor": "purple",
+          "category": "Look and Find",
+          "shortDesc": "You see only the shadow. Find who made it",
+          "targetObjective": "Who made these shadows?",
+          "stepByStep": [
+            "Look at the shadow. What shape is it?",
+            "Does it have long ears or a round shell?",
+            "Tap the friend with that shape."
+          ],
+          "kidTip": "Look for long ears, a beak or a round shell.",
+          "audioPrompt": "These are only shadows. Who made them?"
         }
       },
       "difficulty": "Hard",
-      "iconName": "search",
-      "iconTone": "emerald",
-      "pedagogyTip": "Searching by category removes the template entirely: the child must recognise an object and judge it, not match artwork.",
+      "iconName": "target",
+      "iconTone": "pink",
+      "pedagogyTip": "A shadow has no colour, so the child must use the shape alone. At home: make hand shadows on a wall and guess them.",
       "standards": [],
-      "trajectoryLevel": "category-searcher",
+      "trajectoryLevel": "shape-observer",
       "ageBand": [
         7,
         9
       ]
     },
     {
-      "id": "spot-three-differences",
-      "title": "Spot Three Differences",
-      "concept": "Comparison Search",
-      "conceptKey": "difference-comparer",
-      "requires": [
-        "category-searcher"
-      ],
-      "activity": "observation/spot-the-difference",
-      "params": {
-        "level": 17,
-        "question": {
-          "sceneIds": [
-            "beach-sandcastle-shore",
-            "park-playground-picnic",
-            "market-fruit-market",
-            "farm-barnyard-morning",
-            "town-festival-square",
-            "school-art-classroom"
-          ],
-          "objectCount": 8,
-          "differenceCount": 3,
-          "kinds": [
-            "missing",
-            "moved"
-          ],
-          "questionsPerRound": 5,
-          "targetScale": 0.8,
-          "camouflageStrength": 0.16
-        },
-        "play": {
-          "mode": "spot_difference",
-          "tier": "challenge",
-          "difficultyColor": "cyan",
-          "category": "Visual Search",
-          "shortDesc": "Two pictures, three things changed",
-          "targetObjective": "Find the three things that are not the same.",
-          "stepByStep": [
-            "Look at the same corner of both pictures.",
-            "Move across a strip at a time.",
-            "Tap a thing that is different in either picture."
-          ],
-          "kidTip": "Compare a small piece at a time, not the whole picture at once.",
-          "audioPrompt": "Two pictures, almost the same. Find the three things that changed."
-        },
-        "guide": {
-          "enabled": true
-        }
-      },
-      "difficulty": "Hard",
-      "iconName": "search",
-      "iconTone": "cyan",
-      "pedagogyTip": "Comparing two scenes turns recognition into checking, which is a different and harder job.",
-      "standards": [],
-      "trajectoryLevel": "difference-comparer",
-      "ageBand": [
-        6,
-        9
-      ]
-    },
-    {
-      "id": "spot-five-differences",
-      "title": "Spot Five Differences",
-      "concept": "Comparison Search",
-      "conceptKey": "difference-checker",
-      "requires": [
-        "difference-comparer"
-      ],
-      "activity": "observation/spot-the-difference",
-      "params": {
-        "level": 18,
-        "question": {
-          "sceneIds": [
-            "beach-sandcastle-shore",
-            "park-playground-picnic",
-            "market-fruit-market",
-            "farm-barnyard-morning",
-            "town-festival-square",
-            "school-art-classroom"
-          ],
-          "objectCount": 9,
-          "differenceCount": 5,
-          "kinds": [
-            "missing",
-            "moved",
-            "turned",
-            "swapped"
-          ],
-          "questionsPerRound": 5,
-          "targetScale": 0.78,
-          "camouflageStrength": 0.2
-        },
-        "play": {
-          "mode": "spot_difference",
-          "tier": "challenge",
-          "difficultyColor": "purple",
-          "category": "Visual Search",
-          "shortDesc": "Five changes, and some are swaps rather than gaps",
-          "targetObjective": "Find all five differences between the pictures.",
-          "stepByStep": [
-            "Split each picture into four parts.",
-            "Check one part in both pictures before moving on.",
-            "Tap each difference you find."
-          ],
-          "kidTip": "Something can change without disappearing.",
-          "audioPrompt": "Five things changed this time. Some moved, some turned, some were swapped."
-        },
-        "guide": {
-          "enabled": true
-        }
-      },
-      "difficulty": "Hard",
-      "iconName": "search",
-      "iconTone": "purple",
-      "pedagogyTip": "Adding turns and swaps means an object can differ without leaving, so absence is no longer the only cue.",
-      "standards": [],
-      "trajectoryLevel": "difference-checker",
-      "ageBand": [
-        6,
-        9
-      ]
-    },
-    {
-      "id": "spot-seven-differences",
-      "title": "Spot Seven Differences",
-      "concept": "Comparison Search",
-      "conceptKey": "difference-auditor",
-      "requires": [
-        "difference-checker"
-      ],
-      "activity": "observation/spot-the-difference",
-      "params": {
-        "level": 19,
-        "question": {
-          "sceneIds": [
-            "beach-sandcastle-shore",
-            "park-playground-picnic",
-            "market-fruit-market",
-            "farm-barnyard-morning",
-            "town-festival-square",
-            "school-art-classroom"
-          ],
-          "objectCount": 10,
-          "differenceCount": 7,
-          "kinds": [
-            "missing",
-            "moved",
-            "turned",
-            "swapped",
-            "resized",
-            "mirrored"
-          ],
-          "questionsPerRound": 5,
-          "targetScale": 0.76,
-          "camouflageStrength": 0.24
-        },
-        "play": {
-          "mode": "spot_difference",
-          "tier": "challenge",
-          "difficultyColor": "indigo",
-          "category": "Visual Search",
-          "shortDesc": "Seven changes, including size and reflection",
-          "targetObjective": "Find every difference, however small.",
-          "stepByStep": [
-            "Work through the pictures in the same order every time.",
-            "Check size and which way things face.",
-            "Tap each difference until the counter is full."
-          ],
-          "kidTip": "A thing can be the same shape but a different size, or facing the other way.",
-          "audioPrompt": "Seven differences now, and some are only a size or a reflection. Take your time."
-        },
-        "guide": {
-          "enabled": true
-        }
-      },
-      "difficulty": "Hard",
-      "iconName": "search",
-      "iconTone": "indigo",
-      "pedagogyTip": "Every discrimination the earlier levels taught is now asked at once, against a second picture.",
-      "standards": [],
-      "trajectoryLevel": "difference-auditor",
-      "ageBand": [
-        6,
-        9
-      ]
-    },
-    {
-      "id": "hidden-object-challenge",
-      "title": "Hidden Object Challenge",
-      "concept": "Independent Visual Search",
-      "conceptKey": "independent-visual-searcher",
-      "requires": [
-        "difference-auditor"
-      ],
-      "activity": "observation/object-hunt",
-      "params": {
-        "level": 20,
-        "question": {
-          "modes": [
-            "occluded",
-            "overlap",
-            "mirror",
-            "camouflage",
-            "shadow",
-            "clutter",
-            "near_decoys",
-            "rotation",
-            "scale"
-          ],
-          "sceneIds": [
-            "town-festival-square",
-            "town-toy-parade",
-            "harbor-harbor-docks",
-            "harbor-aquarium-gallery",
-            "museum-planetarium",
-            "museum-robotics-hall"
-          ],
-          "objectCount": 10,
-          "targetCount": 5,
-          "questionsPerRound": 5,
-          "targetScale": 0.68,
-          "camouflageStrength": 0.72
-        },
-        "play": {
-          "mode": "object_hunt",
-          "tier": "expert",
-          "difficultyColor": "pink",
-          "category": "Independent Search",
-          "shortDesc": "Combine every taught strategy across the busiest places",
-          "targetObjective": "Find all five objects using the best search strategy for each scene.",
-          "stepByStep": [
-            "Study all five targets before searching.",
-            "Notice whether shape, direction, size, or a visible part has changed.",
-            "Search systematically and reject partial matches."
-          ],
-          "kidTip": "Use the strategy that matches what changed in this scene.",
-          "audioPrompt": "Take the hidden object challenge. Use every search strategy to find all five objects."
-        },
-        "guide": {
-          "enabled": true
-        }
-      },
-      "difficulty": "Expert",
-      "iconName": "trophy",
-      "iconTone": "pink",
-      "pedagogyTip": "A controlled five-mode cycle measures independent strategy selection without time pressure.",
-      "standards": [],
-      "trajectoryLevel": "independent-visual-searcher",
-      "ageBand": [
-        8,
-        9
-      ]
-    },
-    {
-      "id": "practice-object-hunt",
-      "title": "Practice: Object Hunt",
+      "id": "practice-hide-and-seek",
+      "title": "Practice: Hide and Seek",
       "concept": "Practice Without Help",
-      "conceptKey": "independent-visual-searcher",
+      "conceptKey": "independent-observer",
       "requires": [],
-      "activity": "observation/object-hunt",
+      "activity": "observation/hidden-hunt",
       "params": {
-        "level": 21,
+        "level": 7,
         "question": {
-          "practice": true,
-          "modes": [
-            "exact",
-            "silhouette",
-            "near_decoys",
-            "rotation",
-            "scale",
-            "occluded",
-            "overlap",
-            "mirror",
-            "camouflage",
-            "shadow"
+          "steps": [
+            {
+              "find": 3,
+              "show": "hard"
+            },
+            {
+              "find": 4,
+              "show": "easy"
+            },
+            {
+              "find": 2,
+              "show": "hard",
+              "decoys": 1
+            },
+            {
+              "find": 2,
+              "show": "easy",
+              "decoys": 2,
+              "decoy": "colour"
+            },
+            {
+              "find": 2,
+              "show": "easy",
+              "decoys": 1,
+              "shadow": true
+            }
           ],
-          "sceneIds": [
-            "beach-sandcastle-shore",
-            "beach-seaside-cafe",
-            "park-playground-picnic",
-            "park-botanical-pond",
-            "home-busy-playroom",
-            "home-cozy-bedroom",
-            "market-fruit-market",
-            "market-bakery-cafe",
-            "farm-barnyard-morning",
-            "farm-farm-stand",
-            "forest-tent-clearing",
-            "forest-ranger-cabin",
-            "school-art-classroom",
-            "school-library-lab",
-            "harbor-harbor-docks",
-            "harbor-aquarium-gallery",
-            "museum-planetarium",
-            "museum-robotics-hall",
-            "town-festival-square",
-            "town-toy-parade"
-          ],
-          "objectCount": 10,
-          "targetCount": 1,
-          "questionsPerRound": 10,
-          "targetScale": 0.7,
-          "camouflageStrength": 0.58
+          "practice": true
         },
         "play": {
           "mode": "practice",
           "tier": "master",
           "difficultyColor": "purple",
-          "category": "Practice",
-          "shortDesc": "Ten independent searches across every place and taught mode",
-          "targetObjective": "Find one target in each scene without hints or spoken directions.",
+          "category": "Look and Find",
+          "shortDesc": "All the ways of looking, mixed. No hints",
+          "targetObjective": "Find them all by yourself!",
           "stepByStep": [
-            "The search skills you learned are mixed together.",
-            "Nothing is read aloud and there are no hints.",
-            "Study the target and search each scene carefully."
+            "Look at the pictures first.",
+            "Look carefully, near and far.",
+            "Tap the friends you find."
           ],
           "kidTip": "",
           "audioPrompt": ""
         }
       },
-      "difficulty": "Expert",
+      "difficulty": "Hard",
       "iconName": "target",
       "iconTone": "purple",
-      "pedagogyTip": "Ten one-target questions preserve comparable pace evidence while removing hints and opening speech.",
+      "pedagogyTip": "A mix of every way of looking, with no hints, shows what your child can do alone.",
       "standards": [],
-      "trajectoryLevel": "independent-visual-searcher",
+      "trajectoryLevel": "independent-observer",
       "ageBand": [
         7,
         9

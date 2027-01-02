@@ -1,7 +1,9 @@
 import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
+import { Check, RotateCcw } from "lucide-react";
 import type { RoundFeedbackView } from "../chrome/SkillRound";
 import type { Verdict3D } from "./effects/verdict";
+import { GLASS_PRIMARY } from "./ui/glass";
 
 interface VerdictControlsProps {
   view: RoundFeedbackView;
@@ -9,6 +11,8 @@ interface VerdictControlsProps {
   stage: HTMLElement | null;
   /** Hands the verdict to the scene's World3D (`verdict` prop); null when it goes. */
   onVerdict(verdict: Verdict3D | null): void;
+  /** Show the words on a glass card, not on the 3D board. */
+  glass?: boolean;
 }
 
 /**
@@ -17,15 +21,29 @@ interface VerdictControlsProps {
  * button (and "see an example") on the stage, big and easy to tap, and tells
  * a screen reader what happened.
  */
-export const VerdictControls: React.FC<VerdictControlsProps> = ({ view, stage, onVerdict }) => {
+export const VerdictControls: React.FC<VerdictControlsProps> = ({ view, stage, onVerdict, glass = false }) => {
   useEffect(() => {
-    onVerdict({ key: view.key, tone: view.tone, title: view.title, message: view.message });
+    onVerdict({ key: view.key, tone: view.tone, title: view.title, message: view.message, ...(glass && { noBoard: true }) });
     return () => onVerdict(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view.key, view.message]);
   if (!stage) return null;
   const correct = view.tone === "correct";
   return createPortal(
+    <>
+    {glass && (
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-40 flex justify-center px-3 pt-[calc(1rem+env(safe-area-inset-top))]">
+        <div className="koda-glass-strong koda-thought flex w-full max-w-sm items-center gap-3.5 rounded-[2rem] p-4">
+          <span className={`grid size-14 shrink-0 place-items-center rounded-full text-white ring-4 ring-white/60 ${correct ? "bg-gradient-to-b from-emerald-500 to-emerald-700" : "bg-gradient-to-b from-violet-500 to-violet-700"}`}>
+            {correct ? <Check className="size-8" strokeWidth={3.5} /> : <RotateCcw className="size-7" strokeWidth={3} />}
+          </span>
+          <span className="min-w-0">
+            <span className={`block text-xl font-black leading-tight ${correct ? "text-emerald-900" : "text-violet-900"}`}>{view.title}</span>
+            {view.message && <span className="mt-1 block text-base font-semibold leading-snug text-slate-800">{view.message}</span>}
+          </span>
+        </div>
+      </div>
+    )}
     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 flex flex-col items-center gap-2 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
       <p className="sr-only" role={correct ? "status" : "alert"}>
         {view.title}
@@ -35,9 +53,11 @@ export const VerdictControls: React.FC<VerdictControlsProps> = ({ view, stage, o
         type="button"
         onClick={view.onAction}
         autoFocus
-        className={`pointer-events-auto h-14 w-full max-w-xs rounded-2xl text-xl font-extrabold text-white shadow-[0_6px_0_rgba(0,0,0,0.18)] transition active:translate-y-1 active:shadow-none ${
-          correct ? "bg-emerald-600" : "bg-violet-600"
-        }`}
+        className={
+          glass
+            ? `${GLASS_PRIMARY} pointer-events-auto min-h-14 w-full max-w-xs text-xl font-black`
+            : `pointer-events-auto h-14 w-full max-w-xs rounded-2xl text-xl font-extrabold text-white shadow-[0_6px_0_rgba(0,0,0,0.18)] transition active:translate-y-1 active:shadow-none ${correct ? "bg-emerald-600" : "bg-violet-600"}`
+        }
       >
         {view.actionLabel}
       </button>
@@ -45,12 +65,13 @@ export const VerdictControls: React.FC<VerdictControlsProps> = ({ view, stage, o
         <button
           type="button"
           onClick={view.example.onClick}
-          className="pointer-events-auto min-h-11 rounded-full bg-white/90 px-4 text-sm font-bold text-violet-700 shadow"
+          className={glass ? "koda-glass koda-press pointer-events-auto min-h-11 rounded-full px-5 text-sm font-bold text-slate-900" : "pointer-events-auto min-h-11 rounded-full bg-white/90 px-4 text-sm font-bold text-violet-700 shadow"}
         >
           {view.example.label}
         </button>
       )}
-    </div>,
+    </div>
+    </>,
     stage,
   );
 };

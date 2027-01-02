@@ -21,6 +21,8 @@ interface UsePlaceRoundOptions<Q extends RoundQuestion> {
   totalQuestions: number;
   /** Remembers that the child has seen this place's "How to play". */
   demoKey: string;
+  /** No journey in: the skill already took the child to the place. */
+  atPlace?: boolean;
 }
 
 /**
@@ -28,7 +30,7 @@ interface UsePlaceRoundOptions<Q extends RoundQuestion> {
  * bubble, the "not yet" nudge, the way in, the start screen and the verdict.
  * A place adds its own game on top; `PlaceRound` draws all the shared parts.
  */
-export function usePlaceRound<Q extends RoundQuestion, H extends TalkingPlace>({ activity, nextQuestion, totalQuestions, demoKey }: UsePlaceRoundOptions<Q>) {
+export function usePlaceRound<Q extends RoundQuestion, H extends TalkingPlace>({ activity, nextQuestion, totalQuestions, demoKey, atPlace = false }: UsePlaceRoundOptions<Q>) {
   const { koda, params, lesson, onComplete } = activity;
   const practising = isPractice((params.question ?? {}) as { practice?: boolean });
   const copy = playCopy(params);
@@ -100,7 +102,7 @@ export function usePlaceRound<Q extends RoundQuestion, H extends TalkingPlace>({
   useEffect(() => setBubble(null), [round.question.id]);
 
   /* The way in (map, trail, gate puzzle) comes first; the place loads after it. */
-  const [arrived, setArrived] = useState(false);
+  const [arrived, setArrived] = useState(atPlace);
   const [started, setStarted] = useState(false);
   const [lessonStars, setLessonStars] = useState<Readonly<Record<string, number>>>();
   useEffect(() => {
