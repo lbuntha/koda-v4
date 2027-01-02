@@ -6,6 +6,8 @@
   "category": "core",
   "author": "Koda Learning Lab",
   "iconName": "Search",
+  "previousTitle": "Observation",
+  "previousTagline": "Look closely, scan the scene, and spot every match.",
   "tagline": "Look closely and find your hiding friends!",
   "thumbnail": "observation-quest",
   "status": "draft",

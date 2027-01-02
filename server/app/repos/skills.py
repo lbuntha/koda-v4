@@ -36,7 +36,7 @@ async def seed_default(db: AsyncIOMotorDatabase, manifest: dict[str, Any]) -> bo
     metadata = {
         key: value
         for key, value in manifest.items()
-        if key not in {"id", "status", "title", "tagline", "previousTagline", "thumbnail", "features", "settings"}
+        if key not in {"id", "status", "title", "tagline", "previousTagline", "previousTitle", "thumbnail", "features", "settings"}
     }
     result = await db.skill_registry.update_one(
         {"id": skill_id},
@@ -73,6 +73,12 @@ async def seed_default(db: AsyncIOMotorDatabase, manifest: dict[str, Any]) -> bo
             await db.skill_registry.update_one(
                 {"id": skill_id, "tagline": manifest["previousTagline"]},
                 {"$set": {"tagline": manifest.get("tagline")}},
+            )
+        # A renamed skill drops the old title it names, so its new name shows; any other title is the operator's.
+        if manifest.get("previousTitle"):
+            await db.skill_registry.update_one(
+                {"id": skill_id, "title": manifest["previousTitle"]},
+                {"$set": {"title": manifest.get("title")}},
             )
         await _add_new_features(db, skill_id, manifest.get("features") or [])
         await _add_new_settings(db, skill_id, manifest.get("settings") or {})

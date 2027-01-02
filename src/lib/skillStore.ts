@@ -33,6 +33,8 @@ export interface InstalledSkill {
   tagline?: string;
   /** The wording `tagline` replaced (`SkillManifest`). */
   previousTagline?: string;
+  /** The title this skill had before it was renamed; see `SkillManifest`. */
+  previousTitle?: string;
   thumbnail?: string;
   features: SkillFeature[];
   settings?: Record<string, any>;
@@ -172,8 +174,8 @@ function mergeRegisteredSkill(
   return {
     ...incoming,
     isEnabled: existing.isEnabled,
-    title: existing.title ?? incoming.title,
-    // This device's copy of a line we have since reworded is not an edit to keep.
+    // This device's copy of a name or line we have since changed is not an edit to keep.
+    title: existing.title && existing.title !== incoming.previousTitle ? existing.title : incoming.title,
     tagline: existing.tagline && existing.tagline !== incoming.previousTagline ? existing.tagline : incoming.tagline,
     thumbnail: existing.thumbnail ?? incoming.thumbnail,
     settings: { ...incoming.settings, ...existing.settings },

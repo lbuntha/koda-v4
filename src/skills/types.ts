@@ -616,6 +616,8 @@ export interface SkillManifest {
   tagline?: string;
   /** The tagline this replaced: a deployment still showing it gets the new one, an operator's own edit is kept. */
   previousTagline?: string;
+  /** The title an operator had typed for the skill this one replaced: the server drops it, so the new name shows. */
+  previousTitle?: string;
   /**
    * The tile a learner sees. One string, resolved in this order:
    *   1. starts with `http`, `/` or `data:` → an image

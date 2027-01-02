@@ -82,6 +82,7 @@ function publishToStore(): void {
       iconName: p.manifest.iconName,
       tagline: p.manifest.tagline,
       previousTagline: p.manifest.previousTagline,
+      previousTitle: p.manifest.previousTitle,
       thumbnail: p.manifest.thumbnail,
       isEnabled: true,
       features: p.features,

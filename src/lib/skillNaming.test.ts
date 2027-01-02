@@ -27,4 +27,14 @@ describe("skill names", () => {
     SkillStoreAPI.registerSkill({ ...skill, tagline: "Newer line.", previousTagline: "Something else." });
     expect(saved()).toBe("New line.");
   });
+
+  it("drops a saved copy of a renamed skill's old title, and keeps an operator's own", () => {
+    const skill = { id: "title-test", name: "New name", version: "1", description: "", category: "core", author: "", isEnabled: true, iconName: "Shapes", features: [] } as unknown as InstalledSkill;
+    const saved = () => SkillStoreAPI.getSkill("title-test")?.title;
+    SkillStoreAPI.registerSkill({ ...skill, title: "Old title" });
+    SkillStoreAPI.registerSkill({ ...skill, previousTitle: "Something else" });
+    expect(saved()).toBe("Old title");
+    SkillStoreAPI.registerSkill({ ...skill, previousTitle: "Old title" });
+    expect(saved()).toBeUndefined();
+  });
 });

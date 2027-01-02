@@ -121,3 +121,16 @@ async def test_a_reworded_tagline_replaces_only_the_line_it_names(db):
     await db.skill_registry.update_one({"id": "numbers"}, {"$set": {"tagline": "Our own."}})
     await skills.seed_default(db, new)
     assert (await db.skill_registry.find_one({"id": "numbers"}))["tagline"] == "Our own."
+
+
+async def test_a_renamed_skill_drops_only_the_title_it_names(db):
+    from app.repos import skills
+
+    renamed = {**_skill("numbers"), "name": "New name", "previousTitle": "Old title"}
+    await skills.seed_default(db, _skill("numbers"))
+    for stored, kept in (("Old title", None), ("Our own", "Our own")):
+        await db.skill_registry.update_one({"id": "numbers"}, {"$set": {"title": stored}})
+        await skills.seed_default(db, renamed)
+        row = await db.skill_registry.find_one({"id": "numbers"})
+        assert row["title"] == kept
+        assert "previousTitle" not in row
