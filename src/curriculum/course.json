@@ -482,6 +482,8 @@
     },
     {
       "id": "u38",
+      "retired": 21,
+      "from": 100001,
       "unitNumber": 38,
       "title": "Unit 38: Hide and Seek",
       "description": "Look closely and find friends hiding in Angkor Temple and the jungle",
@@ -493,22 +495,23 @@
         "observation/only-these-friends",
         "observation/look-at-the-colour",
         "observation/shadow-friends",
-        "observation/remember-your-friends"
-      ]
-    },
-    {
-      "id": "u39",
-      "unitNumber": 39,
-      "title": "Unit 39: Practice — Hide and Seek",
-      "description": "Find hiding friends on your own, every way of looking mixed",
-      "icon": "O",
-      "lessons": [
+        "observation/remember-your-friends",
         "observation/jungle-adventure",
         "observation/jungle-listen",
         "observation/angkor-fruit",
         "observation/angkor-nature",
         "observation/castle-map",
-        "observation/castle-treasure",
+        "observation/castle-treasure"
+      ]
+    },
+    {
+      "id": "u39",
+      "from": 100501,
+      "unitNumber": 39,
+      "title": "Unit 39: Practice — Hide and Seek",
+      "description": "Find hiding friends on your own, every way of looking mixed",
+      "icon": "O",
+      "lessons": [
         "observation/practice-hide-and-seek"
       ]
     },

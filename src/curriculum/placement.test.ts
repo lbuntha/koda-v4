@@ -31,7 +31,7 @@ describe("where a child of a given age starts", () => {
     const lessons = course();
     for (const age of [6, 7, 8, 9, 10, 11, 12]) {
       const at = startingPointForAge(age);
-      const landsOn = lessons.find((l) => l.levelNumber > (at ?? 0));
+      const landsOn = lessons.find((l) => l.place > (at ?? 0));
       expect(landsOn, `age ${age} has nothing to open`).toBeDefined();
       if (landsOn?.ageBand) {
         expect(landsOn.ageBand[1], `age ${age} was placed past ${landsOn.ref}`).toBeGreaterThanOrEqual(age);

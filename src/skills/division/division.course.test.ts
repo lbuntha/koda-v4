@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { lessonNumbers } from "../../curriculum";
 import course from "../../curriculum/course.json";
 import { skill } from ".";
 import { SKILLS, loadSkill, resolveLesson, resolveActivity } from "../registry";
@@ -65,7 +66,7 @@ describe("teaching and practice are separate units", () => {
     // Progress is kept by a lesson's place in the course, so a lesson added later
     // goes at the end of the course and not in among the ones children have done.
     const ADDED_LATER = "division/divide-with-a-rectangle";
-    expect(course.units.flatMap((u) => u.lessons).indexOf(ADDED_LATER)).toBeGreaterThanOrEqual(921);
+    expect(lessonNumbers(course.units).get(ADDED_LATER)?.number).toBeGreaterThan(921);
     const numbers = course.units
       .filter((u) => u.lessons.some((r) => r.startsWith("division/") && r !== ADDED_LATER))
       .map((u) => ({

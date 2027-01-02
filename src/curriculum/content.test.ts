@@ -5,6 +5,7 @@ import { difficultyLevel } from "../skills/difficulty";
 import { SKILLS } from "../skills/registry";
 import type { Lesson } from "../skills/types";
 import course from "./course.json";
+import { lessonNumbers, startingPointForAge } from ".";
 import { VISUAL_TWINS } from "./visualTwin";
 
 const entries = SKILLS.flatMap(({ manifest, lessons }) =>
@@ -52,15 +53,21 @@ describe("bundled learning content", () => {
   });
 
   it("preserves existing numeric levels, mastery keys and practice modes", () => {
-    // Append new levels freely. Changing an existing level requires a progress migration.
-    // 2027-01-02: Hide and Seek replaced the 21 Observation lessons (owner's decision); their old records stay unused. Then six adventure levels joined it.
-    const levels = course.units.flatMap(unit => unit.lessons).slice(0, 914);
-    const identity = levels.map(ref => {
+    // A child's stars are kept by these numbers. Append new lessons freely; changing an existing number requires a progress migration.
+    // 2027-01-02: Hide and Seek replaced the 21 Observation lessons: their numbers are retired, and it has its own from 100001.
+    const identity = [...lessonNumbers(course.units)].filter(([, { number }]) => number <= 2689).map(([ref, { number }]) => {
       const lesson = catalog.get(ref)!;
-      return [ref, lesson.conceptKey, lessonTeaching(lesson).mode === "practice"];
+      return [number, ref, lesson.conceptKey, lessonTeaching(lesson).mode === "practice"];
     });
     expect(createHash("sha256").update(JSON.stringify(identity)).digest("hex"))
-      .toBe("3007e486035f38889444dba36e458dcdbd98a1e8e69f6c0000446a400c358699");
+      .toBe("353ed44bfdd3f4082e3b54ebe2c715e121ca84640923ae2b92ff4fa8706135ee");
+  });
+
+  it("never gives two lessons the same number", () => {
+    const numbers = [...lessonNumbers(course.units).values()].map(({ number }) => number);
+    expect(new Set(numbers).size).toBe(numbers.length);
+    // And nobody is placed by age among the numbers outside the count.
+    for (let age = 3; age <= 16; age++) expect(startingPointForAge(age) ?? 0, `age ${age}`).toBeLessThan(100_000);
   });
 
   it("offers a path through the full course in authored order", () => {

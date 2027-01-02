@@ -35,6 +35,10 @@ export interface CourseUnitConfig {
   description: string;
   icon: string;
   lessons: string[];
+  /** How many lessons that stood here were taken out: nobody gets their numbers again. */
+  retired?: number;
+  /** These lessons are numbered from here, outside the count of the course. */
+  from?: number;
 }
 
 /** A unit with its references resolved to real lessons. */
@@ -46,8 +50,10 @@ export interface ResolvedLesson extends Lesson {
   /** "skillId/lessonId" — how the course names it. */
   ref: string;
   skillId: string;
-  /** Position within the whole course, 1-based. What the learner calls "level N". */
+  /** Its number in the whole course, for good (see `lessonNumbers`). What the learner calls "level N". */
   levelNumber: number;
+  /** Where it stands in the course, for starting points. The same as its number, except for a skill numbered on its own. */
+  place: number;
 }
 
 const config = courseJson.units as CourseUnitConfig[];
@@ -57,7 +63,7 @@ const config = courseJson.units as CourseUnitConfig[];
  * not visible, so disabling a skill removes its lessons from the course rather
  * than leaving a broken entry behind.
  */
-function resolve(ref: string, levelNumber: number, viewer: Viewer): ResolvedLesson | undefined {
+function resolve(ref: string, { number: levelNumber, place }: LessonSpot, viewer: Viewer): ResolvedLesson | undefined {
   const [skillId, lessonId] = ref.split("/");
   const owner = getSkill(skillId);
   if (!owner || !visibleTo(owner, viewer)) return undefined;
@@ -72,7 +78,7 @@ function resolve(ref: string, levelNumber: number, viewer: Viewer): ResolvedLess
   if (!viewer.showAllSkills && !stillOffered(owner.manifest.offeredIn, lesson)) return undefined;
 
   // A teacher's wording edit applies here, once, rather than at each display.
-  return { ...withLessonEdits(skillId, lesson), ref, skillId, levelNumber };
+  return { ...withLessonEdits(skillId, lesson), ref, skillId, levelNumber, place };
 }
 
 /** An older skill keeps only the lessons of the grades that have no course of their own yet (`offeredIn`). */
@@ -124,9 +130,9 @@ export function startingPointForAge(age: number): number | null {
   // they start rather than past it.
   if (!firstForThem) {
     const all = wholeCourse();
-    return all.length > 1 ? all[all.length - 1].levelNumber - 1 : null;
+    return all.length > 1 ? all[all.length - 1].place - 1 : null;
   }
-  const before = firstForThem.levelNumber - 1;
+  const before = firstForThem.place - 1;
   return before > 0 ? before : null;
 }
 
@@ -140,7 +146,11 @@ export function startingPointForAge(age: number): number | null {
 export const resolveStartingPoint = (
   value: StartingPoint,
   age: number,
-): number | null => (value === "age" ? startingPointForAge(age) : value);
+): number | null => {
+  if (value === "age") return startingPointForAge(age);
+  if (value === null || value < OWN_NUMBERS) return value;
+  return wholeCourse().find((lesson) => lesson.levelNumber === value)?.place ?? value;
+};
 
 /**
  * This child's starting point, resolved. The default for every gate below.
@@ -181,13 +191,33 @@ export function getCourseUnits(viewer: Viewer = getViewer()): CourseUnit[] {
  */
 const built = new Map<string, CourseUnit[]>();
 
-function buildCourseUnits(viewer: Viewer): CourseUnit[] {
+/** From here on, numbers belong to a skill numbered on its own. */
+const OWN_NUMBERS = 100_000;
+
+interface LessonSpot { number: number; place: number }
+
+/**
+ * The number of every lesson. A child's stars are kept by this number, so a
+ * lesson keeps it for good: append new lessons at the end of the course, and
+ * when a skill is replaced, retire its numbers and give the new one its own.
+ */
+export function lessonNumbers(units: readonly Pick<CourseUnitConfig, "lessons" | "retired" | "from">[]): Map<string, LessonSpot> {
+  const spots = new Map<string, LessonSpot>();
   let level = 0;
+  for (const { lessons, retired = 0, from } of units) {
+    level += retired;
+    lessons.forEach((ref, i) => spots.set(ref, from ? { number: from + i, place: level } : { number: ++level, place: level }));
+  }
+  return spots;
+}
+
+function buildCourseUnits(viewer: Viewer): CourseUnit[] {
+  const spots = lessonNumbers(config);
   return config
     .map((unit) => ({
       ...unit,
       lessons: unit.lessons
-        .map((ref) => resolve(ref, ++level, viewer))
+        .map((ref) => resolve(ref, spots.get(ref)!, viewer))
         .filter((l): l is ResolvedLesson => l !== undefined),
     }))
     .filter((unit) => unit.lessons.length > 0)
@@ -282,7 +312,7 @@ export function satisfiedConcepts(
     const done = (completed[lesson.levelNumber] ?? 0) > 0;
     // The skill's own placement check ("Where do I start?") counts the same way.
     const skillStart = startOf(lesson.skillId);
-    const placedPast = (startingPoint !== null && lesson.levelNumber <= startingPoint)
+    const placedPast = (startingPoint !== null && lesson.place <= startingPoint)
       || (skillStart !== null && lesson.levelNumber < skillStart);
     if (done || placedPast) keys.add(lesson.conceptKey);
   }
@@ -319,7 +349,7 @@ export function isUnlocked(
   // Placed past it: open, but still unplayed. It shows as available rather than
   // as finished, so a child who was started at Unit 3 can go back to Unit 1 —
   // and the report still says, truthfully, that they have not done it.
-  if (startingPoint !== null && lesson.levelNumber <= startingPoint) return true;
+  if (startingPoint !== null && lesson.place <= startingPoint) return true;
   // Placed in this skill by its "Where do I start?" check: open up to there.
   const skillStart = placementFor(lesson.skillId);
   if (skillStart !== null && lesson.levelNumber <= skillStart) return true;
