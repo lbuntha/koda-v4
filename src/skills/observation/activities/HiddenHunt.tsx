@@ -212,9 +212,8 @@ const HuntRound: React.FC<HuntProps & { place: PlaceId; onChangePlace?(): void }
       if (mine === turn.current) wrong(thingKey(here.thing), to("hunt.other.title"), to("hunt.other.message"));
       return;
     }
-    const slot = [...tapped.current].filter((n) => wanted.some((h) => h.nook === n)).length - 1;
     playChrome(koda, "pop");
-    await scene.current?.find(nook, slot, wanted.length);
+    await scene.current?.find(nook);
     if (mine !== turn.current) return;
     playChrome(koda, "success");
     setFound((list) => [...list, nook]);
