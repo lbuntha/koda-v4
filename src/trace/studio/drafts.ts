@@ -24,8 +24,8 @@ export interface StepTest {
   why?: "refused" | "loose" | "mixed";
 }
 
-/** `looked`: the author watched the letter being written and said it is right — on these strokes. */
-export type DraftTests = Partial<Record<StepId, StepTest>> & { looked?: { accepted: true; strokes: string } };
+/** `looked`: someone watched the letter being written and said it is right (`accepted`) or needs fixing — on these strokes. */
+export type DraftTests = Partial<Record<StepId, StepTest>> & { looked?: { accepted: boolean; strokes: string } };
 
 export interface TraceDraft {
   item: TraceItem;
@@ -291,6 +291,7 @@ export function blankItem(id: string, like?: TraceItem): TraceItem {
     id,
     rev: 1,
     title: "",
+    ...(like?.activity === "color" ? { activity: "color" as const, paint: { steps: [] } } : {}),
     kind: like?.kind ?? "letter",
     script: like?.script ?? "khmer",
     ...(like?.numerals ? { numerals: like.numerals } : {}),

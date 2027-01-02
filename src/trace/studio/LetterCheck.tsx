@@ -6,18 +6,19 @@
  * at a time, written stroke by stroke over its printed form, and two buttons.
  */
 
-import { useState } from "react";
-import { Check, ChevronLeft, ChevronRight, Pencil, RotateCcw } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, Pencil, RotateCcw, Wrench } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
-import { UIBadge, UIButton, UIProgressBar } from "../../components/ui";
+import { UIButton, UIProgressBar } from "../../components/ui";
 import { strokePolyline } from "../geometry/bezier";
 import { pointAt, polylineLength, track } from "../geometry/polyline";
 import type { Point, TraceItem } from "../geometry/types";
 import { dist } from "../geometry/vec";
-import { looked, looksRight, needsLook } from "./autoTest";
+import { looksRight, looksWrong, verdict } from "./autoTest";
 import { TraceDrafts, type TraceDraft } from "./drafts";
-import { IconButton } from "./ui";
+import { FilmStrip } from "./FilmStrip";
+import { nameOf, type Standing } from "./standing";
 import "./letterCheck.css";
 
 /** Seconds to write a stroke across the whole page, and the pause between strokes. */
@@ -39,19 +40,20 @@ function badges(strokes: { pts: Point[] }[]): Point[] {
 }
 
 /** The letter written over its printed form, one numbered stroke after another. */
-export function WrittenOrder({ item, className = "" }: { item: TraceItem; className?: string }) {
+export function WrittenOrder({ item, className = "", slow = false }: { item: TraceItem; className?: string; slow?: boolean }) {
   let at = 0.2;
+  const pace = slow ? 2.4 : 1;
   const strokes = [...item.strokes].sort((a, b) => a.order - b.order).map((s) => {
     const pts = strokePolyline(s, 1);
-    const lasts = Math.max(0.25, (polylineLength(pts) / 1000) * PER_PAGE);
+    const lasts = Math.max(0.25, (polylineLength(pts) / 1000) * PER_PAGE) * pace;
     const from = at;
-    at += lasts + PAUSE;
+    at += lasts + PAUSE * pace;
     return { s, pts, lasts, from };
   });
   const numbers = badges(strokes);
   const glyph = item.guide?.glyph;
   return (
-    <svg viewBox="0 0 1000 1000" className={className} role="img" aria-label={item.title}>
+    <svg viewBox="0 0 1000 1000" className={className} role="img" aria-label={nameOf(item)}>
       {item.carrier && (
         <text x={item.carrier.box.x} y={item.carrier.box.y + item.carrier.box.h * 0.8} fontSize={item.carrier.box.h} className="fill-line" fontFamily='"Noto Sans Khmer", system-ui, sans-serif'>
           {item.carrier.text}
@@ -92,47 +94,77 @@ export function WrittenOrder({ item, className = "" }: { item: TraceItem; classN
   );
 }
 
-const waiting = (d: TraceDraft) => needsLook(d) && !looked(d);
+const waiting = (d: TraceDraft) => verdict(d) === null;
 
-/** Walk through a set's letters. `onFix` opens the editor on one that is wrong. */
-export function LetterCheck({ drafts, onFix, onDone }: { drafts: TraceDraft[]; onFix(id: string): void; onDone(): void }) {
+/**
+ * Walk through a set's letters. Each gets its own answer — right, or needs
+ * fixing — and the next one comes; nothing approves many at once. `onEdit`
+ * opens the editor, `onDone` is told when every letter has an answer.
+ */
+export function LetterCheck({ drafts, standing, onEdit, onDone }: { drafts: TraceDraft[]; standing(d: TraceDraft): Standing | null; onEdit(id: string): void; onDone(): void }) {
   const { t } = useT();
-  const [at, setAt] = useState(() => Math.max(0, drafts.findIndex(waiting)));
+  const [id, setId] = useState(() => (drafts.find(waiting) ?? drafts[0])?.item.id);
   const [again, setAgain] = useState(0);
-  const draft = drafts[Math.min(at, drafts.length - 1)];
-  if (!draft) return null;
-  const left = drafts.filter(waiting).length;
-  const km = draft.item.script === "khmer" ? "km" : undefined;
-  const go = (to: number) => setAt((to + drafts.length) % drafts.length);
-  const right = () => {
-    TraceDrafts.save(looksRight(draft));
-    const next = [...drafts.keys()].map((k) => (at + 1 + k) % drafts.length).find((k) => k !== at && waiting(drafts[k]));
-    if (next === undefined) onDone();
-    else setAt(next);
-  };
+  const [slow, setSlow] = useState(false);
+  const at = Math.max(0, drafts.findIndex((d) => d.item.id === id));
+  const draft = drafts[at];
 
+  const go = (to: number) => setId(drafts[(to + drafts.length) % drafts.length].item.id);
+  const answer = (right: boolean) => {
+    TraceDrafts.save(right ? looksRight(draft) : looksWrong(draft));
+    const next = drafts.map((_, k) => (at + 1 + k) % drafts.length).find((k) => k !== at && waiting(drafts[k]));
+    if (next === undefined) onDone();
+    else go(next);
+  };
+  const keys = useRef<(e: KeyboardEvent) => void>(() => {});
+  keys.current = (e) => {
+    const el = e.target as HTMLElement | null;
+    if (!draft || e.metaKey || e.ctrlKey || e.altKey || e.repeat || el?.closest?.("input, textarea, select, [role=dialog]")) return;
+    // A focused button keeps Enter for itself.
+    if (e.key === "Enter" && el?.closest?.("button, a")) return;
+    const act = { Enter: () => answer(true), f: () => answer(false), ArrowRight: () => go(at + 1), ArrowLeft: () => go(at - 1) }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+    if (!act) return;
+    e.preventDefault();
+    act();
+  };
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => keys.current(e);
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, []);
+  if (!draft) return null;
+
+  const km = draft.item.script === "khmer" ? "km" : undefined;
+  const said = verdict(draft);
+  const printed = draft.item.guide?.glyph?.text || draft.item.title;
   return (
-    <section className={themeSystem.card("default", "flex flex-col gap-4 p-4")} aria-label={t("traceStudio.written.title")}>
-      <div className="flex flex-col gap-1.5 pr-10">
-        <h3 className="font-semibold text-ink">{t("traceStudio.written.title")}</h3>
-        <p className="text-sm text-muted">{t("traceStudio.written.intro")}</p>
-      </div>
-      <UIProgressBar value={drafts.length - left} max={drafts.length} />
-      <div className="mx-auto flex w-full max-w-md flex-col items-center gap-3">
-        <div className="flex w-full items-center justify-between gap-2">
-          <IconButton label={t("traceStudio.written.previous")} onClick={() => go(at - 1)}><ChevronLeft className="h-5 w-5" /></IconButton>
-          <span className="flex items-center gap-2 font-bold text-ink">
-            <span lang={km}>{draft.item.title}</span>
-            <span className="text-sm font-normal tabular-nums text-muted">{at + 1} / {drafts.length}</span>
-            {!waiting(draft) && <UIBadge variant="success"><Check className="h-3.5 w-3.5" /></UIBadge>}
-          </span>
-          <IconButton label={t("traceStudio.written.next")} onClick={() => go(at + 1)}><ChevronRight className="h-5 w-5" /></IconButton>
+    <section className="flex flex-col gap-3" aria-label={t("traceStudio.written.title")}>
+      <UIProgressBar value={drafts.filter((d) => !waiting(d)).length} max={drafts.length} />
+      <FilmStrip drafts={drafts} current={draft.item.id} standing={standing} onPick={setId} />
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="flex flex-col gap-3">
+          <WrittenOrder key={`${draft.item.id}-${again}-${slow}`} item={draft.item} slow={slow} className={`${themeSystem.card("default")} h-[46vh] w-full p-2 lg:h-[54vh]`} />
+          <div className="grid grid-cols-2 gap-3">
+            <UIButton size="lg" variant="secondary" aria-pressed={said === "wrong"} icon={<Wrench className="h-5 w-5" />} onClick={() => answer(false)}>{t("traceStudio.written.wrong")}</UIButton>
+            <UIButton size="lg" variant="success" aria-pressed={said === "right"} icon={<Check className="h-5 w-5" />} onClick={() => answer(true)}>{t("traceStudio.written.right")}</UIButton>
+          </div>
         </div>
-        <WrittenOrder key={`${draft.item.id}-${again}`} item={draft.item} className="aspect-square w-full max-w-xs rounded-2xl border border-line bg-surface" />
-        <div className="flex flex-wrap justify-center gap-2">
-          <UIButton variant="secondary" icon={<RotateCcw className="h-4 w-4" />} onClick={() => setAgain((n) => n + 1)}>{t("traceStudio.written.again")}</UIButton>
-          <UIButton variant="secondary" icon={<Pencil className="h-4 w-4" />} onClick={() => onFix(draft.item.id)}>{t("traceStudio.written.fix")}</UIButton>
-          <UIButton icon={<Check className="h-4 w-4" />} onClick={right}>{t("traceStudio.written.right")}</UIButton>
+        <div className="flex flex-col gap-3">
+          <div className={themeSystem.card("default", "flex items-center justify-between gap-3 px-4 py-2 lg:flex-col lg:py-4")}>
+            <span lang={km} className="text-5xl leading-[1.6] text-ink lg:text-8xl lg:leading-[1.5]">{printed}</span>
+            <span className="text-right text-sm text-muted lg:text-center">{draft.item.title !== printed && <b className="block text-ink" lang={km}>{nameOf(draft.item)}</b>}{t("traceStudio.written.printed")}</span>
+          </div>
+          <div className={themeSystem.card("default", "flex flex-col gap-1.5 p-4 text-sm text-body")}>
+            <p className="font-bold text-ink">{t("traceStudio.written.two")}</p>
+            <p>{t("traceStudio.written.start")}</p>
+            <p>{t("traceStudio.written.order")}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <UIButton size="sm" variant="secondary" icon={<RotateCcw className="h-4 w-4" />} onClick={() => setAgain((n) => n + 1)}>{t("traceStudio.written.again")}</UIButton>
+            <UIButton size="sm" variant="secondary" aria-pressed={slow} onClick={() => setSlow(!slow)}>{t(slow ? "traceStudio.written.normal" : "traceStudio.written.slower")}</UIButton>
+            <UIButton size="sm" variant="secondary" icon={<Pencil className="h-4 w-4" />} onClick={() => onEdit(draft.item.id)}>{t("traceStudio.written.fix")}</UIButton>
+          </div>
+          <p className="hidden text-sm text-muted lg:block">{t("traceStudio.written.keys")}</p>
         </div>
       </div>
     </section>

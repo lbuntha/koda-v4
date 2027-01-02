@@ -5680,13 +5680,11 @@
   },
   "traceStudio": {
     "title": "Trace Studio",
-    "subtitle": "Build letters and drawings for children to trace, then group them into collections.",
+    "subtitle": "Build letters and drawings for children to trace, then group them into sets.",
     "newItem": "New item",
     "empty": "No items yet. Start a new one, or copy an example.",
     "localNote": "Drafts are kept on this device for now. Publishing to every child comes next.",
-    "allItems": "All items",
     "untitled": "New item",
-    "saved": "Saved on this device",
     "saveFailed": "Could not save: the picture may be too large for this device.",
     "strokeCount": {
       "one": "{count} stroke",
@@ -5700,34 +5698,14 @@
     "duplicate": "Duplicate",
     "delete": "Delete",
     "tab": {
-      "shape": "Strokes",
-      "steps": "Steps & test",
-      "details": "Details",
-      "colour": "Colour"
+      "details": "Details"
     },
     "mode": {
-      "adjust": "Adjust & drag",
-      "add": "Add points",
-      "pen": "Freehand pen",
-      "pin": "Pin checkpoints",
-      "hand": "Hand (pan)",
-      "cut": "Cut"
-    },
-    "modeHint": {
-      "adjust": "Drag a stroke to move it, or drag its points and handles. ⌥/Alt-drag the curve to bend it. The box around the selected stroke resizes it (Shift keeps its shape). Drag a stroke’s number to move the number. Arrow keys nudge a point, or the whole stroke when no point is selected; Shift moves 10. Shift+click adds strokes to the selection; ⌘G groups them, ⇧⌘G ungroups.",
-      "add": "Click on the selected stroke to add a point there. Click empty space to extend it.",
-      "pen": "Draw a stroke with your finger or mouse. It becomes smooth, editable points. A tap makes a dot.",
-      "pin": "Click on the selected stroke to pin a checkpoint the child must pass. Click a pinned one to remove it.",
-      "hand": "Drag to move around a zoomed canvas. Hold Space to pan with any tool; Ctrl or ⌘ + scroll zooms.",
-      "cut": "Click a stroke where one stroke should end and the next begin. Each piece gets its own number."
+      "pin": "Pin checkpoints"
     },
     "undo": "Undo",
     "redo": "Redo",
     "magic": "Magic",
-    "snap": "Magic snap",
-    "autoConnect": "Auto-connect",
-    "gridOnly": "Snap to grid only",
-    "checkpoints": "Show checkpoints",
     "addShape": "Add a shape",
     "primitive": {
       "line": "Line",
@@ -5744,7 +5722,6 @@
       "circle": "Circle",
       "polygon": "Polygon"
     },
-    "strokes": "Strokes in order",
     "noStrokes": "No strokes yet. Draw one with the pen, or add a shape.",
     "carriesOn": "carries on",
     "strokeN": "Stroke {n}",
@@ -5767,7 +5744,6 @@
     "blendAll": "Blend all",
     "loopLeft": "Add a loop, curling left (at the chosen point, or the end)",
     "loopRight": "Add a loop, curling right (at the chosen point, or the end)",
-    "reverse": "Reverse",
     "mirrorH": "Mirror ↔",
     "mirrorV": "Mirror ↕",
     "simplify": "Simplify",
@@ -5787,7 +5763,6 @@
     },
     "moveUp": "Earlier",
     "moveDown": "Later",
-    "guide": "Guide",
     "guideNote": "What you trace over. The child never sees it; they see the strokes.",
     "glyph": "Typed letter",
     "size": "Size",
@@ -5845,7 +5820,6 @@
     "notTested": "Not tested",
     "test": "Test",
     "resetSteps": "Reset to the usual steps",
-    "pickStepToTest": "Pick a step and press Test to write it the way a child will.",
     "checksTitle": "Before publishing",
     "check": {
       "hasTitle": "Has a title",
@@ -5863,7 +5837,7 @@
       "hasLineArt": "It has line art: a picture or strokes",
       "looked": "Someone looked at how it is written"
     },
-    "allChecksPass": "Everything passes. It is ready to publish in a collection.",
+    "allChecksPass": "Everything passes. It is ready to publish in a set.",
     "publishLater": "Fix these before publishing.",
     "tools": "Tools",
     "addShapeNamed": "Add {shape}",
@@ -5886,7 +5860,6 @@
       "one": "Paste {count} stroke",
       "other": "Paste {count} strokes"
     },
-    "shapes": "Shapes",
     "shapesNote": "Pick a shape. It becomes a stroke you can edit like any other.",
     "fitTo": "Fit to",
     "fitInside": "Fit inside it (keep shape)",
@@ -5897,7 +5870,6 @@
     "showGuide": "Show",
     "hideGuide": "Hide",
     "glyphPlaceholder": "Type a letter to trace over",
-    "showGrid": "Show design grid",
     "inGroup": "In a group",
     "selectGroup": "Select group",
     "selectedCount": {
@@ -5909,32 +5881,25 @@
     "ungroup": "Ungroup",
     "multiHint": "Drag any of them to move them together; the box around them resizes them all. Each stroke keeps its own number.",
     "col": {
-      "about": "About this collection",
       "addExisting": "Add items",
       "addN": {
         "one": "Add {count} item",
         "other": "Add {count} items"
       },
-      "all": "All collections",
-      "applyAll": "Apply to all",
-      "applyNote": "Change these for every item in this collection. Leave a box on “Keep” to leave it as it is.",
-      "applyNow": "Apply to every item",
-      "changed": "Changed since revision {rev}",
+      "all": "All sets",
       "characters": "Characters or words",
       "createN": {
         "one": "Create {count} item",
         "other": "Create {count} items"
       },
       "danger": "Delete",
-      "delete": "Delete this collection",
+      "delete": "Delete this set",
       "deleteSure": "Children lose it from their shelves. Its items stay in the Studio.",
       "description": "Description",
       "draft": "Not published",
-      "empty": "No collections yet. A collection is a set children practise together, like A–Z, 0–9 or the Khmer consonants.",
+      "empty": "No sets yet. A set is a group children practise together, like A–Z, 0–9 or the Khmer consonants.",
       "english": "English",
-      "fromList": "New items from a list",
       "fromListNote": "Type a range like A-Z, 0-9, ក-អ or ១-៩, or paste characters or words. One item is made for each, with its guide letter ready; you then draw its strokes.",
-      "intro": "Collections are sets children practise together. Published ones are open to every learner.",
       "itemCount": {
         "one": "{count} item",
         "other": "{count} items"
@@ -5943,65 +5908,50 @@
       "language": "Language",
       "loading": "Loading…",
       "missing": "Not on this device yet",
-      "new": "New collection",
+      "new": "New set",
       "noItems": "No items yet. Add a whole set from a list, or add items you have already made.",
-      "noOthers": "Every item you have made is already in this collection.",
-      "offline": "The collections could not be loaded. Check the connection and open this again.",
+      "noOthers": "Every item you have made is already in this set.",
+      "offline": "The sets could not be loaded. Check the connection and open this again.",
       "problems": {
-        "one": "{count} thing stops this collection publishing",
-        "other": "{count} things stop this collection publishing"
+        "one": "{count} thing stops this set publishing",
+        "other": "{count} things stop this set publishing"
       },
-      "publicNote": "Published collections are public: every learner can find and practise them.",
+      "publicNote": "Published sets are public: every learner can find and practise them.",
       "publish": "Publish",
       "publishFailed": "Could not publish. Check the connection and try again.",
-      "published": "Published · revision {rev}",
-      "publishedNow": "Published revision {rev}. Every learner gets it the next time their Trace page opens online.",
       "readyCount": "{ready} of {total} ready",
-      "remove": "Remove from this collection",
       "republish": "Publish changes",
       "save": {
         "saved": "Saved",
         "saving": "Saving…",
         "error": "Not saved: offline"
       },
-      "theCollection": "The collection",
-      "title": "Collection name",
-      "unpublish": "Unpublish",
-      "untitled": "New collection",
-      "useAsCover": "Use as the cover",
+      "theCollection": "The set",
+      "title": "Set name",
+      "untitled": "New set",
       "coverBadge": "The cover",
       "coverPicture": "Cover picture",
       "makeCover": "Make a cover with AI",
       "changeCover": "Change",
       "removeCover": "Remove",
       "coverNote": "A drawing or a picture, from a description. Without one, the cover item is drawn.",
-      "dragHint": "Drag items to change their order.",
-      "search": "Search collections",
       "total": {
-        "one": "{count} collection",
-        "other": "{count} collections"
+        "one": "{count} set",
+        "other": "{count} sets"
       },
-      "deleteNamed": "Delete {title}",
       "deleteTitle": "Delete “{title}”?",
-      "deleteFailed": "Could not delete the collection. Check the connection and try again.",
+      "deleteFailed": "Could not delete the set. Check the connection and try again.",
       "showMore": "Show more ({shown} of {total})",
       "more": "More actions",
       "uploadCover": "Upload",
       "downloadCover": "Download",
-      "downloadFailed": "The picture could not be saved. Try again when it has loaded.",
-      "addMore": "Add more",
-      "addExistingLong": "Add existing items",
-      "editAll": "Edit all",
-      "hideAbout": "Hide details",
-      "showAbout": "Show details"
+      "downloadFailed": "The picture could not be saved. Try again when it has loaded."
     },
     "view": {
-      "collections": "Collections",
+      "collections": "Sets",
       "items": "Items"
     },
     "sync": {
-      "saved": "Synced",
-      "saving": "Saving…",
       "offline": "Offline: saved on this device"
     },
     "newCol": {
@@ -6012,7 +5962,7 @@
       "customSample": "Type letters, numbers or words",
       "empty": "Empty",
       "emptySample": "Add items later",
-      "create": "Create collection",
+      "create": "Create set",
       "createWith": {
         "one": "Create with {count} item",
         "other": "Create with {count} items"
@@ -6024,7 +5974,20 @@
         "enLower": "English small letters a–z",
         "numbers": "Numbers 0–9"
       },
-      "nameTaken": "You already have a collection with this name. Use another name, or open that collection."
+      "nameTaken": "You already have a set with this name. Use another name, or open that set.",
+      "what": "What will children do?",
+      "back": "Back",
+      "orFile": "Have a file of ready pictures? Add them all at once.",
+      "kind": {
+        "writing": "Write letters or words",
+        "drawing": "Trace a drawing",
+        "colour": "Colour a picture"
+      },
+      "kindNote": {
+        "writing": "Type them, such as ក-អ or cat, dog. Koda makes one page for each.",
+        "drawing": "Draw the lines yourself, or start from a ready picture.",
+        "colour": "Upload a colouring page and say what to colour."
+      }
     },
     "reports": {
       "title": {
@@ -6051,12 +6014,12 @@
       "sentBack": "Sent back",
       "send": "Send for review",
       "sent": "Sent for review. A Koda admin will check it; it goes live for everyone once approved.",
-      "pendingNote": "A Koda admin is checking this collection. You can keep editing; send it again if you change it.",
+      "pendingNote": "A Koda admin is checking this set. You can keep editing; send it again if you change it.",
       "sentBackBy": "A Koda admin sent this back:",
       "noNote": "No note was given.",
       "queue": {
-        "one": "{count} collection waiting for review",
-        "other": "{count} collections waiting for review"
+        "one": "{count} set waiting for review",
+        "other": "{count} sets waiting for review"
       },
       "queueNote": "Check the items, then approve it for every learner or send it back with a note for its creator.",
       "notePlaceholder": "Note for the creator (if sending back)",
@@ -6064,11 +6027,9 @@
       "approve": "Approve"
     },
     "stats": {
-      "line": "{learners} learners · {pct}% can",
-      "often": "Most common mistake: {fault}"
+      "line": "{learners} learners · {pct}% can"
     },
     "auto": {
-      "button": "Auto strokes",
       "title": "Starter strokes",
       "intro": "Turns the guide into numbered strokes you can then shape and test. It is a draft: check every stroke.",
       "noGuide": "Type a letter or upload a picture in the Guide panel first.",
@@ -6131,24 +6092,16 @@
       },
       "note": "This cannot be undone.",
       "held": {
-        "one": "{count} of them is in a collection and will be taken out of it.",
-        "other": "{count} of them are in collections and will be taken out of them."
+        "one": "{count} of them is in a set and will be taken out of it.",
+        "other": "{count} of them are in sets and will be taken out of them."
       }
     },
-    "eyebrow": "Koda Trace",
-    "statusUnused": "Not in any collection",
+    "statusUnused": "Not in any set",
     "inCollections": {
-      "one": "in {count} collection",
-      "other": "in {count} collections"
+      "one": "in {count} set",
+      "other": "in {count} sets"
     },
-    "inNoCollection": "in no collection",
-    "colStatus": {
-      "draft": "Draft",
-      "changed": "Unpublished changes",
-      "published": "Published",
-      "pending": "Waiting for review",
-      "rejected": "Sent back"
-    },
+    "inNoCollection": "in no set",
     "splitHere": "Split the stroke here",
     "voice": {
       "record": "Record how it sounds",
@@ -6245,7 +6198,7 @@
       "pictureHint": "Upload a colouring page or a coloured example. Koda finds the lines and the parts to colour.",
       "stepsHint": "Say what to colour, in what order: each step is one crayon and the parts it colours.",
       "detailsHint": "Give the picture a name, and choose how much of each part a child must fill.",
-      "publishHint": "Check nothing is missing, try it as a child, then publish it in a collection.",
+      "publishHint": "Check nothing is missing, try it as a child, then publish it in a set.",
       "linesNote": "Draw a line where two parts run together, to close the gap. Lines drawn here show to the child too.",
       "linesDone": "Done",
       "next": "Next: {step}"
@@ -6324,17 +6277,17 @@
       "changed": "Unpublished changes",
       "live": "Published",
       "publish": "Publish",
-      "alsoAdd": "Add to another collection",
-      "addTo": "Add to a collection",
-      "pick": "Choose a collection…",
+      "alsoAdd": "Add to another set",
+      "addTo": "Add to a set",
+      "pick": "Choose a set…",
       "add": "Add",
-      "newCollection": "+ New collection",
-      "newTitle": "Collection name",
+      "newCollection": "+ New set",
+      "newTitle": "Set name",
       "done": "Published. Children get it the next time their Trace page opens online.",
       "publishChanges": "Publish changes",
-      "gradesFirst": "Choose who this collection is for, then publish.",
+      "gradesFirst": "Choose who this set is for, then publish.",
       "fixFirst": "Fix what's listed under Before publishing first.",
-      "nameTaken": "You already have a collection with this name. Pick it from the list instead, or use another name.",
+      "nameTaken": "You already have a set with this name. Pick it from the list instead, or use another name.",
       "createAndPublish": "Create and publish"
     },
     "allowFill": "Children can use Fill",
@@ -6391,8 +6344,6 @@
     "closeShape": "Close the shape",
     "orderOf": "{n} of {total}",
     "widthThinNote": "Thinner than 30 is only how it looks: children are still checked against a band 30 wide.",
-    "showNumbers": "Show every stroke's number",
-    "pen": "{size} pen ({width})",
     "penSize": {
       "fine": "Fine",
       "medium": "Medium",
@@ -6437,16 +6388,224 @@
     },
     "written": {
       "title": "Check the writing",
-      "open": "Check the writing ({count})",
       "todo": "Look at it",
-      "done": "Looks right",
       "testing": "Koda is test-writing: {count} left",
-      "intro": "Koda has test-written every step. Watch the strokes: is this the order and direction it is taught at school?",
       "right": "Looks right",
-      "fix": "Fix it",
+      "fix": "Edit",
       "again": "Watch again",
-      "previous": "Previous",
-      "next": "Next"
+      "next": "Next",
+      "wrong": "Needs fixing",
+      "printed": "The printed form, to compare",
+      "two": "Check two things",
+      "start": "Does each stroke start in the right place?",
+      "order": "Are the numbers in the order you teach?",
+      "slower": "Slower",
+      "normal": "Normal speed",
+      "keys": "On a keyboard: Enter for right, F for fix, arrows to move.",
+      "left": "{count} left to look at",
+      "someFix": "{ready} ready, {count} to fix",
+      "someFixNote": "Fix them one after another, then publish the set.",
+      "allRight": "All {count} are ready",
+      "allRightNote": "The set can go to every child now.",
+      "seeSet": "See the set"
+    },
+    "home": {
+      "waiting": "Waiting for you",
+      "count": "{sets}, {items}",
+      "all": "All",
+      "writing": "Writing",
+      "drawing": "Drawing",
+      "colour": "Colouring",
+      "loose": "Not in a set",
+      "search": "A set, letter or picture",
+      "ages": "ages {from}–{to}",
+      "has": "Has {names}",
+      "builtIn": "English A to Z, small letters, numbers and lines come with Koda. Children already have them, so there is nothing to make here."
+    },
+    "state": {
+      "draw": "No strokes yet",
+      "look": "To look at",
+      "fix": "To fix",
+      "ready": "Ready"
+    },
+    "stage": {
+      "draw": "Draw",
+      "drawNote": "Each one has its strokes",
+      "look": "Look",
+      "lookNote": "Is it written the way it is taught?",
+      "check": "Check",
+      "checkNote": "Nothing is missing",
+      "toFix": "{count} to fix",
+      "of": "{done} of {total}",
+      "publishNote": "Every child can practise it",
+      "agesNote": "Choose the ages first"
+    },
+    "set": {
+      "live": "Live",
+      "changed": "Changes to publish",
+      "letters": "Letters",
+      "pictures": "Pictures",
+      "details": "Name, cover and ages",
+      "strip": "Everything in this set",
+      "again": "Save again",
+      "add": {
+        "letters": "Add letters",
+        "pictures": "Add pictures"
+      },
+      "ask": {
+        "list": "Type letters or words",
+        "blank": "Start one empty page",
+        "existing": "Pick ones already made",
+        "ready": "Start from a ready picture",
+        "settings": "Settings",
+        "auto": "Auto strokes",
+        "move": "Move to another set"
+      },
+      "pick": "Select {title}",
+      "picked": "{count} selected",
+      "pickAll": "Select all",
+      "clear": "Cancel",
+      "cover": "Use as cover",
+      "settings": "Settings",
+      "move": "Move to a set",
+      "remove": "Remove from set",
+      "removed": "{count} removed from this set, still kept in the Studio",
+      "moved": "{count} moved to {title}",
+      "copied": "{count} copied to the end of this set",
+      "moveFailed": "They could not be moved. Check the connection and try again.",
+      "noOther": "There is no other set yet.",
+      "settingsNote": "Change these for the ones you ticked. Leave a box on “Keep” to leave it as it is.",
+      "settingsApply": "Save settings",
+      "settingsDone": "Settings saved for {count}",
+      "orderHint": "This is the order children see. Drag to change it, or tick one and use the arrows.",
+      "published": "Live. Children get it the next time they open Koda online.",
+      "takeOffline": "Take offline",
+      "offline": "Taken offline. Your work is kept.",
+      "offlineFailed": "It could not be taken offline. Check the connection and try again."
+    },
+    "rail": {
+      "adjust": "Select",
+      "pen": "Draw",
+      "add": "Add point",
+      "cut": "Cut",
+      "shape": "Shape",
+      "auto": "Auto",
+      "hand": "Move page",
+      "hint": {
+        "adjust": "Press a stroke to choose it. Drag to move it.",
+        "pen": "Draw a stroke with your finger or mouse.",
+        "add": "Press the chosen stroke to add a point.",
+        "cut": "Press where one stroke ends and the next begins.",
+        "pin": "Press the chosen stroke where the child must pass.",
+        "hand": "Drag to move the page."
+      }
+    },
+    "watch": {
+      "play": "Watch it written",
+      "back": "Back to drawing"
+    },
+    "show": {
+      "title": "Show",
+      "print": "Printed letter",
+      "grid": "Grid",
+      "numbers": "Stroke numbers",
+      "checkpoints": "Checkpoints"
+    },
+    "help": {
+      "title": "Drawing help",
+      "snap": "Pull points into line",
+      "connect": "Join strokes that touch",
+      "gridOnly": "Follow only the grid",
+      "pen": "Pen"
+    },
+    "side": {
+      "shape": "Strokes",
+      "steps": "Practice",
+      "details": "Details",
+      "colour": "Colours",
+      "guide": "Printed letter to follow"
+    },
+    "main": {
+      "turn": "Turn around",
+      "smooth": "Smooth",
+      "thick": "Thickness",
+      "more": "More for this stroke",
+      "fit": "Fit to another stroke",
+      "voice": "Spoken name"
+    },
+    "ask": {
+      "taught": "Is this how it is taught?",
+      "taughtNote": "Koda tests the practice steps by itself. Only you can tell if the order is right.",
+      "marked": "Marked as needing a fix",
+      "markedNote": "Change the strokes, or say it is right after all.",
+      "rightNext": "Looks right, next",
+      "fix": "Something to fix",
+      "fault": {
+        "refused": "Koda wrote it carefully, but the practice did not accept it.",
+        "loose": "Unfinished or messy writing was accepted.",
+        "mixed": "It was taken for another letter of this set.",
+        "low": "The last test was under the score it needs."
+      },
+      "problem": {
+        "hasTitle": "It has no name",
+        "hasStrokes": "It has no strokes",
+        "strokeNodes": "A stroke has too few points",
+        "strokeLength": "A stroke is too short",
+        "orders": "The stroke numbers are not 1, 2, 3",
+        "insideCanvas": "A stroke goes past the edge of the page",
+        "continueTouches": "A stroke that carries on does not touch the one before",
+        "planEndsAtCanDo": "The practice steps do not end with the tick",
+        "paintSteps": "It has no colour step",
+        "paintAreas": "A colour step has nothing to colour",
+        "paintShared": "Two colour steps colour the same part"
+      }
+    },
+    "next": {
+      "add": "Add the first ones",
+      "ages": "Choose the ages",
+      "checking": "Checking…",
+      "items": {
+        "one": "{count} letter or picture",
+        "other": "{count} letters and pictures"
+      },
+      "letters": {
+        "one": "{count} letter",
+        "other": "{count} letters"
+      },
+      "pictures": {
+        "one": "{count} picture",
+        "other": "{count} pictures"
+      },
+      "draw": {
+        "letters": {
+          "one": "Draw {count} letter",
+          "other": "Draw {count} letters"
+        },
+        "pictures": {
+          "one": "Draw {count} picture",
+          "other": "Draw {count} pictures"
+        }
+      },
+      "look": {
+        "letters": {
+          "one": "Look at {count} letter",
+          "other": "Look at {count} letters"
+        },
+        "pictures": {
+          "one": "Look at {count} picture",
+          "other": "Look at {count} pictures"
+        }
+      },
+      "fix": {
+        "letters": {
+          "one": "Fix {count} letter",
+          "other": "Fix {count} letters"
+        },
+        "pictures": {
+          "one": "Fix {count} picture",
+          "other": "Fix {count} pictures"
+        }
+      }
     }
   },
   "pager": {

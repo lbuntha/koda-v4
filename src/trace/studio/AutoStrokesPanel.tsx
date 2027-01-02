@@ -11,7 +11,7 @@ import type { Box, Stroke, TraceItem } from "../geometry/types";
 import type { Source } from "./autoStrokes";
 import { autoStrokes, canUseAi } from "./autoStrokes";
 import { TraceDrafts } from "./drafts";
-import { IconButton, panelCls } from "./ui";
+import { RailButton, railPopover } from "./ui";
 
 const uid = () => `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
@@ -88,11 +88,9 @@ export function AutoStrokesButton({ item, onStrokes }: { item: TraceItem; onStro
 
   return (
     <div ref={ref} className="relative">
-      <IconButton label={t("traceStudio.auto.button")} active={open} onClick={() => setOpen((o) => !o)} tip="right">
-        <Wand2 className="h-5 w-5" />
-      </IconButton>
+      <RailButton icon={<Wand2 className="h-5 w-5" aria-hidden="true" />} label={t("traceStudio.rail.auto")} expanded={open} onClick={() => setOpen((o) => !o)} />
       {open && (
-        <div className="absolute left-0 top-full z-40 mt-2 flex w-80 flex-col gap-3 rounded-2xl border border-line bg-surface p-4 shadow-xl lg:left-full lg:top-0 lg:ml-2 lg:mt-0">
+        <div className={`${railPopover} lg:w-80`}>
           <p className="text-sm font-semibold text-ink">{t("traceStudio.auto.title")}</p>
           <p className="text-xs text-muted">{t("traceStudio.auto.intro")}</p>
           {!hasGlyph && !hasImage ? (
@@ -159,7 +157,7 @@ export function AutoStrokesForSet({ itemIds, onDone }: { itemIds: string[]; onDo
   };
 
   return (
-    <div className={panelCls}>
+    <div className="flex flex-col gap-3">
       <p className="text-sm text-body">{t("traceStudio.auto.setIntro", { count: empty.length })}</p>
       <AiSwitch allowed={allowed} on={ai} onChange={setAi} />
       {progress ? (

@@ -4,8 +4,10 @@
  * tools, set the writing steps, and test-write every step. Drafts live on this
  * device until Phase 3 adds publishing. See docs/TRACE_STUDIO_BUILD_PLAN.md.
  *
- * Layout: tools on the left, the canvas in the middle, and on the right the
- * panels in the order an admin works: Guide → Strokes → Selected stroke → Checks.
+ * Three places: the first page (StudioHome), one set (SetPage), and here the
+ * editor for one letter or picture, with its whole set in a strip on top.
+ * In the editor: named tools on the left, the page in the middle, and on the
+ * right Strokes, Practice and Details. Under the page, what is still missing.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -30,12 +32,10 @@ import {
   ClipboardPaste,
   Circle,
   Copy,
-  Crosshair,
   CopyPlus,
   Diamond,
   FlipHorizontal2,
   FlipVertical2,
-  Grid3x3,
   Group as Group2,
   Hand,
   Hash,
@@ -44,7 +44,6 @@ import {
   Link2,
   Magnet,
   MapPin,
-  Maximize2,
   Minus,
   Palette,
   PenLine,
@@ -52,13 +51,10 @@ import {
   Pencil,
   Play,
   Plus,
-  Redo2,
   Shapes,
   Spline,
   Square,
-  Target,
   Trash2,
-  Undo2,
   Ungroup,
   Unlink,
   Upload,
@@ -71,7 +67,7 @@ import {
 import { themeSystem } from "../../lib/themeSystem";
 import { VoiceRecord } from "./VoiceRecord";
 import { useT } from "../../lib/i18n";
-import { UIBadge, UIButton, UIPageHeader, UIStepper, UITabs } from "../../components/ui";
+import { UIBadge, UIButton, UIMenu, UIMenuItem, UIMenuLabel, UIStepper, UITabs } from "../../components/ui";
 import type { FitHow } from "../geometry/edit";
 import {
   addLoop,
@@ -96,19 +92,20 @@ import { PaintSteps } from "./PaintSteps";
 import { fittedPixels, loadImage, pictureFrom, pictureWalls, smoothLines } from "../paint/picture";
 import { PaintPicture } from "./PaintPicture";
 import { PaintPublish } from "./PaintPublish";
-import { PICTURES, pictureItem, wordIn } from "../art/pictures";
-import { PicturesImport } from "./PicturesImport";
 import { ColorPlayer } from "../paint/ColorPlayer";
 import type { StepPlan } from "../progress/ladder";
 import { defaultPlan } from "../progress/ladder";
 import { TracePlayer } from "../player/TracePlayer";
 import { badge } from "../player/render";
 import { allPass, runChecks } from "./checks";
-import { autoTest, looked, looksRight, needsAutoTest, needsLook } from "./autoTest";
+import { autoTest, looksRight, needsAutoTest, testFault, verdict } from "./autoTest";
 import { WrittenOrder } from "./LetterCheck";
 import { StrokeClipboard, pasteStrokes } from "./clipboard";
-import { CollectionBoard, CollectionsList } from "./Collections";
-import { ItemsList } from "./ItemsList";
+import { FilmStrip } from "./FilmStrip";
+import { issuesOf } from "./issues";
+import { SetPage, type SetView } from "./SetPage";
+import { nameOf, standingOf } from "./standing";
+import { StudioHome, type HomeTab, type SetRef } from "./StudioHome";
 import { AutoStrokesButton } from "./AutoStrokesPanel";
 import { expandGroups, groupStrokes, mirrorSelection, remapGroups, ungroupStrokes } from "./groups";
 import type { TraceDraft } from "./drafts";
@@ -125,7 +122,7 @@ import type { Background } from "../paint/backgrounds";
 import { BACKGROUNDS } from "../paint/backgrounds";
 import type { EditMode, Magic, PenSize, View } from "./StrokeEditor";
 import { FULL_VIEW, MAX_VIEW, PEN_WIDTHS, StrokeEditor, dotRadius, zoomView } from "./StrokeEditor";
-import { Divider, Field, Group, IconButton, IconSegment, LabelButton, Section, ShapeIcon, Slider, SubSection, TextSegment, inputCls } from "./ui";
+import { Field, Group, IconButton, IconSegment, LabelButton, RailButton, Section, ShapeIcon, Slider, SubSection, TextSegment, UndoRedo, inputCls, railPopover } from "./ui";
 
 const uid = (p: string) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 const ALL_STEPS: StepId[] = ["watch", "big", "guided", "faded", "copy", "memory"];
@@ -134,12 +131,13 @@ const SHAPES: StrokeShape[] = ["line", "curve", "hook", "loop", "dot", "free"];
 const GRIDS: TraceItem["grid"][] = ["4x3-moeys", "3x3", "baseline-4-lines", "dots", "none"];
 const ZONES: Zone[] = ["above", "below", "left", "right", "around"];
 
-const TOOLS: { mode: EditMode; key: string; icon: React.ReactNode }[] = [
-  { mode: "adjust", key: "V", icon: <MousePointer2 className="h-5 w-5" /> },
-  { mode: "add", key: "A", icon: <Plus className="h-5 w-5" /> },
-  { mode: "pen", key: "P", icon: <Pencil className="h-5 w-5" /> },
+/** `rail`: shown in the rail. Checkpoints are under "More for this stroke"; the hand appears when the page is zoomed in. */
+const TOOLS: { mode: EditMode; key: string; icon: React.ReactNode; rail?: true }[] = [
+  { mode: "adjust", key: "V", icon: <MousePointer2 className="h-5 w-5" />, rail: true },
+  { mode: "pen", key: "P", icon: <Pencil className="h-5 w-5" />, rail: true },
+  { mode: "add", key: "A", icon: <Plus className="h-5 w-5" />, rail: true },
   { mode: "pin", key: "K", icon: <MapPin className="h-5 w-5" /> },
-  { mode: "cut", key: "C", icon: <Scissors className="h-5 w-5" /> },
+  { mode: "cut", key: "C", icon: <Scissors className="h-5 w-5" />, rail: true },
   { mode: "hand", key: "H", icon: <Hand className="h-5 w-5" /> },
 ];
 
@@ -179,86 +177,48 @@ function BandPicker({value,change}:{value:"A"|"B"|"C";change:(b:"A"|"B"|"C")=>vo
   </div>;
 }
 
+type Place = { at: "home" } | { at: "set"; id: string; start?: SetView } | { at: "item"; id: string; set: SetRef | null };
+
 export function TraceStudio() {
-  const { t, language } = useT();
-  useSyncExternalStore(TraceDrafts.subscribe, TraceDrafts.version);
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [view, setView] = useState<"collections" | "items">("collections");
-  const [openCollection, setOpenCollection] = useState<string | null>(null);
-  const [creatingCollection, setCreatingCollection] = useState(false);
+  const [place, setPlace] = useState<Place>({ at: "home" });
+  const [tab, setTab] = useState<HomeTab>("all");
   useEffect(() => {
     void TraceDrafts.pull();
   }, []);
-
-  if (openId) return <DraftEditor key={openId} id={openId} onClose={() => setOpenId(null)} />;
-  const sync = TraceDrafts.syncState();
-  const itemCount = TraceDrafts.list().length;
-
-  const create = (item: TraceItem) => {
-    TraceDrafts.save(newDraft(item));
-    setOpenId(item.id);
+  const go = (next: Place) => {
+    setPlace(next);
+    window.scrollTo?.(0, 0);
   };
+  const openItem = (id: string, set: SetRef | null) => go({ at: "item", id, set });
 
+  if (place.at === "item") {
+    const { id, set } = place;
+    const back = () => go(set ? { at: "set", id: set.id } : { at: "home" });
+    return <DraftEditor key={id} id={id} set={set} onClose={back} onGo={(next) => openItem(next, set)} />;
+  }
+  if (place.at === "set") return <SetPage key={place.id} id={place.id} start={place.start} onBack={() => go({ at: "home" })} onOpenItem={openItem} />;
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 pb-10">
-      <UIPageHeader
-        eyebrow={t("traceStudio.eyebrow")}
-        title={t("traceStudio.title")}
-        subtitle={t("traceStudio.subtitle")}
-        action={
-          view === "items" ? (
-            <UIButton icon={<Plus className="h-4 w-4" />} onClick={() => create(blankItem(uid("t-")))}>
-              {t("traceStudio.newItem")}
-            </UIButton>
-          ) : !openCollection && !creatingCollection ? (
-            <UIButton icon={<Plus className="h-4 w-4" />} onClick={() => setCreatingCollection(true)}>
-              {t("traceStudio.col.new")}
-            </UIButton>
-          ) : undefined
+    <StudioHome
+      tab={tab}
+      onTab={setTab}
+      kinds={KINDS}
+      onOpen={(id) => go({ at: "set", id })}
+      onStep={(set, step) => {
+        // Straight to the work: the letters to look at, or the first one to draw or fix.
+        if (step.do === "draw" || step.do === "fix") {
+          const drafts = set.itemIds.flatMap((i) => TraceDrafts.get(i) ?? []);
+          const first = drafts.find((d) => standingOf(d, issuesOf(d)) === step.do);
+          if (first) return openItem(first.item.id, set);
         }
-      />
-
-      <div className="flex flex-wrap items-center gap-3">
-        <UITabs<"collections" | "items">
-          label={t("traceStudio.title")}
-          value={view}
-          onChange={(v) => {
-            setView(v);
-            setOpenCollection(null);
-            setCreatingCollection(false);
-          }}
-          items={[
-            { id: "collections", label: t("traceStudio.view.collections") },
-            { id: "items", label: t("traceStudio.view.items"), count: itemCount },
-          ]}
-        />
-        <UIBadge variant={sync === "offline" ? "danger" : "neutral"} className="ml-auto inline-flex items-center gap-1">
-          {sync === "offline" ? <AlertCircle className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />}
-          {t(`traceStudio.sync.${sync}`)}
-        </UIBadge>
-      </div>
-
-      {view === "collections" ? (
-        openCollection ? (
-          <CollectionBoard id={openCollection} onBack={() => setOpenCollection(null)} onOpenItem={setOpenId} />
-        ) : (
-          <CollectionsList onOpen={setOpenCollection} onOpenItem={setOpenId} creating={creatingCollection} onCreating={setCreatingCollection} />
-        )
-      ) : (
-        <>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-bold text-ink">{t("artFlow.templates")}</span>
-          {PICTURES.map((p) => (
-            <UIButton key={p.id} size="sm" variant="secondary" onClick={() => create(pictureItem(p, uid("t-"), language))}>
-              {wordIn(p.title, language)}
-            </UIButton>
-          ))}
-          <PicturesImport onDone={() => setView("collections")} />
-        </div>
-        <ItemsList kinds={KINDS} onOpen={setOpenId} onCreate={() => create(blankItem(uid("t-")))} />
-        </>
-      )}
-    </div>
+        go({ at: "set", id: set.id, start: step.do === "look" ? "check" : step.do === "ages" ? "details" : "items" });
+      }}
+      onOpenItem={openItem}
+      onNewItem={() => {
+        const d = newDraft(blankItem(uid("t-")));
+        TraceDrafts.save(d);
+        openItem(d.item.id, null);
+      }}
+    />
   );
 }
 
@@ -269,8 +229,9 @@ type Tab = "picture" | "shape" | "steps" | "colour" | "details" | "publish";
 /** A colouring item is made in this order; the stepper and Back/Next walk it. */
 const COLOR_FLOW = ["picture", "steps", "details", "publish"] as const;
 
-function DraftEditor({ id, onClose }: { id: string; onClose(): void }) {
+function DraftEditor({ id, set, onClose, onGo }: { id: string; set: SetRef | null; onClose(): void; onGo(id: string): void }) {
   const { t } = useT();
+  useSyncExternalStore(TraceDrafts.subscribe, TraceDrafts.version);
   const [draft, setDraft] = useState<TraceDraft>(() => TraceDrafts.get(id) ?? newDraft(blankItem(uid("t-"))));
   const [past, setPast] = useState<TraceItem[]>([]);
   const [future, setFuture] = useState<TraceItem[]>([]);
@@ -292,6 +253,8 @@ function DraftEditor({ id, onClose }: { id: string; onClose(): void }) {
   const offPage = useMemo(() => draft.item.strokes.flatMap((st, i) => (leavesPage(st) ? [i] : [])), [draft.item.strokes]);
   const [selNode, setSelNode] = useState<number | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [watching, setWatching] = useState(false);
+  const [testing, setTesting] = useState<StepId | null>(null);
   const item = draft.item;
 
   // Autosave, a moment after the last edit. An edit still waiting is saved at once when the author
@@ -529,7 +492,6 @@ function DraftEditor({ id, onClose }: { id: string; onClose(): void }) {
   const checks = useMemo(() => runChecks(draft), [draft]);
   const issues = checks.filter((c) => !c.ok).length;
   const selected = sel !== null ? item.strokes[sel] : undefined;
-  const node = selected && selNode !== null ? selected.nodes[selNode] : undefined;
   const activity = activityOf(item);
   // A picture made before its real lines were kept, or on the old 500-cell grid: find its lines again once,
   // in the current form (no undo step — nothing the author did).
@@ -574,38 +536,50 @@ function DraftEditor({ id, onClose }: { id: string; onClose(): void }) {
     setTab(next === "color" ? "picture" : tab === "picture" ? "shape" : tab);
   };
 
+  const onVoice = (voice?: TraceItem["voice"], voiceText?: TraceItem["voiceText"]) => {
+    // Read now, not at render: an upload takes a while and the author may have edited since.
+    const { voice: _v, voiceText: _w, ...rest } = itemRef.current;
+    edit({ ...rest, ...(voice ? { voice } : {}), ...(voice && voiceText ? { voiceText } : {}) });
+  };
+  const siblings = (set?.itemIds ?? []).flatMap((i) => (i === item.id ? [draft] : (TraceDrafts.get(i) ?? [])));
+  const standing = (d: TraceDraft) => (d === draft ? (d.item.id === item.id && issues === 0 ? "ready" : standingOf(d, { count: issues, onlyLook: onlyLook(d, checks) })) : standingOf(d, issuesOf(d)));
+  const here = siblings.findIndex((d) => d.item.id === item.id);
+  /** The next one in the set that still needs someone, going round from here. */
+  const nextOpen = () => {
+    for (let k = 1; k < siblings.length; k++) {
+      const d = siblings[(here + k) % siblings.length];
+      const s = standing(d);
+      if (s && s !== "ready") return d.item.id;
+    }
+    return null;
+  };
+  /** Said and saved at once, so the next letter never waits for the pause after typing. */
+  const sayRight = () => {
+    const said = looksRight(draft);
+    pendingRef.current = null;
+    TraceDrafts.save(said);
+    setDraft(said);
+    const next = nextOpen();
+    if (next) onGo(next);
+    else if (set) onClose();
+  };
+  const print = item.guide?.glyph?.text ? !item.guide.glyph.hidden : null;
+  const setPrint = (on: boolean) => item.guide?.glyph && edit({ ...item, guide: { ...item.guide, glyph: { ...item.guide.glyph, hidden: !on } } });
+
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 pb-10">
-      {/* Top bar */}
-      <div className="flex flex-wrap items-center gap-3">
-        <IconButton label={t("traceStudio.allItems")} onClick={onClose} tip="right">
-          <ArrowLeft className="h-5 w-5" />
-        </IconButton>
-        <div className="flex min-w-0 flex-col">
-          <h1 className="truncate text-xl font-bold leading-tight text-ink" lang={item.script === "khmer" ? "km" : undefined}>
-            {item.title || t("traceStudio.untitled")}
-          </h1>
-          <span className={`flex items-center gap-1 text-xs ${saveFailed ? "text-rose-700 dark:text-rose-300" : "text-muted"}`}>
-            {saveFailed ? <AlertCircle className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />}
-            {t(`traceStudio.kind.${item.kind}`)} · {saveFailed ? t("traceStudio.saveFailed") : t("traceStudio.saved")}
-          </span>
-        </div>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <ActivitySwitch value={activity} onChange={setActivity} />
-          {activity === "trace" && (
-            <UITabs<Tab>
-              label={t("traceStudio.title")}
-              onChange={setTab}
-              value={tab}
-              items={(item.colorAfter ? (["shape", "steps", "colour", "details"] as const) : (["shape", "steps", "details"] as const)).map((x) => ({ id: x, label: t(`traceStudio.tab.${x}`) }))}
-            />
-          )}
-          <UIBadge variant={issues ? "danger" : "success"} className="inline-flex items-center gap-1">
-            {issues ? <AlertCircle className="h-4 w-4" /> : <Check className="h-4 w-4" />}
-            {issues ? t("traceStudio.issues", { count: issues }) : t("traceStudio.ready")}
-          </UIBadge>
+    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3 pb-10">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <button type="button" onClick={onClose} className="inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-lg text-left font-bold text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-300">
+          <ArrowLeft className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span className="min-w-0 break-words">{set ? set.title : t("traceStudio.home.loose")}</span>
+        </button>
+        <div className="flex items-center gap-1">
+          <span role="status" className={`mr-1 text-sm ${saveFailed ? "font-semibold text-rose-700 dark:text-rose-300" : "text-muted"}`}>{saveFailed ? t("traceStudio.saveFailed") : t("traceStudio.col.save.saved")}</span>
+          <UndoRedo history={history} undoLabel={t("traceStudio.undo")} redoLabel={t("traceStudio.redo")} />
         </div>
       </div>
+      <FilmStrip drafts={siblings} current={item.id} standing={standing} onPick={onGo} />
+      {activity === "color" && <h1 className="break-words text-xl font-bold text-ink">{nameOf(item) || t("traceStudio.untitled")}</h1>}
 
       {activity === "color" && (
         <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3">
@@ -632,21 +606,14 @@ function DraftEditor({ id, onClose }: { id: string; onClose(): void }) {
         </div>
       )}
 
-      {tab === "shape" && (
-        <div className="grid gap-4 lg:grid-cols-[auto_minmax(0,1fr)] xl:grid-cols-[auto_minmax(0,1fr)_360px]">
-          {/* Tool rail */}
-          <nav aria-label={t("traceStudio.tools")} className="flex flex-row items-center justify-between self-stretch rounded-2xl border border-line bg-surface p-1.5 sm:flex-wrap sm:justify-start sm:gap-1 lg:sticky lg:top-4 lg:flex-col lg:self-start">
-            {TOOLS.map((tool) => (
-              <IconButton key={tool.mode} label={t(`traceStudio.mode.${tool.mode}`)} shortcut={tool.key} active={mode === tool.mode} onClick={() => setMode(tool.mode)} tip="right">
-                {tool.icon}
-              </IconButton>
+      {(activity === "trace" ? tab !== "colour" : tab === "shape") && (
+        <div className="grid items-start gap-3 lg:grid-cols-[88px_minmax(0,1fr)] xl:grid-cols-[88px_minmax(0,1fr)_340px]">
+          {/* Tools, each with its name */}
+          <nav aria-label={t("traceStudio.tools")} className={themeSystem.card("default", "grid auto-cols-fr grid-flow-col gap-1 p-1.5 lg:grid-flow-row lg:auto-rows-auto lg:grid-cols-1")}>
+            {/* Moving the page matters only once it is larger than the window. */}
+            {TOOLS.filter((tool) => tool.rail || (tool.mode === "hand" && (view.size < FULL_VIEW.size || mode === "hand"))).map((tool) => (
+              <RailButton key={tool.mode} icon={tool.icon} label={t(`traceStudio.rail.${tool.mode}`)} shortcut={tool.key} active={!watching && mode === tool.mode} onClick={() => { setWatching(false); setTesting(null); setMode(tool.mode); }} />
             ))}
-            <span className="hidden lg:block">
-              <Divider />
-            </span>
-            <span className="lg:hidden">
-              <Divider vertical />
-            </span>
             <ShapePicker onPick={addPrimitive} />
             <AutoStrokesButton
               item={item}
@@ -665,113 +632,111 @@ function DraftEditor({ id, onClose }: { id: string; onClose(): void }) {
             />
           </nav>
 
-          {/* Canvas */}
-          <div className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface">
-            {/* One row on a phone, scrolled sideways (wrapped, it would take rows off the canvas); the voice stays pinned at the end. */}
-            <div className="flex items-center gap-1 border-b border-line px-2 py-1.5">
-              <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [mask-image:linear-gradient(to_right,black_85%,transparent)] [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:[mask-image:none] [&>*]:shrink-0">
-                <IconButton size="sm" label={t("traceStudio.undo")} shortcut="⌘Z" onClick={undo} disabled={past.length === 0}>
-                  <Undo2 className="h-4 w-4" />
-                </IconButton>
-                <IconButton size="sm" label={t("traceStudio.redo")} shortcut="⇧⌘Z" onClick={redo} disabled={future.length === 0}>
-                  <Redo2 className="h-4 w-4" />
-                </IconButton>
-                <Divider vertical />
-                <IconButton size="sm" label={sel !== null ? t("traceStudio.copyStroke") : t("traceStudio.copyAll")} shortcut="⌘C" onClick={() => copy()} disabled={item.strokes.length === 0}>
-                  <CopyPlus className="h-4 w-4" />
-                </IconButton>
-                <IconButton size="sm" label={t("traceStudio.paste", { count: clipCount })} shortcut="⌘V" onClick={paste} disabled={clipCount === 0}>
-                  <ClipboardPaste className="h-4 w-4" />
-                </IconButton>
-                <Divider vertical />
-                <IconButton size="sm" label={t("traceStudio.zoomOut")} shortcut="−" onClick={() => setView((v) => zoomView(v, 0.8))} disabled={view.size >= MAX_VIEW}>
-                  <ZoomOut className="h-4 w-4" />
-                </IconButton>
-                <span className="w-12 text-center font-mono text-xs tabular-nums text-muted">{Math.round((1000 / view.size) * 100)}%</span>
-                <IconButton size="sm" label={t("traceStudio.zoomIn")} shortcut="+" onClick={() => setView((v) => zoomView(v, 1.25))}>
-                  <ZoomIn className="h-4 w-4" />
-                </IconButton>
-                <IconButton size="sm" label={t("traceStudio.fit")} shortcut="0" onClick={() => setView(FULL_VIEW)} disabled={view.size === FULL_VIEW.size && view.x === 0 && view.y === 0}>
-                  <Maximize2 className="h-4 w-4" />
-                </IconButton>
-                <Divider vertical />
-                <IconButton size="sm" label={t("traceStudio.snap")} active={magic.snap} onClick={() => setMagic((m) => ({ ...m, snap: !m.snap }))}>
-                  <Magnet className="h-4 w-4" />
-                </IconButton>
-                <IconButton size="sm" label={t("traceStudio.autoConnect")} active={magic.autoConnect} onClick={() => setMagic((m) => ({ ...m, autoConnect: !m.autoConnect }))}>
-                  <Link2 className="h-4 w-4" />
-                </IconButton>
-                <IconButton size="sm" label={t("traceStudio.gridOnly")} active={magic.gridOnly} onClick={() => setMagic((m) => ({ ...m, gridOnly: !m.gridOnly }))}>
-                  <Crosshair className="h-4 w-4" />
-                </IconButton>
-                <Divider vertical />
-                <IconButton size="sm" label={t("traceStudio.showGrid")} shortcut="G" active={showGrid} onClick={() => setShowGrid((v) => !v)}>
-                  <Grid3x3 className="h-4 w-4" />
-                </IconButton>
-                <IconButton size="sm" label={t("traceStudio.checkpoints")} active={showCps} onClick={() => setShowCps((v) => !v)}>
-                  <Target className="h-4 w-4" />
-                </IconButton>
-                <IconButton size="sm" label={t("traceStudio.showNumbers")} active={showNumbers === "on"} onClick={() => setShowNumbers((v) => (v === "on" ? "off" : "on"))}>
-                  <Hash className="h-4 w-4" />
-                </IconButton>
-                <Divider vertical />
-                {/* Pen size for new strokes: a dot as big as the line it draws. */}
-                {(Object.keys(PEN_WIDTHS) as PenSize[]).map((size) => (
-                  <IconButton key={size} size="sm" label={t("traceStudio.pen", { size: t(`traceStudio.penSize.${size}`), width: PEN_WIDTHS[size] })} active={penSize === size} onClick={() => setPenSize(size)}>
-                    <span aria-hidden="true" className="rounded-full bg-current" style={{ width: { fine: 4, medium: 8, bold: 13 }[size], height: { fine: 4, medium: 8, bold: 13 }[size] }} />
-                  </IconButton>
-                ))}
+          <div className="flex min-w-0 flex-col gap-3">
+            {testing && activity === "trace" ? (
+              <div className="min-w-0">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <UIButton size="sm" variant="secondary" icon={<ArrowLeft className="h-4 w-4" />} onClick={() => setTesting(null)}>{t("traceStudio.watch.back")}</UIButton>
+                  <BandPicker value={previewBand} change={setPreviewBand} />
+                </div>
+                <TracePlayer
+                  ageBand={previewBand}
+                  key={`${previewBand}-${testing}-${strokesPrint(item)}`}
+                  item={item}
+                  plan={draft.plan}
+                  forceStep={testing}
+                  onExit={() => setTesting(null)}
+                  onResult={(step, res) => setDraft((d) => {
+                    const at = strokesPrint(d.item);
+                    const prev = d.tests[step];
+                    const keep = prev && !prev.auto && prev.strokes === at && prev.accepted && prev.score >= res.score && !(!prev.accepted && res.accepted);
+                    return keep ? d : { ...d, tests: { ...d.tests, [step]: { score: res.score, accepted: res.accepted, strokes: at } } };
+                  })}
+                />
               </div>
-              <Divider vertical />
-              <VoiceRecord
-                item={item}
-                onVoice={(voice, voiceText) => {
-                  // Read now, not at render: an upload takes a while and the author may have edited since.
-                  const { voice: _v, voiceText: _w, ...rest } = itemRef.current;
-                  edit({ ...rest, ...(voice ? { voice } : {}), ...(voice && voiceText ? { voiceText } : {}) });
-                }}
-              />
-            </div>
-            <StrokeEditor
-              item={item}
-              selection={selection}
-              selectedNode={selNode}
-              mode={mode}
-              magic={magic}
-              showCheckpoints={showCps || mode === "pin"}
-              showGrid={showGrid}
-              penWidth={penWidth}
-              showNumbers={showNumbers === "on"}
-              lineArt={activity === "color"}
-              view={view}
-              onView={setView}
-              onSelect={(s, n) => {
-                setSelection(s);
-                setSelNode(n ?? null);
-              }}
-              onBegin={begin}
-              onChange={setStrokes}
-              newId={() => uid("s")}
-            />
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-3 py-2 text-xs text-muted">
-              <span className="font-semibold text-body">{t(`traceStudio.mode.${mode}`)}</span>
-              <span className="min-w-0 flex-1">{t(`traceStudio.modeHint.${mode}`)}</span>
-              {selected && (
-                <span className="font-mono tabular-nums">
-                  {t("traceStudio.strokeN", { n: badge(selected.order, item) })}
-                  {node && ` · ${t("traceStudio.pointN", { n: (selNode ?? 0) + 1 })} · ${Math.round(node.x)}, ${Math.round(node.y)}`}
-                </span>
-              )}
-            </div>
+            ) : (
+              <div className={themeSystem.card("default", "min-w-0")}>
+                {watching ? (
+                  <WrittenOrder key={strokesPrint(item)} item={item} className="mx-auto aspect-square w-full max-w-[max(360px,calc(100dvh-330px))]" />
+                ) : (
+                  // As large as fits with the bar below still on the screen.
+                  <div className="mx-auto w-full max-w-[max(360px,calc(100dvh-330px))] overflow-hidden rounded-t-xl">
+                  <StrokeEditor
+                    item={item}
+                    selection={selection}
+                    selectedNode={selNode}
+                    mode={mode}
+                    magic={magic}
+                    showCheckpoints={showCps || mode === "pin"}
+                    showGrid={showGrid}
+                    penWidth={penWidth}
+                    showNumbers={showNumbers === "on"}
+                    lineArt={activity === "color"}
+                    view={view}
+                    onView={setView}
+                    onSelect={(s, n) => {
+                      setSelection(s);
+                      setSelNode(n ?? null);
+                    }}
+                    onBegin={begin}
+                    onChange={setStrokes}
+                    newId={() => uid("s")}
+                  />
+                  </div>
+                )}
+                <div className="flex flex-wrap items-center gap-2 border-t border-line px-3 py-2">
+                  <UIButton size="sm" variant={watching ? "primary" : "secondary"} disabled={item.strokes.length === 0} icon={watching ? <Pencil className="h-4 w-4" /> : <Play className="h-4 w-4" />} onClick={() => setWatching(!watching)}>
+                    {t(watching ? "traceStudio.watch.back" : "traceStudio.watch.play")}
+                  </UIButton>
+                  <span className="min-w-0 flex-1 basis-40 text-sm text-muted">{!watching && t(`traceStudio.rail.hint.${mode}`)}</span>
+                  {!watching && (
+                    <>
+                      <div className="flex items-center">
+                        <IconButton size="sm" label={t("traceStudio.zoomOut")} shortcut="−" tip="top" onClick={() => setView((v) => zoomView(v, 0.8))} disabled={view.size >= MAX_VIEW}><ZoomOut className="h-4 w-4" /></IconButton>
+                        <button type="button" aria-label={t("traceStudio.fit")} title={t("traceStudio.fit")} className="min-h-8 w-12 rounded-lg text-center font-mono text-xs tabular-nums text-body hover:bg-surface-muted" onClick={() => { setView(FULL_VIEW); if (mode === "hand") setMode("adjust"); }}>{Math.round((1000 / view.size) * 100)}%</button>
+                        <IconButton size="sm" label={t("traceStudio.zoomIn")} shortcut="+" tip="top" onClick={() => setView((v) => zoomView(v, 1.25))}><ZoomIn className="h-4 w-4" /></IconButton>
+                      </div>
+                      <UIMenu side="top" align="end" className="w-64" trigger={({ toggle, isOpen }) => <UIButton size="sm" variant="secondary" aria-haspopup="menu" aria-expanded={isOpen} onClick={toggle}>{t("traceStudio.show.title")}</UIButton>}>
+                        {print !== null && <UIMenuItem isActive={print} onSelect={() => setPrint(!print)}>{t("traceStudio.show.print")}</UIMenuItem>}
+                        <UIMenuItem isActive={showGrid} onSelect={() => setShowGrid((v) => !v)}>{t("traceStudio.show.grid")}</UIMenuItem>
+                        <UIMenuItem isActive={showNumbers === "on"} onSelect={() => setShowNumbers((v) => (v === "on" ? "off" : "on"))}>{t("traceStudio.show.numbers")}</UIMenuItem>
+                        <UIMenuItem isActive={showCps} onSelect={() => setShowCps((v) => !v)}>{t("traceStudio.show.checkpoints")}</UIMenuItem>
+                      </UIMenu>
+                      <UIMenu side="top" align="end" className="w-72" trigger={({ toggle, isOpen }) => <UIButton size="sm" variant="secondary" aria-haspopup="menu" aria-expanded={isOpen} onClick={toggle}>{t("traceStudio.help.title")}</UIButton>}>
+                        <UIMenuItem isActive={magic.snap} onSelect={() => setMagic((m) => ({ ...m, snap: !m.snap }))}>{t("traceStudio.help.snap")}</UIMenuItem>
+                        <UIMenuItem isActive={magic.autoConnect} onSelect={() => setMagic((m) => ({ ...m, autoConnect: !m.autoConnect }))}>{t("traceStudio.help.connect")}</UIMenuItem>
+                        <UIMenuItem isActive={magic.gridOnly} onSelect={() => setMagic((m) => ({ ...m, gridOnly: !m.gridOnly }))}>{t("traceStudio.help.gridOnly")}</UIMenuItem>
+                        <UIMenuLabel>{t("traceStudio.help.pen")}</UIMenuLabel>
+                        {(Object.keys(PEN_WIDTHS) as PenSize[]).map((size) => (
+                          <UIMenuItem key={size} isActive={penSize === size} onSelect={() => setPenSize(size)} icon={<span aria-hidden="true" className="flex w-4 justify-center"><span className="rounded-full bg-current" style={{ width: { fine: 4, medium: 8, bold: 13 }[size], height: { fine: 4, medium: 8, bold: 13 }[size] }} /></span>}>{t(`traceStudio.penSize.${size}`)}</UIMenuItem>
+                        ))}
+                      </UIMenu>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
+            {activity === "trace" && !testing && <AskBar draft={draft} checks={checks} onRight={sayRight} onNext={set && siblings.length > 1 ? () => onGo(siblings[(here + 1) % siblings.length].item.id) : undefined} onDetails={() => setTab("details")} />}
           </div>
 
-          {/* Panels, in working order */}
           <div className="flex min-w-0 flex-col gap-3 lg:col-span-2 xl:col-span-1">
-            <Section title={t("traceStudio.guide")} defaultOpen={item.strokes.length === 0}>
+            {activity === "trace" && (
+              <>
+                <h1 className="break-words text-xl font-bold leading-relaxed text-ink" lang={item.script === "khmer" ? "km" : undefined}>{nameOf(item) || t("traceStudio.untitled")}</h1>
+                <UITabs<Tab>
+                  label={t("traceStudio.title")}
+                  value={tab}
+                  onChange={setTab}
+                  items={(["shape", "steps", "details", ...(item.colorAfter ? (["colour"] as const) : [])] as const).map((x) => ({ id: x, label: t(`traceStudio.side.${x}`) }))}
+                />
+              </>
+            )}
+            {tab === "shape" && (
+              <>
+            <Section title={t("traceStudio.side.guide")} defaultOpen={item.strokes.length === 0}>
               <GuidePanel item={item} onChange={edit} />
             </Section>
-
-            <Section title={t("traceStudio.strokes")} aside={t("traceStudio.strokeCount", { count: item.strokes.length })}>
+                <div className={themeSystem.card("default", "flex flex-col gap-3 p-3")}>
               {item.strokes.length === 0 ? (
                 <p className="text-sm text-muted">{t("traceStudio.noStrokes")}</p>
               ) : (
@@ -831,8 +796,11 @@ function DraftEditor({ id, onClose }: { id: string; onClose(): void }) {
                   </UIButton>
                 </div>
               )}
-            </Section>
-
+                  <div className="flex flex-wrap gap-1.5 border-t border-line pt-2">
+                    <LabelButton icon={<CopyPlus className="h-4 w-4" />} label={sel !== null ? t("traceStudio.copyStroke") : t("traceStudio.copyAll")} title="⌘C" onClick={() => copy()} disabled={item.strokes.length === 0} />
+                    {clipCount > 0 && <LabelButton icon={<ClipboardPaste className="h-4 w-4" />} label={t("traceStudio.paste", { count: clipCount })} title="⌘V" onClick={paste} />}
+                  </div>
+                </div>
             {selection.length > 1 ? (
               <Section title={t("traceStudio.selectedCount", { count: selection.length })}>
                 <Group label={t("traceStudio.groupLabel")}>
@@ -932,27 +900,35 @@ function DraftEditor({ id, onClose }: { id: string; onClose(): void }) {
                   }}
                   onConnect={() => sel > 0 && editStroke((s) => connectToPrevious(s, item.strokes[sel - 1]))}
                   onFit={(target, how) => editStroke((s) => fitStroke(s, strokeBox(item.strokes[target]), how))}
-                />
+                  onPins={() => { setWatching(false); setMode("pin"); }}
+                  look={
                 <SubSection id="picture" title={t("traceStudio.sub.picture")}>
                   <StrokeArrange item={item} selection={selection} onChange={edit} />
                   <StrokeLook item={item} selection={selection} onChange={edit} />
                 </SubSection>
+                  }
+                />
               </Section>
             ) : (
-              <p className="rounded-2xl border border-dashed border-line px-4 py-3 text-sm text-muted">{t("traceStudio.selectHint")}</p>
+              item.strokes.length > 0 && <p className="text-sm text-muted">{t("traceStudio.selectHint")}</p>
             )}
-
-            <Section title={t("traceStudio.checksTitle")} defaultOpen={false} aside={issues ? t("traceStudio.issues", { count: issues }) : t("traceStudio.ready")}>
-              <ChecksList checks={checks} />
-            </Section>
+              </>
+            )}
+            {activity === "trace" && tab === "steps" && <StepsPanel draft={draft} onChange={setDraft} checks={checks} testing={testing} onTest={(s) => { setWatching(false); setTesting(s); }} />}
+            {activity === "trace" && tab === "details" && <DetailsPanel item={item} onChange={edit} onPen={setPenSize} activity={<ActivitySwitch value={activity} onChange={setActivity} />} voice={<VoiceRecord item={item} onVoice={onVoice} />} />}
           </div>
         </div>
       )}
 
       {tab === "picture" && <PaintPicture item={item} onChange={edit} history={history} onDrawLines={() => setTab("shape")} onNext={() => setTab("steps")} />}
-      {tab === "steps" && (activity === "color" ? <PaintSteps item={item} onChange={edit} history={history} /> : <StepsPanel draft={draft} onChange={setDraft} checks={checks} />)}
-      {tab === "colour" && activity === "trace" && item.colorAfter && <PaintSteps item={item} onChange={edit} history={history} />}
-      {tab === "details" && <DetailsPanel item={item} onChange={edit} onPen={setPenSize} />}
+      {tab === "steps" && activity === "color" && <PaintSteps item={item} onChange={edit} history={history} />}
+      {tab === "colour" && activity === "trace" && (
+        <div className="flex flex-col gap-3">
+          <UIButton size="sm" variant="secondary" className="self-start" icon={<ArrowLeft className="h-4 w-4" />} onClick={() => setTab("shape")}>{t("traceStudio.watch.back")}</UIButton>
+          {item.colorAfter && <PaintSteps item={item} onChange={edit} history={history} />}
+        </div>
+      )}
+      {activity === "color" && tab === "details" && <div className="max-w-3xl"><DetailsPanel item={item} onChange={edit} onPen={setPenSize} activity={<ActivitySwitch value={activity} onChange={setActivity} />} voice={<VoiceRecord item={item} onVoice={onVoice} />} /></div>}
       {tab === "publish" &&
         (tryingColor ? (
           <div className="flex flex-col gap-3">
@@ -987,6 +963,48 @@ function DraftEditor({ id, onClose }: { id: string; onClose(): void }) {
 }
 
 /* ============================================================== pieces */
+
+/** Nothing is wrong: Koda's own writing test, or someone's look, is all that is left. */
+const onlyLook = (d: TraceDraft, checks: ReturnType<typeof runChecks>) => checks.every((c) => c.ok || c.id === "looked" || c.id === "tested") && testFault(d) === null;
+
+/** Under the page: what is wrong, or the one question only a person can answer, or that it is ready. */
+function AskBar({ draft, checks, onRight, onNext, onDetails }: { draft: TraceDraft; checks: ReturnType<typeof runChecks>; onRight(): void; onNext?: () => void; onDetails(): void }) {
+  const { t } = useT();
+  if (draft.item.strokes.length === 0) return null;
+  const open = checks.filter((c) => !c.ok);
+  const fault = testFault(draft);
+  const wrong = verdict(draft) === "wrong";
+  const next = onNext && <UIButton size="sm" variant="secondary" onClick={onNext}>{t("traceStudio.written.next")}</UIButton>;
+  if (open.length === 0) return (
+    <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl bg-emerald-50 px-4 py-3 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100">
+      <Check className="h-5 w-5 shrink-0" aria-hidden="true" />
+      <p className="min-w-0 flex-1 font-bold">{t("traceStudio.state.ready")}</p>
+      {next}
+    </div>
+  );
+  const faults = open.filter((c) => c.id !== "looked" && !(c.id === "tested" && !fault));
+  if (faults.length > 0) return (
+    <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl bg-rose-50 px-4 py-3 text-rose-900 dark:bg-rose-950/40 dark:text-rose-100">
+      <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+      <div className="min-w-0 flex-1 basis-52">
+        <p className="font-bold">{t("traceStudio.ask.fix")}</p>
+        <ul className="text-sm">
+          {faults.map((c) => <li key={c.id}>{c.id === "tested" ? t(`traceStudio.ask.fault.${fault}`) : `${t(`traceStudio.ask.problem.${c.id}`)}${c.strokes?.length ? ` (${c.strokes.join(", ")})` : ""}`}</li>)}
+        </ul>
+      </div>
+      {faults.some((c) => c.id === "hasTitle") ? <UIButton size="sm" variant="secondary" onClick={onDetails}>{t("traceStudio.side.details")}</UIButton> : next}
+    </div>
+  );
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-indigo-50 px-4 py-3 text-ink dark:bg-indigo-950/40">
+      <div className="min-w-0 flex-1 basis-52">
+        <p className="font-bold">{t(wrong ? "traceStudio.ask.marked" : "traceStudio.ask.taught")}</p>
+        <p className="text-sm text-body">{t(wrong ? "traceStudio.ask.markedNote" : "traceStudio.ask.taughtNote")}</p>
+      </div>
+      <UIButton variant="success" icon={<Check className="h-4 w-4" />} onClick={onRight}>{t(onNext ? "traceStudio.ask.rightNext" : "traceStudio.written.right")}</UIButton>
+    </div>
+  );
+}
 
 /** What the child does with this item: trace its strokes, or colour its line art. */
 function ActivitySwitch({ value, onChange }: { value: Activity; onChange(a: Activity): void }) {
@@ -1036,15 +1054,13 @@ function ShapePicker({ onPick }: { onPick(p: Primitive): void }) {
   }, [open]);
   return (
     <div ref={ref} className="relative">
-      <IconButton label={t("traceStudio.shapes")} active={open} onClick={() => setOpen((o) => !o)} tip="right">
-        <Shapes className="h-5 w-5" />
-      </IconButton>
+      <RailButton icon={<Shapes className="h-5 w-5" aria-hidden="true" />} label={t("traceStudio.rail.shape")} expanded={open} onClick={() => setOpen((o) => !o)} />
       {open && (
         <div
           role="menu"
-          className="absolute left-0 top-full z-40 mt-2 w-72 rounded-2xl border border-line bg-surface p-3 shadow-xl lg:left-full lg:top-0 lg:ml-2 lg:mt-0"
+          className={`${railPopover} lg:w-72`}
         >
-          <p className="mb-2 text-xs text-muted">{t("traceStudio.shapesNote")}</p>
+          <p className="text-xs text-muted">{t("traceStudio.shapesNote")}</p>
           <div className="grid grid-cols-4 gap-1">
             {PRIMITIVES.map((p) => {
               const Icon = ShapeIcon[p];
@@ -1077,7 +1093,7 @@ function StylePresets({ item, onChange, onPen }: { item: TraceItem; onChange(i: 
   return (
     <Section title={t("traceStudio.style.title")} aside={current ? t(`traceStudio.style.${current}`) : t("traceStudio.style.custom")}>
       <p className="text-xs text-muted">{t("traceStudio.style.note")}</p>
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid gap-2 sm:grid-cols-3 xl:grid-cols-1">
         {STYLE_PRESETS_ORDER.map((p) => (
           <button
             key={p}
@@ -1255,6 +1271,8 @@ function Inspector({
   onSplitNode,
   onConnect,
   onFit,
+  onPins,
+  look,
 }: {
   /** The writing-order picker, shown under the quick actions. */
   order: React.ReactNode;
@@ -1269,6 +1287,9 @@ function Inspector({
   onSplitNode(): void;
   onConnect(): void;
   onFit(target: number, how: FitHow): void;
+  onPins(): void;
+  /** How it sits and looks in the picture, last under "More". */
+  look: React.ReactNode;
 }) {
   const { t } = useT();
   const others = item.strokes.flatMap((s, i) => (i !== index && s.nodes.length > 1 && s.shape !== "dot" ? [i] : []));
@@ -1281,26 +1302,59 @@ function Inspector({
   const icon = "h-4 w-4";
   return (
     <>
-      {/* Quick actions: one row, always in reach. */}
-      <div className="flex flex-wrap items-center gap-1">
-        {!dot && (
-          <IconButton size="sm" label={t("traceStudio.reverse")} onClick={() => onEdit(reverseStroke)}>
-            <ArrowLeftRight className={icon} />
-          </IconButton>
-        )}
-        <IconButton size="sm" label={t("traceStudio.mirrorH")} onClick={() => onEdit((s) => mirrorStroke(s, "horizontal"))}>
-          <FlipHorizontal2 className={icon} />
-        </IconButton>
-        <IconButton size="sm" label={t("traceStudio.mirrorV")} onClick={() => onEdit((s) => mirrorStroke(s, "vertical"))}>
-          <FlipVertical2 className={icon} />
-        </IconButton>
-        <IconButton size="sm" label={t("traceStudio.duplicate")} shortcut="⌘D" onClick={onDuplicate}>
-          <Copy className={icon} />
-        </IconButton>
-        <span className="ml-auto" />
-        <IconButton size="sm" tone="danger" label={t("traceStudio.delete")} shortcut="⌫" onClick={onDelete}>
-          <Trash2 className={icon} />
-        </IconButton>
+      <div className="flex flex-wrap gap-1.5">
+        {!dot && <LabelButton icon={<ArrowLeftRight className={icon} />} label={t("traceStudio.main.turn")} onClick={() => onEdit(reverseStroke)} />}
+        {!dot && <LabelButton icon={<Spline className={icon} />} label={t("traceStudio.main.smooth")} onClick={() => onEdit(blendAll)} />}
+        <LabelButton icon={<Trash2 className={icon} />} tone="danger" label={t("traceStudio.delete")} title="⌫" onClick={onDelete} />
+      </div>
+      <Slider label={t("traceStudio.main.thick")} value={stroke.width} min={6} max={140} onChange={(v) => onEdit((s) => ({ ...s, width: v }))} />
+      {stroke.width < MIN_TOLERANCE_WIDTH && <p className="text-xs text-muted">{t("traceStudio.widthThinNote")}</p>}
+
+      {n && node !== null && (
+        <SubSection id="point" title={t("traceStudio.pointN", { n: node + 1 })}>
+          <TextSegment<NodeType>
+            label={t("traceStudio.pointN", { n: node + 1 })}
+            value={n.type}
+            onChange={(v) => onEdit((s) => setNodeType(s, node, v))}
+            options={[
+              { value: "corner", label: t("traceStudio.node.corner"), icon: <Square className="h-3.5 w-3.5" /> },
+              { value: "smooth", label: t("traceStudio.node.smooth"), icon: <Circle className="h-3.5 w-3.5" /> },
+              { value: "symmetric", label: t("traceStudio.node.symmetric"), icon: <Diamond className="h-3.5 w-3.5" /> },
+            ]}
+          />
+          <div className="grid grid-cols-2 gap-2">
+            {(["x", "y"] as const).map((axis) => (
+              <Field key={axis} label={axis.toUpperCase()}>
+                <input
+                  type="number"
+                  min={0}
+                  max={1000}
+                  className={inputCls}
+                  value={Math.round(n[axis])}
+                  onChange={(e) => onEdit((s) => moveNode(s, node, { x: axis === "x" ? Number(e.target.value) : n.x, y: axis === "y" ? Number(e.target.value) : n.y }))}
+                />
+              </Field>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <LabelButton
+              icon={<Scissors className={icon} />}
+              label={t("traceStudio.splitHere")}
+              title="X"
+              disabled={stroke.shape === "dot" || (!stroke.closed && (node === 0 || node === stroke.nodes.length - 1))}
+              onClick={onSplitNode}
+            />
+            <LabelButton icon={<Trash2 className={icon} />} tone="danger" label={t("traceStudio.deletePoint")} disabled={stroke.nodes.length <= 2} onClick={onDeleteNode} />
+          </div>
+        </SubSection>
+      )}
+
+      <SubSection id="more" title={t("traceStudio.main.more")} defaultOpen={false}>
+      <div className="flex flex-wrap gap-1.5">
+        <LabelButton icon={<FlipHorizontal2 className={icon} />} label={t("traceStudio.mirrorH")} onClick={() => onEdit((s) => mirrorStroke(s, "horizontal"))} />
+        <LabelButton icon={<FlipVertical2 className={icon} />} label={t("traceStudio.mirrorV")} onClick={() => onEdit((s) => mirrorStroke(s, "vertical"))} />
+        <LabelButton icon={<Copy className={icon} />} label={t("traceStudio.duplicate")} title="⌘D" onClick={onDuplicate} />
+        {!dot && <LabelButton icon={<MapPin className={icon} />} label={t("traceStudio.mode.pin")} title="K" onClick={onPins} />}
       </div>
 
       {order}
@@ -1357,48 +1411,7 @@ function Inspector({
         )}
       </SubSection>
 
-      {n && node !== null && (
-        <SubSection id="point" title={t("traceStudio.pointN", { n: node + 1 })}>
-          <TextSegment<NodeType>
-            label={t("traceStudio.pointN", { n: node + 1 })}
-            value={n.type}
-            onChange={(v) => onEdit((s) => setNodeType(s, node, v))}
-            options={[
-              { value: "corner", label: t("traceStudio.node.corner"), icon: <Square className="h-3.5 w-3.5" /> },
-              { value: "smooth", label: t("traceStudio.node.smooth"), icon: <Circle className="h-3.5 w-3.5" /> },
-              { value: "symmetric", label: t("traceStudio.node.symmetric"), icon: <Diamond className="h-3.5 w-3.5" /> },
-            ]}
-          />
-          <div className="grid grid-cols-2 gap-2">
-            {(["x", "y"] as const).map((axis) => (
-              <Field key={axis} label={axis.toUpperCase()}>
-                <input
-                  type="number"
-                  min={0}
-                  max={1000}
-                  className={inputCls}
-                  value={Math.round(n[axis])}
-                  onChange={(e) => onEdit((s) => moveNode(s, node, { x: axis === "x" ? Number(e.target.value) : n.x, y: axis === "y" ? Number(e.target.value) : n.y }))}
-                />
-              </Field>
-            ))}
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <LabelButton
-              icon={<Scissors className={icon} />}
-              label={t("traceStudio.splitHere")}
-              title="X"
-              disabled={stroke.shape === "dot" || (!stroke.closed && (node === 0 || node === stroke.nodes.length - 1))}
-              onClick={onSplitNode}
-            />
-            <LabelButton icon={<Trash2 className={icon} />} tone="danger" label={t("traceStudio.deletePoint")} disabled={stroke.nodes.length <= 2} onClick={onDeleteNode} />
-          </div>
-        </SubSection>
-      )}
-
-      <SubSection id="size" title={t("traceStudio.sub.size")} aside={String(stroke.width)}>
-        <Slider label={t("traceStudio.width")} value={stroke.width} min={6} max={140} onChange={(v) => onEdit((s) => ({ ...s, width: v }))} />
-        {stroke.width < MIN_TOLERANCE_WIDTH && <p className="text-xs text-muted">{t("traceStudio.widthThinNote")}</p>}
+      <SubSection id="size" title={t("traceStudio.main.fit")} defaultOpen={false}>
         {!dot && target !== null && (
           <Group label={t("traceStudio.fitTo")}>
             <select aria-label={t("traceStudio.fitTo")} className={`${inputCls} !w-auto min-w-28`} value={target} onChange={(e) => setFitTarget(Number(e.target.value))}>
@@ -1456,6 +1469,8 @@ function Inspector({
             {t("traceStudio.pinnedCount", { count: stroke.checkpoints.filter((c) => c.pinned).length })}
           </p>
         )}
+      </SubSection>
+      {look}
       </SubSection>
     </>
   );
@@ -1551,15 +1566,14 @@ function GuidePanel({ item, onChange }: { item: TraceItem; onChange(i: TraceItem
   );
 }
 
-function DetailsPanel({ item, onChange, onPen }: { item: TraceItem; onChange(i: TraceItem): void; onPen(p: PenSize): void }) {
+function DetailsPanel({ item, onChange, onPen, activity, voice }: { item: TraceItem; onChange(i: TraceItem): void; onPen(p: PenSize): void; /** Trace or colour, and the recorder for its spoken name. */ activity: React.ReactNode; voice: React.ReactNode }) {
   const { t } = useT();
   // A colouring item has no stroke numbers or writing grid; "how strict" is how much of each step must be filled.
   const coloring = activityOf(item) === "color";
   return (
-    <div className="max-w-3xl">
-      {activityOf(item) === "trace" && <StylePresets item={item} onChange={onChange} onPen={onPen} />}
+    <div className="flex flex-col gap-3">
       <Section title={t("traceStudio.tab.details")}>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
           <Field label={t("traceStudio.titleLabel")}>
             <input
               className={`${inputCls} text-xl`}
@@ -1639,7 +1653,7 @@ function DetailsPanel({ item, onChange, onPen }: { item: TraceItem; onChange(i: 
             </Field>
           )}
           {!coloring && (
-            <div className="flex flex-col gap-2 sm:col-span-2">
+            <div className="flex flex-col gap-2 sm:col-span-2 xl:col-span-1">
               <span className="text-sm font-semibold text-ink">{t("traceStudio.look")}</span>
               {(["thin", "dashed", "dotted", "hideNumbers", "hideArrows"] as (keyof TraceLook)[]).map((key) => (
                 <label key={key} className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line p-3">
@@ -1662,7 +1676,7 @@ function DetailsPanel({ item, onChange, onPen }: { item: TraceItem; onChange(i: 
             </div>
           )}
           {!coloring && (
-            <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line p-3 sm:col-span-2">
+            <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line p-3 sm:col-span-2 xl:col-span-1">
               <input
                 type="checkbox"
                 className="mt-0.5 h-4 w-4 accent-indigo-600"
@@ -1679,7 +1693,7 @@ function DetailsPanel({ item, onChange, onPen }: { item: TraceItem; onChange(i: 
             </label>
           )}
           {(coloring || item.colorAfter) && (
-            <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line p-3 sm:col-span-2">
+            <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line p-3 sm:col-span-2 xl:col-span-1">
               <input
                 type="checkbox"
                 className="mt-0.5 h-4 w-4 accent-indigo-600"
@@ -1696,7 +1710,7 @@ function DetailsPanel({ item, onChange, onPen }: { item: TraceItem; onChange(i: 
             </label>
           )}
           {(coloring || item.colorAfter) && (
-            <div className="flex flex-col gap-1.5 sm:col-span-2">
+            <div className="flex flex-col gap-1.5 sm:col-span-2 xl:col-span-1">
               <span className="text-sm font-semibold text-ink">{t("traceStudio.background")}</span>
               <TextSegment<"none" | Background>
                 label={t("traceStudio.background")}
@@ -1711,7 +1725,7 @@ function DetailsPanel({ item, onChange, onPen }: { item: TraceItem; onChange(i: 
             </div>
           )}
           {(coloring || item.colorAfter) && (
-            <div className="flex flex-col gap-1.5 sm:col-span-2">
+            <div className="flex flex-col gap-1.5 sm:col-span-2 xl:col-span-1">
               <span className="text-sm font-semibold text-ink">{t("traceStudio.linesAfter")}</span>
               <TextSegment<"ink" | "colour" | "fade">
                 label={t("traceStudio.linesAfter")}
@@ -1730,7 +1744,7 @@ function DetailsPanel({ item, onChange, onPen }: { item: TraceItem; onChange(i: 
             </div>
           )}
           {coloring && (
-            <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line p-3 sm:col-span-2">
+            <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line p-3 sm:col-span-2 xl:col-span-1">
               <input
                 type="checkbox"
                 className="mt-0.5 h-4 w-4 accent-indigo-600"
@@ -1767,18 +1781,19 @@ function DetailsPanel({ item, onChange, onPen }: { item: TraceItem; onChange(i: 
               </Field>
             </>
           )}
-          <p className="text-sm text-muted sm:col-span-2">{t(coloring ? "traceStudio.colorNote" : modeOf(item.kind) === "writing" ? "traceStudio.writingNote" : "traceStudio.drawingNote")}</p>
+          <p className="text-sm text-muted sm:col-span-2 xl:col-span-1">{t(coloring ? "traceStudio.colorNote" : modeOf(item.kind) === "writing" ? "traceStudio.writingNote" : "traceStudio.drawingNote")}</p>
+          <div className="flex flex-col gap-1.5 sm:col-span-2 xl:col-span-1"><span className="text-sm font-semibold text-ink">{t("traceStudio.main.voice")}</span><div className="flex">{voice}</div></div>
+          <div className="flex flex-col items-start gap-1.5 sm:col-span-2 xl:col-span-1"><span className="text-sm font-semibold text-ink">{t("traceStudio.activity.label")}</span>{activity}</div>
         </div>
       </Section>
+      {activityOf(item) === "trace" && <StylePresets item={item} onChange={onChange} onPen={onPen} />}
     </div>
   );
 }
 
-function StepsPanel({ draft, onChange, checks }: { draft: TraceDraft; onChange(d: TraceDraft): void; checks: ReturnType<typeof runChecks> }) {
+function StepsPanel({ draft, onChange, checks, testing, onTest }: { draft: TraceDraft; onChange(d: TraceDraft): void; checks: ReturnType<typeof runChecks>; testing: StepId | null; onTest(s: StepId): void }) {
   const { t } = useT();
   const { plan, item } = draft;
-  const [previewBand, setPreviewBand] = useState<"A"|"B"|"C">("B");
-  const [testing, setTesting] = useState<StepId | null>(null);
   const print = strokesPrint(item);
   const fallback = defaultPlan(item);
 
@@ -1791,7 +1806,6 @@ function StepsPanel({ draft, onChange, checks }: { draft: TraceDraft; onChange(d
   const num = themeSystem.field("sm", "w-16 bg-surface text-sm tabular-nums");
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,440px)_minmax(0,1fr)]">
       <div className="flex flex-col gap-3">
         <p className="text-sm text-muted">{t("traceStudio.stepsNote")}</p>
         <ol className="flex flex-col gap-2">
@@ -1829,7 +1843,7 @@ function StepsPanel({ draft, onChange, checks }: { draft: TraceDraft; onChange(d
                       {passed ? <Check className="h-4 w-4" /> : fresh ? <AlertCircle className="h-4 w-4" /> : null}
                       {passed ? test!.score : fresh ? (test!.why ? t(`traceStudio.why.${test!.why}`) : t("traceStudio.belowBar", { score: test!.score })) : t("traceStudio.notTested")}
                     </span>
-                    <IconButton size="sm" label={t("traceStudio.test")} active={testing === id} disabled={item.strokes.length === 0} onClick={() => setTesting(id)}>
+                    <IconButton size="sm" label={t("traceStudio.test")} active={testing === id} disabled={item.strokes.length === 0} onClick={() => onTest(id)}>
                       <Play className="h-4 w-4" />
                     </IconButton>
                   </span>
@@ -1843,47 +1857,10 @@ function StepsPanel({ draft, onChange, checks }: { draft: TraceDraft; onChange(d
             {t("traceStudio.resetSteps")}
           </UIButton>
         </div>
-        {needsLook(draft) && (
-          <div className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-3">
-            <WrittenOrder key={print} item={item} className="h-32 w-32 shrink-0" />
-            <div className="flex flex-col items-start gap-2">
-              <p className="text-sm text-muted">{t("traceStudio.written.intro")}</p>
-              {looked(draft, print) ? (
-                <UIBadge variant="success" className="inline-flex items-center gap-1"><Check className="h-3.5 w-3.5" />{t("traceStudio.written.done")}</UIBadge>
-              ) : (
-                <UIButton size="sm" icon={<Check className="h-4 w-4" />} onClick={() => onChange(looksRight(draft))}>{t("traceStudio.written.right")}</UIButton>
-              )}
-            </div>
-          </div>
-        )}
         <Section title={t("traceStudio.checksTitle")} defaultOpen aside={allPass(checks) ? t("traceStudio.ready") : t("traceStudio.issues", { count: checks.filter((c) => !c.ok).length })}>
           <ChecksList checks={checks} />
         </Section>
       </div>
-      <div className="min-w-0">
-        {testing && <BandPicker value={previewBand} change={setPreviewBand}/>}
-        {testing ? (
-          <TracePlayer
-            ageBand={previewBand}
-            key={`${previewBand}-${testing}-${print}`}
-            item={item}
-            plan={plan}
-            forceStep={testing}
-            onExit={() => setTesting(null)}
-            onResult={(step, r) => {
-              const prev = draft.tests[step];
-              const keep = prev && !prev.auto && prev.strokes === print && prev.accepted && prev.score >= r.score && !(!prev.accepted && r.accepted);
-              if (!keep) onChange({ ...draft, tests: { ...draft.tests, [step]: { score: r.score, accepted: r.accepted, strokes: print } } });
-            }}
-          />
-        ) : (
-          <div className="flex h-full min-h-60 flex-col items-center justify-center gap-2 rounded-3xl border border-dashed border-line p-6 text-center text-muted">
-            <Play className="h-8 w-8 text-indigo-500" />
-            <p className="max-w-sm">{t("traceStudio.pickStepToTest")}</p>
-          </div>
-        )}
-      </div>
-    </div>
   );
 }
 

@@ -20,12 +20,14 @@ import { TraceDrafts, type TraceDraft } from "./drafts";
 import { matches, pageOf, sortBy, usage, type ListSort } from "./listView";
 import { fetchStudioCollections, saveStudioCollection, type StudioCollection } from "../data/api";
 import { ItemThumb } from "../player/Thumb";
-import { IconButton, ItemStatus, inputCls } from "./ui";
+import { nameOf, standingOf } from "./standing";
+import { IconButton, ItemStatus, STANDING_TONE, inputCls } from "./ui";
 
 const PAGE_SIZE = 24;
 const uid = (p: string) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-export function ItemsList({ kinds, onOpen, onCreate }: { kinds: readonly TraceKind[]; onOpen(id: string): void; onCreate(): void }) {
+/** `only="unused"` keeps the list to items that are in no set. */
+export function ItemsList({ kinds, only, onOpen, onCreate }: { kinds: readonly TraceKind[]; only?: "unused"; onOpen(id: string): void; onCreate(): void }) {
   const { t } = useT();
   const version = useSyncExternalStore(TraceDrafts.subscribe, TraceDrafts.version);
   const [q, setQ] = useState("");
@@ -53,6 +55,7 @@ export function ItemsList({ kinds, onOpen, onCreate }: { kinds: readonly TraceKi
   const unchecked = byStatus ? all.filter((d) => !issuesOf(d)).length : 0;
   const shown = useMemo(() => {
     const inStatus = (d: TraceDraft) => {
+      if (only === "unused" && (!used || used.has(d.item.id))) return false;
       if (!status) return true;
       if (status === "unused") return !!used && !used.has(d.item.id);
       const found = issuesOf(d);
@@ -60,7 +63,7 @@ export function ItemsList({ kinds, onOpen, onCreate }: { kinds: readonly TraceKi
     };
     const kept = all.filter((d) => matches(d.item.title, q) && (!kind || d.item.kind === kind) && inStatus(d));
     return sortBy(kept, sort, (d) => d.item.title, (d) => d.updatedAt);
-  }, [all, q, kind, status, sort, used, issuesOf]);
+  }, [all, q, kind, status, sort, used, only, issuesOf]);
   const view = pageOf(shown, page, PAGE_SIZE);
   const rows = view.rows;
   useEffect(() => setOnPage((cur) => (cur.length === rows.length && cur.every((d, i) => d === rows[i]) ? cur : rows)), [rows]);
@@ -105,17 +108,17 @@ export function ItemsList({ kinds, onOpen, onCreate }: { kinds: readonly TraceKi
     <section className={themeSystem.card("default", "flex flex-col gap-3 p-4")} aria-label={t("traceStudio.view.items")}>
       <div className="flex flex-wrap items-center gap-2">
         <UISearchInput size="sm" className="min-w-48 flex-1" lang="km" label={t("traceStudio.search")} value={q} onChange={(e) => setQ(e.target.value)} />
-        <select aria-label={t("traceStudio.filterKind")} className={`${inputCls} w-auto`} value={kind} onChange={(e) => setKind(e.target.value as TraceKind | "")}>
+        <select aria-label={t("traceStudio.filterKind")} className={`${inputCls} !w-auto`} value={kind} onChange={(e) => setKind(e.target.value as TraceKind | "")}>
           <option value="">{t("traceStudio.allKinds")}</option>
           {kinds.map((k) => <option key={k} value={k}>{t(`traceStudio.kind.${k}`)}</option>)}
         </select>
-        <select aria-label={t("traceStudio.filterStatus")} className={`${inputCls} w-auto`} value={status} onChange={(e) => setStatus(e.target.value as "" | "ready" | "issues")}>
+        <select aria-label={t("traceStudio.filterStatus")} className={`${inputCls} !w-auto`} value={status} onChange={(e) => setStatus(e.target.value as "" | "ready" | "issues")}>
           <option value="">{t("traceStudio.allStatus")}</option>
           <option value="ready">{t("traceStudio.statusReady")}</option>
           <option value="issues">{t("traceStudio.statusIssues")}</option>
-          {used && <option value="unused">{t("traceStudio.statusUnused")}</option>}
+          {used && !only && <option value="unused">{t("traceStudio.statusUnused")}</option>}
         </select>
-        <select aria-label={t("traceStudio.sort")} className={`${inputCls} w-auto`} value={sort} onChange={(e) => setSort(e.target.value as ListSort)}>
+        <select aria-label={t("traceStudio.sort")} className={`${inputCls} !w-auto`} value={sort} onChange={(e) => setSort(e.target.value as ListSort)}>
           <option value="recent">{t("traceStudio.sortRecent")}</option>
           <option value="title">{t("traceStudio.sortTitle")}</option>
         </select>
@@ -145,24 +148,24 @@ export function ItemsList({ kinds, onOpen, onCreate }: { kinds: readonly TraceKi
                   <span className="flex h-20 items-center text-indigo-700 dark:text-indigo-300">
                     {hasArt(d.item)
                       ? <ItemThumb item={d.item} className="h-20 w-20" />
-                      : <span className="text-6xl font-bold leading-none text-muted/60" lang={d.item.script === "khmer" ? "km" : undefined}>{d.item.title || "·"}</span>}
+                      : <span className="text-6xl font-bold leading-none text-muted/60" lang={d.item.script === "khmer" ? "km" : undefined}>{nameOf(d.item) || "·"}</span>}
                   </span>
-                  <span className="max-w-full truncate font-bold text-ink" lang={d.item.script === "khmer" ? "km" : undefined}>{d.item.title || t("traceStudio.untitled")}</span>
+                  <span className="max-w-full truncate font-bold text-ink" lang={d.item.script === "khmer" ? "km" : undefined}>{nameOf(d.item) || t("traceStudio.untitled")}</span>
                   <span className="text-xs text-muted">
                     {activityOf(d.item) === "color"
                       ? `${t("traceStudio.activity.color")} · ${t("traceStudio.paint.stepCount", { count: d.item.paint?.steps.length ?? 0 })}`
                       : `${t(`traceStudio.kind.${d.item.kind}`)} · ${t("traceStudio.strokeCount", { count: d.item.strokes.length })}`}
-                    {used && ` · ${used.get(d.item.id) ? t("traceStudio.inCollections", { count: used.get(d.item.id) ?? 0 }) : t("traceStudio.inNoCollection")}`}
+                    {used && !only && ` · ${used.get(d.item.id) ? t("traceStudio.inCollections", { count: used.get(d.item.id) ?? 0 }) : t("traceStudio.inNoCollection")}`}
                   </span>
-                  <UIBadge variant={!found || found.onlyLook ? "neutral" : found.count ? "danger" : "success"} className="inline-flex items-center gap-1">
-                    <ItemStatus issues={found} />
+                  <UIBadge variant={STANDING_TONE[standingOf(d, found) ?? "look"]} className="inline-flex items-center gap-1">
+                    <ItemStatus standing={standingOf(d, found)} issues={found} />
                   </UIBadge>
                 </button>
                 <input
                   type="checkbox"
                   checked={ticked}
                   onChange={() => toggle(d.item.id)}
-                  aria-label={t("studio.selectBook", { title: d.item.title || "·" })}
+                  aria-label={t("studio.selectBook", { title: nameOf(d.item) || "·" })}
                   className={`absolute left-3 top-3 h-4 w-4 accent-indigo-600 transition ${ticked || selected.size > 0 ? "opacity-100" : "opacity-0 focus:opacity-100 group-hover:opacity-100"}`}
                 />
                 <div className="absolute right-2 top-2 flex gap-0.5 opacity-0 transition group-focus-within:opacity-100 group-hover:opacity-100">

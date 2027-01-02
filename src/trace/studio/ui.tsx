@@ -5,9 +5,10 @@
  */
 
 import { useState, type ReactNode } from "react";
-import { AlertCircle, Check, ChevronDown, Eye, Loader2, Redo2, Undo2 } from "lucide-react";
+import { AlertCircle, Check, ChevronDown, Eye, Loader2, PenLine, Redo2, Undo2 } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import type { Issues } from "./issues";
+import type { Standing } from "./standing";
 import { themeSystem } from "../../lib/themeSystem";
 
 /** The app's own field, at the studio's compact height. */
@@ -16,23 +17,41 @@ export const inputCls = themeSystem.field("lg", "min-h-9 !py-1.5 bg-surface");
 /** A tinted panel for an inline task (add items, apply to all, auto strokes). */
 export const panelCls = "flex flex-col gap-3 rounded-2xl border-2 border-indigo-200 bg-indigo-50/60 p-4 dark:border-indigo-900 dark:bg-indigo-950/30";
 
-/** Where an item stands, in a word: being checked, to be looked at, ready, or how much is left to fix. */
-export function ItemStatus({ issues }: { issues: Issues | null }) {
+export const STANDING_TONE = { draw: "neutral", look: "primary", fix: "danger", ready: "success" } as const;
+
+/** Where an item stands, in a word: still being checked, no strokes, to look at, to fix (and how much), or ready. */
+export function ItemStatus({ standing, issues }: { standing: Standing | null; issues: Issues | null }) {
   const { t } = useT();
-  const [Icon, text] = !issues
-    ? [Loader2, t("traceStudio.checking")]
-    : issues.onlyLook
-      ? [Eye, t("traceStudio.written.todo")]
-      : issues.count
-        ? [AlertCircle, t("traceStudio.issues", { count: issues.count })]
-        : [Check, t("traceStudio.ready")];
+  const Icon = standing ? { draw: PenLine, look: Eye, fix: AlertCircle, ready: Check }[standing] : Loader2;
   return (
     <>
-      <Icon className={`h-3.5 w-3.5 ${issues ? "" : "animate-spin"}`} />
-      {text}
+      <Icon className={`h-3.5 w-3.5 shrink-0 ${standing ? "" : "animate-spin"}`} aria-hidden="true" />
+      {!standing ? t("traceStudio.checking") : standing === "fix" && issues && issues.count > 1 ? t("traceStudio.issues", { count: issues.count }) : t(`traceStudio.state.${standing}`)}
     </>
   );
 }
+
+/** A tool with its name under it. The editor's rail: no icon has to be guessed. */
+export function RailButton({ icon, label, active, onClick, shortcut, expanded }: { icon: ReactNode; label: string; active?: boolean; onClick(): void; shortcut?: string; expanded?: boolean }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={expanded === undefined ? active : undefined}
+      aria-expanded={expanded}
+      title={shortcut}
+      onClick={onClick}
+      className={`flex w-full min-w-0 flex-col items-center gap-1 rounded-xl px-0.5 py-2 text-center text-xs font-semibold leading-tight transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+        active || expanded ? "bg-indigo-600 text-white" : "text-body hover:bg-surface-muted hover:text-ink"
+      }`}
+    >
+      {icon}
+      <span className="max-w-full break-words">{label}</span>
+    </button>
+  );
+}
+
+/** Where a rail tool's own window opens: beside the rail, or over the foot of a phone. */
+export const railPopover = "z-40 flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 shadow-xl max-lg:fixed max-lg:inset-x-4 max-lg:bottom-[calc(5.5rem+env(safe-area-inset-bottom))] lg:absolute lg:left-full lg:top-0 lg:ml-2";
 
 interface IconButtonProps {
   label: string;
@@ -75,7 +94,7 @@ export function IconButton({ label, shortcut, active, disabled, onClick, childre
       {tip !== "none" && (
         <span
           role="tooltip"
-          className={`pointer-events-none absolute z-30 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-xs font-medium text-surface opacity-0 shadow-lg transition group-hover:opacity-100 group-focus-visible:opacity-100 ${place}`}
+          className={`pointer-events-none absolute z-30 max-sm:hidden whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-xs font-medium text-surface opacity-0 shadow-lg transition group-hover:opacity-100 group-focus-visible:opacity-100 ${place}`}
         >
           {label}
           {shortcut && <kbd className="ml-2 rounded bg-surface/15 px-1.5 py-0.5 font-mono text-[11px]">{shortcut}</kbd>}
@@ -341,7 +360,7 @@ export function UndoRedo({ history, undoLabel, redoLabel }: { history: History; 
       <IconButton size="sm" label={undoLabel} shortcut="⌘Z" onClick={history.undo} disabled={!history.canUndo}>
         <Undo2 className="h-4 w-4" />
       </IconButton>
-      <IconButton size="sm" label={redoLabel} shortcut="⇧⌘Z" onClick={history.redo} disabled={!history.canRedo}>
+      <IconButton tip="bottom-end" size="sm" label={redoLabel} shortcut="⇧⌘Z" onClick={history.redo} disabled={!history.canRedo}>
         <Redo2 className="h-4 w-4" />
       </IconButton>
     </>

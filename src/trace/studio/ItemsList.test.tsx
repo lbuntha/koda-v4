@@ -47,7 +47,7 @@ describe("Trace items list", () => {
     seed(2);
     api.fetchStudioCollections.mockResolvedValue([collection({ itemIds: ["t-0"], cover: "t-0" })]);
     show();
-    await screen.findByText(/in 1 collection/);
+    await screen.findByText(/in 1 set/);
     fireEvent.change(screen.getByRole("combobox", { name: "Status" }), { target: { value: "unused" } });
     expect(screen.getByText("1 item")).toBeTruthy();
     fireEvent.change(screen.getByRole("combobox", { name: "Status" }), { target: { value: "" } });

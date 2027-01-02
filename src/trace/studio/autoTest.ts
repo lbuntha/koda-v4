@@ -43,8 +43,22 @@ export function needsAutoTest(draft: TraceDraft): boolean {
 
 /** Any step was tested by the Studio, so a person has yet to say the letter is right (or has said so). */
 export const needsLook = (draft: TraceDraft) => draft.plan.steps.some((s) => draft.tests[s.id]?.auto);
-export const looked = (draft: TraceDraft, print = strokesPrint(draft.item)) => draft.tests.looked?.strokes === print;
-export const looksRight = (draft: TraceDraft): TraceDraft => ({ ...draft, tests: { ...draft.tests, looked: { accepted: true, strokes: strokesPrint(draft.item) } } });
+/** What someone said about how it is written, on the strokes as they are now: right, wrong, or nothing yet. */
+export const verdict = (draft: TraceDraft, print = strokesPrint(draft.item)): "right" | "wrong" | null =>
+  draft.tests.looked?.strokes !== print ? null : draft.tests.looked.accepted ? "right" : "wrong";
+export const looked = (draft: TraceDraft, print = strokesPrint(draft.item)) => verdict(draft, print) === "right";
+const say = (draft: TraceDraft, accepted: boolean): TraceDraft => ({ ...draft, tests: { ...draft.tests, looked: { accepted, strokes: strokesPrint(draft.item) } } });
+export const looksRight = (draft: TraceDraft) => say(draft, true);
+export const looksWrong = (draft: TraceDraft) => say(draft, false);
+
+/** Why the Studio's own writing of these strokes did not pass, if it did not. */
+export function testFault(draft: TraceDraft, print = strokesPrint(draft.item)): StepTest["why"] | "low" | null {
+  for (const s of draft.plan.steps) {
+    const test = draft.tests[s.id];
+    if (test?.strokes === print && (!test.accepted || test.score < s.pass)) return test.why ?? "low";
+  }
+  return null;
+}
 
 const straight = (pts: Point[]) => dist(pts[0], pts[pts.length - 1]) > 0.75 * polylineLength(pts);
 

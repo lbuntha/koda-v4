@@ -8,12 +8,13 @@
  */
 
 import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { testFault } from "./autoTest";
 import { runChecks, slowToCheck, type CheckId } from "./checks";
 import type { TraceDraft } from "./drafts";
 
 export interface Issues {
   count: number;
-  /** All that is left is for someone to look at how it is written. */
+  /** All that is left is Koda's own writing test and someone's look: nothing is wrong with it. */
   onlyLook: boolean;
 }
 
@@ -52,7 +53,7 @@ function keep(d: TraceDraft, count: number) {
 
 function check(d: TraceDraft): Issues {
   const failed: CheckId[] = runChecks(d).filter((c) => !c.ok).map((c) => c.id);
-  const out = { count: failed.length, onlyLook: failed.length === 1 && failed[0] === "looked" };
+  const out = { count: failed.length, onlyLook: failed.length > 0 && failed.every((id) => id === "looked" || id === "tested") && testFault(d) === null };
   known.set(d, out);
   return out;
 }
