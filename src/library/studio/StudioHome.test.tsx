@@ -41,6 +41,9 @@ const spies = { onOpen: vi.fn(), onNew: vi.fn(), onReview: vi.fn(async () => {})
 const show = async () => {
   render(<NotifyProvider><StudioHome meta={META} {...spies} /></NotifyProvider>);
   await screen.findByRole("heading", { name: "Review" });
+  // The list is asked for apart from the jobs, and may land after them.
+  await waitFor(() => expect(api.fetchStudioBooks).toHaveBeenCalled());
+  await act(async () => { await Promise.allSettled(api.fetchStudioBooks.mock.results.map((r) => r.value)); });
 };
 const click = (name: string | RegExp) => act(async () => { fireEvent.click(screen.getByRole("button", { name })); });
 
