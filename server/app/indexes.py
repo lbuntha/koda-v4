@@ -154,6 +154,8 @@ INDEXES: dict[str, list[IndexModel]] = {
         # holds a *copy* of a hash the live index may also be holding, and two
         # revoked rows can both carry nothing.
         IndexModel([("prevRefreshHash", ASCENDING)], name="by_spent_refresh"),
+        # When somebody last used Koda, and every session of one account.
+        IndexModel([("userId", ASCENDING), ("lastSeenAt", DESCENDING)], name="by_user"),
     ],
     "events": [
         # The whole idempotency story: a replayed batch inserts nothing twice.
@@ -348,6 +350,11 @@ INDEXES: dict[str, list[IndexModel]] = {
     ],
     "setting_history": [
         IndexModel([("at", DESCENDING)], name="by_recent"),
+        IndexModel([("at", ASCENDING)], expireAfterSeconds=365 * 24 * 3600, name="ttl_365d"),
+    ],
+    "user_history": [
+        IndexModel([("userId", ASCENDING), ("at", DESCENDING)], name="by_person"),
+        IndexModel([("familyId", ASCENDING), ("at", DESCENDING)], name="by_family"),
         IndexModel([("at", ASCENDING)], expireAfterSeconds=365 * 24 * 3600, name="ttl_365d"),
     ],
     "concept_totals": [

@@ -103,6 +103,7 @@ async def plans_for_families(
             "planId": plan_id,
             "planName": names.get(plan_id, "Free"),
             "live": live and plan_id != FREE_PLAN,
+            "endsAt": sub.get("currentPeriodEnd") if live and sub else None,
         }
     return out
 

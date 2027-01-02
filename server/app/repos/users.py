@@ -1,4 +1,3 @@
-import re
 from datetime import datetime
 from typing import Any
 from uuid import uuid4
@@ -7,7 +6,7 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo import ReturnDocument
 
 from app.models.common import now
-from app.repos import notify_prefs, notify_schedule, push_tokens
+from app.repos import notify_prefs, notify_schedule, push_tokens, user_directory
 from app.services.entitlements import plans_for_families
 
 
@@ -103,19 +102,15 @@ async def list_for_admin(
     status: str | None = None,
     role: str | None = None,
     onboarding: str | None = None,
+    group: user_directory.Group | None = None,
+    need: user_directory.Need | None = None,
+    plan: str | None = None,
+    sort: user_directory.Sort = "newest",
     page: int = 1,
     page_size: int = 25,
 ) -> tuple[list[dict[str, Any]], int]:
     """A paged cross-family account view, used only by the admin router."""
-    filters: list[dict[str, Any]] = []
-    if query.strip():
-        pattern = re.escape(query.strip())
-        filters.append(
-            {"$or": [
-                {"email": {"$regex": pattern, "$options": "i"}},
-                {"displayName": {"$regex": pattern, "$options": "i"}},
-            ]}
-        )
+    filters = await user_directory.filters(db, query=query, group=group, need=need, plan=plan)
     if status == "active":
         filters.append({"$or": [{"status": "active"}, {"status": {"$exists": False}}]})
     elif status == "suspended":
@@ -144,13 +139,14 @@ async def list_for_admin(
 
     mongo_filter: dict[str, Any] = {"$and": filters} if filters else {}
     total = await db.users.count_documents(mongo_filter)
-    rows = await (
-        db.users.find(mongo_filter, {"passwordHash": 0, "totpSecret": 0})
-        .sort("createdAt", -1)
-        .skip((page - 1) * page_size)
-        .limit(page_size)
-        .to_list(length=page_size)
+    ids = await user_directory.page_ids(
+        db, mongo_filter, sort, skip=(page - 1) * page_size, limit=page_size
     )
+    found = {
+        row["_id"]: row
+        async for row in db.users.find({"_id": {"$in": ids}}, {"passwordHash": 0, "totpSecret": 0})
+    }
+    rows = [found[user_id] for user_id in ids if user_id in found]
     if not rows:
         return [], total
 
@@ -177,7 +173,7 @@ async def list_for_admin(
     memberships_by_user: dict[str, list[dict[str, Any]]] = {user_id: [] for user_id in user_ids}
     for member in member_rows:
         family_id = member["familyId"]
-        plan = plan_of.get(family_id, {"planId": "free", "planName": "Free", "live": False})
+        plan = plan_of.get(family_id, {"planId": "free", "planName": "Free", "live": False, "endsAt": None})
         memberships_by_user.setdefault(member["userId"], []).append(
             {
                 "familyId": family_id,
@@ -186,6 +182,9 @@ async def list_for_admin(
                 **plan,
             }
         )
+
+    children = await user_directory.children_of(db, family_ids)
+    active_at = await user_directory.last_active(db, user_ids)
 
     sessions = await db.devices.aggregate([
         {
@@ -213,6 +212,8 @@ async def list_for_admin(
 
     for row in rows:
         row["memberships"] = memberships_by_user.get(row["_id"], [])
+        row["children"] = [child for item in row["memberships"] for child in children.get(item["familyId"], [])]
+        row["lastActiveAt"] = active_at.get(row["_id"])
         row["activeSessionCount"] = active_sessions.get(row["_id"], 0)
         row["notifiedBrowserCount"] = notified_browsers.get(row["_id"], 0)
     return rows, total

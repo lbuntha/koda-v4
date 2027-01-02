@@ -21,6 +21,7 @@ from app.models.auth import Principal
 from app.models.common import Model
 from app.repos import cleanup as cleanup_repo
 from app.repos import maintenance as maintenance_repo
+from app.repos import user_history
 from app.repos import users as users_repo
 from app.security import owner_guard
 
@@ -153,7 +154,9 @@ async def delete_users(body: UserIdsIn, db: Db, p: CanClean) -> UsersDeleteOut:
                 error="At least one active administrator must remain.", code="last_active_admin",
             ))
             continue
-        _add(totals, await cleanup_repo.purge_user(db, user_id))
+        removed = await cleanup_repo.purge_user(db, user_id)
+        _add(totals, removed)
+        await user_history.record(db, "deleted", by=p.subject_id, children=removed.get("learners") or None)
         results.append(UserResult(id=user_id, email=target["email"], deleted=True))
     return UsersDeleteOut(results=results, deleted=totals)
 

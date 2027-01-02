@@ -278,7 +278,7 @@ async def switch_view(body: ViewIn, p: CurrentPrincipal, db: Db) -> TokenPair:
                                  device_id=p.device_id, view=body.view)
 
 
-async def _send_verification(db, user: dict) -> bool:
+async def send_verification(db, user: dict) -> bool:
     """Replace the outstanding token and send its one-time link."""
     cfg = settings()
     raw, hashed = tokens.new_refresh_token()
@@ -478,7 +478,7 @@ async def signup(
         learner_id = learner["_id"]
 
     if verification_required:
-        sent = await _send_verification(db, user)
+        sent = await send_verification(db, user)
         if not await _may_confirm_later(db):
             return EmailVerificationPending(email=body.email, emailSent=sent)
 
@@ -501,7 +501,7 @@ async def resend_verification(
         return
     if not _is_unproved(user):
         return
-    await _send_verification(db, user)
+    await send_verification(db, user)
 
 
 @router.post("/email/verify")
