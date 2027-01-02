@@ -1,6 +1,7 @@
 import type { Object3D, Vector3 } from "three";
 import type { PlaceBuilder, PlaceContext } from "../World3D";
 import type { Vec3 } from "../physics";
+import { hopSeconds } from "../motion/reactions";
 import type { TalkingPlace } from "../round/usePlaceRound";
 import { floorRoute } from "../activities/floorRoute";
 import { createActor } from "../avatar/actor";
@@ -11,7 +12,10 @@ import { createDust } from "../effects/dust";
 import { createLeaves } from "../effects/leaves";
 import type { MotionRecipe } from "../motion/recipes";
 import { buildOutdoor, type Outdoor } from "../scenery";
+import type { ObjectSounds } from "../sound/objectSounds";
+import type { WorldSoundId } from "../sound/worldSounds";
 import { buildAnimal } from "./animals";
+import { mergeStill } from "./merge";
 import { standIn } from "./peek";
 import { thingKey, type Hidden, type Nook } from "./types";
 
@@ -78,8 +82,15 @@ const FRIEND_RADIUS = 0.34;
 const WAITING: MotionRecipe = { motion: "sway", amount: 0.07, speed: 2.2 };
 const TEASE_SECONDS = 4;
 
+/** The whole place is near enough to hear. */
+const HERE = { x: 0, z: 0 };
+
 interface Friend {
   node: Object3D;
+  /** Also the name of its call. */
+  kind: Hidden["thing"]["kind"];
+  /** Turning round in the air: how fast (radians a second). */
+  spin?: number;
   /** Found, or not hidden yet. */
   out: boolean;
   spot: Vector3;
@@ -93,13 +104,26 @@ const LIFT = 0.15;
 export const nookOf = (id: string): string => id.replace(THING, "");
 
 /** Turns a place's scenery and one dealt hunt into a playable scene. Every place shares this. */
-export function huntPlace(scenery: HuntScenery, hunt: readonly Hidden[]): PlaceBuilder<HuntHandle> {
+export function huntPlace(scenery: HuntScenery, hunt: readonly Hidden[], sounds?: Pick<ObjectSounds, "play" | "update" | "stop">): PlaceBuilder<HuntHandle> {
   return (ctx) => {
     const { three, scene, camera, motion, avatar, motions, reactions } = ctx;
-    const world = buildOutdoor(three, scene, motions);
+    /* Everything still is joined into a few meshes; what moves or can be tapped stays itself. */
+    const moving = new Set<Object3D>();
+    const noted: typeof motions = Object.assign(Object.create(motions) as typeof motions, {
+      add: (...[object, ...rest]: Parameters<typeof motions.add>) => {
+        moving.add(object);
+        motions.add(object, ...rest);
+      },
+    });
+    const world = buildOutdoor(three, scene, noted);
     const { root } = world;
-    const place = scenery(ctx, world);
+    const place = scenery({ ...ctx, motions: noted }, world);
     const nooks = new Map(place.nooks.map((nook) => [nook.id, nook]));
+    for (const { cover } of place.nooks) moving.add(cover);
+    mergeStill(three, root, moving);
+    for (const object of moving) mergeStill(three, object, moving);
+
+    const hear = (id: WorldSoundId) => void sounds?.play(id, HERE);
 
     const hidden = new Map<string, Friend>();
     for (const { thing, nook, show } of hunt) {
@@ -109,7 +133,8 @@ export function huntPlace(scenery: HuntScenery, hunt: readonly Hidden[]): PlaceB
       node.name = thingKey(thing);
       root.add(node);
       standIn(three, node, at, show);
-      hidden.set(nook, { node, out: false, spot: node.position.clone(), turn: node.rotation.y });
+      mergeStill(three, node);
+      hidden.set(nook, { node, kind: thing.kind, out: false, spot: node.position.clone(), turn: node.rotation.y });
       motions.add(node, WAITING, { phase: hidden.size * 1.7 });
     }
 
@@ -118,6 +143,7 @@ export function huntPlace(scenery: HuntScenery, hunt: readonly Hidden[]): PlaceB
     koda.restFacing(0);
     const dust = createDust(three, root);
     const leaves = createLeaves(three, root, motion);
+    const sparkles = createDust(three, root, "#f3e8ff");
 
     /* Koda seeks: one errand at a time, in the order the child tapped. */
     let gone = false;
@@ -210,6 +236,7 @@ export function huntPlace(scenery: HuntScenery, hunt: readonly Hidden[]): PlaceB
     const rustle = (id: string) => {
       const nook = nooks.get(id);
       if (!nook || reactions.busy(nook.cover)) return;
+      hear("rustle");
       leaves.fall({ x: nook.edge.x, y: nook.edge.y + 0.5, z: nook.edge.z }, 0.3, 6);
       void reactions.react(nook.cover, { move: "wiggle" });
     };
@@ -274,9 +301,17 @@ export function huntPlace(scenery: HuntScenery, hunt: readonly Hidden[]): PlaceB
           motions.remove(node, true);
           dust.puff(node.position.x, 0.1, node.position.z, 0.5);
           void koda.cheer(0.9);
-          await reactions.react(node, { move: "hopTo", to: rowSpot(id), height: clearJump(found) });
+          const height = clearJump(found);
+          hear("leap");
+          hear(found.kind);
+          // Once round in the air, to land facing the child.
+          if (motion) found.spin = (Math.PI * 2 - node.rotation.y) / hopSeconds(height);
+          await reactions.react(node, { move: "hopTo", to: rowSpot(id), height });
+          found.spin = undefined;
           if (gone) return;
           node.rotation.set(0, 0, 0);
+          hear("land");
+          if (motion) sparkles.puff(node.position.x, 0.25, node.position.z, 1);
           await reactions.react(node, { move: "pop", from: 0.75 });
           if (!gone) motions.add(node, { motion: "breathe" });
         });
@@ -320,9 +355,16 @@ export function huntPlace(scenery: HuntScenery, hunt: readonly Hidden[]): PlaceB
           await run(place.koda);
           koda.restFacing(0);
           await koda.face(0);
-          // Everyone dances.
+          // Everyone dances, each in turn hopping and twirling.
+          hear("dance");
           [...hidden.values()].filter((friend) => friend.out).forEach(({ node }, i) => void pause(i * 110).then(async () => {
-            for (let n = 0; n < 3 && !gone; n++) await reactions.react(node, { move: "hop", height: 0.4 });
+            const friend = [...hidden.values()].find((f) => f.node === node)!;
+            for (let n = 0; n < 3 && !gone; n++) {
+              if (motion && n === 1) friend.spin = (Math.PI * 2) / hopSeconds(0.55);
+              await reactions.react(node, { move: "hop", height: n === 1 ? 0.55 : 0.4 });
+              friend.spin = undefined;
+              node.rotation.set(0, 0, 0);
+            }
           }));
           await koda.dance(1.8);
         });
@@ -349,11 +391,19 @@ export function huntPlace(scenery: HuntScenery, hunt: readonly Hidden[]): PlaceB
           const waiting = [...hidden.values()].filter(({ out, node }) => !out && !reactions.busy(node));
           const one = waiting[Math.floor(Math.random() * waiting.length)];
           if (one) void reactions.react(one.node, { move: "squash" });
+          // Now and then the one that wriggles also calls, for a child who listens.
+          if (one && !errands && Math.random() < 0.35) hear(one.kind);
         }
+        for (const { node, spin } of hidden.values()) if (spin) node.rotation.y += spin * dt;
+        sounds?.update(HERE);
         dust.update(dt);
+        sparkles.update(dt);
         leaves.update(dt);
         const pose = koda.step(dt);
-        if (pose.footfall) dust.puff(pose.x, 0.02, pose.z, 0.25);
+        if (pose.footfall) {
+          dust.puff(pose.x, 0.02, pose.z, 0.25);
+          hear("step");
+        }
         driveAvatar(avatar, pose);
       },
       dispose() {
@@ -362,7 +412,9 @@ export function huntPlace(scenery: HuntScenery, hunt: readonly Hidden[]): PlaceB
         waits.clear();
         camera.clearViewOffset();
         koda.idle(true);
+        sounds?.stop();
         dust.dispose();
+        sparkles.dispose();
         leaves.dispose();
         root.remove(avatar.root);
         scene.remove(root);

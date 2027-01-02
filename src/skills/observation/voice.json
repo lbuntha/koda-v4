@@ -22,13 +22,13 @@
   ],
   "templates": [
     {
-      "text": "Find {value} friend who is hiding!",
+      "text": "Find {value} friend!",
       "values": [
         1
       ]
     },
     {
-      "text": "Find {value} friends who are hiding!",
+      "text": "Find {value} friends!",
       "values": [
         2,
         3,
@@ -38,19 +38,19 @@
   ],
   "prompts": [],
   "phrases": [
-    "Look slowly at every hiding place. Look for an ear, a tail or a shell.",
-    "Watch Koda. A friend is hiding there!",
-    "Look at the picture again. What colour is it?",
-    "Look at the shadow. Does it have long ears, a beak or a shell?",
-    "Look at the picture. This is who we must find.",
-    "Look for a small part. Long ears over the pot!",
-    "Tap it. Koda runs over, and your friend comes out!",
-    "Part of your friend is always showing.",
-    "Look at the colour and the shape of the part.",
-    "Look near first, then look far away.",
-    "Look at the pictures again before you tap.",
-    "Check the animal first, then the colour.",
-    "Look for long ears, a beak or a round shell."
+    "Look for an ear or a tail.",
+    "Look where Koda points!",
+    "Check the colour.",
+    "Check the shape.",
+    "Find this friend.",
+    "Look! Long ears!",
+    "Tap it!",
+    "A small part always shows.",
+    "Check the colour and shape.",
+    "Look near, then far.",
+    "Check the pictures first.",
+    "Animal first, then colour.",
+    "Look for long ears or a shell."
   ],
   "groups": {}
 }

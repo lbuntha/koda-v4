@@ -12,6 +12,7 @@ import { supportsWebGL } from "./supportsWebGL";
 import { createVerdictLayer, type Verdict3D, type VerdictLayer } from "./effects/verdict";
 import { createMotions, type Motions } from "./motion/motions";
 import { createReactions, type Reactions } from "./motion/reactions";
+import { createGlassSpeechLayer } from "./effects/glassSpeech";
 import { createSpeechLayer, type Speech3D, type SpeechLayer } from "./effects/speech";
 import type { Vec3 } from "./physics";
 
@@ -161,6 +162,8 @@ export interface World3DProps<H extends PlaceHandle> {
   verdict?: Verdict3D | null;
   /** What Koda says, in a 3D bubble over their head (lines and "not yet" nudges). null hides it. */
   speech?: Speech3D | null;
+  /** Koda's words in a frosted-glass bubble. Read once, when the scene opens. */
+  glassSpeech?: boolean;
   /** Stop drawing while something covers the scene (the results card), to spare the phone. */
   paused?: boolean;
   /** Draw about 20 times a second instead of 60: something else has the child's eyes for long (a book), to spare the battery. */
@@ -190,7 +193,7 @@ export function prefersMotion(): boolean {
  * here, on demand; until it is ready, and forever when it cannot run, the
  * `fallback` is the game.
  */
-export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, requireModel = false, build, label, fallback, loading, onReady, onPick, onLost, verdict = null, speech = null, paused = false, quiet = false, onSlow }: World3DProps<H>) {
+export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, requireModel = false, build, label, fallback, loading, onReady, onPick, onLost, verdict = null, speech = null, glassSpeech = false, paused = false, quiet = false, onSlow }: World3DProps<H>) {
   const resting = useRef(paused);
   resting.current = paused;
   const seldom = useRef(quiet);
@@ -333,7 +336,7 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, requireM
       });
       element.appendChild(canvas);
       const layer = createVerdictLayer(three, scene, camera, prefersMotion());
-      const bubble = createSpeechLayer(three, scene, camera, prefersMotion());
+      const bubble = glassSpeech ? createGlassSpeechLayer(three, element, camera) : createSpeechLayer(three, scene, camera, prefersMotion());
       speechLayer.current = bubble;
       verdictLayer.current = {
         layer,

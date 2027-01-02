@@ -115,7 +115,7 @@ function ownMaterials(object: Object3D): Lit[] {
 }
 
 /** The time a hop of this height takes (up and down). */
-const hopSeconds = (height: number) => airTime(Math.sqrt(2 * GRAVITY * Math.max(0.01, height)));
+export const hopSeconds = (height: number) => airTime(Math.sqrt(2 * GRAVITY * Math.max(0.01, height)));
 
 function landing(o: Object3D, s0: Vec3, seconds = 0.22) {
   let t = 0;

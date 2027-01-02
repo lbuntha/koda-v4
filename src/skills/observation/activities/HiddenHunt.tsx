@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, MapPin } from "lucide-react";
 import type { ActivityProps } from "../../types";
-import { composeHints, guideSetup, isPractice, playChrome, useGuide, type DemoPhase, type DemoStep, type RoundQuestion } from "../../kit";
+import { composeHints, isPractice, playChrome, type DemoPhase, type DemoStep, type RoundQuestion } from "../../kit";
 import { dealHunt, huntPlace, nookOf, ThingPicture, thingKey, type Hidden, type HuntHandle, type HuntSpec, type Thing, type ThingKind } from "../../kit/world3d/hunt";
 import { PlaceRound } from "../../kit/world3d/round/PlaceRound";
 import { usePlaceRound } from "../../kit/world3d/round/usePlaceRound";
+import { objectSounds } from "../../kit/world3d/sound/objectSounds";
 import { to } from "../internal/i18n";
 import { PLACE_PICTURES } from "../internal/places/pictures";
 import { FAIR, isPlaceId, PLACE_IDS, PLACES, type PlaceId } from "../internal/places";
@@ -143,19 +144,6 @@ const HuntRound: React.FC<HuntProps & { place: PlaceId; onChangePlace?(): void }
 
   const done = found.length === wanted.length;
   const hints = huntHints(question, practising, copy.kidTip);
-  const guide = useGuide({
-    koda,
-    hintPopup: true,
-    enabled: false, // the Hint button only: Koda's own help is below
-    setup: guideSetup(params),
-    questionId: question.id,
-    rungs: hints,
-    target: -1,
-    progress: found.length,
-    done: done || !started || hiding,
-    paused: Boolean(round.feedback) || Boolean(round.score),
-    useSupport: round.useSupport,
-  });
   /*
    * A child who is stuck gets help inside the scene, so nothing covers or moves
    * it: first Koda says how to look and looks that way, then runs over and points.
@@ -163,7 +151,7 @@ const HuntRound: React.FC<HuntProps & { place: PlaceId; onChangePlace?(): void }
   const coached = !practising && koda.config.isEnabled("guide_coach", true);
   const [moves, setMoves] = useState(0);
   const helps = useRef(0);
-  const waiting = coached && ready && !hiding && !done && !round.feedback && !round.score && !guide.open;
+  const waiting = coached && ready && !hiding && !done && !round.feedback && !round.score;
   useEffect(() => void (helps.current = 0), [question.id, found.length]);
   useEffect(() => {
     if (!waiting) return;
@@ -233,7 +221,10 @@ const HuntRound: React.FC<HuntProps & { place: PlaceId; onChangePlace?(): void }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
 
-  const build = useMemo(() => huntPlace(PLACES[placeId], question.hunt), [placeId, question.hunt]);
+  /* The place's own sounds: leaves, steps, animal calls. Off with the family's or the skill's sound switch. */
+  const chimes = koda.config.isEnabled("sound_chimes", true);
+  useEffect(() => objectSounds.choose(() => ({ on: true, style: "A", loudness: "medium" })), []);
+  const build = useMemo(() => huntPlace(PLACES[placeId], question.hunt, chimes ? objectSounds : undefined), [placeId, question.hunt, chimes]);
 
   /** The same game as buttons: what shows in each place, in words. */
   const buttons = (flat: boolean) =>
@@ -276,17 +267,11 @@ const HuntRound: React.FC<HuntProps & { place: PlaceId; onChangePlace?(): void }
       }
       controls={buttons(false)}
       onPick={(id) => void look(id)}
-      hints={hints}
-      guide={guide}
-      example={{
-        question: to("example.question"),
-        steps: [{ text: to("example.step1") }, { text: to("example.step2") }],
-        solution: to("example.solution"),
-      }}
+      hints={[]}
       demoSteps={demoSteps()}
       demoScene={(step, phase) => <Demo step={step} phase={phase} />}
       lessonId="spot-a-clue"
-      glassVerdict
+      glass
     >
       {onChangePlace && round.index === 1 && !found.length && !round.feedback && (
         <button type="button" onClick={onChangePlace} className="koda-glass koda-press absolute right-3 top-3 z-20 flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-bold text-slate-900">
@@ -296,7 +281,7 @@ const HuntRound: React.FC<HuntProps & { place: PlaceId; onChangePlace?(): void }
       )}
       {!round.feedback && !round.score && (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:inset-y-0 sm:left-auto sm:items-center sm:p-3">
-          <ul aria-label={to("hunt.wanted")} className="koda-glass pointer-events-auto flex gap-1.5 rounded-[1.75rem] p-1.5 sm:flex-col">
+          <ul aria-label={to("hunt.wanted")} className="koda-glass pointer-events-auto flex gap-1.5 rounded-[1.75rem] p-1.5 sm:flex-col [@media(min-width:640px)_and_(max-height:560px)]:grid [@media(min-width:640px)_and_(max-height:560px)]:grid-cols-2">
             {wanted.map((h) => (
               <WantedCard key={h.nook} thing={h.thing} shadow={question.spec.shadow} found={found.includes(h.nook)} onHear={() => void say(question.spec.shadow && !found.includes(h.nook) ? (question.prompt ?? "") : thingName(h.thing), { quiet: true })} />
             ))}

@@ -8,6 +8,9 @@ import type { Verdict3D } from "../effects/verdict";
 import type { PlaceHandle } from "../World3D";
 import { useNudge } from "../useNudge";
 
+/** How long a line stays up at least, so a child can read it when the voice is short or missing. */
+const readingMs = (line: string) => 1400 + line.length * 45;
+
 /** What every place's scene can do for the round around it. */
 export interface TalkingPlace extends PlaceHandle {
   /** Koda talks (mouth and head move) while a voice line plays. */
@@ -75,6 +78,7 @@ export function usePlaceRound<Q extends RoundQuestion, H extends TalkingPlace>({
   const say = (line: string, options: { quiet?: boolean } = {}): Promise<void> => {
     if (!speaks) return Promise.resolve();
     const mine = ++lineSeq.current;
+    const since = Date.now();
     setBubble(options.quiet ? null : line);
     // Even if the voice never reports its end, the bubble goes after a while.
     later(() => lineSeq.current === mine && setBubble(null), 2200 + line.length * 60);
@@ -87,7 +91,7 @@ export function usePlaceRound<Q extends RoundQuestion, H extends TalkingPlace>({
         if (lineSeq.current !== mine) return;
         talking.current = false;
         scene.current?.talk(false);
-        later(() => lineSeq.current === mine && setBubble(null), 500);
+        later(() => lineSeq.current === mine && setBubble(null), Math.max(500, readingMs(line) - (Date.now() - since)));
       });
   };
   // Leaving the lesson ends the line with it: nothing talks over the next screen.

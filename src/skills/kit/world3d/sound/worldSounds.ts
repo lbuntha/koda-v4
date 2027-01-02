@@ -39,6 +39,8 @@ export type WorldSound = Record<SoundStyle, Recipe>;
 const soft = (hz: number, at: number, seconds: number, gain: number, to?: number): Note => ({ hz, at, seconds, gain, to });
 const warm = (hz: number, at: number, seconds: number, gain: number, to?: number): Note => ({ hz, at, seconds, gain, to, wave: "triangle" });
 const hiss = (hz: number, at: number, seconds: number, gain: number, to: number): Hiss => ({ hz, at, seconds, gain, to });
+/** For a sound with one style only. */
+const one = (recipe: Recipe): WorldSound => ({ A: recipe, B: recipe });
 const TICKS = [0, 0.45, 0.9, 1.35];
 
 export const WORLD_SOUNDS = {
@@ -87,6 +89,23 @@ export const WORLD_SOUNDS = {
     A: { notes: [warm(180, 0.12, 0.16, 0.13, 105)], hiss: [hiss(680, 0, 0.17, 0.05, 380), hiss(1500, 0.12, 0.07, 0.12, 550)] },
     B: { notes: [soft(880, 0, 0.16, 0.07, 660), warm(260, 0.14, 0.18, 0.1, 170)], hiss: [hiss(1050, 0.14, 0.07, 0.08, 400)] },
   },
+  /** Leaves and grass move: somebody is there. */
+  rustle: one({ notes: [], hiss: [hiss(1500, 0, 0.09, 0.09, 2600), hiss(2400, 0.11, 0.08, 0.07, 1400), hiss(1800, 0.22, 0.14, 0.08, 3000)] }),
+  /** One soft running step. */
+  step: one({ notes: [warm(150, 0, 0.06, 0.07, 85)], hiss: [hiss(700, 0, 0.05, 0.04, 300)] }),
+  /** Up into the air, and round. */
+  leap: one({ notes: [soft(260, 0, 0.34, 0.12, 900)], hiss: [hiss(500, 0, 0.4, 0.05, 2600)] }),
+  /** Down on the ground, with a sparkle. */
+  land: one({ notes: [warm(190, 0, 0.12, 0.14, 90), soft(1568, 0.05, 0.3, 0.06), soft(2093, 0.12, 0.35, 0.05), soft(2637, 0.19, 0.5, 0.04)] }),
+  /** Everyone dances: a short tune. */
+  dance: one({ notes: [[523, 0], [659, 0.16], [784, 0.32], [659, 0.48], [880, 0.64], [784, 0.8], [1047, 1.02]].flatMap(([hz, at]) => [warm(hz, at, at > 1 ? 0.8 : 0.22, 0.1), soft(hz / 2, at, 0.2, 0.06)]) }),
+  /* The animals' calls. */
+  frog: one({ notes: [0, 0.07, 0.14, 0.36, 0.43, 0.5].map((at) => warm(at < 0.3 ? 210 : 250, at, 0.06, 0.15, at < 0.3 ? 150 : 190)) }),
+  bird: one({ notes: [soft(2100, 0, 0.09, 0.08, 3000), soft(2500, 0.13, 0.09, 0.08, 3300), soft(2900, 0.26, 0.2, 0.08, 2000)] }),
+  monkey: one({ notes: [warm(420, 0, 0.13, 0.13, 640), warm(420, 0.19, 0.13, 0.13, 640), warm(560, 0.4, 0.24, 0.13, 980)] }),
+  rabbit: one({ notes: [soft(1100, 0, 0.08, 0.09, 1700), soft(1300, 0.12, 0.12, 0.09, 1900)] }),
+  snail: one({ notes: [soft(340, 0, 0.32, 0.12, 560), soft(560, 0.34, 0.3, 0.1, 420)] }),
+  turtle: one({ notes: [warm(300, 0, 0.1, 0.15, 240), warm(370, 0.2, 0.1, 0.15, 300), warm(300, 0.4, 0.14, 0.15, 240)] }),
 } as const satisfies Record<string, WorldSound>;
 
 export type WorldSoundId = keyof typeof WORLD_SOUNDS;

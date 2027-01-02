@@ -32,15 +32,16 @@ interface PlaceRoundProps<Q extends RoundQuestion, H extends TalkingPlace> {
   controls: React.ReactNode;
   onPick(id: string): void;
   hints: string[];
-  guide: GuideController;
-  example: WorkedExample;
+  /** The Hint button and its worked example. Left out when the game itself shows how. */
+  guide?: GuideController;
+  example?: WorkedExample;
   onStartOver?(): void;
   demoSteps: DemoStep[];
   demoScene(step: number, phase: DemoPhase): React.ReactNode;
   /** The journey in. Not needed with `atPlace`. */
   stops?: JourneyStop[];
-  /** Right / try again on a glass card instead of the 3D board. */
-  glassVerdict?: boolean;
+  /** Koda's words, right / try again and its button all in glass, instead of drawn in 3D. */
+  glass?: boolean;
   /** Which stop this is when the host gave no lesson. */
   lessonId: string;
   /** Buttons and words over the scene (answer choices, "All picked!"). Hidden until the child starts. */
@@ -75,12 +76,13 @@ export function PlaceRound<Q extends RoundQuestion, H extends TalkingPlace>(prop
   return (
     <SkillRound
       resultsScene={(results) => <ResultsStage results={results} />}
-      feedbackView={is3d ? (view) => <VerdictControls view={view} stage={stage.current} onVerdict={place.setVerdict} glass={props.glassVerdict} /> : undefined}
+      feedbackView={is3d ? (view) => <VerdictControls view={view} stage={stage.current} onVerdict={place.setVerdict} glass={props.glass} /> : undefined}
       koda={koda}
       lesson={lesson}
       fallbackTitle={name}
       round={round}
       totalQuestions={place.totalQuestions}
+      compactPrompt={props.glass}
       prompt={arrived ? prompt : words("journey.map")}
       iconName="star"
       iconTone="cyan"
@@ -106,7 +108,9 @@ export function PlaceRound<Q extends RoundQuestion, H extends TalkingPlace>(prop
           className={
             full
               ? `${FULL_STAGE} bg-sky-200`
-              : "relative isolate w-full overflow-hidden rounded-3xl aspect-[4/5] max-h-[calc(100dvh-180px)] sm:aspect-auto sm:h-[calc(100dvh-210px)] sm:min-h-[340px] sm:max-h-[860px]"
+              : props.glass
+                ? "relative isolate h-[calc(100dvh-196px)] max-h-[860px] min-h-60 sm:h-[calc(100dvh-156px)] w-full overflow-hidden rounded-3xl"
+                : "relative isolate w-full overflow-hidden rounded-3xl aspect-[4/5] max-h-[calc(100dvh-180px)] sm:aspect-auto sm:h-[calc(100dvh-210px)] sm:min-h-[340px] sm:max-h-[860px]"
           }
         >
           {!arrived && (
@@ -127,6 +131,7 @@ export function PlaceRound<Q extends RoundQuestion, H extends TalkingPlace>(prop
               verdict={verdict}
               paused={Boolean(round.score)}
               speech={nudger.speech ?? (bubble && started ? { key: place.lineKey, tone: "say", text: bubble } : null)}
+              glassSpeech={props.glass}
               build={props.build}
               label={sceneLabel}
               fallback={props.flat}
@@ -160,8 +165,8 @@ export function PlaceRound<Q extends RoundQuestion, H extends TalkingPlace>(prop
                   {name} · {props.from}
                 </p>
                 <h2 className="mt-1 text-2xl font-black leading-tight text-slate-900">{copy.targetObjective ?? prompt}</h2>
-                {bubble && <p className="koda-glass-chip mt-2 rounded-2xl px-3 py-2 text-base font-semibold text-violet-900">{bubble}</p>}
-                <ol className="mt-3 space-y-2">
+                {bubble && !props.glass && <p className="koda-glass-chip mt-2 rounded-2xl px-3 py-2 text-base font-semibold text-violet-900">{bubble}</p>}
+                <ol className={`mt-3 space-y-2 ${props.glass ? "[@media(max-height:500px)]:hidden" : ""}`}>
                   {(copy.stepByStep ?? []).map((line, i) => (
                     <li key={i} className="koda-glass-chip flex items-center gap-3 rounded-2xl px-3 py-2 text-base font-semibold text-slate-800">
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-600 text-sm font-bold text-white">{i + 1}</span>

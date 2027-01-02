@@ -1,9 +1,8 @@
 import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Check, RotateCcw } from "lucide-react";
+import { ArrowRight, Check, RotateCcw } from "lucide-react";
 import type { RoundFeedbackView } from "../chrome/SkillRound";
 import type { Verdict3D } from "./effects/verdict";
-import { GLASS_PRIMARY } from "./ui/glass";
 
 interface VerdictControlsProps {
   view: RoundFeedbackView;
@@ -55,11 +54,12 @@ export const VerdictControls: React.FC<VerdictControlsProps> = ({ view, stage, o
         autoFocus
         className={
           glass
-            ? `${GLASS_PRIMARY} pointer-events-auto min-h-14 w-full max-w-xs text-xl font-black`
+            ? `koda-glass-strong koda-press pointer-events-auto flex min-h-14 w-full max-w-64 items-center justify-center gap-2 rounded-full px-6 text-xl font-black focus:outline-none focus-visible:ring-4 focus-visible:ring-violet-500 ${correct ? "text-emerald-900" : "text-violet-900"}`
             : `pointer-events-auto h-14 w-full max-w-xs rounded-2xl text-xl font-extrabold text-white shadow-[0_6px_0_rgba(0,0,0,0.18)] transition active:translate-y-1 active:shadow-none ${correct ? "bg-emerald-600" : "bg-violet-600"}`
         }
       >
         {view.actionLabel}
+        {glass && correct && <ArrowRight aria-hidden className="size-6" strokeWidth={3} />}
       </button>
       {view.example && (
         <button

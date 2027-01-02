@@ -11,11 +11,11 @@
     "change": "Change place",
     "angkor": {
       "name": "Angkor Temple",
-      "about": "Old towers, a lotus pond and big tree roots"
+      "about": "Towers and a lotus pond"
     },
     "jungle": {
       "name": "Jungle",
-      "about": "Tall trees, a stream and butterflies"
+      "about": "Tall trees and a stream"
     }
   },
   "things": {
@@ -50,8 +50,8 @@
   },
   "hunt": {
     "find": {
-      "one": "Find {count} friend who is hiding!",
-      "other": "Find {count} friends who are hiding!"
+      "one": "Find {count} friend!",
+      "other": "Find {count} friends!"
     },
     "scene": "Friends hiding in {place}",
     "spotShows": "{spot}: part of a {thing} is showing",
@@ -59,137 +59,131 @@
     "who": "Who?",
     "foundOne": "{thing}, found",
     "hint": {
-      "look": "Look slowly at every hiding place. Look for an ear, a tail or a shell.",
-      "move": "Watch Koda. A friend is hiding there!",
-      "colour": "Look at the picture again. What colour is it?",
-      "shape": "Look at the shadow. Does it have long ears, a beak or a shell?"
+      "look": "Look for an ear or a tail.",
+      "move": "Look where Koda points!",
+      "colour": "Check the colour.",
+      "shape": "Check the shape."
     },
     "slow": {
       "title": "Look first",
-      "message": "Look for a small part before you tap."
+      "message": "Find a small part, then tap."
     },
     "other": {
       "title": "Not this one",
-      "message": "Look at the pictures again. Who are we looking for?"
+      "message": "Check the pictures again."
     },
     "done": {
       "title": "You found them all!",
-      "message": "You looked very carefully."
+      "message": "Great looking!"
     }
   },
-  "example": {
-    "question": "Where is the rabbit?",
-    "step1": "Two long ears show over the pot.",
-    "step2": "Who has long ears? A rabbit!",
-    "solution": "The rabbit is in the pot."
-  },
   "demo": {
-    "picture": "Look at the picture. This is who we must find.",
-    "look": "Look for a small part. Long ears over the pot!",
-    "tap": "Tap it. Koda runs over, and your friend comes out!"
+    "picture": "Find this friend.",
+    "look": "Look! Long ears!",
+    "tap": "Tap it!"
   },
   "lessons": {
     "spot-a-clue": {
       "title": "Spot a Clue",
       "concept": "Look for Small Clues",
-      "pedagogyTip": "Looking for one small clue is the first step of careful looking. At home: hide a toy with a part showing, and ask what gave it away.",
+      "pedagogyTip": "At home: hide a toy with a part showing. Ask what gave it away.",
       "category": "Look and Find",
-      "shortDesc": "Friends are hiding. Find them by the part you can see",
-      "targetObjective": "Find the friends who are hiding!",
-      "kidTip": "Part of your friend is always showing.",
-      "audioPrompt": "Our friends are hiding. Look for an ear or a tail!",
+      "shortDesc": "Find friends by the part you see",
+      "targetObjective": "Find the hiding friends!",
+      "kidTip": "A small part always shows.",
+      "audioPrompt": "Look for an ear or a tail!",
       "steps": {
-        "0": "Look at the pictures of your friends.",
-        "1": "Look for a small part: an ear or a tail.",
-        "2": "Tap it. Your friend comes out!"
+        "0": "Look at the pictures.",
+        "1": "Find an ear or a tail.",
+        "2": "Tap it!"
       }
     },
     "small-part-whole-friend": {
       "title": "Small Part, Whole Friend",
       "concept": "Know the Whole from a Part",
-      "pedagogyTip": "Naming a whole thing from a small part trains careful looking and memory. At home: cover most of a picture and guess what it is.",
+      "pedagogyTip": "At home: cover most of a picture. Guess what it is.",
       "category": "Look and Find",
-      "shortDesc": "Only a little part shows. Who is it?",
-      "targetObjective": "Only a little part shows. Who is it?",
-      "kidTip": "Look at the colour and the shape of the part.",
-      "audioPrompt": "This time only a little part shows. Who is it?",
+      "shortDesc": "Only a little shows. Who is it?",
+      "targetObjective": "Only a little shows. Who is it?",
+      "kidTip": "Check the colour and shape.",
+      "audioPrompt": "Only a little shows. Who is it?",
       "steps": {
-        "0": "Look at the pictures first.",
-        "1": "Find a small part. Who does it belong to?",
-        "2": "Tap to check if you are right."
+        "0": "Look at the pictures.",
+        "1": "Find a small part.",
+        "2": "Tap it!"
       }
     },
     "look-everywhere": {
       "title": "Look Everywhere",
       "concept": "Look in Order and Miss Nothing",
-      "pedagogyTip": "Looking in order, left to right and near to far, misses less than looking here and there. At home: look for something on a shelf, one row at a time.",
+      "pedagogyTip": "At home: look for something on a shelf, one row at a time.",
       "category": "Look and Find",
-      "shortDesc": "Look from one side to the other, so you miss no one",
-      "targetObjective": "Look everywhere. Don't miss anyone!",
-      "kidTip": "Look near first, then look far away.",
-      "audioPrompt": "Look from one side to the other. Don't miss anyone!",
+      "shortDesc": "Look left, right, near and far",
+      "targetObjective": "Look everywhere!",
+      "kidTip": "Look near, then far.",
+      "audioPrompt": "Look everywhere!",
       "steps": {
-        "0": "Start on the left side.",
-        "1": "Move your eyes slowly to the right.",
-        "2": "Look near, then look far."
+        "0": "Start on the left.",
+        "1": "Look slowly to the right.",
+        "2": "Look near, then far."
       }
     },
     "only-these-friends": {
       "title": "Only These Friends",
       "concept": "Find Only What You Need",
-      "pedagogyTip": "Keeping in mind what we look for, and leaving the rest, builds attention. At home: ask for only the spoons from a drawer.",
+      "pedagogyTip": "At home: ask for only the spoons from a drawer.",
       "category": "Look and Find",
-      "shortDesc": "Other animals hide too. Find only the friends in the pictures",
-      "targetObjective": "Find only the friends in the pictures!",
-      "kidTip": "Look at the pictures again before you tap.",
-      "audioPrompt": "Other animals are hiding too. Find only the friends in the pictures!",
+      "shortDesc": "Find only the friends in the pictures",
+      "targetObjective": "Find only these friends!",
+      "kidTip": "Check the pictures first.",
+      "audioPrompt": "Find only the friends in the pictures!",
       "steps": {
-        "0": "Look at the pictures first.",
-        "1": "Other animals are hiding too.",
-        "2": "Tap only the friends in the pictures."
+        "0": "Look at the pictures.",
+        "1": "Others are hiding too.",
+        "2": "Tap only your friends."
       }
     },
     "look-at-the-colour": {
       "title": "Look at the Colour",
       "concept": "Compare Two Alike Things by Colour",
-      "pedagogyTip": "Checking two things at once, what it is and its colour, is how we tell alike things apart. At home: find the matching sock.",
+      "pedagogyTip": "At home: find the matching sock.",
       "category": "Look and Find",
-      "shortDesc": "Two animals look alike, but the colour is different",
-      "targetObjective": "Same animal, other colour. Which one?",
-      "kidTip": "Check the animal first, then the colour.",
-      "audioPrompt": "Look at the colour! Which one is the same as the picture?",
+      "shortDesc": "Same animal, different colour",
+      "targetObjective": "Find the same colour!",
+      "kidTip": "Animal first, then colour.",
+      "audioPrompt": "Find the same colour!",
       "steps": {
-        "0": "Look at the animal in the picture.",
-        "1": "Look at its colour too.",
-        "2": "Tap the one with the same colour."
+        "0": "Look at the animal.",
+        "1": "Look at its colour.",
+        "2": "Tap the same one."
       }
     },
     "shadow-friends": {
       "title": "Shadow Friends",
       "concept": "Know a Thing by Its Shape",
-      "pedagogyTip": "A shadow has no colour, so the child must use the shape alone. At home: make hand shadows on a wall and guess them.",
+      "pedagogyTip": "At home: make hand shadows on a wall and guess them.",
       "category": "Look and Find",
-      "shortDesc": "You see only the shadow. Find who made it",
-      "targetObjective": "Who made these shadows?",
-      "kidTip": "Look for long ears, a beak or a round shell.",
-      "audioPrompt": "These are only shadows. Who made them?",
+      "shortDesc": "You see only a shadow. Who is it?",
+      "targetObjective": "Whose shadow is it?",
+      "kidTip": "Look for long ears or a shell.",
+      "audioPrompt": "Whose shadow is it?",
       "steps": {
-        "0": "Look at the shadow. What shape is it?",
-        "1": "Does it have long ears or a round shell?",
-        "2": "Tap the friend with that shape."
+        "0": "Look at the shadow.",
+        "1": "Find the same shape.",
+        "2": "Tap it!"
       }
     },
     "practice-hide-and-seek": {
       "title": "Practice: Hide and Seek",
       "concept": "Practice Without Help",
-      "pedagogyTip": "A mix of every way of looking, with no hints, shows what your child can do alone.",
+      "pedagogyTip": "No hints here. See what your child can do alone.",
       "category": "Look and Find",
-      "shortDesc": "All the ways of looking, mixed. No hints",
+      "shortDesc": "A mix, with no hints",
       "targetObjective": "Find them all by yourself!",
       "steps": {
-        "0": "Look at the pictures first.",
-        "1": "Look carefully, near and far.",
-        "2": "Tap the friends you find."
+        "0": "Look at the pictures.",
+        "1": "Look near and far.",
+        "2": "Tap your friends."
       }
     }
   }

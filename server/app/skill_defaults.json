@@ -109295,21 +109295,21 @@
             "tier": "beginner",
             "difficultyColor": "emerald",
             "category": "Look and Find",
-            "shortDesc": "Friends are hiding. Find them by the part you can see",
-            "targetObjective": "Find the friends who are hiding!",
+            "shortDesc": "Find friends by the part you see",
+            "targetObjective": "Find the hiding friends!",
             "stepByStep": [
-              "Look at the pictures of your friends.",
-              "Look for a small part: an ear or a tail.",
-              "Tap it. Your friend comes out!"
+              "Look at the pictures.",
+              "Find an ear or a tail.",
+              "Tap it!"
             ],
-            "kidTip": "Part of your friend is always showing.",
-            "audioPrompt": "Our friends are hiding. Look for an ear or a tail!"
+            "kidTip": "A small part always shows.",
+            "audioPrompt": "Look for an ear or a tail!"
           }
         },
         "difficulty": "Easy",
         "iconName": "target",
         "iconTone": "emerald",
-        "pedagogyTip": "Looking for one small clue is the first step of careful looking. At home: hide a toy with a part showing, and ask what gave it away.",
+        "pedagogyTip": "At home: hide a toy with a part showing. Ask what gave it away.",
         "standards": [],
         "trajectoryLevel": "clue-spotter",
         "ageBand": [
@@ -109353,21 +109353,21 @@
             "tier": "beginner",
             "difficultyColor": "emerald",
             "category": "Look and Find",
-            "shortDesc": "Only a little part shows. Who is it?",
-            "targetObjective": "Only a little part shows. Who is it?",
+            "shortDesc": "Only a little shows. Who is it?",
+            "targetObjective": "Only a little shows. Who is it?",
             "stepByStep": [
-              "Look at the pictures first.",
-              "Find a small part. Who does it belong to?",
-              "Tap to check if you are right."
+              "Look at the pictures.",
+              "Find a small part.",
+              "Tap it!"
             ],
-            "kidTip": "Look at the colour and the shape of the part.",
-            "audioPrompt": "This time only a little part shows. Who is it?"
+            "kidTip": "Check the colour and shape.",
+            "audioPrompt": "Only a little shows. Who is it?"
           }
         },
         "difficulty": "Easy",
         "iconName": "target",
         "iconTone": "cyan",
-        "pedagogyTip": "Naming a whole thing from a small part trains careful looking and memory. At home: cover most of a picture and guess what it is.",
+        "pedagogyTip": "At home: cover most of a picture. Guess what it is.",
         "standards": [],
         "trajectoryLevel": "part-whole-observer",
         "ageBand": [
@@ -109411,21 +109411,21 @@
             "tier": "easy",
             "difficultyColor": "indigo",
             "category": "Look and Find",
-            "shortDesc": "Look from one side to the other, so you miss no one",
-            "targetObjective": "Look everywhere. Don't miss anyone!",
+            "shortDesc": "Look left, right, near and far",
+            "targetObjective": "Look everywhere!",
             "stepByStep": [
-              "Start on the left side.",
-              "Move your eyes slowly to the right.",
-              "Look near, then look far."
+              "Start on the left.",
+              "Look slowly to the right.",
+              "Look near, then far."
             ],
-            "kidTip": "Look near first, then look far away.",
-            "audioPrompt": "Look from one side to the other. Don't miss anyone!"
+            "kidTip": "Look near, then far.",
+            "audioPrompt": "Look everywhere!"
           }
         },
         "difficulty": "Medium",
         "iconName": "target",
         "iconTone": "indigo",
-        "pedagogyTip": "Looking in order, left to right and near to far, misses less than looking here and there. At home: look for something on a shelf, one row at a time.",
+        "pedagogyTip": "At home: look for something on a shelf, one row at a time.",
         "standards": [],
         "trajectoryLevel": "careful-searcher",
         "ageBand": [
@@ -109473,21 +109473,21 @@
             "tier": "easy",
             "difficultyColor": "indigo",
             "category": "Look and Find",
-            "shortDesc": "Other animals hide too. Find only the friends in the pictures",
-            "targetObjective": "Find only the friends in the pictures!",
+            "shortDesc": "Find only the friends in the pictures",
+            "targetObjective": "Find only these friends!",
             "stepByStep": [
-              "Look at the pictures first.",
-              "Other animals are hiding too.",
-              "Tap only the friends in the pictures."
+              "Look at the pictures.",
+              "Others are hiding too.",
+              "Tap only your friends."
             ],
-            "kidTip": "Look at the pictures again before you tap.",
-            "audioPrompt": "Other animals are hiding too. Find only the friends in the pictures!"
+            "kidTip": "Check the pictures first.",
+            "audioPrompt": "Find only the friends in the pictures!"
           }
         },
         "difficulty": "Medium",
         "iconName": "target",
         "iconTone": "purple",
-        "pedagogyTip": "Keeping in mind what we look for, and leaving the rest, builds attention. At home: ask for only the spoons from a drawer.",
+        "pedagogyTip": "At home: ask for only the spoons from a drawer.",
         "standards": [],
         "trajectoryLevel": "selective-observer",
         "ageBand": [
@@ -109539,21 +109539,21 @@
             "tier": "medium",
             "difficultyColor": "purple",
             "category": "Look and Find",
-            "shortDesc": "Two animals look alike, but the colour is different",
-            "targetObjective": "Same animal, other colour. Which one?",
+            "shortDesc": "Same animal, different colour",
+            "targetObjective": "Find the same colour!",
             "stepByStep": [
-              "Look at the animal in the picture.",
-              "Look at its colour too.",
-              "Tap the one with the same colour."
+              "Look at the animal.",
+              "Look at its colour.",
+              "Tap the same one."
             ],
-            "kidTip": "Check the animal first, then the colour.",
-            "audioPrompt": "Look at the colour! Which one is the same as the picture?"
+            "kidTip": "Animal first, then colour.",
+            "audioPrompt": "Find the same colour!"
           }
         },
         "difficulty": "Medium",
         "iconName": "target",
         "iconTone": "purple",
-        "pedagogyTip": "Checking two things at once, what it is and its colour, is how we tell alike things apart. At home: find the matching sock.",
+        "pedagogyTip": "At home: find the matching sock.",
         "standards": [],
         "trajectoryLevel": "detail-comparer",
         "ageBand": [
@@ -109603,21 +109603,21 @@
             "tier": "medium",
             "difficultyColor": "purple",
             "category": "Look and Find",
-            "shortDesc": "You see only the shadow. Find who made it",
-            "targetObjective": "Who made these shadows?",
+            "shortDesc": "You see only a shadow. Who is it?",
+            "targetObjective": "Whose shadow is it?",
             "stepByStep": [
-              "Look at the shadow. What shape is it?",
-              "Does it have long ears or a round shell?",
-              "Tap the friend with that shape."
+              "Look at the shadow.",
+              "Find the same shape.",
+              "Tap it!"
             ],
-            "kidTip": "Look for long ears, a beak or a round shell.",
-            "audioPrompt": "These are only shadows. Who made them?"
+            "kidTip": "Look for long ears or a shell.",
+            "audioPrompt": "Whose shadow is it?"
           }
         },
         "difficulty": "Hard",
         "iconName": "target",
         "iconTone": "pink",
-        "pedagogyTip": "A shadow has no colour, so the child must use the shape alone. At home: make hand shadows on a wall and guess them.",
+        "pedagogyTip": "At home: make hand shadows on a wall and guess them.",
         "standards": [],
         "trajectoryLevel": "shape-observer",
         "ageBand": [
@@ -109669,12 +109669,12 @@
             "tier": "master",
             "difficultyColor": "purple",
             "category": "Look and Find",
-            "shortDesc": "All the ways of looking, mixed. No hints",
+            "shortDesc": "A mix, with no hints",
             "targetObjective": "Find them all by yourself!",
             "stepByStep": [
-              "Look at the pictures first.",
-              "Look carefully, near and far.",
-              "Tap the friends you find."
+              "Look at the pictures.",
+              "Look near and far.",
+              "Tap your friends."
             ],
             "kidTip": "",
             "audioPrompt": ""
@@ -109683,7 +109683,7 @@
         "difficulty": "Hard",
         "iconName": "target",
         "iconTone": "purple",
-        "pedagogyTip": "A mix of every way of looking, with no hints, shows what your child can do alone.",
+        "pedagogyTip": "No hints here. See what your child can do alone.",
         "standards": [],
         "trajectoryLevel": "independent-observer",
         "ageBand": [

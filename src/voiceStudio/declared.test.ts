@@ -14,7 +14,7 @@ describe('declaredVoiceLines', () => {
 
   it("fills a pattern's slots with the same values in the other language", () => {
     const { lines } = declaredVoiceLines('observation', 'km');
-    const line = lines.find((l) => l.base === 'Find 2 friends who are hiding!');
+    const line = lines.find((l) => l.base === 'Find 2 friends!');
     expect(line?.text).toMatch(/2/);
     expect(line?.text).not.toMatch(/[{}]/);
   });
