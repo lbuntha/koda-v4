@@ -1,26 +1,24 @@
-import React, { useMemo, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { VoiceWorkbench } from "../../voiceStudio/VoiceWorkbench";
 import { voiceLanguages } from "../../voiceStudio/prefs";
 import { SkillSubjectEditor } from "./SkillSubjectEditor";
 import {
-  BookOpen,
   Check,
   ChevronLeft,
   ChevronRight,
   Copy,
-  EyeOff,
   Image as ImageIcon,
-  Package,
   Pencil,
   Play,
   Power,
   Puzzle,
   RotateCcw,
-  SlidersHorizontal,
   Trash2,
   Upload,
   Wand2,
   X,
+  Languages,
 } from "lucide-react";
 import {
   skillTitle,
@@ -30,9 +28,9 @@ import {
   type InstalledSkill,
   type SkillActionLog,
 } from "../../lib/skillStore";
-import { SKILLS, hiddenReason, type HiddenReason } from "../../skills/registry";
+import { SKILLS } from "../../skills/registry";
 import { SvgAsset, THUMBNAIL_ART_CATEGORY, useArtCategory, useHasArt } from "../../assets/svg";
-import { setViewer, useViewer, type Viewer } from "../../skills/viewer";
+import { setViewer, useViewer } from "../../skills/viewer";
 import type { Lesson, SettingField, SkillInfo } from "../../skills/types";
 import { themeSystem } from "../../lib/themeSystem";
 import { LessonContentAPI, editsAsLessonJson } from "../../lib/lessonContent";
@@ -46,17 +44,21 @@ import {
   UILessonIcon,
   UISectionHeader,
   UISkillThumbnail,
-  UIStatGrid,
-  UIStatTile,
+  UISearchInput,
+  UISheet,
   UITabs,
   type UITabItem,
   UIGradeBadge,
+  UIDisclosure,
+  UIToggle,
+  UIUndoToast,
 } from "../ui";
 import { LearningLogPanel } from "./LearningLogPanel";
 import { PracticeLogPanel } from "./PracticeLogPanel";
 import { playSound } from "../../utils/audio";
 import { SkillHost } from "../../skills/host/SkillHost";
 import {
+  fetchSkillLearners,
   releaseStatusOf,
   setSkillPublication,
   SkillRegistryAPI,
@@ -64,16 +66,17 @@ import {
 } from "../../lib/skillRegistryApi";
 import { usePermissions, useSession } from "../../lib/sync";
 
-import { catalogMessages, hasMessage, translate } from "../../lib/i18n";
-import { TranslationEditor } from "../account/TranslationsPage";
+import { catalogMessages, translate, useT } from "../../lib/i18n";
+import { gradeName, withGrade } from "../../lib/grades";
+import { subjectOf } from "../../lib/gradeCourse";
+import type { BoardSkill } from "../../lib/skillBoard";
+import { THINKING, useSubjects } from "../../lib/subjects";
+import { assignSubjects } from "../../lib/subjectAssign";
+import { SkillBoard } from "./SkillBoard";
+import { openStudio } from "../../lib/studioLink";
 import { PicturePanel } from "../../library/studio/PicturePanel";
 import { isPhoto } from "../../library/photos";
 
-
-const STATUS_TONE: Record<string, "success" | "warning" | "neutral"> = {
-  published: "success",
-  draft: "neutral",
-};
 
 /**
  * A number, dragged or typed.
@@ -282,78 +285,6 @@ const SettingControl: React.FC<{
   );
 };
 
-const HIDDEN_COPY: Record<Exclude<HiddenReason, null>, string> = {
-  draft: "Draft — visible to developers only.",
-  "disabled-here": "Switched off on this device.",
-};
-
-const SkillRow: React.FC<{
-  skill: SkillInfo;
-  stored: InstalledSkill | undefined;
-  viewer: Viewer;
-  onOpen: () => void;
-}> = ({ skill, stored, viewer, onOpen }) => {
-  const { manifest } = skill;
-  const releaseStatus = releaseStatusOf(skill);
-  const features = stored?.features ?? skill.features;
-  const activeCount = features.filter((f) => f.isEnabled).length;
-  const hidden = hiddenReason(skill, viewer);
-  // The games its lessons play, read off the lessons so this list never downloads a skill.
-  const activityCount = new Set(skill.lessons.map((lesson) => lesson.activity)).size;
-  const activityLabel = `${activityCount} ${activityCount === 1 ? "activity" : "activities"}`;
-
-  return (
-    <button
-      onClick={onOpen}
-      className={themeSystem.card("interactive", "w-full flex items-center gap-3 p-4 text-left")}
-    >
-      {/*
-        * The skill's own artwork, resolved exactly as every other surface
-        * resolves it — the per-install override, else the manifest's, else the
-        * first lesson's icon on the category's gradient.
-        *
-        * This was a parcel glyph on an indigo square, identical for every row,
-        * which made the one screen listing every skill the one screen where
-        * they all look the same. The learner sees the real thumbnail on Home
-        * and in the catalogue; an operator changing that artwork should be
-        * looking at what they are changing.
-        */}
-      <UISkillThumbnail
-        thumbnail={stored?.thumbnail ?? manifest.thumbnail}
-        fallbackIconName={skill.lessons[0]?.iconName}
-        category={manifest.audience.category}
-        size="sm"
-        className="shrink-0"
-      />
-
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2 flex-wrap">
-          <span className="font-mono font-black text-slate-900 dark:text-white">
-            {skillTitle(manifest.name, stored)}
-          </span>
-          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-            v{manifest.version}
-          </span>
-          {manifest.grade !== undefined && <UIBadge variant="primary"><UIGradeBadge grades={[manifest.grade, manifest.grade]} /></UIBadge>}
-          <UIBadge variant={STATUS_TONE[releaseStatus] ?? "neutral"}>{releaseStatus}</UIBadge>
-          {hidden && <UIBadge variant="neutral">{translate("admin.skillManagerPage.notShown")}</UIBadge>}
-        </span>
-        {/* The byline first, because with more than a couple of skills
-            installed "who published this?" is what an operator scans the list
-            for — the counts are what they read once they have found the row. */}
-        <span className="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-          {translate("admin.skillManagerPage.byAuthorLengthLessonsActivitylabelAges", { author: manifest.author, length: skill.lessons.length, activityLabel: activityLabel, value: manifest.audience.ages[0], value2: manifest.audience.ages[1], category: manifest.audience.category })}
-        </span>
-      </span>
-
-      <span className="text-[11px] font-mono font-black text-slate-500 dark:text-slate-400 shrink-0">
-        {activeCount}/{features.length}
-      </span>
-      <ChevronRight className="w-4 h-4 shrink-0 text-slate-400" />
-    </button>
-  );
-};
-
 /** Everything about one skill: what it is, whether it reaches the learner, and how it behaves. */
 
 /**
@@ -457,7 +388,6 @@ const ListingEditor: React.FC<{
         </div>
       </div>
 
-      <SkillSubjectEditor skillId={manifest.id} />
       <label className="block space-y-1">
         <span className="text-xs font-mono font-bold text-slate-700 dark:text-slate-300">
           {translate("admin.skillManagerPage.name")}
@@ -766,7 +696,7 @@ export const ActivityTrail: React.FC<{ skillId: string }> = ({ skillId }) => {
 };
 
 /** The sections of one skill's page, each independent of the others. */
-type DetailTab = "features" | "listing" | "settings" | "lessons" | "practice" | "trail" | "translations" | "voice";
+type DetailTab = "overview" | "lessons" | "look" | "words" | "settings";
 
 /**
  * The lessons of one section, as rows you can play or reword.
@@ -789,19 +719,24 @@ const numberFor = (lesson: Lesson, position: number, restart: boolean): number =
   return typeof level === "number" ? level : position;
 };
 
+const lessonMatches = (lesson: Lesson, query: string): boolean =>
+  !query.trim() || `${lesson.title} ${lesson.concept}`.toLowerCase().includes(query.trim().toLowerCase());
+
 const LessonRows: React.FC<{
   skillId: string;
   lessons: Lesson[];
   titleOf?: (title: string) => string;
   /** Count this list from one rather than from each lesson's course level. */
   restartNumbering?: boolean;
+  /** Only lessons with these words, still wearing their own numbers. */
+  query?: string;
   editingLessonId: string | null;
   onEdit: (id: string) => void;
   onPreview: (lesson: Lesson) => void;
-}> = ({ skillId, lessons, titleOf = (t) => t, restartNumbering = false, editingLessonId, onEdit, onPreview }) => (
+}> = ({ skillId, lessons, titleOf = (t) => t, restartNumbering = false, query = "", editingLessonId, onEdit, onPreview }) => (
   <div className={themeSystem.card("default", "p-4 sm:p-5")}>
     <ol className="divide-y-2 divide-slate-100 dark:divide-slate-800">
-      {lessons.map((lesson, index) => (
+      {lessons.map((lesson, index) => lessonMatches(lesson, query) && (
         <li key={lesson.id}>
           <div className="flex items-center gap-1">
             <button
@@ -872,34 +807,36 @@ const LessonRows: React.FC<{
   </div>
 );
 
-const SkillDetail: React.FC<{
+const SkillPanel: React.FC<{
   skill: SkillInfo;
   stored: InstalledSkill | undefined;
-  viewer: Viewer;
-  onBack: () => void;
+  row: BoardSkill;
+  subject: string;
+  canPublish: boolean;
+  busy: boolean;
+  /** A lesson is being previewed over the panel. */
+  covered: boolean;
+  onPublish: (published: boolean) => void;
+  /** Goes to the skill before or after this one; left out when there is only one. */
+  onStep?: (by: 1 | -1) => void;
+  onClose: () => void;
   onPreview: (lesson: Lesson) => void;
-}> = ({ skill, stored, viewer, onBack, onPreview }) => {
+}> = ({ skill, stored, row, subject, canPublish, busy, covered, onPublish, onStep, onClose, onPreview }) => {
   const { manifest } = skill;
-  const releaseStatus = releaseStatusOf(skill);
   const registration = SkillRegistryAPI.get(manifest.id);
   const configurationPending = SkillRegistryAPI.hasPendingConfiguration(manifest.id);
   const { can } = usePermissions();
-  const session = useSession();
-  const canPublish = Boolean(session && !session.familyId && can("content:all"));
-  const [publishing, setPublishing] = useState(false);
-  const [publishError, setPublishError] = useState<string | null>(null);
   const isEnabled = stored?.isEnabled ?? true;
   const features = stored?.features ?? skill.features;
   const settings = { ...skill.settings, ...(stored?.settings ?? {}) };
-  const hidden = hiddenReason(skill, viewer);
+  const [query, setQuery] = useState("");
   /** Which lesson's wording is open for editing, if any. */
   const [editingLessonId, setEditingLessonId] = useState<string | null>(null);
 
   // One section at a time. Everything here used to stack into a page you had to
   // scroll past Settings to reach the lessons; the sections are independent, so
   // they are tabs rather than a sequence.
-  const [tab, setTab] = useState<DetailTab>("features");
-  const activeFeatures = features.filter((f) => f.isEnabled).length;
+  const [tab, setTab] = useState<DetailTab>("overview");
   /*
    * Teaching and practice, as two lists.
    *
@@ -910,256 +847,193 @@ const SkillDetail: React.FC<{
    */
   const translationPrefix = `skills.${manifest.id}.`;
   const translationCount = [...catalogMessages("en").keys()].filter((key) => key.startsWith(translationPrefix)).length;
-  const canTranslate = translationCount > 0 && can("content:all");
+  const canTranslate = translationCount > 0 && can("wording:write");
   const canVoice = can("content:write") && voiceLanguages().length > 0;
-  /** "Touch and Count" for `orbit`, a lesson's title for `lessons.<id>`. */
-  const translationSection = (section: string): string | undefined => {
-    if (section.startsWith("lessons.")) {
-      const lesson = skill.lessons.find((l) => `lessons.${l.id}` === section);
-      return lesson ? `${translate("admin.skillManagerPage.lessons")} · ${lesson.title}` : undefined;
-    }
-    const title = `${translationPrefix}${section}.title`;
-    return hasMessage(title) ? translate(title) : undefined;
-  };
   const teaching = skill.lessons.filter((lesson) => !isPracticeLesson(lesson));
   const practice = skill.lessons.filter(isPracticeLesson);
+  const canWords = canTranslate || canVoice;
   const tabs: UITabItem<DetailTab>[] = [
-    {
-      id: "features",
-      label: translate("admin.skillManagerPage.features"),
-      count: `${activeFeatures}/${features.length}`,
-    },
-    { id: "listing", label: translate("admin.skillManagerPage.listing") },
-    ...(skill.settingsSchema.length > 0
-      ? [
-          {
-            id: "settings" as const,
-            label: translate("admin.skillManagerPage.settings"),
-            count: skill.settingsSchema.length,
-          },
-        ]
-      : []),
-    { id: "lessons", label: translate("admin.skillManagerPage.lessons"), count: teaching.length },
-    ...(practice.length > 0
-      ? [{ id: "practice" as const, label: translate("admin.skillManagerPage.practice"), count: practice.length }]
-      : []),
-    { id: "trail", label: translate("admin.skillManagerPage.activity") },
-    /* Only for a skill that ships its own catalogs (`<skill>/locales/*.json`),
-       and only for someone who may change the app's wording. */
-    ...(canTranslate
-      ? [{ id: "translations" as const, label: translate("nav.translations"), count: translationCount }]
-      : []),
-    /* Its voice in other languages — for someone who may record (see Voice Studio). */
-    ...(canVoice ? [{ id: "voice" as const, label: translate("voiceStudio.skillTab") }] : []),
+    { id: "overview", label: translate("admin.skillBoard.overview") },
+    { id: "lessons", label: translate("admin.skillManagerPage.lessons"), count: skill.lessons.length },
+    { id: "look", label: translate("admin.skillBoard.look") },
+    ...(canWords ? [{ id: "words" as const, label: translate("admin.skillBoard.words") }] : []),
+    { id: "settings", label: translate("admin.skillManagerPage.settings") },
   ];
+  const where = !row.published
+    ? translate("admin.skillBoard.nowhere")
+    : !isEnabled
+      ? translate("admin.skillBoard.offNowhere")
+      : [
+          translate("nav.game"),
+          ...(manifest.grade !== undefined ? [gradeName(translate, manifest.grade)] : []),
+          subject,
+          ...(row.subjectId === THINKING && manifest.game ? [translate(`learnHub.gameKind.${manifest.game}`)] : []),
+          ...(row.subjectId !== THINKING && manifest.grade === undefined ? [translate("admin.skillBoard.morePractice")] : []),
+        ].join(" › ");
+  const facts: [string, React.ReactNode][] = [
+    [translate("admin.skillBoard.whereSeen"), where],
+    [translate("admin.skillBoard.agesLabel"), `${manifest.audience.ages[0]}–${manifest.audience.ages[1]}`],
+    [translate("admin.skillManagerPage.lessons"), skill.lessons.length],
+    [translate("admin.skillBoard.learnersAdded"), row.learners ?? "–"],
+    ...(registration?.publishedBy && registration.publishedAt
+      ? [[translate("admin.skillManagerPage.lastPublished"), `${new Date(registration.publishedAt).toLocaleDateString()} · ${registration.publishedBy.displayName}`] as [string, React.ReactNode]]
+      : []),
+    [translate("admin.skillBoard.version"), manifest.version],
+  ];
+  const onEdit = (id: string) => setEditingLessonId((open) => (open === id ? null : id));
+  const found = (list: Lesson[]) => list.some((lesson) => lessonMatches(lesson, query));
 
   return (
-    <div className={themeSystem.spacing.section}>
-      <button onClick={onBack} className={themeSystem.button("ghost", "sm")}>
-        <ChevronLeft />
-        {translate("admin.skillManagerPage.allSkills")}
-      </button>
-
-      <div className={themeSystem.card("default", "p-4 sm:p-5 space-y-5")}>
-        <div className="flex items-start gap-3">
-          {/* The same artwork the row you arrived from showed, and the same the
-              listing editor below edits — one skill, one picture of it. */}
-          <UISkillThumbnail
-            thumbnail={stored?.thumbnail ?? manifest.thumbnail}
-            fallbackIconName={skill.lessons[0]?.iconName}
-            category={manifest.audience.category}
-            size="sm"
-            className="shrink-0"
-          />
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="font-mono font-black text-lg text-slate-900 dark:text-white">
-                {skillTitle(manifest.name, stored)}
-              </h2>
-              <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                v{manifest.version}
-              </span>
-              {manifest.grade !== undefined && <UIBadge variant="primary"><UIGradeBadge grades={[manifest.grade, manifest.grade]} /></UIBadge>}
-              <UIBadge variant={STATUS_TONE[releaseStatus] ?? "neutral"}>
-                {releaseStatus}
-              </UIBadge>
-              <UIBadge variant={registration ? "success" : "warning"}>
-                {registration ? translate("admin.skillManagerPage.serverRegistered") : translate("admin.skillManagerPage.offlineManifest")}
-              </UIBadge>
-              {configurationPending && <UIBadge variant="warning">{translate("admin.skillManagerPage.changesWaitingToSync")}</UIBadge>}
-            </div>
-            <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
-              {manifest.description}
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-mono">
-              {translate("admin.skillManagerPage.byAuthorAgesValueValue2Category", { author: manifest.author, value: manifest.audience.ages[0], value2: manifest.audience.ages[1], category: manifest.audience.category })}
-            </p>
-            {registration?.publishedBy && registration.publishedAt && (
-              <p className="koda-admin-chip text-[#6D6997] dark:text-slate-400 mt-1">
-                {translate("admin.skillManagerPage.valueByDisplaynameValue2", { value: releaseStatus === "published" ? translate("admin.skillManagerPage.published") : translate("admin.skillManagerPage.lastPublished"), displayName: registration.publishedBy.displayName, value2: new Date(registration.publishedAt).toLocaleString() })}
-              </p>
-            )}
-            {registration?.configurationChangedBy && registration.configurationChangedAt && (
-              <p className="koda-admin-chip text-[#6D6997] dark:text-slate-400 mt-1">
-                {translate("admin.skillManagerPage.configurationSavedByDisplaynameValue", { displayName: registration.configurationChangedBy.displayName, value: new Date(registration.configurationChangedAt).toLocaleString() })}
-              </p>
-            )}
-          </div>
-        </div>
-
-        {hidden && (
-          <div className={themeSystem.flash("warning")}>
-            <EyeOff className="w-4 h-4 shrink-0 mt-0.5" />
-            <p className="text-sm">{HIDDEN_COPY[hidden]}</p>
-          </div>
-        )}
-
-        {publishError && <div className={themeSystem.flash("error")}>{publishError}</div>}
-
-        <div className="flex flex-wrap items-center gap-2">
-          {canPublish && (
-            <UIButton
+    <UISheet
+      label={row.title}
+      onClose={onClose}
+      covered={covered}
+      actions={onStep && (
+        <>
+          <UIButton size="sm" variant="secondary" icon={<ChevronLeft />} onClick={() => onStep(-1)}>{translate("admin.skillBoard.previous")}</UIButton>
+          <UIButton size="sm" variant="secondary" onClick={() => onStep(1)}>{translate("admin.skillBoard.next")}<ChevronRight /></UIButton>
+        </>
+      )}
+      header={
+        <>
+          <div className="flex items-center gap-3">
+            <UISkillThumbnail
+              thumbnail={stored?.thumbnail ?? manifest.thumbnail}
+              fallbackIconName={skill.lessons[0]?.iconName}
+              category={manifest.audience.category}
               size="sm"
-              variant={releaseStatus === "published" ? "secondary" : "primary"}
-              icon={releaseStatus === "published" ? <EyeOff /> : <Check />}
-              isLoading={publishing}
-              onClick={async () => {
-                setPublishing(true);
-                setPublishError(null);
-                try {
-                  await setSkillPublication(
-                    manifest.id,
-                    releaseStatus === "published" ? "draft" : "published",
-                  );
-                  playSound("pop");
-                } catch (error) {
-                  setPublishError(error instanceof Error ? error.message : "Could not update publication.");
-                } finally {
-                  setPublishing(false);
-                }
-              }}
-            >
-              {publishing
-                ? releaseStatus === "published" ? translate("admin.skillManagerPage.movingToDraft") : translate("admin.skillManagerPage.publishing")
-                : releaseStatus === "published" ? translate("admin.skillManagerPage.moveToDraft") : translate("admin.skillManagerPage.publishSkill")}
-            </UIButton>
-          )}
-          <button
-            onClick={() => {
-              playSound("pop");
-              SkillStoreAPI.toggleSkill(manifest.id);
-            }}
-            className={themeSystem.button(isEnabled ? "secondary" : "primary", "sm")}
-          >
-            <Power />
-            {isEnabled ? translate("admin.skillManagerPage.disableSkill") : translate("admin.skillManagerPage.enableSkill")}
-          </button>
-          <button
-            onClick={() => {
-              playSound("pop");
-              SkillStoreAPI.resetSkillToDefaults(manifest.id);
-            }}
-            className={themeSystem.button("ghost", "sm")}
-          >
-            <RotateCcw />
-            {translate("admin.skillManagerPage.resetToDefaults")}
-          </button>
-        </div>
-      </div>
-
-
-      <UITabs items={tabs} value={tab} onChange={setTab} label={translate("admin.skillManagerPage.nameSections", { name: manifest.name })} />
-
-      {tab === "features" && (
-        <div className={themeSystem.card("default", "p-4 sm:p-5")}>
-          <div className="divide-y-2 divide-slate-100 dark:divide-slate-800">
-            {features.map((feat) => (
-              <div key={feat.id} className="flex items-center justify-between gap-4 py-3">
-                <div className="min-w-0">
-                  <div className="text-sm font-bold text-slate-900 dark:text-white">
-                    {feat.name}
-                  </div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400">
-                    {feat.description}
-                  </div>
-                </div>
-                <button
-                  role="switch"
-                  aria-checked={feat.isEnabled}
-                  aria-label={feat.name}
-                  disabled={!isEnabled}
-                  onClick={() => {
-                    playSound("pop");
-                    SkillStoreAPI.toggleFeature(manifest.id, feat.id);
-                  }}
-                  className={`w-11 h-6 rounded-full border-2 transition shrink-0 disabled:opacity-40 ${
-                    feat.isEnabled
-                      ? "bg-indigo-600 border-indigo-700"
-                      : "bg-slate-200 dark:bg-slate-700 border-slate-300 dark:border-slate-600"
-                  }`}
-                >
-                  <span
-                    className={`block w-4 h-4 rounded-full bg-white transition-transform ${
-                      feat.isEnabled ? "translate-x-5" : "translate-x-0.5"
-                    }`}
-                  />
-                </button>
+              className="shrink-0"
+            />
+            <div className="min-w-0 flex-1 space-y-1">
+              <h2 className="text-lg font-black leading-tight text-ink">{row.title}</h2>
+              <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-muted">
+                {canPublish && <UIToggle tone="emerald" checked={row.published} disabled={busy} label={translate("admin.skillBoard.publishName", { name: row.title })} onChange={() => onPublish(!row.published)} />}
+                <span className={row.published ? "text-emerald-700 dark:text-emerald-300" : ""}>{translate(row.published ? "admin.skillBoard.published" : "admin.skillBoard.draft")}</span>
+                {!isEnabled && <UIBadge variant="warning">{translate("admin.skillBoard.switchedOff")}</UIBadge>}
+                {!registration && <UIBadge variant="warning">{translate("admin.skillManagerPage.offlineManifest")}</UIBadge>}
+                {configurationPending && <UIBadge variant="warning">{translate("admin.skillManagerPage.changesWaitingToSync")}</UIBadge>}
+              </div>
+            </div>
+            {teaching[0] && <UIButton size="sm" icon={<Play />} onClick={() => onPreview(teaching[0])}>{translate("admin.skillBoard.play")}</UIButton>}
+          </div>
+          <UITabs items={tabs} value={tab} onChange={setTab} label={translate("admin.skillManagerPage.nameSections", { name: row.title })} />
+        </>
+      }
+    >
+      {tab === "overview" && (
+        <div className="space-y-4">
+          <p className="text-sm text-body">{manifest.description}</p>
+          <dl className={themeSystem.card("default", "divide-y divide-line px-4")}>
+            {facts.map(([term, value]) => (
+              <div key={term} className="grid gap-x-4 py-3 text-sm sm:grid-cols-[12rem_1fr]">
+                <dt className="text-muted">{term}</dt>
+                <dd className="font-bold text-ink">{value}</dd>
               </div>
             ))}
-          </div>
-        </div>
-      )}
-
-      {tab === "listing" && <ListingEditor skill={skill} stored={stored} />}
-
-      {tab === "settings" && skill.settingsSchema.length > 0 && (
-        <div className={themeSystem.card("default", "p-4 sm:p-5")}>
-          <div className="divide-y-2 divide-slate-100 dark:divide-slate-800">
-            {skill.settingsSchema.map((field) => (
-              <SettingControl
-                key={field.key}
-                field={field}
-                value={settings[field.key]}
-                disabled={!isEnabled}
-                onChange={(v) => SkillStoreAPI.updateSkillSetting(manifest.id, field.key, v)}
-              />
-            ))}
-          </div>
+          </dl>
+          {canPublish && <div className={themeSystem.card("default", "p-4")}><SkillSubjectEditor skillId={manifest.id} /></div>}
+          {/* Diagnostics, so it waits to be asked for. */}
+          <UIDisclosure lazy heading={<span className="text-sm font-bold text-ink">{translate("admin.skillManagerPage.activityTrail")}</span>}>
+            <div className="p-3 pt-0"><ActivityTrail skillId={manifest.id} /></div>
+          </UIDisclosure>
         </div>
       )}
 
       {tab === "lessons" && (
-        <LessonRows
-          skillId={manifest.id}
-          lessons={teaching}
-          editingLessonId={editingLessonId}
-          onEdit={(id) => setEditingLessonId((open) => (open === id ? null : id))}
-          onPreview={onPreview}
-        />
+        <div className="space-y-4">
+          <UISearchInput label={translate("admin.skillBoard.searchLessons")} value={query} onChange={(e) => setQuery(e.target.value)} />
+          {found(teaching) && (
+            <LessonRows skillId={manifest.id} lessons={teaching} query={query} editingLessonId={editingLessonId} onEdit={onEdit} onPreview={onPreview} />
+          )}
+          {found(practice) && (
+            <>
+              <h3 className="font-black text-ink">{translate("admin.skillManagerPage.practice")}</h3>
+              {/* The word "Practice" is already the heading, so a row does not repeat it. */}
+              <LessonRows skillId={manifest.id} lessons={practice} titleOf={practiceTitle} restartNumbering query={query} editingLessonId={editingLessonId} onEdit={onEdit} onPreview={onPreview} />
+            </>
+          )}
+          {!found(skill.lessons) && <p className="py-6 text-center text-sm text-muted">{translate("admin.skillBoard.noLesson")}</p>}
+        </div>
       )}
 
-      {/* The word "Practice" is already the tab, so a row does not repeat it. */}
-      {tab === "practice" && (
-        <LessonRows
-          skillId={manifest.id}
-          lessons={practice}
-          titleOf={practiceTitle}
-          restartNumbering
-          editingLessonId={editingLessonId}
-          onEdit={(id) => setEditingLessonId((open) => (open === id ? null : id))}
-          onPreview={onPreview}
-        />
+      {tab === "look" && <ListingEditor skill={skill} stored={stored} />}
+
+      {tab === "words" && (
+        <div className="space-y-4">
+          {canTranslate && (
+            <div className={themeSystem.card("default", "flex flex-wrap items-center justify-between gap-3 p-4")}>
+              <div className="min-w-48 flex-1">
+                <h3 className="text-sm font-extrabold text-ink">{translate("admin.skillBoard.allText", { count: translationCount })}</h3>
+                <p className="text-sm text-muted">{translate("admin.skillBoard.allTextNote")}</p>
+              </div>
+              <UIButton size="sm" variant="secondary" icon={<Languages />} onClick={() => openStudio({ tab: "translations", skill: manifest.id })}>
+                {translate("admin.skillBoard.openTranslations")}
+              </UIButton>
+            </div>
+          )}
+          {canVoice && <VoiceWorkbench skillId={manifest.id} />}
+        </div>
       )}
 
-      {/* Diagnostics, so it sits after everything you can actually change. */}
-      {tab === "trail" && <ActivityTrail skillId={manifest.id} />}
-
-      {tab === "translations" && canTranslate && (
-        <TranslationEditor prefix={translationPrefix} sectionLabel={translationSection} />
+      {tab === "settings" && (
+        <div className="space-y-4">
+          <div className={themeSystem.card("default", "p-4 sm:p-5")}>
+            <div className="divide-y-2 divide-slate-100 dark:divide-slate-800">
+              {features.map((feat) => (
+                <div key={feat.id} className="flex items-center justify-between gap-4 py-3">
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-ink">{feat.name}</div>
+                    <div className="text-xs text-muted">{feat.description}</div>
+                  </div>
+                  <UIToggle
+                    checked={feat.isEnabled}
+                    label={feat.name}
+                    disabled={!isEnabled}
+                    onChange={() => {
+                      playSound("pop");
+                      SkillStoreAPI.toggleFeature(manifest.id, feat.id);
+                    }}
+                  />
+                </div>
+              ))}
+              {skill.settingsSchema.map((field) => (
+                <SettingControl
+                  key={field.key}
+                  field={field}
+                  value={settings[field.key]}
+                  disabled={!isEnabled}
+                  onChange={(v) => SkillStoreAPI.updateSkillSetting(manifest.id, field.key, v)}
+                />
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <UIButton
+              size="sm"
+              variant={isEnabled ? "secondary" : "primary"}
+              icon={<Power />}
+              onClick={() => {
+                playSound("pop");
+                SkillStoreAPI.toggleSkill(manifest.id);
+              }}
+            >
+              {isEnabled ? translate("admin.skillManagerPage.disableSkill") : translate("admin.skillManagerPage.enableSkill")}
+            </UIButton>
+            <UIButton
+              size="sm"
+              variant="ghost"
+              icon={<RotateCcw />}
+              onClick={() => {
+                playSound("pop");
+                SkillStoreAPI.resetSkillToDefaults(manifest.id);
+              }}
+            >
+              {translate("admin.skillManagerPage.resetToDefaults")}
+            </UIButton>
+          </div>
+        </div>
       )}
-
-      {tab === "voice" && canVoice && <VoiceWorkbench skillId={manifest.id} />}
-    </div>
+    </UISheet>
   );
 };
 
@@ -1456,54 +1330,111 @@ const PREVIEW_SNAPSHOT = {
  * controls for that skill's settings.
  */
 export const SkillManagerPage: React.FC = () => {
-  useSkillRegistryVersion();
+  const registryVersion = useSkillRegistryVersion();
   const stored = useInstalledSkills();
   const viewer = useViewer();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { language } = useT();
+  const catalog = useSubjects();
+  const { can } = usePermissions();
+  const session = useSession();
+  // Publishing and filing reach every family, so only an operator gets the controls.
+  const canPublish = Boolean(session && !session.familyId && can("content:all"));
+  const [learners, setLearners] = useState<Record<string, number> | null>(null);
+  const [open, setOpen] = useState<{ id: string; order: string[] } | null>(null);
   const [preview, setPreview] = useState<Lesson | null>(null);
   const [tab, setTab] = useState<"skills" | "log" | "practice">("skills");
+  const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
+  const [toast, setToast] = useState<{ message: string; undo?: () => void } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!canPublish) return;
+    let here = true;
+    // A figure to glance at: offline it is a dash, never an error.
+    fetchSkillLearners().then((found) => here && setLearners(found)).catch(() => undefined);
+    return () => { here = false; };
+  }, [canPublish]);
 
   const storedById = useMemo(() => new Map(stored.map((p) => [p.id, p])), [stored]);
-
-  const totals = useMemo(() => {
-    const features = SKILLS.flatMap((p) => storedById.get(p.manifest.id)?.features ?? p.features);
+  const byId = useMemo(() => new Map(SKILLS.map((skill) => [skill.manifest.id, skill])), []);
+  const rows = useMemo(() => SKILLS.map((skill): BoardSkill => {
+    const { manifest } = skill, mine = storedById.get(manifest.id);
+    const subjectId = subjectOf(manifest.id, catalog) ?? "";
     return {
-      skills: SKILLS.length,
-      visible: SKILLS.filter((p) => hiddenReason(p, viewer) === null).length,
-      lessons: SKILLS.reduce((n, p) => n + p.lessons.length, 0),
-      activeFeatures: `${features.filter((f) => f.isEnabled).length}/${features.length}`,
+      id: manifest.id,
+      title: withGrade(translate, skillTitle(manifest.name, mine), manifest.grade),
+      about: [mine?.tagline ?? manifest.tagline ?? manifest.description, catalog.subjects.find((s) => s.id === subjectId)?.name, manifest.game && translate(`learnHub.gameKind.${manifest.game}`)].filter(Boolean).join(" "),
+      grade: manifest.grade,
+      game: manifest.game,
+      subjectId,
+      published: releaseStatusOf(skill) === "published",
+      ages: manifest.audience.ages,
+      span: gradeSpan(skill.lessons),
+      lessons: skill.lessons.length,
+      learners: learners ? learners[manifest.id] ?? 0 : undefined,
+      publishedAt: SkillRegistryAPI.get(manifest.id)?.publishedAt ?? 0,
     };
-  }, [storedById, viewer]);
+  }), [storedById, catalog, learners, registryVersion, language]);
+  const nameOf = (id: string) => rows.find((row) => row.id === id)?.title ?? id;
 
-  const selected = SKILLS.find((p) => p.manifest.id === selectedId);
-  if (selected) {
-    return (
-      <>
-        <SkillDetail
-          skill={selected}
-          stored={storedById.get(selected.manifest.id)}
-          viewer={viewer}
-          onBack={() => {
-            playSound("pop");
-            setSelectedId(null);
-          }}
-          onPreview={setPreview}
-        />
-        {preview && <LessonPreview lesson={preview} onClose={() => setPreview(null)} />}
-      </>
-    );
-  }
+  const publish = async (ids: string[], published: boolean, undoing = false) => {
+    playSound("pop");
+    setError(null);
+    setToast(null);
+    setBusy((now) => new Set([...now, ...ids]));
+    const done: string[] = [], failed: string[] = [];
+    // One at a time: each answer replaces the registry copy this device keeps.
+    for (const id of ids) {
+      try {
+        await setSkillPublication(id, published ? "published" : "draft");
+        done.push(id);
+      } catch {
+        failed.push(id);
+      }
+      setBusy((now) => { const next = new Set(now); next.delete(id); return next; });
+    }
+    if (failed.length) setError(translate("admin.skillBoard.failed", { names: failed.map(nameOf).join(", ") }));
+    if (done.length) {
+      setToast({
+        message: done.length === 1
+          ? translate(published ? "admin.skillBoard.nowPublished" : "admin.skillBoard.nowDraft", { name: nameOf(done[0]) })
+          : translate(published ? "admin.skillBoard.manyPublished" : "admin.skillBoard.manyDraft", { count: done.length }),
+        undo: undoing ? undefined : () => void publish(done, !published, true),
+      });
+    }
+  };
+
+  const refile = async (changes: Record<string, string>, undoing = false) => {
+    const ids = Object.keys(changes), before = Object.fromEntries(ids.map((id) => [id, subjectOf(id, catalog) ?? ""]));
+    setError(null);
+    setToast(null);
+    try {
+      await assignSubjects(changes);
+      const subject = catalog.subjects.find((s) => s.id === changes[ids[0]])?.name ?? "";
+      setToast(undoing ? null : {
+        message: ids.length === 1
+          ? translate("admin.skillBoard.movedTo", { name: nameOf(ids[0]), subject })
+          : translate("admin.skillBoard.manyMovedTo", { count: ids.length, subject }),
+        undo: () => void refile(before, true),
+      });
+    } catch {
+      setError(translate("admin.skillBoard.failed", { names: ids.map(nameOf).join(", ") }));
+    }
+  };
+
+  const published = rows.filter((row) => row.published).length;
+  const openSkill = open && byId.get(open.id), openRow = open && rows.find((row) => row.id === open.id);
 
   return (
     <div className={themeSystem.spacing.section}>
       <UISectionHeader
         icon={<Puzzle />}
         title={translate("nav.skills")}
-        subtitle={translate("admin.skillManagerPage.everySkillInThisBuildTurn")}
+        subtitle={translate("admin.skillBoard.summary", { published, drafts: rows.length - published, lessons: rows.reduce((n, row) => n + row.lessons, 0).toLocaleString() })}
       />
 
       {/* The log spans every skill, so it is a peer of the skill list rather
-          than something buried inside one skill's detail page. */}
+          than something buried inside one skill's panel. */}
       <UITabs
         items={[
           { id: "skills", label: translate("admin.skillManagerPage.skills"), count: SKILLS.length },
@@ -1519,72 +1450,89 @@ export const SkillManagerPage: React.FC = () => {
         label={translate("admin.skillManagerPage.skillManagerSections")}
       />
 
+      {error && !open && <p role="alert" className={themeSystem.flash("error")}>{error}</p>}
+
       {tab === "log" ? (
         <LearningLogPanel />
       ) : tab === "practice" ? (
         <PracticeLogPanel />
       ) : (
         <>
-          <UIStatGrid>
-            <UIStatTile icon={<Package />} value={String(totals.skills)} label={translate("admin.skillManagerPage.installed")} />
-            <UIStatTile
-              icon={<Power />}
-              value={String(totals.visible)}
-              label={translate("admin.skillManagerPage.visibleToLearner")}
-              tone="success"
-            />
-            <UIStatTile icon={<BookOpen />} value={String(totals.lessons)} label={translate("admin.skillManagerPage.lessons")} />
-            <UIStatTile
-              icon={<SlidersHorizontal />}
-              value={totals.activeFeatures}
-              label={translate("admin.skillManagerPage.featuresOn")}
-            />
-          </UIStatGrid>
+          <SkillBoard
+            rows={rows}
+            subjects={catalog.subjects}
+            skillOf={(id) => {
+              const skill = byId.get(id)!, mine = storedById.get(id);
+              return { skill, thumbnail: mine?.thumbnail ?? skill.manifest.thumbnail, isOff: mine?.isEnabled === false };
+            }}
+            canPublish={canPublish}
+            busy={busy}
+            onOpen={(id, order) => {
+              playSound("pop");
+              setOpen({ id, order });
+            }}
+            onPublish={(ids, to) => void publish(ids, to)}
+            onSubject={(ids, subjectId) => void refile(Object.fromEntries(ids.map((id) => [id, subjectId])))}
+          />
 
-          {/* Who the gate is being evaluated against. No accounts yet, so this is
-          per-device — see skills/viewer.ts. */}
-          <div className={themeSystem.card("default", "p-4 flex flex-wrap items-center gap-4")}>
-            <span className="text-sm font-bold text-slate-900 dark:text-white">{translate("admin.skillManagerPage.viewingAs")}</span>
-
-            <label className="flex items-center gap-2 text-sm">
-              <span className="text-slate-600 dark:text-slate-300">{translate("admin.skillManagerPage.age")}</span>
-              <input
-                type="number"
-                min={3}
-                max={12}
-                value={viewer.age}
-                onChange={(e) => setViewer({ age: Number(e.target.value) })}
-                className={themeSystem.field("sm", "w-16 font-mono font-bold")}
-              />
-            </label>
-
-            {/* A filter on what this page lists, not a switch on any skill —
-                worded so it cannot be read as a second "disable". */}
-            <button
-              role="switch"
-              aria-checked={viewer.isDeveloper}
-              onClick={() => setViewer({ isDeveloper: !viewer.isDeveloper })}
-              className={themeSystem.button(viewer.isDeveloper ? "primary" : "secondary", "sm")}
-            >
-              {translate("admin.skillManagerPage.includeDrafts")}
-            </button>
-          </div>
-
-          <div className="space-y-3">
-            {SKILLS.map((skill) => (
-              <SkillRow
-                key={skill.manifest.id}
-                skill={skill}
-                stored={storedById.get(skill.manifest.id)}
-                viewer={viewer}
-                onOpen={() => {
-                  playSound("pop");
-                  setSelectedId(skill.manifest.id);
-                }}
-              />
-            ))}
-          </div>
+          {/* Who this device shows the app to. Rarely wanted, so it is folded away. */}
+          <UIDisclosure heading={<span className="text-sm font-bold text-ink">{translate("admin.skillBoard.viewingAs")}</span>}>
+            <div className="flex flex-wrap items-center gap-4 p-4 pt-0">
+              <label className="flex items-center gap-2 text-sm">
+                <span className="text-body">{translate("admin.skillManagerPage.age")}</span>
+                <input
+                  type="number"
+                  min={3}
+                  max={12}
+                  value={viewer.age}
+                  onChange={(e) => setViewer({ age: Number(e.target.value) })}
+                  className={themeSystem.field("sm", "w-16 font-mono font-bold")}
+                />
+              </label>
+              {/* What this device is shown, not a switch on any skill —
+                  worded so it cannot be read as a second "disable". */}
+              <button
+                role="switch"
+                aria-checked={viewer.isDeveloper}
+                onClick={() => setViewer({ isDeveloper: !viewer.isDeveloper })}
+                className={themeSystem.button(viewer.isDeveloper ? "primary" : "secondary", "sm")}
+              >
+                {translate("admin.skillManagerPage.includeDrafts")}
+              </button>
+            </div>
+          </UIDisclosure>
         </>
+      )}
+
+      {open && openSkill && openRow && (
+        <SkillPanel
+          key={open.id}
+          skill={openSkill}
+          stored={storedById.get(open.id)}
+          row={openRow}
+          subject={catalog.subjects.find((s) => s.id === openRow.subjectId)?.name ?? translate("admin.skillBoard.noSubject")}
+          canPublish={canPublish}
+          busy={busy.has(open.id)}
+          covered={preview !== null}
+          onPublish={(to) => void publish([open.id], to)}
+          onStep={open.order.length > 1 ? (by) => {
+            const { id, order } = open;
+            setOpen({ id: order[(order.indexOf(id) + by + order.length) % order.length], order });
+          } : undefined}
+          onClose={() => setOpen(null)}
+          onPreview={setPreview}
+        />
+      )}
+      {preview && createPortal(<LessonPreview lesson={preview} onClose={() => setPreview(null)} />, document.body)}
+      {/* With a panel open the alert above is out of sight behind it. */}
+      {error && open && <UIUndoToast message={error} onDone={() => setError(null)} />}
+      {toast && !error && (
+        <UIUndoToast
+          message={toast.message}
+          actionLabel={translate("admin.skillBoard.undo")}
+          onAction={toast.undo}
+          onDone={() => setToast(null)}
+        />
       )}
     </div>
   );

@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, CircleDashed, Headphones } from 'lucide-react';
 
-import { skillLanguage, useT } from '../lib/i18n';
+import { useT } from '../lib/i18n';
 import { themeSystem } from '../lib/themeSystem';
 import type { ApiError } from '../lib/sync';
 import { COMMON_VOICE } from '../lib/voiceClips';
 import { gradeSpan } from '../curriculum';
 import { heardLines } from '../lib/heardLines';
-import { SKILLS, loadSkill } from '../skills/registry';
-import { commonVoiceLines } from '../voice/common/lines';
+import { SKILLS } from '../skills/registry';
 import {
   UIDataTable,
   UIGradeBadge,
@@ -18,12 +17,8 @@ import {
   type UIDataTableColumn,
 } from '../components/ui';
 import { voiceSummary, type VoiceJob, type VoiceSummary } from './api';
-import {
-  countLines,
-  studioLines,
-  type SavedLine,
-  type VoiceSource,
-} from './lines';
+import { countLines, type SavedLine } from './lines';
+import { sharedLines, skillName, withCommon, type AllLines } from './shared';
 import { useVoicePrefs, voiceLanguageFor } from './prefs';
 import { BADGE, STATUS_TONE } from './badges';
 import { POLL_MS } from './VoiceJobPanel';
@@ -41,6 +36,8 @@ interface Row {
   /** First and last grade it teaches; none for the common voices. */
   grades?: [number, number];
   lines: number;
+  /** Of those, the ones every skill shares. */
+  common: number;
   missing: number;
   draft: number;
   approved: number;
@@ -49,12 +46,6 @@ interface Row {
 
 const asSaved = (rows: [string, 'draft' | 'approved'][]): SavedLine[] =>
   rows.map(([text, status]) => ({ text, status, base: '', clipId: '' }));
-
-const commonSource: VoiceSource = {
-  manifest: { id: COMMON_VOICE },
-  lessons: [],
-  voiceLines: commonVoiceLines,
-};
 
 const JOB_TONE: Record<VoiceJob['status'], string> = {
   running:
@@ -67,34 +58,22 @@ const JOB_TONE: Record<VoiceJob['status'], string> = {
 
 export function VoiceOverview({
   onOpen,
+  all,
+  query,
 }: {
   onOpen: (skillId: string) => void;
+  /** Every skill's lines, read once by the page for all its tabs. */
+  all: AllLines | null;
+  /** Typed in the page's search: narrows the skills by name. */
+  query: string;
 }) {
   const { t } = useT();
   const [{ lang: chosen, upToGrade }] = useVoicePrefs();
   const lang = voiceLanguageFor(chosen);
-  const [sources, setSources] = useState<VoiceSource[] | null>(null);
   const [summary, setSummary] = useState<VoiceSummary | null>(null);
   const [error, setError] = useState('');
   const summaryRef = useRef(summary);
   summaryRef.current = summary;
-
-  // Skills' line lists — code, loaded once.
-  useEffect(() => {
-    let alive = true;
-    void Promise.all(SKILLS.map((s) => loadSkill(s.manifest.id))).then(
-      (loaded) => {
-        if (alive)
-          setSources([
-            commonSource,
-            ...loaded.filter((s): s is NonNullable<typeof s> => Boolean(s)),
-          ]);
-      },
-    );
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   // What is saved — per language, read again while a run is going.
   useEffect(() => {
@@ -133,47 +112,77 @@ export function VoiceOverview({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lang]);
 
-  const rows = useMemo<Row[]>(() => {
-    if (!sources || !summary) return [];
-    const names = new Map(SKILLS.map((s) => [s.manifest.id, s.manifest.name]));
-    return sources.map((source) => {
-      const id = source.manifest.id;
+  const everyRow = useMemo<Row[]>(() => {
+    const none = {
+      lines: 0,
+      common: 0,
+      missing: 0,
+      draft: 0,
+      approved: 0,
+      job: null,
+    };
+    // The skills show at once, ready to open; their numbers join when read.
+    if (!all || !summary)
+      return SKILLS.map(({ manifest, lessons }) => ({
+        ...none,
+        id: manifest.id,
+        name: skillName(manifest.id),
+        grades: gradeSpan(lessons),
+      }));
+    const shared = sharedLines(all, lang);
+    const common = asSaved(summary.skills[COMMON_VOICE]?.rows ?? []);
+    return SKILLS.map(({ manifest, lessons }) => {
+      const id = manifest.id;
+      const row = { id, name: skillName(id), grades: gradeSpan(lessons) };
+      const own = all.get(id);
       // A skill that teaches English has nothing to record in another language.
-      if (skillLanguage(id, lang) !== lang)
+      if (!own)
         return {
-          id,
-          name: names.get(id) ?? id,
-          grades: gradeSpan(source.lessons),
+          ...row,
+          ...none,
           englishOnly: true,
-          lines: 0,
-          missing: 0,
-          draft: 0,
-          approved: 0,
-          job: null,
         };
       const saved = summary.skills[id];
-      const lines = studioLines(
-        source,
-        lang,
-        heardLines(id, lang),
-        asSaved(saved?.rows ?? []),
-      ).filter((l) => l.grade <= upToGrade && l.source !== 'saved');
-      const counts = countLines(lines);
-      return {
+      const status = new Map(saved?.rows ?? []);
+      const known = new Set(own.map((l) => l.text));
+      const heard = heardLines(id, lang).filter(
+        (text) => !known.has(text),
+      ).length;
+      const lines = withCommon(
         id,
-        name:
-          id === COMMON_VOICE ? t('voiceStudio.common') : (names.get(id) ?? id),
-        grades: gradeSpan(source.lessons),
-        lines: counts.all,
-        missing: counts.missing,
-        draft: counts.draft,
+        own.map((line) => {
+          const said = status.get(line.text);
+          return said
+            ? { ...line, status: said, saved: asSaved([[line.text, said]])[0] }
+            : line;
+        }),
+        common,
+        shared,
+      ).filter((l) => l.grade <= upToGrade);
+      const counts = countLines(lines);
+      const fromCommon = lines.filter((l) => l.owner === COMMON_VOICE);
+      return {
+        ...row,
+        lines: counts.all + heard,
+        common: fromCommon.length,
+        // Common sounds still to record are counted once, on their own tab.
+        missing:
+          counts.missing +
+          heard -
+          fromCommon.filter((l) => l.status === 'missing').length,
+        draft: lines.filter((l) => l.status === 'draft' && l.owner === id)
+          .length,
         approved: counts.approved,
         job: saved?.job ?? null,
       };
     });
-  }, [sources, summary, lang, upToGrade, t]);
+  }, [all, summary, lang, upToGrade]);
+  const rows = everyRow.filter((r) =>
+    r.name.toLowerCase().includes(query.trim().toLowerCase()),
+  );
 
-  const totals = rows.reduce(
+  const ready = all !== null && summary !== null;
+  const totals = everyRow.reduce(
     (sum, r) => ({
       missing: sum.missing + r.missing,
       draft: sum.draft + r.draft,
@@ -186,7 +195,7 @@ export function VoiceOverview({
     {
       key: 'name',
       header: t('voiceStudio.overview.skill'),
-      sortValue: (r) => (r.id === COMMON_VOICE ? '' : r.name.toLowerCase()),
+      sortValue: (r) => r.name.toLowerCase(),
       render: (r) => (
         <button
           type="button"
@@ -215,7 +224,15 @@ export function VoiceOverview({
       numeric: true,
       align: 'right',
       sortValue: (r) => r.lines,
-      render: (r) => r.lines || '—',
+      render: (r) => (ready ? r.lines || '—' : '…'),
+    },
+    {
+      key: 'common',
+      header: t('voiceStudio.common'),
+      numeric: true,
+      align: 'right',
+      sortValue: (r) => r.common,
+      render: (r) => r.common || '—',
     },
     {
       key: 'missing',
@@ -251,21 +268,24 @@ export function VoiceOverview({
       key: 'done',
       header: t('voiceStudio.overview.done'),
       sortValue: (r) => (r.lines ? r.approved / r.lines : 1),
-      render: (r) => r.englishOnly ? '—' : (
-        <div className="min-w-28">
-          <UIProgressBar
-            value={r.approved}
-            max={Math.max(1, r.lines)}
-            size="sm"
-            tone="emerald"
-            label={t('voiceStudio.overview.done')}
-            caption={t('voiceStudio.overview.approvedOf', {
-              approved: r.approved,
-              total: r.lines,
-            })}
-          />
-        </div>
-      ),
+      render: (r) =>
+        r.englishOnly || !ready ? (
+          '—'
+        ) : (
+          <div className="min-w-28">
+            <UIProgressBar
+              value={r.approved}
+              max={Math.max(1, r.lines)}
+              size="sm"
+              tone="emerald"
+              label={t('voiceStudio.overview.done')}
+              caption={t('voiceStudio.overview.approvedOf', {
+                approved: r.approved,
+                total: r.lines,
+              })}
+            />
+          </div>
+        ),
     },
     {
       key: 'run',
@@ -306,31 +326,28 @@ export function VoiceOverview({
         {error}
       </p>
     );
-  if (!sources || !summary)
-    return (
-      <p className="py-10 text-center text-sm text-muted">
-        {t('voiceStudio.loading')}
-      </p>
-    );
+
+  // A search that names no skill: the lines it found, above, are the answer.
+  if (!rows.length) return null;
 
   return (
     <div className="space-y-4">
       <UIStatGrid>
         <UIStatTile
           icon={<CircleDashed className="h-5 w-5" aria-hidden />}
-          value={totals.missing}
+          value={ready ? totals.missing : '…'}
           label={t('voiceStudio.overview.totalMissing')}
           tone="danger"
         />
         <UIStatTile
           icon={<Headphones className="h-5 w-5" aria-hidden />}
-          value={totals.draft}
+          value={ready ? totals.draft : '…'}
           label={t('voiceStudio.overview.totalDrafts')}
           tone="primary"
         />
         <UIStatTile
           icon={<CheckCircle2 className="h-5 w-5" aria-hidden />}
-          value={totals.approved}
+          value={ready ? totals.approved : '…'}
           label={t('voiceStudio.overview.totalApproved')}
           tone="success"
         />

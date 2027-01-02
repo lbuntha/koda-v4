@@ -121,9 +121,10 @@ export function setOverrides(tree: Record<string, Record<string, Message>>): voi
   notify();
 }
 
-/** One language's corrections, by key. For the editor. */
+const NO_OVERRIDES: ReadonlyMap<string, Message> = new Map();
+/** One language's corrections, by key. For the editor. The same map until they change. */
 export function overrideMessages(code: string): ReadonlyMap<string, Message> {
-  return overrides.get(code) ?? new Map();
+  return overrides.get(code) ?? NO_OVERRIDES;
 }
 
 /** Every language with a described catalog, the base language first. */

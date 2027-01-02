@@ -46,6 +46,12 @@ export interface StudioLine {
   status: LineStatus;
   /** Recorded against English that has since changed. */
   changed: boolean;
+  /** Where its recording is kept: the skill, or `common` for a sound every skill reuses. */
+  owner?: string;
+  /** The skills that say this very sentence, when it is more than one. */
+  skills?: string[];
+  /** A recording of the words this line had before they were corrected. Nobody hears it. */
+  stale?: SavedLine;
   /** The youngest grade that hears this line (-1 is Pre-K, 0 Kindergarten, to 12). */
   grade: number;
 }
@@ -158,13 +164,41 @@ export function studioLines(
   for (const line of declaredVoiceLines(skill.manifest.id, lang).lines)
     add(line, 'skill');
   for (const text of heard) add({ text, base: '' }, 'heard');
+  // Recorded, then the words were corrected: that line is to be recorded again.
+  const replaced = attachStale(out, saved);
   // Recorded once, no longer said: still listed, so it can be removed.
   for (const row of saved)
+    if (!replaced.has(row.text))
     add(
       { text: row.text, base: row.base, group: row.group ?? undefined },
       'saved',
     );
   return out;
+}
+
+/**
+ * Recordings whose words have changed since, each put on the line that took its
+ * place: the same English, said another way now. Returns the rows placed.
+ */
+export function attachStale(
+  lines: StudioLine[],
+  saved: readonly SavedLine[],
+): Set<string> {
+  const said = new Set(lines.map((l) => l.text));
+  const waiting = new Map(
+    lines
+      .filter((l) => l.base && !l.saved && l.status === 'missing')
+      .map((l) => [`${l.group ?? ''}|${l.base}`, l]),
+  );
+  const placed = new Set<string>();
+  for (const row of saved) {
+    if (!row.base || said.has(lineKey(row.text))) continue;
+    const line = waiting.get(`${row.group ?? ''}|${lineKey(row.base)}`);
+    if (!line || line.stale) continue;
+    line.stale = row;
+    placed.add(row.text);
+  }
+  return placed;
 }
 
 export interface LineCounts {
@@ -180,5 +214,5 @@ export const countLines = (lines: readonly StudioLine[]): LineCounts => ({
   missing: lines.filter((l) => l.status === 'missing').length,
   draft: lines.filter((l) => l.status === 'draft').length,
   approved: lines.filter((l) => l.status === 'approved').length,
-  changed: lines.filter((l) => l.changed).length,
+  changed: lines.filter((l) => l.changed || l.stale).length,
 });

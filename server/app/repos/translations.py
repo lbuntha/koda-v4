@@ -18,7 +18,8 @@ from app.models.common import now
 
 
 async def all_rows(db: AsyncIOMotorDatabase) -> list[dict[str, Any]]:
-    return await db.translation_overrides.find({}, {"_id": 0}).to_list(length=None)
+    """Newest first: the order the Translations page lists corrections in."""
+    return await db.translation_overrides.find({}, {"_id": 0}).sort("updatedAt", -1).to_list(length=None)
 
 
 async def put(

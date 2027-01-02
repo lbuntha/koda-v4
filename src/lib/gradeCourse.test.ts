@@ -69,6 +69,12 @@ describe("Thinking Games", () => {
     expect(ids(games)).toEqual(expect.arrayContaining(["sudoku", "tile-match", "observation"]));
     for (const shelf of shelves) expect(shelf.games.length, shelf.kind).toBeGreaterThan(2);
   });
+  it("follows the owner who files a game under another subject", () => {
+    const moved = { ...DEFAULT_SUBJECTS, assignments: { ...DEFAULT_SUBJECTS.assignments, "cross-math": "math" } };
+    const { subjects, games } = gradePlaces(skills, moved, null, {});
+    expect(ids(games)).not.toContain("cross-math");
+    expect(ids(subjects.find((s) => s.id === "math")!.more)).toContain("cross-math");
+  });
   it("leaves out a shelf with nothing for the grade", () => {
     expect(gameShelves(skills.filter((s) => s.id === "sudoku")).map((s) => s.kind)).toEqual(["logic"]);
   });

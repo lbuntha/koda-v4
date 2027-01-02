@@ -56,8 +56,7 @@ export async function refreshOverrides(): Promise<void> {
 
 /** After a save in the editor: show it here at once, without a round trip. */
 export function setLocalOverride(lang: string, key: string, text: CatalogMessage | null): void {
-  const forLang = { ...(current[lang] ?? {}) };
-  if (text === null) delete forLang[key];
-  else forLang[key] = text;
-  keep({ ...current, [lang]: forLang });
+  const { [key]: _was, ...rest } = current[lang] ?? {};
+  // Newest first, the order the server sends them in.
+  keep({ ...current, [lang]: text === null ? rest : { [key]: text, ...rest } });
 }

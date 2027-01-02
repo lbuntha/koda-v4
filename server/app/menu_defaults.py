@@ -42,10 +42,10 @@ DEFAULT_MENU: list[dict] = [
      "requires": "content:all", "order": 30},
     {"itemId": "subjects", "label": "Subjects", "icon": "art:menu-subjects",
      "requires": "content:all", "order": 35},
-    # Corrections to the app's wording, per language. Same gate as Art: it
-    # changes what every family on the service reads.
+    # Corrections to the app's wording, per language. The Koda owner and Admins:
+    # it changes what every family on the service reads.
     {"itemId": "translations", "label": "Translations", "icon": "languages",
-     "requires": "content:all", "order": 38},
+     "requires": "wording:write", "order": 38},
     {"itemId": "assets", "label": "Image Studio", "icon": "art:menu-art", "badge": "{art} SVG",
      "requires": "content:write", "order": 40},
     # Where library books are written, reviewed and published. Same gate as Art.

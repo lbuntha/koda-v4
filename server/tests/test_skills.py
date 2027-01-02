@@ -303,3 +303,15 @@ async def test_deploy_adds_a_setting_a_later_release_declares_and_keeps_the_oper
     await db.skill_registry.update_one({"id": "number-merge"}, {"$set": {"settings.freeLessons": 3}})
     await skills_repo.seed_default(db, later)
     assert (await skills_repo.get(db, "number-merge"))["settings"]["freeLessons"] == 3
+
+
+async def test_the_operator_sees_how_many_children_have_each_skill(client, db):
+    from app.repos import skill_registrations as registrations
+
+    for kind, owner in (("learner", "l_1"), ("learner", "l_2"), ("learner", "l_3"), ("user", "u_1")):
+        await registrations.register(db, owner_type=kind, owner_id=owner, family_id="f_1", skill_id="counting")
+    await registrations.remove(db, "learner", "l_3", "counting")
+
+    assert (await client.get("/skills/learners")).status_code == 401
+    result = await client.get("/skills/learners", headers=await _operator(client, db))
+    assert result.json() == {"learners": {"counting": 2}}

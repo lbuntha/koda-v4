@@ -80,6 +80,13 @@ describe("bundled learning content", () => {
     }
   });
 
+  it("puts every lesson on the course: Discovery shows nothing that is not on it", () => {
+    const listed = new Set(course.units.flatMap(unit => unit.lessons));
+    // Two 3D scenes that are built but not placed on the course yet.
+    const waiting = ["counting-adventure/count-scattered-objects", "counting-adventure/comparing-two-groups"];
+    expect(entries.map(([ref]) => ref).filter(ref => !listed.has(ref))).toEqual(waiting);
+  });
+
   it("keeps each 3D twin aligned with its original concept", () => {
     for (const [base, twin] of Object.entries(VISUAL_TWINS)) {
       const variants = SKILLS.find(skill => skill.manifest.id === twin)?.lessons;

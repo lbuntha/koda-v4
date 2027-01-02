@@ -119,6 +119,7 @@ import { Personas } from "./lib/personas";
 import { SettingsPage } from "./components/SettingsPage";
 import { FamilyBillingPage } from "./components/account/FamilyBillingPage";
 import type { TabId } from "./components/navTabs";
+import { onStudioLink } from "./lib/studioLink";
 import { exitWorldFullscreen } from "./world/worldFullscreen";
 import type { CityPlaceId } from "./world/city/places";
 import { onOpenKodaHome } from "./world/home/openKodaHome";
@@ -309,10 +310,12 @@ export default function App() {
     session?.role === "child" || session?.role === "student" ? session.learnerId : undefined,
   );
   // Two content rights. `content:write` makes your own books, quizzes, Trace and
-  // art; `content:all` changes what every family gets — skills, subjects, the
-  // app's wording — and is held by admins (and developers), not Content creators.
+  // art; `content:all` changes what every family gets — skills and
+  // subjects — and is the Koda owner's.
   const canRunContent = Boolean(session && can("content:all"));
   const canManageSkills = canRunContent;
+  // The app's wording: the owner and Admins.
+  const canWord = Boolean(session && can("wording:write"));
   // The shared art library is the deployment's, not a family's — see
   // `content:write` in the policy table. Hiding the nav entry is not enough on
   // its own: the tab id survives a sign-out, so the page itself is gated too.
@@ -399,6 +402,8 @@ export default function App() {
   useEffect(() => {
     if (activeTab !== "game") setGradeView(undefined);
   }, [activeTab]);
+  // "Open in Voice Studio" on a text, "Open Translations" on a skill.
+  useEffect(() => onStudioLink(setActiveTab), []);
   const [profileSheetOpen, setProfileSheetOpen] = useState(false);
   /** Where Settings should scroll to when it opens — set by the notification setup sheet. */
   const [settingsFocus, setSettingsFocus] = useState<"notifications" | null>(null);
@@ -541,7 +546,7 @@ export default function App() {
     if (activeTab === "library-studio" && !canEditArt) setActiveTab("home");
     if (activeTab === "rebus-studio" && !canEditArt) setActiveTab("home");
     if (activeTab === "puzzle-studio" && !canEditArt) setActiveTab("home");
-    if (activeTab === "translations" && !canRunContent) setActiveTab("home");
+    if (activeTab === "translations" && !canWord) setActiveTab("home");
     if (activeTab === "subjects" && !canRunContent) setActiveTab("home");
     if (activeTab === "trace-studio" && !canTrace) setActiveTab("home");
     if (activeTab === "voice-studio" && !canEditArt) setActiveTab("home");
@@ -1934,7 +1939,7 @@ export default function App() {
               <VoiceStudioPage />
             </Deferred>
           )}
-          {activeTab === "translations" && canRunContent && (
+          {activeTab === "translations" && canWord && (
             <Deferred label="Loading Translations">
               <TranslationsPage />
             </Deferred>

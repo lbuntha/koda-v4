@@ -41,7 +41,10 @@ describe('VoiceOverview', () => {
     });
     const onOpen = vi.fn();
     const { VoiceOverview } = await import('./VoiceOverview');
-    render(<VoiceOverview onOpen={onOpen} />);
+    const { loadAllLines } = await import('./shared');
+    render(
+      <VoiceOverview onOpen={onOpen} all={await loadAllLines('km')} query="" />,
+    );
 
     const counting = within(
       await screen.findByRole('row', { name: /^Counting(?! Adventure)/ }, { timeout: 20_000 }),
@@ -49,8 +52,8 @@ describe('VoiceOverview', () => {
     expect(counting.getByText('Running 2/10')).toBeTruthy();
     expect(counting.getByText(/^1 of \d+$/)).toBeTruthy();
     expect(api.voiceSummary).toHaveBeenCalledWith('km');
-    expect(screen.getByText('Common (all skills)')).toBeTruthy();
-    expect(screen.getByText('Drafts to review')).toBeTruthy();
+    expect(screen.getByText('Common sounds')).toBeTruthy();
+    expect(screen.getByText('Lines to approve')).toBeTruthy();
 
     fireEvent.click(
       within(rowFor('Counting')).getByRole('button', { name: 'Open' }),

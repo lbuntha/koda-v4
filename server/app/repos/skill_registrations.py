@@ -80,3 +80,14 @@ async def get(
     return await db.skill_registrations.find_one(
         {"ownerType": owner_type, "ownerId": owner_id, "skillId": skill_id}
     )
+
+
+async def learners_by_skill(db: AsyncIOMotorDatabase) -> dict[str, int]:
+    """Children only: an adult trying a skill is not a learner of it."""
+    rows = db.skill_registrations.aggregate(
+        [
+            {"$match": {"ownerType": "learner", "removedAt": None}},
+            {"$group": {"_id": "$skillId", "count": {"$sum": 1}}},
+        ]
+    )
+    return {row["_id"]: row["count"] async for row in rows}

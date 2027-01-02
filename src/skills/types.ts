@@ -646,7 +646,7 @@ export interface SkillManifest {
    * and the owner still sees them all. Left out, every lesson is offered.
    */
   offeredIn?: number[];
-  /** A game rather than a lesson path, and its shelf under Thinking Games. Never inside a subject. */
+  /** A game rather than a lesson path, and its shelf under Thinking Games. File it under "thinking" in `src/lib/subjects.ts`. */
   game?: GameKind;
   /** Concept keys this skill can take a learner through. */
   teaches?: string[];

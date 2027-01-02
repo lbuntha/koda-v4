@@ -9237,6 +9237,54 @@
       "lessons": [
         "grade3-community/c12-practice"
       ]
+    },
+    {
+      "id": "u700",
+      "unitNumber": 730,
+      "title": "Unit 730: Category Sort — Picture Folders",
+      "description": "Put pictures and words in the right folder.",
+      "icon": "kit-card",
+      "lessons": [
+        "category-sort/first",
+        "category-sort/groups",
+        "category-sort/words"
+      ]
+    },
+    {
+      "id": "u701",
+      "unitNumber": 731,
+      "title": "Unit 731: Category Sort — Linked Cards",
+      "description": "Plan how to move cards that hold together.",
+      "icon": "kit-card",
+      "lessons": [
+        "category-sort/linked",
+        "category-sort/stacks",
+        "category-sort/challenge"
+      ]
+    },
+    {
+      "id": "u702",
+      "unitNumber": 732,
+      "title": "Unit 732: Category Sort — New Topics",
+      "description": "Sort things around you, people and nature.",
+      "icon": "kit-card",
+      "lessons": [
+        "category-sort/around",
+        "category-sort/people",
+        "category-sort/nature"
+      ]
+    },
+    {
+      "id": "u703",
+      "unitNumber": 733,
+      "title": "Unit 733: Category Sort — Sorting Champion",
+      "description": "Sort home things, names and hard mixes.",
+      "icon": "kit-card",
+      "lessons": [
+        "category-sort/home",
+        "category-sort/detective",
+        "category-sort/champion"
+      ]
     }
   ]
 }

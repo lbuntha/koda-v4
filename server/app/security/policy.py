@@ -79,6 +79,11 @@ PERMISSIONS = {
     # their own books, quizzes, Trace items and art. Only the Koda owner role
     # (`core`) holds it. Platform-only, like the two above.
     "content:all",
+    # Correcting the words every family reads and hears: the app's own labels and
+    # the sentences a skill says. Apart from `content:all`, so an Admin can put a
+    # wrong translation right without holding everyone's content. A Content
+    # creator records the voice but does not change the words.
+    "wording:write",
     # Studio AI on Koda's own API keys. Without it, a content maker's Studio AI
     # runs only on the key they saved in Settings → My AI keys. Koda owner only.
     "ai:shared",
@@ -126,6 +131,7 @@ STAFF_ONLY = {
     # adult in one household.
     "content:write",
     "content:all",
+    "wording:write",
     "ai:shared",
     "trace:create",
 }
@@ -215,10 +221,11 @@ PLATFORM_PERMISSIONS: dict[str, set[str]] = {
         "user:manage",
         "role:manage",
         "menu:manage",
+        "wording:write",
     },
     # The one person who owns this Koda. Everything an Admin holds, plus the two
     # rights over everyone's work: seeing and moving all content (`content:all`,
-    # which also releases skills, subjects, wording and Rebus for every family)
+    # which also releases skills, subjects and Rebus for every family)
     # and Studio AI on Koda's own keys (`ai:shared`). Only a Koda owner can make
     # or change another — see `security/owner_guard.py`.
     "core": set(),

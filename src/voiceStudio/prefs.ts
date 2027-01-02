@@ -21,6 +21,8 @@ export interface VoicePrefs {
   /** The Koda Voice reader of each language, and how they speak. */
   voxVoices: Record<string, string>;
   voxStyle: string;
+  /** Which AI voice reads: chosen once for every skill. */
+  source: 'gemini' | 'vox';
   autoApprove: boolean;
   upToGrade: number;
 }
@@ -66,6 +68,7 @@ function read(): VoicePrefs {
     ),
     voxVoices: { ...raw.voxVoices },
     voxStyle: typeof raw.voxStyle === 'string' ? raw.voxStyle : '',
+    source: raw.source === 'vox' ? 'vox' : 'gemini',
     autoApprove: Boolean(raw.autoApprove),
     upToGrade: GRADE_CAPS.includes(raw.upToGrade as (typeof GRADE_CAPS)[number])
       ? (raw.upToGrade as number)

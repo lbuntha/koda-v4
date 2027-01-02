@@ -9,7 +9,7 @@ import { SessionTimeAPI, nextOpeningHour, studyGateNow, type StudyGate } from ".
 import { STEP_MINUTES, planEventsSince, stepDoneAnywhere, storedPlanFor, type TodayPlan } from "../lib/todayPlan";
 import { readReview } from "../lib/learning/review";
 import type { GoalStand } from "../lib/rewards";
-import { SUBJECT_SETTING, parseSubjects, subjectForSkill } from "../lib/subjects";
+import { SUBJECT_SETTING, filedSubjects, parseSubjects, subjectForSkill } from "../lib/subjects";
 import { System } from "../lib/sync";
 import { EMPTY_MEMORY, type SuggestContext, type SuggestMemory } from "../skills/kit/world3d/brain/suggest";
 
@@ -209,7 +209,7 @@ export function suggestContext(input: { learner: string; now?: Date; likes: read
 
 /** The facts from this device: the subjects the owner set, and the child's own mistakes. */
 function mistakeFacts(learner: string, now: Date): MistakeFacts {
-  const subjects = parseSubjects(System.snapshot()[SUBJECT_SETTING]);
+  const subjects = filedSubjects(parseSubjects(System.snapshot()[SUBJECT_SETTING]));
   const mistakes = Object.values(readReview(learner).mistakes);
   return {
     subjectOf: (skillId) => subjectForSkill(subjects, skillId)?.name,

@@ -124,4 +124,6 @@ export const UNIT_PICTURES: Readonly<Record<string, string>> = {
   // Grade 3 Math
   u564: "box", u566: "ladder-big", u568: "basket", u570: "egg", u572: "note-1000", u562: "van",
   u574: "seedling", u576: "spider", u578: "tray", u580: "jar", u582: "box-front", u584: "letter", u586: "book", u588: "pizza", u590: "orange", u592: "rope", u594: "bottle", u596: "clock", u598: "triangle-blue", u600: "garden", u602: "dice", u604: "kite",
+  // Category Sort
+  u700: "basket", u701: "box", u702: "tree-big", u703: "star",
 };

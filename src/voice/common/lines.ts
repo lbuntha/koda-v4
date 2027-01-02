@@ -1,4 +1,4 @@
-import { availableLanguages, BASE_LANGUAGE, translate } from "../../lib/i18n";
+import { availableLanguages, BASE_LANGUAGE, registerMessages, translate } from "../../lib/i18n";
 import voiceJson from "./voice.json";
 import type { VoiceLine } from "../../skills/types";
 
@@ -13,6 +13,9 @@ import type { VoiceLine } from "../../skills/types";
  * What Koda says about the whole app (finding the way, what is new) comes first. Its words
  * live in the app's catalog and only their keys are here, so the screen and the
  * recording never differ. No recording of these ships, in English either.
+ *
+ * The praise and the number words join the catalog here as `voice.common.*`, so a
+ * wrong one is corrected like any other sentence.
  */
 
 /** Said on the way to a place, in the City and in the house. */
@@ -38,16 +41,29 @@ const localeFor = (lang: string): CommonLocale | undefined => locales[`./locales
 export const commonVoiceLanguages = (): string[] =>
   Object.keys(locales).map((path) => path.replace(/^.*\/(.*)\.json$/, "$1"));
 
+const PREFIX = "voice.common";
+const byIndex = (list: readonly string[] = []) => Object.fromEntries(list.map((text, i) => [String(i), text]));
+const englishGroups = voiceJson.groups as Record<string, { phrases?: string[] }>;
+registerMessages(BASE_LANGUAGE, {
+  voice: { common: { ...Object.fromEntries(Object.entries(englishGroups).map(([name, g]) => [name, byIndex(g.phrases)])), numbers: byIndex(voiceJson.numberWords) } },
+});
+for (const lang of commonVoiceLanguages()) {
+  const local = localeFor(lang)!;
+  registerMessages(lang, {
+    voice: { common: { ...Object.fromEntries(Object.entries(local.groups ?? {}).map(([name, list]) => [name, byIndex(list)])), numbers: byIndex(local.numberWords) } },
+  });
+}
+
 export function commonVoiceLines(lang: string): VoiceLine[] {
   const local = localeFor(lang);
   const lines: VoiceLine[] = [...appLines(lang, WAY_KEYS, "world.way.title"), ...appLines(lang, NEWS_KEYS, "whatsNew.title")];
   if (!local) return lines;
-  const english = voiceJson.groups as Record<string, { phrases?: string[] }>;
+  const say = (name: string, i: number) => translate(`${PREFIX}.${name}.${i}`, undefined, lang);
   for (const [group, phrases] of Object.entries(local.groups ?? {})) {
-    phrases.forEach((text, i) => lines.push({ text, base: english[group]?.phrases?.[i] ?? "", group }));
+    phrases.forEach((_, i) => lines.push({ text: say(group, i), base: englishGroups[group]?.phrases?.[i] ?? "", group }));
   }
   (local.numberWords ?? []).forEach((text, n) => {
-    if (text) lines.push({ text, base: voiceJson.numberWords?.[n] ?? String(n) });
+    if (text) lines.push({ text: say("numbers", n), base: voiceJson.numberWords?.[n] ?? String(n), label: translate("voiceStudio.kind.numbers") });
   });
   return lines;
 }

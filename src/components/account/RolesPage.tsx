@@ -82,6 +82,7 @@ const LABELS: Record<string, { area: string; label: string }> = {
   "trace:create": { area: "Operator", get label() { return translate("admin.rolesPage.makeAndPublishTraceCollections"); } },
   // Without it, a Content creator sees and changes only the Studio items they made.
   "content:all": { area: "Operator", get label() { return translate("admin.rolesPage.seeAndEditEveryonesContent"); } },
+  "wording:write": { area: "Operator", get label() { return translate("admin.rolesPage.correctTheWords"); } },
   "menu:manage": { area: "Operator", get label() { return translate("admin.rolesPage.manageThePlatformSidebarMenu"); } },
   "learner:create": { area: "Children", get label() { return translate("admin.rolesPage.addAChild"); } },
   "learner:read": { area: "Children", get label() { return translate("admin.rolesPage.seeTheChildren"); } },

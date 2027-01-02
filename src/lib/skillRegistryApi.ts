@@ -177,6 +177,11 @@ export async function refreshSkillRegistry(): Promise<RegisteredSkill[]> {
   return merged;
 }
 
+/** How many learners have each skill on their list now. For the operator's Skills page. */
+export async function fetchSkillLearners(): Promise<Record<string, number>> {
+  return (await request<{ learners: Record<string, number> }>("/skills/learners", { token: await token() })).learners;
+}
+
 /** Publish/unpublish on Mongo first; update the offline cache after success. */
 export async function setSkillPublication(
   skillId: string,

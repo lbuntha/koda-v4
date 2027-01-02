@@ -5,8 +5,8 @@ family reads, and it is shown before there is a session — a correction that
 only reached signed-in devices would leave the front door wrong. Nothing here
 is about a person: the rows are the app's own labels.
 
-Written only with `content:write`, the right that already governs the shared
-content library. A family role never holds it.
+Written only with `wording:write`, which the Koda owner and Admins hold. A
+family role never does.
 """
 
 import re
@@ -24,7 +24,7 @@ from app.repos import translations as repo
 router = APIRouter(prefix="/translations", tags=["translations"])
 
 # Wording corrections change what every family reads: an admin's call, not a Content creator's.
-CanEdit = Annotated[Principal, Depends(require("content:all"))]
+CanEdit = Annotated[Principal, Depends(require("wording:write"))]
 
 #: BCP 47-ish: `km`, `en`, `pt-BR`.
 LANG = re.compile(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$")

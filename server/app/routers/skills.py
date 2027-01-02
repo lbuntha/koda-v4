@@ -11,6 +11,7 @@ from app.deps import AUTHENTICATED, CurrentPrincipal, Db, require
 from app.errors import Forbidden, NotFound, PaymentRequired
 from app.models.auth import Principal
 from app.models.common import Model
+from app.repos import skill_registrations as registrations_repo
 from app.repos import skills as skills_repo
 from app.repos import users as users_repo
 from app.security import ownership
@@ -78,6 +79,10 @@ class RegisteredSkill(Model):
     )
 class SkillList(Model):
     skills: list[RegisteredSkill]
+
+
+class SkillLearners(Model):
+    learners: dict[str, int]
 
 
 class LessonAccess(Model):
@@ -170,6 +175,12 @@ def _premium_position(row: dict[str, Any]) -> int | None:
 @router.get("")
 async def list_skills(db: Db, _: CanRead) -> SkillList:
     return SkillList(skills=[_out(row) for row in await skills_repo.list_all(db)])
+
+
+@router.get("/learners")
+async def skill_learners(db: Db, _: CanPublish) -> SkillLearners:
+    """How many learners have each skill on their list, for the operator's Skills page."""
+    return SkillLearners(learners=await registrations_repo.learners_by_skill(db))
 
 
 @router.get("/{skill_id}/lessons/{lesson_id}/access")

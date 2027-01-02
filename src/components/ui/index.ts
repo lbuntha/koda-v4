@@ -59,3 +59,5 @@ export * from "./UIChoiceGrid";
 export { UIRewardIcon, type RewardKind } from "./UIRewardIcon";
 export { UIAvatarFrame, type UIFrameColour } from "./UIAvatarFrame";
 export * from "./UIStarReward";
+export * from "./UISheet";
+export * from "./UIFloatingBar";

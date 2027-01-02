@@ -59,11 +59,15 @@ DEFAULT_SETTINGS: list[dict] = [
             '{"id":"english","name":"English","icon":"kit-letters","tone":"indigo"},'
             '{"id":"science","name":"Science","icon":"kit-hint","tone":"cyan"},'
             '{"id":"social-studies","name":"Social Studies","icon":"kit-globe","tone":"emerald"},'
-            '{"id":"art","name":"Art","icon":"kit-palette","tone":"pink"},{"id":"thinking","name":"Thinking"}],'
+            '{"id":"art","name":"Art","icon":"kit-palette","tone":"pink"},{"id":"thinking","name":"Thinking Games"}],'
             '"assignments":{"kindergarten-english":"english","kindergarten-science":"science","prek-math":"math","kindergarten-math":"math","grade1-math":"math","grade2-math":"math","grade3-math":"math","grade1-english":"english","grade2-english":"english","grade3-english":"english","grade1-science":"science","grade2-science":"science","grade3-science":"science","grade1-community":"social-studies","grade2-community":"social-studies","grade3-community":"social-studies",'
             '"prek-words":"english","prek-art":"art","measurement":"math","market-day":"math","reverse-math":"math","science":"science",'
             '"kindergarten-community":"social-studies","counting":"math","addition":"math",'
-            '"subtraction":"math","observation":"thinking","cube-play":"thinking"}}'
+            '"subtraction":"math","multiplication":"math","division":"math","fractions":"math",'
+            '"observation":"thinking","cube-play":"thinking","bottle-sort":"thinking","color-sweeper":"thinking",'
+            '"category-sort":"thinking","sudoku":"thinking","dot-connect":"thinking","cross-math":"thinking",'
+            '"number-merge":"thinking","tile-match":"thinking","box-split":"thinking","tangram":"thinking",'
+            '"counting-adventure":"thinking"}}'
         ),
         "order": 1,
     },

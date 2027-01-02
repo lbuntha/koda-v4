@@ -64,3 +64,16 @@ async def test_a_family_owner_cannot_write(client, owner):
 async def test_bad_input_is_refused(client, developer, path, body):
     response = await client.put(path, json=body, headers=developer)
     assert response.status_code in (400, 422)
+
+
+@pytest.mark.parametrize("role,allowed", [("core", 200), ("admin", 200), ("creator", 403), ("developer", 403)])
+async def test_the_owner_and_admins_correct_the_words(client, db, role, allowed):
+    from app.repos import users
+    from app.security import passwords
+
+    await users.create(db, "staff@example.com", passwords.hash_password("correct horse battery"), platform_role=role)
+    pair = (await client.post("/auth/login", json={"email": "staff@example.com", "password": "correct horse battery"})).json()
+    auth = {"Authorization": f"Bearer {pair['accessToken']}"}
+    saved = await client.put("/translations/km/skills.counting.a", json={"text": "មួយ"}, headers=auth)
+    assert saved.status_code == allowed
+    assert ("wording:write" in pair["permissions"]) is (allowed == 200)

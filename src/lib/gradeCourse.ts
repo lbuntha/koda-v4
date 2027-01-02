@@ -1,7 +1,7 @@
 import { isPracticeLesson, lessonFitsGrade, type CourseUnit, type LearningGrade, type ResolvedLesson } from "../curriculum";
 import { buildSkillCatalog, type SkillCatalogEntry } from "./skillCatalog";
 import { GAME_KINDS, type GameKind } from "../skills/types";
-import { DEFAULT_SUBJECTS, type SubjectCatalog } from "./subjects";
+import { DEFAULT_SUBJECTS, THINKING, type SubjectCatalog } from "./subjects";
 
 /**
  * One grade, sorted the way Discovery shows it: its subjects, the games, and
@@ -55,10 +55,14 @@ export function gradePlaces(
     completed,
   );
   const places = new Map<string, SubjectPlace>();
+  const games: SkillCatalogEntry[] = [];
   const rest: SkillCatalogEntry[] = [];
   for (const skill of here) {
-    if (skill.game) continue;
-    const id = subjectOf(skill.id, catalog);
+    const id = subjectOf(skill.id, catalog) ?? (skill.game && THINKING);
+    if (id === THINKING) {
+      games.push(skill);
+      continue;
+    }
     if (!id) {
       rest.push(skill);
       continue;
@@ -73,7 +77,7 @@ export function gradePlaces(
     rest.unshift(...subjects.filter((place) => !place.course.length).flatMap((place) => place.more));
     subjects = subjects.filter((place) => place.course.length);
   }
-  return { subjects, games: here.filter((skill) => skill.game), rest };
+  return { subjects, games, rest };
 }
 
 /** The games on their shelves, empty ones left out. One saved before there were shelves is a puzzle. */

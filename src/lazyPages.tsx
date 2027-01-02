@@ -63,7 +63,7 @@ export const MenuPage = lazy(() =>
 export const AdminPage = lazy(() =>
   import("./components/account/AdminPage").then((m) => ({ default: m.AdminPage })),
 );
-export const TranslationsPage = lazy(() => import("./components/account/TranslationsPage").then((m) => ({ default: m.TranslationsPage })));
+export const TranslationsPage = lazy(() => import("./translations/TranslationsPage").then((m) => ({ default: m.TranslationsPage })));
 export const SubjectsPage = lazy(() => import("./components/account/SubjectsPage").then((m) => ({ default: m.SubjectsPage })));
 export const DataCleanupPage = lazy(() =>
   import("./components/account/DataCleanupPage").then((m) => ({ default: m.DataCleanupPage })),

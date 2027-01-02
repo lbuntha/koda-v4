@@ -69,7 +69,7 @@
      "id": "translations",
      "label": "Translations",
      "icon": "languages",
-     "requires": "content:all"
+     "requires": "wording:write"
     },
     {
      "id": "assets",

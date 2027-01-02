@@ -14,6 +14,8 @@ export interface Subject {
   tone?: string | null;
 }
 export interface SubjectCatalog { subjects: Subject[]; assignments: Record<string, string> }
+/** The subject that holds every game: Discovery opens it as the Thinking Games page. */
+export const THINKING = "thinking";
 export const DEFAULT_SUBJECTS: SubjectCatalog = {
   subjects: [
     { id: "math", name: "Math" },
@@ -21,7 +23,7 @@ export const DEFAULT_SUBJECTS: SubjectCatalog = {
     { id: "science", name: "Science", icon: "kit-hint", tone: "cyan" },
     { id: "social-studies", name: "Social Studies", icon: "kit-globe", tone: "emerald" },
     { id: "art", name: "Art", icon: "kit-palette", tone: "pink" },
-    { id: "thinking", name: "Thinking" },
+    { id: THINKING, name: "Thinking Games" },
   ],
   assignments: {
     "prek-math": "math",
@@ -57,6 +59,15 @@ export const DEFAULT_SUBJECTS: SubjectCatalog = {
     "cube-play": "thinking",
     "bottle-sort": "thinking",
     "color-sweeper": "thinking",
+    "category-sort": "thinking",
+    sudoku: "thinking",
+    "dot-connect": "thinking",
+    "cross-math": "thinking",
+    "number-merge": "thinking",
+    "tile-match": "thinking",
+    "box-split": "thinking",
+    tangram: "thinking",
+    "counting-adventure": "thinking",
   },
 };
 
@@ -65,6 +76,27 @@ export const knownSubjects = (catalog: SubjectCatalog): Subject[] => [
   ...catalog.subjects,
   ...DEFAULT_SUBJECTS.subjects.filter((own) => !catalog.subjects.some((subject) => subject.id === own.id)),
 ];
+
+/**
+ * The owner's saved list, completed: a skill they never filed sits in the subject
+ * it ships with, and that subject joins the list. Every page reads this one, so the
+ * Studio, Subjects, Discovery and reports agree on where a skill is.
+ */
+export function filedSubjects(catalog: SubjectCatalog): SubjectCatalog {
+  const named = (name: string) => catalog.subjects.find((subject) => subject.name.trim().toLowerCase() === name.toLowerCase());
+  const subjects = catalog.subjects.map((subject) =>
+    // Its name before it held every game. A name the owner typed is kept.
+    subject.id === THINKING && subject.name === "Thinking" && !named("Thinking Games") ? { ...subject, name: "Thinking Games" } : subject);
+  const assignments = { ...catalog.assignments };
+  for (const [skillId, shippedId] of Object.entries(DEFAULT_SUBJECTS.assignments)) {
+    if (assignments[skillId]) continue;
+    const shipped = DEFAULT_SUBJECTS.subjects.find((subject) => subject.id === shippedId)!;
+    const home = subjects.find((subject) => subject.id === shippedId) ?? named(shipped.name);
+    if (!home) subjects.push(shipped);
+    assignments[skillId] = home?.id ?? shippedId;
+  }
+  return { subjects, assignments };
+}
 
 export function validateSubjects(catalog: SubjectCatalog): string | null {
   if (!Array.isArray(catalog.subjects) || catalog.subjects.length > 100) return "Use up to 100 subjects.";
@@ -96,7 +128,7 @@ export function parseSubjects(value: unknown): SubjectCatalog {
 
 export function useSubjects(): SubjectCatalog {
   const settings = useSyncExternalStore(System.subscribe, System.snapshot);
-  return useMemo(() => parseSubjects(settings[SUBJECT_SETTING]), [settings]);
+  return useMemo(() => filedSubjects(parseSubjects(settings[SUBJECT_SETTING])), [settings]);
 }
 
 export function subjectForSkill(catalog: SubjectCatalog, skillId: string): Subject | undefined {

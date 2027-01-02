@@ -4,7 +4,7 @@ import { getSkill } from "../../skills/registry";
 import { SkillRegistryAPI, useSkillRegistryVersion } from "../../lib/skillRegistryApi";
 import { accessToken, request } from "../../lib/sync";
 import { cacheSystemSetting } from "../../lib/sync/system";
-import { DEFAULT_SUBJECTS, parseSubjects, SUBJECT_SETTING, validateSubjects, type SubjectCatalog } from "../../lib/subjects";
+import { DEFAULT_SUBJECTS, filedSubjects, parseSubjects, SUBJECT_SETTING, validateSubjects, type SubjectCatalog } from "../../lib/subjects";
 import { useInstalledSkills, skillTitle } from "../../lib/skillStore";
 import { themeSystem } from "../../lib/themeSystem";
 import { UIButton, UIDataTable } from "../ui";
@@ -53,7 +53,7 @@ export function SubjectsPanel() {
       try {
         const values = await request<Record<string, unknown>>("/system", { token: await accessToken() });
         if (!active) return;
-        const catalog = parseSubjects(values[SUBJECT_SETTING]);
+        const catalog = filedSubjects(parseSubjects(values[SUBJECT_SETTING]));
         setDraft(catalog);
         setBaseline(JSON.stringify(catalog));
         setLoaded(true);
@@ -73,7 +73,7 @@ export function SubjectsPanel() {
       const result = await request<{ value: string }>("/system/subjects", {
         method: "PATCH", token: await accessToken(), body: { value: JSON.stringify(draft) },
       });
-      const catalog = parseSubjects(result.value);
+      const catalog = filedSubjects(parseSubjects(result.value));
       setDraft(catalog);
       setBaseline(JSON.stringify(catalog));
       cacheSystemSetting(SUBJECT_SETTING, result.value);
@@ -155,7 +155,8 @@ export function SubjectsPanel() {
           <UIButton size="sm" variant="secondary" disabled={!selected.size} onClick={() => {
             const assignments = { ...draft.assignments };
             selected.forEach((id) => { if (bulkSubject) assignments[id] = bulkSubject; else delete assignments[id]; });
-            change({ ...draft, assignments });
+            // Unassigning a skill Koda ships in a subject puts it back there.
+            change(filedSubjects({ ...draft, assignments }));
             setSelected(new Set());
           }}>{translate("admin.subjectsPanel.assignSubject")}</UIButton>
         </div>
@@ -178,7 +179,7 @@ export function SubjectsPanel() {
               else delete assignments[skill.id];
               change({ ...draft, assignments });
             }}>
-            <option value="">{translate("admin.subjectsPanel.unassigned")}</option>
+            {!DEFAULT_SUBJECTS.assignments[skill.id] && <option value="">{translate("admin.subjectsPanel.unassigned")}</option>}
             {draft.subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name || translate("admin.subjectsPanel.unnamedSubject")}</option>)}
           </select> },
         ]} />

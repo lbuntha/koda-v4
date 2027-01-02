@@ -27,8 +27,7 @@ interface BookOptions {
 export function useVoxReader(lang: string, book?: BookOptions) {
   const { t, language } = useT();
   const [prefs, setPrefs] = useVoicePrefs();
-  const [skillSource, setSkillSource] = useState<VoiceSource>('gemini');
-  const source = book?.source ?? skillSource;
+  const source = book?.source ?? prefs.source;
   const enabled = source === 'vox';
   const [readers, setReaders] = useState<VoxReaders>();
   const [error, setError] = useState<Error>();
@@ -62,7 +61,7 @@ export function useVoxReader(lang: string, book?: BookOptions) {
       {(book ? (['gemini', 'vox', 'openai'] as const) : (['gemini', 'vox'] as const)).map((key) => (
         <UIButton key={key} type="button" size="sm" aria-pressed={source === key}
           variant={source === key ? 'primary' : 'outline'} disabled={book?.disabled}
-          onClick={() => (book ? book.onSource(key) : setSkillSource(key))}>
+          onClick={() => { if (book) book.onSource(key); else if (key !== 'openai') setPrefs({ source: key }); }}>
           {t('studio.voice.sourceVoices', { name: SOURCE_NAME[key] })}
         </UIButton>
       ))}
