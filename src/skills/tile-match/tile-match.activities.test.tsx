@@ -2,6 +2,7 @@ import { act } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderActivity, type ActivityHarness } from "../kit/testing";
 import { skill } from ".";
+import { setupOf } from "./activities/TileMatch";
 import { TRAY_SIZE, clearable, freeTiles, trayInsert, type Tile } from "./internal/board";
 import { buildQuestion, type TileQuestion, type TileSetup } from "./internal/questions";
 
@@ -50,6 +51,19 @@ function fillWithoutClearing(q: TileQuestion): number[] | null {
   }
   return picks;
 }
+
+describe("a lesson's numbers", () => {
+  it("come from the lesson, never from the activity's default range", () => {
+    for (const lesson of skill.lessons) {
+      const question = (lesson.params as { question: TileSetup }).question;
+      const played = setupOf({ ...skill.activities.board.defaultParams, ...lesson.params } as Parameters<typeof setupOf>[0]);
+      for (const n of [1, 2, 3, 4, 5, 6]) {
+        const faces = (setup: TileSetup) => buildQuestion(setup, n, lesson.id).board.tiles.map((t) => t.face.text);
+        expect(faces(played), `${lesson.id} board ${n}`).toEqual(faces(question));
+      }
+    }
+  });
+});
 
 describe("a board", () => {
   it("only lets uncovered tiles be tapped, and covered ones are not buttons", () => {

@@ -47,7 +47,14 @@ export interface TileParams extends TileSetup {
   question?: TileSetup;
 }
 
-const setupOf = (params: TileParams): TileSetup => ({ ...params, ...params.question });
+/**
+ * The lesson's board. The activity's own default range (1 to 10) is for a board
+ * with no lesson: laid under a lesson that names no range, it changed the
+ * lesson's numbers (fractions up to 24ths where 12ths are taught).
+ */
+export function setupOf({ min, max, question, ...rest }: TileParams): TileSetup {
+  return question ? { ...rest, ...question } : { ...rest, min, max };
+}
 const freshSeed = (): string => Math.random().toString(36).slice(2, 10);
 
 const MISTAKE_KIND: Record<PickMistake, ErrorKind> = {

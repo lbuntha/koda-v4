@@ -36,6 +36,35 @@ function charEm(ch: string): number {
   return 0.72;
 }
 
+const KHMER = /[\u1780-\u17d3]/;
+
+/**
+ * Rough width of Khmer text, in em. A subscript and the signs above and below a
+ * letter take no room of their own; measured in the app, a letter is ~0.65em, and a wide one like យ ~0.95em.
+ */
+export function khmerEm(text: string): number {
+  return [...text.replace(/\u17d2./g, "").replace(/[\u17b7-\u17bd\u17c6\u17c9-\u17d3\u200b]/g, "")]
+    .reduce((w, ch) => w + (/[\u17b6\u17be\u17c1-\u17c3\u17c7\u17c8]/.test(ch) ? 0.3 : /[\u17bf\u17c0\u17c4\u17c5]/.test(ch) ? 0.65 : ch === " " ? 0.3 : /[\u1783\u1788\u178e\u1799\u179f\u17a2]/.test(ch) ? 0.95 : 0.68), 0);
+}
+
+/** The biggest size at which Khmer words, wrapped at spaces, still fit the tile. */
+export function khmerSize(text: string): number {
+  const parts = text.split(/[ \u200b]/).map(khmerEm);
+  for (let size = 0.8; size > 0.4; size -= 0.02) {
+    let lines = 1;
+    let line = 0;
+    for (const part of parts) {
+      if (line > 0 && line + 0.3 + part > 2.3 / size) {
+        lines += 1;
+        line = 0;
+      }
+      line += (line > 0 ? 0.3 : 0) + part;
+    }
+    if (Math.max(...parts) <= 2.3 / size && lines * 1.25 * size <= 2.2) return Number(size.toFixed(2));
+  }
+  return 0.4;
+}
+
 function textSize(text: string): { fontSize: string; wrap: boolean } {
   // Measured in the app: a bold digit is ~0.72em wide; the tile's inner width
   // is ~2.4em of the tile's own font once padding is taken off.
@@ -48,11 +77,14 @@ function textSize(text: string): { fontSize: string; wrap: boolean } {
   return { fontSize: `${Math.max(0.4, Math.min(0.66, 2.3 / longest, 4.4 / width))}em`, wrap: true };
 }
 
-const Text: React.FC<{ text: string }> = ({ text }) => {
-  const { fontSize, wrap } = textSize(text);
+const Text: React.FC<{ text: string }> = ({ text: said }) => {
+  const khmer = KHMER.test(said);
+  // "one sixth" is one long word in Khmer: let it break after "ភាគ" (parts).
+  const text = khmer ? said.replace(/ភាគ(?=\S)/g, "ភាគ\u200b") : said;
+  const { fontSize, wrap } = khmer ? { fontSize: `${khmerSize(text)}em`, wrap: true } : textSize(text);
   return (
     <span
-      className={`block px-[0.15em] text-center font-black leading-[1.1] tabular-nums text-indigo-950 ${wrap ? "" : "whitespace-nowrap"}`}
+      className={`block px-[0.15em] text-center font-black ${khmer ? "leading-tight" : "leading-[1.1]"} tabular-nums text-indigo-950 ${wrap ? "" : "whitespace-nowrap"}`}
       style={{ fontSize }}
     >
       {text}

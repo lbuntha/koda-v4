@@ -86,6 +86,8 @@ export function flashText(board: Board, cleared: Tile[]): string {
   if (board.kind === "pair") return tx("flash.pair", { list: g.value });
   // Leave out a face that only repeats the value (7 = 7 says nothing).
   const shown = list.filter((text) => text !== g.value);
+  // A fact family shares its numbers, not one value, and an equation has its own "=": name what they share.
+  if (g.key.startsWith("fam") || list.some((text) => text.includes("="))) return tx("flash.property", { list: shown.join(" · "), rule: g.value });
   return tx("flash.equal", { list: shown.join(" = "), value: g.value });
 }
 
